@@ -22,6 +22,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String CHEMICAL_KEY_MIXIN = "com.oalgocraft.client.mixin.ChemicalKeyRendererMixin";
     private static final String LETS_DO_MODEL_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorModelMixin";
     private static final String MODULAR_GUI_MIXIN = "com.oalgocraft.client.mixin.ModularGuiContainerMixin";
+    private static final String REFINED_STORAGE_MIXIN = "com.oalgocraft.client.mixin.RefinedStorageScreenMixin";
+    private static final String DRAWER_MIXIN = "com.oalgocraft.client.mixin.DrawerScreenMixin";
     private static final String SEEDGEN_BIOME_MIXIN = "com.oalgocraft.client.mixin.SeedGenBiomeInitMixin";
     private static final Set<String> AD_ASTRA_HUD_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.AdAstraParticlesMixin",
@@ -34,6 +36,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String SEEDGEN_GPU_FALLBACK_MIXIN = "com.oalgocraft.client.mixin.SeedGenGpuFallbackGuardMixin";
     private static final String JEI_ASYNC_THROTTLE_MIXIN = "com.oalgocraft.client.mixin.JeiAsyncStartThrottleMixin";
     private static final String JEI_PLUGIN_PACE_MIXIN = "com.oalgocraft.client.mixin.JeiPluginCallerPaceMixin";
+    private static final String JEI_STATIONS_MIXIN = "com.oalgocraft.client.mixin.JeiCraftingStationsMixin";
     private static final String ESSENCE_VESSEL_MIXIN = "com.oalgocraft.client.mixin.EssenceVesselRendererMixin";
     private static final String AD_ASTRA_ENTITIES_MIXIN = "com.oalgocraft.client.mixin.AdAstraEntityRenderersMixin";
     private static final String AD_ASTRA_BLOCKS_MIXIN = "com.oalgocraft.client.mixin.AdAstraBlockRenderersMixin";
@@ -56,11 +59,14 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || CHEMICAL_KEY_MIXIN.equals(mixinClassName)
                 || LETS_DO_MODEL_MIXIN.equals(mixinClassName)
                 || MODULAR_GUI_MIXIN.equals(mixinClassName)
+                || REFINED_STORAGE_MIXIN.equals(mixinClassName)
+                || DRAWER_MIXIN.equals(mixinClassName)
                 || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_HUD_MIXINS.contains(mixinClassName)
                 || SEEDGEN_GPU_FALLBACK_MIXIN.equals(mixinClassName)
                 || JEI_ASYNC_THROTTLE_MIXIN.equals(mixinClassName)
                 || JEI_PLUGIN_PACE_MIXIN.equals(mixinClassName)
+                || JEI_STATIONS_MIXIN.equals(mixinClassName)
                 || ESSENCE_VESSEL_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_ENTITIES_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_BLOCKS_MIXIN.equals(mixinClassName)) {

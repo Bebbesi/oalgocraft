@@ -229,6 +229,7 @@ key_railways.keyinfo.bogey_menu:key.keyboard.left.alt
 key_railways.keyinfo.cycle_menu:key.keyboard.left.alt
 key_rechiseled.keys.open_chisel:key.keyboard.unknown
 key_gui.xaero_pac_key_open_party_screen:key.keyboard.unknown
+key_key.sky_aesthetics.open_editor:key.keyboard.unknown
 key_key.sfm.more_info:key.keyboard.left.shift
 key_key.sfm.command_palette:key.keyboard.k:CONTROL
 key_key.sfm.container_inspector.activation_key:key.keyboard.i:CONTROL

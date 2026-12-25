@@ -1,0 +1,1021 @@
+package com.oalgocraft.mind.perception;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.oalgocraft.mind.api.JsonUtil;
+import com.oalgocraft.mind.api.MindContext;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.components.toasts.AdvancementToast;
+import net.minecraft.client.gui.components.toasts.RecipeToast;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.Toast;
+import net.minecraft.client.gui.components.toasts.TutorialToast;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientChatEvent;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ToastAddEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Real-time capture for incoming/outgoing chat, system messages, toasts (advancements, recipes,
+ * system, tutorial, modded), session login/logout events, and HUD title/subtitle/actionbar text.
+ *
+ * <p>MC 26.4 field names on {@link Hud} and toast classes were verified against bytecode via javap.
+ */
+public final class ChatToastListener {
+    private static final Logger LOG = LoggerFactory.getLogger("oalgomind.chat");
+    public static final int DEFAULT_CAPACITY = 2_000;
+    public static final int TOAST_BUFFER_CAPACITY = 500;
+    public static final int HUD_BUFFER_CAPACITY = 500;
+    public static final int DEFAULT_CHAT_LIMIT = 100;
+    public static final int DEFAULT_SUB_LIMIT = 50;
+    public static final int MAX_VANILLA_CHAT_LEN = 256;
+    public static final int MAX_COMMAND_LEN = 32_767;
+
+    private static final Set<String> WARN_SYSTEM_TOAST_IDS = Set.of(
+            "PACK_LOAD_FAILURE",
+            "WORLD_ACCESS_FAILURE",
+            "PACK_COPY_FAILURE",
+            "FILE_DROP_FAILURE",
+            "LOW_DISK_SPACE",
+            "CHUNK_LOAD_FAILURE",
+            "CHUNK_SAVE_FAILURE",
+            "UNSECURE_SERVER_WARNING"
+    );
+
+    private static volatile ChatToastListener instance;
+
+    private final Object lock = new Object();
+    private final int capacity;
+    private final Deque<StreamEntry> ringBuffer;
+    private final Deque<StreamEntry> toastBuffer;
+    private final Deque<StreamEntry> hudBuffer;
+    private final AtomicLong seqGen = new AtomicLong(0L);
+    private volatile boolean attached;
+
+    // Last observed HUD state (updated on MC client thread, read safely from RPC thread).
+    private volatile String activeTitle = "";
+    private volatile String activeSubtitle = "";
+    private volatile int activeTitleTime;
+    private volatile int activeFadeIn;
+    private volatile int activeStay;
+    private volatile int activeFadeOut;
+    private volatile String activeActionbar = "";
+    private volatile int activeActionbarTime;
+    private volatile boolean activeAnimateOverlay;
+
+    // Deduplication state (client thread only).
+    private String lastEmittedTitle = "";
+    private String lastEmittedSubtitle = "";
+    private int lastObservedTitleTime;
+    private String lastEmittedActionbar = "";
+
+    private record StreamEntry(long seq, long timestampMs, String topic, String kind, String severity, JsonObject data) {
+        JsonObject toJson() {
+            JsonObject out = data.deepCopy();
+            out.addProperty("seq", seq);
+            out.addProperty("ts", timestampMs);
+            out.addProperty("topic", topic);
+            out.addProperty("kind", kind);
+            out.addProperty("severity", severity);
+            return out;
+        }
+    }
+
+    /** Lazy holder for MC 26.4 reflection handles so unit tests never load Minecraft classes. */
+    private static final class ReflectionCache {
+        static final Field HUD_TITLE = findField(Hud.class, "title");
+        static final Field HUD_SUBTITLE = findField(Hud.class, "subtitle");
+        static final Field HUD_TITLE_TIME = findField(Hud.class, "titleTime");
+        static final Field HUD_TITLE_FADE_IN = findField(Hud.class, "titleFadeInTime");
+        static final Field HUD_TITLE_STAY = findField(Hud.class, "titleStayTime");
+        static final Field HUD_TITLE_FADE_OUT = findField(Hud.class, "titleFadeOutTime");
+        static final Field HUD_OVERLAY_MSG = findField(Hud.class, "overlayMessageString");
+        static final Field HUD_OVERLAY_TIME = findField(Hud.class, "overlayMessageTime");
+        static final Field HUD_OVERLAY_ANIMATE = findField(Hud.class, "animateOverlayMessageColor");
+        static final boolean HUD_OK = HUD_TITLE != null && HUD_SUBTITLE != null
+                && HUD_TITLE_TIME != null && HUD_OVERLAY_MSG != null && HUD_OVERLAY_TIME != null;
+
+        static final Field ADV_HOLDER = findField(AdvancementToast.class, "advancement");
+        static final Field ADV_ICON = findField(AdvancementToast.class, "iconItem");
+        static final Field RECIPE_ITEMS = findField(RecipeToast.class, "recipeItems");
+        static final Field SYS_ID = findField(SystemToast.class, "id");
+        static final Field SYS_TITLE_LINES = findField(SystemToast.class, "titleLines");
+        static final Field SYS_MESSAGE_LINES = findField(SystemToast.class, "messageLines");
+        static final Field TUT_ICON = findField(TutorialToast.class, "icon");
+        static final Field TUT_LINES = findField(TutorialToast.class, "lines");
+        static final Field TUT_PROGRESSABLE = findField(TutorialToast.class, "progressable");
+        static final Field TUT_PROGRESS = findField(TutorialToast.class, "progress");
+
+        static final Map<Object, String> SYSTEM_TOAST_ID_NAMES = buildSystemToastIdMap();
+
+        private static Field findField(Class<?> owner, String name) {
+            try {
+                Field f = owner.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (Throwable t) {
+                LOG.warn("[oalgomind] Reflection field missing: {}.{} ({})", owner.getSimpleName(), name, t.toString());
+                return null;
+            }
+        }
+
+        private static Map<Object, String> buildSystemToastIdMap() {
+            Map<Object, String> map = new IdentityHashMap<>();
+            try {
+                for (Field f : SystemToast.SystemToastId.class.getDeclaredFields()) {
+                    int mod = f.getModifiers();
+                    if (Modifier.isStatic(mod) && f.getType() == SystemToast.SystemToastId.class) {
+                        f.setAccessible(true);
+                        Object v = f.get(null);
+                        if (v != null) {
+                            map.put(v, f.getName());
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            return map;
+        }
+    }
+
+    public ChatToastListener() {
+        this(DEFAULT_CAPACITY);
+    }
+
+    public ChatToastListener(int capacity) {
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("capacity must be > 0, got " + capacity);
+        }
+        this.capacity = capacity;
+        this.ringBuffer = new ArrayDeque<>(Math.min(capacity, 512));
+        this.toastBuffer = new ArrayDeque<>(Math.min(TOAST_BUFFER_CAPACITY, 128));
+        this.hudBuffer = new ArrayDeque<>(Math.min(HUD_BUFFER_CAPACITY, 128));
+    }
+
+    public static synchronized ChatToastListener install() {
+        ChatToastListener current = instance;
+        if (current == null) {
+            current = new ChatToastListener();
+            instance = current;
+        }
+        current.register();
+        current.attach();
+        return current;
+    }
+
+    public static synchronized void uninstall() {
+        ChatToastListener current = instance;
+        if (current != null) {
+            current.detach();
+        }
+    }
+
+    public static ChatToastListener getInstance() {
+        return instance;
+    }
+
+    public void register() {
+        MindContext ctx = MindContext.get();
+        ctx.registerService(ChatToastListener.class, this);
+        ctx.registerRpc("chat.recent", this::rpcChatRecent);
+        ctx.registerRpc("chat.send", this::rpcChatSend);
+        ctx.registerRpc("chat.clear", this::rpcChatClear);
+        ctx.registerRpc("toasts.recent", this::rpcToastsRecent);
+        ctx.registerRpc("hud.messages", this::rpcHudMessages);
+    }
+
+    public synchronized void attach() {
+        if (attached) {
+            return;
+        }
+        try {
+            NeoForge.EVENT_BUS.register(this);
+            attached = true;
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Failed to register ChatToastListener on NeoForge.EVENT_BUS: {}", t.toString());
+        }
+    }
+
+    public synchronized void detach() {
+        if (!attached) {
+            return;
+        }
+        attached = false;
+        try {
+            NeoForge.EVENT_BUS.unregister(this);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public boolean isAttached() {
+        return attached;
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public int size() {
+        synchronized (lock) {
+            return ringBuffer.size();
+        }
+    }
+
+    public long getLastSeq() {
+        return seqGen.get();
+    }
+
+    @SubscribeEvent
+    public void onChatReceived(ClientChatReceivedEvent event) {
+        if (event == null) {
+            return;
+        }
+        try {
+            Component comp = event.getMessage();
+            String text = comp != null ? comp.getString() : "";
+            boolean isSystem = event.isSystem();
+            boolean isOverlay = (event instanceof ClientChatReceivedEvent.System sys) && sys.isOverlay();
+            UUID sender = event.getSender();
+
+            JsonObject data = new JsonObject();
+            data.addProperty("direction", "incoming");
+            data.addProperty("message", text);
+            data.addProperty("isSystem", isSystem);
+            data.addProperty("isOverlay", isOverlay);
+            if (sender != null) {
+                data.addProperty("senderUuid", sender.toString());
+            }
+
+            ChatType.Bound bound = event.getBoundChatType();
+            if (bound != null) {
+                String chatTypeName = bound.chatType() != null ? bound.chatType().getRegisteredName() : "unknown";
+                data.addProperty("chatType", chatTypeName);
+                if (bound.name() != null) {
+                    data.addProperty("senderName", bound.name().getString());
+                }
+                bound.targetName().ifPresent(t -> data.addProperty("targetName", t.getString()));
+            } else if (isSystem) {
+                data.addProperty("chatType", isOverlay ? "system_overlay" : "system");
+            }
+
+            String kind = isSystem ? (isOverlay ? "chat_overlay" : "chat_system") : "chat_player";
+            recordAndPublish("chat", kind, "INFO", data);
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Error capturing ClientChatReceivedEvent: {}", t.toString());
+        }
+    }
+
+    @SubscribeEvent
+    public void onClientChat(ClientChatEvent event) {
+        if (event == null) {
+            return;
+        }
+        try {
+            String msg = event.getMessage() != null ? event.getMessage() : "";
+            String orig = event.getOriginalMessage() != null ? event.getOriginalMessage() : msg;
+            boolean isCmd = msg.startsWith("/");
+
+            JsonObject data = new JsonObject();
+            data.addProperty("direction", "outgoing");
+            data.addProperty("message", msg);
+            if (!orig.equals(msg)) {
+                data.addProperty("originalMessage", orig);
+            }
+            data.addProperty("isCommand", isCmd);
+            data.addProperty("source", "client_chat_event");
+
+            recordAndPublish("chat", isCmd ? "command_outgoing" : "chat_outgoing", "INFO", data);
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Error capturing ClientChatEvent: {}", t.toString());
+        }
+    }
+
+    @SubscribeEvent
+    public void onToastAdd(ToastAddEvent event) {
+        if (event == null || event.getToast() == null) {
+            return;
+        }
+        try {
+            Toast toast = event.getToast();
+            JsonObject data = describeToast(toast);
+            String severity = "INFO";
+            String toastType = JsonUtil.getString(data, "toastType", "modded");
+            String toastId = JsonUtil.getString(data, "toastId", "");
+            if ("system".equals(toastType) && WARN_SYSTEM_TOAST_IDS.contains(toastId)) {
+                severity = "WARN";
+            }
+            recordAndPublish("toast", "toast_" + toastType, severity, data);
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Error capturing ToastAddEvent: {}", t.toString());
+        }
+    }
+
+    @SubscribeEvent
+    public void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        resetHudDedupe();
+        try {
+            JsonObject data = buildSessionData("login", event);
+            recordAndPublish("session", "session_login", "INFO", data);
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Error capturing LoggingIn: {}", t.toString());
+        }
+    }
+
+    @SubscribeEvent
+    public void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        resetHudDedupe();
+        try {
+            JsonObject data = buildSessionData("logout", event);
+            recordAndPublish("session", "session_logout", "INFO", data);
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Error capturing LoggingOut: {}", t.toString());
+        }
+    }
+
+    @SubscribeEvent
+    public void onClientTick(ClientTickEvent.Post event) {
+        if (!ReflectionCache.HUD_OK) {
+            return;
+        }
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc == null || mc.gui == null || mc.gui.hud == null) {
+                return;
+            }
+            pollHud(mc.gui.hud);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void pollHud(Hud hud) throws IllegalAccessException {
+        int titleTime = ReflectionCache.HUD_TITLE_TIME.getInt(hud);
+        Component titleComp = (Component) ReflectionCache.HUD_TITLE.get(hud);
+        Component subtitleComp = (Component) ReflectionCache.HUD_SUBTITLE.get(hud);
+        int fadeIn = ReflectionCache.HUD_TITLE_FADE_IN != null ? ReflectionCache.HUD_TITLE_FADE_IN.getInt(hud) : 0;
+        int stay = ReflectionCache.HUD_TITLE_STAY != null ? ReflectionCache.HUD_TITLE_STAY.getInt(hud) : 0;
+        int fadeOut = ReflectionCache.HUD_TITLE_FADE_OUT != null ? ReflectionCache.HUD_TITLE_FADE_OUT.getInt(hud) : 0;
+
+        String titleText = (titleTime > 0 && titleComp != null) ? titleComp.getString() : "";
+        String subtitleText = (titleTime > 0 && subtitleComp != null) ? subtitleComp.getString() : "";
+
+        activeTitle = titleText;
+        activeSubtitle = subtitleText;
+        activeTitleTime = Math.max(0, titleTime);
+        activeFadeIn = fadeIn;
+        activeStay = stay;
+        activeFadeOut = fadeOut;
+
+        if (titleTime > 0 && (!titleText.isEmpty() || !subtitleText.isEmpty())) {
+            boolean textChanged = !titleText.equals(lastEmittedTitle) || !subtitleText.equals(lastEmittedSubtitle);
+            boolean retriggered = titleTime > lastObservedTitleTime;
+            if (textChanged || retriggered) {
+                JsonObject data = new JsonObject();
+                data.addProperty("title", titleText);
+                data.addProperty("subtitle", subtitleText);
+                data.addProperty("titleTime", titleTime);
+                data.addProperty("fadeIn", fadeIn);
+                data.addProperty("stay", stay);
+                data.addProperty("fadeOut", fadeOut);
+                recordAndPublish("title", titleText.isEmpty() ? "subtitle" : "title", "INFO", data);
+                lastEmittedTitle = titleText;
+                lastEmittedSubtitle = subtitleText;
+            }
+            lastObservedTitleTime = titleTime;
+        } else {
+            lastEmittedTitle = "";
+            lastEmittedSubtitle = "";
+            lastObservedTitleTime = 0;
+        }
+
+        int overlayTime = ReflectionCache.HUD_OVERLAY_TIME.getInt(hud);
+        Component overlayComp = (Component) ReflectionCache.HUD_OVERLAY_MSG.get(hud);
+        boolean animate = ReflectionCache.HUD_OVERLAY_ANIMATE != null && ReflectionCache.HUD_OVERLAY_ANIMATE.getBoolean(hud);
+        String overlayText = (overlayTime > 0 && overlayComp != null) ? overlayComp.getString() : "";
+
+        activeActionbar = overlayText;
+        activeActionbarTime = Math.max(0, overlayTime);
+        activeAnimateOverlay = animate;
+
+        if (overlayTime > 0 && !overlayText.isEmpty()) {
+            // Compare text only so mods that refresh identical actionbar text every tick do not spam.
+            if (!overlayText.equals(lastEmittedActionbar)) {
+                JsonObject data = new JsonObject();
+                data.addProperty("actionbar", overlayText);
+                data.addProperty("message", overlayText);
+                data.addProperty("overlayTime", overlayTime);
+                data.addProperty("animateColor", animate);
+                recordAndPublish("title", "actionbar", "INFO", data);
+                lastEmittedActionbar = overlayText;
+            }
+        } else {
+            lastEmittedActionbar = "";
+        }
+    }
+
+    private void resetHudDedupe() {
+        lastEmittedTitle = "";
+        lastEmittedSubtitle = "";
+        lastObservedTitleTime = 0;
+        lastEmittedActionbar = "";
+        activeTitle = "";
+        activeSubtitle = "";
+        activeTitleTime = 0;
+        activeActionbar = "";
+        activeActionbarTime = 0;
+    }
+
+    /**
+     * Records a stream entry into the bounded ring buffer (and specialized toast/hud buffers)
+     * and publishes it to {@link MindContext}. Public for direct unit testing.
+     */
+    public long recordEntry(String topic, String kind, String severity, JsonObject data) {
+        return recordAndPublish(topic, kind, severity, data != null ? data.deepCopy() : new JsonObject());
+    }
+
+    private long recordAndPublish(String topic, String kind, String severity, JsonObject data) {
+        long seq = seqGen.incrementAndGet();
+        long ts = System.currentTimeMillis();
+        StreamEntry entry = new StreamEntry(seq, ts, topic, kind, severity, data);
+        synchronized (lock) {
+            appendBounded(ringBuffer, entry, capacity);
+            if ("toast".equals(topic)) {
+                appendBounded(toastBuffer, entry, TOAST_BUFFER_CAPACITY);
+            } else if ("title".equals(topic)) {
+                appendBounded(hudBuffer, entry, HUD_BUFFER_CAPACITY);
+            }
+        }
+        // Publish outside lock to avoid deadlock with downstream subscribers.
+        MindContext.get().publish(topic, severity, entry.toJson());
+        return seq;
+    }
+
+    private static void appendBounded(Deque<StreamEntry> deque, StreamEntry entry, int max) {
+        if (deque.size() >= max) {
+            deque.pollFirst();
+        }
+        deque.addLast(entry);
+    }
+
+    public int clear() {
+        int cleared;
+        synchronized (lock) {
+            cleared = ringBuffer.size();
+            ringBuffer.clear();
+            toastBuffer.clear();
+            hudBuffer.clear();
+        }
+        return cleared;
+    }
+
+    private JsonObject rpcChatRecent(JsonObject params) {
+        long since = JsonUtil.getLong(params, "since", 0L);
+        int limit = Math.max(1, Math.min(capacity, JsonUtil.getInt(params, "limit", DEFAULT_CHAT_LIMIT)));
+        String search = normalizeLower(JsonUtil.getString(params, "search", null));
+        String kindFilter = normalizeLower(JsonUtil.getString(params, "kind", "chat"));
+        boolean includeToasts = JsonUtil.getBool(params, "includeToasts", false);
+        boolean includeTitles = JsonUtil.getBool(params, "includeTitles", false);
+        boolean includeSession = JsonUtil.getBool(params, "includeSession", false);
+
+        List<StreamEntry> matches = new ArrayList<>();
+        long currentLastSeq;
+        synchronized (lock) {
+            currentLastSeq = seqGen.get();
+            for (StreamEntry e : ringBuffer) {
+                if (since > 0L && e.seq() <= since) {
+                    continue;
+                }
+                if (!matchesKindFilter(e, kindFilter, includeToasts, includeTitles, includeSession)) {
+                    continue;
+                }
+                if (search != null && !matchesSearch(e, search)) {
+                    continue;
+                }
+                matches.add(e);
+            }
+        }
+
+        return pageResponse("entries", matches, since, limit, currentLastSeq);
+    }
+
+    private JsonObject rpcToastsRecent(JsonObject params) {
+        long since = JsonUtil.getLong(params, "since", 0L);
+        int limit = Math.max(1, Math.min(TOAST_BUFFER_CAPACITY, JsonUtil.getInt(params, "limit", DEFAULT_SUB_LIMIT)));
+        String typeFilter = normalizeLower(JsonUtil.getString(params, "type", null));
+        String search = normalizeLower(JsonUtil.getString(params, "search", null));
+
+        List<StreamEntry> matches = new ArrayList<>();
+        long currentLastSeq;
+        synchronized (lock) {
+            currentLastSeq = seqGen.get();
+            for (StreamEntry e : toastBuffer) {
+                if (since > 0L && e.seq() <= since) {
+                    continue;
+                }
+                if (typeFilter != null) {
+                    String t = JsonUtil.getString(e.data(), "toastType", "").toLowerCase(Locale.ROOT);
+                    if (!t.equals(typeFilter)) {
+                        continue;
+                    }
+                }
+                if (search != null && !matchesSearch(e, search)) {
+                    continue;
+                }
+                matches.add(e);
+            }
+        }
+
+        return pageResponse("toasts", matches, since, limit, currentLastSeq);
+    }
+
+    private JsonObject rpcHudMessages(JsonObject params) {
+        long since = JsonUtil.getLong(params, "since", 0L);
+        int limit = Math.max(1, Math.min(HUD_BUFFER_CAPACITY, JsonUtil.getInt(params, "limit", DEFAULT_SUB_LIMIT)));
+        boolean includeHistory = JsonUtil.getBool(params, "includeHistory", true);
+
+        JsonObject active = new JsonObject();
+        active.addProperty("title", activeTitle);
+        active.addProperty("subtitle", activeSubtitle);
+        active.addProperty("titleTime", activeTitleTime);
+        active.addProperty("fadeIn", activeFadeIn);
+        active.addProperty("stay", activeStay);
+        active.addProperty("fadeOut", activeFadeOut);
+        active.addProperty("actionbar", activeActionbar);
+        active.addProperty("actionbarTime", activeActionbarTime);
+        active.addProperty("animateActionbarColor", activeAnimateOverlay);
+        boolean hudOk;
+        try {
+            hudOk = ReflectionCache.HUD_OK;
+        } catch (Throwable ignored) {
+            hudOk = false;
+        }
+        active.addProperty("reflectionOk", hudOk);
+
+        List<StreamEntry> matches = new ArrayList<>();
+        long currentLastSeq;
+        synchronized (lock) {
+            currentLastSeq = seqGen.get();
+            if (includeHistory) {
+                for (StreamEntry e : hudBuffer) {
+                    if (since > 0L && e.seq() <= since) {
+                        continue;
+                    }
+                    matches.add(e);
+                }
+            }
+        }
+
+        JsonObject out = pageResponse("history", matches, since, limit, currentLastSeq);
+        out.add("active", active);
+        return out;
+    }
+
+    private JsonObject rpcChatClear(JsonObject params) {
+        int cleared = clear();
+        JsonObject out = JsonUtil.ok();
+        out.addProperty("cleared", cleared);
+        out.addProperty("lastSeq", seqGen.get());
+        return out;
+    }
+
+    private JsonObject rpcChatSend(JsonObject params) {
+        String raw = JsonUtil.getString(params, "message", null);
+        if (raw == null) {
+            raw = JsonUtil.getString(params, "text", null);
+        }
+        if (raw == null) {
+            raw = JsonUtil.getString(params, "command", null);
+        }
+        if (raw == null || raw.isBlank()) {
+            return JsonUtil.err("INVALID_PARAMS", "message is required");
+        }
+        String message = raw.trim();
+        boolean isCommand = message.startsWith("/");
+        if (!isCommand && message.length() > MAX_VANILLA_CHAT_LEN) {
+            return JsonUtil.err("MESSAGE_TOO_LONG", "Chat message exceeds " + MAX_VANILLA_CHAT_LEN + " characters");
+        }
+        if (isCommand && message.length() > MAX_COMMAND_LEN) {
+            return JsonUtil.err("COMMAND_TOO_LONG", "Command exceeds " + MAX_COMMAND_LEN + " characters");
+        }
+
+        Minecraft mc;
+        try {
+            mc = Minecraft.getInstance();
+        } catch (Throwable t) {
+            return JsonUtil.err("CLIENT_UNAVAILABLE", "Minecraft client instance unavailable");
+        }
+        if (mc == null) {
+            return JsonUtil.err("CLIENT_UNAVAILABLE", "Minecraft client instance is null");
+        }
+
+        if (mc.isSameThread()) {
+            return executeChatSendOnMainThread(mc, message, isCommand);
+        }
+
+        CompletableFuture<JsonObject> future = new CompletableFuture<>();
+        mc.execute(() -> {
+            try {
+                future.complete(executeChatSendOnMainThread(mc, message, isCommand));
+            } catch (Throwable t) {
+                future.complete(JsonUtil.err("SEND_FAILED", t.toString()));
+            }
+        });
+        try {
+            return future.get(5L, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return JsonUtil.err("TIMEOUT", "Timed out dispatching chat.send on client thread: " + e.getMessage());
+        }
+    }
+
+    private JsonObject executeChatSendOnMainThread(Minecraft mc, String message, boolean isCommand) {
+        ClientPacketListener conn = mc.getConnection();
+        if (conn == null || mc.player == null) {
+            return JsonUtil.err("NOT_IN_WORLD", "No active world connection");
+        }
+        if (isCommand) {
+            String cmd = message.substring(1).trim();
+            if (cmd.isEmpty()) {
+                return JsonUtil.err("INVALID_PARAMS", "Command body is empty");
+            }
+            conn.sendCommand(cmd);
+            JsonObject recorded = new JsonObject();
+            recorded.addProperty("direction", "outgoing");
+            recorded.addProperty("message", "/" + cmd);
+            recorded.addProperty("isCommand", true);
+            recorded.addProperty("source", "rpc");
+            recordAndPublish("chat", "command_outgoing", "INFO", recorded);
+
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("type", "command");
+            out.addProperty("message", "/" + cmd);
+            return out;
+        }
+        conn.sendChat(message);
+        JsonObject recorded = new JsonObject();
+        recorded.addProperty("direction", "outgoing");
+        recorded.addProperty("message", message);
+        recorded.addProperty("isCommand", false);
+        recorded.addProperty("source", "rpc");
+        recordAndPublish("chat", "chat_outgoing", "INFO", recorded);
+
+        JsonObject out = JsonUtil.ok();
+        out.addProperty("type", "chat");
+        out.addProperty("message", message);
+        return out;
+    }
+
+    private JsonObject pageResponse(String arrayKey, List<StreamEntry> matches, long since, int limit, long currentLastSeq) {
+        boolean hasMore = false;
+        List<StreamEntry> page;
+        if (since > 0L) {
+            if (matches.size() > limit) {
+                page = matches.subList(0, limit);
+                hasMore = true;
+            } else {
+                page = matches;
+            }
+        } else {
+            if (matches.size() > limit) {
+                page = matches.subList(matches.size() - limit, matches.size());
+                hasMore = true;
+            } else {
+                page = matches;
+            }
+        }
+
+        JsonArray arr = new JsonArray();
+        long nextSince = since > 0L ? since : currentLastSeq;
+        for (StreamEntry e : page) {
+            arr.add(e.toJson());
+            if (e.seq() > nextSince) {
+                nextSince = e.seq();
+            }
+        }
+        if (since <= 0L && currentLastSeq > nextSince) {
+            nextSince = currentLastSeq;
+        }
+
+        JsonObject out = JsonUtil.ok();
+        out.add(arrayKey, arr);
+        out.addProperty("count", arr.size());
+        out.addProperty("lastSeq", currentLastSeq);
+        out.addProperty("nextSince", nextSince);
+        out.addProperty("hasMore", hasMore);
+        return out;
+    }
+
+    private static boolean matchesKindFilter(
+            StreamEntry e,
+            String kindFilter,
+            boolean includeToasts,
+            boolean includeTitles,
+            boolean includeSession
+    ) {
+        if ("all".equals(kindFilter)) {
+            return true;
+        }
+        if ("toast".equals(kindFilter)) {
+            return "toast".equals(e.topic());
+        }
+        if ("title".equals(kindFilter) || "hud".equals(kindFilter)) {
+            return "title".equals(e.topic());
+        }
+        if ("session".equals(kindFilter)) {
+            return "session".equals(e.topic());
+        }
+        if ("player".equals(kindFilter)) {
+            return "chat_player".equals(e.kind());
+        }
+        if ("system".equals(kindFilter)) {
+            return "chat_system".equals(e.kind()) || "chat_overlay".equals(e.kind());
+        }
+        if ("outgoing".equals(kindFilter)) {
+            return "chat_outgoing".equals(e.kind()) || "command_outgoing".equals(e.kind());
+        }
+        // Default "chat" filter includes chat entries plus any explicitly requested extra topics.
+        if ("chat".equals(e.topic())) {
+            return true;
+        }
+        if (includeToasts && "toast".equals(e.topic())) {
+            return true;
+        }
+        if (includeTitles && "title".equals(e.topic())) {
+            return true;
+        }
+        return includeSession && "session".equals(e.topic());
+    }
+
+    private static boolean matchesSearch(StreamEntry e, String needle) {
+        if (e.kind().toLowerCase(Locale.ROOT).contains(needle)) {
+            return true;
+        }
+        return e.data().toString().toLowerCase(Locale.ROOT).contains(needle);
+    }
+
+    private JsonObject describeToast(Toast toast) {
+        JsonObject out = new JsonObject();
+        out.addProperty("toastClass", toast.getClass().getName());
+        out.addProperty("simpleName", toast.getClass().getSimpleName());
+        out.addProperty("width", toast.width());
+        out.addProperty("height", toast.height());
+        Object token = toast.getToken();
+        if (token != null && token != Toast.NO_TOKEN && !(token instanceof SystemToast.SystemToastId)) {
+            out.addProperty("token", token.toString());
+        }
+
+        if (toast instanceof AdvancementToast advToast) {
+            out.addProperty("toastType", "advancement");
+            populateAdvancementToast(advToast, out);
+        } else if (toast instanceof RecipeToast recipeToast) {
+            out.addProperty("toastType", "recipe");
+            populateRecipeToast(recipeToast, out);
+        } else if (toast instanceof SystemToast sysToast) {
+            out.addProperty("toastType", "system");
+            populateSystemToast(sysToast, out);
+        } else if (toast instanceof TutorialToast tutToast) {
+            out.addProperty("toastType", "tutorial");
+            populateTutorialToast(tutToast, out);
+        } else {
+            out.addProperty("toastType", "modded");
+            populateGenericToast(toast, out);
+        }
+        return out;
+    }
+
+    private void populateAdvancementToast(AdvancementToast toast, JsonObject out) {
+        try {
+            if (ReflectionCache.ADV_HOLDER != null) {
+                Object holderObj = ReflectionCache.ADV_HOLDER.get(toast);
+                if (holderObj instanceof AdvancementHolder holder) {
+                    out.addProperty("advancementId", holder.id().toString());
+                    DisplayInfo display = holder.value().display().orElse(null);
+                    if (display != null) {
+                        out.addProperty("title", display.title().getString());
+                        out.addProperty("description", display.description().getString());
+                        out.addProperty("frame", display.type().name().toLowerCase(Locale.ROOT));
+                        out.addProperty("showToast", display.showToast());
+                        out.addProperty("announceToChat", display.announceToChat());
+                    }
+                }
+            }
+            if (ReflectionCache.ADV_ICON != null) {
+                Object iconObj = ReflectionCache.ADV_ICON.get(toast);
+                if (iconObj instanceof ItemStack stack && !stack.isEmpty()) {
+                    out.addProperty("iconItem", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                    out.addProperty("iconName", stack.getHoverName().getString());
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void populateRecipeToast(RecipeToast toast, JsonObject out) {
+        try {
+            if (ReflectionCache.RECIPE_ITEMS == null) {
+                return;
+            }
+            Object raw = ReflectionCache.RECIPE_ITEMS.get(toast);
+            if (!(raw instanceof List<?> list)) {
+                return;
+            }
+            out.addProperty("recipeCount", list.size());
+            JsonArray items = new JsonArray();
+            int start = Math.max(0, list.size() - 5);
+            for (int i = start; i < list.size(); i++) {
+                Object entry = list.get(i);
+                if (entry == null) {
+                    continue;
+                }
+                JsonObject itemObj = new JsonObject();
+                try {
+                    java.lang.reflect.Method unlockedMethod = entry.getClass().getDeclaredMethod("unlockedItem");
+                    unlockedMethod.setAccessible(true);
+                    Object unlocked = unlockedMethod.invoke(entry);
+                    if (unlocked instanceof ItemStack stack && !stack.isEmpty()) {
+                        itemObj.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                        itemObj.addProperty("name", stack.getHoverName().getString());
+                    }
+                    java.lang.reflect.Method categoryMethod = entry.getClass().getDeclaredMethod("categoryItem");
+                    categoryMethod.setAccessible(true);
+                    Object category = categoryMethod.invoke(entry);
+                    if (category instanceof ItemStack catStack && !catStack.isEmpty()) {
+                        itemObj.addProperty("categoryItem", BuiltInRegistries.ITEM.getKey(catStack.getItem()).toString());
+                    }
+                } catch (Throwable ignored) {
+                }
+                if (itemObj.size() > 0) {
+                    items.add(itemObj);
+                }
+            }
+            out.add("items", items);
+            out.addProperty("title", "New Recipes Unlocked");
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void populateSystemToast(SystemToast toast, JsonObject out) {
+        try {
+            if (ReflectionCache.SYS_ID != null) {
+                Object idObj = ReflectionCache.SYS_ID.get(toast);
+                String name = idObj != null
+                        ? ReflectionCache.SYSTEM_TOAST_ID_NAMES.getOrDefault(idObj, idObj.toString())
+                        : "UNKNOWN";
+                out.addProperty("toastId", name);
+            }
+            if (ReflectionCache.SYS_TITLE_LINES != null) {
+                out.addProperty("title", joinFormattedLines(ReflectionCache.SYS_TITLE_LINES.get(toast)));
+            }
+            if (ReflectionCache.SYS_MESSAGE_LINES != null) {
+                out.addProperty("description", joinFormattedLines(ReflectionCache.SYS_MESSAGE_LINES.get(toast)));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void populateTutorialToast(TutorialToast toast, JsonObject out) {
+        try {
+            if (ReflectionCache.TUT_ICON != null) {
+                Object icon = ReflectionCache.TUT_ICON.get(toast);
+                if (icon != null) {
+                    out.addProperty("icon", icon.toString());
+                }
+            }
+            if (ReflectionCache.TUT_LINES != null) {
+                out.addProperty("title", joinFormattedLines(ReflectionCache.TUT_LINES.get(toast)));
+            }
+            if (ReflectionCache.TUT_PROGRESSABLE != null) {
+                out.addProperty("progressable", ReflectionCache.TUT_PROGRESSABLE.getBoolean(toast));
+            }
+            if (ReflectionCache.TUT_PROGRESS != null) {
+                out.addProperty("progress", ReflectionCache.TUT_PROGRESS.getFloat(toast));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void populateGenericToast(Toast toast, JsonObject out) {
+        Class<?> cls = toast.getClass();
+        int depth = 0;
+        while (cls != null && cls != Object.class && depth++ < 3) {
+            for (Field f : cls.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers())) {
+                    continue;
+                }
+                String lower = f.getName().toLowerCase(Locale.ROOT);
+                if (!lower.contains("title") && !lower.contains("header")
+                        && !lower.contains("message") && !lower.contains("desc")
+                        && !lower.contains("text") && !lower.contains("line")) {
+                    continue;
+                }
+                try {
+                    f.setAccessible(true);
+                    Object v = f.get(toast);
+                    if (v instanceof Component c) {
+                        out.addProperty(f.getName(), c.getString());
+                    } else if (v instanceof String s && !s.isEmpty()) {
+                        out.addProperty(f.getName(), s);
+                    } else if (v instanceof List<?> list && !list.isEmpty() && list.getFirst() instanceof FormattedCharSequence) {
+                        out.addProperty(f.getName(), joinFormattedLines(list));
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            cls = cls.getSuperclass();
+        }
+    }
+
+    private JsonObject buildSessionData(String action, ClientPlayerNetworkEvent event) {
+        JsonObject data = new JsonObject();
+        data.addProperty("action", action);
+        if (event != null && event.getPlayer() != null) {
+            data.addProperty("playerName", event.getPlayer().getName().getString());
+            if (event.getPlayer().getUUID() != null) {
+                data.addProperty("playerUuid", event.getPlayer().getUUID().toString());
+            }
+        }
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc != null) {
+                boolean sp = mc.hasSingleplayerServer();
+                data.addProperty("singleplayer", sp);
+                if (sp && mc.getSingleplayerServer() != null) {
+                    data.addProperty("worldName", mc.getSingleplayerServer().getWorldData().getLevelName());
+                } else {
+                    ServerData sd = mc.getCurrentServer();
+                    if (sd != null) {
+                        data.addProperty("serverName", sd.name);
+                        data.addProperty("serverIp", sd.ip);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return data;
+    }
+
+    private static String joinFormattedLines(Object listObj) {
+        if (!(listObj instanceof List<?> list) || list.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Object item : list) {
+            if (item instanceof FormattedCharSequence seq) {
+                if (sb.length() > 0) {
+                    sb.append('\n');
+                }
+                sb.append(formattedToString(seq));
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Converts a MC 26.4 {@link FormattedCharSequence} into a plain string.
+     */
+    public static String formattedToString(FormattedCharSequence seq) {
+        if (seq == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        seq.accept((index, style, codePoint) -> {
+            sb.appendCodePoint(codePoint);
+            return true;
+        });
+        return sb.toString();
+    }
+
+    private static String normalizeLower(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+        }
+        return s.trim().toLowerCase(Locale.ROOT);
+    }
+}

@@ -1,0 +1,10 @@
+.gradle/
+.gradle-dist/
+build/
+run/
+run-*/
+__pycache__/
+*.pyc
+.oalgomind-session.json
+qa_outputs/
+*.log

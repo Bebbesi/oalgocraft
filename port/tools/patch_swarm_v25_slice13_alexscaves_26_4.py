@@ -23,8 +23,11 @@ Group B — Eliminates 2/9 CommonHooks foreign-entity SynchedEntityData warnings
      - Wires `Citadel.<init>` -> `registerCitadel(bus)` and `ACAttachmentRegistry.<clinit>` ->
        `registerFallBlockTime(DEF_REG)`.
      - Migrates `com/github/alexthe666/citadel/mixin/LivingEntityMixin` and
-       `com/github/alexmodguy/alexscaves/mixin/FallingBlockEntityMixin` off `SynchedEntityData.defineId`
-       (preserves legacy `"CitadelData"` read migration in `LivingEntityMixin.citadel_readAdditional`).
+       `com/github/alexmodguy/alexscaves/mixin/FallingBlockEntityMixin` off `SynchedEntityData.defineId`,
+       and removes the dead `CITADEL_DATA` / `FALL_BLOCK_TIME` `EntityDataAccessor` fields so Mixin does
+       not copy `@MixinMerged` `EntityDataAccessor` fields onto `LivingEntity` / `FallingBlockEntity`
+       (which still triggers `CommonHooks.verifyEntityDataAccessorRegistration`).
+       (Preserves legacy `"CitadelData"` read migration in `LivingEntityMixin.citadel_readAdditional`).
 
 Group C — Verified P0/P1 Bytecode Fixes (EXPAND_FRAMES + COMPUTE_MAXS + explicit F_NEW frames, NO COMPUTE_FRAMES):
   7. `citadel/client/gui/EntityLinkButton.extractContents`: fixes double-translated/scaled `enableScissor` -> `(4,4,20,20)`.
@@ -909,10 +912,11 @@ public class PatchSlice13AlexsCaves {
 
     static boolean patchLivingEntityMixin(ClassNode cn) {
         MethodNode clinit = findMethod(cn, "<clinit>", "()V");
-        if (!hasCall(clinit, "net/minecraft/network/syncher/SynchedEntityData", "defineId")) return false;
-        for (FieldNode fn : cn.fields) {
-            if (fn.name.equals("CITADEL_DATA")) fn.access &= ~Opcodes.ACC_FINAL;
-        }
+        boolean hasDefineId = clinit != null && hasCall(clinit, "net/minecraft/network/syncher/SynchedEntityData", "defineId");
+        boolean removedField = cn.fields.removeIf(fn -> fn.name.equals("CITADEL_DATA")
+                && fn.desc.equals("Lnet/minecraft/network/syncher/EntityDataAccessor;"));
+        if (!hasDefineId && !removedField) return false;
+        if (!hasDefineId) return true;
         clinit.instructions.clear();
         clinit.tryCatchBlocks.clear();
         clinit.instructions.add(new InsnNode(Opcodes.RETURN));
@@ -963,10 +967,11 @@ public class PatchSlice13AlexsCaves {
 
     static boolean patchFallingBlockEntityMixin(ClassNode cn) {
         MethodNode clinit = findMethod(cn, "<clinit>", "()V");
-        if (!hasCall(clinit, "net/minecraft/network/syncher/SynchedEntityData", "defineId")) return false;
-        for (FieldNode fn : cn.fields) {
-            if (fn.name.equals("FALL_BLOCK_TIME")) fn.access &= ~Opcodes.ACC_FINAL;
-        }
+        boolean hasDefineId = clinit != null && hasCall(clinit, "net/minecraft/network/syncher/SynchedEntityData", "defineId");
+        boolean removedField = cn.fields.removeIf(fn -> fn.name.equals("FALL_BLOCK_TIME")
+                && fn.desc.equals("Lnet/minecraft/network/syncher/EntityDataAccessor;"));
+        if (!hasDefineId && !removedField) return false;
+        if (!hasDefineId) return true;
         clinit.instructions.clear();
         clinit.tryCatchBlocks.clear();
         clinit.instructions.add(new InsnNode(Opcodes.RETURN));

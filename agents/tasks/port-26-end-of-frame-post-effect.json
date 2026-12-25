@@ -1,0 +1,11 @@
+{
+  "id": "port-26-end-of-frame-post-effect",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Skip missing vanilla minecraft:end_of_frame post-effect warning on client boot",
+  "description": "Vanilla MC 26.4 GameRenderer.update() unconditionally appends END_OF_FRAME_POST_EFFECT (minecraft:end_of_frame) to requestedPostEffects even though MC 26.4 ships no assets/minecraft/post_effect/end_of_frame.json. Redirect ShaderManager.isPostEffectValid inside GameRenderer.preparePostEffects so missing minecraft:end_of_frame returns false quietly (marking it failed until the next resource reload) while preserving resource-pack-provided end_of_frame.json files.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "oalgocraft-client-1.0.0-mc26.4.jar should be rebuilt by w4-pr after #864, #865, and this PR merge."
+}

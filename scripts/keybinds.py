@@ -48,8 +48,10 @@ OVERRIDES = {
     "key_key.mekanism.feet_mode": U,
     # J: Nourished diet screen keeps J; Alt+J is journeymap.map_toggle_alt
     "key_key.nourished.editDietScreen": U,
-    # K: Iris shader toggle keeps K
+    # K: Iris shader toggle keeps K; Puffish Skills uses K by default.
+    # Sky Aesthetics editor is a pack-author tool accessible via `/skyaesthetics editor`, so leave unbound.
     "key_quark.keybind.lock_rotation": "key.keyboard.k:ALT",
+    "key_key.sky_aesthetics.open_editor": U,
     # N: Mekanism item mode keeps N; Ctrl+N is journeymap.create_waypoint
     # Alt+U is curios.open.desc; Ctrl+U is tacz.unload.desc; Alt+Y is easy_villagers.cycle_trades
     "key_key.mekanismadditions.voice": U,

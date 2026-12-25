@@ -1,0 +1,11 @@
+{
+  "id": "port-26-jei-stations-panel",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Keep the JEI list of crafting stations on screen",
+  "description": "JEI lists every block that can make a recipe in a panel on the left of the recipe window. The pack has so many crafting tables that the panel grew past the edge of the screen and hid its first stations. OalgoCraft Client now shows the stations that fit in six columns and leaves the rest out.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The stations left out are the last ones in JEI's order, mostly wood variants of crafting tables."
+}

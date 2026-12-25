@@ -163,6 +163,14 @@ class Files(unittest.TestCase):
         broken[40] ^= 0xFF
         self.bad(cov.check_png, "b.png", bytes(broken))
 
+    def test_nbt(self):
+        nbt = b"\x0a\x00\x00\x00"
+        self.ok(cov.check_nbt, "a.nbt", gzip.compress(nbt))
+        self.ok(cov.check_nbt, "raw.nbt", nbt)
+        self.bad(cov.check_nbt, "bad.nbt", b"not nbt at all")
+        self.bad(cov.check_nbt, "badgz.nbt", b"\x1f\x8bcorrupt")
+        self.bad(cov.check_nbt, "trunc.nbt", gzip.compress(b"\x0a\x00\x05ab"))
+
     def test_markdown_and_html_links(self):
         self.file("there.md", "x")
         self.ok(cov.check_markdown, "a.md", "[ok](there.md) [web](https://example.com) `[not](a-link.md)`")

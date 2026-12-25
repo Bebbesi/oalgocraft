@@ -388,6 +388,24 @@ def check_xz(path):
     lzma.decompress(open(path, "rb").read())
 
 
+def check_nbt(path):
+    """Minecraft NBT structure/schematic: optional gzip wrapper around a TAG_Compound root."""
+    import gzip
+    raw = open(path, "rb").read()
+    if raw[:2] == b"\x1f\x8b":
+        try:
+            data = gzip.decompress(raw)
+        except (OSError, EOFError, zlib.error) as e:
+            raise Bad(f"corrupt gzip NBT: {e}")
+    else:
+        data = raw
+    if len(data) < 4 or data[0] != 0x0A:
+        raise Bad("not a valid NBT compound")
+    name_len = struct.unpack(">H", data[1:3])[0]
+    if 3 + name_len >= len(data) or data[-1] != 0x00:
+        raise Bad("truncated or unterminated NBT compound")
+
+
 def pinned():
     out = {}
     if os.path.exists(PINNED):
@@ -480,6 +498,7 @@ RULES = [
     ("*.png", check_png),
     ("*.ico", check_ico),
     ("*.ogg", check_ogg),
+    ("*.nbt", check_nbt),
     ("*.txt", check_text),
     ("*.jexl", check_text),
     ("*.etag", check_text),
