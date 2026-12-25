@@ -6,8 +6,9 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 5, 6, 7 on MC 26.4:
     backed by WeakHashMap<SavedDataStorage, Map<String, SavedDataType<?>>> + CompoundTag.CODEC.xmap.
 2.  Nested common-storage-lib-data-neoforge-1.21.1-0.0.10.jar (kept ZIP_STORED):
     - BlockEntityMixin.csl_data$syncAllAttachments: skip sendToPlayersTrackingChunk when syncData() empty.
-    - NeoDataLib.syncAttachmentsToEntities: send event.getTarget() instead of event.getEntity() (player),
-      and skip when syncData() empty.
+    - NeoDataLib.syncAttachmentsToEntities: keep event.getEntity() (the ServerPlayer, guarded
+      with instanceof ServerPlayer) and pass event.getTarget() to EntitySyncAllPacket.of(...),
+      skipping when syncData() is empty.
 3.  FlagColor.fromBytes: unsigned shift (>>> 4) & 0x0F (fixes signed negative index AIOOBE).
 4.  Pass22Compat: clampFloat returns 0f for NaN/Infinity; clampInt guards max < min.
 5.  ServerLevelMixin.tickChunk: ProfilerFiller.popPush -> push (fixes profiler stack underflow).
@@ -1737,48 +1738,58 @@ public class PatchAdAstraCore {
 
     static byte[] patchCslNeoDataLib(byte[] raw) throws Exception {
         ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "csl_neo")) return raw;
+        if (hasMarker(cn, "csl_neo_v2")) return raw;
         MethodNode m = findMethod(cn, "syncAttachmentsToEntities", null);
         if (m == null) throw new IllegalStateException("syncAttachmentsToEntities missing");
-        String pktCls = "earth/terrarium/common_storage_lib/data/network/EntitySyncAllPacket";
-        int nfix = 0;
-        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && "getEntity".equals(mi.name) && mi.owner.endsWith("StartTracking")) {
-                mi.name = "getTarget";
-                mi.desc = "()L" + ENTITY + ";";
-                nfix++;
-            }
-            if (n instanceof MethodInsnNode mi && "sendToPlayer".equals(mi.name) && mi.owner.endsWith("PacketDistributor")) {
-                AbstractInsnNode a1 = prevReal(n.getPrevious()); // anewarray
-                AbstractInsnNode a2 = a1 != null ? prevReal(a1.getPrevious()) : null; // iconst_0
-                if (a1 != null && a1.getOpcode() == Opcodes.ANEWARRAY && a2 != null && a2.getOpcode() == Opcodes.ICONST_0) {
-                    m.instructions.set(n, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$sendEntityIfNonEmpty",
-                        "(L" + SERVER_PLAYER + ";L" + pktCls + ";)V", false));
-                    m.instructions.remove(a1);
-                    m.instructions.remove(a2);
-                    MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$sendEntityIfNonEmpty",
-                        "(L" + SERVER_PLAYER + ";L" + pktCls + ";)V", null, null);
-                    LabelNode lSkip = new LabelNode();
-                    h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                    h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, pktCls, "syncData", "()Ljava/util/List;", false));
-                    h.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "isEmpty", "()Z", true));
-                    h.instructions.add(new JumpInsnNode(Opcodes.IFNE, lSkip));
-                    h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                    h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                    h.instructions.add(new InsnNode(Opcodes.ICONST_0));
-                    h.instructions.add(new TypeInsnNode(Opcodes.ANEWARRAY, "net/minecraft/network/protocol/common/custom/CustomPacketPayload"));
-                    h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/network/PacketDistributor", "sendToPlayer",
-                        "(L" + SERVER_PLAYER + ";Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;[Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", false));
-                    h.instructions.add(lSkip);
-                    h.instructions.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{SERVER_PLAYER, pktCls}, 0, new Object[]{}));
-                    h.instructions.add(new InsnNode(Opcodes.RETURN));
-                    cn.methods.add(h);
-                }
-                break;
-            }
+        final String startTracking = "net/neoforged/neoforge/event/entity/player/PlayerEvent$StartTracking";
+        final String pktCls = "earth/terrarium/common_storage_lib/data/network/EntitySyncAllPacket";
+
+        m.instructions.clear();
+        m.tryCatchBlocks.clear();
+        if (m.localVariables != null) m.localVariables.clear();
+        LabelNode lEnd = new LabelNode();
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, startTracking, "getEntity", "()L" + PLAYER + ";", false));
+        m.instructions.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        m.instructions.add(new TypeInsnNode(Opcodes.INSTANCEOF, SERVER_PLAYER));
+        m.instructions.add(new JumpInsnNode(Opcodes.IFEQ, lEnd));
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        m.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, SERVER_PLAYER));
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, startTracking, "getTarget", "()L" + ENTITY + ";", false));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, pktCls, "of", "(L" + ENTITY + ";)L" + pktCls + ";", false));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$sendEntityIfNonEmpty",
+            "(L" + SERVER_PLAYER + ";L" + pktCls + ";)V", false));
+        m.instructions.add(lEnd);
+        m.instructions.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{cn.name, startTracking}, 0, new Object[]{}));
+        m.instructions.add(new InsnNode(Opcodes.RETURN));
+
+        if (findMethod(cn, "oalgo$sendEntityIfNonEmpty", "(L" + SERVER_PLAYER + ";L" + pktCls + ";)V") == null) {
+            MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$sendEntityIfNonEmpty",
+                "(L" + SERVER_PLAYER + ";L" + pktCls + ";)V", null, null);
+            LabelNode lSkip = new LabelNode();
+            h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lSkip));
+            h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lSkip));
+            h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, pktCls, "syncData", "()Ljava/util/List;", false));
+            h.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "isEmpty", "()Z", true));
+            h.instructions.add(new JumpInsnNode(Opcodes.IFNE, lSkip));
+            h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            h.instructions.add(new InsnNode(Opcodes.ICONST_0));
+            h.instructions.add(new TypeInsnNode(Opcodes.ANEWARRAY, "net/minecraft/network/protocol/common/custom/CustomPacketPayload"));
+            h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/network/PacketDistributor", "sendToPlayer",
+                "(L" + SERVER_PLAYER + ";Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;[Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", false));
+            h.instructions.add(lSkip);
+            h.instructions.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{SERVER_PLAYER, pktCls}, 0, new Object[]{}));
+            h.instructions.add(new InsnNode(Opcodes.RETURN));
+            cn.methods.add(h);
         }
-        if (nfix < 1) throw new IllegalStateException("NeoDataLib.syncAttachmentsToEntities getEntity not found");
-        addMarker(cn, "csl_neo");
+        if (!hasMarker(cn, "csl_neo")) addMarker(cn, "csl_neo");
+        addMarker(cn, "csl_neo_v2");
         MODIFIED.add("CSL:" + cn.name);
         return writeClass(cn);
     }
