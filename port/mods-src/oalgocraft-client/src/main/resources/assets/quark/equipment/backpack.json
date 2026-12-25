@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "quark:textures/misc/backpack_worn",
+        "dyeable": {
+          "color_when_undyed": -6265536
+        }
+      },
+      {
+        "texture": "quark:textures/misc/backpack_worn_overlay"
+      }
+    ]
+  }
+}

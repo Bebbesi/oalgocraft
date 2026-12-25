@@ -13,6 +13,9 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String DH_NEAR_RING_MIXIN = "com.oalgocraft.client.mixin.DhNearRingPriorityMixin";
     private static final String DH_DYNAMIC_NEAR_CLIP_MIXIN = "com.oalgocraft.client.mixin.DhDynamicLoadedRadiusMixin";
+    private static final String MALUM_ARMOR_MIXIN = "com.oalgocraft.client.mixin.MalumArmorMixin";
+    private static final String LETS_DO_ARMOR_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorMixin";
+    private static final String LETS_DO_MODEL_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorModelMixin";
     private static final String SEEDGEN_BIOME_MIXIN = "com.oalgocraft.client.mixin.SeedGenBiomeInitMixin";
     private static final String SEEDGEN_GPU_FALLBACK_MIXIN = "com.oalgocraft.client.mixin.SeedGenGpuFallbackGuardMixin";
     private static final String JEI_ASYNC_THROTTLE_MIXIN = "com.oalgocraft.client.mixin.JeiAsyncStartThrottleMixin";
@@ -30,6 +33,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
+                || MALUM_ARMOR_MIXIN.equals(mixinClassName)
+                || LETS_DO_ARMOR_MIXIN.equals(mixinClassName)
+                || LETS_DO_MODEL_MIXIN.equals(mixinClassName)
                 || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)
                 || SEEDGEN_GPU_FALLBACK_MIXIN.equals(mixinClassName)
                 || JEI_ASYNC_THROTTLE_MIXIN.equals(mixinClassName)

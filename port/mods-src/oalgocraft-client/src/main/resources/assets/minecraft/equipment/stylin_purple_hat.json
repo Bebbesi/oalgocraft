@@ -1,0 +1,16 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wildernature:textures/models/armor/stylin_purple_hat",
+        "dyeable": {}
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wildernature:textures/models/armor/stylin_purple_hat",
+        "dyeable": {}
+      }
+    ]
+  }
+}

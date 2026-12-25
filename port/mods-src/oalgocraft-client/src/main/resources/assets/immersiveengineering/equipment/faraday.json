@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "immersiveengineering:textures/models/armor/faraday_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "immersiveengineering:textures/models/armor/faraday_layer_2"
+      }
+    ]
+  }
+}

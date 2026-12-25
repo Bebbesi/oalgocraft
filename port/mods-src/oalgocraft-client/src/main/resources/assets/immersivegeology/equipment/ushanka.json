@@ -1,0 +1,9 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "immersivegeology:textures/models/armor_russian"
+      }
+    ]
+  }
+}

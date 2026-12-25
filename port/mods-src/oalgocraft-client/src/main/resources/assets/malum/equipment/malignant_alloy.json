@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "malum:textures/armor/malignant_stronghold"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "malum:textures/armor/malignant_stronghold"
+      }
+    ]
+  }
+}
