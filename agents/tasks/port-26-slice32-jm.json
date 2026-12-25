@@ -1,0 +1,13 @@
+{
+  "id": "port-26-slice32-jm",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix JourneyMap security, hang, crash, ABGR blend, SDL3, UI, IO, and API JiJ bugs",
+  "description": "Adds port/tools/patch_swarm_v25_slice32_jm_26_4.py fixing proven bugs across journeymap-neoforge-26.4-6.0.12.jar and its embedded journeymap-api-neoforge-26.4-2.0.0.jar JiJ (kept ZIP_STORED).",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_slice32_jm_26_4.py"
+  ],
+  "notes": "Wave 3 Slice 32; port/jar-patches.json intentionally untouched for batch registration by w3-qa-4."
+}
