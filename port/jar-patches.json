@@ -4531,6 +4531,12 @@
       "apply": ["--apply", "{mods}/pointblank-neoforge-26.4-2.2.0.jar"]
     },
     {
+      "script": "patch_w3_quark_slab_jei_26_4.py",
+      "jars": ["Quark-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Quark-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Quark-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_w3_rs_directional_rotate_26_4.py",
       "jars": ["RefinedStorage-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/RefinedStorage-Suite-26.4.jar"],
