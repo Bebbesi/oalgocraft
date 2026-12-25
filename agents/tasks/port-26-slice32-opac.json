@@ -1,0 +1,13 @@
+{
+  "id": "port-26-slice32-opac",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix Open Parties and Claims snapshot, API recursion, packet DoS, and protection bugs",
+  "description": "Adds port/tools/patch_swarm_v25_slice32_opac_26_4.py fixing proven bugs in open-parties-and-claims-neoforge-26.4-0.34.1.jar (PartySnapshotConverter ally UUID, IPlayerPartySystemRegisterAPI StackOverflowError, CommonEvents.onEntityMultiPlaceBlock bypass, optifine.breaks.MixinNeoForgeMob missing post hook, ServerboundPlayerConfigOptionValuePacket empty-list IOOBE, PlayerConfig.isOptionOPConfigurable SIOOBE, PacketPayloadCodec unsigned/null guard, ClientboundPartyPlayerPacket UUID equals, ClaimsManager sync isFinished & onLazyPacketsDropped, ServerParty/PartySynchronizer null ally guards, RankPartyCommand/InviteAcceptPartyCommand uncaught parse errors, ServerCore null serverData/getServer guards, PlayerConfigIO missing '=' guard, and ChunkProtection fake-player overflow / ignoreChunkEnter finally / null accessor).",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_slice32_opac_26_4.py"
+  ],
+  "notes": "Wave 3 Slice 32; port/jar-patches.json intentionally untouched for batch registration by w3-qa-4."
+}
