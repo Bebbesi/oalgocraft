@@ -18,8 +18,10 @@ Fixes proven P0/P1 bugs verified in bytecode & MC 26.4 APIs:
    8. `TeleportationAmuletItem.lambda$handleCurse$0`: uses `handler.findCurio(id, index)` instead of
       indexing flattened `getEquippedCurios()` with per-type slot index.
    9. `ClientMagicData.resetClientCastState`: null-checks `Minecraft.getInstance().player` before `.getUUID()`.
-  10. `AquiferHelper.getOrCacheStructures`: double-checks `if (!cached)` inside lock and publishes an
-      immutable `Set.copyOf` snapshot into a `volatile` field.
+  10. `AquiferHelper`: `getOrCacheStructures` double-checks `if (!cached)` inside lock and publishes
+      an immutable `Set.copyOf` snapshot into a `volatile` field; `clearCache` synchronizes on
+      `structuresToTrack` and resets `structuresInterruptingAquifers = Set.of()` (avoids
+      `UnsupportedOperationException` on `ImmutableCollection.clear()` at shutdown).
   11. `PortalManager`: null-checks `portalLookup.remove(connectedUUID)` in `killPortal`; uses
       `Objects.equals` instead of `==` on UUIDs in `lambda$tryCancelRecast$0`.
   12. `PocketDimensionSpell.onCast`: calls `maybeGeneratePocketRoom` only after `pocketLevel != null`.
@@ -605,11 +607,62 @@ public class PatchS15Irons {
         return emitVerified(cn);
     }
 
-    // 10. AquiferHelper.getOrCacheStructures: thread-safe volatile immutable snapshot
+    // 10. AquiferHelper: thread-safe volatile immutable snapshot in getOrCacheStructures + safe clearCache
+    static boolean clearCacheNeedsPatch(MethodNode clr) {
+        for (AbstractInsnNode n = clr.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi && mi.owner.equals("java/util/Set") && mi.name.equals("clear")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void rewriteAquiferClearCache(ClassNode cn, MethodNode clr) {
+        clr.instructions.clear();
+        clr.tryCatchBlocks.clear();
+        clr.localVariables = null;
+        LabelNode t0 = new LabelNode(), t1 = new LabelNode(), th = new LabelNode(), tEnd = new LabelNode();
+        clr.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "structuresToTrack", "Ljava/util/Set;"));
+        clr.instructions.add(new InsnNode(Opcodes.DUP));
+        clr.instructions.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        clr.instructions.add(new InsnNode(Opcodes.MONITORENTER));
+        clr.instructions.add(t0);
+        clr.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Set", "of", "()Ljava/util/Set;", true));
+        clr.instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, cn.name, "structuresInterruptingAquifers", "Ljava/util/Set;"));
+        clr.instructions.add(new InsnNode(Opcodes.ICONST_0));
+        clr.instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, cn.name, "cached", "Z"));
+        clr.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        clr.instructions.add(new InsnNode(Opcodes.MONITOREXIT));
+        clr.instructions.add(t1);
+        clr.instructions.add(new JumpInsnNode(Opcodes.GOTO, tEnd));
+        clr.instructions.add(th);
+        clr.instructions.add(fNew(new Object[]{
+            "net/neoforged/neoforge/event/server/ServerStoppedEvent", "java/lang/Object"
+        }, new Object[]{"java/lang/Throwable"}));
+        clr.instructions.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        clr.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        clr.instructions.add(new InsnNode(Opcodes.MONITOREXIT));
+        clr.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        clr.instructions.add(new InsnNode(Opcodes.ATHROW));
+        clr.instructions.add(tEnd);
+        clr.instructions.add(fNew(new Object[]{
+            "net/neoforged/neoforge/event/server/ServerStoppedEvent", "java/lang/Object"
+        }, new Object[]{}));
+        clr.instructions.add(new InsnNode(Opcodes.RETURN));
+        clr.tryCatchBlocks.add(new TryCatchBlockNode(t0, t1, th, null));
+        clr.tryCatchBlocks.add(new TryCatchBlockNode(th, tEnd, th, null));
+    }
+
     static byte[] patchAquiferHelper(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, F_S15)) return null;
+        MethodNode clr = findMethod(cn, "clearCache", "(Lnet/neoforged/neoforge/event/server/ServerStoppedEvent;)V");
+        if (hasField(cn, F_S15)) {
+            if (!clearCacheNeedsPatch(clr)) return null;
+            if (checkOnly) return new byte[0];
+            rewriteAquiferClearCache(cn, clr);
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
         for (FieldNode f : cn.fields) {
             if (f.name.equals("structuresInterruptingAquifers")) {
@@ -696,6 +749,7 @@ public class PatchS15Irons {
         mn.instructions.add(fNew(new Object[]{"net/minecraft/world/level/StructureManager"}, new Object[]{}));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "structuresInterruptingAquifers", "Ljava/util/Set;"));
         mn.instructions.add(new InsnNode(Opcodes.ARETURN));
+        rewriteAquiferClearCache(cn, clr);
         addMarker(cn);
         return emitVerified(cn);
     }
