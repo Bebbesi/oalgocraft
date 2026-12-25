@@ -4525,6 +4525,12 @@
       "apply": ["--apply", "{mods}/Create-Suite-26.4.jar"]
     },
     {
+      "script": "patch_w3_fs_drawer_light_26_4.py",
+      "jars": ["Titanium-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Titanium-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Titanium-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_w3_ie_split_models_26_4.py",
       "jars": ["ImmersiveEngineering-Suite-26.4.jar"],
       "check": ["--check", "{mods}/ImmersiveEngineering-Suite-26.4.jar"],
