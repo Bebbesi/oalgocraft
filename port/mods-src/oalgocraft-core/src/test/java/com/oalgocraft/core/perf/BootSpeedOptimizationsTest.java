@@ -176,5 +176,172 @@ class BootSpeedOptimizationsTest {
         }
     }
 
+    @Test
+    void stripedZipFilePoolKeepsActiveDeflatedStreamsAliveAcrossCloseAndReleasesOnClose() throws Exception {
+        Path tmp = createLargeTestArchive();
+        byte[] expected = new byte[128 * 1024];
+        for (int i = 0; i < expected.length; i++) {
+            expected[i] = (byte) ((i * 31 + 17) & 0xFF);
+        }
+        try {
+            var supplier = StripedZipFilePool.createSupplier(
+                    tmp,
+                    "assets/test/stream.ogg",
+                    () -> {
+                        throw new AssertionError("non-zero stripe should read from pooled ZipFile");
+                    });
+            // Run on a thread guaranteed to hit a non-zero pool stripe (threadId & 3 != 0).
+            java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            Thread t = runOnNonZeroStripe(() -> {
+                try {
+                    InputStream s1 = supplier.get();
+                    InputStream s2 = supplier.get();
+                    // Read first chunk from both deflated InflaterInputStreams.
+                    byte[] head1 = s1.readNBytes(16384);
+                    byte[] head2 = s2.readNBytes(16384);
+                    assertArrayEquals(java.util.Arrays.copyOf(expected, 16384), head1);
+                    assertArrayEquals(java.util.Arrays.copyOf(expected, 16384), head2);
+
+                    // Simulate server datapack reload (closeArchive) and ModelManager.apply (closeAll).
+                    StripedZipFilePool.closeArchive(tmp);
+                    StripedZipFilePool.closeAll();
+
+                    // Double-closing s1 must not prematurely close s2's backing ZipFile.
+                    s1.close();
+                    s1.close();
+
+                    byte[] tail2 = s2.readAllBytes();
+                    assertArrayEquals(java.util.Arrays.copyOfRange(expected, 16384, expected.length), tail2);
+                    s2.close();
+                } catch (Throwable ex) {
+                    failure.set(ex);
+                }
+            });
+            t.join(10_000L);
+            assertFalse(t.isAlive(), "worker thread timed out");
+            if (failure.get() != null) {
+                throw new AssertionError("stream failed across closeArchive/closeAll", failure.get());
+            }
+            // Deleting the file proves the retired ZipFile handle was closed cleanly after s2.close().
+            Files.delete(tmp);
+        } finally {
+            StripedZipFilePool.closeAll();
+            Files.deleteIfExists(tmp);
+        }
+    }
+
+    @Test
+    void stripedZipFilePoolSurvivesConcurrentCloseStress() throws Exception {
+        Path tmp = createLargeTestArchive();
+        byte[] expected = new byte[128 * 1024];
+        for (int i = 0; i < expected.length; i++) {
+            expected[i] = (byte) ((i * 31 + 17) & 0xFF);
+        }
+        try {
+            var supplier = StripedZipFilePool.createSupplier(
+                    tmp,
+                    "assets/test/stream.ogg",
+                    () -> {
+                        try {
+                            try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(tmp.toFile())) {
+                                return new java.io.ByteArrayInputStream(
+                                        zf.getInputStream(zf.getEntry("assets/test/stream.ogg")).readAllBytes());
+                            }
+                        } catch (java.io.IOException e) {
+                            throw new java.io.UncheckedIOException(e);
+                        }
+                    });
+            java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+            java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            List<Thread> readers = new ArrayList<>();
+            for (int r = 0; r < 6; r++) {
+                Thread reader = new Thread(() -> {
+                    try {
+                        for (int i = 0; i < 60 && failure.get() == null; i++) {
+                            try (InputStream in = supplier.get()) {
+                                byte[] got = in.readAllBytes();
+                                assertArrayEquals(expected, got);
+                            }
+                        }
+                    } catch (Throwable ex) {
+                        failure.compareAndSet(null, ex);
+                    }
+                }, "oalgo-zip-reader-" + r);
+                reader.start();
+                readers.add(reader);
+            }
+            Thread closer = new Thread(() -> {
+                while (!stop.get() && failure.get() == null) {
+                    StripedZipFilePool.closeArchive(tmp);
+                    StripedZipFilePool.closeAll();
+                    Thread.yield();
+                }
+            }, "oalgo-zip-closer");
+            closer.start();
+            for (Thread reader : readers) {
+                reader.join(20_000L);
+                assertFalse(reader.isAlive(), "reader timed out");
+            }
+            stop.set(true);
+            closer.join(5_000L);
+            if (failure.get() != null) {
+                throw new AssertionError("concurrent close stress failed", failure.get());
+            }
+            StripedZipFilePool.closeAll();
+            Files.delete(tmp);
+        } finally {
+            StripedZipFilePool.closeAll();
+            Files.deleteIfExists(tmp);
+        }
+    }
+
+    private static Path createLargeTestArchive() throws Exception {
+        Path tmp = Files.createTempFile("oalgo_striped_zip_large", ".zip");
+        byte[] payload = new byte[128 * 1024];
+        for (int i = 0; i < payload.length; i++) {
+            payload[i] = (byte) ((i * 31 + 17) & 0xFF);
+        }
+        byte[] padding = new byte[4 * 1024 * 1024 + 64 * 1024];
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(padding);
+        try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmp))) {
+            ZipEntry padEntry = new ZipEntry("assets/test/pad.bin");
+            padEntry.setMethod(ZipEntry.STORED);
+            padEntry.setSize(padding.length);
+            padEntry.setCompressedSize(padding.length);
+            padEntry.setCrc(crc.getValue());
+            zos.putNextEntry(padEntry);
+            zos.write(padding);
+            zos.closeEntry();
+
+            ZipEntry streamEntry = new ZipEntry("assets/test/stream.ogg");
+            streamEntry.setMethod(ZipEntry.DEFLATED);
+            zos.putNextEntry(streamEntry);
+            zos.write(payload);
+            zos.closeEntry();
+        }
+        assertTrue(Files.size(tmp) >= 4L * 1024L * 1024L);
+        return tmp;
+    }
+
+    private static Thread runOnNonZeroStripe(Runnable task) throws InterruptedException {
+        // Keep dummy threads alive briefly so the JVM hands out a threadId with (id & 3) != 0.
+        List<Thread> held = new ArrayList<>();
+        Thread chosen = null;
+        for (int i = 0; i < 8; i++) {
+            Thread candidate = new Thread(task, "oalgo-stripe-test-" + i);
+            if ((candidate.threadId() & 3L) != 0L) {
+                chosen = candidate;
+                break;
+            }
+            held.add(candidate);
+        }
+        assertNotNull(chosen, "failed to allocate thread on non-zero stripe");
+        chosen.start();
+        return chosen;
+    }
+
     private record TestEntry(Identifier name, int width, int height) implements Stitcher.Entry {}
 }
