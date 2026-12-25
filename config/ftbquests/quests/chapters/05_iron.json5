@@ -10,7 +10,7 @@
   "tags": [
     "age_05"
   ],
-  "autofocus_id": "3E897A88E66452A1",
+  "autofocus_id": "22BB60641D9645D5",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "22D66CF8F19FB087",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3D1B1A0D07F8146B",
           "type": "xp",
           "xp": 85
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "48984D81282460DB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "7B2BF2ABCE05F1B4",
           "type": "xp",
           "xp": 68
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "1F365E01689C0B62",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "4F3B760DFE3D816A",
           "type": "xp",
           "xp": 68
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "2B793431ACFC0FE5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2CC0838ED83E0A54",
           "type": "xp",
           "xp": 105
         }
@@ -376,6 +412,14 @@
       "rewards": [
         {
           "id": "7E09F9605B0713AA",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          }
+        },
+        {
+          "id": "4015EEC4F8FA4F54",
           "type": "xp",
           "xp": 105
         }
@@ -438,6 +482,15 @@
       "rewards": [
         {
           "id": "42517A97BF91BA0A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "0095597166675F55",
           "type": "xp",
           "xp": 85
         }
@@ -706,6 +759,15 @@
       "rewards": [
         {
           "id": "21236A84C00D09E8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lapis_lazuli",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "64DB77C70A6EA6A4",
           "type": "xp",
           "xp": 82
         }
@@ -738,6 +800,15 @@
       "rewards": [
         {
           "id": "7485A0552BDEA19B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lapis_lazuli",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "2F343CE6AC11D5FD",
           "type": "xp",
           "xp": 82
         }
@@ -769,6 +840,15 @@
       "rewards": [
         {
           "id": "78C6DADC1E83E4C4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lapis_lazuli",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "5E6D690E679BFAA2",
           "type": "xp",
           "xp": 82
         }
@@ -818,11 +898,12 @@
       "id": "1E2A63C03E5921C1",
       "x": 13.2,
       "y": 3.2,
-      "shape": "circle",
+      "shape": "gear",
       "icon": {
-        "id": "oalgocraft:wrought_iron_ingot",
+        "id": "aether:bronze_dungeon_key",
         "count": 1
       },
+      "size": 1.35,
       "optional": true,
       "dependencies": [
         "0F1482E2D77011C7"
@@ -838,6 +919,15 @@
       "rewards": [
         {
           "id": "58955F8CCC92F9BF",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "00F1B2818F341403",
           "type": "xp",
           "xp": 110
         }
@@ -906,6 +996,15 @@
       "rewards": [
         {
           "id": "4CB5D78094612025",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3D39EC4424CED12A",
           "type": "xp",
           "xp": 120
         }

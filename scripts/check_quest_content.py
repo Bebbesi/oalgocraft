@@ -27,7 +27,9 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
+import lzma
 import re
 import sys
 import zipfile
@@ -37,8 +39,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "quests" / "content"
 REG = ROOT / "_build" / "registry"
+CI_REG = ROOT / "ci" / "registry"
 AGES_JSON = ROOT / "config" / "oalgocraft" / "ages.json"
 INDEX_CACHE = ROOT / "_build" / "registry" / "quest_index_cache.json"
+GENERATED_CHAPTERS_DIR = ROOT / "config" / "ftbquests" / "quests" / "chapters"
 
 AGE_KEYS = ["primitive", "stone", "copper", "bronze", "iron", "medieval", "renaissance", "industrial",
             "electrical", "atomic", "futuristic", "cosmic", "divine", "dimensional", "oblivion", "singularity"]
@@ -157,9 +161,14 @@ class AgeResolver:
             except Exception as exc:  # noqa: BLE001
                 print(f"WARNING: cannot parse {AGES_JSON}: {exc}")
         for cand in (REG / "item_ages.tsv", ROOT / "_server" / "oalgocraft_dump" / "item_ages.tsv",
-                     ROOT / "oalgocraft_dump" / "item_ages.tsv"):
+                     ROOT / "oalgocraft_dump" / "item_ages.tsv", CI_REG / "item_ages.tsv.xz"):
             if cand.is_file():
-                for line in cand.read_text(encoding="utf-8", errors="replace").splitlines():
+                if cand.suffix == ".xz":
+                    with lzma.open(cand, "rt", encoding="utf-8", errors="replace") as fh:
+                        lines = fh.read().splitlines()
+                else:
+                    lines = cand.read_text(encoding="utf-8", errors="replace").splitlines()
+                for line in lines:
                     parts = line.strip().split("\t")
                     if len(parts) >= 2 and parts[1].strip().lstrip("-").isdigit():
                         self.dump[parts[0].strip()] = int(parts[1])
@@ -212,9 +221,13 @@ class AgeResolver:
 # Registry indices
 # --------------------------------------------------------------------------------------------------
 def read_lines(p: Path) -> set[str]:
-    if not p.is_file():
-        return set()
-    return {l.strip() for l in p.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip() and not l.startswith("#")}
+    if p.is_file():
+        return {l.strip() for l in p.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip() and not l.startswith("#")}
+    xz = CI_REG / (p.name + ".xz")
+    if xz.is_file():
+        with lzma.open(xz, "rt", encoding="utf-8", errors="replace") as fh:
+            return {l.strip() for l in fh if l.strip() and not l.startswith("#")}
+    return set()
 
 
 def scan_data_ids() -> tuple[set[str], set[str]]:
@@ -292,6 +305,7 @@ class Index:
         self.biomes = read_lines(REG / "biomes.txt")
         self.blocks = read_lines(REG / "blocks.txt")
         self.structures, self.advancements = scan_data_ids()
+        self.structures |= read_lines(REG / "structures.txt")
 
     def item_known(self, i: str) -> bool:
         return i in self.items or i in self.contract
@@ -303,6 +317,38 @@ class Index:
 
 # --------------------------------------------------------------------------------------------------
 TEXT_AMP = re.compile(r"&(?![0-9a-fk-or]|#[0-9A-Fa-f]{6})")
+EN_RECIPE_TYPE_IT = re.compile(
+    r"\((crafting|smelting|blasting|smoking|stonecutting|smithing|campfire|haunting|splashing|pressing|milling|"
+    r"crushing|mixing|compacting|deploying|filling|emptying|cutting|sandpaper_polishing|mechanical_crafting|"
+    r"sequenced_assembly|enriching|infusing|metallurgic_infusing|combining|sawing|purifying|injecting|"
+    r"crystallizing|dissolution|washing|reaction|painting|nucleosynthesizing|brewing|cooking|cutting_board|"
+    r"enchanting_apparatus|imbuement|ritual|spirit_infusion|casting|melting|alloying)\)\."
+)
+
+
+def stable_quest_hex(key: str) -> str:
+    raw = int.from_bytes(hashlib.sha256(("oalgocraft:" + key).encode()).digest()[:8], "big") & 0x7FFFFFFFFFFFFFFF
+    return f"{(raw or 1):016X}"
+
+
+def check_generated_chapters() -> list[str]:
+    """Verify generated Age chapter JSON5 files autofocus on aNN_start."""
+    errs: list[str] = []
+    if not GENERATED_CHAPTERS_DIR.is_dir():
+        return errs
+    for n in range(1, 17):
+        gen_ch = GENERATED_CHAPTERS_DIR / f"{n:02d}_{AGE_KEYS[n - 1]}.json5"
+        if not gen_ch.is_file():
+            continue
+        try:
+            gdoc = json.loads(gen_ch.read_text(encoding="utf-8"))
+            exp_af = stable_quest_hex(f"quest:a{n:02d}_start")
+            got_af = gdoc.get("autofocus_id")
+            if got_af != exp_af:
+                errs.append(f"{gen_ch.name}: autofocus_id is {got_af!r}, expected a{n:02d}_start ({exp_af!r})")
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"{gen_ch.name}: could not parse generated chapter JSON5 ({exc})")
+    return errs
 
 
 def text_problems(s: str) -> list[str]:
@@ -428,6 +474,13 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                 d2 = q["description_it"]
                 if not isinstance(d2, list) or not 2 <= len(d2) <= 4:
                     errors.append(f"{ctx}: 'description_it' must be a list of 2-4 strings when present")
+                else:
+                    for s in d2:
+                        chk_text(s, ctx)
+                        if isinstance(s, str):
+                            m_rt = EN_RECIPE_TYPE_IT.search(s)
+                            if m_rt:
+                                errors.append(f"{ctx}: untranslated English recipe type '({m_rt.group(1)})' in description_it")
             if q.get("category") not in ALLOWED_CATEGORIES:
                 errors.append(f"{ctx}: invalid category {q.get('category')!r}")
             if not isinstance(q.get("mandatory"), bool):
@@ -565,6 +618,23 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
         for d in dims_cfg:
             if d in idx.dimensions and d not in dims_used:
                 warnings.append(f"{fn}: ages.json dimension {d} (Age {n}) has no dimension task in this chapter")
+        # Intra-chapter duplicate icon and duplicate task item checks
+        seen_icons: dict[str, list[str]] = {}
+        seen_task_items: dict[str, list[str]] = {}
+        for q in quests:
+            qk = q.get("key", "?")
+            ic = q.get("icon")
+            if isinstance(ic, str) and ic:
+                seen_icons.setdefault(ic, []).append(qk)
+            for t in q.get("tasks", []):
+                if t.get("type") == "item" and isinstance(t.get("item"), str):
+                    seen_task_items.setdefault(t["item"], []).append(qk)
+        for ic, qks in sorted(seen_icons.items()):
+            if len(qks) > 1:
+                errors.append(f"{fn}: duplicate icon '{ic}' shared by {qks}")
+        for it, qks in sorted(seen_task_items.items()):
+            if len(qks) > 1:
+                errors.append(f"{fn}: duplicate task item '{it}' shared by {qks}")
 
     # dependency graph checks
     for key, (n, q) in all_q.items():
@@ -667,6 +737,7 @@ def main(argv: list[str] | None = None) -> int:
     resolver = AgeResolver()
     e2, warnings, stats = validate(chapters, idx, resolver, a.allow_missing_ages)
     errors += e2
+    errors += check_generated_chapters()
     errors += validate_lang_files()
     print(f"Index: {len(idx.items)} native and source-registered items (custom manifest {len(idx.kubejs_manifest)}), "
           f"{len(idx.entities)} entities, {len(idx.dimensions)} dimensions, {len(idx.structures)} structures, "

@@ -10,7 +10,7 @@
   "tags": [
     "age_09"
   ],
-  "autofocus_id": "2CBADA07395ADF10",
+  "autofocus_id": "1E4EEB38F0CE5E25",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "04B34FEC8F35E743",
+          "type": "item",
+          "item": {
+            "id": "powah:steel_energized",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "56F0397129A2EC2B",
           "type": "xp",
           "xp": 133
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "2A54ECE37F6AE1F3",
+          "type": "item",
+          "item": {
+            "id": "refinedstorage:silicon",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "61D778ED5729913C",
           "type": "xp",
           "xp": 108
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "6B1402422BF7A307",
+          "type": "item",
+          "item": {
+            "id": "refinedstorage:silicon",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "48435B957CA7B0FE",
           "type": "xp",
           "xp": 108
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "384512190866A5A5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "003DE4FD05067691",
           "type": "xp",
           "xp": 165
         }
@@ -376,6 +412,15 @@
       "rewards": [
         {
           "id": "22DD721571FC3D16",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "4F1BB18AF557FADF",
           "type": "xp",
           "xp": 165
         }
@@ -438,6 +483,15 @@
       "rewards": [
         {
           "id": "62F20BB29EF917D4",
+          "type": "item",
+          "item": {
+            "id": "enderio:energetic_alloy_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "7AAC6B3D13A59AA5",
           "type": "xp",
           "xp": 133
         }
@@ -703,6 +757,15 @@
       "rewards": [
         {
           "id": "13CC00CC8526C684",
+          "type": "item",
+          "item": {
+            "id": "powah:crystal_blazing",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3053DBF012477812",
           "type": "xp",
           "xp": 130
         }
@@ -734,6 +797,15 @@
       "rewards": [
         {
           "id": "55B7AEE6BD68A5A0",
+          "type": "item",
+          "item": {
+            "id": "powah:crystal_blazing",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "38BD4954E2284EF8",
           "type": "xp",
           "xp": 130
         }
@@ -766,6 +838,15 @@
       "rewards": [
         {
           "id": "19F8CE9B9A288901",
+          "type": "item",
+          "item": {
+            "id": "powah:crystal_blazing",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "74C0C06D132BF0FA",
           "type": "xp",
           "xp": 130
         }
@@ -838,6 +919,15 @@
       "rewards": [
         {
           "id": "1AFE15EFBA348AA9",
+          "type": "item",
+          "item": {
+            "id": "powah:energy_cable_basic",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "3ECB532DB6EF43C2",
           "type": "xp",
           "xp": 170
         }

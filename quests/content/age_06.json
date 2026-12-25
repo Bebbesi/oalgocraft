@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età Medievale",
       "description": [
         "Every expedition in the Medieval Age starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across fortified keeps and Nether fortresses."
       ],
       "description_it": [
         "Ogni spedizione nell'Età Medievale inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare carry soul lanterns",
+          "title": "Carry soul lanterns",
           "title_it": "Porta lanterne delle anime",
           "item": "minecraft:soul_lantern",
           "count": 4
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età Medievale",
       "description": [
         "Medieval steel is the defining material of the Medieval Age.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile medieval steel to outfit your workshops across fortified keeps and Nether fortresses."
       ],
       "description_it": [
         "Materiale simbolo dell'Età Medievale: l'acciaio medievale.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula l'acciaio medievale per equipaggiare le officine tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x medieval steel",
-          "title_it": "Raccogli 4x l'acciaio medievale",
+          "title_it": "Raccogli 4 lingotti d'acciaio",
           "item": "mekanism:ingot_steel",
           "count": 4
         }
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età Medievale",
       "description": [
         "Forge the Medieval Steel pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for fortified keeps and Nether fortresses."
       ],
       "description_it": [
         "Forgia il Piccone d'Acciaio Medievale per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per roccaforti medievali e fortezze del Nether."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:quartz",
+          "count": 16
+        },
+        {
           "type": "xp",
           "amount": 97
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età Medievale",
       "description": [
         "The Medieval Steel axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Medieval Steel armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia d'Acciaio Medievale abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura d'Acciaio Medievale e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età Medievale",
       "description": [
         "Use the Medieval Steel shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around fortified keeps and Nether fortresses."
       ],
       "description_it": [
         "Usa la Pala d'Acciaio Medievale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:glowstone_dust",
+          "count": 12
+        },
+        {
           "type": "xp",
           "amount": 78
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età Medievale",
       "description": [
         "Till productive farmland and clear leaves with the Medieval Steel hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Medieval Age food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Medievale.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età Medievale."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:glowstone_dust",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 78
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Medieval Age",
       "subtitle_it": "Combattimento · Età Medievale",
       "description": [
-        "A sharp Medieval Steel blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Medieval Steel blade is essential before facing blazes, wither skeletons, and cursed halls.",
+        "Pair it with Medieval Steel armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama d'Acciaio Medievale affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama d'Acciaio Medievale affilata è indispensabile contro blaze, scheletri wither e sale maledette.",
+        "Abbinala all'armatura d'Acciaio Medievale e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:golden_carrot",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 120
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Medieval Age",
       "subtitle_it": "Arma Facoltativa · Età Medievale",
       "description": [
-        "The Medieval Steel spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Medieval Steel spear trades sweeping cuts for safer reach against blazes, wither skeletons, and cursed halls.",
+        "Use its extended range to control chokepoints across fortified keeps and Nether fortresses."
       ],
       "description_it": [
-        "La Lancia d'Acciaio Medievale offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia d'Acciaio Medievale offre portata superiore per tenere a distanza blaze, scheletri wither e sale maledette.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Medieval Age",
       "subtitle_it": "Armatura 1/4 · Età Medievale",
       "description": [
-        "Start the Medieval Steel armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Medieval Steel armor set by shielding your head against blazes, wither skeletons, and cursed halls.",
+        "Completing all four Medieval Steel pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura d'Acciaio Medievale proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura d'Acciaio Medievale proteggendo la testa contro blaze, scheletri wither e sale maledette.",
+        "Completare tutti e quattro i pezzi d'Acciaio Medievale prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Medieval Age",
       "subtitle_it": "Armatura 2/4 · Età Medievale",
       "description": [
-        "The Medieval Steel chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Medieval Steel chestplate supplies the core defense of your Medieval Age kit.",
+        "Consider enchanting it before pushing deep into fortified keeps and Nether fortresses."
       ],
       "description_it": [
-        "La Corazza d'Acciaio Medievale garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza d'Acciaio Medievale fornisce la difesa principale del tuo kit dell'Età Medievale.",
+        "Valuta di incantarla prima di spingerti a fondo tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:golden_carrot",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 120
         }
@@ -416,12 +441,12 @@
       "subtitle": "Armor 3/4 · Medieval Age",
       "subtitle_it": "Armatura 3/4 · Età Medievale",
       "description": [
-        "Reinforce your stance with Medieval Steel leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Medieval Steel leggings before confronting blazes, wither skeletons, and cursed halls.",
+        "Only the Medieval Steel boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali d'Acciaio Medievale prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali d'Acciaio Medievale prima di affrontare blaze, scheletri wither e sale maledette.",
+        "Mancano solo gli Stivali d'Acciaio Medievale per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -451,12 +476,12 @@
       "subtitle": "Armor 4/4 · Medieval Age",
       "subtitle_it": "Armatura 4/4 · Età Medievale",
       "description": [
-        "Complete the Medieval Steel armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Medieval Steel armor set to stand firm against blazes, wither skeletons, and cursed halls.",
+        "Together with your Medieval Steel sword, this unlocks the Medieval Age boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura d'Acciaio Medievale e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura d'Acciaio Medievale per resistere contro blaze, scheletri wither e sale maledette.",
+        "Insieme alla Spada d'Acciaio Medievale, sblocca lo scontro col guardiano dell'Età Medievale."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -473,6 +498,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:obsidian",
+          "count": 6
+        },
         {
           "type": "xp",
           "amount": 97
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Medieval Age",
       "subtitle_it": "Scorte Facoltative · Età Medievale",
       "description": [
-        "Stock proper Medieval Age rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Medieval Age rations to sustain long outings through fortified keeps and Nether fortresses.",
+        "Balanced meals grant stronger Nourished buffs when facing blazes, wither skeletons, and cursed halls."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età Medievale per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età Medievale per sostenere lunghe uscite tra roccaforti medievali e fortezze del Nether.",
+        "Pasti variati potenziano i bonus di Nourished contro blaze, scheletri wither e sale maledette."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età Medievale",
       "description": [
         "Upgrade your workshop logistics with Medieval Age storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across fortified keeps and Nether fortresses."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Medievale.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età Medievale",
       "description": [
         "Set up repeatable Medieval Age production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating medieval steel workflows pays off across fortified keeps and Nether fortresses."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Medievale per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a l'acciaio medievale ripaga subito tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -650,11 +680,11 @@
       "subtitle": "Dimension · Medieval Age",
       "subtitle_it": "Dimensione · Età Medievale",
       "description": [
-        "Cross into The Nether once your gear is ready for tougher encounters.",
+        "Cross into The Nether once your gear is ready for blazes, wither skeletons, and cursed halls.",
         "Scout resources and landmarks unique to this Medieval Age dimension."
       ],
       "description_it": [
-        "Attraversa il portale verso il Nether quando il tuo equipaggiamento è pronto.",
+        "Attraversa il portale verso il Nether quando sei pronto contro blaze, scheletri wither e sale maledette.",
         "Scopri risorse e strutture uniche di questa dimensione dell'Età Medievale."
       ],
       "category": "Exploration",
@@ -692,12 +722,12 @@
       "subtitle": "Step 1/5 · Medieval Age",
       "subtitle_it": "Passo 1/5 · Età Medievale",
       "description": [
-        "Step 1 of 5 along the Medieval Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Mine ten blocks of obsidian to frame your gateway into the fiery Nether.",
+        "Obsidian also anchors enchanting tables and blast-resistant fortresses."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età Medievale.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Estrai dieci blocchi di ossidiana per costruire la cornice del portale del Nether.",
+        "L'ossidiana serve anche per tavoli da incantamento e mura anti-esplosione."
       ],
       "category": "Research",
       "mandatory": true,
@@ -728,12 +758,12 @@
       "subtitle": "Step 2/5 · Medieval Age",
       "subtitle_it": "Passo 2/5 · Età Medievale",
       "description": [
-        "Step 2 of 5 along the Medieval Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Pre-load a crossbow for instant burst damage against ghasts and fortress sentries.",
+        "Enchant it with Quick Charge or Piercing to dominate narrow Nether corridors."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età Medievale.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Precarica una balestra per colpire subito ghast e sentinelle delle fortezze.",
+        "Incantala con Carica Rapida o Perforazione per dominare i corridoi del Nether."
       ],
       "category": "Research",
       "mandatory": true,
@@ -752,6 +782,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 94
         }
@@ -764,12 +799,12 @@
       "subtitle": "Step 3/5 · Medieval Age",
       "subtitle_it": "Passo 3/5 · Età Medievale",
       "description": [
-        "Step 3 of 5 along the Medieval Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Raid Nether Fortresses to harvest blaze rods from fiery spawner balconies.",
+        "Blaze powder fuels brewing stands, Eyes of Ender, and high-heat metallurgy."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età Medievale.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Assalta le Fortezze del Nether per raccogliere verghe di blaze dagli spawner.",
+        "La polvere di blaze alimenta alambicchi, Occhi di Ender e forni ad alta temperatura."
       ],
       "category": "Research",
       "mandatory": true,
@@ -788,6 +823,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 94
         }
@@ -800,12 +840,12 @@
       "subtitle": "Step 4/5 · Medieval Age",
       "subtitle_it": "Passo 4/5 · Età Medievale",
       "description": [
-        "Step 4 of 5 along the Medieval Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Bring soul sand and nether wart back home to cultivate an indoor alchemy garden.",
+        "Nearly every combat potion starts with awkward potions brewed from nether wart."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età Medievale.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Riporta sabbia delle anime e verruche del Nether per creare una serra alchemica.",
+        "Quasi ogni pozione da combattimento nasce da una pozione base di verruche."
       ],
       "category": "Research",
       "mandatory": true,
@@ -824,6 +864,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 94
         }
@@ -836,12 +881,12 @@
       "subtitle": "Step 5/5 · Medieval Age",
       "subtitle_it": "Passo 5/5 · Età Medievale",
       "description": [
-        "Step 5 of 5 along the Medieval Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Set up a brewing stand for Fire Resistance, Healing, and Strength flasks.",
+        "Reliable potions turn lethal Nether and Wither fights into controlled victories."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età Medievale.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Allestisci un alambicco per pozioni di Resistenza al Fuoco, Cura e Forza.",
+        "Le pozioni giuste trasformano gli scontri nel Nether e col Wither in vittorie sicure."
       ],
       "category": "Research",
       "mandatory": true,
@@ -942,6 +987,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "waystones:return_scroll",
+          "count": 2
+        },
         {
           "type": "xp",
           "amount": 135

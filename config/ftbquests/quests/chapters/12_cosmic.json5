@@ -10,7 +10,7 @@
   "tags": [
     "age_12"
   ],
-  "autofocus_id": "31E81FF8A7441FAF",
+  "autofocus_id": "66A36EF439DCE1CB",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "3383FE95CE050440",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3DFB5AA1FF502663",
           "type": "xp",
           "xp": 169
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "7557C8FDE6E91278",
+          "type": "item",
+          "item": {
+            "id": "extendedae:entro_crystal",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "38D363C33757EE2B",
           "type": "xp",
           "xp": 138
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "134B4EDD507175D3",
+          "type": "item",
+          "item": {
+            "id": "extendedae:entro_crystal",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "0F23B4FA5CB5361C",
           "type": "xp",
           "xp": 138
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "2882CE422ECDDC63",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "67C447BB6B599E38",
           "type": "xp",
           "xp": 210
         }
@@ -376,6 +412,15 @@
       "rewards": [
         {
           "id": "5BF518DAB53AE416",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3A9C1158E6495BDC",
           "type": "xp",
           "xp": 210
         }
@@ -438,6 +483,15 @@
       "rewards": [
         {
           "id": "55D68A75D8F40CAE",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "06731AF7338B6FB5",
           "type": "xp",
           "xp": 169
         }
@@ -613,7 +667,7 @@
       "y": 3.2,
       "shape": "diamond",
       "icon": {
-        "id": "minecraft:map",
+        "id": "eternal_starlight:orb_of_prophecy",
         "count": 1
       },
       "size": 1.15,
@@ -627,7 +681,7 @@
           "id": "1BFD2205EDA0DD98",
           "type": "item",
           "item": {
-            "id": "minecraft:compass",
+            "id": "eternal_starlight:orb_of_prophecy",
             "count": 1
           },
           "consume_items": false
@@ -708,6 +762,15 @@
       "rewards": [
         {
           "id": "45CB093276252C2C",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:starlit_diamond",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "4A3860BF15276A7C",
           "type": "xp",
           "xp": 166
         }
@@ -740,6 +803,15 @@
       "rewards": [
         {
           "id": "04758464E976522B",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:starlit_diamond",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "5E0C10CFC93F8DFA",
           "type": "xp",
           "xp": 166
         }
@@ -772,6 +844,15 @@
       "rewards": [
         {
           "id": "1F8307E3365B5FD0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "3DA4328D7D696300",
           "type": "xp",
           "xp": 166
         }
@@ -879,6 +960,15 @@
       "rewards": [
         {
           "id": "2BB49688D28BD229",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "08BE2254A5366702",
           "type": "xp",
           "xp": 225
         }
@@ -907,6 +997,15 @@
       "rewards": [
         {
           "id": "5E11E838C74317DE",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6AC1E39AF100D39F",
           "type": "xp",
           "xp": 225
         }
@@ -935,6 +1034,15 @@
       "rewards": [
         {
           "id": "08A22F242E6A8770",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "131DDCCFC220C8AF",
           "type": "xp",
           "xp": 225
         }
@@ -963,6 +1071,15 @@
       "rewards": [
         {
           "id": "527679DC28216D11",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "408D7E9ABC8D081B",
           "type": "xp",
           "xp": 225
         }
@@ -974,7 +1091,7 @@
       "y": 8.2,
       "shape": "diamond",
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "eternal_starlight:seeking_eye",
         "count": 1
       },
       "size": 1.15,
@@ -992,6 +1109,15 @@
       "rewards": [
         {
           "id": "4B35613F22801E3E",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "24D944F3358763BE",
           "type": "xp",
           "xp": 225
         }
@@ -1036,6 +1162,15 @@
       "rewards": [
         {
           "id": "42C8B9DE5ECF4283",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "1B824567C8C0B0F4",
           "type": "xp",
           "xp": 320
         }

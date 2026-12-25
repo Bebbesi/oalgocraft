@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età della Singolarità",
       "description": [
         "Every expedition in the Age of Singularity starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across singularity tables and infinity arrays."
       ],
       "description_it": [
         "Ogni spedizione nell'Età della Singolarità inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra banchi della singolarità e matrici infinite."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare weave diamond lattices",
+          "title": "Weave diamond lattices",
           "title_it": "Intreccia reticoli di diamante",
           "item": "avaritia:diamond_lattice",
           "count": 2
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età della Singolarità",
       "description": [
         "Singularity core is the defining material of the Age of Singularity.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile singularity core to outfit your workshops across singularity tables and infinity arrays."
       ],
       "description_it": [
         "Materiale simbolo dell'Età della Singolarità: il nucleo della singolarità.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula il nucleo della singolarità per equipaggiare le officine tra banchi della singolarità e matrici infinite."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x singularity core",
-          "title_it": "Raccogli 4x il nucleo della singolarità",
+          "title_it": "Raccogli 4 nuclei della singolarità",
           "item": "oalgocraft:singularity_core",
           "count": 4
         }
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
         "Forge the Singularity pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for singularity tables and infinity arrays."
       ],
       "description_it": [
         "Forgia il Piccone della Singolarità per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per banchi della singolarità e matrici infinite."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "avaritia:neutron_pile",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 217
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
         "The Singularity axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Singularity armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia della Singolarità abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura della Singolarità e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
         "Use the Singularity shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around singularity tables and infinity arrays."
       ],
       "description_it": [
         "Usa la Pala della Singolarità per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra banchi della singolarità e matrici infinite."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "avaritia:diamond_lattice",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 178
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età della Singolarità",
       "description": [
         "Till productive farmland and clear leaves with the Singularity hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Age of Singularity food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa della Singolarità.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età della Singolarità."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "avaritia:diamond_lattice",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 178
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Age of Singularity",
       "subtitle_it": "Combattimento · Età della Singolarità",
       "description": [
-        "A sharp Singularity blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Singularity blade is essential before facing the final guardian of OalgoCraft.",
+        "Pair it with Singularity armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama della Singolarità affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama della Singolarità affilata è indispensabile contro il guardiano finale di OalgoCraft.",
+        "Abbinala all'armatura della Singolarità e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "avaritia:cosmic_meatballs",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 270
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Age of Singularity",
       "subtitle_it": "Arma Facoltativa · Età della Singolarità",
       "description": [
-        "The Singularity spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Singularity spear trades sweeping cuts for safer reach against the final guardian of OalgoCraft.",
+        "Use its extended range to control chokepoints across singularity tables and infinity arrays."
       ],
       "description_it": [
-        "La Lancia della Singolarità offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia della Singolarità offre portata superiore per tenere a distanza il guardiano finale di OalgoCraft.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra banchi della singolarità e matrici infinite."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Age of Singularity",
       "subtitle_it": "Armatura 1/4 · Età della Singolarità",
       "description": [
-        "Start the Singularity armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Singularity armor set by shielding your head against the final guardian of OalgoCraft.",
+        "Completing all four Singularity pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura della Singolarità proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura della Singolarità proteggendo la testa contro il guardiano finale di OalgoCraft.",
+        "Completare tutti e quattro i pezzi della Singolarità prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Age of Singularity",
       "subtitle_it": "Armatura 2/4 · Età della Singolarità",
       "description": [
-        "The Singularity chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Singularity chestplate supplies the core defense of your Age of Singularity kit.",
+        "Consider enchanting it before pushing deep into singularity tables and infinity arrays."
       ],
       "description_it": [
-        "La Corazza della Singolarità garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza della Singolarità fornisce la difesa principale del tuo kit dell'Età della Singolarità.",
+        "Valuta di incantarla prima di spingerti a fondo tra banchi della singolarità e matrici infinite."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "avaritia:cosmic_meatballs",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 270
         }
@@ -416,12 +441,12 @@
       "subtitle": "Armor 3/4 · Age of Singularity",
       "subtitle_it": "Armatura 3/4 · Età della Singolarità",
       "description": [
-        "Reinforce your stance with Singularity leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Singularity leggings before confronting the final guardian of OalgoCraft.",
+        "Only the Singularity boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali della Singolarità prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali della Singolarità prima di affrontare il guardiano finale di OalgoCraft.",
+        "Mancano solo gli Stivali della Singolarità per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -451,12 +476,12 @@
       "subtitle": "Armor 4/4 · Age of Singularity",
       "subtitle_it": "Armatura 4/4 · Età della Singolarità",
       "description": [
-        "Complete the Singularity armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Singularity armor set to stand firm against the final guardian of OalgoCraft.",
+        "Together with your Singularity sword, this unlocks the Age of Singularity boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura della Singolarità e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura della Singolarità per resistere contro il guardiano finale di OalgoCraft.",
+        "Insieme alla Spada della Singolarità, sblocca lo scontro col guardiano dell'Età della Singolarità."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -474,6 +499,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "avaritia:record_fragment",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 217
         }
@@ -481,16 +511,16 @@
     },
     {
       "key": "a16_research",
-      "title": "Condense crystal matrix",
-      "title_it": "Condensa la matrice cristallina",
+      "title": "Compress crafting tables",
+      "title_it": "Comprimi banchi da lavoro",
       "subtitle": "Research · Age of Singularity",
       "subtitle_it": "Ricerca · Età della Singolarità",
       "description": [
-        "Crystal matrix patterns prepare your workshop for true infinity crafting.",
+        "Compressing crafting tables twice is the direct prerequisite for Avaritia's 9x9 Extreme Crafting Table.",
         "This unlocks the core Age of Singularity mod progression line."
       ],
       "description_it": [
-        "La matrice cristallina prepara l'officina alla forgiatura dell'infinito.",
+        "Comprimere due volte i banchi da lavoro è il prerequisito diretto per il Tavolo Estremo 9x9 di Avaritia.",
         "Sblocca il percorso principale delle mod dell'Età della Singolarità."
       ],
       "category": "Research",
@@ -498,13 +528,13 @@
       "depends_on": [
         "a16_signature_material"
       ],
-      "icon": "avaritia:crystal_matrix",
+      "icon": "avaritia:double_compressed_crafting_table",
       "tasks": [
         {
           "type": "item",
-          "title": "Condense crystal matrix",
-          "title_it": "Condensa la matrice cristallina",
-          "item": "avaritia:crystal_matrix",
+          "title": "Compress crafting tables",
+          "title_it": "Comprimi banchi da lavoro",
+          "item": "avaritia:double_compressed_crafting_table",
           "count": 1
         }
       ],
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Age of Singularity",
       "subtitle_it": "Scorte Facoltative · Età della Singolarità",
       "description": [
-        "Stock proper Age of Singularity rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Age of Singularity rations to sustain long outings through singularity tables and infinity arrays.",
+        "Balanced meals grant stronger Nourished buffs when facing the final guardian of OalgoCraft."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età della Singolarità per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età della Singolarità per sostenere lunghe uscite tra banchi della singolarità e matrici infinite.",
+        "Pasti variati potenziano i bonus di Nourished contro il guardiano finale di OalgoCraft."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età della Singolarità",
       "description": [
         "Upgrade your workshop logistics with Age of Singularity storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across singularity tables and infinity arrays."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età della Singolarità.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra banchi della singolarità e matrici infinite."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età della Singolarità",
       "description": [
         "Set up repeatable Age of Singularity production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating singularity core workflows pays off across singularity tables and infinity arrays."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età della Singolarità per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a il nucleo della singolarità ripaga subito tra banchi della singolarità e matrici infinite."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -650,11 +680,11 @@
       "subtitle": "Dimension · Age of Singularity",
       "subtitle_it": "Dimensione · Età della Singolarità",
       "description": [
-        "Cross into The Singularity once your gear is ready for tougher encounters.",
+        "Cross into The Singularity once your gear is ready for the final guardian of OalgoCraft.",
         "Scout resources and landmarks unique to this Age of Singularity dimension."
       ],
       "description_it": [
-        "Attraversa il portale verso la Singolarità quando il tuo equipaggiamento è pronto.",
+        "Attraversa il portale verso la Singolarità quando sei pronto contro il guardiano finale di OalgoCraft.",
         "Scopri risorse e strutture uniche di questa dimensione dell'Età della Singolarità."
       ],
       "category": "Exploration",
@@ -692,12 +722,12 @@
       "subtitle": "Step 1/5 · Age of Singularity",
       "subtitle_it": "Passo 1/5 · Età della Singolarità",
       "description": [
-        "Step 1 of 5 along the Age of Singularity progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities.",
+        "Set up an ME terminal right beside it to feed massive ingredient grids smoothly."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età della Singolarità.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali.",
+        "Affiancagli un terminale ME per gestire agevolmente gli ingredienti massivi."
       ],
       "category": "Research",
       "mandatory": true,
@@ -728,12 +758,12 @@
       "subtitle": "Step 2/5 · Age of Singularity",
       "subtitle_it": "Passo 2/5 · Età della Singolarità",
       "description": [
-        "Step 2 of 5 along the Age of Singularity progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Combine diamond lattices and Nether Stars into shimmering Crystal Matrix Ingots.",
+        "They frame Neutron Collectors and anchor every Infinity recipe ahead."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età della Singolarità.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Combina reticoli di diamante e Stelle del Nether in Lingotti di Matrice Cristallina.",
+        "Costituiscono il telaio dei Collettori di Neutroni e delle ricette dell'Infinito."
       ],
       "category": "Research",
       "mandatory": true,
@@ -752,6 +782,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 214
         }
@@ -764,12 +799,12 @@
       "subtitle": "Step 3/5 · Age of Singularity",
       "subtitle_it": "Passo 3/5 · Età della Singolarità",
       "description": [
-        "Step 3 of 5 along the Age of Singularity progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Place Neutron Collectors to passively condense neutron piles out of ambient space.",
+        "Build an array of collectors early so neutronium never bottlenecks your finale."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età della Singolarità.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Posiziona i Collettori di Neutroni per condensare passivamente cumuli di neutroni.",
+        "Costruiscine una batteria presto così il neutronio non rallenti il gran finale."
       ],
       "category": "Research",
       "mandatory": true,
@@ -788,6 +823,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 214
         }
@@ -800,12 +840,12 @@
       "subtitle": "Step 4/5 · Age of Singularity",
       "subtitle_it": "Passo 4/5 · Età della Singolarità",
       "description": [
-        "Step 4 of 5 along the Age of Singularity progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Compress collected neutron piles and nuggets into ultra-dense Neutronium Ingots.",
+        "Neutronium holds Infinity Catalysts together under unimaginable energy."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età della Singolarità.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Comprimi cumuli e pepite di neutroni in lingotti di Neutronio ultra-denso.",
+        "Il neutronio tiene uniti i Catalizzatori dell'Infinito sotto energie immense."
       ],
       "category": "Research",
       "mandatory": true,
@@ -824,6 +864,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 214
         }
@@ -836,12 +881,12 @@
       "subtitle": "Step 5/5 · Age of Singularity",
       "subtitle_it": "Passo 5/5 · Età della Singolarità",
       "description": [
-        "Step 5 of 5 along the Age of Singularity progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Crown your workshop by forging a true Avaritia Infinity Ingot on the 9x9 grid.",
+        "With Infinity mastered, unite all sixteen Age relics at the Singularity seal."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età della Singolarità.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Corona la tua officina forgiando un vero Lingotto dell'Infinito sulla griglia 9x9.",
+        "Padroneggiato l'Infinito, riunisci le sedici reliquie al sigillo della Singolarità."
       ],
       "category": "Research",
       "mandatory": true,
@@ -894,7 +939,7 @@
         {
           "type": "kill",
           "title": "Defeat the Ender Guardian in the Singularity",
-          "title_it": "Sconfiggi l'Ender Guardian nella Singolarità",
+          "title_it": "Sconfiggi il Guardiano dell'End nella Singolarità",
           "entity": "cataclysm:ender_guardian",
           "custom_name": "The Singularity",
           "count": 1

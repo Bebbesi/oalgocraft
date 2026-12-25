@@ -10,7 +10,7 @@
   "tags": [
     "age_03"
   ],
-  "autofocus_id": "1863C98CAA42D616",
+  "autofocus_id": "27EB1B19CF6D6BFD",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -47,7 +47,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:spyglass",
+        "id": "spelunkery:rope_ladder",
         "count": 1
       },
       "dependencies": [
@@ -58,9 +58,10 @@
           "id": "075783774F457DAB",
           "type": "item",
           "item": {
-            "id": "minecraft:spyglass",
+            "id": "spelunkery:rope_ladder",
             "count": 1
           },
+          "count": 4,
           "consume_items": false
         }
       ],
@@ -148,6 +149,15 @@
       "rewards": [
         {
           "id": "3CE9DF7D369AA060",
+          "type": "item",
+          "item": {
+            "id": "minecraft:raw_copper",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "25D272F690364A71",
           "type": "xp",
           "xp": 61
         }
@@ -219,6 +229,15 @@
       "rewards": [
         {
           "id": "1AAE582FF12FD0A4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gravel",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "69A3061681FD6BB5",
           "type": "xp",
           "xp": 48
         }
@@ -250,6 +269,15 @@
       "rewards": [
         {
           "id": "2826EFFC259363D6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gravel",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "5DD17F7423300533",
           "type": "xp",
           "xp": 48
         }
@@ -281,6 +309,15 @@
       "rewards": [
         {
           "id": "60F6829B00EAC241",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_salmon",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6DEB3900560F170A",
           "type": "xp",
           "xp": 75
         }
@@ -375,6 +412,15 @@
       "rewards": [
         {
           "id": "1F431A20E6473C4F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_salmon",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "442DDA8F9AA9DCA3",
           "type": "xp",
           "xp": 75
         }
@@ -437,6 +483,15 @@
       "rewards": [
         {
           "id": "37B253F651B6A0B2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lapis_lazuli",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "7204FF19831C2200",
           "type": "xp",
           "xp": 61
         }
@@ -614,7 +669,7 @@
       "y": 3.2,
       "shape": "diamond",
       "icon": {
-        "id": "minecraft:map",
+        "id": "naturescompass:naturescompass",
         "count": 1
       },
       "size": 1.15,
@@ -628,7 +683,7 @@
           "id": "209FF08D4B48C1FF",
           "type": "item",
           "item": {
-            "id": "minecraft:compass",
+            "id": "naturescompass:naturescompass",
             "count": 1
           },
           "consume_items": false
@@ -708,6 +763,15 @@
       "rewards": [
         {
           "id": "2F7F0239ECF1B9A9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "62AD189124D51A67",
           "type": "xp",
           "xp": 58
         }
@@ -719,7 +783,7 @@
       "y": 5.8,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:compass",
+        "id": "minecraft:spyglass",
         "count": 1
       },
       "dependencies": [
@@ -730,7 +794,7 @@
           "id": "12E57F9E9CEC73C5",
           "type": "item",
           "item": {
-            "id": "minecraft:compass",
+            "id": "minecraft:spyglass",
             "count": 1
           },
           "consume_items": false
@@ -739,6 +803,15 @@
       "rewards": [
         {
           "id": "37BAD4EBABE6F50F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3FFD8412A7C5D2F2",
           "type": "xp",
           "xp": 58
         }
@@ -770,6 +843,15 @@
       "rewards": [
         {
           "id": "5547CA3BEF5D8B52",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "11FD9C83CA44C798",
           "type": "xp",
           "xp": 58
         }

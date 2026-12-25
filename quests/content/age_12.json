@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età Cosmica",
       "description": [
         "Every expedition in the Cosmic Age starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across quantum assemblies and alien worlds."
       ],
       "description_it": [
         "Ogni spedizione nell'Età Cosmica inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra impianti quantici e mondi alieni."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare gather entro crystals",
+          "title": "Gather entro crystals",
           "title_it": "Raccogli cristalli entro",
           "item": "extendedae:entro_crystal",
           "count": 4
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età Cosmica",
       "description": [
         "Quantum crystal is the defining material of the Cosmic Age.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile quantum crystal to outfit your workshops across quantum assemblies and alien worlds."
       ],
       "description_it": [
         "Materiale simbolo dell'Età Cosmica: il cristallo quantico.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula il cristallo quantico per equipaggiare le officine tra impianti quantici e mondi alieni."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x quantum crystal",
-          "title_it": "Raccogli 4x il cristallo quantico",
+          "title_it": "Raccogli 4 cristalli quantici",
           "item": "oalgocraft:quantum_crystal",
           "count": 4
         }
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età Cosmica",
       "description": [
         "Forge the Quantum pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for quantum assemblies and alien worlds."
       ],
       "description_it": [
         "Forgia il Piccone Quantico per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per impianti quantici e mondi alieni."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ad_astra:ostrum_ingot",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 169
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età Cosmica",
       "description": [
         "The Quantum axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Quantum armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia Quantica abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura Quantico e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età Cosmica",
       "description": [
         "Use the Quantum shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around quantum assemblies and alien worlds."
       ],
       "description_it": [
         "Usa la Pala Quantica per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra impianti quantici e mondi alieni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "extendedae:entro_crystal",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 138
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età Cosmica",
       "description": [
         "Till productive farmland and clear leaves with the Quantum hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Cosmic Age food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa Quantica.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età Cosmica."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "extendedae:entro_crystal",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 138
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Cosmic Age",
       "subtitle_it": "Combattimento · Età Cosmica",
       "description": [
-        "A sharp Quantum blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Quantum blade is essential before facing solar guardians and starlit ruins.",
+        "Pair it with Quantum armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama Quantica affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama Quantica affilata è indispensabile contro guardiani solari e rovine stellari.",
+        "Abbinala all'armatura Quantico e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:golden_apple",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 210
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Cosmic Age",
       "subtitle_it": "Arma Facoltativa · Età Cosmica",
       "description": [
-        "The Quantum spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Quantum spear trades sweeping cuts for safer reach against solar guardians and starlit ruins.",
+        "Use its extended range to control chokepoints across quantum assemblies and alien worlds."
       ],
       "description_it": [
-        "La Lancia Quantica offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia Quantica offre portata superiore per tenere a distanza guardiani solari e rovine stellari.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra impianti quantici e mondi alieni."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Cosmic Age",
       "subtitle_it": "Armatura 1/4 · Età Cosmica",
       "description": [
-        "Start the Quantum armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Quantum armor set by shielding your head against solar guardians and starlit ruins.",
+        "Completing all four Quantum pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura Quantico proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura Quantico proteggendo la testa contro guardiani solari e rovine stellari.",
+        "Completare tutti e quattro i pezzi Quantico prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Cosmic Age",
       "subtitle_it": "Armatura 2/4 · Età Cosmica",
       "description": [
-        "The Quantum chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Quantum chestplate supplies the core defense of your Cosmic Age kit.",
+        "Consider enchanting it before pushing deep into quantum assemblies and alien worlds."
       ],
       "description_it": [
-        "La Corazza Quantica garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza Quantica fornisce la difesa principale del tuo kit dell'Età Cosmica.",
+        "Valuta di incantarla prima di spingerti a fondo tra impianti quantici e mondi alieni."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:golden_apple",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 210
         }
@@ -412,16 +437,16 @@
     {
       "key": "a12_leggings",
       "title": "Quantum Leggings",
-      "title_it": "Gambali Quantico",
+      "title_it": "Gambali Quantici",
       "subtitle": "Armor 3/4 · Cosmic Age",
       "subtitle_it": "Armatura 3/4 · Età Cosmica",
       "description": [
-        "Reinforce your stance with Quantum leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Quantum leggings before confronting solar guardians and starlit ruins.",
+        "Only the Quantum boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali Quantico prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali Quantici prima di affrontare guardiani solari e rovine stellari.",
+        "Mancano solo gli Stivali Quantici per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -433,7 +458,7 @@
         {
           "type": "item",
           "title": "Craft the Quantum leggings",
-          "title_it": "Forgia i Gambali Quantico",
+          "title_it": "Forgia i Gambali Quantici",
           "item": "oalgocraft:quantum_leggings"
         }
       ],
@@ -447,16 +472,16 @@
     {
       "key": "a12_boots",
       "title": "Quantum Boots",
-      "title_it": "Stivali Quantico",
+      "title_it": "Stivali Quantici",
       "subtitle": "Armor 4/4 · Cosmic Age",
       "subtitle_it": "Armatura 4/4 · Età Cosmica",
       "description": [
-        "Complete the Quantum armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Quantum armor set to stand firm against solar guardians and starlit ruins.",
+        "Together with your Quantum sword, this unlocks the Cosmic Age boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura Quantico e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura Quantico per resistere contro guardiani solari e rovine stellari.",
+        "Insieme alla Spada Quantica, sblocca lo scontro col guardiano dell'Età Cosmica."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -468,11 +493,16 @@
         {
           "type": "item",
           "title": "Craft the Quantum boots",
-          "title_it": "Forgia gli Stivali Quantico",
+          "title_it": "Forgia gli Stivali Quantici",
           "item": "oalgocraft:quantum_boots"
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:calorite_ingot",
+          "count": 4
+        },
         {
           "type": "xp",
           "amount": 169
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Cosmic Age",
       "subtitle_it": "Scorte Facoltative · Età Cosmica",
       "description": [
-        "Stock proper Cosmic Age rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Cosmic Age rations to sustain long outings through quantum assemblies and alien worlds.",
+        "Balanced meals grant stronger Nourished buffs when facing solar guardians and starlit ruins."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età Cosmica per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età Cosmica per sostenere lunghe uscite tra impianti quantici e mondi alieni.",
+        "Pasti variati potenziano i bonus di Nourished contro guardiani solari e rovine stellari."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età Cosmica",
       "description": [
         "Upgrade your workshop logistics with Cosmic Age storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across quantum assemblies and alien worlds."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Cosmica.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra impianti quantici e mondi alieni."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età Cosmica",
       "description": [
         "Set up repeatable Cosmic Age production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating quantum crystal workflows pays off across quantum assemblies and alien worlds."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Cosmica per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a il cristallo quantico ripaga subito tra impianti quantici e mondi alieni."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -645,17 +675,17 @@
     },
     {
       "key": "a12_frontier",
-      "title": "Scout the Cosmic Age frontier",
-      "title_it": "Esplora la frontiera (Età Cosmica)",
+      "title": "Seek the Eternal Starlight portal",
+      "title_it": "Cerca il portale di Eternal Starlight",
       "subtitle": "Exploration · Cosmic Age",
       "subtitle_it": "Esplorazione · Età Cosmica",
       "description": [
-        "Survey biomes and structures across the Overworld during the Cosmic Age.",
-        "A compass anchors your route back to base after long expeditions."
+        "The Orb of Prophecy resonates with ancient starlight ruins hidden in the Overworld.",
+        "Follow its guidance alongside your interplanetary routes across Mars and beyond."
       ],
       "description_it": [
-        "Esplora biomi e strutture dell'Overworld durante l'Età Cosmica.",
-        "Una bussola garantisce sempre la via del ritorno verso la base."
+        "La Sfera della Profezia risuona con le antiche rovine stellari nascoste nell'Overworld.",
+        "Seguila mentre tracci le rotte interplanetarie verso Marte e oltre."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -663,13 +693,14 @@
         "a12_sword",
         "a12_research"
       ],
-      "icon": "minecraft:map",
+      "icon": "eternal_starlight:orb_of_prophecy",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a compass on expedition",
-          "title_it": "Porta una bussola in spedizione",
-          "item": "minecraft:compass"
+          "title": "Attune an Orb of Prophecy",
+          "title_it": "Sintonizza una Sfera della Profezia",
+          "item": "eternal_starlight:orb_of_prophecy",
+          "count": 1
         }
       ],
       "rewards": [
@@ -692,12 +723,12 @@
       "subtitle": "Step 1/5 · Cosmic Age",
       "subtitle_it": "Passo 1/5 · Età Cosmica",
       "description": [
-        "Step 1 of 5 along the Cosmic Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Mine lunar Desh ore across the Moon's craters and smelt it into aerospace ingots.",
+        "Desh unlocks Tier 2 spacecraft and upgraded orbital machinery."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età Cosmica.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Estrai il minerale di Desh nei crateri lunari e fondilo in lingotti aerospaziali.",
+        "Il Desh sblocca i razzi di livello 2 e i macchinari orbitali potenziati."
       ],
       "category": "Research",
       "mandatory": true,
@@ -728,12 +759,12 @@
       "subtitle": "Step 2/5 · Cosmic Age",
       "subtitle_it": "Passo 2/5 · Età Cosmica",
       "description": [
-        "Step 2 of 5 along the Cosmic Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Upgrade to a Desh-plated Tier 2 Rocket capable of reaching Mars and its orbit.",
+        "Double-check oxygen canisters and thermal protection before interplanetary launch."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età Cosmica.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Costruisci un Razzo di Livello 2 rivestito in Desh per raggiungere Marte e la sua orbita.",
+        "Controlla bombole d'ossigeno e protezioni prima del lancio interplanetario."
       ],
       "category": "Research",
       "mandatory": true,
@@ -752,6 +783,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "eternal_starlight:starlit_diamond",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 166
         }
@@ -764,12 +800,12 @@
       "subtitle": "Step 3/5 · Cosmic Age",
       "subtitle_it": "Passo 3/5 · Età Cosmica",
       "description": [
-        "Step 3 of 5 along the Cosmic Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Excavate Ostrum deep beneath Mars to forge Tier 3 hulls and cryo-fuel systems.",
+        "Bring pressurized reserves—Martian caves run far deeper than lunar craters."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età Cosmica.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Estrai l'Ostrum nel sottosuolo di Marte per forgiare scafi di livello 3 e sistemi criogenici.",
+        "Porta scorte d'ossigeno extra: le grotte marziane sono molto profonde."
       ],
       "category": "Research",
       "mandatory": true,
@@ -788,6 +824,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "eternal_starlight:starlit_diamond",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 166
         }
@@ -800,12 +841,12 @@
       "subtitle": "Step 4/5 · Cosmic Age",
       "subtitle_it": "Passo 4/5 · Età Cosmica",
       "description": [
-        "Step 4 of 5 along the Cosmic Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Venture into Eternal Starlight to mine luminous Starlit Diamonds.",
+        "These cosmic gems power late-game starlight gear and crystalline alloys."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età Cosmica.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Avventurati in Eternal Starlight per estrarre i luminosi Diamanti Stellati.",
+        "Queste gemme cosmiche alimentano equipaggiamenti e leghe avanzate."
       ],
       "category": "Research",
       "mandatory": true,
@@ -824,6 +865,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 16
+        },
+        {
           "type": "xp",
           "amount": 166
         }
@@ -836,12 +882,12 @@
       "subtitle": "Step 5/5 · Cosmic Age",
       "subtitle_it": "Passo 5/5 · Età Cosmica",
       "description": [
-        "Step 5 of 5 along the Cosmic Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Synthesize Advanced AE Quantum Alloy to build quantum computers and reaction chambers.",
+        "Quantum crafting unlocks massive parallel autocrafting for endgame Ages."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età Cosmica.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Sintetizza la Lega Quantica di Advanced AE per computer quantici e camere di reazione.",
+        "La lavorazione quantica sblocca l'autocrafting parallelo per le Età finali."
       ],
       "category": "Research",
       "mandatory": true,
@@ -945,6 +991,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 225
         }
@@ -980,6 +1031,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
         {
           "type": "xp",
           "amount": 225
@@ -1017,6 +1073,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 225
         }
@@ -1053,6 +1114,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 225
         }
@@ -1078,7 +1144,7 @@
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "eternal_starlight:seeking_eye",
       "tasks": [
         {
           "type": "dimension",
@@ -1088,6 +1154,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
         {
           "type": "xp",
           "amount": 225
@@ -1142,6 +1213,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
         {
           "type": "xp",
           "amount": 320

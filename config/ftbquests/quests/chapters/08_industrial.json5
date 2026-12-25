@@ -10,7 +10,7 @@
   "tags": [
     "age_08"
   ],
-  "autofocus_id": "2A0E8F5FC8B0C925",
+  "autofocus_id": "784DE22624552D0D",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -148,6 +148,15 @@
       "rewards": [
         {
           "id": "786F82A6655EAD5E",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "28E5AC788FCEC104",
           "type": "xp",
           "xp": 121
         }
@@ -219,6 +228,15 @@
       "rewards": [
         {
           "id": "7E0D156F25048445",
+          "type": "item",
+          "item": {
+            "id": "create:cogwheel",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "2F429EBCC317BB6C",
           "type": "xp",
           "xp": 98
         }
@@ -250,6 +268,15 @@
       "rewards": [
         {
           "id": "13690A441B775E1E",
+          "type": "item",
+          "item": {
+            "id": "create:cogwheel",
+            "count": 1
+          },
+          "count": 3
+        },
+        {
+          "id": "2A686235CA26F705",
           "type": "xp",
           "xp": 98
         }
@@ -281,6 +308,15 @@
       "rewards": [
         {
           "id": "70B400DC5952F48F",
+          "type": "item",
+          "item": {
+            "id": "create:builders_tea",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5978DF8976C3F1A9",
           "type": "xp",
           "xp": 150
         }
@@ -375,6 +411,15 @@
       "rewards": [
         {
           "id": "5849E78DC9270F06",
+          "type": "item",
+          "item": {
+            "id": "create:builders_tea",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6D493B9F7562E521",
           "type": "xp",
           "xp": 150
         }
@@ -437,6 +482,15 @@
       "rewards": [
         {
           "id": "5D2B5A4D8DCEBE8D",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "7C76490A0520A3D1",
           "type": "xp",
           "xp": 121
         }
@@ -614,7 +668,7 @@
       "y": 3.2,
       "shape": "diamond",
       "icon": {
-        "id": "minecraft:map",
+        "id": "create:goggles",
         "count": 1
       },
       "size": 1.15,
@@ -628,7 +682,7 @@
           "id": "139DF86DDBAC2891",
           "type": "item",
           "item": {
-            "id": "minecraft:compass",
+            "id": "create:goggles",
             "count": 1
           },
           "consume_items": false
@@ -709,6 +763,15 @@
       "rewards": [
         {
           "id": "7DAEDAC4DAB80FCB",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "52AA380E453AEDEA",
           "type": "xp",
           "xp": 118
         }
@@ -740,6 +803,15 @@
       "rewards": [
         {
           "id": "014EF3C1CE7B0C1B",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4395D6C6D90C282F",
           "type": "xp",
           "xp": 118
         }
@@ -772,6 +844,15 @@
       "rewards": [
         {
           "id": "0D15F4599C3107D8",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5991266622713CC6",
           "type": "xp",
           "xp": 118
         }
@@ -844,6 +925,15 @@
       "rewards": [
         {
           "id": "34B07650BB8DE9B0",
+          "type": "item",
+          "item": {
+            "id": "create:sweet_roll",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "03693DCF60F6D56B",
           "type": "xp",
           "xp": 155
         }

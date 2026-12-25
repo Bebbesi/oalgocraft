@@ -61,6 +61,14 @@
           "id": "4DCD24555C107CC0",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "5BEE08288DB630CC",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -94,6 +102,14 @@
           "id": "17D97012D463ACD8",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "0ACE4BD3673A1275",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -127,6 +143,14 @@
           "id": "5EAE4320B566C96A",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "5044D4A551D6BF77",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -160,6 +184,14 @@
           "id": "26FF6C3E4EC14DCA",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "74EE10B1BCFB07C6",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -193,6 +225,14 @@
           "id": "4A1CDAC7E4A77250",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "7D02E9D384544E0F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 4
+          }
         }
       ]
     },
@@ -226,6 +266,14 @@
           "id": "2991767F6B7746EE",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "7A4548C17F46ACA0",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -259,6 +307,14 @@
           "id": "05A5C81453C4DBDC",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "39A41CBCFF3FB3A8",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -292,6 +348,14 @@
           "id": "432E3F40C0D92A91",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "30F3C305EB91AC6D",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -325,6 +389,14 @@
           "id": "2DCA8CF9A09F4AEA",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "611834CAC3F09383",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -358,6 +430,14 @@
           "id": "01F4E3FF4465CAFE",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "59EBFD7AE4B6D64A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 10
+          }
         }
       ]
     },
@@ -391,6 +471,14 @@
           "id": "6B1F4AEB7F54F1E1",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "420CD99E80118A0A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 10
+          }
         }
       ]
     },
@@ -424,6 +512,14 @@
           "id": "740598280B8E0E5A",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "60BC8DBCD1594EE0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 4
+          }
         }
       ]
     },
@@ -457,6 +553,14 @@
           "id": "2E20FD503B11901B",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "4505B43AEF6E1022",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -490,6 +594,14 @@
           "id": "677E0837F546505C",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "27B3F401AD9474E0",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -523,6 +635,14 @@
           "id": "506D3AA914A5B5EC",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "6EF63488D0D3A0E8",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -556,6 +676,14 @@
           "id": "2482D9185D8293CD",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "5808FA4FA429B687",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -589,6 +717,14 @@
           "id": "1FB16D38D7A4F2B5",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "577C0C6DE21E6934",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -622,6 +758,14 @@
           "id": "31AFB7451F635FDB",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "1B19FB52CDC646C3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 4
+          }
         }
       ]
     },
@@ -655,6 +799,14 @@
           "id": "4B96844441FD0D8B",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "1CB1C8B70233DBA7",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -688,6 +840,14 @@
           "id": "363F2501B44DB0BD",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "00DEC33BBAE4C11E",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -721,6 +881,14 @@
           "id": "0589408F5E032DA4",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "162BAF98FBB7283A",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -754,6 +922,14 @@
           "id": "46F93187777797C8",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "67CDBD2E37A2BABE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 10
+          }
         }
       ]
     },
@@ -787,6 +963,14 @@
           "id": "33E08592C3877E3F",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "62B96497D1ED5018",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -820,6 +1004,14 @@
           "id": "62AD206F3BA74139",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "56DE69E057D287B8",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
         }
       ]
     },
@@ -853,6 +1045,14 @@
           "id": "0349CBD3B36ECA5D",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "3ACC382DD018C374",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 10
+          }
         }
       ]
     },
@@ -906,6 +1106,14 @@
           "id": "5ECD20D421C5A0D4",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "503B1C516E5A4BF9",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -939,6 +1147,14 @@
           "id": "297E990EA8496FBA",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "4CD98959B8A075C8",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 8
+          }
         }
       ]
     },
@@ -972,6 +1188,14 @@
           "id": "50DCD6F1DC7FA515",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "3F07E63C58572994",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1005,6 +1229,14 @@
           "id": "4D0246E288B0558B",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "3AC85BF1CFC7CBB9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
         }
       ]
     },
@@ -1038,6 +1270,14 @@
           "id": "59E32A68457E11EE",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "19F2442B5511997D",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1071,6 +1311,14 @@
           "id": "56953C81A0721685",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "4DE0993FE6C024C8",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 8
+          }
         }
       ]
     },
@@ -1104,6 +1352,14 @@
           "id": "339009C669CB9CC7",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "67440585288A17B5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1137,6 +1393,14 @@
           "id": "64DFD606865E80D7",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "7344144A8512B76E",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1170,6 +1434,14 @@
           "id": "0B59AD0FA1ECE22D",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "453431FC7B36F388",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 8
+          }
         }
       ]
     },
@@ -1203,6 +1475,14 @@
           "id": "480712572485307E",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "69F22AF677FF403B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1236,6 +1516,14 @@
           "id": "7F6407B3049452D4",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "29A5F1802A75CE0F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
         }
       ]
     },
@@ -1269,6 +1557,14 @@
           "id": "066348FB41E6C992",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "51284F5B908EBB24",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
         }
       ]
     },
@@ -1302,6 +1598,14 @@
           "id": "02A33AC0D813099D",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "05A273A76154B056",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1335,6 +1639,14 @@
           "id": "101FCC7738A28771",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "5BCE17EB3ADA9020",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 8
+          }
         }
       ]
     },
@@ -1368,6 +1680,14 @@
           "id": "163BB1230F664140",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "722A542CD1CBDC7C",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1401,6 +1721,14 @@
           "id": "64F5E0CD04478342",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "354051BFE4B7F380",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1434,6 +1762,14 @@
           "id": "2AC6D190552E7246",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "22075B5E675A8ABC",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 8
+          }
         }
       ]
     },
@@ -1467,6 +1803,14 @@
           "id": "4C1614250C6B3E9A",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "6259CC734D44C5A8",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1500,6 +1844,14 @@
           "id": "712CCB799511F60F",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "452A61DE40412341",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 6
+          }
         }
       ]
     },
@@ -1533,6 +1885,14 @@
           "id": "2EEDC1617D82A5D6",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "57B1EFAC007735FC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
         }
       ]
     },
@@ -1566,6 +1926,14 @@
           "id": "2CB9D48933B60208",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "79B5A567F58DEB1A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
         }
       ]
     },
@@ -1599,6 +1967,14 @@
           "id": "795ABC5574D9B682",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "2EE8AE3DE74B9DB4",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 6
+          }
         }
       ]
     },
@@ -1632,6 +2008,14 @@
           "id": "4A25A123BCE19BEB",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "7AC42096B7500754",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
         }
       ]
     },
@@ -1665,6 +2049,14 @@
           "id": "374B937BEE885C88",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "2A0FE3E18CDC0F02",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1698,6 +2090,14 @@
           "id": "3CF0D000F5E5ECFC",
           "type": "xp",
           "xp": 28
+        },
+        {
+          "id": "59294735D2B744C6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
         }
       ]
     }

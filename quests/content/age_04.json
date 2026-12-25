@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età del Bronzo",
       "description": [
         "Every expedition in the Bronze Age starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across bronze guilds and Bumblezone hives."
       ],
       "description_it": [
         "Ogni spedizione nell'Età del Bronzo inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare stock honey remedies",
+          "title": "Stock honey remedies",
           "title_it": "Prepara scorte di miele",
           "item": "minecraft:honey_bottle",
           "count": 4
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età del Bronzo",
       "description": [
         "Bronze is the defining material of the Bronze Age.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile bronze to outfit your workshops across bronze guilds and Bumblezone hives."
       ],
       "description_it": [
         "Materiale simbolo dell'Età del Bronzo: il bronzo.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula il bronzo per equipaggiare le officine tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x bronze",
-          "title_it": "Raccogli 4x il bronzo",
+          "title_it": "Raccogli 4 lingotti di bronzo",
           "item": "mekanism:ingot_bronze",
           "count": 4
         }
@@ -115,7 +115,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "mekanism:ingot_tin",
+          "item": "bronze:tin_ingot",
           "count": 8
         },
         {
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età del Bronzo",
       "description": [
         "Forge the Bronze pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for bronze guilds and Bumblezone hives."
       ],
       "description_it": [
         "Forgia il Piccone di Bronzo per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "bronze:tin_ingot",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 73
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età del Bronzo",
       "description": [
         "The Bronze axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Bronze armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia di Bronzo abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura di Bronzo e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età del Bronzo",
       "description": [
         "Use the Bronze shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around bronze guilds and Bumblezone hives."
       ],
       "description_it": [
         "Usa la Pala di Bronzo per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:honeycomb",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 58
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età del Bronzo",
       "description": [
         "Till productive farmland and clear leaves with the Bronze hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Bronze Age food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa di Bronzo.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età del Bronzo."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:honeycomb",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 58
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Bronze Age",
       "subtitle_it": "Combattimento · Età del Bronzo",
       "description": [
-        "A sharp Bronze blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Bronze blade is essential before facing savanna temples and fierce sun guardians.",
+        "Pair it with Bronze armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama di Bronzo affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama di Bronzo affilata è indispensabile contro templi della savana e guardiani del sole.",
+        "Abbinala all'armatura di Bronzo e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:honey_bottle",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 90
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Bronze Age",
       "subtitle_it": "Arma Facoltativa · Età del Bronzo",
       "description": [
-        "The Bronze spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Bronze spear trades sweeping cuts for safer reach against savanna temples and fierce sun guardians.",
+        "Use its extended range to control chokepoints across bronze guilds and Bumblezone hives."
       ],
       "description_it": [
-        "La Lancia di Bronzo offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia di Bronzo offre portata superiore per tenere a distanza templi della savana e guardiani del sole.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Bronze Age",
       "subtitle_it": "Armatura 1/4 · Età del Bronzo",
       "description": [
-        "Start the Bronze armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Bronze armor set by shielding your head against savanna temples and fierce sun guardians.",
+        "Completing all four Bronze pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura di Bronzo proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura di Bronzo proteggendo la testa contro templi della savana e guardiani del sole.",
+        "Completare tutti e quattro i pezzi di Bronzo prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Bronze Age",
       "subtitle_it": "Armatura 2/4 · Età del Bronzo",
       "description": [
-        "The Bronze chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Bronze chestplate supplies the core defense of your Bronze Age kit.",
+        "Consider enchanting it before pushing deep into bronze guilds and Bumblezone hives."
       ],
       "description_it": [
-        "La Corazza di Bronzo garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza di Bronzo fornisce la difesa principale del tuo kit dell'Età del Bronzo.",
+        "Valuta di incantarla prima di spingerti a fondo tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:honey_bottle",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 90
         }
@@ -416,12 +441,12 @@
       "subtitle": "Armor 3/4 · Bronze Age",
       "subtitle_it": "Armatura 3/4 · Età del Bronzo",
       "description": [
-        "Reinforce your stance with Bronze leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Bronze leggings before confronting savanna temples and fierce sun guardians.",
+        "Only the Bronze boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali di Bronzo prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali di Bronzo prima di affrontare templi della savana e guardiani del sole.",
+        "Mancano solo gli Stivali di Bronzo per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -451,12 +476,12 @@
       "subtitle": "Armor 4/4 · Bronze Age",
       "subtitle_it": "Armatura 4/4 · Età del Bronzo",
       "description": [
-        "Complete the Bronze armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Bronze armor set to stand firm against savanna temples and fierce sun guardians.",
+        "Together with your Bronze sword, this unlocks the Bronze Age boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura di Bronzo e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura di Bronzo per resistere contro templi della savana e guardiani del sole.",
+        "Insieme alla Spada di Bronzo, sblocca lo scontro col guardiano dell'Età del Bronzo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -473,6 +498,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gold_ingot",
+          "count": 6
+        },
         {
           "type": "xp",
           "amount": 73
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Bronze Age",
       "subtitle_it": "Scorte Facoltative · Età del Bronzo",
       "description": [
-        "Stock proper Bronze Age rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Bronze Age rations to sustain long outings through bronze guilds and Bumblezone hives.",
+        "Balanced meals grant stronger Nourished buffs when facing savanna temples and fierce sun guardians."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età del Bronzo per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età del Bronzo per sostenere lunghe uscite tra gilde del bronzo e alveari del Bumblezone.",
+        "Pasti variati potenziano i bonus di Nourished contro templi della savana e guardiani del sole."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età del Bronzo",
       "description": [
         "Upgrade your workshop logistics with Bronze Age storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across bronze guilds and Bumblezone hives."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Bronzo.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età del Bronzo",
       "description": [
         "Set up repeatable Bronze Age production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating bronze workflows pays off across bronze guilds and Bumblezone hives."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età del Bronzo per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a il bronzo ripaga subito tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -650,12 +680,12 @@
       "subtitle": "Dimension · Bronze Age",
       "subtitle_it": "Dimensione · Età del Bronzo",
       "description": [
-        "Cross into The Bumblezone once your gear is ready for tougher encounters.",
+        "Cross into The Bumblezone once your gear is ready for savanna temples and fierce sun guardians.",
         "Scout resources and landmarks unique to this Bronze Age dimension.",
         "Throw an ender pearl at a bee nest or beehive."
       ],
       "description_it": [
-        "Attraversa il portale verso il Bumblezone quando il tuo equipaggiamento è pronto.",
+        "Attraversa il portale verso il Bumblezone quando sei pronto contro templi della savana e guardiani del sole.",
         "Scopri risorse e strutture uniche di questa dimensione dell'Età del Bronzo.",
         "Lancia una perla di ender contro un nido d'api o un alveare."
       ],
@@ -689,31 +719,31 @@
     },
     {
       "key": "a04_step_bronze_stock",
-      "title": "Stockpile bronze",
-      "title_it": "Accumula bronzo",
+      "title": "Compact bronze blocks",
+      "title_it": "Compatta blocchi di bronzo",
       "subtitle": "Step 1/5 · Bronze Age",
       "subtitle_it": "Passo 1/5 · Età del Bronzo",
       "description": [
-        "Step 1 of 5 along the Bronze Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Forge heavy bronze blocks to reserve alloy for guild tools and bee machinery.",
+        "Blending copper and tin reliably marks your transition past soft metals."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età del Bronzo.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Forgia blocchi di bronzo massiccio per scorte di gilda e macchinari apicoli.",
+        "Fondere rame e stagno segna il passaggio definitivo oltre i metalli teneri."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a04_research"
       ],
-      "icon": "mekanism:ingot_bronze",
+      "icon": "bronze:bronze_block",
       "tasks": [
         {
           "type": "item",
-          "title": "Stockpile bronze",
-          "title_it": "Accumula bronzo",
-          "item": "mekanism:ingot_bronze",
-          "count": 16
+          "title": "Compact bronze blocks",
+          "title_it": "Compatta blocchi di bronzo",
+          "item": "bronze:bronze_block",
+          "count": 2
         }
       ],
       "rewards": [
@@ -730,12 +760,12 @@
       "subtitle": "Step 2/5 · Bronze Age",
       "subtitle_it": "Passo 2/5 · Età del Bronzo",
       "description": [
-        "Step 2 of 5 along the Bronze Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Build a wooden beehive near flowering meadows to domesticate wild bees.",
+        "A campfire tucked beneath the hive keeps bees calm when harvesting combs."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età del Bronzo.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Costruisci un alveare vicino ai fiori per addomesticare le api selvatiche.",
+        "Un falò acceso sotto l'alveare calma le api durante la raccolta dei favi."
       ],
       "category": "Research",
       "mandatory": true,
@@ -754,6 +784,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 70
         }
@@ -766,12 +801,12 @@
       "subtitle": "Step 3/5 · Bronze Age",
       "subtitle_it": "Passo 3/5 · Età del Bronzo",
       "description": [
-        "Step 3 of 5 along the Bronze Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Shear full beehives for honeycombs to wax copper, build candles, and upgrade hives.",
+        "Honeycomb reserves are essential before entering the Bumblezone."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età del Bronzo.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Usa le cesoie sugli alveari pieni per ottenere favi utili a cera e potenziamenti.",
+        "Una buona scorta di favi è indispensabile prima di entrare nel Bumblezone."
       ],
       "category": "Research",
       "mandatory": true,
@@ -790,6 +825,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 70
         }
@@ -802,12 +842,12 @@
       "subtitle": "Step 4/5 · Bronze Age",
       "subtitle_it": "Passo 4/5 · Età del Bronzo",
       "description": [
-        "Step 4 of 5 along the Bronze Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Upgrade to a Productive Bees advanced hive to house specialty resource bees.",
+        "Add an expansion box on top to raise capacity and install productivity upgrades."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età del Bronzo.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Passa a un alveare avanzato di Productive Bees per ospitare api da risorse.",
+        "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti."
       ],
       "category": "Research",
       "mandatory": true,
@@ -826,6 +866,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 70
         }
@@ -838,12 +883,12 @@
       "subtitle": "Step 5/5 · Bronze Age",
       "subtitle_it": "Passo 5/5 · Età del Bronzo",
       "description": [
-        "Step 5 of 5 along the Bronze Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Hang lanterns along roads, docks, and apiaries to keep hostile mobs away.",
+        "Well-lit trade routes make night travel between outposts safe and fast."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età del Bronzo.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Appendi lanterne lungo strade, moli e apiari per tenere lontani i nemici.",
+        "Rotte ben illuminate rendono sicuri gli spostamenti notturni tra avamposti."
       ],
       "category": "Research",
       "mandatory": true,

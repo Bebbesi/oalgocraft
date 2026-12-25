@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età dell'Oblio",
       "description": [
         "Every expedition in the Age of Oblivion starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
         "Ogni spedizione nell'Età dell'Oblio inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare attune a flame eye",
+          "title": "Attune a flame eye",
           "title_it": "Sintonizza un occhio di fiamma",
           "item": "cataclysm:flame_eye",
           "count": 1
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età dell'Oblio",
       "description": [
         "Abyssal alloy is the defining material of the Age of Oblivion.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile abyssal alloy to outfit your workshops across cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
         "Materiale simbolo dell'Età dell'Oblio: la lega abissale.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula la lega abissale per equipaggiare le officine tra arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x abyssal alloy",
-          "title_it": "Raccogli 4x la lega abissale",
+          "title_it": "Raccogli 4 lingotti di lega abissale",
           "item": "oalgocraft:abyssal_ingot",
           "count": 4
         }
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
         "Forge the Abyssal pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
         "Forgia il Piccone Abissale per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "goety:ectoplasm",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 205
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
         "The Abyssal axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Abyssal armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia Abissale abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura Abissale e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
         "Use the Abyssal shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
         "Usa la Pala Abissale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "goety:dark_fabric",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 168
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età dell'Oblio",
       "description": [
         "Till productive farmland and clear leaves with the Abyssal hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Age of Oblivion food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa Abissale.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età dell'Oblio."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "goety:dark_fabric",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 168
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Age of Oblivion",
       "subtitle_it": "Combattimento · Età dell'Oblio",
       "description": [
-        "A sharp Abyssal blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Abyssal blade is essential before facing ancient titans and oblivion lords.",
+        "Pair it with Abyssal armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama Abissale affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama Abissale affilata è indispensabile contro titani antichi e signori dell'Oblio.",
+        "Abbinala all'armatura Abissale e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:totem_of_undying",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 255
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Age of Oblivion",
       "subtitle_it": "Arma Facoltativa · Età dell'Oblio",
       "description": [
-        "The Abyssal spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Abyssal spear trades sweeping cuts for safer reach against ancient titans and oblivion lords.",
+        "Use its extended range to control chokepoints across cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
-        "La Lancia Abissale offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia Abissale offre portata superiore per tenere a distanza titani antichi e signori dell'Oblio.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Age of Oblivion",
       "subtitle_it": "Armatura 1/4 · Età dell'Oblio",
       "description": [
-        "Start the Abyssal armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Abyssal armor set by shielding your head against ancient titans and oblivion lords.",
+        "Completing all four Abyssal pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura Abissale proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura Abissale proteggendo la testa contro titani antichi e signori dell'Oblio.",
+        "Completare tutti e quattro i pezzi Abissale prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Age of Oblivion",
       "subtitle_it": "Armatura 2/4 · Età dell'Oblio",
       "description": [
-        "The Abyssal chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Abyssal chestplate supplies the core defense of your Age of Oblivion kit.",
+        "Consider enchanting it before pushing deep into cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
-        "La Corazza Abissale garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza Abissale fornisce la difesa principale del tuo kit dell'Età dell'Oblio.",
+        "Valuta di incantarla prima di spingerti a fondo tra arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:totem_of_undying",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 255
         }
@@ -412,16 +437,16 @@
     {
       "key": "a15_leggings",
       "title": "Abyssal Leggings",
-      "title_it": "Gambali Abissale",
+      "title_it": "Gambali Abissali",
       "subtitle": "Armor 3/4 · Age of Oblivion",
       "subtitle_it": "Armatura 3/4 · Età dell'Oblio",
       "description": [
-        "Reinforce your stance with Abyssal leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Abyssal leggings before confronting ancient titans and oblivion lords.",
+        "Only the Abyssal boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali Abissale prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali Abissali prima di affrontare titani antichi e signori dell'Oblio.",
+        "Mancano solo gli Stivali Abissali per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -433,7 +458,7 @@
         {
           "type": "item",
           "title": "Craft the Abyssal leggings",
-          "title_it": "Forgia i Gambali Abissale",
+          "title_it": "Forgia i Gambali Abissali",
           "item": "oalgocraft:abyssal_leggings"
         }
       ],
@@ -447,16 +472,16 @@
     {
       "key": "a15_boots",
       "title": "Abyssal Boots",
-      "title_it": "Stivali Abissale",
+      "title_it": "Stivali Abissali",
       "subtitle": "Armor 4/4 · Age of Oblivion",
       "subtitle_it": "Armatura 4/4 · Età dell'Oblio",
       "description": [
-        "Complete the Abyssal armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Abyssal armor set to stand firm against ancient titans and oblivion lords.",
+        "Together with your Abyssal sword, this unlocks the Age of Oblivion boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura Abissale e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura Abissale per resistere contro titani antichi e signori dell'Oblio.",
+        "Insieme alla Spada Abissale, sblocca lo scontro col guardiano dell'Età dell'Oblio."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -468,11 +493,16 @@
         {
           "type": "item",
           "title": "Craft the Abyssal boots",
-          "title_it": "Forgia gli Stivali Abissale",
+          "title_it": "Forgia gli Stivali Abissali",
           "item": "oalgocraft:abyssal_boots"
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "goety:cursed_ingot",
+          "count": 4
+        },
         {
           "type": "xp",
           "amount": 205
@@ -486,11 +516,11 @@
       "subtitle": "Research · Age of Oblivion",
       "subtitle_it": "Ricerca · Età dell'Oblio",
       "description": [
-        "Cursium endures the crushing battles of the Oblivion frontier.",
+        "Hunt Maledictus inside Cataclysm's Frosted Prison (located with a Cursed Eye) to claim cursium.",
         "This unlocks the core Age of Oblivion mod progression line."
       ],
       "description_it": [
-        "Il cursium resiste agli scontri più duri della frontiera dell'Oblio.",
+        "Sconfiggi Maledictus nella Prigione Gelata di Cataclysm (trovata con un Occhio Maledetto) per ottenere cursium.",
         "Sblocca il percorso principale delle mod dell'Età dell'Oblio."
       ],
       "category": "Research",
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Age of Oblivion",
       "subtitle_it": "Scorte Facoltative · Età dell'Oblio",
       "description": [
-        "Stock proper Age of Oblivion rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Age of Oblivion rations to sustain long outings through cataclysmic arenas and shadowed keeps.",
+        "Balanced meals grant stronger Nourished buffs when facing ancient titans and oblivion lords."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età dell'Oblio per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età dell'Oblio per sostenere lunghe uscite tra arene cataclismatiche e fortezze d'ombra.",
+        "Pasti variati potenziano i bonus di Nourished contro titani antichi e signori dell'Oblio."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età dell'Oblio",
       "description": [
         "Upgrade your workshop logistics with Age of Oblivion storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età dell'Oblio.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età dell'Oblio",
       "description": [
         "Set up repeatable Age of Oblivion production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating abyssal alloy workflows pays off across cataclysmic arenas and shadowed keeps."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età dell'Oblio per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a la lega abissale ripaga subito tra arene cataclismatiche e fortezze d'ombra."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -634,8 +664,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "cataclysm:ignitium_block",
-          "count": 1
+          "item": "cataclysm:ancient_metal_ingot",
+          "count": 4
         },
         {
           "type": "xp",
@@ -650,11 +680,11 @@
       "subtitle": "Dimension · Age of Oblivion",
       "subtitle_it": "Dimensione · Età dell'Oblio",
       "description": [
-        "Cross into Oblivion once your gear is ready for tougher encounters.",
+        "Cross into Oblivion once your gear is ready for ancient titans and oblivion lords.",
         "Scout resources and landmarks unique to this Age of Oblivion dimension."
       ],
       "description_it": [
-        "Attraversa il portale verso l'Oblio quando il tuo equipaggiamento è pronto.",
+        "Attraversa il portale verso l'Oblio quando sei pronto contro titani antichi e signori dell'Oblio.",
         "Scopri risorse e strutture uniche di questa dimensione dell'Età dell'Oblio."
       ],
       "category": "Exploration",
@@ -692,12 +722,12 @@
       "subtitle": "Step 1/5 · Age of Oblivion",
       "subtitle_it": "Passo 1/5 · Età dell'Oblio",
       "description": [
-        "Step 1 of 5 along the Age of Oblivion progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Explore Cataclysm's Cursed Pyramids to salvage Ancient Metal from tomb guardians.",
+        "Ancient Metal forges resilient weapons and ritual catalysts for Oblivion."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età dell'Oblio.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Esplora le Piramidi Maledette di Cataclysm per recuperare Metallo Antico dai guardiani.",
+        "Il Metallo Antico forgia armi resistenti e catalizzatori rituali dell'Oblio."
       ],
       "category": "Research",
       "mandatory": true,
@@ -728,12 +758,12 @@
       "subtitle": "Step 2/5 · Age of Oblivion",
       "subtitle_it": "Passo 2/5 · Età dell'Oblio",
       "description": [
-        "Step 2 of 5 along the Age of Oblivion progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Claim Witherite from the Harbinger's Ancient Factory to craft devastating war gear.",
+        "Its raw power bridges Cataclysm boss encounters and Abyssal metallurgy."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età dell'Oblio.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Recupera la Witherite dall'Antica Fabbrica dell'Harbinger per forgiare armi potenti.",
+        "La sua potenza collega gli scontri di Cataclysm alla metallurgia abissale."
       ],
       "category": "Research",
       "mandatory": true,
@@ -752,6 +782,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 202
         }
@@ -764,17 +799,18 @@
       "subtitle": "Step 3/5 · Age of Oblivion",
       "subtitle_it": "Passo 3/5 · Età dell'Oblio",
       "description": [
-        "Step 3 of 5 along the Age of Oblivion progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Defeat Ignis or temper blazing ashes to forge heat-proof Ignitium ingots.",
+        "Ignitium armor and blades withstand the fiercest assaults of the Oblivion Age."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età dell'Oblio.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Sconfiggi Ignis o tempra le sue ceneri per forgiare lingotti di Ignitium.",
+        "Armature e lame in Ignitium resistono agli assalti più feroci dell'Età dell'Oblio."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
-        "a15_step_witherite"
+        "a15_step_witherite",
+        "a15_ignis_trial"
       ],
       "icon": "cataclysm:ignitium_ingot",
       "tasks": [
@@ -788,6 +824,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 202
         }
@@ -795,34 +836,39 @@
     },
     {
       "key": "a15_step_abyssal_stock",
-      "title": "Stockpile abyssal alloy",
-      "title_it": "Accumula lega abissale",
+      "title": "Attune to Oblivion",
+      "title_it": "Sintonizzati con l'Oblio",
       "subtitle": "Step 4/5 · Age of Oblivion",
       "subtitle_it": "Passo 4/5 · Età dell'Oblio",
       "description": [
-        "Step 4 of 5 along the Age of Oblivion progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Craft the Age 15 Attunement to breach the shadowed horizon of Oblivion.",
+        "Bring full Abyssal armor, totems, and recall scrolls before stepping through."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età dell'Oblio.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Forgia la Sintonizzazione dell'Età 15 per varcare l'orizzonte oscuro dell'Oblio.",
+        "Porta armatura abissale completa, totem e pergamene di ritorno prima di entrare."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a15_step_ignitium"
       ],
-      "icon": "oalgocraft:abyssal_ingot",
+      "icon": "oalgocraft:attunement_age15",
       "tasks": [
         {
           "type": "item",
-          "title": "Stockpile abyssal alloy",
-          "title_it": "Accumula lega abissale",
-          "item": "oalgocraft:abyssal_ingot",
-          "count": 8
+          "title": "Attune to Oblivion",
+          "title_it": "Sintonizzati con l'Oblio",
+          "item": "oalgocraft:attunement_age15",
+          "count": 1
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
         {
           "type": "xp",
           "amount": 202
@@ -836,12 +882,12 @@
       "subtitle": "Step 5/5 · Age of Oblivion",
       "subtitle_it": "Passo 5/5 · Età dell'Oblio",
       "description": [
-        "Step 5 of 5 along the Age of Oblivion progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Weave Goety Dark Fabric using ectoplasm and occult reagents for cursed robes.",
+        "Dark robes amplify soul-energy spells and protect against necrotic bosses."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età dell'Oblio.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Tessi la Stoffa Oscura di Goety con ectoplasma e reagenti occulti per vesti maledette.",
+        "Le vesti oscure potenziano gli incantesimi d'anima e proteggono dai boss necrotici."
       ],
       "category": "Research",
       "mandatory": true,
@@ -878,11 +924,13 @@
       "subtitle_it": "Boss dell'Età · Età dell'Oblio",
       "description": [
         "Enter the Burning Arena prepared for fire resistance and sweeping blade strikes.",
-        "Defeat this guardian to prove mastery of the Age."
+        "Defeat this guardian to prove mastery of the Age.",
+        "Follow a Flame Eye in the Nether to locate the Burning Arena and summon Ignis."
       ],
       "description_it": [
         "Entra nell'Arena Ardente con resistenza al fuoco e pronta mobilità.",
-        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
+        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età.",
+        "Segui un Occhio di Fiamma nel Nether per trovare l'Arena Ardente ed evocare Ignis."
       ],
       "category": "Bosses",
       "mandatory": true,
