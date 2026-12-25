@@ -2061,6 +2061,46 @@ public class PatchAdAstraCore {
         return writeClass(cn);
     }
 
+    static byte[] patchMutableFluidItemAccess(byte[] raw, String methodName, String methodDesc) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "mutable_fluid_access")) return raw;
+        MethodNode mn = findMethod(cn, methodName, methodDesc);
+        if (mn == null) throw new IllegalStateException(cn.name + "." + methodName + methodDesc + " missing");
+        int changed = 0;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; ) {
+            AbstractInsnNode next = n.getNext();
+            if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
+                && "net/neoforged/neoforge/transfer/access/ItemAccess".equals(mi.owner)
+                && "forStack".equals(mi.name)
+                && "(Lnet/minecraft/world/item/ItemStack;)Lnet/neoforged/neoforge/transfer/access/ItemAccess;".equals(mi.desc)) {
+                InsnList rep = new InsnList();
+                rep.add(new InsnNode(Opcodes.ICONST_1));
+                rep.add(new TypeInsnNode(Opcodes.ANEWARRAY, ITEM_STACK));
+                rep.add(new InsnNode(Opcodes.DUP_X1));
+                rep.add(new InsnNode(Opcodes.SWAP));
+                rep.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "copy", "()L" + ITEM_STACK + ";", false));
+                rep.add(new InsnNode(Opcodes.ICONST_0));
+                rep.add(new InsnNode(Opcodes.SWAP));
+                rep.add(new InsnNode(Opcodes.AASTORE));
+                rep.add(new TypeInsnNode(Opcodes.NEW, "net/minecraft/world/SimpleContainer"));
+                rep.add(new InsnNode(Opcodes.DUP_X1));
+                rep.add(new InsnNode(Opcodes.SWAP));
+                rep.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/world/SimpleContainer", "<init>", "([L" + ITEM_STACK + ";)V", false));
+                rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/transfer/item/VanillaContainerWrapper", "ofUncached", "(Lnet/minecraft/world/Container;)Lnet/neoforged/neoforge/transfer/ResourceHandler;", false));
+                rep.add(new InsnNode(Opcodes.ICONST_0));
+                rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/transfer/access/ItemAccess", "forHandlerIndex", "(Lnet/neoforged/neoforge/transfer/ResourceHandler;I)Lnet/neoforged/neoforge/transfer/access/ItemAccess;", true));
+                mn.instructions.insertBefore(mi, rep);
+                mn.instructions.remove(mi);
+                changed++;
+            }
+            n = next;
+        }
+        if (changed != 1) throw new IllegalStateException(cn.name + "." + methodName + " ItemAccess.forStack count=" + changed);
+        addMarker(cn, "mutable_fluid_access");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
     public static void main(String[] args) throws Exception {
         String mode = args[0]; // check | apply
         Path jar = Path.of(args[1]);
@@ -2151,6 +2191,8 @@ public class PatchAdAstraCore {
             {"earth/terrarium/adastra/common/blockentities/machines/CoalGeneratorBlockEntity.class", "burntime"},
             {"earth/terrarium/adastra/common/utils/PlatformUtils.class", "burntime"},
             {"earth/terrarium/adastra/neoforge/AdAstraNeoForge.class", "basic_buckets"},
+            {"earth/terrarium/common_storage_lib/fluid/lookup/FluidItemLookup.class", "mutable_fluid_access"},
+            {"earth/terrarium/adastra/compat264/FluidBucketWrapperCompat.class", "mutable_fluid_access"},
         };
 
         for (String[] pair : simpleChecks) {
@@ -2210,6 +2252,8 @@ public class PatchAdAstraCore {
                 case "earth/terrarium/adastra/common/blockentities/machines/CoalGeneratorBlockEntity.class" -> patchCoalGeneratorBurnTime(raw);
                 case "earth/terrarium/adastra/common/utils/PlatformUtils.class" -> patchPlatformUtilsBurnTime(raw);
                 case "earth/terrarium/adastra/neoforge/AdAstraNeoForge.class" -> patchAdAstraNeoForgeBuckets(raw);
+                case "earth/terrarium/common_storage_lib/fluid/lookup/FluidItemLookup.class" -> patchMutableFluidItemAccess(raw, "find", "(Lnet/minecraft/world/item/ItemStack;Learth/terrarium/common_storage_lib/context/ItemContext;)Learth/terrarium/common_storage_lib/storage/base/CommonStorage;");
+                case "earth/terrarium/adastra/compat264/FluidBucketWrapperCompat.class" -> patchMutableFluidItemAccess(raw, "<init>", "(Lnet/minecraft/world/item/ItemStack;)V");
                 default -> throw new IllegalStateException("Unhandled key: " + key);
             };
             files.put(key, out);
