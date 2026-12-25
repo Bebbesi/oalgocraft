@@ -4073,6 +4073,12 @@
       "jars": ["Mekanism-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Mekanism-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Mekanism-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w2_de_fusion_injectors_26_4.py",
+      "jars": ["Draconic-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Draconic-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Draconic-Suite-26.4.jar"]
     }
   ],
   "old": [
