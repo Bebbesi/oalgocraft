@@ -2813,6 +2813,24 @@
       "jars": ["TwilightForest-Suite-26.4.jar"],
       "check": ["--check", "{mods}/TwilightForest-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/TwilightForest-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_compactmachines_biome_26_4.py",
+      "jars": ["compactmachines-neoforge-7.0.89.jar"],
+      "check": ["--check", "{mods}/compactmachines-neoforge-7.0.89.jar"],
+      "apply": ["--apply", "{mods}/compactmachines-neoforge-7.0.89.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_irons_pocket_dim_26_4.py",
+      "jars": ["IronsSpellbooks-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/IronsSpellbooks-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/IronsSpellbooks-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_adastra_dims_26_4.py",
+      "jars": ["AdAstra-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/AdAstra-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/AdAstra-Suite-26.4.jar"]
     }
   ],
   "old": [
