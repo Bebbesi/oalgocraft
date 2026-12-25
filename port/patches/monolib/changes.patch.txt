@@ -1,0 +1,98 @@
+diff --git a/build.gradle b/build.gradle
+index 1e7e3f6..8b9e8bd 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -2,5 +2,5 @@ plugins {
+     // see https://fabricmc.net/develop/ for new versions
+     id 'net.fabricmc.fabric-loom' version '1.15.5' apply false
+     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.148' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/io/github/jason13official/monolib/impl/common/serialization/codecs/map/MapCodecs.java b/common/src/main/java/io/github/jason13official/monolib/impl/common/serialization/codecs/map/MapCodecs.java
+index cba8679..9e41697 100644
+--- a/common/src/main/java/io/github/jason13official/monolib/impl/common/serialization/codecs/map/MapCodecs.java
++++ b/common/src/main/java/io/github/jason13official/monolib/impl/common/serialization/codecs/map/MapCodecs.java
+@@ -25,7 +25,7 @@ import java.util.function.Supplier;
+ import java.util.function.UnaryOperator;
+ import java.util.stream.Collectors;
+ import net.minecraft.Optionull;
+-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
++import net.minecraft.commands.arguments.SerializableArgument;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Holder;
+@@ -96,7 +96,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestType;
+-import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
++import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.RuleBlockEntityModifierType;
+ import net.minecraft.world.level.material.Fluid;
+@@ -141,7 +141,7 @@ public class MapCodecs {
+   public static final MapCodecHelper<Holder<BlockEntityType<?>>> BLOCK_ENTITY_TYPE = RegistryMapCodecHelper.create(BuiltInRegistries.BLOCK_ENTITY_TYPE);
+   public static final MapCodecHelper<Holder<Identifier>> CUSTOM_STAT = RegistryMapCodecHelper.create(BuiltInRegistries.CUSTOM_STAT);
+   public static final MapCodecHelper<Holder<ChunkStatus>> CHUNK_STATUS = RegistryMapCodecHelper.create(BuiltInRegistries.CHUNK_STATUS);
+-  public static final MapCodecHelper<Holder<RuleTestType<?>>> RULE_TEST = RegistryMapCodecHelper.create(BuiltInRegistries.RULE_TEST);
++  public static final MapCodecHelper<Holder<MapCodec<? extends RuleTest>>> RULE_TEST = RegistryMapCodecHelper.create(BuiltInRegistries.RULE_TEST_TYPE);
+   public static final MapCodecHelper<Holder<RuleBlockEntityModifierType<?>>> RULE_BLOCK_ENTITY_MODIFIER = RegistryMapCodecHelper.create(BuiltInRegistries.RULE_BLOCK_ENTITY_MODIFIER);
+   public static final MapCodecHelper<Holder<PosRuleTestType<?>>> POS_RULE_TEST = RegistryMapCodecHelper.create(BuiltInRegistries.POS_RULE_TEST);
+   public static final MapCodecHelper<Holder<MenuType<?>>> MENU = RegistryMapCodecHelper.create(BuiltInRegistries.MENU);
+@@ -149,7 +149,7 @@ public class MapCodecs {
+   public static final MapCodecHelper<Holder<RecipeSerializer<?>>> RECIPE_SERIALIZER = RegistryMapCodecHelper.create(BuiltInRegistries.RECIPE_SERIALIZER);
+   public static final MapCodecHelper<Holder<Attribute>> ATTRIBUTE = RegistryMapCodecHelper.create(BuiltInRegistries.ATTRIBUTE);
+   public static final MapCodecHelper<Holder<PositionSourceType<?>>> POSITION_SOURCE_TYPE = RegistryMapCodecHelper.create(BuiltInRegistries.POSITION_SOURCE_TYPE);
+-  public static final MapCodecHelper<Holder<ArgumentTypeInfo<?, ?>>> COMMAND_ARGUMENT_TYPE = RegistryMapCodecHelper.create(BuiltInRegistries.COMMAND_ARGUMENT_TYPE);
++  public static final MapCodecHelper<Holder<SerializableArgument.Type<?>>> COMMAND_ARGUMENT_TYPE = RegistryMapCodecHelper.create(BuiltInRegistries.COMMAND_ARGUMENT_TYPE);
+   public static final MapCodecHelper<Holder<StatType<?>>> STAT_TYPE = RegistryMapCodecHelper.create(BuiltInRegistries.STAT_TYPE);
+   public static final MapCodecHelper<Holder<VillagerType>> VILLAGER_TYPE = RegistryMapCodecHelper.create(BuiltInRegistries.VILLAGER_TYPE);
+   public static final MapCodecHelper<Holder<VillagerProfession>> VILLAGER_PROFESSION = RegistryMapCodecHelper.create(BuiltInRegistries.VILLAGER_PROFESSION);
+diff --git a/gradle.properties b/gradle.properties
+index 8802f26..f2fcee7 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,13 +4,13 @@ org.gradle.jvmargs=-Xmx2G
+ org.gradle.daemon=false
+ 
+ # Minecraft / Loader Settings
+-minecraft_version=26.3
+-neo_form_version=26.3-1
+-neoforge_minecraft_version_range=[26.2, 27)
++minecraft_version=26.4
++neo_form_version=26.4-1
++neoforge_minecraft_version_range=[26.4, 27)
+ fabric_minecraft_version_range=>=26.2 <27
+ fabric_version=0.165.0+26.3
+ fabric_loader_version=0.19.3
+-neoforge_version=26.3.0.99
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Mod Details
+diff --git a/neoforge/src/main/java/io/github/jason13official/monolib/platform/NeoForgeRegistryHelper.java b/neoforge/src/main/java/io/github/jason13official/monolib/platform/NeoForgeRegistryHelper.java
+index a5334a6..8fb884b 100644
+--- a/neoforge/src/main/java/io/github/jason13official/monolib/platform/NeoForgeRegistryHelper.java
++++ b/neoforge/src/main/java/io/github/jason13official/monolib/platform/NeoForgeRegistryHelper.java
+@@ -14,7 +14,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
+   @Override
+   public SpawnEggItem createSpawnEgg(EntityType<? extends Mob> type, int background, int highlight, Properties properties) {
+ 
+-    return new SpawnEggItem(properties.spawnEgg(type));
++    return new SpawnEggItem(properties.spawns(type));
+   }
+ 
+   @Override
+diff --git a/settings.gradle b/settings.gradle
+index eb246f1..669384e 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -23,5 +23,5 @@ plugins {
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = rootProject.projectDir.getName()
+ include('common')
+-include('fabric')
++// include('fabric')
+ include('neoforge')
