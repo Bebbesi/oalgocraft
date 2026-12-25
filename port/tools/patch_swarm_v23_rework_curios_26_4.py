@@ -250,13 +250,40 @@ public class PatchCuriosRework {
     }
 
     // --- 3. EquipableTotem ---
+    private static boolean usesDataComponentMap(ClassNode cn) {
+        MethodNode mn = findMethod(cn, "addToTooltip", "(Lartifacts/component/ability/EquipmentAbility$TooltipWriter;)V");
+        if (mn == null) return false;
+        for (AbstractInsnNode in = mn.instructions.getFirst(); in != null; in = in.getNext()) {
+            if (in instanceof MethodInsnNode mi && (mi.owner.equals("net/minecraft/core/component/DataComponentMap") || mi.desc.contains("DataComponentMap"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean isTotemPatched(ClassNode cn) {
-        return hasField(cn, "oalgo$NO_STREAM");
+        return hasField(cn, "oalgo$NO_STREAM") && !usesDataComponentMap(cn);
     }
 
     private static void patchTotem(ClassNode cn) {
         MethodNode mn = findMethod(cn, "addToTooltip", "(Lartifacts/component/ability/EquipmentAbility$TooltipWriter;)V");
         if (mn == null) throw new IllegalStateException("Missing EquipableTotem.addToTooltip");
+        if (hasField(cn, "oalgo$NO_STREAM")) {
+            int fixed = 0;
+            for (AbstractInsnNode in = mn.instructions.getFirst(); in != null; in = in.getNext()) {
+                if (in instanceof MethodInsnNode mi) {
+                    if (mi.name.equals("components") && mi.desc.equals("()Lnet/minecraft/core/component/DataComponentMap;")) {
+                        mi.desc = "()Lnet/minecraft/core/component/DataComponentGetter;";
+                        fixed++;
+                    } else if (mi.owner.equals("net/minecraft/core/component/DataComponentMap") && mi.name.equals("get")) {
+                        mi.owner = "net/minecraft/core/component/DataComponentGetter";
+                        fixed++;
+                    }
+                }
+            }
+            if (fixed != 2) throw new IllegalStateException("Expected 2 DataComponentMap sites to fix in EquipableTotem, got " + fixed);
+            return;
+        }
         boolean foundStream = false;
         for (AbstractInsnNode in = mn.instructions.getFirst(); in != null; in = in.getNext()) {
             if (in instanceof MethodInsnNode mi && mi.owner.equals("java/util/List") && mi.name.equals("stream")) {
@@ -276,9 +303,9 @@ public class PatchCuriosRework {
         LabelNode found = new LabelNode();
 
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "artifacts/component/ability/EquipmentAbility$TooltipWriter", "components", "()Lnet/minecraft/core/component/DataComponentMap;", false));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "artifacts/component/ability/EquipmentAbility$TooltipWriter", "components", "()Lnet/minecraft/core/component/DataComponentGetter;", false));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/core/component/DataComponents", "DEATH_PROTECTION", "Lnet/minecraft/core/component/DataComponentType;"));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/minecraft/core/component/DataComponentMap", "get", "(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;", true));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/minecraft/core/component/DataComponentGetter", "get", "(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;", true));
         mn.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, DEATH_PROT));
         mn.instructions.add(new VarInsnNode(Opcodes.ASTORE, 2));
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
