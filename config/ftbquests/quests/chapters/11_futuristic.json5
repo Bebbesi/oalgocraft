@@ -1163,6 +1163,44 @@
       ]
     },
     {
+      "id": "002EF5255F637F44",
+      "x": 13.2,
+      "y": 10.4,
+      "shape": "diamond",
+      "icon": {
+        "id": "wcwt:wireless_comprehensive_work_terminal",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "0E29B6011473BC3D",
+          "type": "dimension",
+          "dimension": "wcwt:practice"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "35894E758B0B06DF",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "570E670B3EA4A082",
+          "type": "xp",
+          "xp": 210
+        }
+      ]
+    },
+    {
       "id": "2652B47108916206",
       "x": 20.2,
       "y": 0.5,

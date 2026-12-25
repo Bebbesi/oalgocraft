@@ -8498,6 +8498,41 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_block_factorys_bosses_underworld_arena",
+     "age": 4,
+     "ns": "block_factorys_bosses",
+     "structure": "block_factorys_bosses:underworld_arena",
+     "title": "Locate: Underworld Arena",
+     "title_it": "Trova: Underworld Arena",
+     "description": [
+      "Find a Underworld Arena (Bosses'Rise).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Underworld Arena (Bosses'Rise).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "block_factorys_bosses:underworld_arena"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a04_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_block_factorys_bosses_yeti_hideout",
      "age": 4,
      "ns": "block_factorys_bosses",
@@ -8938,6 +8973,76 @@
       {
        "type": "structure",
        "structure": "dungeons_arise:mushroom_village"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a04_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_dungeons_arise_scorched_mines",
+     "age": 4,
+     "ns": "dungeons_arise",
+     "structure": "dungeons_arise:scorched_mines",
+     "title": "Locate: Scorched Mines",
+     "title_it": "Trova: Bruciato Mines",
+     "description": [
+      "Find a Scorched Mines (When Dungeons Arise).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Scorched Mines (When Dungeons Arise).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "dungeons_arise:scorched_mines"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a04_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_mowziesmobs_umvuthana_grove",
+     "age": 4,
+     "ns": "mowziesmobs",
+     "structure": "mowziesmobs:umvuthana_grove",
+     "title": "Locate: Umvuthana",
+     "title_it": "Trova: Umvuthana",
+     "description": [
+      "Find a Umvuthana (Mowzie's Mobs).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Umvuthana (Mowzie's Mobs).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "mowziesmobs:umvuthana_grove"
       }
      ],
      "rewards": [

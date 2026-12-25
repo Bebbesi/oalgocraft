@@ -705,8 +705,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:echo_shard",
-          "count": 4
+          "item": "mekanism:alloy_reinforced",
+          "count": 2
         },
         {
           "type": "xp",

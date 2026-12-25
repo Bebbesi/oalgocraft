@@ -18,7 +18,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "ad_astra:calorite_tank",
+        "id": "minecraft:book",
         "count": 1
       },
       "dependencies": [
@@ -37,7 +37,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "ad_astra:calorite_tank",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -107,7 +107,7 @@
           "id": "6C7B0F4AD0C67019",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }
@@ -119,7 +119,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "ad_astra:ostrum_tank",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -189,7 +189,7 @@
           "id": "5044D4A551D6BF77",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }
@@ -394,7 +394,7 @@
           "id": "39A41CBCFF3FB3A8",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }
@@ -476,7 +476,7 @@
           "id": "611834CAC3F09383",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }
@@ -599,7 +599,7 @@
           "id": "27B3F401AD9474E0",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }
@@ -681,7 +681,7 @@
           "id": "5808FA4FA429B687",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }
@@ -722,7 +722,7 @@
           "id": "577C0C6DE21E6934",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }
@@ -804,7 +804,7 @@
           "id": "1CB1C8B70233DBA7",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }

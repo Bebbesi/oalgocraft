@@ -19480,6 +19480,111 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_dungeons_arise_heavenly_challenger",
+     "age": 7,
+     "ns": "dungeons_arise",
+     "structure": "dungeons_arise:heavenly_challenger",
+     "title": "Locate: Heavenly Challenger",
+     "title_it": "Trova: Heavenly Challenger",
+     "description": [
+      "Find a Heavenly Challenger (When Dungeons Arise).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Heavenly Challenger (When Dungeons Arise).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "dungeons_arise:heavenly_challenger"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 53
+      }
+     ],
+     "depends_on": [
+      "cx_a07_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_dungeons_arise_heavenly_conqueror",
+     "age": 7,
+     "ns": "dungeons_arise",
+     "structure": "dungeons_arise:heavenly_conqueror",
+     "title": "Locate: Heavenly Conqueror",
+     "title_it": "Trova: Heavenly Conqueror",
+     "description": [
+      "Find a Heavenly Conqueror (When Dungeons Arise).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Heavenly Conqueror (When Dungeons Arise).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "dungeons_arise:heavenly_conqueror"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 53
+      }
+     ],
+     "depends_on": [
+      "cx_a07_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_dungeons_arise_heavenly_rider",
+     "age": 7,
+     "ns": "dungeons_arise",
+     "structure": "dungeons_arise:heavenly_rider",
+     "title": "Locate: Heavenly Rider",
+     "title_it": "Trova: Heavenly Rider",
+     "description": [
+      "Find a Heavenly Rider (When Dungeons Arise).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Heavenly Rider (When Dungeons Arise).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "dungeons_arise:heavenly_rider"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 53
+      }
+     ],
+     "depends_on": [
+      "cx_a07_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_eidolon_repraised_catacomb",
      "age": 7,
      "ns": "eidolon_repraised",

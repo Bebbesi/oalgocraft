@@ -148,10 +148,10 @@
     "aquaculturedelight": 2,
     "aquamirae": 6,
     "armoroftheages": 6,
-    "arphex": 7,
+    "arphex": 14,
     "ars_additions": 7,
     "ars_nouveau": 7,
-    "ars_ocultas": 7,
+    "ars_ocultas": 13,
     "arseng": 11,
     "artifacts": 5,
     "atmospheric": 4,
@@ -281,7 +281,7 @@
     "cuisinedelight": 2,
     "culturaldelights": 2,
     "deep_aether": 5,
-    "deeperdarker": 10,
+    "deeperdarker": 11,
     "delightful": 2,
     "deployer": 8,
     "direct_chute": 8,
@@ -392,7 +392,7 @@
     "lithostitched": 1,
     "lootjs": 1,
     "lootr": 1,
-    "macabre": 7,
+    "macabre": 13,
     "magistuarmory": 6,
     "malum": 7,
     "man_of_many_planes": 8,
@@ -453,7 +453,7 @@
     "mysticalagriculture": 13,
     "naturalist": 1,
     "naturesaura": 13,
-    "naturescompass": 3,
+    "naturescompass": 5,
     "neapolitan": 2,
     "notreepunchingremastered": 1,
     "nourished": 1,
@@ -836,6 +836,7 @@
     "oalgocraft:attunement_age15": 15,
     "oalgocraft:attunement_age16": 16,
     "oalgocraft:singularity_catalyst": 16,
+    "bronze:bronze_ingot": 4,
     "mekanism:ingot_bronze": 4,
     "mekanism:ingot_steel": 6,
     "immersiveengineering:ingot_steel": 6,
@@ -845,6 +846,106 @@
     "eternal_starlight:starlit_diamond": 12,
     "draconicevolution:awakened_draconium_ingot": 14,
     "avaritia:infinity_ingot": 16,
+    "alexsmobs:transmutation_table": 6,
+    "aquaculture:nether_star_hook": 6,
+    "constructionstick:template_unbreakable": 6,
+    "productivelib:upgrade_productivity_2": 6,
+    "productivelib:upgrade_time_2": 6,
+    "meadow:alpine_copper_ore": 3,
+    "meadow:alpine_iron_ore": 5,
+    "comforts:rope_and_nail": 5,
+    "sereneseasons:season_sensor": 6,
+    "beachparty:beachparty_banner": 6,
+    "xpbook:xp_tome": 4,
+    "torchmaster:megatorch": 5,
+    "torchmaster:feral_flare_lantern": 5,
+    "trashcans:liquid_trash_can": 5,
+    "itemcollectors:basic_collector": 4,
+    "itemcollectors:advanced_collector": 10,
+    "the_bumblezone:honey_bucket": 5,
+    "the_bumblezone:royal_jelly_bucket": 5,
+    "spelunkery:sluice_grate": 5,
+    "spelunkery:salt_lamp": 5,
+    "spelunkery:raw_iron_nugget": 5,
+    "spelunkery:diamond_shard": 5,
+    "spelunkery:compression_blast_miner": 6,
+    "spelunkery:tuning_fork": 7,
+    "spelunkery:raw_zinc_nugget": 8,
+    "spelunkery:echo_fork": 11,
+    "twilightforest:fiery_pickaxe": 6,
+    "twilightforest:fiery_sword": 6,
+    "tconstruct:slime_wings": 10,
+    "tconstruct:end_fluid_cannon": 10,
+    "tconstruct:creative_slot": 16,
+    "alexsmobs:tarantula_hawk_elytra": 10,
+    "alexscaves:siren_light": 10,
+    "alexscaves:remote_detonator": 10,
+    "alexscaves:polymer_plate": 10,
+    "easy_villagers:auto_trader": 6,
+    "garnished:shelled_dumpling": 10,
+    "garnished:farseer_brew": 10,
+    "garnished:ender_egg_shell": 10,
+    "garnished:certus_quartz_hatchet": 11,
+    "garnished:fluix_hatchet": 11,
+    "garnished:warden_hatchet": 11,
+    "delightful:certus_quartz_knife": 11,
+    "delightful:fluix_knife": 11,
+    "dungeonsdelight:echo_rock_candy": 11,
+    "productivebees:powered_centrifuge": 10,
+    "productivebees:dragon_egg_hive": 10,
+    "productivelib:upgrade_productivity_3": 11,
+    "jeg:hypersonic_cannon": 11,
+    "jeg:subsonic_rifle": 11,
+    "jeg:supersonic_shotgun": 11,
+    "ars_nouveau:lingering_flask_cannon": 10,
+    "ars_nouveau:scryers_crystal": 10,
+    "ars_nouveau:scryers_oculus": 10,
+    "ars_nouveau:thread_gliding": 10,
+    "ars_nouveau:spell_sensor": 11,
+    "ars_nouveau:thread_life_drain": 11,
+    "ars_additions:stabilized_warp_index": 10,
+    "irons_spellbooks:cinderous_soulcaller": 11,
+    "irons_spellbooks:eldritch_manuscript": 11,
+    "hexerei:ender_satchel": 10,
+    "forbidden_arcanus:arcane_dragon_egg": 10,
+    "forbidden_arcanus:draco_arcanus_arrow": 10,
+    "forbidden_arcanus:spectral_eye_amulet": 10,
+    "wands:magic_bag_2": 10,
+    "dndesires:dragon_breathing_sail": 10,
+    "railways:remote_lens": 10,
+    "createrailwaysnavigator:penalty_anchor": 10,
+    "createoreexcavation:vein_finder": 10,
+    "create_connected:fan_ending_catalyst_dragon_head": 10,
+    "create_connected:fan_enriched_catalyst": 10,
+    "createaddition:digital_adapter": 11,
+    "pneumaticcraft:chunkloader_upgrade": 10,
+    "pneumaticcraft:elytra_upgrade": 10,
+    "pneumaticcraft:jet_boots_upgrade_5": 10,
+    "pneumaticcraft:search_upgrade": 10,
+    "pneumaticcraft:vacuum_trap": 10,
+    "immersiveengineering:resonanz_engineering": 11,
+    "immersiveposts:fence_lead": 10,
+    "immersiveposts:fence_uranium": 10,
+    "immersivegeology:drill_head_titanium": 11,
+    "immersivegeology:fence_titanium": 11,
+    "immersivetechnology:nuclear_engineering": 10,
+    "pipez:gas_pipe": 10,
+    "powah:ender_core": 10,
+    "enderio:big_advanced_item_filter": 10,
+    "modularrouters:vacuum_module": 10,
+    "modularrouters:sender_module_3": 10,
+    "chunkloaders:ultimate_chunk_loader": 10,
+    "functionalstorage:ender_drawer": 10,
+    "simplemagnets:advancedmagnet": 10,
+    "easy_mob_farm:void_binding_chain": 10,
+    "oritech:biosteel_ingot": 9,
+    "oritech:arcane_augment_station": 10,
+    "oritech:jetpack_elytra": 10,
+    "ae2cs:ender_blank_print_press": 12,
+    "fulleng:extended_pattern_access_terminal": 12,
+    "ae2lt:module_dig_affinity": 13,
+    "advanced_ae:night_vision_card": 13,
+    "malum:uranium_node": 10,
     "storagedrawers:creative_storage_upgrade": 16,
     "refinedstorage:creative_controller": 16,
     "refinedstorage:creative_fluid_storage_disk": 16,
@@ -858,40 +959,38 @@
     "draconicevolution:creative_capacitor": 16,
     "draconicevolution:creative_op_capacitor": 16,
     "sophisticatedbackpacks:backpack": 2,
-    "sophisticatedbackpacks:upgrade_base": 2,
-    "sophisticatedbackpacks:pickup_upgrade": 2,
-    "sophisticatedbackpacks:filter_upgrade": 2,
-    "sophisticatedbackpacks:crafting_upgrade": 2,
-    "sophisticatedbackpacks:feeding_upgrade": 2,
-    "sophisticatedbackpacks:sleeping_upgrade": 2,
-    "sophisticatedbackpacks:stack_upgrade_starter_tier": 2,
-    "sophisticatedbackpacks:deposit_upgrade": 2,
-    "sophisticatedbackpacks:restock_upgrade": 2,
-    "sophisticatedbackpacks:refill_upgrade": 2,
-    "sophisticatedbackpacks:jukebox_upgrade": 2,
     "sophisticatedbackpacks:stack_downgrade_tier_1": 2,
     "sophisticatedbackpacks:stack_downgrade_tier_2": 2,
     "sophisticatedbackpacks:stack_downgrade_tier_3": 2,
     "sophisticatedbackpacks:copper_backpack": 3,
-    "sophisticatedbackpacks:magnet_upgrade": 3,
-    "sophisticatedbackpacks:compacting_upgrade": 3,
-    "sophisticatedbackpacks:void_upgrade": 3,
-    "sophisticatedbackpacks:smelting_upgrade": 3,
-    "sophisticatedbackpacks:smoking_upgrade": 3,
-    "sophisticatedbackpacks:blasting_upgrade": 3,
-    "sophisticatedbackpacks:stack_upgrade_tier_1": 3,
-    "sophisticatedbackpacks:anvil_upgrade": 3,
-    "sophisticatedbackpacks:tool_swapper_upgrade": 3,
-    "sophisticatedbackpacks:stonecutter_upgrade": 3,
-    "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_1_conversion": 3,
     "sophisticatedbackpacks:iron_backpack": 5,
+    "sophisticatedbackpacks:upgrade_base": 5,
+    "sophisticatedbackpacks:pickup_upgrade": 5,
+    "sophisticatedbackpacks:filter_upgrade": 5,
+    "sophisticatedbackpacks:crafting_upgrade": 5,
+    "sophisticatedbackpacks:feeding_upgrade": 5,
+    "sophisticatedbackpacks:sleeping_upgrade": 5,
+    "sophisticatedbackpacks:deposit_upgrade": 5,
+    "sophisticatedbackpacks:restock_upgrade": 5,
+    "sophisticatedbackpacks:refill_upgrade": 5,
+    "sophisticatedbackpacks:jukebox_upgrade": 5,
+    "sophisticatedbackpacks:magnet_upgrade": 5,
+    "sophisticatedbackpacks:compacting_upgrade": 5,
+    "sophisticatedbackpacks:smelting_upgrade": 5,
+    "sophisticatedbackpacks:smoking_upgrade": 5,
+    "sophisticatedbackpacks:blasting_upgrade": 5,
+    "sophisticatedbackpacks:anvil_upgrade": 5,
+    "sophisticatedbackpacks:tool_swapper_upgrade": 5,
+    "sophisticatedbackpacks:stonecutter_upgrade": 5,
+    "sophisticatedbackpacks:stack_upgrade_starter_tier": 5,
+    "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_1_conversion": 5,
+    "sophisticatedbackpacks:stack_upgrade_tier_1": 5,
     "sophisticatedbackpacks:stack_upgrade_tier_2": 5,
     "sophisticatedbackpacks:advanced_pickup_upgrade": 5,
     "sophisticatedbackpacks:advanced_filter_upgrade": 5,
     "sophisticatedbackpacks:advanced_magnet_upgrade": 5,
     "sophisticatedbackpacks:advanced_feeding_upgrade": 5,
     "sophisticatedbackpacks:advanced_compacting_upgrade": 5,
-    "sophisticatedbackpacks:advanced_void_upgrade": 5,
     "sophisticatedbackpacks:advanced_refill_upgrade": 5,
     "sophisticatedbackpacks:advanced_restock_upgrade": 5,
     "sophisticatedbackpacks:advanced_deposit_upgrade": 5,
@@ -901,27 +1000,29 @@
     "sophisticatedbackpacks:auto_smoking_upgrade": 5,
     "sophisticatedbackpacks:auto_blasting_upgrade": 5,
     "sophisticatedbackpacks:pump_upgrade": 5,
-    "sophisticatedbackpacks:alchemy_upgrade": 5,
     "sophisticatedbackpacks:smithing_upgrade": 5,
     "sophisticatedbackpacks:tank_upgrade": 5,
     "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_2_conversion": 5,
     "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_2_conversion": 5,
     "sophisticatedbackpacks:gold_backpack": 6,
+    "sophisticatedbackpacks:void_upgrade": 6,
+    "sophisticatedbackpacks:advanced_void_upgrade": 6,
+    "sophisticatedbackpacks:alchemy_upgrade": 6,
     "sophisticatedbackpacks:stack_upgrade_tier_3": 6,
     "sophisticatedbackpacks:advanced_pump_upgrade": 6,
     "sophisticatedbackpacks:advanced_alchemy_upgrade": 6,
     "sophisticatedbackpacks:mob_catcher_upgrade": 6,
-    "sophisticatedbackpacks:xp_pump_upgrade": 6,
     "sophisticatedbackpacks:stack_upgrade_tier_2_to_tier_3_conversion": 6,
     "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_3_conversion": 6,
     "sophisticatedbackpacks:diamond_backpack": 7,
     "sophisticatedbackpacks:stack_upgrade_tier_4": 7,
     "sophisticatedbackpacks:inception_upgrade": 7,
     "sophisticatedbackpacks:everlasting_upgrade": 7,
-    "sophisticatedbackpacks:advanced_mob_catcher_upgrade": 7,
     "sophisticatedbackpacks:stack_upgrade_tier_3_to_tier_4_conversion": 7,
     "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_4_conversion": 7,
     "sophisticatedbackpacks:netherite_backpack": 9,
+    "sophisticatedbackpacks:xp_pump_upgrade": 10,
+    "sophisticatedbackpacks:advanced_mob_catcher_upgrade": 10,
     "sophisticatedbackpacks:infinity_upgrade": 16,
     "sophisticatedbackpacks:stack_upgrade_omega_tier": 16,
     "sophisticatedbackpacks:survival_infinity_upgrade": 16,
@@ -938,7 +1039,7 @@
     "supplementaries:ars_nouveau/cannon_boat_archwood": 7,
     "supplementaries:forbidden_arcanus/cannon_boat_aurum": 7,
     "supplementaries:eternal_starlight/cannon_boat_banyin": 12,
-    "supplementaries:deeperdarker/cannon_boat_bloom": 10,
+    "supplementaries:deeperdarker/cannon_boat_bloom": 11,
     "supplementaries:twilightforest/cannon_boat_canopy": 5,
     "supplementaries:goety/cannon_boat_chorus": 15,
     "supplementaries:deep_aether/cannon_boat_conberry": 5,
@@ -948,7 +1049,7 @@
     "supplementaries:twilightforest/cannon_boat_dark": 5,
     "supplementaries:biomesoplenty/cannon_boat_dead": 4,
     "supplementaries:upgrade_aquatic/cannon_boat_driftwood": 3,
-    "supplementaries:deeperdarker/cannon_boat_echo": 10,
+    "supplementaries:deeperdarker/cannon_boat_echo": 11,
     "supplementaries:forbidden_arcanus/cannon_boat_edelwood": 7,
     "supplementaries:biomesoplenty/cannon_boat_empyreal": 4,
     "supplementaries:atmospheric/cannon_boat_grimwood": 4,
@@ -1002,7 +1103,7 @@
     "supplementaries:ars_nouveau/way_sign_archwood": 7,
     "supplementaries:eternal_starlight/way_sign_banyin": 12,
     "supplementaries:tconstruct/way_sign_bloodshroom": 5,
-    "supplementaries:deeperdarker/way_sign_bloom": 10,
+    "supplementaries:deeperdarker/way_sign_bloom": 11,
     "supplementaries:twilightforest/way_sign_canopy": 5,
     "supplementaries:goety/way_sign_chorus": 15,
     "supplementaries:deep_aether/way_sign_conberry": 5,
@@ -1012,7 +1113,7 @@
     "supplementaries:twilightforest/way_sign_dark": 5,
     "supplementaries:biomesoplenty/way_sign_dead": 4,
     "supplementaries:upgrade_aquatic/way_sign_driftwood": 3,
-    "supplementaries:deeperdarker/way_sign_echo": 10,
+    "supplementaries:deeperdarker/way_sign_echo": 11,
     "supplementaries:biomesoplenty/way_sign_empyreal": 4,
     "supplementaries:tconstruct/way_sign_enderbark": 5,
     "supplementaries:tconstruct/way_sign_greenheart": 5,
@@ -1074,11 +1175,11 @@
     },
     {
       "pattern": "moremekanismprocessing:*ostrum*",
-      "age": 11
+      "age": 12
     },
     {
       "pattern": "moremekanismprocessing:*calorite*",
-      "age": 11
+      "age": 12
     },
     {
       "pattern": "moremekanismprocessing:*titanium*",
@@ -1087,6 +1188,266 @@
     {
       "pattern": "moremekanismprocessing:*draconium*",
       "age": 14
+    },
+    {
+      "pattern": "ad_astra:*ostrum*",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:*calorite*",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:*mars*",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:*venus*",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:*mercury*",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:*glacio*",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:tier_2_rocket",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:tier_3_rocket",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:tier_4_rocket",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:netherite_space_*",
+      "age": 12
+    },
+    {
+      "pattern": "ad_astra:jet_suit*",
+      "age": 12
+    },
+    {
+      "pattern": "primity:cast_iron_*",
+      "age": 5
+    },
+    {
+      "pattern": "tconstruct:steel_*",
+      "age": 6
+    },
+    {
+      "pattern": "tconstruct:netherite_*",
+      "age": 6
+    },
+    {
+      "pattern": "spelunkery:rough_quartz_*",
+      "age": 6
+    },
+    {
+      "pattern": "botanypotstiers:elite_*",
+      "age": 5
+    },
+    {
+      "pattern": "botanypotstiers:mega_*",
+      "age": 6
+    },
+    {
+      "pattern": "botanypotstiers:ultra_*",
+      "age": 6
+    },
+    {
+      "pattern": "ironfurnaces:iron_furnace",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:gold_furnace",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:diamond_furnace",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:emerald_furnace",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_iron*",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_gold*",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_diamond",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_emerald",
+      "age": 5
+    },
+    {
+      "pattern": "ironfurnaces:silver_furnace",
+      "age": 6
+    },
+    {
+      "pattern": "ironfurnaces:obsidian_furnace",
+      "age": 6
+    },
+    {
+      "pattern": "ironfurnaces:netherite_furnace",
+      "age": 6
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_silver*",
+      "age": 6
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_obsidian*",
+      "age": 6
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_netherite",
+      "age": 6
+    },
+    {
+      "pattern": "ironfurnaces:crystal_furnace",
+      "age": 10
+    },
+    {
+      "pattern": "ironfurnaces:upgrade_crystal",
+      "age": 10
+    },
+    {
+      "pattern": "notreepunchingremastered:copper_*",
+      "age": 3
+    },
+    {
+      "pattern": "notreepunchingremastered:iron_*",
+      "age": 5
+    },
+    {
+      "pattern": "notreepunchingremastered:golden_*",
+      "age": 5
+    },
+    {
+      "pattern": "notreepunchingremastered:diamond_*",
+      "age": 5
+    },
+    {
+      "pattern": "notreepunchingremastered:steel_*",
+      "age": 6
+    },
+    {
+      "pattern": "spearsmod:iron_spear",
+      "age": 5
+    },
+    {
+      "pattern": "spearsmod:golden_spear",
+      "age": 5
+    },
+    {
+      "pattern": "spearsmod:diamond_spear",
+      "age": 5
+    },
+    {
+      "pattern": "justhammers:iron_*",
+      "age": 5
+    },
+    {
+      "pattern": "justhammers:gold_*",
+      "age": 5
+    },
+    {
+      "pattern": "justhammers:diamond_*",
+      "age": 5
+    },
+    {
+      "pattern": "constructionstick:copper_stick",
+      "age": 3
+    },
+    {
+      "pattern": "constructionstick:iron_stick",
+      "age": 5
+    },
+    {
+      "pattern": "constructionstick:diamond_stick",
+      "age": 5
+    },
+    {
+      "pattern": "aquaculture:iron_*",
+      "age": 5
+    },
+    {
+      "pattern": "aquaculture:diamond_*",
+      "age": 5
+    },
+    {
+      "pattern": "farmersdelight:iron_knife",
+      "age": 5
+    },
+    {
+      "pattern": "farmersdelight:diamond_knife",
+      "age": 5
+    },
+    {
+      "pattern": "ubesdelight:rolling_pin_iron",
+      "age": 5
+    },
+    {
+      "pattern": "ubesdelight:rolling_pin_diamond",
+      "age": 5
+    },
+    {
+      "pattern": "ubesdelight:rolling_pin_netherite",
+      "age": 6
+    },
+    {
+      "pattern": "dramaticdoors:*_aa_steel_door",
+      "age": 11
+    },
+    {
+      "pattern": "dramaticdoors:*_aeronos_door",
+      "age": 11
+    },
+    {
+      "pattern": "dramaticdoors:*_glacian_door",
+      "age": 11
+    },
+    {
+      "pattern": "dramaticdoors:*_strophar_door",
+      "age": 11
+    },
+    {
+      "pattern": "more_immersive_wires:ae_*",
+      "age": 11
+    },
+    {
+      "pattern": "more_immersive_wires:cc_*",
+      "age": 11
+    },
+    {
+      "pattern": "mysticalagriculture:*draconium*",
+      "age": 14
+    },
+    {
+      "pattern": "mysticalagradditions:awakened_draconium_crux",
+      "age": 14
+    },
+    {
+      "pattern": "mysticalagriculture:*neutronium*",
+      "age": 16
+    },
+    {
+      "pattern": "mysticalagradditions:neutronium_crux",
+      "age": 16
     },
     {
       "pattern": "bronze:*tin*",
@@ -1189,7 +1550,43 @@
       "age": 3
     },
     {
+      "pattern": "minecraft:raw_copper_block",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:deepslate_copper_ore",
+      "age": 3
+    },
+    {
       "pattern": "minecraft:copper_*",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:cut_copper*",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:chiseled_copper",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:exposed_*copper*",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:weathered_*copper*",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:oxidized_*copper*",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:waxed_*copper*",
+      "age": 3
+    },
+    {
+      "pattern": "minecraft:waxed_lightning_rod",
       "age": 3
     },
     {
@@ -1197,8 +1594,12 @@
       "age": 3
     },
     {
-      "pattern": "minecraft:spyglass",
+      "pattern": "minecraft:brush",
       "age": 3
+    },
+    {
+      "pattern": "minecraft:spyglass",
+      "age": 7
     },
     {
       "pattern": "minecraft:iron_*",
@@ -1209,7 +1610,19 @@
       "age": 5
     },
     {
+      "pattern": "minecraft:raw_iron_block",
+      "age": 5
+    },
+    {
+      "pattern": "minecraft:deepslate_iron_ore",
+      "age": 5
+    },
+    {
       "pattern": "minecraft:iron_ingot",
+      "age": 5
+    },
+    {
+      "pattern": "minecraft:compass",
       "age": 5
     },
     {
@@ -1353,6 +1766,10 @@
       "age": 5
     },
     {
+      "pattern": "minecraft:glowstone",
+      "age": 5
+    },
+    {
       "pattern": "minecraft:glowstone_*",
       "age": 6
     },
@@ -1374,11 +1791,11 @@
     },
     {
       "pattern": "minecraft:echo_shard",
-      "age": 10
+      "age": 11
     },
     {
       "pattern": "minecraft:sculk_*",
-      "age": 10
+      "age": 11
     },
     {
       "pattern": "minecraft:elytra",
@@ -1410,18 +1827,70 @@
     },
     {
       "pattern": "minecraft:nether_star",
-      "age": 13
+      "age": 6
     },
     {
       "pattern": "minecraft:beacon",
       "age": 13
     },
     {
-      "pattern": "dndesires:creative_gear_motor",
+      "pattern": "*:creative_*",
       "age": 16
     },
     {
-      "pattern": "farmersdelight:debug_pumpkin_pie",
+      "pattern": "*:*_creative",
+      "age": 16
+    },
+    {
+      "pattern": "*:*_creative_controller",
+      "age": 16
+    },
+    {
+      "pattern": "*:debug_*",
+      "age": 16
+    },
+    {
+      "pattern": "*:debug",
+      "age": 16
+    },
+    {
+      "pattern": "*:*_debug_stick",
+      "age": 16
+    },
+    {
+      "pattern": "*:admin_configurator",
+      "age": 16
+    },
+    {
+      "pattern": "*:vertical_creative_gearbox",
+      "age": 16
+    },
+    {
+      "pattern": "*:module_creative_flight",
+      "age": 16
+    },
+    {
+      "pattern": "occultism:miner_debug_unspecialized",
+      "age": 16
+    },
+    {
+      "pattern": "bigreactors:basic_turbinecreativesteamgenerator",
+      "age": 16
+    },
+    {
+      "pattern": "bigreactors:reinforced_reactorcreativewatergenerator",
+      "age": 16
+    },
+    {
+      "pattern": "bigreactors:reinforced_turbinecreativesteamgenerator",
+      "age": 16
+    },
+    {
+      "pattern": "pointblank:ammocreative",
+      "age": 16
+    },
+    {
+      "pattern": "zerocore:debugtool",
       "age": 16
     }
   ],
@@ -1433,7 +1902,16 @@
     "c:ingots/tin": 3,
     "c:ingots/lead": 7,
     "c:ingots/uranium": 10,
-    "c:ingots/titanium": 11
+    "c:raw_materials/uranium": 10,
+    "c:ores/uranium": 10,
+    "c:storage_blocks/uranium": 10,
+    "c:storage_blocks/raw_uranium": 10,
+    "c:nuggets/uranium": 10,
+    "c:ingots/osmium": 10,
+    "c:nuggets/osmium": 10,
+    "c:storage_blocks/osmium": 10,
+    "c:ingots/titanium": 11,
+    "c:nuggets/titanium": 11
   },
   "dimensions": {
     "minecraft:overworld": 1,
@@ -1466,11 +1944,12 @@
     "twilightforest:twilight_forest": 5,
     "compactmachines:compact_world": 11,
     "ae2:spatial_storage": 11,
-    "arphex:the_crawling": 7,
-    "arphex:the_webrooms": 7,
-    "macabre:the_pit": 7,
-    "macabre:limbo": 7,
-    "crimson_curse:drill": 7
+    "arphex:the_crawling": 14,
+    "arphex:the_webrooms": 14,
+    "macabre:the_pit": 13,
+    "macabre:limbo": 13,
+    "crimson_curse:drill": 7,
+    "wcwt:practice": 11
   },
   "structures": {
     "_comment": "Structure Age gate (oalgocraft-core StructureGate). Structures generate for the whole world; a player whose Age is below a structure's Age cannot locate it (/locate, eyes of ender, explorer maps, Explorer's Compass), is moved back out of its pieces, and cannot use, break or place blocks inside them. Resolution: ids -> patterns (first match in order) -> tags -> namespaces -> fallback_age. Every structure namespace in the registry needs a rule (scripts/validate_ages.py). A structure that only generates in a gated dimension is also behind that dimension's Age. Mandatory boss structures must stay at or below their boss quest's Age (validate_ages.py BOSS_STRUCTURES).",
@@ -1494,6 +1973,7 @@
       "minecraft:ancient_city": 11,
       "dungeons_arise:illager_fort": 2,
       "block_factorys_bosses:yeti_hideout": 4,
+      "mowziesmobs:umvuthana_grove": 4,
       "mowziesmobs:frostmaw_spawn": 5,
       "mowziesmobs:wrought_chamber": 8,
       "legendary_monsters:mossy_temple": 9,
@@ -1546,7 +2026,12 @@
       "terralith:underground/frosted_dungeon": 2,
       "hopo:underwater/underwater_city": 3,
       "awesomedungeonocean:ocean_ruin_pillager": 3,
-      "friendsandfoes:citadel": 3
+      "friendsandfoes:citadel": 3,
+      "adorabuild_structures:dark_oak_mansion_medium_1": 2,
+      "explore_ruins_aether:valkyrie_ship": 5,
+      "bloxysstructures:mothership": 5,
+      "mes:royalty_mega_ship": 10,
+      "mes:royalty_mega_ship_crashed": 10
     },
     "patterns": [
       {
@@ -1598,6 +2083,10 @@
         "age": 3
       },
       {
+        "pattern": "repurposed_structures:*_end",
+        "age": 10
+      },
+      {
         "pattern": "repurposed_structures:stronghold_*",
         "age": 6
       },
@@ -1618,10 +2107,6 @@
         "age": 6
       },
       {
-        "pattern": "repurposed_structures:*_end",
-        "age": 10
-      },
-      {
         "pattern": "ad_astra:mars_*",
         "age": 12
       },
@@ -1640,6 +2125,10 @@
       {
         "pattern": "nova_structures:illager_*",
         "age": 2
+      },
+      {
+        "pattern": "nova_structures:*trial*",
+        "age": 3
       },
       {
         "pattern": "nova_structures:*crypt*",
@@ -1692,6 +2181,18 @@
       {
         "pattern": "adorabuild_structures:*prison*",
         "age": 4
+      },
+      {
+        "pattern": "adorabuild_structures:nether_*",
+        "age": 6
+      },
+      {
+        "pattern": "trek:nether/*",
+        "age": 6
+      },
+      {
+        "pattern": "trek:end/*",
+        "age": 10
       },
       {
         "pattern": "trek:monster_room/*",
@@ -1787,7 +2288,7 @@
       "cataclysm": 15,
       "goety": 15,
       "weeping_angels": 15,
-      "createendergateway": 8,
+      "createendergateway": 10,
       "alexscaves": 5,
       "endersdelight": 10,
       "jeg": 8,
@@ -1796,8 +2297,8 @@
       "twilight_treehouses": 5,
       "twilightforest": 5,
       "iceandfire": 6,
-      "arphex": 7,
-      "macabre": 7,
+      "arphex": 14,
+      "macabre": 13,
       "immersivegeology": 8,
       "medieval_end": 10,
       "ae2lt": 12,

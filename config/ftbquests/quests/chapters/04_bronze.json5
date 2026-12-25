@@ -4,7 +4,7 @@
   "order_index": 3,
   "filename": "04_bronze",
   "icon": {
-    "id": "mekanism:ingot_bronze",
+    "id": "bronze:bronze_ingot",
     "count": 1
   },
   "tags": [
@@ -88,7 +88,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "mekanism:ingot_bronze",
+        "id": "bronze:bronze_ingot",
         "count": 1
       },
       "dependencies": [
@@ -99,7 +99,7 @@
           "id": "10EEABBCF9A46F0C",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 1
           },
           "count": 4,
@@ -628,7 +628,7 @@
       "y": 8.2,
       "shape": "circle",
       "icon": {
-        "id": "productivebees:centrifuge",
+        "id": "productivebees:expansion_box_oak",
         "count": 1
       },
       "optional": true,
@@ -640,7 +640,7 @@
           "id": "55BE954C5F14BC4C",
           "type": "item",
           "item": {
-            "id": "productivebees:centrifuge",
+            "id": "productivebees:expansion_box_oak",
             "count": 1
           },
           "consume_items": false
@@ -861,7 +861,7 @@
       "y": 5.8,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:lantern",
+        "id": "minecraft:candle",
         "count": 1
       },
       "dependencies": [
@@ -872,7 +872,7 @@
           "id": "1BD8CBA9FF1CE4E5",
           "type": "item",
           "item": {
-            "id": "minecraft:lantern",
+            "id": "minecraft:candle",
             "count": 1
           },
           "count": 8,

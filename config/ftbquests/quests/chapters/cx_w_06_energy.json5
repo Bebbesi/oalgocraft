@@ -1111,7 +1111,7 @@
           "id": "67C40F358489A0AA",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }
@@ -1152,7 +1152,7 @@
           "id": "0BD30DC95CE922C4",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }
@@ -1328,7 +1328,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "deeperdarker:echo_door",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1369,7 +1369,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "deeperdarker:sonorous_staff",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1398,7 +1398,7 @@
           "id": "6712D091F78F75DC",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }
@@ -1451,7 +1451,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "immersiveengineering:resonanz_engineering",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1521,7 +1521,7 @@
           "id": "1D970FB339A6367C",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }
@@ -1685,7 +1685,7 @@
           "id": "3575239CE0E190E4",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }
@@ -1972,7 +1972,7 @@
           "id": "4650D630F9FB49FE",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }

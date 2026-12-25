@@ -47,7 +47,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:lantern",
+        "id": "minecraft:campfire",
         "count": 1
       },
       "dependencies": [
@@ -58,10 +58,10 @@
           "id": "1E17B43B7B5471A9",
           "type": "item",
           "item": {
-            "id": "minecraft:lantern",
+            "id": "minecraft:campfire",
             "count": 1
           },
-          "count": 4,
+          "count": 2,
           "consume_items": false
         }
       ],
@@ -503,7 +503,7 @@
       "y": 5.5,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:stonecutter",
+        "id": "minecraft:smooth_stone",
         "count": 1
       },
       "dependencies": [
@@ -514,9 +514,10 @@
           "id": "46A5648F30392428",
           "type": "item",
           "item": {
-            "id": "minecraft:stonecutter",
+            "id": "minecraft:smooth_stone",
             "count": 1
           },
+          "count": 4,
           "consume_items": false
         }
       ],
@@ -609,9 +610,10 @@
           "id": "0C76EB13745C22AC",
           "type": "item",
           "item": {
-            "id": "farmersdelight:cutting_board",
+            "id": "farmersdelight:canvas",
             "count": 1
-          }
+          },
+          "count": 4
         },
         {
           "id": "1D9800BC762E3E5F",
@@ -667,7 +669,7 @@
       "y": 3.2,
       "shape": "diamond",
       "icon": {
-        "id": "supplementaries:altimeter",
+        "id": "minecraft:cartography_table",
         "count": 1
       },
       "size": 1.15,
@@ -681,7 +683,7 @@
           "id": "420F50ACAC774E88",
           "type": "item",
           "item": {
-            "id": "supplementaries:altimeter",
+            "id": "minecraft:cartography_table",
             "count": 1
           },
           "consume_items": false
@@ -863,7 +865,7 @@
       "y": 5.8,
       "shape": "rsquare",
       "icon": {
-        "id": "farmersdelight:cooking_pot",
+        "id": "farmersdelight:cutting_board",
         "count": 1
       },
       "dependencies": [
@@ -874,7 +876,7 @@
           "id": "66A422743EA38C97",
           "type": "item",
           "item": {
-            "id": "farmersdelight:cooking_pot",
+            "id": "farmersdelight:cutting_board",
             "count": 1
           },
           "consume_items": false

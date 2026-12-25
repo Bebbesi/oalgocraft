@@ -961,6 +961,88 @@
       "shape": "gear"
     },
     {
+      "key": "a14_frontier_extra_arphex_the_crawling",
+      "title": "Chart the Crawling",
+      "title_it": "Esplora il Crawling",
+      "subtitle": "Dimension · Dimensional Age",
+      "subtitle_it": "Dimensione · Età Dimensionale",
+      "description": [
+        "Chart a safe landing or portal route to the Crawling.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso il Crawling.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a14_research"
+      ],
+      "icon": "arphex:abyssal_crystal",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Crawling",
+          "title_it": "Raggiungi il Crawling",
+          "dimension": "arphex:the_crawling"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a14_frontier_extra_arphex_the_webrooms",
+      "title": "Chart the Webrooms",
+      "title_it": "Esplora le Stanze delle Ragnatele",
+      "subtitle": "Dimension · Dimensional Age",
+      "subtitle_it": "Dimensione · Età Dimensionale",
+      "description": [
+        "Chart a safe landing or portal route to the Webrooms.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a14_research"
+      ],
+      "icon": "minecraft:cobweb",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Webrooms",
+          "title_it": "Raggiungi le Stanze delle Ragnatele",
+          "dimension": "arphex:the_webrooms"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a14_complete",
       "title": "Complete the Dimensional Age",
       "title_it": "Completa l'Età Dimensionale",

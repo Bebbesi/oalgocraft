@@ -331,7 +331,7 @@
       "y": 0.0,
       "shape": "circle",
       "icon": {
-        "id": "primity:cast_iron_ingot",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1523,7 +1523,7 @@
       "y": 15.0,
       "shape": "circle",
       "icon": {
-        "id": "oritech:biosteel_ingot",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,

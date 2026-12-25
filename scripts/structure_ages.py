@@ -33,6 +33,7 @@ BOSS_STRUCTURES = [
     ("betteroceanmonuments:*", 3, "Elder Guardian: YUNG's monument"),
     ("repurposed_structures:monument_*", 3, "Elder Guardian: monument variants"),
     ("block_factorys_bosses:yeti_hideout", 4, "Yeti (Bronze Age boss)"),
+    ("mowziesmobs:umvuthana_grove", 4, "Umvuthi (Bronze Age boss)"),
     ("mowziesmobs:frostmaw_spawn", 5, "Frostmaw (Iron Age boss)"),
     ("aether:bronze_dungeon", 5, "Slider (Iron Age quest)"),
     ("minecraft:fortress", 6, "Wither (Medieval Age boss): wither skeleton skulls"),

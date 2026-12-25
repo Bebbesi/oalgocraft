@@ -28669,41 +28669,6 @@
     },
     {
      "kind": "landmarks",
-     "key": "cx_s_adorabuild_structures_dark_oak_mansion_medium_1",
-     "age": 1,
-     "ns": "adorabuild_structures",
-     "structure": "adorabuild_structures:dark_oak_mansion_medium_1",
-     "title": "Locate: Mansion (AdoraBuild: Structures)",
-     "title_it": "Trova: Magione (AdoraBuild: Structures)",
-     "description": [
-      "Find a Mansion (AdoraBuild: Structures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Mansion (AdoraBuild: Structures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "adorabuild_structures:dark_oak_mansion_medium_1"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 29
-      }
-     ],
-     "depends_on": [
-      "cx_a01_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
      "key": "cx_s_adorabuild_structures_jungle_boat_1",
      "age": 1,
      "ns": "adorabuild_structures",
@@ -30521,6 +30486,41 @@
       "cx_a01_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_formationsoverworld_desert_houses",
+     "age": 1,
+     "ns": "formationsoverworld",
+     "structure": "formationsoverworld:desert_houses",
+     "title": "Locate: Houses",
+     "title_it": "Trova: Houses",
+     "description": [
+      "Find a Houses (Formations Overworld).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Houses (Formations Overworld).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "formationsoverworld:desert_houses"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 29
+      }
+     ],
+     "depends_on": [
+      "cx_a01_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
     }
    ]
   },
@@ -30555,41 +30555,6 @@
      ],
      "icon": "minecraft:map",
      "depth": -1
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_formationsoverworld_desert_houses",
-     "age": 1,
-     "ns": "formationsoverworld",
-     "structure": "formationsoverworld:desert_houses",
-     "title": "Locate: Houses",
-     "title_it": "Trova: Houses",
-     "description": [
-      "Find a Houses (Formations Overworld).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Houses (Formations Overworld).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "formationsoverworld:desert_houses"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 29
-      }
-     ],
-     "depends_on": [
-      "cx_a01_landmarks_1_entry"
-     ],
-     "icon": "minecraft:map"
     },
     {
      "kind": "landmarks",
@@ -33530,40 +33495,6 @@
       "cx_a01_landmarks_1_entry"
      ],
      "icon": "minecraft:map"
-    }
-   ]
-  },
-  {
-   "slug": "landmarks_2",
-   "title": "Landmarks 3",
-   "title_it": "Luoghi notevoli 3",
-   "icon": "minecraft:map",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a01_landmarks_2_entry",
-     "age": 1,
-     "title": "Landmarks 3",
-     "title_it": "Luoghi notevoli 3",
-     "description": [
-      "Primitive Age Codex: Landmarks 3.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Primitiva: Luoghi notevoli 3.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a01_start"
-     ],
-     "icon": "minecraft:map",
-     "depth": -1
     },
     {
      "kind": "landmarks",
@@ -33596,7 +33527,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_2_entry"
+      "cx_a01_landmarks_1_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -33631,7 +33562,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_2_entry"
+      "cx_a01_landmarks_1_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -33666,7 +33597,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_2_entry"
+      "cx_a01_landmarks_1_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -33701,7 +33632,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_2_entry"
+      "cx_a01_landmarks_1_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -33736,7 +33667,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_2_entry"
+      "cx_a01_landmarks_1_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -33771,9 +33702,43 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_2_entry"
+      "cx_a01_landmarks_1_entry"
      ],
      "icon": "minecraft:map"
+    }
+   ]
+  },
+  {
+   "slug": "landmarks_2",
+   "title": "Landmarks 3",
+   "title_it": "Luoghi notevoli 3",
+   "icon": "minecraft:map",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a01_landmarks_2_entry",
+     "age": 1,
+     "title": "Landmarks 3",
+     "title_it": "Luoghi notevoli 3",
+     "description": [
+      "Primitive Age Codex: Landmarks 3.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Primitiva: Luoghi notevoli 3.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a01_start"
+     ],
+     "icon": "minecraft:map",
+     "depth": -1
     },
     {
      "kind": "landmarks",
@@ -35072,6 +35037,76 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_nova_structures_skeleton_camp_soul",
+     "age": 1,
+     "ns": "nova_structures",
+     "structure": "nova_structures:skeleton_camp_soul",
+     "title": "Locate: Skeleton Camp",
+     "title_it": "Trova: Scheletro Accampamento",
+     "description": [
+      "Find a Skeleton Camp (Nova Structures).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Skeleton Camp (Nova Structures).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "nova_structures:skeleton_camp_soul"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 29
+      }
+     ],
+     "depends_on": [
+      "cx_a01_landmarks_2_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_nova_structures_skeleton_camp_waste",
+     "age": 1,
+     "ns": "nova_structures",
+     "structure": "nova_structures:skeleton_camp_waste",
+     "title": "Locate: Skeleton Camp Waste",
+     "title_it": "Trova: Scheletro Accampamento Waste",
+     "description": [
+      "Find a Skeleton Camp Waste (Nova Structures).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Skeleton Camp Waste (Nova Structures).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "nova_structures:skeleton_camp_waste"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 29
+      }
+     ],
+     "depends_on": [
+      "cx_a01_landmarks_2_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_nova_structures_tavern_oak",
      "age": 1,
      "ns": "nova_structures",
@@ -36087,6 +36122,41 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_species_wraptor_coop",
+     "age": 1,
+     "ns": "species",
+     "structure": "species:wraptor_coop",
+     "title": "Locate: Wraptor Coop",
+     "title_it": "Trova: Wraptor Coop",
+     "description": [
+      "Find a Wraptor Coop (Species).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Wraptor Coop (Species).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "species:wraptor_coop"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 29
+      }
+     ],
+     "depends_on": [
+      "cx_a01_landmarks_2_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_structory_abandoned_camp",
      "age": 1,
      "ns": "structory",
@@ -36714,40 +36784,6 @@
       "cx_a01_landmarks_2_entry"
      ],
      "icon": "minecraft:map"
-    }
-   ]
-  },
-  {
-   "slug": "landmarks_3",
-   "title": "Landmarks 4",
-   "title_it": "Luoghi notevoli 4",
-   "icon": "minecraft:map",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a01_landmarks_3_entry",
-     "age": 1,
-     "title": "Landmarks 4",
-     "title_it": "Luoghi notevoli 4",
-     "description": [
-      "Primitive Age Codex: Landmarks 4.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Primitiva: Luoghi notevoli 4.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a01_start"
-     ],
-     "icon": "minecraft:map",
-     "depth": -1
     },
     {
      "kind": "landmarks",
@@ -36780,7 +36816,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_3_entry"
+      "cx_a01_landmarks_2_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -36815,7 +36851,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_3_entry"
+      "cx_a01_landmarks_2_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -36850,9 +36886,43 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_3_entry"
+      "cx_a01_landmarks_2_entry"
      ],
      "icon": "minecraft:map"
+    }
+   ]
+  },
+  {
+   "slug": "landmarks_3",
+   "title": "Landmarks 4",
+   "title_it": "Luoghi notevoli 4",
+   "icon": "minecraft:map",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a01_landmarks_3_entry",
+     "age": 1,
+     "title": "Landmarks 4",
+     "title_it": "Luoghi notevoli 4",
+     "description": [
+      "Primitive Age Codex: Landmarks 4.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Primitiva: Luoghi notevoli 4.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a01_start"
+     ],
+     "icon": "minecraft:map",
+     "depth": -1
     },
     {
      "kind": "landmarks",
@@ -39898,40 +39968,6 @@
       "cx_a01_landmarks_3_entry"
      ],
      "icon": "minecraft:map"
-    }
-   ]
-  },
-  {
-   "slug": "landmarks_4",
-   "title": "Landmarks 5",
-   "title_it": "Luoghi notevoli 5",
-   "icon": "minecraft:map",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a01_landmarks_4_entry",
-     "age": 1,
-     "title": "Landmarks 5",
-     "title_it": "Luoghi notevoli 5",
-     "description": [
-      "Primitive Age Codex: Landmarks 5.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Primitiva: Luoghi notevoli 5.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a01_start"
-     ],
-     "icon": "minecraft:map",
-     "depth": -1
     },
     {
      "kind": "landmarks",
@@ -39964,7 +40000,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_4_entry"
+      "cx_a01_landmarks_3_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -39999,7 +40035,7 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_4_entry"
+      "cx_a01_landmarks_3_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -40034,9 +40070,43 @@
       }
      ],
      "depends_on": [
-      "cx_a01_landmarks_4_entry"
+      "cx_a01_landmarks_3_entry"
      ],
      "icon": "minecraft:map"
+    }
+   ]
+  },
+  {
+   "slug": "landmarks_4",
+   "title": "Landmarks 5",
+   "title_it": "Luoghi notevoli 5",
+   "icon": "minecraft:map",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a01_landmarks_4_entry",
+     "age": 1,
+     "title": "Landmarks 5",
+     "title_it": "Luoghi notevoli 5",
+     "description": [
+      "Primitive Age Codex: Landmarks 5.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Primitiva: Luoghi notevoli 5.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a01_start"
+     ],
+     "icon": "minecraft:map",
+     "depth": -1
     },
     {
      "kind": "landmarks",

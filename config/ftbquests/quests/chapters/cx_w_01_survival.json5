@@ -816,7 +816,7 @@
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "notreepunchingremastered:golden_saw",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -898,7 +898,7 @@
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
-        "id": "primity:cast_iron_block",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,

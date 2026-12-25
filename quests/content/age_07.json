@@ -511,16 +511,16 @@
     },
     {
       "key": "a07_research",
-      "title": "Charge source gems",
-      "title_it": "Carica gemme della Fonte",
+      "title": "Build an imbuement chamber",
+      "title_it": "Costruisci una camera d'infusione",
       "subtitle": "Research · Renaissance Age",
       "subtitle_it": "Ricerca · Età del Rinascimento",
       "description": [
-        "Source gems crystallize ambient magic and anchor Ars Nouveau stations.",
+        "Place lapis or amethyst inside an Imbuement Chamber to crystallize Source Gems.",
         "This unlocks the core Renaissance Age mod progression line."
       ],
       "description_it": [
-        "Le gemme della Fonte cristallizzano la magia e alimentano le stazioni di Ars Nouveau.",
+        "Inserisci lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
         "Sblocca il percorso principale delle mod dell'Età del Rinascimento."
       ],
       "category": "Research",
@@ -528,14 +528,14 @@
       "depends_on": [
         "a07_signature_material"
       ],
-      "icon": "ars_nouveau:source_gem",
+      "icon": "ars_nouveau:imbuement_chamber",
       "tasks": [
         {
           "type": "item",
-          "title": "Charge source gems",
-          "title_it": "Carica gemme della Fonte",
-          "item": "ars_nouveau:source_gem",
-          "count": 2
+          "title": "Build an imbuement chamber",
+          "title_it": "Costruisci una camera d'infusione",
+          "item": "ars_nouveau:imbuement_chamber",
+          "count": 1
         }
       ],
       "rewards": [
@@ -794,16 +794,16 @@
     },
     {
       "key": "a07_step_imbuement",
-      "title": "Build an imbuement chamber",
-      "title_it": "Costruisci una camera d'infusione",
+      "title": "Charge source gems",
+      "title_it": "Carica gemme della Fonte",
       "subtitle": "Step 3/5 · Renaissance Age",
       "subtitle_it": "Passo 3/5 · Età del Rinascimento",
       "description": [
-        "Place lapis or amethyst inside an Imbuement Chamber to crystallize Source Gems.",
+        "Imbue lapis or amethyst inside your Imbuement Chamber to crystallize Source Gems.",
         "Link a nearby Source Jar to speed up crafting of elemental essences."
       ],
       "description_it": [
-        "Inserisci lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
+        "Infondi lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
         "Affiancale un Vaso della Fonte per accelerare la creazione di essenze elementali."
       ],
       "category": "Research",
@@ -811,21 +811,21 @@
       "depends_on": [
         "a07_step_spell_book"
       ],
-      "icon": "ars_nouveau:imbuement_chamber",
+      "icon": "ars_nouveau:source_gem",
       "tasks": [
         {
           "type": "item",
-          "title": "Build an imbuement chamber",
-          "title_it": "Costruisci una camera d'infusione",
-          "item": "ars_nouveau:imbuement_chamber",
-          "count": 1
+          "title": "Charge source gems",
+          "title_it": "Carica gemme della Fonte",
+          "item": "ars_nouveau:source_gem",
+          "count": 2
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "ars_nouveau:source_gem",
-          "count": 4
+          "item": "minecraft:experience_bottle",
+          "count": 11
         },
         {
           "type": "xp",
@@ -959,88 +959,6 @@
       "shape": "gear"
     },
     {
-      "key": "a07_frontier_extra_arphex_the_crawling",
-      "title": "Chart the Crawling",
-      "title_it": "Esplora il Crawling",
-      "subtitle": "Dimension · Renaissance Age",
-      "subtitle_it": "Dimensione · Età del Rinascimento",
-      "description": [
-        "Chart a safe landing or portal route to the Crawling.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso il Crawling.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": false,
-      "depends_on": [
-        "a07_research"
-      ],
-      "icon": "arphex:abyssal_crystal",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to the Crawling",
-          "title_it": "Raggiungi il Crawling",
-          "dimension": "arphex:the_crawling"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "irons_spellbooks:arcane_essence",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 150
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
-      "key": "a07_frontier_extra_arphex_the_webrooms",
-      "title": "Chart the Webrooms",
-      "title_it": "Esplora le Stanze delle Ragnatele",
-      "subtitle": "Dimension · Renaissance Age",
-      "subtitle_it": "Dimensione · Età del Rinascimento",
-      "description": [
-        "Chart a safe landing or portal route to the Webrooms.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": false,
-      "depends_on": [
-        "a07_research"
-      ],
-      "icon": "minecraft:cobweb",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to the Webrooms",
-          "title_it": "Raggiungi le Stanze delle Ragnatele",
-          "dimension": "arphex:the_webrooms"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "irons_spellbooks:arcane_essence",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 150
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
       "key": "a07_frontier_extra_crimson_curse_drill",
       "title": "Chart the Crimson Drill",
       "title_it": "Esplora la Trivella Cremisi",
@@ -1107,88 +1025,6 @@
           "title": "Travel to the Pocket Dimension",
           "title_it": "Raggiungi la Dimensione Tascabile",
           "dimension": "irons_spellbooks:pocket_dimension"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "irons_spellbooks:arcane_essence",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 150
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
-      "key": "a07_frontier_extra_macabre_limbo",
-      "title": "Chart Limbo",
-      "title_it": "Esplora il Limbo",
-      "subtitle": "Dimension · Renaissance Age",
-      "subtitle_it": "Dimensione · Età del Rinascimento",
-      "description": [
-        "Chart a safe landing or portal route to Limbo.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso il Limbo.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": false,
-      "depends_on": [
-        "a07_research"
-      ],
-      "icon": "macabre:abhorrent_block",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to Limbo",
-          "title_it": "Raggiungi il Limbo",
-          "dimension": "macabre:limbo"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "irons_spellbooks:arcane_essence",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 150
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
-      "key": "a07_frontier_extra_macabre_the_pit",
-      "title": "Chart the Pit",
-      "title_it": "Esplora la Fossa",
-      "subtitle": "Dimension · Renaissance Age",
-      "subtitle_it": "Dimensione · Età del Rinascimento",
-      "description": [
-        "Chart a safe landing or portal route to the Pit.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso la Fossa.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": false,
-      "depends_on": [
-        "a07_research"
-      ],
-      "icon": "macabre:abhorrent_ore",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to the Pit",
-          "title_it": "Raggiungi la Fossa",
-          "dimension": "macabre:the_pit"
         }
       ],
       "rewards": [

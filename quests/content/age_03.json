@@ -675,17 +675,17 @@
     },
     {
       "key": "a03_frontier",
-      "title": "Chart biomes with Nature's Compass",
-      "title_it": "Esplora i biomi con la Bussola della Natura",
+      "title": "Survey elevations with an altimeter",
+      "title_it": "Rileva le quote con un altimetro",
       "subtitle": "Exploration · Copper Age",
       "subtitle_it": "Esplorazione · Età del Rame",
       "description": [
-        "Nature's Compass points directly to rare Overworld biomes for timber, clay, and ores.",
-        "Use it to plan maritime and subterranean expeditions efficiently."
+        "An altimeter reads your exact depth as you trace copper veins and deep caverns.",
+        "Carry it underground to map shafts, ravines, and coastal monuments safely."
       ],
       "description_it": [
-        "La Bussola della Natura indica subito i biomi rari dell'Overworld per legno, argilla e minerali.",
-        "Usala per pianificare spedizioni marittime e sotterranee senza girare a vuoto."
+        "L'altimetro misura la tua quota esatta mentre segui vene di rame e caverne profonde.",
+        "Portalo sottoterra per mappare pozzi, burroni e monumenti costieri in sicurezza."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -693,21 +693,21 @@
         "a03_sword",
         "a03_research"
       ],
-      "icon": "naturescompass:naturescompass",
+      "icon": "supplementaries:altimeter",
       "tasks": [
         {
           "type": "item",
-          "title": "Craft Nature's Compass",
-          "title_it": "Crea la Bussola della Natura",
-          "item": "naturescompass:naturescompass",
+          "title": "Craft a copper altimeter",
+          "title_it": "Crea un altimetro di rame",
+          "item": "supplementaries:altimeter",
           "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "aquaculture:iron_fishing_rod",
-          "count": 1
+          "item": "aquaculture:box",
+          "count": 2
         },
         {
           "type": "xp",
@@ -795,31 +795,31 @@
     },
     {
       "key": "a03_step_spyglass",
-      "title": "Craft a scout spyglass",
-      "title_it": "Crea un cannocchiale",
+      "title": "Compact raw copper blocks",
+      "title_it": "Compatta blocchi di rame grezzo",
       "subtitle": "Step 3/5 · Copper Age",
       "subtitle_it": "Passo 3/5 · Età del Rame",
       "description": [
-        "Combine copper ingots and amethyst to spot structures and ore outcrops afar.",
-        "Scout cliffs, coastlines, and ocean monuments before committing to a fight."
+        "Store freshly mined copper ore in compact raw copper blocks before bulk smelting.",
+        "Keeping reserves tidy makes feeding furnaces and bronze foundries effortless."
       ],
       "description_it": [
-        "Unisci rame e ametista per avvistare strutture e affioramenti da lontano.",
-        "Scruta scogliere, coste e monumenti oceanici prima di ingaggiare battaglia."
+        "Conserva il rame appena scavato in blocchi grezzi compatti prima della fusione.",
+        "Tenere le scorte ordinate facilita l'alimentazione di fornaci e fonderie."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a03_step_lightning_rod"
       ],
-      "icon": "minecraft:spyglass",
+      "icon": "minecraft:raw_copper_block",
       "tasks": [
         {
           "type": "item",
-          "title": "Craft a scout spyglass",
-          "title_it": "Crea un cannocchiale",
-          "item": "minecraft:spyglass",
-          "count": 1
+          "title": "Compact raw copper blocks",
+          "title_it": "Compatta blocchi di rame grezzo",
+          "item": "minecraft:raw_copper_block",
+          "count": 2
         }
       ],
       "rewards": [

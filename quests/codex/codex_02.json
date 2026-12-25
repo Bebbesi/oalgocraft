@@ -29094,6 +29094,41 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_adorabuild_structures_dark_oak_mansion_medium_1",
+     "age": 2,
+     "ns": "adorabuild_structures",
+     "structure": "adorabuild_structures:dark_oak_mansion_medium_1",
+     "title": "Locate: Mansion (AdoraBuild: Structures)",
+     "title_it": "Trova: Magione (AdoraBuild: Structures)",
+     "description": [
+      "Find a Mansion (AdoraBuild: Structures).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Mansion (AdoraBuild: Structures).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "adorabuild_structures:dark_oak_mansion_medium_1"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 33
+      }
+     ],
+     "depends_on": [
+      "cx_a02_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_betterdeserttemples_desert_temple",
      "age": 2,
      "ns": "betterdeserttemples",
