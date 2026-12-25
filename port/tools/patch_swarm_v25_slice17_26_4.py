@@ -1060,6 +1060,16 @@ public class PatchSlice17 {
                  "net/redchujelly/cluttered/block/multiblock/storage/CottageBookcaseBlock.class" -> {
                 MethodNode uwi = findMethod(cn, "useWithoutItem", null);
                 if (uwi == null) die(rel + " useWithoutItem missing");
+                // Repair any previously emitted InteractionResult$Consume -> InteractionResult$Success
+                for (AbstractInsnNode n = uwi.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
+                            && fi.owner.equals("net/minecraft/world/InteractionResult")
+                            && fi.name.equals("CONSUME")
+                            && fi.desc.equals("Lnet/minecraft/world/InteractionResult$Consume;")) {
+                        fi.desc = "Lnet/minecraft/world/InteractionResult$Success;";
+                        changed[0] = true;
+                    }
+                }
                 // Guard result of findBlockState1 before getBlockEntity
                 for (AbstractInsnNode n = uwi.instructions.getFirst(); n != null; n = n.getNext()) {
                     if (n instanceof MethodInsnNode mi && mi.name.equals("findBlockState1")) {
@@ -1072,7 +1082,7 @@ public class PatchSlice17 {
                             InsnList g = new InsnList();
                             g.add(new VarInsnNode(Opcodes.ALOAD, vs.var));
                             g.add(new JumpInsnNode(Opcodes.IFNONNULL, ok));
-                            g.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionResult", "CONSUME", "Lnet/minecraft/world/InteractionResult$Consume;"));
+                            g.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionResult", "CONSUME", "Lnet/minecraft/world/InteractionResult$Success;"));
                             g.add(new InsnNode(Opcodes.ARETURN));
                             g.add(ok);
                             // Collect local types: this, state, level, pos, player, hit, foundPos
@@ -2314,6 +2324,16 @@ public class PatchSlice17 {
                 // 1. submitText: guard cutoffPostfix == null before substrByWidth(null, ...)
                 MethodNode st = findMethod(cn, "submitText", null);
                 if (st == null) die("GuiGraphicsHelper.submitText missing");
+                // Repair any previously emitted wrong descriptor on TextProperties.cutoffPostfix (Component, not FormattedText)
+                for (AbstractInsnNode n = st.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETFIELD
+                            && fi.owner.equals("com/supermartijn642/core/gui/GuiGraphicsHelper$TextProperties")
+                            && fi.name.equals("cutoffPostfix")
+                            && fi.desc.equals("Lnet/minecraft/network/chat/FormattedText;")) {
+                        fi.desc = "Lnet/minecraft/network/chat/Component;";
+                        c = true;
+                    }
+                }
                 if (!hasFieldRef(st, "net/minecraft/network/chat/FormattedText", "EMPTY", "Lnet/minecraft/network/chat/FormattedText;")) {
                     for (AbstractInsnNode n = st.instructions.getFirst(); n != null; n = n.getNext()) {
                         if (n instanceof FieldInsnNode fi && fi.name.equals("cutoffPostfix")) {
@@ -2338,7 +2358,7 @@ public class PatchSlice17 {
                                         InsnList g = new InsnList();
                                         g.add(new VarInsnNode(Opcodes.ALOAD, 0));
                                         g.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "textProperties", "Lcom/supermartijn642/core/gui/GuiGraphicsHelper$TextProperties;"));
-                                        g.add(new FieldInsnNode(Opcodes.GETFIELD, "com/supermartijn642/core/gui/GuiGraphicsHelper$TextProperties", "cutoffPostfix", "Lnet/minecraft/network/chat/FormattedText;"));
+                                        g.add(new FieldInsnNode(Opcodes.GETFIELD, "com/supermartijn642/core/gui/GuiGraphicsHelper$TextProperties", "cutoffPostfix", "Lnet/minecraft/network/chat/Component;"));
                                         g.add(new JumpInsnNode(Opcodes.IFNONNULL, nonNull));
                                         g.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/network/chat/FormattedText", "EMPTY", "Lnet/minecraft/network/chat/FormattedText;"));
                                         g.add(new VarInsnNode(Opcodes.ASTORE, 1));
