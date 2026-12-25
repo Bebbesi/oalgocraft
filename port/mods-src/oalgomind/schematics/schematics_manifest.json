@@ -1,0 +1,1307 @@
+{
+  "validated_count": 31,
+  "skipped_uninstalled_mods": 1,
+  "schematics": [
+    {
+      "file": "anaxios_andesite_alloy_farm.nbt",
+      "path": "community/anaxios_andesite_alloy_farm.nbt",
+      "size_bytes": 1896,
+      "data_version": 2975,
+      "dimensions": [
+        4,
+        6,
+        3
+      ],
+      "block_count": 42,
+      "palette_size": 28,
+      "remapped_entries": 0,
+      "stripped_entities": 11,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:depot",
+        "create:encased_cogwheel",
+        "create:encased_fan",
+        "create:encased_shaft",
+        "create:fluid_pipe",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:mechanical_mixer",
+        "create:mechanical_press",
+        "create:mechanical_pump",
+        "create:smart_chute",
+        "minecraft:barrel"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/andesite_alloy_farm_v1.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/andesite_alloy_farm_v1.nbt",
+        "raw_size": 2535
+      }
+    },
+    {
+      "file": "anaxios_cobblestone_generator.nbt",
+      "path": "community/anaxios_cobblestone_generator.nbt",
+      "size_bytes": 1543,
+      "data_version": 3120,
+      "dimensions": [
+        3,
+        6,
+        8
+      ],
+      "block_count": 100,
+      "palette_size": 10,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:cart_assembler",
+        "create:fluid_tank",
+        "create:item_vault",
+        "create:mechanical_pump",
+        "create:stockpile_switch",
+        "minecraft:hopper"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/cobblestone_generator.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/cobblestone_generator.nbt",
+        "raw_size": 1543
+      }
+    },
+    {
+      "file": "anaxios_gold_gen_v1.nbt",
+      "path": "community/anaxios_gold_gen_v1.nbt",
+      "size_bytes": 2720,
+      "data_version": 2975,
+      "dimensions": [
+        3,
+        5,
+        10
+      ],
+      "block_count": 74,
+      "palette_size": 47,
+      "remapped_entries": 0,
+      "stripped_entities": 8,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:belt",
+        "create:brass_tunnel",
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:depot",
+        "create:encased_cogwheel",
+        "create:encased_fan",
+        "create:encased_large_cogwheel",
+        "create:encased_shaft",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_press",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "minecraft:barrel"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/gold_gen_v1.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/gold_gen_v1.nbt",
+        "raw_size": 3258
+      }
+    },
+    {
+      "file": "anaxios_lava_production.nbt",
+      "path": "community/anaxios_lava_production.nbt",
+      "size_bytes": 2030,
+      "data_version": 3465,
+      "dimensions": [
+        8,
+        4,
+        3
+      ],
+      "block_count": 67,
+      "palette_size": 34,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:belt",
+        "create:blaze_heater",
+        "create:chute",
+        "create:deployer",
+        "create:encased_cogwheel",
+        "create:encased_shaft",
+        "create:fluid_pipe",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_mixer",
+        "create:mechanical_pump",
+        "minecraft:barrel",
+        "minecraft:sign"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/lava_production_unit_small.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/lava_production_unit_small.nbt",
+        "raw_size": 2030
+      }
+    },
+    {
+      "file": "anaxios_steam_boiler.nbt",
+      "path": "community/anaxios_steam_boiler.nbt",
+      "size_bytes": 4404,
+      "data_version": 3120,
+      "dimensions": [
+        7,
+        5,
+        6
+      ],
+      "block_count": 196,
+      "palette_size": 65,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:blaze_heater",
+        "create:clutch",
+        "create:depot",
+        "create:encased_fluid_pipe",
+        "create:encased_shaft",
+        "create:fluid_pipe",
+        "create:fluid_tank",
+        "create:fluid_valve",
+        "create:funnel",
+        "create:gearbox",
+        "create:glass_fluid_pipe",
+        "create:hand_crank",
+        "create:item_vault",
+        "create:mechanical_arm",
+        "create:mechanical_pump",
+        "create:powered_shaft",
+        "create:pulse_extender",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "create:spout",
+        "create:steam_engine",
+        "create:stressometer",
+        "minecraft:chest",
+        "minecraft:hopper",
+        "minecraft:sign"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/steam_engine_mz77hmb2na.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/steam_engine_mz77hmb2na.nbt",
+        "raw_size": 4404
+      }
+    },
+    {
+      "file": "anaxios_steam_engine_9.nbt",
+      "path": "community/anaxios_steam_engine_9.nbt",
+      "size_bytes": 3943,
+      "data_version": 3465,
+      "dimensions": [
+        8,
+        9,
+        13
+      ],
+      "block_count": 201,
+      "palette_size": 52,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:blaze_heater",
+        "create:depot",
+        "create:fluid_pipe",
+        "create:fluid_tank",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:mechanical_pump",
+        "create:powered_shaft",
+        "create:simple_kinetic",
+        "create:spout",
+        "create:steam_engine",
+        "create:stressometer"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/steam_engine_9.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/steam_engine_9.nbt",
+        "raw_size": 3821
+      }
+    },
+    {
+      "file": "anaxios_train_engine.nbt",
+      "path": "community/anaxios_train_engine.nbt",
+      "size_bytes": 2551,
+      "data_version": 2975,
+      "dimensions": [
+        14,
+        6,
+        5
+      ],
+      "block_count": 186,
+      "palette_size": 63,
+      "remapped_entries": 0,
+      "stripped_entities": 7,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:bogey",
+        "create:crushing_wheel",
+        "create:fluid_pipe",
+        "create:fluid_tank",
+        "create:item_vault",
+        "create:placard",
+        "create:sliding_door",
+        "create:steam_whistle",
+        "create:toolbox",
+        "minecraft:barrel",
+        "minecraft:blast_furnace",
+        "minecraft:campfire"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/engine_by_polartt.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/engine_by_polartt.nbt",
+        "raw_size": 3098
+      }
+    },
+    {
+      "file": "anaxios_train_fluid_car.nbt",
+      "path": "community/anaxios_train_fluid_car.nbt",
+      "size_bytes": 2216,
+      "data_version": 2975,
+      "dimensions": [
+        13,
+        5,
+        5
+      ],
+      "block_count": 181,
+      "palette_size": 33,
+      "remapped_entries": 0,
+      "stripped_entities": 1,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:bogey",
+        "create:fluid_pipe",
+        "create:fluid_tank",
+        "create:hand_crank",
+        "create:portable_fluid_interface"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/fluid_car_by_polartt.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/fluid_car_by_polartt.nbt",
+        "raw_size": 2445
+      }
+    },
+    {
+      "file": "anaxios_tree_farm.nbt",
+      "path": "community/anaxios_tree_farm.nbt",
+      "size_bytes": 2425,
+      "data_version": 3465,
+      "dimensions": [
+        19,
+        4,
+        19
+      ],
+      "block_count": 352,
+      "palette_size": 17,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:chassis",
+        "create:chute",
+        "create:deployer",
+        "create:portable_storage_interface",
+        "create:saw",
+        "create:windmill_bearing",
+        "minecraft:barrel",
+        "minecraft:chest",
+        "minecraft:sign"
+      ],
+      "source": {
+        "repo": "anaxios/schematics-create-mod",
+        "branch": "master",
+        "path": "schematics/tree_farm.nbt",
+        "url": "https://raw.githubusercontent.com/anaxios/schematics-create-mod/master/schematics/tree_farm.nbt",
+        "raw_size": 2425
+      }
+    },
+    {
+      "file": "gustoon_sorting_machine.nbt",
+      "path": "community/gustoon_sorting_machine.nbt",
+      "size_bytes": 3036,
+      "data_version": 3120,
+      "dimensions": [
+        6,
+        7,
+        8
+      ],
+      "block_count": 161,
+      "palette_size": 38,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:depot",
+        "create:encased_shaft",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:simple_kinetic",
+        "create:water_wheel",
+        "minecraft:chest"
+      ],
+      "source": {
+        "repo": "Gustoon/Minecraft-Create-Schematics",
+        "branch": "main",
+        "path": "sorting_machine.nbt",
+        "url": "https://raw.githubusercontent.com/Gustoon/Minecraft-Create-Schematics/main/sorting_machine.nbt",
+        "raw_size": 3041
+      }
+    },
+    {
+      "file": "sora_cobblegen.nbt",
+      "path": "community/sora_cobblegen.nbt",
+      "size_bytes": 3075,
+      "data_version": 2975,
+      "dimensions": [
+        8,
+        7,
+        5
+      ],
+      "block_count": 189,
+      "palette_size": 43,
+      "remapped_entries": 0,
+      "stripped_entities": 3,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:cart_assembler",
+        "create:clutch",
+        "create:creative_crate",
+        "create:encased_cogwheel",
+        "create:encased_fluid_pipe",
+        "create:fluid_pipe",
+        "create:fluid_tank",
+        "create:funnel",
+        "create:gearbox",
+        "create:item_drain",
+        "create:item_vault",
+        "create:mechanical_pump",
+        "create:simple_kinetic",
+        "create:stockpile_switch",
+        "minecraft:barrel",
+        "minecraft:hopper"
+      ],
+      "source": {
+        "repo": "SoraTehk/Minecraft-CreateSchematics",
+        "branch": "master",
+        "path": "create_cobblegen.nbt",
+        "url": "https://raw.githubusercontent.com/SoraTehk/Minecraft-CreateSchematics/master/create_cobblegen.nbt",
+        "raw_size": 3542
+      }
+    },
+    {
+      "file": "sora_crusher_max.nbt",
+      "path": "community/sora_crusher_max.nbt",
+      "size_bytes": 2126,
+      "data_version": 2975,
+      "dimensions": [
+        14,
+        5,
+        3
+      ],
+      "block_count": 126,
+      "palette_size": 28,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:chute",
+        "create:clutch",
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:encased_shaft",
+        "create:funnel",
+        "create:gearbox",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "create:smart_chute",
+        "minecraft:barrel"
+      ],
+      "source": {
+        "repo": "SoraTehk/Minecraft-CreateSchematics",
+        "branch": "master",
+        "path": "create_crusher_max.nbt",
+        "url": "https://raw.githubusercontent.com/SoraTehk/Minecraft-CreateSchematics/master/create_crusher_max.nbt",
+        "raw_size": 2126
+      }
+    },
+    {
+      "file": "sora_fanblower.nbt",
+      "path": "community/sora_fanblower.nbt",
+      "size_bytes": 1132,
+      "data_version": 2975,
+      "dimensions": [
+        11,
+        2,
+        3
+      ],
+      "block_count": 33,
+      "palette_size": 17,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:clutch",
+        "create:encased_fan",
+        "create:funnel",
+        "create:gearbox",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic"
+      ],
+      "source": {
+        "repo": "SoraTehk/Minecraft-CreateSchematics",
+        "branch": "master",
+        "path": "create_fanblower.nbt",
+        "url": "https://raw.githubusercontent.com/SoraTehk/Minecraft-CreateSchematics/master/create_fanblower.nbt",
+        "raw_size": 1131
+      }
+    },
+    {
+      "file": "sora_millstone_max.nbt",
+      "path": "community/sora_millstone_max.nbt",
+      "size_bytes": 2023,
+      "data_version": 2975,
+      "dimensions": [
+        14,
+        5,
+        3
+      ],
+      "block_count": 127,
+      "palette_size": 31,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:chute",
+        "create:clutch",
+        "create:encased_shaft",
+        "create:funnel",
+        "create:gearbox",
+        "create:millstone",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "create:smart_chute",
+        "minecraft:barrel"
+      ],
+      "source": {
+        "repo": "SoraTehk/Minecraft-CreateSchematics",
+        "branch": "master",
+        "path": "create_millstone_max.nbt",
+        "url": "https://raw.githubusercontent.com/SoraTehk/Minecraft-CreateSchematics/master/create_millstone_max.nbt",
+        "raw_size": 2023
+      }
+    },
+    {
+      "file": "sora_mixer.nbt",
+      "path": "community/sora_mixer.nbt",
+      "size_bytes": 2292,
+      "data_version": 3120,
+      "dimensions": [
+        3,
+        4,
+        7
+      ],
+      "block_count": 83,
+      "palette_size": 45,
+      "remapped_entries": 12,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "copycats",
+        "create",
+        "toms_storage"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:blaze_heater",
+        "create:clutch",
+        "create:copycat",
+        "create:depot",
+        "create:encased_shaft",
+        "create:fluid_pipe",
+        "create:funnel",
+        "create:gearbox",
+        "create:item_drain",
+        "create:mechanical_arm",
+        "create:mechanical_mixer",
+        "create:mechanical_pump",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "toms_storage:ts.inventory_cable_connector.tile",
+        "toms_storage:ts.level_emitter.tile"
+      ],
+      "source": {
+        "repo": "SoraTehk/Minecraft-CreateSchematics",
+        "branch": "master",
+        "path": "mixer.nbt",
+        "url": "https://raw.githubusercontent.com/SoraTehk/Minecraft-CreateSchematics/master/mixer.nbt",
+        "raw_size": 2286
+      }
+    },
+    {
+      "file": "sora_presser.nbt",
+      "path": "community/sora_presser.nbt",
+      "size_bytes": 1188,
+      "data_version": 3120,
+      "dimensions": [
+        2,
+        5,
+        4
+      ],
+      "block_count": 20,
+      "palette_size": 19,
+      "remapped_entries": 11,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft",
+        "toms_storage"
+      ],
+      "block_entities": [
+        "create:clutch",
+        "create:depot",
+        "create:funnel",
+        "create:mechanical_press",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "create:smart_chute",
+        "toms_storage:ts.inventory_cable_connector.tile",
+        "toms_storage:ts.level_emitter.tile"
+      ],
+      "source": {
+        "repo": "SoraTehk/Minecraft-CreateSchematics",
+        "branch": "master",
+        "path": "presser.nbt",
+        "url": "https://raw.githubusercontent.com/SoraTehk/Minecraft-CreateSchematics/master/presser.nbt",
+        "raw_size": 1182
+      }
+    },
+    {
+      "file": "sora_spouter.nbt",
+      "path": "community/sora_spouter.nbt",
+      "size_bytes": 1916,
+      "data_version": 3120,
+      "dimensions": [
+        4,
+        4,
+        4
+      ],
+      "block_count": 61,
+      "palette_size": 42,
+      "remapped_entries": 6,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "copycats",
+        "create",
+        "toms_storage"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:clutch",
+        "create:copycat",
+        "create:depot",
+        "create:encased_shaft",
+        "create:fluid_pipe",
+        "create:funnel",
+        "create:gearbox",
+        "create:item_drain",
+        "create:mechanical_pump",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "create:spout",
+        "toms_storage:ts.inventory_cable_connector.tile",
+        "toms_storage:ts.level_emitter.tile"
+      ],
+      "source": {
+        "repo": "SoraTehk/Minecraft-CreateSchematics",
+        "branch": "master",
+        "path": "spouter.nbt",
+        "url": "https://raw.githubusercontent.com/SoraTehk/Minecraft-CreateSchematics/master/spouter.nbt",
+        "raw_size": 1910
+      }
+    },
+    {
+      "file": "tebukuro_steam_engine.nbt",
+      "path": "community/tebukuro_steam_engine.nbt",
+      "size_bytes": 10915,
+      "data_version": 3955,
+      "dimensions": [
+        14,
+        12,
+        23
+      ],
+      "block_count": 1115,
+      "palette_size": 70,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:blaze_heater",
+        "create:chain_conveyor",
+        "create:depot",
+        "create:encased_shaft",
+        "create:fluid_pipe",
+        "create:fluid_tank",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:mechanical_pump",
+        "create:powered_shaft",
+        "create:rotation_speed_controller",
+        "create:simple_kinetic",
+        "create:spout",
+        "create:steam_engine",
+        "create:stressometer",
+        "create:weighted_ejector"
+      ],
+      "source": {
+        "repo": "tebukuro-owl/create-schematics",
+        "branch": "main",
+        "path": "create_only/steam_engine.nbt",
+        "url": "https://raw.githubusercontent.com/tebukuro-owl/create-schematics/main/create_only/steam_engine.nbt",
+        "raw_size": 10893
+      }
+    },
+    {
+      "file": "vf3d_bread_machine.nbt",
+      "path": "community/vf3d_bread_machine.nbt",
+      "size_bytes": 1239,
+      "data_version": 2975,
+      "dimensions": [
+        2,
+        4,
+        2
+      ],
+      "block_count": 16,
+      "palette_size": 13,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:depot",
+        "create:encased_fan",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:millstone",
+        "create:simple_kinetic",
+        "create:smart_chute",
+        "minecraft:campfire",
+        "minecraft:chest",
+        "minecraft:sign"
+      ],
+      "source": {
+        "repo": "VectorForce3D/Create-Schematics",
+        "branch": "main",
+        "path": "world_record_bread_machine.nbt",
+        "url": "https://raw.githubusercontent.com/VectorForce3D/Create-Schematics/main/world_record_bread_machine.nbt",
+        "raw_size": 1238
+      }
+    },
+    {
+      "file": "vf3d_compact_ore_processor.nbt",
+      "path": "community/vf3d_compact_ore_processor.nbt",
+      "size_bytes": 3604,
+      "data_version": 2975,
+      "dimensions": [
+        8,
+        9,
+        8
+      ],
+      "block_count": 133,
+      "palette_size": 53,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:belt",
+        "create:chute",
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:depot",
+        "create:encased_fan",
+        "create:encased_shaft",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:mechanical_press",
+        "create:motor",
+        "create:simple_kinetic",
+        "create:stressometer",
+        "minecraft:chest",
+        "minecraft:sign"
+      ],
+      "source": {
+        "repo": "VectorForce3D/Create-Schematics",
+        "branch": "main",
+        "path": "compact_ore_processor.nbt",
+        "url": "https://raw.githubusercontent.com/VectorForce3D/Create-Schematics/main/compact_ore_processor.nbt",
+        "raw_size": 3605
+      }
+    },
+    {
+      "file": "vf3d_irongen_1500hr.nbt",
+      "path": "community/vf3d_irongen_1500hr.nbt",
+      "size_bytes": 9298,
+      "data_version": 2975,
+      "dimensions": [
+        14,
+        19,
+        19
+      ],
+      "block_count": 972,
+      "palette_size": 92,
+      "remapped_entries": 0,
+      "stripped_entities": 15,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:chute",
+        "create:clutch",
+        "create:content_observer",
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:depot",
+        "create:display_link",
+        "create:drill",
+        "create:encased_fan",
+        "create:encased_shaft",
+        "create:flap_display",
+        "create:funnel",
+        "create:gearbox",
+        "create:item_vault",
+        "create:mechanical_arm",
+        "create:motor",
+        "create:redstone_link",
+        "create:simple_kinetic",
+        "create:smart_chute",
+        "create:stockpile_switch",
+        "create:stressometer",
+        "minecraft:chest",
+        "minecraft:hopper"
+      ],
+      "source": {
+        "repo": "VectorForce3D/Create-Schematics",
+        "branch": "main",
+        "path": "irongen1500hr.nbt",
+        "url": "https://raw.githubusercontent.com/VectorForce3D/Create-Schematics/main/irongen1500hr.nbt",
+        "raw_size": 10692
+      }
+    },
+    {
+      "file": "zwer_advanced_cog_factory.nbt",
+      "path": "community/zwer_advanced_cog_factory.nbt",
+      "size_bytes": 5768,
+      "data_version": 2975,
+      "dimensions": [
+        14,
+        8,
+        20
+      ],
+      "block_count": 240,
+      "palette_size": 89,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:andesite_tunnel",
+        "create:basin",
+        "create:belt",
+        "create:brass_tunnel",
+        "create:chute",
+        "create:clutch",
+        "create:deployer",
+        "create:depot",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:mechanical_crafter",
+        "create:mechanical_mixer",
+        "create:redstone_link",
+        "create:saw",
+        "create:simple_kinetic",
+        "create:stockpile_switch",
+        "minecraft:chest"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "advanced_cog_factory.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/advanced_cog_factory.nbt",
+        "raw_size": 5680
+      }
+    },
+    {
+      "file": "zwer_andesite_gen.nbt",
+      "path": "community/zwer_andesite_gen.nbt",
+      "size_bytes": 2575,
+      "data_version": 2975,
+      "dimensions": [
+        8,
+        6,
+        6
+      ],
+      "block_count": 143,
+      "palette_size": 43,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:belt",
+        "create:chute",
+        "create:drill",
+        "create:fluid_pipe",
+        "create:fluid_tank",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_press",
+        "create:mechanical_pump",
+        "create:millstone",
+        "create:simple_kinetic",
+        "minecraft:hopper"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "andesitegen.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/andesitegen.nbt",
+        "raw_size": 2556
+      }
+    },
+    {
+      "file": "zwer_bread_factory.nbt",
+      "path": "community/zwer_bread_factory.nbt",
+      "size_bytes": 1332,
+      "data_version": 2975,
+      "dimensions": [
+        5,
+        7,
+        7
+      ],
+      "block_count": 40,
+      "palette_size": 29,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:belt",
+        "create:chute",
+        "create:encased_fan",
+        "create:funnel",
+        "create:gearbox",
+        "create:millstone",
+        "create:simple_kinetic",
+        "minecraft:chest",
+        "minecraft:hopper"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "bread_factory.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/bread_factory.nbt",
+        "raw_size": 1332
+      }
+    },
+    {
+      "file": "zwer_cobble_farm.nbt",
+      "path": "community/zwer_cobble_farm.nbt",
+      "size_bytes": 1534,
+      "data_version": 2975,
+      "dimensions": [
+        6,
+        10,
+        7
+      ],
+      "block_count": 139,
+      "palette_size": 25,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:chassis",
+        "create:funnel",
+        "create:mechanical_bearing",
+        "create:pulse_repeater",
+        "create:sequenced_gearshift",
+        "minecraft:hopper"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "cobble_farm.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/cobble_farm.nbt",
+        "raw_size": 1534
+      }
+    },
+    {
+      "file": "zwer_crusher_semifactory.nbt",
+      "path": "community/zwer_crusher_semifactory.nbt",
+      "size_bytes": 1865,
+      "data_version": 2975,
+      "dimensions": [
+        4,
+        7,
+        6
+      ],
+      "block_count": 40,
+      "palette_size": 13,
+      "remapped_entries": 0,
+      "stripped_entities": 0,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:chute",
+        "create:depot",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:mechanical_crafter",
+        "create:simple_kinetic",
+        "minecraft:chest"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "crushersemifactory.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/crushersemifactory.nbt",
+        "raw_size": 1856
+      }
+    },
+    {
+      "file": "zwer_goldgen7_v1.nbt",
+      "path": "community/zwer_goldgen7_v1.nbt",
+      "size_bytes": 4462,
+      "data_version": 2975,
+      "dimensions": [
+        13,
+        8,
+        17
+      ],
+      "block_count": 222,
+      "palette_size": 60,
+      "remapped_entries": 0,
+      "stripped_entities": 5,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:belt",
+        "create:chute",
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:drill",
+        "create:encased_fan",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_press",
+        "create:millstone",
+        "create:simple_kinetic",
+        "minecraft:chest"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "goldgen7_v1.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/goldgen7_v1.nbt",
+        "raw_size": 5059
+      }
+    },
+    {
+      "file": "zwer_irongen16t.nbt",
+      "path": "community/zwer_irongen16t.nbt",
+      "size_bytes": 3478,
+      "data_version": 2975,
+      "dimensions": [
+        12,
+        6,
+        21
+      ],
+      "block_count": 269,
+      "palette_size": 45,
+      "remapped_entries": 0,
+      "stripped_entities": 8,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:belt",
+        "create:drill",
+        "create:encased_fan",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_press",
+        "create:millstone",
+        "create:simple_kinetic",
+        "minecraft:chest"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "irongen16t.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/irongen16t.nbt",
+        "raw_size": 4099
+      }
+    },
+    {
+      "file": "zwer_irongencheap.nbt",
+      "path": "community/zwer_irongencheap.nbt",
+      "size_bytes": 3156,
+      "data_version": 2975,
+      "dimensions": [
+        9,
+        14,
+        13
+      ],
+      "block_count": 192,
+      "palette_size": 67,
+      "remapped_entries": 0,
+      "stripped_entities": 2,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:basin",
+        "create:belt",
+        "create:chassis",
+        "create:chute",
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:encased_fan",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_bearing",
+        "create:mechanical_press",
+        "create:pulse_repeater",
+        "create:sequenced_gearshift",
+        "create:simple_kinetic",
+        "minecraft:chest",
+        "minecraft:hopper"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "irongencheap.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/irongencheap.nbt",
+        "raw_size": 3410
+      }
+    },
+    {
+      "file": "zwer_sand_generator.nbt",
+      "path": "community/zwer_sand_generator.nbt",
+      "size_bytes": 1808,
+      "data_version": 2975,
+      "dimensions": [
+        5,
+        5,
+        5
+      ],
+      "block_count": 91,
+      "palette_size": 29,
+      "remapped_entries": 0,
+      "stripped_entities": 2,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:crushing_wheel",
+        "create:crushing_wheel_controller",
+        "create:depot",
+        "create:drill",
+        "create:funnel",
+        "create:gearbox",
+        "create:mechanical_arm",
+        "create:simple_kinetic",
+        "create:water_wheel",
+        "minecraft:barrel"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "3_4_3_sand_generator_full_glass.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/3_4_3_sand_generator_full_glass.nbt",
+        "raw_size": 2158
+      }
+    },
+    {
+      "file": "zwer_tree_farm_v4.nbt",
+      "path": "community/zwer_tree_farm_v4.nbt",
+      "size_bytes": 2790,
+      "data_version": 2975,
+      "dimensions": [
+        22,
+        8,
+        13
+      ],
+      "block_count": 258,
+      "palette_size": 43,
+      "remapped_entries": 0,
+      "stripped_entities": 12,
+      "unknown_blocks": 0,
+      "namespaces": [
+        "create",
+        "minecraft"
+      ],
+      "block_entities": [
+        "create:analog_lever",
+        "create:belt",
+        "create:cart_assembler",
+        "create:chute",
+        "create:deployer",
+        "create:funnel",
+        "create:motor",
+        "create:portable_storage_interface",
+        "create:saw",
+        "create:sliding_door",
+        "minecraft:chest",
+        "minecraft:trapped_chest"
+      ],
+      "source": {
+        "repo": "ZwerOxotnik/CreateSchematics",
+        "branch": "main",
+        "path": "Tree_farm_V4.nbt",
+        "url": "https://raw.githubusercontent.com/ZwerOxotnik/CreateSchematics/main/Tree_farm_V4.nbt",
+        "raw_size": 4582
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[13,)"
+license = "MIT"
+issueTrackerURL = ""
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "OalgoMind AI Control & Autonomous QA"
+authors = "OalgoCraft"
+description = '''
+Autonomous AI control, multi-modal perception (vision, hearing, 3D spatial, universal UI),
+persistent zero-restart HTTP/SSE/TCP control console, modpack knowledge engine,
+and 14-district tech factory schematic verifier for OalgoCraft MC 26.4.
+'''
+
+[[mixins]]
+config = "oalgomind.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.0-beta,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4,26.5)"
+ordering = "NONE"
+side = "BOTH"

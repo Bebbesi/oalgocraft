@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.oalgocraft.mind.guard.mixin",
+  "plugin": "com.oalgocraft.mind.guard.MindMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "client": [
+    "ScreenGuardMixin",
+    "ContainerScreenGuardMixin",
+    "BlockEntityRendererGuardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
