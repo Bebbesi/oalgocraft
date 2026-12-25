@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "createdeco:mossy_dean_bricks",
+  "result": {
+    "count": 1,
+    "id": "createdeco:mossy_dean_brick_wall"
+  }
+}

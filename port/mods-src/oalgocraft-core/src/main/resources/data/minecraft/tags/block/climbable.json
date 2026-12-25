@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "createdeco:iron_ladder",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_ladder",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_ladder",
+      "required": false
+    }
+  ]
+}

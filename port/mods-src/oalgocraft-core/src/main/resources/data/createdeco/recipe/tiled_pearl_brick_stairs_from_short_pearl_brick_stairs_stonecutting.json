@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "createdeco:short_pearl_brick_stairs",
+  "result": {
+    "count": 1,
+    "id": "createdeco:tiled_pearl_brick_stairs"
+  }
+}

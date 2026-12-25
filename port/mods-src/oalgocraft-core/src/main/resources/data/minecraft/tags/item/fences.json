@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "createdeco:andesite_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_mesh_fence",
+      "required": false
+    }
+  ]
+}

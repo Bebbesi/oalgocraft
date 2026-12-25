@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "createdeco:netherite_nugget",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_nugget",
+      "required": false
+    }
+  ]
+}

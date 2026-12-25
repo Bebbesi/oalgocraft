@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "createdeco:tiled_umber_bricks",
+  "result": {
+    "count": 1,
+    "id": "createdeco:corner_umber_bricks"
+  }
+}

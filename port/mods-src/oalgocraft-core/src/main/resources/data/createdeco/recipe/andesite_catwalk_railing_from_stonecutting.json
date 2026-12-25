@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "create:andesite_alloy",
+  "result": {
+    "count": 8,
+    "id": "createdeco:andesite_catwalk_railing"
+  }
+}

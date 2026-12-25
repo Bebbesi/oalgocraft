@@ -57,6 +57,7 @@
     "PropulsionRcsThrusterUnloadMixin",
     "RecipeManagerMixin",
     "RegionFileStorageMixin",
+    "PowahBlockDropsMixin",
     "RegionFileVersionMixin",
     "ServerChunkCacheFastMixin",
     "ServerChunkCacheMixin",

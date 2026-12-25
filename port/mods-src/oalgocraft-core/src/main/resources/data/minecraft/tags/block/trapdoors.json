@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "createdeco:andesite_trapdoor",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_trapdoor",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_trapdoor",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_trapdoor",
+      "required": false
+    }
+  ]
+}

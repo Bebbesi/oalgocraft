@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "createdeco:andesite_window",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_window",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_window",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_window",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_window",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_window",
+      "required": false
+    }
+  ]
+}

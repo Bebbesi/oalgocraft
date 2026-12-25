@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "dye_placard",
+  "ingredients": [
+    "#createdeco:placards",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createdeco:black_placard"
+  }
+}

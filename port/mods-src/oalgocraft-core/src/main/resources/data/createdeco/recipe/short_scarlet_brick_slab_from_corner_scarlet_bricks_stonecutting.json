@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "createdeco:corner_scarlet_bricks",
+  "result": {
+    "count": 2,
+    "id": "createdeco:short_scarlet_brick_slab"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "createdeco:short_dusk_bricks",
+  "result": {
+    "count": 1,
+    "id": "createdeco:dusk_brick_wall"
+  }
+}
