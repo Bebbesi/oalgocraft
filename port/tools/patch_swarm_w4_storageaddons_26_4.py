@@ -66,6 +66,7 @@ import org.objectweb.asm.util.CheckClassAdapter;
 
 import java.io.*;
 import java.nio.file.*;
+import java.util.*;
 
 public class PatchSaW4 {
     static final String MARKER = "oalgo$saW4Audit264";
@@ -178,10 +179,46 @@ public class PatchSaW4 {
         return toBytes(cn);
     }
 
+    /**
+     * The locals of `frame` plus those stored right after a cast before `end`. Three of four handlers store the
+     * container after their last frame; without it the JVM refuses the class (VerifyError on `aload 3`).
+     */
+    static Object[] localsBefore(FrameNode frame, AbstractInsnNode end) {
+        List<Object> locals = new ArrayList<>(frame.local);
+        for (AbstractInsnNode n = frame; n != end; n = n.getNext()) {
+            if (!(n instanceof TypeInsnNode cast) || cast.getOpcode() != Opcodes.CHECKCAST) continue;
+            if (!(nextReal(n) instanceof VarInsnNode store) || store.getOpcode() != Opcodes.ASTORE) continue;
+            while (locals.size() <= store.var) locals.add(Opcodes.TOP);
+            locals.set(store.var, cast.desc);
+        }
+        return locals.toArray();
+    }
+
+    /** Fixes classes that an older version of this script patched with a frame that lacks the container. */
+    static byte[] repairPipezFrame(ClassNode cn) {
+        MethodNode mn = findMethod(cn, "executeServerSide",
+                "(Lnet/neoforged/neoforge/network/handling/IPayloadContext;)V");
+        FrameNode before = null;
+        AbstractInsnNode call = null;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode m && m.name.equals("oalgo$safePipeType")) call = n;
+            if (!(n instanceof FrameNode frame)) continue;
+            if (call == null) {
+                before = frame;
+                continue;
+            }
+            List<Object> wanted = Arrays.asList(localsBefore(before, call));
+            if (frame.local.equals(wanted)) return null;
+            frame.local = new ArrayList<>(wanted);
+            return toBytes(cn);
+        }
+        return null;
+    }
+
     static byte[] patchPipezMessage(byte[] src) {
         ClassNode cn = new ClassNode();
         new ClassReader(src).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasMarker(cn)) return null;
+        if (hasMarker(cn)) return repairPipezFrame(cn);
 
         String pipeTypeOwner = "de/maxhenkel/pipez/blocks/tileentity/types/PipeType";
         String pipeTypeArrDesc = "[L" + pipeTypeOwner + ";";
@@ -291,7 +328,7 @@ public class PatchSaW4 {
                         if (prevFrame == null || prevFrame.local == null) {
                             throw new IllegalStateException(cn.name + ": missing preceding expanded FrameNode");
                         }
-                        Object[] locals = prevFrame.local.toArray();
+                        Object[] locals = localsBefore(prevFrame, nxt);
                         Object[] stack = isEdit
                                 ? new Object[]{cn.name, pipeTypeOwner}
                                 : new Object[]{pipeTypeOwner};

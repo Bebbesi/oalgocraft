@@ -1,0 +1,11 @@
+{
+  "id": "port-26-pipez-verify-error",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Make four network messages of Pipez load again",
+  "description": "patch_swarm_w4_storageaddons_26_4.py (#909) adds a check to six network messages of Pipez. In four of them it wrote a stack frame without the open container, so Java refused the classes with a VerifyError. The script now writes the right frame. It also repairs jars that the older version of the script has patched.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Broken: CycleDistributionMessage, CycleFilterModeMessage, CycleRedstoneModeMessage, RemoveFilterMessage. BasicVerifier of ASM does not see this kind of error; loading the class in a JVM does."
+}

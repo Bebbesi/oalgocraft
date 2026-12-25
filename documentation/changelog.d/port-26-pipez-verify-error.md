@@ -1,0 +1,1 @@
+- **port-26:** Four network messages of Pipez load again. A recent patch had made Java refuse them.
