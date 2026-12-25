@@ -47,6 +47,8 @@ Fixes (22 target classes):
 13. EMP_Block_Entity.tick()V
     - Guards ScreenShake, playSound, setBlockAndUpdate, and damage scan inside `!level.isClientSide()`,
       and particle spawn inside `level.isClientSide()`.
+    - Fixes MC 26.4 `Level.playSound(Entity, ...)` descriptor (was `Player`) and
+      `CMDamageTypes.getDamageSource(Level, ResourceKey, EntityType[])` varargs call (was 2-arg).
 14. Lava_Bomb_Entity.tick()V
     - Drops `&& !BlockPos.ZERO.equals(lavaPos)` from the expiry discard check so failed-placement bombs
       do not leak permanently (`remove()` already guards clearing lava).
@@ -1800,9 +1802,41 @@ public class PatchCataclysmMobAi {
         return true;
     }
 
-    // 13. EMP_Block_Entity.tick(): guard server-side mutations & client-side particle
+    // 13. EMP_Block_Entity.tick(): guard server-side mutations & client-side particle + MC 26.4 ABI fixes
     private static boolean patchEmpBe(ClassNode cn, boolean checkOnly) {
-        if (hasMarker(cn)) return false;
+        String entType = "net/minecraft/world/entity/EntityType";
+        String playSoundBad = "(L" + PLAYER + ";L" + BPOS + ";L" + SEVENT + ";L" + SSOURCE + ";FF)V";
+        String playSoundGood = "(L" + ENT + ";L" + BPOS + ";L" + SEVENT + ";L" + SSOURCE + ";FF)V";
+        String dmgBad = "(L" + LEVEL + ";Lnet/minecraft/resources/ResourceKey;)L" + DSRC + ";";
+        String dmgGood = "(L" + LEVEL + ";Lnet/minecraft/resources/ResourceKey;[L" + entType + ";)L" + DSRC + ";";
+
+        if (hasMarker(cn)) {
+            MethodNode existingTick = findMethod(cn, "tick", "()V");
+            List<MethodInsnNode> badPlay = new ArrayList<>();
+            List<MethodInsnNode> badDmg = new ArrayList<>();
+            for (AbstractInsnNode n = existingTick.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi) {
+                    if (LEVEL.equals(mi.owner) && "playSound".equals(mi.name) && playSoundBad.equals(mi.desc)) {
+                        badPlay.add(mi);
+                    } else if (CMDMG.equals(mi.owner) && "getDamageSource".equals(mi.name) && dmgBad.equals(mi.desc)) {
+                        badDmg.add(mi);
+                    }
+                }
+            }
+            if (badPlay.isEmpty() && badDmg.isEmpty()) return false;
+            if (checkOnly) return true;
+            for (MethodInsnNode mi : badPlay) {
+                mi.desc = playSoundGood;
+            }
+            for (MethodInsnNode mi : badDmg) {
+                InsnList varargs = new InsnList();
+                varargs.add(new InsnNode(Opcodes.ICONST_0));
+                varargs.add(new TypeInsnNode(Opcodes.ANEWARRAY, entType));
+                existingTick.instructions.insertBefore(mi, varargs);
+                mi.desc = dmgGood;
+            }
+            return true;
+        }
         if (checkOnly) return true;
         MethodNode mn = findMethod(cn, "tick", "()V");
         mn.instructions.clear();
@@ -1960,7 +1994,7 @@ public class PatchCataclysmMobAi {
         il.add(new InsnNode(Opcodes.FCONST_1));
         il.add(new InsnNode(Opcodes.FADD));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL, "playSound",
-            "(L" + PLAYER + ";L" + BPOS + ";L" + SEVENT + ";L" + SSOURCE + ";FF)V", false));
+            "(L" + ENT + ";L" + BPOS + ";L" + SEVENT + ";L" + SSOURCE + ";FF)V", false));
 
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, EMP_BE, "level", "L" + LEVEL + ";"));
@@ -2032,8 +2066,10 @@ public class PatchCataclysmMobAi {
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, EMP_BE, "level", "L" + LEVEL + ";"));
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, CMDMG, "EMP", "Lnet/minecraft/resources/ResourceKey;"));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new TypeInsnNode(Opcodes.ANEWARRAY, entType));
         il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CMDMG, "getDamageSource",
-            "(L" + LEVEL + ";Lnet/minecraft/resources/ResourceKey;)L" + DSRC + ";", false));
+            "(L" + LEVEL + ";Lnet/minecraft/resources/ResourceKey;[L" + entType + ";)L" + DSRC + ";", false));
         il.add(new InsnNode(Opcodes.ICONST_3));
         il.add(new VarInsnNode(Opcodes.ALOAD, 7));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LIV, "getRandom", "()L" + RNG + ";", false));
