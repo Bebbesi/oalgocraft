@@ -1255,10 +1255,23 @@ public class PatchSophV25 {
 
         MethodNode ext = reqMethod(cn, "lambda$extract$0", null);
         boolean extDone = false;
-        for (AbstractInsnNode n = ext.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IF_ICMPNE) { extDone = true; break; }
+        boolean extAbiFix = false;
+        for (AbstractInsnNode n = ext.instructions.getFirst(); n != null; ) {
+            AbstractInsnNode nxt = n.getNext();
+            if (n instanceof MethodInsnNode mi && mi.owner.equals(ia) && mi.name.equals("getResource")
+                && mi.desc.equals("()L" + RESOURCE + ";")) {
+                mi.desc = "()L" + ITEM_RESOURCE + ";";
+                if (nxt instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.CHECKCAST && ti.desc.equals(ITEM_RESOURCE)) {
+                    ext.instructions.remove(ti);
+                    nxt = mi.getNext();
+                }
+                extAbiFix = true;
+                changed = true;
+            }
+            if (n instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IF_ICMPNE) { extDone = true; }
+            n = nxt;
         }
-        if (!extDone) {
+        if (!extDone && !extAbiFix) {
             ext.instructions.clear();
             ext.localVariables = null;
             InsnList il = ext.instructions;
@@ -1276,8 +1289,7 @@ public class PatchSophV25 {
             il.add(new JumpInsnNode(Opcodes.IF_ICMPLT, lZero));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "itemAccess", "L" + ia + ";"));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ia, "getResource", "()L" + RESOURCE + ";", true));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, ITEM_RESOURCE));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ia, "getResource", "()L" + ITEM_RESOURCE + ";", true));
             il.add(new VarInsnNode(Opcodes.ALOAD, 4));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, fcd, "full", "()L" + ITEM_STACK + ";", false));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_RESOURCE, "matches", "(L" + ITEM_STACK + ";)Z", false));
