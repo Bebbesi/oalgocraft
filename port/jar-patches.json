@@ -115,6 +115,18 @@
       "apply": ["--apply", "{mods}/Immersive-Vehicles-26.4-24.0.0.jar"]
     },
     {
+      "script": "patch_swarm_v23_cataclysm_worldgen_26_4.py",
+      "jars": ["Cataclysm-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Cataclysm-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Cataclysm-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_draconic_nullscape_26_4.py",
+      "jars": ["Draconic-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Draconic-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Draconic-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_w2_abi_compat_26_4.py",
       "jars": ["Darkhax-Suite-26.4.jar", "Immersive-Vehicles-26.4-24.0.0.jar", "journeymap-neoforge-26.4-6.0.12.jar", "tacz-neoforge-26.4-1.2.0-hotfix2.jar"],
       "check": ["--check", "{mods}/Darkhax-Suite-26.4.jar", "{mods}/Immersive-Vehicles-26.4-24.0.0.jar", "{mods}/journeymap-neoforge-26.4-6.0.12.jar", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"],
