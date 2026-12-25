@@ -26,9 +26,14 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 4, 6 on MC 26.4:
     remap 4 legacy spawner entity IDs `"beyond_earth:corrupted_lunarian"` ->
     `"ad_astra:corrupted_lunarian"`.
 11. `data/ad_astra/dimension_type/{moon,mercury,*_orbit}.json`:
-    set `"skybox": "none"` (paired with Patcher 3 custom planet skybox renderer).
+    remove `"skybox": "none"` (restores default `"overworld"` skybox so MC 26.4 runs
+    `SkyRenderer` and `SkyAesthetics`'s 11 registered custom planet skyboxes render).
 12. `assets/ad_astra/models/block/{earth,moon,mars,venus,mercury,glacio}_globe_cube.json`:
     add missing `"particle"` texture reference matching `"0"` (silences 6 MaterialBaker WARNs).
+13. `assets/ad_astra/models/block/globe_stand.json` + 6 `*_globe_stand.json` + 6
+    `blockstates/*_globe.json`: drop duplicate static planet cube (`elements[3]`) from the
+    in-world blockstate model so only `MachineTopRenderer.Globe`'s spinning `*_globe_cube`
+    renders (preserving `globe.json` / `*_globe.json` intact for item models).
 
 Preserves `ZIP_STORED` on all nested `.jar` entries and deterministic ZIP timestamps.
 """
@@ -88,7 +93,11 @@ LOOT_REMAP = {
 
 SPAWNER_NBT = "data/ad_astra/structure/dungeon/moon/main.nbt"
 
-SKYBOX_NONE_DIMS = {
+GLOBE_PLANETS = ("earth", "moon", "mars", "venus", "mercury", "glacio")
+GLOBE_STAND_MODEL = "assets/ad_astra/models/block/globe_stand.json"
+GLOBE_BLOCKSTATES = {f"assets/ad_astra/blockstates/{p}_globe.json": p for p in GLOBE_PLANETS}
+
+SKYBOX_RESTORE_DIMS = {
     "data/ad_astra/dimension_type/moon.json",
     "data/ad_astra/dimension_type/mercury.json",
     "data/ad_astra/dimension_type/earth_orbit.json",
@@ -395,8 +404,9 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
         "it_it": 0,
         "loot_nbt": 0,
         "spawner_nbt": 0,
-        "skybox_none": 0,
+        "skybox_restore": 0,
         "globe_particle": 0,
+        "globe_stand": 0,
     }
 
     with zipfile.ZipFile(jar_path, "r") as zin:
@@ -519,13 +529,46 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
                     counts["spawner_nbt"] += ch
                 continue
 
-            if name in SKYBOX_NONE_DIMS:
+            if name in SKYBOX_RESTORE_DIMS:
                 d = json.loads(zin.read(name).decode("utf-8"))
-                if d.get("skybox") != "none":
-                    d["skybox"] = "none"
+                if d.get("skybox") == "none":
+                    del d["skybox"]
                     updates[name] = _dump_json_sorted(d)
-                    counts["skybox_none"] += 1
+                    counts["skybox_restore"] += 1
                 continue
+
+            if name in GLOBE_BLOCKSTATES:
+                planet = GLOBE_BLOCKSTATES[name]
+                d = json.loads(zin.read(name).decode("utf-8"))
+                target_model = f"ad_astra:block/{planet}_globe_stand"
+                ch = False
+                for variant in d.get("variants", {}).values():
+                    if isinstance(variant, dict) and variant.get("model") != target_model:
+                        variant["model"] = target_model
+                        ch = True
+                if ch:
+                    updates[name] = _dump_json(d)
+                    counts["globe_stand"] += 1
+                continue
+
+        if "assets/ad_astra/models/block/globe.json" in name_set:
+            globe_base = json.loads(zin.read("assets/ad_astra/models/block/globe.json").decode("utf-8"))
+            stand_obj = dict(globe_base)
+            stand_obj["elements"] = globe_base.get("elements", [])[:3]
+            stand_bytes = _dump_json(stand_obj)
+            if GLOBE_STAND_MODEL not in name_set or zin.read(GLOBE_STAND_MODEL) != stand_bytes:
+                updates[GLOBE_STAND_MODEL] = stand_bytes
+                counts["globe_stand"] += 1
+            for planet in GLOBE_PLANETS:
+                stand_entry = f"assets/ad_astra/models/block/{planet}_globe_stand.json"
+                tex = f"ad_astra:block/globe/{planet}_globe"
+                model_bytes = _dump_json({
+                    "parent": "ad_astra:block/globe_stand",
+                    "textures": {"0": tex, "particle": tex},
+                })
+                if stand_entry not in name_set or zin.read(stand_entry) != model_bytes:
+                    updates[stand_entry] = model_bytes
+                    counts["globe_stand"] += 1
 
         if IT_LANG_ENTRY not in name_set:
             updates[IT_LANG_ENTRY] = it_lang_bytes

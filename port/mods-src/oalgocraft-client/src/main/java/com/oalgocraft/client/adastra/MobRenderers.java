@@ -26,8 +26,9 @@ final class MobRenderers {
             root.getChild("leg0").xRot = -Mth.cos(walk) * speed;
             root.getChild("leg1").xRot = Mth.cos(walk) * speed;
             ModelPart arms = root.getChild("arms");
-            arms.getChild("arm1").setRotation(30 + sway, 0, sway);
-            arms.getChild("arm2").setRotation(30 - sway, 0, -sway);
+            float armReach = 30F * Mth.DEG_TO_RAD;
+            arms.getChild("arm1").setRotation(armReach + sway, 0, sway);
+            arms.getChild("arm2").setRotation(armReach - sway, 0, -sway);
             ModelPart backArms = root.getChild("extra_arms");
             for (int i = 1; i <= 4; i++) {
                 backArms.getChild("backarm" + i).yRot = Mth.cos(walk * 0.3662F + Mth.PI) * speed / 2;
