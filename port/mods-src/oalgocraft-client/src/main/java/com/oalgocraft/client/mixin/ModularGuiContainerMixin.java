@@ -1,8 +1,8 @@
 package com.oalgocraft.client.mixin;
 
 import codechicken.lib.gui.modular.ModularGui;
-import codechicken.lib.gui.modular.elements.GuiElement;
 import codechicken.lib.gui.modular.lib.geometry.GeoParam;
+import com.oalgocraft.client.gui.FittedScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,16 +22,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Pseudo
 @Mixin(targets = "codechicken.lib.gui.modular.ModularGuiContainer")
-public abstract class ModularGuiContainerMixin {
+public abstract class ModularGuiContainerMixin implements FittedScreen {
     @Shadow(remap = false)
     @Final
     public ModularGui modularGui;
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), remap = false)
     private void oalgocraft$syncSize(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        GuiElement<?> root = this.modularGui.getRoot();
         ContainerScreenSizeAccessor screen = (ContainerScreenSizeAccessor) this;
-        screen.oalgocraft$setImageWidth((int) root.getValue(GeoParam.WIDTH));
-        screen.oalgocraft$setImageHeight((int) root.getValue(GeoParam.HEIGHT));
+        screen.oalgocraft$setImageWidth(this.oalgocraft$fittedWidth());
+        screen.oalgocraft$setImageHeight(this.oalgocraft$fittedHeight());
+    }
+
+    @Override
+    public int oalgocraft$fittedWidth() {
+        return (int) this.modularGui.getRoot().getValue(GeoParam.WIDTH);
+    }
+
+    @Override
+    public int oalgocraft$fittedHeight() {
+        return (int) this.modularGui.getRoot().getValue(GeoParam.HEIGHT);
     }
 }
