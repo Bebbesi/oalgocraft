@@ -1555,9 +1555,20 @@ public final class PatchSlice23 {
     private static byte[] patchAppFileUtilsVisitor(byte[] data, boolean checkOnly) {
         ClassNode cn = read(data);
         MethodNode m = findMethod(cn, "visitFile", "(Ljava/nio/file/Path;Ljava/nio/file/attribute/BasicFileAttributes;)Ljava/nio/file/FileVisitResult;");
-        if (hasCall(m, "dev/kostromdan/mods/crash_assistant/app/utils/FileUtils", "oalgo$tryDeleteTmp")) {
-            already++;
-            return data;
+        String owner = "dev/kostromdan/mods/crash_assistant/app/utils/FileUtils";
+        String desc = "(Ljava/nio/file/Path;Ljava/nio/file/attribute/BasicFileAttributes;)V";
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi && owner.equals(mi.owner) && "oalgo$tryDeleteTmp".equals(mi.name)) {
+                if (mi.getOpcode() == Opcodes.INVOKESTATIC && mi.itf) {
+                    already++;
+                    return data;
+                }
+                pending++;
+                if (checkOnly) return data;
+                mi.setOpcode(Opcodes.INVOKESTATIC);
+                mi.itf = true;
+                return writeAndVerify(cn);
+            }
         }
         pending++;
         if (checkOnly) return data;
@@ -1566,8 +1577,8 @@ public final class PatchSlice23 {
         m.localVariables = null;
         m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
         m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/kostromdan/mods/crash_assistant/app/utils/FileUtils", "oalgo$tryDeleteTmp",
-                "(Ljava/nio/file/Path;Ljava/nio/file/attribute/BasicFileAttributes;)V", false));
+        // FileUtils is an interface, so INVOKESTATIC MUST emit InterfaceMethodref (itf=true).
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, owner, "oalgo$tryDeleteTmp", desc, true));
         m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "java/nio/file/FileVisitResult", "CONTINUE", "Ljava/nio/file/FileVisitResult;"));
         m.instructions.add(new InsnNode(Opcodes.ARETURN));
         return writeAndVerify(cn);
