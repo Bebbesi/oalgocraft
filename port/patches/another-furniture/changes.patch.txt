@@ -1,0 +1,1002 @@
+diff --git a/build.gradle b/build.gradle
+index 72d2d6e..f18acbb 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,66 +1,8 @@
+ plugins {
+-    id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
+-    id 'architectury-plugin' version '3.5-SNAPSHOT'
+-    id 'com.gradleup.shadow' version '9.4.3' apply false
+-}
+-
+-architectury {
+-    minecraft = project.minecraft_version
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+ 
+ allprojects {
+     group = rootProject.maven_group
+     version = rootProject.mod_version
+ }
+-
+-subprojects {
+-    apply plugin: 'dev.architectury.loom-no-remap'
+-    apply plugin: 'architectury-plugin'
+-    apply plugin: 'maven-publish'
+-	
+-	
+-    base {
+-        // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
+-        archivesName = "$rootProject.archives_name-$project.name"
+-    }
+-
+-    repositories {
+-        maven { url "https://maven.shedaniel.me/" }
+-    }
+-
+-    dependencies {
+-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
+-    }
+-
+-    java {
+-        // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+-        // if it is present.
+-        // If you remove this line, sources will not be generated.
+-        withSourcesJar()
+-
+-        sourceCompatibility = JavaVersion.VERSION_25
+-        targetCompatibility = JavaVersion.VERSION_25
+-    }
+-
+-    tasks.withType(JavaCompile).configureEach {
+-        it.options.release = 25
+-    }
+-
+-    // Configure Maven publishing.
+-    publishing {
+-        publications {
+-            mavenJava(MavenPublication) {
+-                artifactId = base.archivesName.get()
+-                from components.java
+-            }
+-        }
+-
+-        // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+-        repositories {
+-            // Add repositories to publish to here.
+-            // Notice: This block does NOT have the same function as the block in the top level.
+-            // The repositories here will be used for publishing your artifact, not for
+-            // retrieving dependencies.
+-        }
+-    }
+-}
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/BenchBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/BenchBlock.java
+index 9ffce73..e5ceed6 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/BenchBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/BenchBlock.java
+@@ -126,7 +126,7 @@ public class BenchBlock extends SeatBlock implements SimpleWaterloggedBlock, Ham
+     }
+ 
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/ChairBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/ChairBlock.java
+index 4920967..1f9a6d9 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/ChairBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/ChairBlock.java
+@@ -125,7 +125,7 @@ public class ChairBlock extends SeatBlock implements SimpleWaterloggedBlock, Ham
+ 
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/CurtainBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/CurtainBlock.java
+index 87bd74d..f3e4483 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/CurtainBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/CurtainBlock.java
+@@ -198,7 +198,7 @@ public class CurtainBlock extends Block implements SimpleWaterloggedBlock {
+ 
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/DrawerBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/DrawerBlock.java
+index 4e6d9d5..20070e1 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/DrawerBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/DrawerBlock.java
+@@ -31,10 +31,6 @@ import net.minecraft.world.phys.BlockHitResult;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class DrawerBlock extends BaseEntityBlock {
+-    public static final MapCodec<DrawerBlock> CODEC = simpleCodec(DrawerBlock::new);
+-    public MapCodec<DrawerBlock> codec() {
+-        return CODEC;
+-    }
+     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+ 
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/FlowerBoxBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/FlowerBoxBlock.java
+index 24059fd..3f743d4 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/FlowerBoxBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/FlowerBoxBlock.java
+@@ -34,10 +34,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class FlowerBoxBlock extends BaseEntityBlock {
+-    public static final MapCodec<FlowerBoxBlock> CODEC = simpleCodec(FlowerBoxBlock::new);
+-    public MapCodec<FlowerBoxBlock> codec() {
+-        return CODEC;
+-    }
+ 
+     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+     public static final EnumProperty<HorizontalConnectionType> TYPE = ModBlockStateProperties.HORIZONTAL_CONNECTION_TYPE;
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/GrandfatherClockBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/GrandfatherClockBlock.java
+index feb1c52..3be01a9 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/GrandfatherClockBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/GrandfatherClockBlock.java
+@@ -156,7 +156,7 @@ package com.starfish_studios.another_furniture.block;
+ //
+ //    @Override
+ //    public FluidState getFluidState(BlockState state) {
+-//        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++//        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+ //    }
+ //
+ //    public BlockState rotate(BlockState state, Rotation rotation) {
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/LampBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/LampBlock.java
+index 0b6f003..99d7243 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/LampBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/LampBlock.java
+@@ -118,7 +118,7 @@ public class LampBlock extends Block implements SimpleWaterloggedBlock {
+     }
+ 
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/LampConnectorBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/LampConnectorBlock.java
+index 569eaf6..73c1c67 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/LampConnectorBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/LampConnectorBlock.java
+@@ -83,7 +83,7 @@ public class LampConnectorBlock extends Block implements SimpleWaterloggedBlock
+     }
+ 
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/ServiceBellBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/ServiceBellBlock.java
+index 55b8eb9..55e44b8 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/ServiceBellBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/ServiceBellBlock.java
+@@ -36,10 +36,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class ServiceBellBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+-    public static final MapCodec<ServiceBellBlock> CODEC = simpleCodec(ServiceBellBlock::new);
+-    public MapCodec<ServiceBellBlock> codec() {
+-        return CODEC;
+-    }
+     protected static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 7.0D, 12.0D);
+ 
+     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+@@ -138,7 +134,7 @@ public class ServiceBellBlock extends BaseEntityBlock implements SimpleWaterlogg
+ 
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/ShelfBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/ShelfBlock.java
+index 143b27e..b7ce37b 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/ShelfBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/ShelfBlock.java
+@@ -40,10 +40,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class ShelfBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+-    public static final MapCodec<ShelfBlock> CODEC = simpleCodec(ShelfBlock::new);
+-    public MapCodec<ShelfBlock> codec() {
+-        return CODEC;
+-    }
+     public static final EnumProperty<HorizontalConnectionType> TYPE = ModBlockStateProperties.HORIZONTAL_CONNECTION_TYPE;
+     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+@@ -207,7 +203,7 @@ public class ShelfBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
+     }
+ 
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Nullable
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/ShutterBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/ShutterBlock.java
+index b382f8b..b3167dd 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/ShutterBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/ShutterBlock.java
+@@ -211,7 +211,7 @@ public class ShutterBlock extends Block implements SimpleWaterloggedBlock, Hamme
+ 
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/SmallShelfBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/SmallShelfBlock.java
+index bf5de8f..057f494 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/SmallShelfBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/SmallShelfBlock.java
+@@ -37,10 +37,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class SmallShelfBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+-    public static final MapCodec<SmallShelfBlock> CODEC = simpleCodec(SmallShelfBlock::new);
+-    public MapCodec<SmallShelfBlock> codec() {
+-        return CODEC;
+-    }
+ 
+     public static final EnumProperty<HorizontalConnectionType> TYPE = ModBlockStateProperties.HORIZONTAL_CONNECTION_TYPE;
+     public static final EnumProperty<SlabType> HALF = ModBlockStateProperties.HALF;
+@@ -227,7 +223,7 @@ public class SmallShelfBlock extends BaseEntityBlock implements SimpleWaterlogge
+     }
+ 
+     protected FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Nullable
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/SofaBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/SofaBlock.java
+index f14d9d9..d0beffd 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/SofaBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/SofaBlock.java
+@@ -240,7 +240,7 @@ public class SofaBlock extends SeatBlock implements SimpleWaterloggedBlock {
+     }
+ 
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/StoolBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/StoolBlock.java
+index 602b507..90e2f24 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/StoolBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/StoolBlock.java
+@@ -72,7 +72,7 @@ public class StoolBlock extends SeatBlock implements SimpleWaterloggedBlock, Ham
+ 
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/TableBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/TableBlock.java
+index e37173e..a4f0301 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/TableBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/TableBlock.java
+@@ -99,7 +99,7 @@ public class TableBlock extends Block implements SimpleWaterloggedBlock {
+ 
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/TallStoolBlock.java b/common/src/main/java/com/starfish_studios/another_furniture/block/TallStoolBlock.java
+index 16a335c..0327eae 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/TallStoolBlock.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/TallStoolBlock.java
+@@ -60,7 +60,7 @@ public class TallStoolBlock extends SeatBlock implements SimpleWaterloggedBlock
+ 
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/entity/FlowerBoxBlockEntity.java b/common/src/main/java/com/starfish_studios/another_furniture/block/entity/FlowerBoxBlockEntity.java
+index 0bad963..4368469 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/entity/FlowerBoxBlockEntity.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/entity/FlowerBoxBlockEntity.java
+@@ -1,9 +1,8 @@
+ package com.starfish_studios.another_furniture.block.entity;
+ 
+ import com.starfish_studios.another_furniture.registry.AFBlockEntityTypes;
+-import dev.architectury.injectables.annotations.PlatformOnly;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.core.component.DataComponentGetter;
+ import net.minecraft.core.component.DataComponentMap;
+@@ -70,7 +69,7 @@ public class FlowerBoxBlockEntity extends BlockEntity implements ListBackedConta
+     }
+ 
+     @Override
+-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
++    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+         ProblemReporter.Collector reporter = new ProblemReporter.Collector();
+         TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+         ContainerHelper.saveAllItems(output, this.items, true);
+@@ -82,7 +81,7 @@ public class FlowerBoxBlockEntity extends BlockEntity implements ListBackedConta
+         ItemStack itemstack = this.items.get(slot);
+         if (itemstack.isEmpty()) {
+             Block block = ((BlockItem)stack.getItem()).getBlock();
+-            this.getLevel().playSound(null, this.getBlockPos(), block.defaultBlockState().getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
++            block.defaultBlockState().getSounds(this.getLevel()).breakSound().ifPresent(s -> this.getLevel().playSound(null, this.getBlockPos(), s.value(), SoundSource.BLOCKS, 1.0F, 1.0F));
+             this.items.set(slot, stack.split(1));
+             this.markUpdated();
+             return true;
+@@ -119,8 +118,6 @@ public class FlowerBoxBlockEntity extends BlockEntity implements ListBackedConta
+             this.markUpdated();
+         }
+     }
+-
+-    @PlatformOnly(PlatformOnly.FORGE)
+     public AABB getRenderBoundingBox() {
+         return new AABB(worldPosition.offset(0, 1, 0));
+     }
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/block/entity/ShelfBlockEntity.java b/common/src/main/java/com/starfish_studios/another_furniture/block/entity/ShelfBlockEntity.java
+index 93d15ef..ac6a210 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/block/entity/ShelfBlockEntity.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/block/entity/ShelfBlockEntity.java
+@@ -1,9 +1,8 @@
+ package com.starfish_studios.another_furniture.block.entity;
+ 
+ import com.starfish_studios.another_furniture.registry.AFBlockEntityTypes;
+-import dev.architectury.injectables.annotations.PlatformOnly;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.core.component.DataComponentGetter;
+ import net.minecraft.core.component.DataComponentMap;
+@@ -100,7 +99,7 @@ public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer
+     }
+ 
+     @Override
+-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
++    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+         ProblemReporter.Collector reporter = new ProblemReporter.Collector();
+         TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+         ContainerHelper.saveAllItems(output, this.items, true);
+@@ -135,8 +134,6 @@ public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer
+             this.markUpdated();
+         }
+     }
+-
+-    @PlatformOnly(PlatformOnly.FORGE)
+     public AABB getRenderBoundingBox() {
+         return new AABB(worldPosition.offset(0, 1, 0));
+     }
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/FlowerBoxRenderer.java b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/FlowerBoxRenderer.java
+index 2d3d286..73cc870 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/FlowerBoxRenderer.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/FlowerBoxRenderer.java
+@@ -8,8 +8,6 @@ import com.starfish_studios.another_furniture.block.FlowerBoxBlock;
+ import com.starfish_studios.another_furniture.block.entity.FlowerBoxBlockEntity;
+ import com.starfish_studios.another_furniture.client.renderer.blockentity.state.FlowerBoxEntityRenderState;
+ 
+-import net.fabricmc.api.EnvType;
+-import net.fabricmc.api.Environment;
+ import net.minecraft.client.model.geom.ModelLayers;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.block.BlockModelRenderState;
+@@ -35,7 +33,6 @@ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+ import net.minecraft.world.phys.Vec3;
+ 
+-@Environment(value= EnvType.CLIENT)
+ public class FlowerBoxRenderer implements BlockEntityRenderer<FlowerBoxBlockEntity, FlowerBoxEntityRenderState> {
+     private final BlockModelResolver blockModelResolver;
+     public FlowerBoxRenderer(BlockEntityRendererProvider.Context context) {
+@@ -100,7 +97,7 @@ public class FlowerBoxRenderer implements BlockEntityRenderer<FlowerBoxBlockEnti
+             if (itemStates.isEmpty()) continue;
+ 
+             poseStack.pushPose();
+-            poseStack.mulPose(Axis.YP.rotationDegrees(rotation)); // rotate based on direction
++            poseStack.rotateAround(Axis.YP.rotationDegrees(rotation), 0f, 0f, 0f); // rotate based on direction
+             poseStack.translate(0.6f - 0.8 * i, 0.001f * i, 0.2f); // position each flower at left and right
+             poseStack.translate(0f, 0.001f * i, 0.001f * i); // prevent z-clipping
+ 
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ServiceBellButtonRenderer.java b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ServiceBellButtonRenderer.java
+index b46de42..0240145 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ServiceBellButtonRenderer.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ServiceBellButtonRenderer.java
+@@ -8,8 +8,6 @@ import com.starfish_studios.another_furniture.AnotherFurniture;
+ import com.starfish_studios.another_furniture.block.entity.ServiceBellBlockEntity;
+ import com.starfish_studios.another_furniture.client.renderer.blockentity.state.ServiceBellRenderState;
+ 
+-import net.fabricmc.api.EnvType;
+-import net.fabricmc.api.Environment;
+ import net.minecraft.client.model.geom.ModelPart;
+ import net.minecraft.client.model.geom.PartPose;
+ import net.minecraft.client.model.geom.builders.CubeListBuilder;
+@@ -28,7 +26,6 @@ import net.minecraft.client.resources.model.sprite.SpriteGetter;
+ import net.minecraft.client.resources.model.sprite.SpriteId;
+ import net.minecraft.world.phys.Vec3;
+ 
+-@Environment(value= EnvType.CLIENT)
+ public class ServiceBellButtonRenderer implements BlockEntityRenderer<ServiceBellBlockEntity, ServiceBellRenderState> {
+     public static final SpriteId BELL_TEXTURE = new SpriteId(TextureAtlas.LOCATION_BLOCKS, AnotherFurniture.res("block/service_bell"));
+ 
+@@ -79,7 +76,7 @@ public class ServiceBellButtonRenderer implements BlockEntityRenderer<ServiceBel
+                 OverlayTexture.NO_OVERLAY,
+                 this.sprites.get(BELL_TEXTURE),
+                 -1,
+-                state.breakProgress
++                state.breakProgress == null ? 0 : state.breakProgress.progress()
+         );
+ 
+         poseStack.popPose();
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ShelfRenderer.java b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ShelfRenderer.java
+index 31d51af..a1b0f5d 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ShelfRenderer.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/ShelfRenderer.java
+@@ -12,8 +12,6 @@ import com.starfish_studios.another_furniture.block.entity.ShelfBlockEntity;
+ import com.starfish_studios.another_furniture.client.renderer.blockentity.state.FlowerBoxEntityRenderState;
+ import com.starfish_studios.another_furniture.client.renderer.blockentity.state.ShelfEntityRenderState;
+ 
+-import net.fabricmc.api.EnvType;
+-import net.fabricmc.api.Environment;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.block.BlockModelResolver;
+@@ -31,7 +29,6 @@ import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.phys.Vec3;
+ 
+-@Environment(value= EnvType.CLIENT)
+ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, ShelfEntityRenderState> {
+     private final ItemModelResolver itemModelResolver;
+     public ShelfRenderer(BlockEntityRendererProvider.Context context) {
+@@ -69,7 +66,7 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, Shel
+ 
+         poseStack.pushPose();
+         poseStack.translate(0.5, 1.18, 0.5);
+-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
++        poseStack.rotateAround(Axis.YP.rotationDegrees(rotation), 0f, 0f, 0f);
+         for (int j = 0; j < state.getItems().size(); j++) {
+             ItemStackRenderState renderState = state.getItems().get(j);
+             if (renderState.isEmpty()) continue;
+@@ -90,7 +87,7 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, Shel
+         NonNullList<ItemStack> items = blockEntity.getItems();
+         poseStack.pushPose();
+         poseStack.translate(0.5, 1.18, 0.5);
+-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
++        poseStack.rotateAround(Axis.YP.rotationDegrees(rotation), 0f, 0f, 0f);
+         for(int j = 0; j < items.size(); j++) {
+             ItemStack stack = items.get(j);
+             if (stack.isEmpty()) continue;
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/SmallShelfRenderer.java b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/SmallShelfRenderer.java
+index bf42c95..cc360d5 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/SmallShelfRenderer.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/blockentity/SmallShelfRenderer.java
+@@ -5,8 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.math.Axis;
+ import com.starfish_studios.another_furniture.block.ShelfBlock;
+ import com.starfish_studios.another_furniture.block.entity.ShelfBlockEntity;
+-import net.fabricmc.api.EnvType;
+-import net.fabricmc.api.Environment;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.renderer.MultiBufferSource;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+@@ -16,7 +14,6 @@ import net.minecraft.core.NonNullList;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.item.ItemStack;
+ 
+-@Environment(value= EnvType.CLIENT)
+ public class SmallShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
+ 
+     public SmallShelfRenderer(BlockEntityRendererProvider.Context context) {
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/entity/SeatRenderer.java b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/entity/SeatRenderer.java
+index 53163a6..a6782b7 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/entity/SeatRenderer.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/client/renderer/entity/SeatRenderer.java
+@@ -1,13 +1,10 @@
+ package com.starfish_studios.another_furniture.client.renderer.entity;
+ 
+ import com.starfish_studios.another_furniture.entity.SeatEntity;
+-import net.fabricmc.api.EnvType;
+-import net.fabricmc.api.Environment;
+ import net.minecraft.client.renderer.entity.EntityRenderer;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.state.EntityRenderState;
+ 
+-@Environment(value= EnvType.CLIENT)
+ public class SeatRenderer extends EntityRenderer<SeatEntity, EntityRenderState> {
+     public SeatRenderer(EntityRendererProvider.Context context)
+     {
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/event/BlockInteractionEvent.java b/common/src/main/java/com/starfish_studios/another_furniture/event/BlockInteractionEvent.java
+index d8f7811..78a5876 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/event/BlockInteractionEvent.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/event/BlockInteractionEvent.java
+@@ -26,7 +26,7 @@ public class BlockInteractionEvent {
+         BlockPos frontPos = hit.getBlockPos().relative(hit.getDirection().getOpposite());
+         BlockState frontState = level.getBlockState(frontPos);
+         if (frontState.getBlock() instanceof ShutterBlock shutterBlock) {
+-            player.swing(hand);
++            player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+             return shutterBlock.toggleShutters(frontState, level, frontPos, player);
+         }
+ 
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/registry/AFBlocks.java b/common/src/main/java/com/starfish_studios/another_furniture/registry/AFBlocks.java
+index bfe9d02..65a0375 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/registry/AFBlocks.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/registry/AFBlocks.java
+@@ -7,6 +7,7 @@ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.DyeColor;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.*;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+@@ -19,24 +20,24 @@ import java.util.function.Supplier;
+ public class AFBlocks {
+ 
+     public static class Properties {
+-        public static BlockBehaviour.Properties oak_wood = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties spruce_wood = BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties birch_wood = BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties jungle_wood = BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties acacia_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties dark_oak_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties mangrove_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties crimson_wood = BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.NETHER_WOOD);
+-        public static BlockBehaviour.Properties warped_wood = BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.NETHER_WOOD);
+-        public static BlockBehaviour.Properties bamboo_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.BAMBOO_WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties cherry_wood = BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.CHERRY_WOOD).ignitedByLava();
+-        public static BlockBehaviour.Properties pale_oak_wood = BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+-
+-
+-        public static BlockBehaviour.Properties weak_wood = oak_wood.strength(1.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava().mapColor(MapColor.WOOD);
++        public static BlockBehaviour.Properties oak_wood = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties spruce_wood = BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties birch_wood = BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties jungle_wood = BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties acacia_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties dark_oak_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties mangrove_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties crimson_wood = BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.NETHER_WOOD);
++        public static BlockBehaviour.Properties warped_wood = BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.NETHER_WOOD);
++        public static BlockBehaviour.Properties bamboo_wood = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.BAMBOO_WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties cherry_wood = BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.CHERRY_WOOD).ignitedByLava();
++        public static BlockBehaviour.Properties pale_oak_wood = BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
++
++
++        public static BlockBehaviour.Properties weak_wood = oak_wood.strength(1.0F, 3.0F).sound(BlockSoundSets.WOOD).ignitedByLava().mapColor(MapColor.WOOD);
+         
+-        public static BlockBehaviour.Properties curtain = Block.Properties.of().strength(0.1F).noOcclusion().sound(SoundType.WOOL).mapColor(MapColor.WOOL).pushReaction(PushReaction.DESTROY);
+-        public static BlockBehaviour.Properties service_bell = Block.Properties.of().strength(2.0F, 3.0F).sound(SoundType.METAL).mapColor(MapColor.METAL);
++        public static BlockBehaviour.Properties curtain = Block.Properties.of().strength(0.1F).noOcclusion().sound(BlockSoundSets.WOOL).mapColor(MapColor.WOOL).pushReaction(PushReaction.POPPED);
++        public static BlockBehaviour.Properties service_bell = Block.Properties.of().strength(2.0F, 3.0F).sound(BlockSoundSets.METAL).mapColor(MapColor.METAL);
+         public static BlockBehaviour.Properties lamp = weak_wood.lightLevel((blockState) -> blockState.hasProperty(BlockStateProperties.LIT) && blockState.getValue(BlockStateProperties.LIT) ? (blockState.getValue(ModBlockStateProperties.LEVEL_1_3) * 5) : 0);
+     }
+ 
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/registry/AFFurnaceFuelRegistry.java b/common/src/main/java/com/starfish_studios/another_furniture/registry/AFFurnaceFuelRegistry.java
+index 6c7999e..e3e8c28 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/registry/AFFurnaceFuelRegistry.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/registry/AFFurnaceFuelRegistry.java
+@@ -1,6 +1,5 @@
+ package com.starfish_studios.another_furniture.registry;
+ 
+-import dev.architectury.injectables.annotations.ExpectPlatform;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.ItemLike;
+@@ -22,13 +21,9 @@ public class AFFurnaceFuelRegistry {
+         register(AFItemTags.TALL_STOOLS, 300);
+     }
+ 
+-    @ExpectPlatform
+     public static void register(ItemLike item, int burnTicks) {
+-        throw new AssertionError();
+     }
+ 
+-    @ExpectPlatform
+     public static void register(TagKey<Item> tag, int burnTicks) {
+-        throw new AssertionError();
+     }
+ }
+diff --git a/common/src/main/java/com/starfish_studios/another_furniture/registry/AFRegistry.java b/common/src/main/java/com/starfish_studios/another_furniture/registry/AFRegistry.java
+index 24e56bb..7b9eee3 100644
+--- a/common/src/main/java/com/starfish_studios/another_furniture/registry/AFRegistry.java
++++ b/common/src/main/java/com/starfish_studios/another_furniture/registry/AFRegistry.java
+@@ -1,6 +1,6 @@
+ package com.starfish_studios.another_furniture.registry;
+ 
+-import dev.architectury.injectables.annotations.ExpectPlatform;
++import com.starfish_studios.another_furniture.registry.neoforge.AFRegistryImpl;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+@@ -25,34 +25,28 @@ import java.util.function.Function;
+ import java.util.function.Supplier;
+ 
+ public class AFRegistry {
+-    @ExpectPlatform
+     public static <T extends Block> Supplier<T> registerBlock(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties) {
+-        throw new AssertionError();
++        return AFRegistryImpl.registerBlock(name, factory, properties);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends Item> Supplier<T> registerItem(String name, Function<Item.Properties, T> factory, Item.Properties properties, String tab_id) {
+-        throw new AssertionError();
++        return AFRegistryImpl.registerItem(name, factory, properties, tab_id);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends SoundEvent> Supplier<T> registerSoundEvent(String name, Supplier<T> soundEvent) {
+-        throw new AssertionError();
++        return AFRegistryImpl.registerSoundEvent(name, soundEvent);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends Entity> Supplier<EntityType<T>> registerEntityType(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height) {
+-        throw new AssertionError();
++        return AFRegistryImpl.registerEntityType(name, factory, category, width, height);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends BlockEntityType<E>, E extends BlockEntity> Supplier<T> registerBlockEntityType(String name, Supplier<T> blockEntity) {
+-        throw new AssertionError();
++        return AFRegistryImpl.registerBlockEntityType(name, blockEntity);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntitySupplier<T> blockEntity, Block... validBlocks) {
+-        throw new AssertionError();
++        return AFRegistryImpl.createBlockEntityType(blockEntity, validBlocks);
+     }
+ 
+     @FunctionalInterface
+@@ -60,14 +54,12 @@ public class AFRegistry {
+         @NotNull T create(BlockPos var1, BlockState var2);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends Entity> void registerEntityRenderers(Supplier<EntityType<T>> type, EntityRendererProvider<T> renderProvider) {
+-        throw new AssertionError();
++        AFRegistryImpl.registerEntityRenderers(type, renderProvider);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> renderProvider) {
+-        throw new AssertionError();
++        AFRegistryImpl.registerBlockEntityRenderer(type, renderProvider);
+     }
+ 
+     public static <T extends Block> void setFlammable(Supplier<T> block, int encouragement, int flammability) {
+@@ -78,28 +70,23 @@ public class AFRegistry {
+         setFlammable(Blocks.FIRE, block, encouragement, flammability);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends Block> void setFlammable(Block fireBlock, Supplier<T> block, int encouragement, int flammability) {
+-        throw new AssertionError();
++        AFRegistryImpl.setFlammable(fireBlock, block, encouragement, flammability);
+     }
+ 
+-    @ExpectPlatform
+     public static void setFlammable(Block fireBlock, Block block, int encouragement, int flammability) {
+-        throw new AssertionError();
++        AFRegistryImpl.setFlammable(fireBlock, () -> block, encouragement, flammability);
+     }
+ 
+-    @ExpectPlatform
+     public static boolean isModLoaded(String mod) {
+-        throw new AssertionError();
++        return AFRegistryImpl.isModLoaded(mod);
+     }
+ 
+-    @ExpectPlatform
+     public static boolean isFakePlayer(Player player) {
+-        throw new AssertionError();
++        return AFRegistryImpl.isFakePlayer(player);
+     }
+ 
+-    @ExpectPlatform
+     public static Collection<ItemStack> getAllModItems() {
+-        throw new AssertionError();
++        return AFRegistryImpl.getAllModItems();
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/gradle.properties b/gradle.properties
+index d6d20a4..c5ae3fc 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -9,13 +9,13 @@ archives_name = another_furniture
+ enabled_platforms = fabric,neoforge
+ 
+ # Minecraft properties
+-minecraft_version = 26.2
++minecraft_version = 26.4
+ 
+ # Dependencies
+-architectury_api_version = 21.0.7
++architectury_api_version = 23.2.3
+ fabric_loader_version = 0.19.3
+ fabric_api_version = 0.157.0+26.2
+-neoforge_version = 26.2.0.52-beta
++neoforge_version = 26.4.0.32-beta
+ 
+ create_version = 6.0.6-98
+ ponder_version = 1.0.59
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 5dd3c01..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index 2f355a4..c2b0ea4 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -1,62 +1,45 @@
+ plugins {
+-    id 'com.gradleup.shadow'
++    id 'java-library'
++    id 'net.neoforged.moddev'
+ }
+ 
+-architectury {
+-    platformSetupLoomIde()
+-    neoForge()
++base {
++    archivesName = "${rootProject.archives_name}-neoforge-${rootProject.minecraft_version}"
+ }
+ 
+-configurations {
+-    common {
+-        canBeResolved = true
+-        canBeConsumed = false
+-    }
+-    compileClasspath.extendsFrom common
+-    runtimeClasspath.extendsFrom common
+-    developmentNeoForge.extendsFrom common
++java {
++    toolchain.languageVersion = JavaLanguageVersion.of(25)
++    withSourcesJar()
++}
+ 
+-    // Files in this configuration will be bundled into your mod using the Shadow plugin.
+-    // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
+-    shadowBundle {
+-        canBeResolved = true
+-        canBeConsumed = false
+-    }
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++    options.release = 25
+ }
+ 
+-repositories {
+-    maven {
+-        name = 'NeoForged'
+-        url = 'https://maven.neoforged.net/releases'
++neoForge {
++    version = rootProject.neoforge_version
++    mods {
++        another_furniture {
++            sourceSet(sourceSets.main)
++        }
+     }
+-    // currently no version available for 26.2
+-	// maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
+-    // maven { url = "https://maven.ithundxr.dev/snapshots" } // Registrate
+ }
+ 
+-dependencies {
+-    neoForge "net.neoforged:neoforge:$rootProject.neoforge_version"
+-
+-    common(project(path: ':common')) { transitive false }
+-    shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
+-	
+-    // currently no version available for 26.2
+-	// implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+-    // implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
+-    // compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
+-    // runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
+-    // implementation("com.tterrag.registrate:Registrate:${registrate_version}")
++sourceSets {
++    main {
++        java {
++            srcDir '../common/src/main/java'
++        }
++        resources {
++            srcDir '../common/src/main/resources'
++        }
++    }
+ }
+ 
+ processResources {
+     inputs.property 'version', project.version
+-
+     filesMatching('META-INF/neoforge.mods.toml') {
+         expand version: project.version
+     }
+ }
+-
+-shadowJar {
+-    configurations = [project.configurations.shadowBundle]
+-    archiveClassifier = 'dev-shadow'
+-}
+\ No newline at end of file
+diff --git a/neoforge/src/main/java/com/starfish_studios/another_furniture/neoforge/AnotherFurnitureNeoForgeClient.java b/neoforge/src/main/java/com/starfish_studios/another_furniture/neoforge/AnotherFurnitureNeoForgeClient.java
+index 1ae598f..c088031 100644
+--- a/neoforge/src/main/java/com/starfish_studios/another_furniture/neoforge/AnotherFurnitureNeoForgeClient.java
++++ b/neoforge/src/main/java/com/starfish_studios/another_furniture/neoforge/AnotherFurnitureNeoForgeClient.java
+@@ -2,32 +2,28 @@ package com.starfish_studios.another_furniture.neoforge;
+ 
+ import com.starfish_studios.another_furniture.AnotherFurniture;
+ import com.starfish_studios.another_furniture.client.AnotherFurnitureClient;
+-//import com.starfish_studios.another_furniture.client.renderer.blockentity.ServiceBellButtonRenderer;
++import com.starfish_studios.another_furniture.registry.neoforge.AFRegistryImpl;
++import net.minecraft.client.core.registries.ClientRegistries;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ @EventBusSubscriber(modid = AnotherFurniture.MOD_ID, value = Dist.CLIENT)
+ public class AnotherFurnitureNeoForgeClient {
+     @SubscribeEvent
+-    public static void init(FMLClientSetupEvent event) {
+-        AnotherFurnitureClient.init();
+-
++    public static void onRegisterClientRegistries(RegisterEvent event) {
++        if (event.getRegistryKey().equals(ClientRegistries.ENTITY_RENDERER) || event.getRegistryKey().equals(ClientRegistries.BLOCK_ENTITY_RENDERER)) {
++            if (AFRegistryImpl.ENTITY_RENDERER_REGISTRARS.isEmpty() && AFRegistryImpl.BE_RENDERER_REGISTRARS.isEmpty()) {
++                AnotherFurnitureClient.init();
++            }
++        }
++        event.register(ClientRegistries.ENTITY_RENDERER, helper -> AFRegistryImpl.ENTITY_RENDERER_REGISTRARS.forEach(c -> c.accept(helper)));
++        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> AFRegistryImpl.BE_RENDERER_REGISTRARS.forEach(c -> c.accept(helper)));
+     }
+ 
+     @SubscribeEvent
+     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+-        //event.registerLayerDefinition(ServiceBellButtonRenderer.SERVICE_BELL_MODEL, ServiceBellButtonRenderer::createBodyLayer);
+-        //event.registerLayerDefinition(GrandfatherClockRenderer.GRANDFATHER_CLOCK_MODEL, GrandfatherClockRenderer::createBodyLayer);
+-
+     }
+-
+-//    @SubscribeEvent
+-//    public static void registerSpecialModels(ModelEvent.RegisterAdditional event) {
+-//        event.register(new ModelResourceLocation(AnotherFurniture.MOD_ID + ":green_wallpaper"));
+-//        event.register(new ModelResourceLocation(AnotherFurniture.MOD_ID + ":red_stripes_wallpaper"));
+-//    }
+-
+ }
+diff --git a/neoforge/src/main/java/com/starfish_studios/another_furniture/registry/neoforge/AFRegistryImpl.java b/neoforge/src/main/java/com/starfish_studios/another_furniture/registry/neoforge/AFRegistryImpl.java
+index 106da1f..f65efe0 100644
+--- a/neoforge/src/main/java/com/starfish_studios/another_furniture/registry/neoforge/AFRegistryImpl.java
++++ b/neoforge/src/main/java/com/starfish_studios/another_furniture/registry/neoforge/AFRegistryImpl.java
+@@ -3,11 +3,11 @@ package com.starfish_studios.another_furniture.registry.neoforge;
+ import com.starfish_studios.another_furniture.AnotherFurniture;
+ import com.starfish_studios.another_furniture.mixin.neoforge.FireBlockAccessor;
+ import com.starfish_studios.another_furniture.registry.AFRegistry;
++import net.minecraft.client.core.registries.ClientRegistries;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+-import net.minecraft.client.renderer.entity.EntityRenderers;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.sounds.SoundEvent;
+@@ -75,12 +75,23 @@ public class AFRegistryImpl {
+         return new BlockEntityType<>(blockEntity::create, validBlocks);
+     }
+ 
++    private static final List<Runnable> ENTITY_RENDERERS_QUEUE = new ArrayList<>();
++    private static final List<Runnable> BE_RENDERERS_QUEUE = new ArrayList<>();
++    public static final List<java.util.function.Consumer<net.neoforged.neoforge.registries.RegisterEvent.RegisterHelper<EntityRendererProvider<?>>>> ENTITY_RENDERER_REGISTRARS = new ArrayList<>();
++    public static final List<java.util.function.Consumer<net.neoforged.neoforge.registries.RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>>>> BE_RENDERER_REGISTRARS = new ArrayList<>();
++
++    @SuppressWarnings({"rawtypes", "unchecked"})
+     public static <T extends Entity> void registerEntityRenderers(Supplier<EntityType<T>> type, EntityRendererProvider<T> renderProvider) {
+-        EntityRenderers.register(type.get(), renderProvider);
++        ENTITY_RENDERER_REGISTRARS.add(helper -> helper.register(
++                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type.get())),
++                (EntityRendererProvider) renderProvider));
+     }
+ 
++    @SuppressWarnings({"rawtypes", "unchecked"})
+     public static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> renderProvider) {
+-        BlockEntityRenderers.register(type.get(), renderProvider);
++        BE_RENDERER_REGISTRARS.add(helper -> helper.register(
++                ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type.get())),
++                (BlockEntityRendererProvider) renderProvider));
+     }
+ 
+     public static <T extends Block> void setFlammable(Block fireBlock, Supplier<T> block, int encouragement, int flammability) {
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 7ca501e..0d00ff8 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -17,14 +17,14 @@ logoFile = "icon.png"
+ [[dependencies.another_furniture]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[21.0,)"
++versionRange = "[26.4,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.another_furniture]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[1.21.1,)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+diff --git a/neoforge/src/main/resources/another_furniture.mixins.json b/neoforge/src/main/resources/another_furniture.mixins.json
+index e74e24d..49841aa 100644
+--- a/neoforge/src/main/resources/another_furniture.mixins.json
++++ b/neoforge/src/main/resources/another_furniture.mixins.json
+@@ -1,7 +1,7 @@
+ {
+ 	"required": true,
+ 	"package": "com.starfish_studios.another_furniture.mixin.neoforge",
+-	"compatibilityLevel": "JAVA_21",
++	"compatibilityLevel": "JAVA_25",
+ 	"minVersion": "0.8",
+ 	"client": [],
+ 	"mixins": [
+diff --git a/settings.gradle b/settings.gradle
+index cb877ed..40057af 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,14 +1,10 @@
+ pluginManagement {
+     repositories {
+-        maven { url "https://maven.fabricmc.net/" }
+-        maven { url "https://maven.architectury.dev/" }
+-        maven { url "https://files.minecraftforge.net/maven/" }
++        maven { url "https://maven.neoforged.net/releases/" }
++        mavenCentral()
+         gradlePluginPortal()
+     }
+ }
+ 
+ rootProject.name = 'another_furniture'
+-
+-include 'common'
+-include 'fabric'
+ include 'neoforge'
