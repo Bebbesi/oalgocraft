@@ -1,0 +1,11 @@
+{
+  "id": "port-26-age-lost-on-death",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Keep the player's Age after a death",
+  "description": "The Age is stored in the scoreboard objective oalgo_age. Crimson Curse runs scoreboard players reset @s when a player dies, which removes all scores of the player. The Age stays in memory until the player leaves, and is Age 1 at the next login. Ages from completed quests are found again at the login, but an Age from a command is lost, and the player gets the message for the Age again. The Age is now written back when the player is saved and when the player leaves.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "A score that an admin sets with /scoreboard is not changed. An Age that was lost before this fix has to be set again with /oalgocraft age set."
+}

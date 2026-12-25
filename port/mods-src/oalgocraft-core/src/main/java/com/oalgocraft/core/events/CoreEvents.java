@@ -121,13 +121,20 @@ public final class CoreEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID uuid = event.getEntity().getUUID();
         clearLockNoticeState(uuid);
+        if (event.getEntity() instanceof ServerPlayer player) AgeState.restoreLostScore(player);
         AgeState.invalidate(uuid);
+    }
+
+    /** Autosaves write the player before the scoreboard, so a crash after a death does not cost the Age. */
+    @SubscribeEvent
+    public static void onPlayerSave(PlayerEvent.SaveToFile event) {
+        if (event.getEntity() instanceof ServerPlayer player) AgeState.restoreLostScore(player);
     }
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        int savedAge = AgeState.getAge(player); // New players receive Age 1; persisted scores survive death.
+        int savedAge = AgeState.getAge(player); // New players receive Age 1.
         int questAge = QuestAgeProgression.highestCompletedAge(player);
         if (questAge >= AgeState.MAX_AGE) player.getPersistentData().putBoolean("oalgocraft_boss_unlocked", true);
         PacketDistributor.sendToPlayer(player, new RulesSyncPayload(RulesManager.server().rules().rawJson()));
