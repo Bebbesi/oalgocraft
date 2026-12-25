@@ -1341,9 +1341,47 @@ public class PatchAdAstraCore {
         return writeClass(cn);
     }
 
+    static boolean needsSideConfigItfFix(byte[] raw) {
+        ClassNode cn = readClass(raw);
+        if ((cn.access & Opcodes.ACC_INTERFACE) == 0) return false;
+        for (MethodNode m : cn.methods) {
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKESTATIC
+                    && cn.name.equals(mi.owner)
+                    && "oalgo$inBounds".equals(mi.name)
+                    && "(II)Z".equals(mi.desc)
+                    && !mi.itf) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     static byte[] patchSideConfigBounds(byte[] raw, String methName, int listVar, int idxVarIsMethod) throws Exception {
         ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "scbounds")) return raw;
+        boolean isIface = (cn.access & Opcodes.ACC_INTERFACE) != 0;
+        if (hasMarker(cn, "scbounds")) {
+            if (!isIface) return raw;
+            boolean fixed = false;
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi
+                        && mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && cn.name.equals(mi.owner)
+                        && "oalgo$inBounds".equals(mi.name)
+                        && "(II)Z".equals(mi.desc)
+                        && !mi.itf) {
+                        mi.itf = true;
+                        fixed = true;
+                    }
+                }
+            }
+            if (!fixed) return raw;
+            MODIFIED.add(cn.name);
+            return writeClass(cn);
+        }
         MethodNode m = findMethod(cn, methName, null);
         if (m == null) throw new IllegalStateException(cn.name + "." + methName + " missing");
         for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -1352,7 +1390,7 @@ public class PatchAdAstraCore {
                 LabelNode lGood = new LabelNode();
                 // Insert check right before `aload listVar; size()` -> check idx < 0 -> return
                 // Even cleaner: insert at the `IF_ICMPGT` target? No, replace `size() > idx` by checking `idx < 0` first on a static helper!
-                m.instructions.insertBefore(n, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$inBounds", "(II)Z", false));
+                m.instructions.insertBefore(n, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$inBounds", "(II)Z", isIface));
                 m.instructions.set(n, new JumpInsnNode(Opcodes.IFNE, ((JumpInsnNode) n).label));
                 MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$inBounds", "(II)Z", null, null);
                 LabelNode lNo = new LabelNode();
@@ -2271,7 +2309,11 @@ public class PatchAdAstraCore {
             String mk = pair[1];
             byte[] raw = files.get(key);
             if (raw == null) throw new IllegalStateException("Missing class: " + key);
-            if (isPatchedMarker(raw, mk)) continue;
+            if (isPatchedMarker(raw, mk)
+                && !("earth/terrarium/adastra/common/blockentities/base/sideconfig/SideConfigurable.class".equals(key)
+                    && needsSideConfigItfFix(raw))) {
+                continue;
+            }
             pending++;
             if (!apply) continue;
             byte[] out = switch (key) {
