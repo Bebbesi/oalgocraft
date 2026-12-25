@@ -1,0 +1,1126 @@
+diff --git a/build.gradle b/build.gradle
+index 32b288f..7be6782 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,93 +1,8 @@
+ plugins {
+-    id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
+-    id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
+-    id 'architectury-plugin' version '3.5-SNAPSHOT'
+-    id 'com.gradleup.shadow' version '8.3.6' apply false
+-    id 'me.modmuss50.mod-publish-plugin' version '2.1.1' apply false
+-}
+-
+-architectury {
+-    minecraft = project.minecraft_version
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+ 
+ allprojects {
+     group = rootProject.maven_group
+     version = "${rootProject.minecraft_version}-${rootProject.mod_version}"
+ }
+-
+-subprojects {
+-    apply plugin: 'dev.architectury.loom-no-remap'
+-    apply plugin: 'architectury-plugin'
+-    apply plugin: 'maven-publish'
+-
+-    base {
+-        // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
+-        archivesName = "$rootProject.archives_name-$project.name"
+-    }
+-
+-    repositories {
+-        // Add repositories to retrieve artifacts from in here.
+-        // You should only use this when depending on other mods because
+-        // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+-        // See https://docs.gradle.org/current/userguide/declaring_repositories.html
+-        // for more information about repositories.
+-        maven { url 'https://maven.wispforest.io/releases' }
+-        maven { url 'https://maven.su5ed.dev/releases' }
+-        maven { url 'https://maven.fabricmc.net' }
+-        maven {
+-            name = "Team Resourceful Maven"
+-            url = "https://maven.teamresourceful.com/repository/maven-public/"
+-        }
+-        exclusiveContent {
+-            forRepository {
+-                maven {
+-                    url "https://cursemaven.com"
+-                }
+-            }
+-            filter {
+-                includeGroup "curse.maven"
+-            }
+-        }
+-    }
+-
+-    loom {
+-        silentMojangMappingsLicense()
+-    }
+-
+-    dependencies {
+-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
+-    }
+-
+-    java {
+-        // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+-        // if it is present.
+-        // If you remove this line, sources will not be generated.
+-        withSourcesJar()
+-
+-        toolchain {
+-            languageVersion = JavaLanguageVersion.of(25)
+-        }
+-    }
+-
+-    tasks.withType(JavaCompile).configureEach {
+-        it.options.release = 25
+-    }
+-
+-    // Configure Maven publishing.
+-    publishing {
+-        publications {
+-            mavenJava(MavenPublication) {
+-                artifactId = base.archivesName.get()
+-                from components.java
+-            }
+-        }
+-
+-        // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+-        repositories {
+-            // Add repositories to publish to here.
+-            // Notice: This block does NOT have the same function as the block in the top level.
+-            // The repositories here will be used for publishing your artifact, not for
+-            // retrieving dependencies.
+-        }
+-    }
+-}
+diff --git a/common/src/main/java/net/Pandarix/Platform.java b/common/src/main/java/net/Pandarix/Platform.java
+index bcea2e1..f54fdfc 100644
+--- a/common/src/main/java/net/Pandarix/Platform.java
++++ b/common/src/main/java/net/Pandarix/Platform.java
+@@ -1,6 +1,6 @@
+ package net.Pandarix;
+ 
+-import dev.architectury.injectables.annotations.ExpectPlatform;
++import net.Pandarix.neoforge.PlatformImpl;
+ import net.minecraft.world.entity.ai.village.poi.PoiType;
+ import net.minecraft.world.entity.npc.villager.VillagerProfession;
+ import net.minecraft.world.entity.player.Player;
+@@ -8,30 +8,20 @@ import net.minecraft.world.level.block.Block;
+ 
+ import java.util.function.Supplier;
+ 
+-/**
+- * This class defines methods that are implemented platform-specific in the subprojects in PlatformImpl classes.
+- * <hr>
+- * "{@link ExpectPlatform} can be applied to static methods, and its content will be replaced by the platform-specific implementation."
+- *
+- * @see <a href="https://docs.architectury.dev/plugin/expect_platform">Architectury Docs - ExpectPlatform Annotation</a>
+- */
+ public class Platform
+ {
+-    @ExpectPlatform
+     public static Supplier<PoiType> registerPoiType(String name, Supplier<Block> block)
+     {
+-        throw new AssertionError();
++        return PlatformImpl.registerPoiType(name, block);
+     }
+ 
+-    @ExpectPlatform
+     public static Supplier<VillagerProfession> registerProfession(String name, Supplier<VillagerProfession> profession)
+     {
+-        throw new AssertionError();
++        return PlatformImpl.registerProfession(name, profession);
+     }
+ 
+-    @ExpectPlatform
+     public static boolean hasSoaringWinds(Player player)
+     {
+-        throw new AssertionError();
++        return PlatformImpl.hasSoaringWinds(player);
+     }
+ }
+diff --git a/common/src/main/java/net/Pandarix/block/ModBlocks.java b/common/src/main/java/net/Pandarix/block/ModBlocks.java
+index 5aee650..64afd4b 100644
+--- a/common/src/main/java/net/Pandarix/block/ModBlocks.java
++++ b/common/src/main/java/net/Pandarix/block/ModBlocks.java
+@@ -20,6 +20,7 @@ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.Rarity;
+ import net.minecraft.world.item.equipment.Equippable;
+ import net.minecraft.world.level.block.*;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.properties.BlockSetType;
+ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+@@ -44,7 +45,7 @@ public class ModBlocks
+                     .mapColor(MapColor.SAND)
+                     .instrument(NoteBlockInstrument.SNARE)
+                     .strength(0.25F)
+-                    .sound(SoundType.SUSPICIOUS_SAND)
++                    .sound(BlockSoundSets.SUSPICIOUS_SAND)
+                     .pushReaction(PushReaction.POPPED)));
+ 
+     public static final RegistrySupplier<Block> SUSPICIOUS_DIRT = registerBlock("suspicious_dirt", () -> new SusBlock(
+@@ -53,7 +54,7 @@ public class ModBlocks
+                     .mapColor(MapColor.STONE)
+                     .instrument(NoteBlockInstrument.SNARE)
+                     .strength(0.25F)
+-                    .sound(SoundType.SUSPICIOUS_GRAVEL)
++                    .sound(BlockSoundSets.SUSPICIOUS_GRAVEL)
+                     .pushReaction(PushReaction.POPPED)));
+ 
+     // ─── FOSSILIFEROUS ────────────────────────────────────────────────────────────────
+@@ -63,120 +64,120 @@ public class ModBlocks
+                     .mapColor(MapColor.STONE)
+                     .instrument(NoteBlockInstrument.SNARE)
+                     .strength(0.25F)
+-                    .sound(SoundType.SUSPICIOUS_GRAVEL)
++                    .sound(BlockSoundSets.SUSPICIOUS_GRAVEL)
+                     .pushReaction(PushReaction.POPPED)));
+ 
+     public static final RegistrySupplier<Block> CHISELED_BONE_BLOCK = registerBlock("chiseled_bone_block",
+-            () -> new RotatedPillarBlock(propsWithId("chiseled_bone_block").mapColor(MapColor.STONE).strength(0.3F).instrument(NoteBlockInstrument.XYLOPHONE).sound(SoundType.BONE_BLOCK)));
++            () -> new RotatedPillarBlock(propsWithId("chiseled_bone_block").mapColor(MapColor.STONE).strength(0.3F).instrument(NoteBlockInstrument.XYLOPHONE).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ─── FOSSILS ─────────────────────────────────────────────────────────────────────
+     // ────── Villager ─────────────────────────────────────────────────────────────────
+     public static final RegistrySupplier<Block> VILLAGER_FOSSIL = registerRareBlock("villager_fossil",
+-            () -> new VillagerFossilBlock(propsWithId("villager_fossil").mapColor(MapColor.SAND).instrument(NoteBlockInstrument.XYLOPHONE).requiresCorrectToolForDrops().strength(2.0F).sound(SoundType.BONE_BLOCK).lightLevel((state) -> state.getValue(VillagerFossilBlock.INVENTORY_LUMINANCE))));
++            () -> new VillagerFossilBlock(propsWithId("villager_fossil").mapColor(MapColor.SAND).instrument(NoteBlockInstrument.XYLOPHONE).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).lightLevel((state) -> state.getValue(VillagerFossilBlock.INVENTORY_LUMINANCE))));
+ 
+-    public static final RegistrySupplier<Block> VILLAGER_FOSSIL_HEAD = registerSkullBlock("villager_fossil_head", () -> new VillagerFossilHeadBlock(propsWithId("villager_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> VILLAGER_FOSSIL_HEAD = registerSkullBlock("villager_fossil_head", () -> new VillagerFossilHeadBlock(propsWithId("villager_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> VILLAGER_FOSSIL_BODY = registerBodyBlock("villager_fossil_body", () -> new VillagerFossilBodyBlock(propsWithId("villager_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> VILLAGER_FOSSIL_BODY = registerBodyBlock("villager_fossil_body", () -> new VillagerFossilBodyBlock(propsWithId("villager_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ────── Ocelot ────────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> OCELOT_FOSSIL = registerRareBlock("ocelot_fossil", () -> new OcelotFossilBlock(propsWithId("ocelot_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> OCELOT_FOSSIL = registerRareBlock("ocelot_fossil", () -> new OcelotFossilBlock(propsWithId("ocelot_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> OCELOT_FOSSIL_HEAD = registerSkullBlock("ocelot_fossil_head", () -> new OcelotFossilHeadBlock(propsWithId("ocelot_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> OCELOT_FOSSIL_HEAD = registerSkullBlock("ocelot_fossil_head", () -> new OcelotFossilHeadBlock(propsWithId("ocelot_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> OCELOT_FOSSIL_BODY = registerBodyBlock("ocelot_fossil_body", () -> new OcelotFossilBodyBlock(propsWithId("ocelot_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> OCELOT_FOSSIL_BODY = registerBodyBlock("ocelot_fossil_body", () -> new OcelotFossilBodyBlock(propsWithId("ocelot_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ────── Guardian ──────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> GUARDIAN_FOSSIL = registerRareBlock("guardian_fossil", () -> new GuardianFossilBlock(propsWithId("guardian_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> GUARDIAN_FOSSIL = registerRareBlock("guardian_fossil", () -> new GuardianFossilBlock(propsWithId("guardian_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> GUARDIAN_FOSSIL_HEAD = registerSkullBlock("guardian_fossil_head", () -> new GuardianFossilHeadBlock(propsWithId("guardian_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> GUARDIAN_FOSSIL_HEAD = registerSkullBlock("guardian_fossil_head", () -> new GuardianFossilHeadBlock(propsWithId("guardian_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> GUARDIAN_FOSSIL_BODY = registerBodyBlock("guardian_fossil_body", () -> new GuardianFossilBodyBlock(propsWithId("guardian_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> GUARDIAN_FOSSIL_BODY = registerBodyBlock("guardian_fossil_body", () -> new GuardianFossilBodyBlock(propsWithId("guardian_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ────── Sheep ─────────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> SHEEP_FOSSIL = registerRareBlock("sheep_fossil", () -> new SheepFossilBlock(propsWithId("sheep_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> SHEEP_FOSSIL = registerRareBlock("sheep_fossil", () -> new SheepFossilBlock(propsWithId("sheep_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> SHEEP_FOSSIL_HEAD = registerSkullBlock("sheep_fossil_head", () -> new SheepFossilHeadBlock(propsWithId("sheep_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> SHEEP_FOSSIL_HEAD = registerSkullBlock("sheep_fossil_head", () -> new SheepFossilHeadBlock(propsWithId("sheep_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> SHEEP_FOSSIL_BODY = registerBodyBlock("sheep_fossil_body", () -> new SheepFossilBodyBlock(propsWithId("sheep_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> SHEEP_FOSSIL_BODY = registerBodyBlock("sheep_fossil_body", () -> new SheepFossilBodyBlock(propsWithId("sheep_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ────── Chicken ───────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> CHICKEN_FOSSIL = registerRareBlock("chicken_fossil", () -> new ChickenFossilBlock(propsWithId("chicken_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> CHICKEN_FOSSIL = registerRareBlock("chicken_fossil", () -> new ChickenFossilBlock(propsWithId("chicken_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> CHICKEN_FOSSIL_HEAD = registerSkullBlock("chicken_fossil_head", () -> new ChickenFossilHeadBlock(propsWithId("chicken_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> CHICKEN_FOSSIL_HEAD = registerSkullBlock("chicken_fossil_head", () -> new ChickenFossilHeadBlock(propsWithId("chicken_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> CHICKEN_FOSSIL_BODY = registerBodyBlock("chicken_fossil_body", () -> new ChickenFossilBodyBlock(propsWithId("chicken_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> CHICKEN_FOSSIL_BODY = registerBodyBlock("chicken_fossil_body", () -> new ChickenFossilBodyBlock(propsWithId("chicken_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ────── Creeper ───────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> CREEPER_FOSSIL = registerRareBlock("creeper_fossil", () -> new CreeperFossilBlock(propsWithId("creeper_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> CREEPER_FOSSIL = registerRareBlock("creeper_fossil", () -> new CreeperFossilBlock(propsWithId("creeper_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> CREEPER_FOSSIL_HEAD = registerSkullBlock("creeper_fossil_head", () -> new CreeperFossilHeadBlock(propsWithId("creeper_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> CREEPER_FOSSIL_HEAD = registerSkullBlock("creeper_fossil_head", () -> new CreeperFossilHeadBlock(propsWithId("creeper_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> CREEPER_FOSSIL_BODY = registerBodyBlock("creeper_fossil_body", () -> new CreeperFossilBodyBlock(propsWithId("creeper_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> CREEPER_FOSSIL_BODY = registerBodyBlock("creeper_fossil_body", () -> new CreeperFossilBodyBlock(propsWithId("creeper_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ────── Wolf ──────────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> WOLF_FOSSIL = registerRareBlock("wolf_fossil", () -> new WolfFossilBlock(propsWithId("wolf_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> WOLF_FOSSIL = registerRareBlock("wolf_fossil", () -> new WolfFossilBlock(propsWithId("wolf_fossil").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> WOLF_FOSSIL_HEAD = registerSkullBlock("wolf_fossil_head", () -> new WolfFossilHeadBlock(propsWithId("wolf_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> WOLF_FOSSIL_HEAD = registerSkullBlock("wolf_fossil_head", () -> new WolfFossilHeadBlock(propsWithId("wolf_fossil_head").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+-    public static final RegistrySupplier<Block> WOLF_FOSSIL_BODY = registerBodyBlock("wolf_fossil_body", () -> new WolfFossilBodyBlock(propsWithId("wolf_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(SoundType.BONE_BLOCK)));
++    public static final RegistrySupplier<Block> WOLF_FOSSIL_BODY = registerBodyBlock("wolf_fossil_body", () -> new WolfFossilBodyBlock(propsWithId("wolf_fossil_body").instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.POPPED).sound(BlockSoundSets.BONE_BLOCK)));
+ 
+     // ─── Rotten Wood ──────────────────────────────────────────────────────────────────
+     public static final WoodType ROTTEN_WOOD_TYPE = registerWoodType("rotten_wood");
+     public static final BlockSetType ROTTEN_WOOD_BLOCKSET = registerBlockSetType("rotten_wood");
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_LOG = registerBlock("rotten_log", () -> new RotatedPillarBlock(propsWithId("rotten_log").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F).ignitedByLava().sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_LOG = registerBlock("rotten_log", () -> new RotatedPillarBlock(propsWithId("rotten_log").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F).ignitedByLava().sound(BlockSoundSets.STEM)));
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_PLANKS = registerBlock("rotten_planks", () -> new Block(propsWithId("rotten_planks").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F).ignitedByLava().sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_PLANKS = registerBlock("rotten_planks", () -> new Block(propsWithId("rotten_planks").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F).ignitedByLava().sound(BlockSoundSets.STEM)));
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_SLAB = registerBlock("rotten_slab", () -> new SlabBlock(propsWithId("rotten_slab").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_SLAB = registerBlock("rotten_slab", () -> new SlabBlock(propsWithId("rotten_slab").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(BlockSoundSets.STEM)));
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_STAIRS = registerBlock("rotten_stairs", () -> new StairBlock(ROTTEN_PLANKS.get().defaultBlockState(), propsWithId("rotten_stairs").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_STAIRS = registerBlock("rotten_stairs", () -> new StairBlock(ROTTEN_PLANKS.get().defaultBlockState(), propsWithId("rotten_stairs").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(BlockSoundSets.STEM)));
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_FENCE = registerBlock("rotten_fence", () -> new FenceBlock(propsWithId("rotten_fence").mapColor(MapColor.COLOR_BROWN).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_FENCE = registerBlock("rotten_fence", () -> new FenceBlock(propsWithId("rotten_fence").mapColor(MapColor.COLOR_BROWN).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(BlockSoundSets.STEM)));
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_FENCE_GATE = registerBlock("rotten_fence_gate", () -> new FenceGateBlock(ROTTEN_WOOD_TYPE, propsWithId("rotten_fence_gate").mapColor(MapColor.COLOR_BROWN).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_FENCE_GATE = registerBlock("rotten_fence_gate", () -> new FenceGateBlock(ROTTEN_WOOD_TYPE, propsWithId("rotten_fence_gate").mapColor(MapColor.COLOR_BROWN).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(BlockSoundSets.STEM)));
+ 
+     public static final RegistrySupplier<Block> ROTTEN_TRAPDOOR = registerBlock("rotten_trapdoor",
+-            () -> new TrapDoorBlock(ROTTEN_WOOD_BLOCKSET, propsWithId("rotten_trapdoor").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, getter, pos, entityType) -> false).ignitedByLava().sound(SoundType.STEM)));
++            () -> new TrapDoorBlock(ROTTEN_WOOD_BLOCKSET, propsWithId("rotten_trapdoor").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, getter, pos, entityType) -> false).ignitedByLava().sound(BlockSoundSets.STEM)));
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_DOOR = registerBlock("rotten_door", () -> new DoorBlock(ROTTEN_WOOD_BLOCKSET, propsWithId("rotten_door").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED).sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_DOOR = registerBlock("rotten_door", () -> new DoorBlock(ROTTEN_WOOD_BLOCKSET, propsWithId("rotten_door").mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.STEM)));
+ 
+-    public static final RegistrySupplier<Block> ROTTEN_PRESSURE_PLATE = registerBlock("rotten_pressure_plate", () -> new PressurePlateBlock(ROTTEN_WOOD_BLOCKSET, propsWithId("rotten_pressure_plate").mapColor(MapColor.COLOR_BROWN).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(0.5F).ignitedByLava().pushReaction(PushReaction.POPPED).sound(SoundType.STEM)));
++    public static final RegistrySupplier<Block> ROTTEN_PRESSURE_PLATE = registerBlock("rotten_pressure_plate", () -> new PressurePlateBlock(ROTTEN_WOOD_BLOCKSET, propsWithId("rotten_pressure_plate").mapColor(MapColor.COLOR_BROWN).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(0.5F).ignitedByLava().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.STEM)));
+ 
+     // ─── Mud Bricks ─────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> INFESTED_MUD_BRICKS = registerBlock("infested_mud_bricks", () -> new InfestedBlock(Blocks.MUD_BRICKS, propsWithId("infested_mud_bricks").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(SoundType.MUD_BRICKS)));
++    public static final RegistrySupplier<Block> INFESTED_MUD_BRICKS = registerBlock("infested_mud_bricks", () -> new InfestedBlock(Blocks.MUD_BRICKS, propsWithId("infested_mud_bricks").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(BlockSoundSets.MUD_BRICKS)));
+ 
+-    public static final RegistrySupplier<Block> CRACKED_MUD_BRICKS = registerBlock("cracked_mud_bricks", () -> new Block(propsWithId("cracked_mud_bricks").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(SoundType.MUD_BRICKS)));
++    public static final RegistrySupplier<Block> CRACKED_MUD_BRICKS = registerBlock("cracked_mud_bricks", () -> new Block(propsWithId("cracked_mud_bricks").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(BlockSoundSets.MUD_BRICKS)));
+ 
+-    public static final RegistrySupplier<Block> CRACKED_MUD_BRICK_SLAB = registerBlock("cracked_mud_brick_slab", () -> new SlabBlock(propsWithId("cracked_mud_brick_slab").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(SoundType.MUD_BRICKS)));
++    public static final RegistrySupplier<Block> CRACKED_MUD_BRICK_SLAB = registerBlock("cracked_mud_brick_slab", () -> new SlabBlock(propsWithId("cracked_mud_brick_slab").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(BlockSoundSets.MUD_BRICKS)));
+ 
+-    public static final RegistrySupplier<Block> CRACKED_MUD_BRICK_STAIRS = registerBlock("cracked_mud_brick_stairs", () -> new StairBlock(CRACKED_MUD_BRICKS.get().defaultBlockState(), propsWithId("cracked_mud_brick_stairs").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(SoundType.MUD_BRICKS)));
++    public static final RegistrySupplier<Block> CRACKED_MUD_BRICK_STAIRS = registerBlock("cracked_mud_brick_stairs", () -> new StairBlock(CRACKED_MUD_BRICKS.get().defaultBlockState(), propsWithId("cracked_mud_brick_stairs").mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(BlockSoundSets.MUD_BRICKS)));
+ 
+     // ─── Misc ──────────────────────────────────────────────────────────────────────
+-    public static final RegistrySupplier<Block> ARCHEOLOGY_TABLE = registerBlock("archeology_table", () -> new ArchelogyTable(propsWithId("archeology_table").mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()));
++    public static final RegistrySupplier<Block> ARCHEOLOGY_TABLE = registerBlock("archeology_table", () -> new ArchelogyTable(propsWithId("archeology_table").mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(BlockSoundSets.WOOD).ignitedByLava()));
+ 
+-    public static final RegistrySupplier<Block> LOOT_VASE = registerBlock("loot_vase", () -> new LootVaseBlock(propsWithId("loot_vase").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(SoundType.DECORATED_POT)));
++    public static final RegistrySupplier<Block> LOOT_VASE = registerBlock("loot_vase", () -> new LootVaseBlock(propsWithId("loot_vase").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.DECORATED_POT)));
+ 
+-    public static final RegistrySupplier<Block> VASE = registerBlock("vase", () -> new VaseBlock(propsWithId("vase").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(SoundType.DECORATED_POT)));
++    public static final RegistrySupplier<Block> VASE = registerBlock("vase", () -> new VaseBlock(propsWithId("vase").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.DECORATED_POT)));
+ 
+-    public static final RegistrySupplier<Block> LOOT_VASE_CREEPER = registerBlock("loot_vase_creeper", () -> new LootVaseBlock(propsWithId("loot_vase_creeper").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(SoundType.DECORATED_POT)));
++    public static final RegistrySupplier<Block> LOOT_VASE_CREEPER = registerBlock("loot_vase_creeper", () -> new LootVaseBlock(propsWithId("loot_vase_creeper").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.DECORATED_POT)));
+ 
+-    public static final RegistrySupplier<Block> VASE_CREEPER = registerBlock("vase_creeper", () -> new VaseBlock(propsWithId("vase_creeper").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(SoundType.DECORATED_POT)));
++    public static final RegistrySupplier<Block> VASE_CREEPER = registerBlock("vase_creeper", () -> new VaseBlock(propsWithId("vase_creeper").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.DECORATED_POT)));
+ 
+-    public static final RegistrySupplier<Block> LOOT_VASE_GREEN = registerBlock("loot_vase_green", () -> new LootVaseBlock(propsWithId("loot_vase_green").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(SoundType.DECORATED_POT)));
++    public static final RegistrySupplier<Block> LOOT_VASE_GREEN = registerBlock("loot_vase_green", () -> new LootVaseBlock(propsWithId("loot_vase_green").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.DECORATED_POT)));
+ 
+-    public static final RegistrySupplier<Block> VASE_GREEN = registerBlock("vase_green", () -> new VaseBlock(propsWithId("vase_green").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(SoundType.DECORATED_POT)));
++    public static final RegistrySupplier<Block> VASE_GREEN = registerBlock("vase_green", () -> new VaseBlock(propsWithId("vase_green").instabreak().noOcclusion().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.DECORATED_POT)));
+ 
+     public static final RegistrySupplier<Block> EVOKER_TRAP = registerBlock("evoker_trap", () -> new EvokerTrapBlock(propsWithId("evoker_trap").mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).pushReaction(PushReaction.IMMOVEABLE).strength(20f).requiresCorrectToolForDrops()));
+ 
+     public static final RegistrySupplier<Block> GROWTH_TOTEM = registerRareBlock("growth_totem",
+             () -> new GrowthTotemBlock(
+                     MobEffects.GLOWING, 15,
+-                    propsWithId("growth_totem").mapColor(MapColor.PLANT).noCollision().instabreak().pushReaction(PushReaction.POPPED).sound(SoundType.AMETHYST).offsetType(BlockBehaviour.OffsetType.NONE).lightLevel((state) -> 15)), ChatFormatting.DARK_GREEN);
++                    propsWithId("growth_totem").mapColor(MapColor.PLANT).noCollision().instabreak().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.AMETHYST_BLOCK).offsetType(BlockBehaviour.OffsetType.NONE).lightLevel((state) -> 15)), ChatFormatting.DARK_GREEN);
+ 
+     public static final RegistrySupplier<Block> RADIANCE_TOTEM = registerRareBlock("radiance_totem",
+             () -> new RadianceTotemBlock(
+-                    propsWithId("radiance_totem").mapColor(MapColor.GOLD).forceSolidOn().requiresCorrectToolForDrops().strength(3.5F).sound(SoundType.LANTERN).lightLevel((state) -> 15).noOcclusion().pushReaction(PushReaction.POPPED)), ChatFormatting.DARK_GREEN);
++                    propsWithId("radiance_totem").mapColor(MapColor.GOLD).forceSolidOn().requiresCorrectToolForDrops().strength(3.5F).sound(BlockSoundSets.LANTERN).lightLevel((state) -> 15).noOcclusion().pushReaction(PushReaction.POPPED)), ChatFormatting.DARK_GREEN);
+ 
+     // UTIL ─────────────────────────────────────────────────────────────────────────────
+     public static boolean isFossil(Block block)
+@@ -258,12 +259,16 @@ public class ModBlocks
+ 
+     private static WoodType registerWoodType(String id)
+     {
+-        return WoodType.register(new WoodType("betterarcheology." + id, new BlockSetType(id)));
++        return new WoodType("betterarcheology." + id, registerBlockSetType(id));
+     }
+ 
+     private static BlockSetType registerBlockSetType(String id)
+     {
+-        return BlockSetType.register(new BlockSetType(id));
++        BlockSetType base = BlockSetType.DEFAULT_WOOD;
++        return new BlockSetType(base.canOpenByHand(), base.canOpenByWindCharge(), base.canButtonBeActivatedByArrows(),
++                base.pressurePlateSensitivity(), base.blockSoundSet(), base.doorClose(), base.doorOpen(),
++                base.trapdoorClose(), base.trapdoorOpen(), base.pressurePlateClickOff(), base.pressurePlateClickOn(),
++                base.buttonClickOff(), base.buttonClickOn());
+     }
+ 
+     // LOAD ────────────────────────────────────────────────────────────────────────────
+diff --git a/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBlock.java b/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBlock.java
+index 4e9b00c..d483c0b 100644
+--- a/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBlock.java
++++ b/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBlock.java
+@@ -66,7 +66,7 @@ public class GuardianFossilBlock extends FossilBaseWithEntityBlock implements Si
+     @NotNull
+     public FluidState getFluidState(BlockState pState)
+     {
+-        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(pState);
++        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(pState);
+     }
+ 
+     @Nullable
+diff --git a/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBodyBlock.java b/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBodyBlock.java
+index cf0f712..34f3f61 100644
+--- a/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBodyBlock.java
++++ b/common/src/main/java/net/Pandarix/block/custom/GuardianFossilBodyBlock.java
+@@ -37,7 +37,7 @@ public class GuardianFossilBodyBlock extends FossilBaseBodyBlock implements Simp
+     @NotNull
+     public FluidState getFluidState(BlockState pState)
+     {
+-        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(pState);
++        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(pState);
+     }
+ 
+     @NotNull
+diff --git a/common/src/main/java/net/Pandarix/block/custom/GuardianFossilHeadBlock.java b/common/src/main/java/net/Pandarix/block/custom/GuardianFossilHeadBlock.java
+index 7db3686..785f4ff 100644
+--- a/common/src/main/java/net/Pandarix/block/custom/GuardianFossilHeadBlock.java
++++ b/common/src/main/java/net/Pandarix/block/custom/GuardianFossilHeadBlock.java
+@@ -35,7 +35,7 @@ public class GuardianFossilHeadBlock extends FossilBaseHeadBlock implements Simp
+     @NotNull
+     public FluidState getFluidState(BlockState pState)
+     {
+-        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(pState);
++        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(pState);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/net/Pandarix/block/custom/RadianceTotemBlock.java b/common/src/main/java/net/Pandarix/block/custom/RadianceTotemBlock.java
+index 04382e6..92aa732 100644
+--- a/common/src/main/java/net/Pandarix/block/custom/RadianceTotemBlock.java
++++ b/common/src/main/java/net/Pandarix/block/custom/RadianceTotemBlock.java
+@@ -210,7 +210,7 @@ public class RadianceTotemBlock extends BaseEntityBlock
+     @NotNull
+     public FluidState getFluidState(BlockState pState)
+     {
+-        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(pState);
++        return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(pState);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/net/Pandarix/block/entity/ArcheologyTableBlockEntity.java b/common/src/main/java/net/Pandarix/block/entity/ArcheologyTableBlockEntity.java
+index d988482..014eb75 100644
+--- a/common/src/main/java/net/Pandarix/block/entity/ArcheologyTableBlockEntity.java
++++ b/common/src/main/java/net/Pandarix/block/entity/ArcheologyTableBlockEntity.java
+@@ -354,7 +354,7 @@ public class ArcheologyTableBlockEntity extends BaseContainerBlockEntity impleme
+ 
+     @Override
+     @NotNull
+-    public CompoundTag getUpdateTag(HolderLookup.@NotNull Provider pRegistries)
++    public CompoundTag getUpdateTag(HolderGetter.@NotNull Provider pRegistries)
+     {
+         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), BACommon.LOGGER))
+         {
+diff --git a/common/src/main/java/net/Pandarix/block/entity/RadianceTotemBlockEntity.java b/common/src/main/java/net/Pandarix/block/entity/RadianceTotemBlockEntity.java
+index 2c4bc97..121fddd 100644
+--- a/common/src/main/java/net/Pandarix/block/entity/RadianceTotemBlockEntity.java
++++ b/common/src/main/java/net/Pandarix/block/entity/RadianceTotemBlockEntity.java
+@@ -49,7 +49,7 @@ public class RadianceTotemBlockEntity extends BlockEntity
+                     if (livingEntity instanceof Monster monster)
+                     {
+                         monster.hurt(monster.damageSources().magic(), BAConfig.radianceTotemDamage);
+-                        world.playSound(null, monster.position().x(), monster.position().y(), monster.position().z(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.HOSTILE, 0.5f, 0.5f);
++                        world.playSound(null, monster.position().x(), monster.position().y(), monster.position().z(), SoundEvents.AMETHYST_BLOCK.hitSound().map(net.minecraft.core.Holder::value).orElse(SoundEvents.AMETHYST_BLOCK_CHIME), SoundSource.HOSTILE, 0.5f, 0.5f);
+                     }
+                 }
+             }
+diff --git a/common/src/main/java/net/Pandarix/block/entity/VillagerFossilBlockEntity.java b/common/src/main/java/net/Pandarix/block/entity/VillagerFossilBlockEntity.java
+index 3cde763..85e8e98 100644
+--- a/common/src/main/java/net/Pandarix/block/entity/VillagerFossilBlockEntity.java
++++ b/common/src/main/java/net/Pandarix/block/entity/VillagerFossilBlockEntity.java
+@@ -5,7 +5,7 @@ import net.Pandarix.block.custom.VillagerFossilBlock;
+ import net.Pandarix.screen.FossilInventoryMenu;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.chat.Component;
+@@ -153,7 +153,7 @@ public class VillagerFossilBlockEntity extends BaseContainerBlockEntity implemen
+ 
+     @Override
+     @NotNull
+-    public CompoundTag getUpdateTag(HolderLookup.@NotNull Provider pRegistries)
++    public CompoundTag getUpdateTag(HolderGetter.@NotNull Provider pRegistries)
+     {
+         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), BACommon.LOGGER))
+         {
+diff --git a/common/src/main/java/net/Pandarix/item/ModItems.java b/common/src/main/java/net/Pandarix/item/ModItems.java
+index 341193a..f5a1e4b 100644
+--- a/common/src/main/java/net/Pandarix/item/ModItems.java
++++ b/common/src/main/java/net/Pandarix/item/ModItems.java
+@@ -7,11 +7,8 @@ import net.Pandarix.sound.ModSounds;
+ import net.Pandarix.util.BetterBrushTiers;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.core.dispenser.DispenseItemBehavior;
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.Rarity;
+-import net.minecraft.world.level.block.DispenserBlock;
+ 
+ import java.util.function.Consumer;
+ import java.util.function.Supplier;
+@@ -65,28 +62,5 @@ public class ModItems
+     public static void register()
+     {
+         BACommon.logRegistryEvent(ITEMS);
+-        registerDispenseBehaviors();
+-    }
+-
+-    /**
+-     * Registers the vanilla armadillo-brushing dispense behavior for the modded
+-     * brushes. Vanilla only registers it for {@code minecraft:brush} (dispense
+-     * behaviors are per item instance), so dispensers ignore modded brushes
+-     * without this.
+-     */
+-    private static void registerDispenseBehaviors()
+-    {
+-        Consumer<Item> registerBrushBehavior = item -> {
+-            DispenseItemBehavior brushBehavior = DispenserBlock.DISPENSER_REGISTRY.get(Items.BRUSH);
+-            if (brushBehavior == null)
+-            {
+-                BACommon.LOGGER.warn("No dispense behavior registered for minecraft:brush; skipping dispenser support for {}", item);
+-                return;
+-            }
+-            DispenserBlock.registerBehavior(item, brushBehavior);
+-        };
+-        IRON_BRUSH.listen(registerBrushBehavior);
+-        DIAMOND_BRUSH.listen(registerBrushBehavior);
+-        NETHERITE_BRUSH.listen(registerBrushBehavior);
+     }
+ }
+diff --git a/common/src/main/java/net/Pandarix/screen/BAAbstractContainerMenu.java b/common/src/main/java/net/Pandarix/screen/BAAbstractContainerMenu.java
+index 6cfc6b4..6938182 100644
+--- a/common/src/main/java/net/Pandarix/screen/BAAbstractContainerMenu.java
++++ b/common/src/main/java/net/Pandarix/screen/BAAbstractContainerMenu.java
+@@ -35,7 +35,8 @@ public abstract class BAAbstractContainerMenu extends AbstractContainerMenu
+                 this.addSlot(new Slot(playerInv,
+                         9 + column + (row * 9),
+                         8 + (column * 18),
+-                        86 + (row * 18)));
++                        86 + (row * 18),
++                        Slot.Section.INVENTORY));
+             }
+         }
+     }
+@@ -55,7 +56,8 @@ public abstract class BAAbstractContainerMenu extends AbstractContainerMenu
+             this.addSlot(new Slot(playerInv,
+                     column,
+                     8 + (column * 18),
+-                    144));
++                    144,
++                    Slot.Section.HOTBAR));
+         }
+     }
+ }
+diff --git a/common/src/main/java/net/Pandarix/screen/FossilInventoryMenu.java b/common/src/main/java/net/Pandarix/screen/FossilInventoryMenu.java
+index 7ca0b2f..fd47b80 100644
+--- a/common/src/main/java/net/Pandarix/screen/FossilInventoryMenu.java
++++ b/common/src/main/java/net/Pandarix/screen/FossilInventoryMenu.java
+@@ -26,7 +26,7 @@ public class FossilInventoryMenu extends BAAbstractContainerMenu
+         createPlayerInventory(playerInventory);
+         createPlayerHotbar(playerInventory);
+ 
+-        this.addSlot(new Slot(container, 0, 80, 22));
++        this.addSlot(new Slot(container, 0, 80, 22, Slot.Section.CONTAINER));
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/net/Pandarix/screen/FossilInventoryScreen.java b/common/src/main/java/net/Pandarix/screen/FossilInventoryScreen.java
+index 6628e3f..eedc6f8 100644
+--- a/common/src/main/java/net/Pandarix/screen/FossilInventoryScreen.java
++++ b/common/src/main/java/net/Pandarix/screen/FossilInventoryScreen.java
+@@ -4,7 +4,7 @@ import net.Pandarix.BACommon;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -26,11 +26,11 @@ public class FossilInventoryScreen extends AbstractContainerScreen<FossilInvento
+     }
+ 
+     @Override
+-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
++    public void extractContents(GuiGraphicsExtractor guiGraphics)
+     {
+         int x = (width - imageWidth) / 2;
+         int y = (height - imageHeight) / 2;
+-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
++        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
++        super.extractContents(guiGraphics);
+     }
+ }
+diff --git a/common/src/main/java/net/Pandarix/screen/IdentifyingMenu.java b/common/src/main/java/net/Pandarix/screen/IdentifyingMenu.java
+index 698223a..5b01248 100644
+--- a/common/src/main/java/net/Pandarix/screen/IdentifyingMenu.java
++++ b/common/src/main/java/net/Pandarix/screen/IdentifyingMenu.java
+@@ -32,10 +32,10 @@ public class IdentifyingMenu extends BAAbstractContainerMenu
+         createPlayerInventory(playerInventory);
+         createPlayerHotbar(playerInventory);
+ 
+-        this.addSlot(new Slot(container, 0, 80, 20));
+-        this.addSlot(new Slot(container, 0, 80, 20));
+-        this.addSlot(new Slot(container, 1, 26, 48));
+-        this.addSlot(new Slot(container, 2, 134, 48));
++        this.addSlot(new Slot(container, 0, 80, 20, Slot.Section.INPUT));
++        this.addSlot(new Slot(container, 0, 80, 20, Slot.Section.INPUT));
++        this.addSlot(new Slot(container, 1, 26, 48, Slot.Section.SECOND_INPUT));
++        this.addSlot(new Slot(container, 2, 134, 48, Slot.Section.RESULT));
+ 
+         addDataSlots(data);
+     }
+diff --git a/common/src/main/java/net/Pandarix/screen/IdentifyingScreen.java b/common/src/main/java/net/Pandarix/screen/IdentifyingScreen.java
+index 827c6cc..b5b1280 100644
+--- a/common/src/main/java/net/Pandarix/screen/IdentifyingScreen.java
++++ b/common/src/main/java/net/Pandarix/screen/IdentifyingScreen.java
+@@ -3,7 +3,7 @@ package net.Pandarix.screen;
+ import net.Pandarix.BACommon;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -29,15 +29,15 @@ public class IdentifyingScreen extends AbstractContainerScreen<IdentifyingMenu>
+     }
+ 
+     @Override
+-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
++    public void extractContents(GuiGraphicsExtractor guiGraphics)
+     {
+         int x = (width - imageWidth) / 2;
+         int y = (height - imageHeight) / 2;
+-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
++        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+         if (menu.isCrafting())
+         {
+-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESS_TEXTURE, 74, 17, 0, 0, x + 51, y + 48, menu.getScaledProgress(), 17);
++            guiGraphics.blitSprite(GuiPipeline.TEXTURED, PROGRESS_TEXTURE, 74, 17, 0, 0, x + 51, y + 48, menu.getScaledProgress(), 17);
+         }
+-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
++        super.extractContents(guiGraphics);
+     }
+ }
+diff --git a/common/src/main/java/net/Pandarix/world/structure/ArcheologyStructures.java b/common/src/main/java/net/Pandarix/world/structure/ArcheologyStructures.java
+index fcad7f6..63f507f 100644
+--- a/common/src/main/java/net/Pandarix/world/structure/ArcheologyStructures.java
++++ b/common/src/main/java/net/Pandarix/world/structure/ArcheologyStructures.java
+@@ -8,7 +8,7 @@ import net.minecraft.core.Holder;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.levelgen.Heightmap;
+-import net.minecraft.world.level.levelgen.WorldGenerationContext;
++import net.minecraft.world.level.levelgen.VerticalAnchor;
+ import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
+ import net.minecraft.world.level.levelgen.structure.Structure;
+ import net.minecraft.world.level.levelgen.structure.StructureType;
+@@ -133,7 +133,7 @@ public class ArcheologyStructures extends Structure
+         // Set's our spawning blockpos's y offset to be 60 blocks up.
+         // Since we are going to have heightmap/terrain height spawning set to true further down, this will make it so we spawn 60 blocks above terrain.
+         // If we wanted to spawn on ocean floor, we would set heightmap/terrain height spawning to false and the grab the y value of the terrain with OCEAN_FLOOR_WG heightmap.
+-        int startY = this.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
++        int startY = this.startHeight.sample(context.random(), VerticalAnchor.Context.from(context.chunkGenerator(), context.heightAccessor()));
+ 
+         // Turns the chunk coordinates into actual coordinates we can use. (Gets corner of that chunk)
+         ChunkPos chunkPos = context.chunkPos();
+diff --git a/common/src/main/resources/betterarcheology.mixins.json b/common/src/main/resources/betterarcheology.mixins.json
+index 39a2fd4..483498e 100644
+--- a/common/src/main/resources/betterarcheology.mixins.json
++++ b/common/src/main/resources/betterarcheology.mixins.json
+@@ -1,7 +1,7 @@
+ {
+   "required": true,
+   "package": "net.Pandarix.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "minVersion": "0.8",
+   "client": [
+   ],
+@@ -9,7 +9,6 @@
+     "AddCreeperGoalsMixin",
+     "AddSkeletonGoalsMixin",
+     "BrushItemMixin",
+-    "ArmadilloBrushingMixin",
+     "ElytraStartupMixin",
+     "FasterBrushingMixin",
+     "PenetratingStrikeMixin",
+diff --git a/gradle.properties b/gradle.properties
+index ed7c65b..1a509fc 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -10,22 +10,21 @@ authors=Pandarix
+ mod_description=Discover artifacts & fossils by encountering new structures that'll enhance your adventure and exploration!
+ enabled_platforms=fabric,neoforge
+ # Minecraft properties
+-minecraft_version=26.3
++minecraft_version=26.4
+ # Publishing (used by the mod-publish-plugin config and .github/workflows/ci.yml)
+ modrinth_id=zCh7omyG
+ curseforge_id=835687
+-publish_series=26.3.x
+-supported_minecraft_versions=26.3
++publish_series=26.4.x
++supported_minecraft_versions=26.4
+ # Core Dependencies
+-architectury_api_version=22.0.4
++architectury_api_version=23.2.3
+ fabric_loader_version=0.19.5
+ fabric_api_version=0.162.0+26.3
+-# NeoForge has no stable 26.3 build yet - newest is a beta
+-neoforge_version=26.3.0.57-beta
++neoforge_version=26.4.0.32-beta
+ # Additional Dependencies
+-resourceful_config_version=6.0.2
+-resourceful_config_mc_version=26.3
+-curios_version=17.0.0-beta.2
+-jei_version=31.9.0.59
++resourceful_config_version=7.0.0
++resourceful_config_mc_version=26.4
++curios_version=18.0.0-beta.2
++jei_version=32.4.0.8
+ rei_version=26.3.824
+ #accessories_version=1.1.0-beta.52+1.21.1
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 5dd3c01..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index fbfc0bd..e448e11 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -1,167 +1,88 @@
+ plugins {
+-    id 'com.gradleup.shadow'
+-    id 'me.modmuss50.mod-publish-plugin'
++    id 'java-library'
++    id 'net.neoforged.moddev'
+ }
+ 
+-architectury {
+-    platformSetupLoomIde()
+-    neoForge()
++base {
++    archivesName = "${rootProject.archives_name}-neoforge"
+ }
+ 
+-configurations {
+-    common {
+-        canBeResolved = true
+-        canBeConsumed = false
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(25)
+     }
+-    compileClasspath.extendsFrom common
+-    runtimeClasspath.extendsFrom common
+-    developmentNeoForge.extendsFrom common
++    withSourcesJar()
++}
+ 
+-    // Files in this configuration will be bundled into your mod using the Shadow plugin.
+-    // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
+-    shadowBundle {
+-        canBeResolved = true
+-        canBeConsumed = false
+-    }
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++    options.release = 25
+ }
+-loom {
++
++neoForge {
++    version = rootProject.neoforge_version
++    accessTransformers.from(file('src/main/resources/META-INF/accesstransformer.cfg'))
++
++    mods {
++        betterarcheology {
++            sourceSet(sourceSets.main)
++        }
++    }
+ }
++
+ repositories {
++    mavenCentral()
++    maven { url = 'https://maven.neoforged.net/releases' }
++    maven { url = 'https://maven.shedaniel.me/' }
++    maven { url = 'https://maven.architectury.dev/' }
++    maven { url = 'https://maven.blamejared.com/' }
++    maven { url = 'https://maven.teamresourceful.com/repository/maven-public/' }
+     maven {
+-        name = 'NeoForged'
+-        url = 'https://maven.neoforged.net/releases'
+-    }
+-    maven {
+-        url "https://www.cursemaven.com"
+-    }
+-    maven {
+-        // location of the maven that hosts JEI files since January 2023
+-        name = "Jared's maven"
+-        url = "https://maven.blamejared.com/"
+-    }
+-    maven {
+-        // location of a maven mirror for JEI files, as a fallback
+-        name = "ModMaven"
+-        url = "https://modmaven.dev"
+-    }
+-    maven {
+-        // Curios moved here after maven.octo-studios.com went offline
+-        name = "Modrinth"
+-        url = "https://api.modrinth.com/maven"
+-        content {
+-            includeGroup "maven.modrinth"
+-        }
++        url = 'https://api.modrinth.com/maven'
++        content { includeGroup 'maven.modrinth' }
+     }
+ }
+ 
+-dependencies {
+-    neoForge "net.neoforged:neoforge:$rootProject.neoforge_version"
+-
+-    // Architectury API. This is optional, and you can comment it out if you don't need it.
+-    implementation "dev.architectury:architectury-neoforge:$rootProject.architectury_api_version"
+-
+-    common(project(path: ':common')) { transitive false }
+-    shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
+-
+-    // curios 17.0.0-beta.2 targets FML's pre-rename ModConfig.Type.COMMON and crashes on current NeoForge 26.3 betas,
+-    // so only compile against it until upstream catches up; the compat path is guarded by ModList.isLoaded("curios")
+-    compileOnly "maven.modrinth:curios:${curios_version}+${minecraft_version}"
+-    //implementation("io.wispforest:accessories-neoforge:${project.accessories_version}")
+-    //implementation "curse.maven:elytra-slot-317716:6801976"
+-    //runtimeOnly "com.illusivesoulworks.caelus:caelus-neoforge:${caelus_version}+${minecraft_version}"
+-    //compileOnly "com.illusivesoulworks.caelus:caelus-neoforge:${caelus_version}+${minecraft_version}:api"
++def packModsDir = findProperty('packModsDir') ?: System.getenv('OALGO_MODS_DIR')
+ 
+-    // Config library
+-    implementation "com.teamresourceful.resourcefulconfig:resourcefulconfig-neoforge-${rootProject.resourceful_config_mc_version}:$rootProject.resourceful_config_version"
+-
+-    compileOnly "mezz.jei:jei-$minecraft_version-common-api:$jei_version"
+-    compileOnly "mezz.jei:jei-$minecraft_version-neoforge-api:$jei_version"
+-    runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
+-
+-    // The plugin-discovery annotations (me.shedaniel.rei.forge.*) only ship in the NeoForge jar,
+-    // so the loader-specific plugin wrappers need it on the compile classpath too.
+-    compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:$rei_version"
+-    runtimeOnly "me.shedaniel:RoughlyEnoughItems-neoforge:$rei_version"
+-
+-    // Hack fix for now, force jopt-simple to be exactly 5.0.4 because Mojang ships that version, but some transitive dependencies request 6.0+
+-    implementation('net.sf.jopt-simple:jopt-simple:5.0.4') { version { strictly '5.0.4' } }
++dependencies {
++    if (packModsDir) {
++        compileOnly files(
++            "${packModsDir}/SharedLibs-Suite-26.4.jar",
++            "${packModsDir}/AdAstra-Suite-26.4.jar",
++            "${packModsDir}/Curios-Suite-26.4.jar",
++            "${packModsDir}/JEI-Suite-26.4.jar"
++        )
++    }
++    compileOnly "me.shedaniel:RoughlyEnoughItems-api:${rootProject.rei_version}"
++    compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rootProject.rei_version}"
+ }
+ 
+ sourceSets {
+     main {
++        java {
++            srcDir '../common/src/main/java'
++            exclude 'net/Pandarix/mixin/ArmadilloBrushingMixin.java'
++        }
+         resources {
+-            srcDir("src/main/generated/resources")
+-            srcDir(project(":common").file("src/main/generated/resources"))
+-            exclude("**/.cache")
++            srcDir '../common/src/main/resources'
++            srcDir 'src/main/generated/resources'
++            srcDir '../common/src/main/generated/resources'
++            exclude '**/.cache'
++            exclude 'betterarcheology.accessWidener'
+         }
+     }
+ }
+ 
+ processResources {
+     var replaceProperties = [
+-            version    : project.version,
+-            displayName: display_name, authors: authors, modDescription: mod_description
++        version       : project.version,
++        displayName   : display_name,
++        authors       : authors,
++        modDescription: mod_description
+     ]
+-
+     inputs.properties replaceProperties
+     filesMatching('META-INF/neoforge.mods.toml') {
+         expand replaceProperties
+     }
+ }
+-
+-shadowJar {
+-    configurations = [project.configurations.shadowBundle]
+-    archiveClassifier = 'dev-shadow'
+-}
+-
+-jar {
+-    from(zipTree(shadowJar.archiveFile))
+-    dependsOn shadowJar
+-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+-}
+-
+-publishMods {
+-    // Real upload only when CI explicitly sets PUBLISH_DRY_RUN=false;
+-    // every other invocation (local IDE/CLI included) is a rehearsal.
+-    dryRun = providers.environmentVariable("PUBLISH_DRY_RUN").getOrElse("true") != "false"
+-
+-    // loom-no-remap: the plain jar is the final artifact (no remapJar on this branch)
+-    file = tasks.jar.archiveFile
+-    version = "${rootProject.publish_series}-${rootProject.mod_version}"
+-    // changelog: dispatch input wins (literal \n unescaped, since the form is single-line);
+-    // otherwise the newest section of CHANGELOG.md
+-    def rawChangelog = providers.environmentVariable("PUBLISH_CHANGELOG").getOrElse("")
+-    def clText = rootProject.file("CHANGELOG.md").exists() ? rootProject.file("CHANGELOG.md").text : ""
+-    def clStart = clText.indexOf("## ")
+-    def clEnd = clText.indexOf("\n## ", clStart + 1)
+-    changelog = !rawChangelog.isBlank()
+-            ? rawChangelog.replace("\\n", "\n")
+-            : (clStart >= 0 ? clText.substring(clStart, clEnd > 0 ? clEnd : clText.length()).trim() : "No changelog provided.")
+-    modLoaders.add("neoforge")
+-
+-    def channel = providers.environmentVariable("PUBLISH_RELEASE_TYPE").getOrElse("release")
+-    type = channel == "alpha" ? ALPHA : channel == "beta" ? BETA : STABLE
+-
+-    def baseName = providers.environmentVariable("PUBLISH_DISPLAY_NAME")
+-            .map { it.isBlank() ? null : it }
+-            .getOrElse("${rootProject.display_name} ${rootProject.mod_version} for ${rootProject.publish_series}")
+-    displayName = "${baseName} [NEOFORGE]"
+-
+-    def mcVersions = rootProject.supported_minecraft_versions.split(',')*.trim()
+-
+-    modrinth {
+-        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+-        projectId = rootProject.modrinth_id
+-        minecraftVersions.addAll(mcVersions)
+-        requires("architectury-api", "resourceful-config")
+-    }
+-
+-    curseforge {
+-        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+-        projectId = rootProject.curseforge_id
+-        minecraftVersions.addAll(mcVersions)
+-        clientRequired = true
+-        serverRequired = true
+-        requires("architectury-api", "resourceful-config")
+-    }
+-}
+\ No newline at end of file
+diff --git a/neoforge/src/main/java/net/Pandarix/neoforge/BANeo.java b/neoforge/src/main/java/net/Pandarix/neoforge/BANeo.java
+index 13f9333..89a6b9c 100644
+--- a/neoforge/src/main/java/net/Pandarix/neoforge/BANeo.java
++++ b/neoforge/src/main/java/net/Pandarix/neoforge/BANeo.java
+@@ -1,22 +1,41 @@
+ package net.Pandarix.neoforge;
+ 
+ import net.Pandarix.BACommon;
++import net.Pandarix.item.ModItems;
+ import net.Pandarix.villager.ModTrades;
++import net.minecraft.core.component.DataComponents;
++import net.minecraft.world.item.Items;
++import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.neoforge.common.NeoForge;
++import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+ 
+ @Mod(BACommon.MOD_ID)
+ public final class BANeo
+ {
+-    public BANeo()
++    public BANeo(IEventBus modBus)
+     {
+         // Run our common setup.
+         BACommon.init();
++        modBus.addListener(this::onModifyDefaultComponents);
+         NeoForge.EVENT_BUS.register(this);
+     }
+ 
++    private void onModifyDefaultComponents(ModifyDefaultComponentsEvent event)
++    {
++        var brushBehavior = Items.BRUSH.components().get(DataComponents.DISPENSE_BEHAVIOR);
++        if (brushBehavior == null)
++        {
++            BACommon.LOGGER.warn("No DataComponents.DISPENSE_BEHAVIOR on minecraft:brush; skipping dispenser support for modded brushes");
++            return;
++        }
++        event.modify(ModItems.IRON_BRUSH.get(), (b, ctx, item) -> b.set(DataComponents.DISPENSE_BEHAVIOR, brushBehavior));
++        event.modify(ModItems.DIAMOND_BRUSH.get(), (b, ctx, item) -> b.set(DataComponents.DISPENSE_BEHAVIOR, brushBehavior));
++        event.modify(ModItems.NETHERITE_BRUSH.get(), (b, ctx, item) -> b.set(DataComponents.DISPENSE_BEHAVIOR, brushBehavior));
++    }
++
+     @SubscribeEvent
+     public void onServerAboutToStartEvent(ServerAboutToStartEvent event)
+     {
+diff --git a/neoforge/src/main/java/net/Pandarix/neoforge/client/BANeoClient.java b/neoforge/src/main/java/net/Pandarix/neoforge/client/BANeoClient.java
+index 7df3bb8..3fdfd4a 100644
+--- a/neoforge/src/main/java/net/Pandarix/neoforge/client/BANeoClient.java
++++ b/neoforge/src/main/java/net/Pandarix/neoforge/client/BANeoClient.java
+@@ -11,38 +11,53 @@ import net.Pandarix.recipe.IdentifyingRecipe;
+ import net.Pandarix.screen.FossilInventoryScreen;
+ import net.Pandarix.screen.IdentifyingScreen;
+ import net.Pandarix.screen.ModMenuTypes;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.gui.screens.MenuScreens;
++import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
++import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.crafting.RecipeMap;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.ModList;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+ import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+-@SuppressWarnings("unused")
++@SuppressWarnings({"unused", "rawtypes", "unchecked"})
+ @EventBusSubscriber(modid = BACommon.MOD_ID, value = Dist.CLIENT)
+ public class BANeoClient
+ {
+     @SubscribeEvent
+-    public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event)
++    public static void onRegisterClientRegistries(RegisterEvent event)
+     {
+-        event.registerBlockEntityRenderer(ModBlockEntities.ARCHEOLOGY_TABLE.get(),
+-                ArcheologyTableBlockEntityRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.SUSBLOCK.get(),
+-                SusBlockEntityRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.VILLAGER_FOSSIL.get(),
+-                VillagerFossilBlockEntityRenderer::new);
+-        event.registerEntityRenderer(ModEntityTypes.BOMB_ENTITY.get(), ThrownItemRenderer::new);
+-    }
+-
+-    @SubscribeEvent
+-    public static void onRegisterMenuScreens(RegisterMenuScreensEvent event)
+-    {
+-        event.register(ModMenuTypes.FOSSIL_MENU.get(), FossilInventoryScreen::new);
+-        event.register(ModMenuTypes.IDENTIFYING_MENU.get(), IdentifyingScreen::new);
++        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
++            helper.register(
++                    ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(ModBlockEntities.ARCHEOLOGY_TABLE.get())),
++                    (BlockEntityRendererProvider) ArcheologyTableBlockEntityRenderer::new);
++            helper.register(
++                    ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(ModBlockEntities.SUSBLOCK.get())),
++                    (BlockEntityRendererProvider) SusBlockEntityRenderer::new);
++            helper.register(
++                    ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(ModBlockEntities.VILLAGER_FOSSIL.get())),
++                    (BlockEntityRendererProvider) VillagerFossilBlockEntityRenderer::new);
++        });
++        event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
++            helper.register(
++                    ResourceKey.create(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(ModEntityTypes.BOMB_ENTITY.get())),
++                    (EntityRendererProvider) ThrownItemRenderer::new);
++        });
++        event.register(ClientRegistries.MENU_SCREEN, helper -> {
++            helper.register(
++                    ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenuTypes.FOSSIL_MENU.get())),
++                    (MenuScreens.ScreenConstructor) (menu, inv, title) -> new FossilInventoryScreen((net.Pandarix.screen.FossilInventoryMenu) menu, inv, title));
++            helper.register(
++                    ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenuTypes.IDENTIFYING_MENU.get())),
++                    (MenuScreens.ScreenConstructor) (menu, inv, title) -> new IdentifyingScreen((net.Pandarix.screen.IdentifyingMenu) menu, inv, title));
++        });
+     }
+ 
+     @SubscribeEvent
+@@ -60,5 +75,4 @@ public class BANeoClient
+             JeiPlugin.identifyingRecipes = () -> recipeMap.byType(IdentifyingRecipe.Type.INSTANCE);
+         }
+     }
+-
+ }
+diff --git a/neoforge/src/main/resources/META-INF/accesstransformer.cfg b/neoforge/src/main/resources/META-INF/accesstransformer.cfg
+new file mode 100644
+index 0000000..da104e9
+--- /dev/null
++++ b/neoforge/src/main/resources/META-INF/accesstransformer.cfg
+@@ -0,0 +1,7 @@
++public net.minecraft.world.level.block.state.properties.WoodType register(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/world/level/block/state/properties/WoodType;
++public net.minecraft.world.level.block.state.properties.BlockSetType register(Lnet/minecraft/world/level/block/state/properties/BlockSetType;)Lnet/minecraft/world/level/block/state/properties/BlockSetType;
++public net.minecraft.world.inventory.AbstractContainerMenu addSlot(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;
++public net.minecraft.world.level.block.entity.BrushableBlockEntity coolDownEndsAtTick
++public net.minecraft.world.item.BrushItem spawnDustParticles(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/HumanoidArm;)V
++public net.minecraft.world.level.block.entity.BlockEntityType <init>(Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V
++public net.minecraft.data.BlockFamilies familyBuilder(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/data/BlockFamily$Builder;
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 6898bce..06cd088 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -14,14 +14,14 @@ iconFile = "icon.png"
+ [[dependencies.betterarcheology]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[26.0,)"
++versionRange = "[26.4,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.betterarcheology]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[26.1,)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+diff --git a/settings.gradle b/settings.gradle
+index 50019c9..eb346fa 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,14 +1,11 @@
+ pluginManagement {
+     repositories {
+-        maven { url "https://maven.fabricmc.net/" }
+-        maven { url "https://maven.architectury.dev/" }
+-        maven { url "https://files.minecraftforge.net/maven/" }
++        maven { url "https://maven.neoforged.net/releases/" }
++        mavenCentral()
+         gradlePluginPortal()
+     }
+ }
+ 
+ rootProject.name = 'betterarcheology'
+ 
+-include 'common'
+-include 'fabric'
+ include 'neoforge'
