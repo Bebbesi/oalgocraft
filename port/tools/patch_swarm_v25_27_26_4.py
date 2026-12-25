@@ -5,7 +5,7 @@ Covers four canonical JARs (gpucraft-2.0.6.jar audited 38/38 clean, untouched):
   1. DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar (5 bugs)
   2. DistantHorizons-3.4.1-26.4-fabric-neoforge.jar (24 Java fixes + 2 GLSL shaders)
   3. iris-neoforge-1.12.5+mc26.4.1.jar (25 fixes)
-  4. Sodium-Suite-26.4.jar (3 outer fixes + 31 nested sodium-neoforge fixes, JiJ ZIP_STORED)
+  4. Sodium-Suite-26.4.jar (3 outer fixes + 32 nested sodium-neoforge fixes, JiJ ZIP_STORED)
 
 Uses OW2 ASM 9.x ClassWriter.COMPUTE_MAXS with explicit FrameNodes only.
 """
@@ -87,6 +87,12 @@ public final class PatchSlice27 {
         return cn;
     }
 
+    private static ClassNode readClassExpanded(byte[] raw) {
+        ClassNode cn = new ClassNode();
+        new ClassReader(raw).accept(cn, ClassReader.EXPAND_FRAMES);
+        return cn;
+    }
+
     private static byte[] writeClass(ClassNode cn) {
         ClassWriter cw = new ClassWriter(WRITER_FLAGS);
         cn.accept(cw);
@@ -98,6 +104,13 @@ public final class PatchSlice27 {
             if (mn.name.equals(name) && (desc == null || mn.desc.equals(desc))) return mn;
         }
         throw new IllegalStateException("Missing method " + cn.name + "." + name + (desc == null ? "" : desc));
+    }
+
+    private static MethodNode findMethodOrNull(ClassNode cn, String name, String desc) {
+        for (MethodNode mn : cn.methods) {
+            if (mn.name.equals(name) && (desc == null || mn.desc.equals(desc))) return mn;
+        }
+        return null;
     }
 
     private static boolean hasMethod(ClassNode cn, String name, String desc) {
@@ -3100,10 +3113,11 @@ public final class PatchSlice27 {
         String cDt = "net/caffeinemc/mods/sodium/client/render/chunk/translucent_sorting/trigger/DirectTriggers.class";
         String cSt = "net/caffeinemc/mods/sodium/client/render/chunk/translucent_sorting/trigger/SortTriggering.class";
         String cSrds = "net/caffeinemc/mods/sodium/client/render/chunk/data/SectionRenderDataStorage.class";
+        String cSwr = "net/caffeinemc/mods/sodium/client/render/SodiumWorldRenderer.class";
         Map<String, byte[]> m = readEntries(zf, List.of(
             cJob, cCol, cArt, cVfr, cVsr, cCvc, cFru, cBsp, cDfr, cGfa, cOpt, cRdx, cFts,
             cTab, cSbR, cLs, cUbm, cOcc, cTrv, cCyc, cSld, cFc, cBcn, cAbgr, cQpp, cBfc,
-            cFri, cDbg, cDt, cSt, cSrds
+            cFri, cDbg, cDt, cSt, cSrds, cSwr
         ));
 
         // 4.1 ChunkJobTyped.execute: notify consumer.accept(null) on cancelled or null output
@@ -3725,54 +3739,144 @@ public final class PatchSlice27 {
             res.record(cLs, done ? null : writeClass(cn), done);
         }
 
-        // 4.17 UniformBufferManager.update: fadeInTime <= 0 -> 0.0F instead of +Infinity
+        // 4.17 UniformBufferManager: fadeInTime <= 0 / NaN / overflow -> 1.0e9F (never 0.0F or +Infinity)
+        //      and writeMeshTimes forces time = -1 when chunkSectionFadeInTime <= 0 so frame 0 renders at fade=1.0
         {
-            ClassNode cn = readClass(m.get(cUbm));
-            boolean done = hasMethod(cn, "oalgo$fadeInv", "(D)F");
+            ClassNode cn = readClassExpanded(m.get(cUbm));
+            MethodNode fadeInv = findMethodOrNull(cn, "oalgo$fadeInv", "(D)F");
+            boolean fadeInvFixed = false;
+            if (fadeInv != null) {
+                boolean hasCap = false, hasFcmpg = false, hasIfle = false, hasFconst0 = false;
+                for (AbstractInsnNode n : fadeInv.instructions) {
+                    if (n instanceof LdcInsnNode ldc && Float.valueOf(1.0e9F).equals(ldc.cst)) hasCap = true;
+                    if (n.getOpcode() == Opcodes.FCMPG) hasFcmpg = true;
+                    if (n.getOpcode() == Opcodes.IFLE) hasIfle = true;
+                    if (n.getOpcode() == Opcodes.FCONST_0) hasFconst0 = true;
+                }
+                fadeInvFixed = hasCap && hasFcmpg && hasIfle && !hasFconst0;
+            }
+            MethodNode upd = findMethod(cn, "update", null);
+            boolean updCallsFadeInv = containsCall(upd, cn.name, "oalgo$fadeInv");
+            boolean hasFadeDisabled = hasMethod(cn, "oalgo$isFadeDisabled", "()Z");
+            MethodNode wmt = findMethod(cn, "writeMeshTimes", "(III)V");
+            boolean wmtGuarded = containsCall(wmt, cn.name, "oalgo$isFadeDisabled");
+            boolean done = fadeInvFixed && updCallsFadeInv && hasFadeDisabled && wmtGuarded;
             if (!done) {
-                MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$fadeInv", "(D)F", null, null);
-                LabelNode lOk = new LabelNode();
-                h.instructions.add(new VarInsnNode(Opcodes.DLOAD, 0));
-                h.instructions.add(new InsnNode(Opcodes.DCONST_0));
-                h.instructions.add(new InsnNode(Opcodes.DCMPL));
-                h.instructions.add(new JumpInsnNode(Opcodes.IFGT, lOk));
-                h.instructions.add(new InsnNode(Opcodes.FCONST_0));
-                h.instructions.add(new InsnNode(Opcodes.FRETURN));
-                h.instructions.add(lOk);
-                h.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
-                h.instructions.add(new InsnNode(Opcodes.DCONST_1));
-                h.instructions.add(new VarInsnNode(Opcodes.DLOAD, 0));
-                h.instructions.add(new LdcInsnNode(1000.0));
-                h.instructions.add(new InsnNode(Opcodes.DMUL));
-                h.instructions.add(new InsnNode(Opcodes.DDIV));
-                h.instructions.add(new InsnNode(Opcodes.D2F));
-                h.instructions.add(new InsnNode(Opcodes.FRETURN));
-                cn.methods.add(h);
+                if (!fadeInvFixed) {
+                    if (fadeInv == null) {
+                        fadeInv = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$fadeInv", "(D)F", null, null);
+                        cn.methods.add(fadeInv);
+                    } else {
+                        fadeInv.instructions.clear();
+                        fadeInv.tryCatchBlocks.clear();
+                        fadeInv.localVariables = null;
+                    }
+                    LabelNode lPos = new LabelNode();
+                    LabelNode lRet = new LabelNode();
+                    InsnList il = fadeInv.instructions;
+                    il.add(new VarInsnNode(Opcodes.DLOAD, 0));
+                    il.add(new InsnNode(Opcodes.DCONST_0));
+                    il.add(new InsnNode(Opcodes.DCMPL));
+                    il.add(new JumpInsnNode(Opcodes.IFGT, lPos));
+                    il.add(new LdcInsnNode(1.0e9F));
+                    il.add(new InsnNode(Opcodes.FRETURN));
+                    il.add(lPos);
+                    il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[]{Opcodes.DOUBLE}, 0, new Object[0]));
+                    il.add(new InsnNode(Opcodes.DCONST_1));
+                    il.add(new VarInsnNode(Opcodes.DLOAD, 0));
+                    il.add(new LdcInsnNode(1000.0));
+                    il.add(new InsnNode(Opcodes.DMUL));
+                    il.add(new InsnNode(Opcodes.DDIV));
+                    il.add(new InsnNode(Opcodes.D2F));
+                    il.add(new VarInsnNode(Opcodes.FSTORE, 2));
+                    il.add(new VarInsnNode(Opcodes.FLOAD, 2));
+                    il.add(new LdcInsnNode(1.0e9F));
+                    il.add(new InsnNode(Opcodes.FCMPG));
+                    il.add(new JumpInsnNode(Opcodes.IFLE, lRet));
+                    il.add(new LdcInsnNode(1.0e9F));
+                    il.add(new InsnNode(Opcodes.FRETURN));
+                    il.add(lRet);
+                    il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{Opcodes.DOUBLE, Opcodes.FLOAT}, 0, new Object[0]));
+                    il.add(new VarInsnNode(Opcodes.FLOAD, 2));
+                    il.add(new InsnNode(Opcodes.FRETURN));
+                }
 
-                MethodNode upd = findMethod(cn, "update", null);
-                boolean replaced = false;
-                for (AbstractInsnNode n : upd.instructions) {
-                    if (isMethodCall(n, Opcodes.INVOKEVIRTUAL, "net/minecraft/client/Options", "chunkSectionFadeInTime", null)) {
-                        // walk back to dconst_1 and forward to d2f
-                        AbstractInsnNode start = n;
-                        while (start != null && start.getOpcode() != Opcodes.DCONST_1) start = start.getPrevious();
-                        AbstractInsnNode end = n;
-                        while (end != null && end.getOpcode() != Opcodes.D2F) end = end.getNext();
-                        if (start != null && end != null) {
-                            for (AbstractInsnNode c = n; c != end && c != null; ) {
-                                AbstractInsnNode nx = c.getNext();
-                                if (c instanceof LdcInsnNode ldc && Double.valueOf(1000.0).equals(ldc.cst)) upd.instructions.remove(c);
-                                else if (c.getOpcode() == Opcodes.DMUL || c.getOpcode() == Opcodes.DDIV) upd.instructions.remove(c);
-                                c = nx;
+                if (!updCallsFadeInv) {
+                    boolean replaced = false;
+                    for (AbstractInsnNode n : upd.instructions) {
+                        if (isMethodCall(n, Opcodes.INVOKEVIRTUAL, "net/minecraft/client/Options", "chunkSectionFadeInTime", null)) {
+                            AbstractInsnNode start = n;
+                            while (start != null && start.getOpcode() != Opcodes.DCONST_1) start = start.getPrevious();
+                            AbstractInsnNode end = n;
+                            while (end != null && end.getOpcode() != Opcodes.D2F) end = end.getNext();
+                            if (start != null && end != null) {
+                                for (AbstractInsnNode c = n; c != end && c != null; ) {
+                                    AbstractInsnNode nx = c.getNext();
+                                    if (c instanceof LdcInsnNode ldc && Double.valueOf(1000.0).equals(ldc.cst)) upd.instructions.remove(c);
+                                    else if (c.getOpcode() == Opcodes.DMUL || c.getOpcode() == Opcodes.DDIV) upd.instructions.remove(c);
+                                    c = nx;
+                                }
+                                upd.instructions.remove(start);
+                                upd.instructions.set(end, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$fadeInv", "(D)F", false));
+                                replaced = true;
+                                break;
                             }
-                            upd.instructions.remove(start);
-                            upd.instructions.set(end, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$fadeInv", "(D)F", false));
-                            replaced = true;
-                            break;
                         }
                     }
+                    if (!replaced) throw new IllegalStateException("UniformBufferManager fadeInTime pattern not found");
                 }
-                if (!replaced) throw new IllegalStateException("UniformBufferManager fadeInTime pattern not found");
+
+                if (!hasFadeDisabled) {
+                    MethodNode fd = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$isFadeDisabled", "()Z", null, null);
+                    LabelNode lFalse = new LabelNode();
+                    InsnList fil = fd.instructions;
+                    fil.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/client/Minecraft", "getInstance", "()Lnet/minecraft/client/Minecraft;", false));
+                    fil.add(new VarInsnNode(Opcodes.ASTORE, 0));
+                    fil.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    fil.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+                    fil.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    fil.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/client/Minecraft", "options", "Lnet/minecraft/client/Options;"));
+                    fil.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+                    fil.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    fil.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/client/Minecraft", "options", "Lnet/minecraft/client/Options;"));
+                    fil.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/client/Options", "chunkSectionFadeInTime", "()Lnet/minecraft/client/OptionInstance;", false));
+                    fil.add(new VarInsnNode(Opcodes.ASTORE, 1));
+                    fil.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                    fil.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+                    fil.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                    fil.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/client/OptionInstance", "get", "()Ljava/lang/Object;", false));
+                    fil.add(new VarInsnNode(Opcodes.ASTORE, 2));
+                    fil.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                    fil.add(new TypeInsnNode(Opcodes.INSTANCEOF, "java/lang/Double"));
+                    fil.add(new JumpInsnNode(Opcodes.IFEQ, lFalse));
+                    fil.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                    fil.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Double"));
+                    fil.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Double", "doubleValue", "()D", false));
+                    fil.add(new InsnNode(Opcodes.DCONST_0));
+                    fil.add(new InsnNode(Opcodes.DCMPL));
+                    fil.add(new JumpInsnNode(Opcodes.IFGT, lFalse));
+                    fil.add(new InsnNode(Opcodes.ICONST_1));
+                    fil.add(new InsnNode(Opcodes.IRETURN));
+                    fil.add(lFalse);
+                    fil.add(new FrameNode(Opcodes.F_NEW, 0, new Object[0], 0, new Object[0]));
+                    fil.add(new InsnNode(Opcodes.ICONST_0));
+                    fil.add(new InsnNode(Opcodes.IRETURN));
+                    cn.methods.add(fd);
+                }
+
+                if (!wmtGuarded) {
+                    LabelNode lKeep = new LabelNode();
+                    InsnList g = new InsnList();
+                    g.add(new VarInsnNode(Opcodes.ILOAD, 3));
+                    g.add(new JumpInsnNode(Opcodes.IFLT, lKeep));
+                    g.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$isFadeDisabled", "()Z", false));
+                    g.add(new JumpInsnNode(Opcodes.IFEQ, lKeep));
+                    g.add(new InsnNode(Opcodes.ICONST_M1));
+                    g.add(new VarInsnNode(Opcodes.ISTORE, 3));
+                    g.add(lKeep);
+                    g.add(new FrameNode(Opcodes.F_NEW, 4, new Object[]{cn.name, Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER}, 0, new Object[0]));
+                    wmt.instructions.insertBefore(wmt.instructions.getFirst(), g);
+                }
             }
             res.record(cUbm, done ? null : writeClass(cn), done);
         }
@@ -4375,6 +4479,35 @@ public final class PatchSlice27 {
                 }
             }
             res.record(cSrds, done ? null : writeClass(cn), done);
+        }
+
+        // 4.32 SodiumWorldRenderer.scheduleRebuildForChunk: return early if renderSectionManager == null
+        {
+            ClassNode cn = readClassExpanded(m.get(cSwr));
+            FieldNode rsmField = findField(cn, "renderSectionManager");
+            MethodNode mn = findMethod(cn, "scheduleRebuildForChunk", "(IIIZ)V");
+            AbstractInsnNode i0 = firstReal(mn.instructions);
+            AbstractInsnNode i1 = nextReal(i0);
+            AbstractInsnNode i2 = nextReal(i1);
+            AbstractInsnNode i3 = nextReal(i2);
+            boolean done = (i0 instanceof VarInsnNode v0 && v0.getOpcode() == Opcodes.ALOAD && v0.var == 0)
+                && isFieldInsn(i1, Opcodes.GETFIELD, cn.name, "renderSectionManager", rsmField.desc)
+                && (i2 instanceof JumpInsnNode j2 && j2.getOpcode() == Opcodes.IFNONNULL)
+                && (i3 != null && i3.getOpcode() == Opcodes.RETURN);
+            if (!done) {
+                LabelNode lOk = new LabelNode();
+                InsnList g = new InsnList();
+                g.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                g.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "renderSectionManager", rsmField.desc));
+                g.add(new JumpInsnNode(Opcodes.IFNONNULL, lOk));
+                g.add(new InsnNode(Opcodes.RETURN));
+                g.add(lOk);
+                g.add(new FrameNode(Opcodes.F_NEW, 5, new Object[]{
+                    cn.name, Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER
+                }, 0, new Object[0]));
+                mn.instructions.insertBefore(mn.instructions.getFirst(), g);
+            }
+            res.record(cSwr, done ? null : writeClass(cn), done);
         }
 
         return res;
