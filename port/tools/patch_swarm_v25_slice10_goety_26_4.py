@@ -1248,22 +1248,31 @@ public class PatchSlice10Goety implements Opcodes {
     // -----------------------------------------------------------------------
     static byte[] patchEndersent(byte[] in, boolean checkOnly) {
         ClassNode cn = readClass(in);
-        if (hasMethod(cn, "oalgo$circularParticles", null)) return null;
-        boolean found = false;
-        for (MethodNode m : cn.methods) {
-            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-                if (n instanceof MethodInsnNode mi && mi.getOpcode() == INVOKESTATIC && mi.owner.equals("com/Polarice3/Goety/utils/ParticleUtil") && mi.name.equals("circularParticles")) {
-                    if (checkOnly) throw new Unpatched("Endersent ParticleUtil.circularParticles");
-                    mi.owner = cn.name;
-                    mi.name = "oalgo$circularParticles";
-                    found = true;
+        String desc = "(L" + LEVEL + ";Lnet/minecraft/core/particles/ParticleOptions;DDDDDDF)V";
+        MethodNode existing = findMethod(cn, "oalgo$circularParticles", null);
+        if (existing != null) {
+            if (existing.desc.equals(desc)) return null;
+            if (checkOnly) throw new Unpatched("Endersent oalgo$circularParticles wrong descriptor");
+            cn.methods.remove(existing);
+        } else {
+            boolean found = false;
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi && mi.getOpcode() == INVOKESTATIC
+                            && mi.owner.equals("com/Polarice3/Goety/utils/ParticleUtil")
+                            && mi.name.equals("circularParticles")
+                            && mi.desc.equals(desc)) {
+                        if (checkOnly) throw new Unpatched("Endersent ParticleUtil.circularParticles");
+                        mi.owner = cn.name;
+                        mi.name = "oalgo$circularParticles";
+                        found = true;
+                    }
                 }
             }
+            if (!found) return null;
         }
-        if (!found) return null;
-        // Wrap exact descriptor (Level, ParticleOptions, double, double, double, double, double, double, double)V
-        MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$circularParticles",
-                "(L" + LEVEL + ";Lnet/minecraft/core/particles/ParticleOptions;DDDDDDD)V", null, null);
+        // Wrap exact descriptor (Level, ParticleOptions, double, double, double, double, double, double, float)V
+        MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$circularParticles", desc, null, null);
         InsnList il = h.instructions;
         LabelNode done = new LabelNode();
         il.add(new VarInsnNode(ALOAD, 0));
@@ -1277,13 +1286,12 @@ public class PatchSlice10Goety implements Opcodes {
         il.add(new VarInsnNode(DLOAD, 8));
         il.add(new VarInsnNode(DLOAD, 10));
         il.add(new VarInsnNode(DLOAD, 12));
-        il.add(new VarInsnNode(DLOAD, 14));
-        il.add(new MethodInsnNode(INVOKESTATIC, "com/Polarice3/Goety/utils/ParticleUtil", "circularParticles",
-                "(L" + LEVEL + ";Lnet/minecraft/core/particles/ParticleOptions;DDDDDDD)V", false));
+        il.add(new VarInsnNode(FLOAD, 14));
+        il.add(new MethodInsnNode(INVOKESTATIC, "com/Polarice3/Goety/utils/ParticleUtil", "circularParticles", desc, false));
         il.add(done);
-        il.add(fNew(new Object[]{LEVEL, "net/minecraft/core/particles/ParticleOptions", DOUBLE, DOUBLE, DOUBLE, DOUBLE, DOUBLE, DOUBLE, DOUBLE}, new Object[]{}));
+        il.add(fNew(new Object[]{LEVEL, "net/minecraft/core/particles/ParticleOptions", DOUBLE, DOUBLE, DOUBLE, DOUBLE, DOUBLE, DOUBLE, FLOAT}, new Object[]{}));
         il.add(new InsnNode(RETURN));
-        h.maxLocals = 16;
+        h.maxLocals = 15;
         cn.methods.add(h);
         return emitVerified(cn);
     }
@@ -1346,25 +1354,39 @@ public class PatchSlice10Goety implements Opcodes {
     // -----------------------------------------------------------------------
     static byte[] patchSweetBerriedEffect(byte[] in, boolean checkOnly) {
         ClassNode cn = readClass(in);
-        if (hasMethod(cn, M_CLAMP_AGE, null)) return null;
-        MethodNode m = findMethod(cn, "applyBlockEffect", null);
-        if (m == null) return null;
-        boolean found = false;
-        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && mi.owner.equals("java/lang/Integer") && mi.name.equals("valueOf") && mi.desc.equals("(I)Ljava/lang/Integer;")) {
-                if (checkOnly) throw new Unpatched("SweetBerriedEffect age clamp");
-                m.instructions.insertBefore(n, new MethodInsnNode(INVOKESTATIC, cn.name, M_CLAMP_AGE, "(I)I", false));
-                found = true;
-                break;
+        MethodNode existing = findMethod(cn, M_CLAMP_AGE, "(I)I");
+        if (existing != null) {
+            boolean badClamp = false;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("java/lang/Math") && mi.name.equals("clamp") && mi.desc.equals("(III)I")) {
+                    badClamp = true;
+                    break;
+                }
             }
+            if (!badClamp) return null;
+            if (checkOnly) throw new Unpatched("SweetBerriedEffect oalgo$clampAge Math.clamp(III)I");
+            cn.methods.remove(existing);
+        } else {
+            MethodNode m = findMethod(cn, "applyBlockEffect", null);
+            if (m == null) return null;
+            boolean found = false;
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("java/lang/Integer") && mi.name.equals("valueOf") && mi.desc.equals("(I)Ljava/lang/Integer;")) {
+                    if (checkOnly) throw new Unpatched("SweetBerriedEffect age clamp");
+                    m.instructions.insertBefore(n, new MethodInsnNode(INVOKESTATIC, cn.name, M_CLAMP_AGE, "(I)I", false));
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return null;
         }
-        if (!found) return null;
         MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, M_CLAMP_AGE, "(I)I", null, null);
         InsnList il = h.instructions;
         il.add(new VarInsnNode(ILOAD, 0));
+        il.add(new InsnNode(I2L));
         il.add(new InsnNode(ICONST_0));
         il.add(new InsnNode(ICONST_3));
-        il.add(new MethodInsnNode(INVOKESTATIC, "java/lang/Math", "clamp", "(III)I", false));
+        il.add(new MethodInsnNode(INVOKESTATIC, "java/lang/Math", "clamp", "(JII)I", false));
         il.add(new InsnNode(IRETURN));
         h.maxLocals = 1;
         cn.methods.add(h);
@@ -1615,30 +1637,38 @@ public class PatchSlice10Goety implements Opcodes {
     // -----------------------------------------------------------------------
     static byte[] patchWBUpdatePacket(byte[] in, boolean checkOnly) {
         ClassNode cn = readClass(in);
-        if (hasMethod(cn, "oalgo$safeLoad", null)) return null;
-        boolean found = false;
-        for (MethodNode m : cn.methods) {
-            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-                if (n instanceof MethodInsnNode mi && mi.owner.endsWith("WitchBarterProvider") && mi.name.equals("load")) {
-                    if (checkOnly) throw new Unpatched("WBUpdatePacket null tag guard");
-                    m.instructions.set(n, new MethodInsnNode(INVOKESTATIC, cn.name, "oalgo$safeLoad", mi.desc, false));
-                    found = true;
+        String desc = "(Lnet/minecraft/nbt/CompoundTag;Lcom/Polarice3/Goety/common/capabilities/witchbarter/IWitchBarter;)Lcom/Polarice3/Goety/common/capabilities/witchbarter/IWitchBarter;";
+        MethodNode existing = findMethod(cn, "oalgo$safeLoad", null);
+        if (existing != null) {
+            if (existing.desc.equals(desc)) return null;
+            if (checkOnly) throw new Unpatched("WBUpdatePacket oalgo$safeLoad wrong descriptor");
+            cn.methods.remove(existing);
+        } else {
+            boolean found = false;
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi && mi.owner.endsWith("WitchBarterProvider") && mi.name.equals("load")) {
+                        if (checkOnly) throw new Unpatched("WBUpdatePacket null tag guard");
+                        m.instructions.set(n, new MethodInsnNode(INVOKESTATIC, cn.name, "oalgo$safeLoad", mi.desc, false));
+                        found = true;
+                    }
                 }
             }
+            if (!found) return null;
         }
-        if (!found) return null;
-        MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$safeLoad",
-                "(Lnet/minecraft/nbt/CompoundTag;Lcom/Polarice3/Goety/common/capabilities/witchbarter/IWitchBarter;)V", null, null);
+        MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$safeLoad", desc, null, null);
         InsnList il = h.instructions;
-        LabelNode done = new LabelNode();
+        LabelNode retBarter = new LabelNode();
         il.add(new VarInsnNode(ALOAD, 0));
-        il.add(new JumpInsnNode(IFNULL, done));
+        il.add(new JumpInsnNode(IFNULL, retBarter));
         il.add(new VarInsnNode(ALOAD, 0));
         il.add(new VarInsnNode(ALOAD, 1));
-        il.add(new MethodInsnNode(INVOKESTATIC, "com/Polarice3/Goety/common/capabilities/witchbarter/WitchBarterProvider", "load", h.desc, false));
-        il.add(done);
+        il.add(new MethodInsnNode(INVOKESTATIC, "com/Polarice3/Goety/common/capabilities/witchbarter/WitchBarterProvider", "load", desc, false));
+        il.add(new InsnNode(ARETURN));
+        il.add(retBarter);
         il.add(fNew(new Object[]{"net/minecraft/nbt/CompoundTag", "com/Polarice3/Goety/common/capabilities/witchbarter/IWitchBarter"}, new Object[]{}));
-        il.add(new InsnNode(RETURN));
+        il.add(new VarInsnNode(ALOAD, 1));
+        il.add(new InsnNode(ARETURN));
         h.maxLocals = 2;
         cn.methods.add(h);
         return emitVerified(cn);
