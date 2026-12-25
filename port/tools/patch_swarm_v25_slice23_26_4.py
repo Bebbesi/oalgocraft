@@ -2779,8 +2779,35 @@ public final class PatchSlice23 {
     private static byte[] patchServerCoreDynamicManager(byte[] data, boolean checkOnly) {
         ClassNode cn = read(data);
         if (hasMethod(cn, "oalgo$applyClientDistance", "(Lnet/minecraft/client/OptionInstance;I)V")) {
-            already++;
-            return data;
+            MethodNode existing = findMethod(cn, "oalgo$applyClientDistance", "(Lnet/minecraft/client/OptionInstance;I)V");
+            MethodInsnNode badClamp = null;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && "java/lang/Math".equals(mi.owner)
+                        && "clamp".equals(mi.name) && "(III)I".equals(mi.desc)) {
+                    badClamp = mi;
+                    break;
+                }
+            }
+            if (badClamp == null) {
+                already++;
+                return data;
+            }
+            pending++;
+            if (checkOnly) return data;
+            // JDK 25 only provides Math.clamp(long, int, int) -> widen dist (local 1) with I2L.
+            VarInsnNode distLoad = null;
+            for (AbstractInsnNode n = badClamp.getPrevious(); n != null; n = n.getPrevious()) {
+                if (n instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ILOAD && vi.var == 1) {
+                    distLoad = vi;
+                    break;
+                }
+            }
+            if (distLoad == null) {
+                throw new IllegalStateException("PRECONDITION_MISMATCH: missing ILOAD 1 before Math.clamp(III)I");
+            }
+            existing.instructions.insert(distLoad, new InsnNode(Opcodes.I2L));
+            badClamp.desc = "(JII)I";
+            return writeAndVerify(cn);
         }
         pending++;
         if (checkOnly) return data;
@@ -2806,11 +2833,12 @@ public final class PatchSlice23 {
         apply.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/client/OptionInstance$IntRangeBase"));
         apply.instructions.add(new VarInsnNode(Opcodes.ASTORE, 3));
         apply.instructions.add(new VarInsnNode(Opcodes.ILOAD, 1));
+        apply.instructions.add(new InsnNode(Opcodes.I2L));
         apply.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
         apply.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/minecraft/client/OptionInstance$IntRangeBase", "minInclusive", "()I", true));
         apply.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
         apply.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/minecraft/client/OptionInstance$IntRangeBase", "maxInclusive", "()I", true));
-        apply.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Math", "clamp", "(III)I", false));
+        apply.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Math", "clamp", "(JII)I", false));
         apply.instructions.add(new VarInsnNode(Opcodes.ISTORE, 1));
         apply.instructions.add(lSet);
         apply.instructions.add(new FrameNode(Opcodes.F_NEW, 3,
