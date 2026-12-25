@@ -61,7 +61,7 @@ Fixes applied (26 classes + 1 scope geo JSON + 2 lang JSONs; built on top of PR 
  18. LocalPlayerAim: return 1.0f when aimTime <= 0.0f (prevents NaN ADS latch).
  19. EntityUtil: findEntitiesOnPath uses isPassengerOfSameVehicle(owner) instead of getVehicle().
  20. SoundPlayManager: guard entity != null before entity.getId() in Identifier playClientSound.
- 21. CameraSetupEvent: clamp recoil pitch to [-90.0f, 90.0f] via Mth.clamp.
+ 21. CameraSetupEvent: clamp recoil pitch to [-90.0f, 90.0f] via Math.clamp.
  22. GunSoundAngerEvent: check resolved SilenceModifier value (useSilenceSound || addend < 0 ||
      percent < 0 || multiplier < 1) instead of bare containsKey().
  23. GunItemDataAccessor: getAttachmentTag checks DataComponents.CUSTOM_DATA.toString()
@@ -312,7 +312,9 @@ public class PatchTaczUnified {
             }
             case "cam_event" -> {
                 MethodNode mn = findMethod(cn, "applyCameraRecoil", null);
-                yield mn != null && countMethodInsns(mn, "net/minecraft/util/Mth", "clamp") > 0;
+                yield mn != null
+                        && countMethodInsns(mn, "java/lang/Math", "clamp") > 0
+                        && countMethodInsns(mn, "net/minecraft/util/Mth", "clamp") == 0;
             }
             case "anger" -> hasMethod(cn, "oalgo$isActiveSilence");
             case "gida" -> {
@@ -1959,17 +1961,25 @@ public class PatchTaczUnified {
         return true;
     }
 
-    // 20. CameraSetupEvent: clamp recoil pitch to [-90f, 90f]
+    // 20. CameraSetupEvent: clamp recoil pitch to [-90f, 90f] via java.lang.Math.clamp(FFF)F
     private static boolean patchCameraSetupEvent(ClassNode cn) {
         MethodNode mn = findMethod(cn, "applyCameraRecoil", null);
         if (mn == null) throw new IllegalStateException("missing applyCameraRecoil");
+        boolean upgraded = false;
+        for (AbstractInsnNode n : mn.instructions) {
+            if (isMethodInsn(n, Opcodes.INVOKESTATIC, "net/minecraft/util/Mth", "clamp", "(FFF)F")) {
+                ((MethodInsnNode) n).owner = "java/lang/Math";
+                upgraded = true;
+            }
+        }
+        if (upgraded) return true;
         boolean changed = false;
         for (AbstractInsnNode n : mn.instructions) {
             if (isMethodInsn(n, Opcodes.INVOKEVIRTUAL, "net/minecraft/client/player/LocalPlayer", "setXRot", "(F)V")) {
                 InsnList cl = new InsnList();
                 cl.add(new LdcInsnNode(-90.0f));
                 cl.add(new LdcInsnNode(90.0f));
-                cl.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/util/Mth", "clamp", "(FFF)F", false));
+                cl.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Math", "clamp", "(FFF)F", false));
                 mn.instructions.insertBefore(n, cl);
                 changed = true;
                 break;
