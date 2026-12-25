@@ -1,0 +1,11 @@
+{
+  "id": "port-26-filter-icons-in-slots",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Draw filters and drawer contents in their slots",
+  "description": "Minecraft 26.4 no longer moves the drawing to the corner of the window before it draws the slots. Refined Storage and Storage Drawers still counted on that, so the filters of an exporter and the contents of a drawer were drawn in the top left corner of the game and the slots looked empty. OalgoCraft Client now moves the drawing for them.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Storage Drawers has the same code; its screen could not be opened before port-26-drawer-screen-carry-on."
+}

@@ -24,6 +24,8 @@
     "ContainerScreenSizeAccessor",
     "WindowGuiScaleMixin",
     "ModularGuiContainerMixin",
+    "RefinedStorageScreenMixin",
+    "DrawerScreenMixin",
     "CreativeModeTabAccessor",
     "CreativeModeTabMixin",
     "CreativeModeTabsAccessor",
