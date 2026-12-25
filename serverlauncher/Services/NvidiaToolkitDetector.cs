@@ -87,13 +87,20 @@ public static class NvidiaToolkitDetector
             catch { }
         }
         var selected = dlls.Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderByDescending(path => ParseVersion(Path.GetFileName(path)))
+            .OrderByDescending(path => IsCuda12(Path.GetFileName(path)))
+            .ThenByDescending(path => ParseVersion(Path.GetFileName(path)))
             .FirstOrDefault();
         if (selected is null) return new(false, null, null);
         var match = Regex.Match(Path.GetFileName(selected), @"nvrtc64_(?<major>\d+)_", RegexOptions.IgnoreCase);
         var major = match.Success && int.TryParse(match.Groups["major"].Value, out var parsed) ? parsed : 0;
         var version = major >= 100 ? $"{major / 10}.x" : major > 0 ? $"{major}.x" : "Unknown";
         return new(true, selected, version);
+    }
+
+    private static bool IsCuda12(string fileName)
+    {
+        var major = ParseVersion(fileName);
+        return major == 12 || major is >= 120 and < 130;
     }
 
     private static int ParseVersion(string fileName)

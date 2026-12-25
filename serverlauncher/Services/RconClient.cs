@@ -37,19 +37,39 @@ public static class RconClient
 
     public static async Task<string?> ExecuteAsync(string host, int port, string password, string command, CancellationToken cancellationToken = default)
     {
+        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
+        var ct = timeoutCts.Token;
+
         using var client = new TcpClient();
-        await client.ConnectAsync(host, port, cancellationToken);
+        await client.ConnectAsync(host, port, ct);
         await using var stream = client.GetStream();
 
         const int authId = 101;
-        await WritePacketAsync(stream, authId, 3, password, cancellationToken);
-        var (respId, _, _) = await ReadPacketAsync(stream, cancellationToken);
-        if (respId == -1) throw new UnauthorizedAccessException("RCON authentication failed.");
+        await WritePacketAsync(stream, authId, 3, password, ct);
+        while (true)
+        {
+            var (respId, respType, _) = await ReadPacketAsync(stream, ct);
+            if (respId == -1) throw new UnauthorizedAccessException("RCON authentication failed.");
+            if (respType == 2)
+            {
+                if (respId != authId) throw new UnauthorizedAccessException("RCON authentication response mismatch.");
+                break;
+            }
+        }
 
         const int cmdId = 102;
-        await WritePacketAsync(stream, cmdId, 2, command, cancellationToken);
-        var (_, _, payload) = await ReadPacketAsync(stream, cancellationToken);
-        return payload;
+        const int termId = 103;
+        await WritePacketAsync(stream, cmdId, 2, command, ct);
+        await WritePacketAsync(stream, termId, 0, "", ct);
+        var builder = new StringBuilder();
+        while (true)
+        {
+            var (id, _, payload) = await ReadPacketAsync(stream, ct);
+            if (id == termId) break;
+            if (id == cmdId) builder.Append(payload);
+        }
+        return builder.ToString();
     }
 
     private static async Task WritePacketAsync(NetworkStream stream, int requestId, int type, string payload, CancellationToken ct)

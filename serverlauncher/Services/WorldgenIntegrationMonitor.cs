@@ -38,11 +38,8 @@ public static class WorldgenIntegrationMonitor
             }
 
             var dllBundled = JarContainsEntry(modJar, NativeDllEntryPath);
-            var parityPassed = text.Contains("GPUCraft", StringComparison.OrdinalIgnoreCase) &&
-                               (text.Contains("GPU dispatch CERTIFIED", StringComparison.OrdinalIgnoreCase) ||
-                                text.Contains("CUDA GPU: PASS", StringComparison.OrdinalIgnoreCase) ||
-                                ((text.Contains("parity", StringComparison.OrdinalIgnoreCase) || text.Contains("certified", StringComparison.OrdinalIgnoreCase)) &&
-                                 (text.Contains("PASSED", StringComparison.OrdinalIgnoreCase) || text.Contains("verified", StringComparison.OrdinalIgnoreCase))));
+            var parityPassed = Regex.IsMatch(text,
+                @"(?im)^[^\r\n]*GPUCraft[^\r\n]*(?:GPU dispatch CERTIFIED|CUDA GPU:\s*PASS|(?:parity|certified)[^\r\n]*(?:PASSED|verified)|(?:PASSED|verified)[^\r\n]*(?:parity|certified))");
             var workObserved = text.Contains("terrain acceleration ACTIVE", StringComparison.OrdinalIgnoreCase) ||
                                text.Contains("gpuActive=", StringComparison.OrdinalIgnoreCase) ||
                                text.Contains("gpuDispatches=", StringComparison.OrdinalIgnoreCase);
@@ -157,13 +154,27 @@ public static class WorldgenIntegrationMonitor
         var modsDirectory = Path.Combine(serverDirectory, "mods");
         Directory.CreateDirectory(modsDirectory);
 
-        foreach (var oldJar in Directory.GetFiles(modsDirectory, "gpucraft-*.jar", SearchOption.TopDirectoryOnly))
+        var destination = Path.Combine(modsDirectory, Path.GetFileName(sourceJar));
+        var tempPath = destination + ".tmp";
+        try
         {
-            File.Delete(oldJar);
+            File.Copy(sourceJar, tempPath, overwrite: true);
+            File.Move(tempPath, destination, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); }
+                catch (IOException) { }
+            }
         }
 
-        var destination = Path.Combine(modsDirectory, Path.GetFileName(sourceJar));
-        File.Copy(sourceJar, destination, overwrite: true);
+        foreach (var oldJar in Directory.GetFiles(modsDirectory, "gpucraft-*.jar", SearchOption.TopDirectoryOnly))
+        {
+            if (!string.Equals(oldJar, destination, StringComparison.OrdinalIgnoreCase))
+                File.Delete(oldJar);
+        }
         return destination;
     }
 

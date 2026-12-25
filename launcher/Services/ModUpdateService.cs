@@ -251,6 +251,8 @@ public sealed class ModUpdateService : IDisposable
     private readonly IModListingClient _listingClient;
     private readonly Func<DateTimeOffset> _utcNow;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly object _stateLock = new();
+    private long _syncGeneration;
 
     private DateTimeOffset _lastCheckUtc = DateTimeOffset.MinValue;
     private string? _lastHttpETag;
@@ -290,17 +292,35 @@ public sealed class ModUpdateService : IDisposable
         await _gate.WaitAsync(ct);
         try
         {
-            var now = _utcNow();
-            if (!forceFetch && _lastRemoteListing is not null && (now - _lastCheckUtc) < FocusRecheckInterval)
+            IReadOnlyList<RemoteMod>? cachedListing;
+            string? cachedETag;
+            DateTimeOffset lastCheckUtc;
+            long generation;
+            lock (_stateLock)
             {
-                _latestDiff = ComputeDiff(_paths.GameDirectory, _lastRemoteListing);
-                return _latestDiff;
+                cachedListing = _lastRemoteListing;
+                cachedETag = _lastHttpETag;
+                lastCheckUtc = _lastCheckUtc;
+                generation = _syncGeneration;
+            }
+
+            var now = _utcNow();
+            if (!forceFetch && cachedListing is not null && (now - lastCheckUtc) < FocusRecheckInterval)
+            {
+                var diff = ComputeDiff(_paths.GameDirectory, cachedListing);
+                lock (_stateLock)
+                {
+                    if (generation != _syncGeneration)
+                        return _latestDiff;
+                    _latestDiff = diff;
+                    return _latestDiff;
+                }
             }
 
             ModListingFetchResult result;
             try
             {
-                result = await _listingClient.GetModListingAsync(_lastHttpETag, ct);
+                result = await _listingClient.GetModListingAsync(cachedETag, ct);
             }
             catch (Exception exception) when (exception is AccessUnavailableException or AccessDeniedException
                                                   or HttpRequestException or TaskCanceledException
@@ -311,28 +331,36 @@ public sealed class ModUpdateService : IDisposable
             }
 
             IReadOnlyList<RemoteMod> listing;
-            if (result.NotModified && _lastRemoteListing is not null)
+            string? nextETag = cachedETag;
+            if (result.NotModified && cachedListing is not null)
             {
-                listing = _lastRemoteListing;
+                listing = cachedListing;
             }
             else if (result.Mods is not null)
             {
                 listing = result.Mods;
-                _lastRemoteListing = listing;
-                if (!string.IsNullOrWhiteSpace(result.ETag))
-                    _lastHttpETag = result.ETag;
+                nextETag = string.IsNullOrWhiteSpace(result.ETag) ? null : result.ETag;
             }
             else
             {
                 return null;
             }
 
-            _lastCheckUtc = _utcNow();
-            _latestDiff = ComputeDiff(_paths.GameDirectory, listing);
+            var checkedAt = _utcNow();
+            var computed = ComputeDiff(_paths.GameDirectory, listing);
+            lock (_stateLock)
+            {
+                if (generation != _syncGeneration)
+                    return null;
+                _lastRemoteListing = listing;
+                _lastHttpETag = nextETag;
+                _lastCheckUtc = checkedAt;
+                _latestDiff = computed;
+            }
             LauncherUpdater.Log(
-                $"ModUpdateService check: added={_latestDiff.Added.Count}, updated={_latestDiff.Updated.Count}, " +
-                $"removed={_latestDiff.Removed.Count}, notModified={result.NotModified}, fp={_latestDiff.RemoteFingerprint[..12]}.");
-            return _latestDiff;
+                $"ModUpdateService check: added={computed.Added.Count}, updated={computed.Updated.Count}, " +
+                $"removed={computed.Removed.Count}, notModified={result.NotModified}, fp={computed.RemoteFingerprint[..12]}.");
+            return computed;
         }
         finally
         {
@@ -348,17 +376,25 @@ public sealed class ModUpdateService : IDisposable
     public void MarkSynced(IReadOnlyList<RemoteMod>? syncedRemoteListing = null)
     {
         Prompts.RecordSynced();
-        _lastHttpETag = null;
-        if (syncedRemoteListing is not null)
+        var diff = syncedRemoteListing is not null
+            ? ComputeDiff(_paths.GameDirectory, syncedRemoteListing)
+            : null;
+        var syncedAt = _utcNow();
+        lock (_stateLock)
         {
-            _lastRemoteListing = syncedRemoteListing;
-            _lastCheckUtc = _utcNow();
-            _latestDiff = ComputeDiff(_paths.GameDirectory, syncedRemoteListing);
-        }
-        else
-        {
-            _lastRemoteListing = null;
-            _latestDiff = null;
+            _syncGeneration++;
+            _lastHttpETag = null;
+            if (syncedRemoteListing is not null)
+            {
+                _lastRemoteListing = syncedRemoteListing;
+                _lastCheckUtc = syncedAt;
+                _latestDiff = diff;
+            }
+            else
+            {
+                _lastRemoteListing = null;
+                _latestDiff = null;
+            }
         }
     }
 

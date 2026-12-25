@@ -121,7 +121,14 @@ public sealed class HostMonitorService : IDisposable
             using var process = Process.Start(start);
             if (process is null) return MissingGpu;
             var outputTask = process.StandardOutput.ReadToEndAsync();
-            if (!process.WaitForExit(2500)) { process.Kill(true); return MissingGpu; }
+            var errorTask = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(2500))
+            {
+                try { if (!process.HasExited) process.Kill(true); }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                return MissingGpu;
+            }
+            _ = errorTask;
             if (process.ExitCode != 0) return MissingGpu;
             var line = outputTask.GetAwaiter().GetResult().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
             if (line is null) return MissingGpu;

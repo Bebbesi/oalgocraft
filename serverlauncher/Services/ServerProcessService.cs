@@ -7,6 +7,9 @@ public sealed class ServerProcessService : IDisposable
 {
     private Process? _process;
     private readonly object _gate = new();
+    private readonly object _eventGate = new();
+    private long _sessionSeq;
+    private long _startedEventSeq;
     public event Action<string>? OutputReceived;
     public event Action<bool>? RunningChanged;
     public bool IsRunning { get { lock (_gate) return _process is { HasExited: false }; } }
@@ -42,6 +45,7 @@ public sealed class ServerProcessService : IDisposable
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 CreateNoWindow = true,
+                StandardInputEncoding = Encoding.UTF8,
                 StandardOutputEncoding = Encoding.UTF8,
                 StandardErrorEncoding = Encoding.UTF8
             };
@@ -56,7 +60,7 @@ public sealed class ServerProcessService : IDisposable
                 .Where(entry => !string.IsNullOrWhiteSpace(entry));
             start.Environment["PATH"] = string.Join(Path.PathSeparator, pathEntries);
             var launchedProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
-            _process = launchedProcess;
+            var seq = Interlocked.Increment(ref _sessionSeq);
             launchedProcess.OutputDataReceived += (_, e) => { if (e.Data is not null) OutputReceived?.Invoke(e.Data); };
             launchedProcess.ErrorDataReceived += (_, e) => { if (e.Data is not null) OutputReceived?.Invoke(e.Data); };
             launchedProcess.Exited += (_, _) =>
@@ -70,21 +74,55 @@ public sealed class ServerProcessService : IDisposable
                 {
                     exitCode = -1;
                 }
+                lock (_gate)
+                {
+                    if (ReferenceEquals(_process, launchedProcess))
+                        _process = null;
+                }
+                launchedProcess.Dispose();
                 var promotedBytes = AotCacheService.FinalizeAfterExit(aotPlan, exitCode);
                 if (promotedBytes > 0)
                     OutputReceived?.Invoke($"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.");
                 OutputReceived?.Invoke($"Server process exited with code {exitCode}.");
-                RunningChanged?.Invoke(false);
+                lock (_eventGate)
+                {
+                    if (_startedEventSeq < seq)
+                    {
+                        _startedEventSeq = seq;
+                        RunningChanged?.Invoke(true);
+                    }
+                    RunningChanged?.Invoke(false);
+                }
             };
-            if (!launchedProcess.Start()) throw new InvalidOperationException("The server process could not be started.");
+            try
+            {
+                if (!launchedProcess.Start())
+                {
+                    launchedProcess.Dispose();
+                    throw new InvalidOperationException("The server process could not be started.");
+                }
+            }
+            catch
+            {
+                launchedProcess.Dispose();
+                throw;
+            }
+            _process = launchedProcess;
             if (aotPlan.Action == ServerAotAction.UseCache)
                 OutputReceived?.Invoke($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
             else if (aotPlan.Action == ServerAotAction.TrainCache)
                 OutputReceived?.Invoke("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
             launchedProcess.BeginOutputReadLine();
             launchedProcess.BeginErrorReadLine();
+            lock (_eventGate)
+            {
+                if (_startedEventSeq < seq)
+                {
+                    _startedEventSeq = seq;
+                    RunningChanged?.Invoke(true);
+                }
+            }
         }
-        RunningChanged?.Invoke(true);
         OutputReceived?.Invoke("Starting the OalgoCraft server (first start takes 2–3 minutes; ready at 'Done (…)! For help')…");
     }
 
@@ -93,8 +131,15 @@ public sealed class ServerProcessService : IDisposable
         lock (_gate)
         {
             if (_process is not { HasExited: false }) throw new InvalidOperationException("The server is not running.");
-            _process.StandardInput.WriteLine(command);
-            _process.StandardInput.Flush();
+            try
+            {
+                _process.StandardInput.WriteLine(command);
+                _process.StandardInput.Flush();
+            }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+            {
+                throw new InvalidOperationException("The server is no longer accepting commands.", ex);
+            }
         }
     }
 
@@ -103,8 +148,14 @@ public sealed class ServerProcessService : IDisposable
         lock (_gate)
         {
             if (_process is not { HasExited: false }) return;
-            _process.StandardInput.WriteLine("stop");
-            _process.StandardInput.Flush();
+            try
+            {
+                _process.StandardInput.WriteLine("stop");
+                _process.StandardInput.Flush();
+            }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+            {
+            }
         }
     }
 

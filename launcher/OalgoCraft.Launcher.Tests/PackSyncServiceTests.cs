@@ -232,6 +232,77 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.Empty(Directory.GetFiles(modsDir, "*.part"));
     }
 
+    [Fact]
+    public async Task SyncAsync_RejectsSameLengthCorruptJar_WhenSinglePartMd5EtagMismatches()
+    {
+        var paths = CreatePaths();
+        var goodBytes = Encoding.UTF8.GetBytes("valid-mod-payload");
+        var badBytes = Encoding.UTF8.GetBytes("BAD!!-mod-payload");
+        Assert.Equal(goodBytes.Length, badBytes.Length);
+        var goodMd5 = Convert.ToHexString(System.Security.Cryptography.MD5.HashData(goodBytes)).ToLowerInvariant();
+        var listing = new[]
+        {
+            Mod("Mod.jar", goodBytes.Length, $"\"{goodMd5}\"", "mod.jar")
+        };
+
+        var listingClient = new SequenceModListingClient(listing, listing);
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(GitHubNotFound());
+            return Task.FromResult(BytesResponse(badBytes));
+        });
+
+        using var sync = new PackSyncService(paths, handler);
+        var ex = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            sync.SyncAsync(listingClient, reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None));
+
+        Assert.Contains("MD5 verification", ex.Message);
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Assert.False(File.Exists(Path.Combine(modsDir, "Mod.jar")));
+        Assert.Empty(Directory.GetFiles(modsDir, "*.part"));
+    }
+
+    [Fact]
+    public async Task SyncAsync_RejectsModpackZip_WhenSha256DigestMismatches()
+    {
+        var paths = CreatePaths();
+        var badZip = Encoding.UTF8.GetBytes("not-the-published-zip");
+        var expectedSha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes("published-zip-content"))).ToLowerInvariant();
+        var releaseJson = $$"""
+            {
+              "tag_name": "v9.9.9",
+              "assets": [
+                {
+                  "id": 42,
+                  "name": "modpack.zip",
+                  "size": {{badZip.Length}},
+                  "digest": "sha256:{{expectedSha}}",
+                  "browser_download_url": "https://github.com/Bebbesi/oalgocraft/releases/download/v9.9.9/modpack.zip"
+                }
+              ]
+            }
+            """;
+
+        var listingClient = new SequenceModListingClient([]);
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(releaseJson, Encoding.UTF8, "application/json")
+                });
+            return Task.FromResult(BytesResponse(badZip));
+        });
+
+        using var sync = new PackSyncService(paths, handler);
+        var ex = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            sync.SyncAsync(listingClient, reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None));
+
+        Assert.Contains("SHA-256 verification", ex.Message);
+        Assert.False(File.Exists(Path.Combine(paths.GameDirectory, ".oalgocraft-install.json")));
+    }
+
     private sealed class SequenceModListingClient(params IReadOnlyList<RemoteMod>[] listings) : IModListingClient
     {
         private int _calls;

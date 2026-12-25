@@ -128,7 +128,7 @@ public sealed class MainForm : Form
         @"^\[[^\]]+\]\s+\[[^\]]+/INFO\]\s+\[[^\]]*ModLoader[^\]]*\]:\s+Clearing ModLoader\s*$",
         RegexOptions.Compiled);
     private static readonly Regex AotAssemblyLogRegex = new(
-        @"^(?:\[[^\]]*aot[^\]]*\]\s+)?(?:Temporary AOTConfiguration recorded:|Launching child process .+ to assemble AOT cache)",
+        @"^(?:\[[^\]]+\]\s*)*(?:Temporary AOTConfiguration recorded:|Launching child process .+ to assemble AOT cache)",
         RegexOptions.Compiled);
     private DateTime _serverStartedAt;
     private DateTime _lastStatusQuery = DateTime.MinValue;
@@ -1076,7 +1076,7 @@ public sealed class MainForm : Form
         var heapRow = new BufferedFlowLayoutPanel { Width = 900, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 4, 0, 0) };
         var heapLabel = MakeLabel("Maximum server heap", 9.5f, FontStyle.Regular, PrimaryText);
         heapLabel.Width = 190; heapLabel.Padding = new Padding(0, 10, 0, 0);
-        _heapBox = new NumericUpDown { Minimum = 2, Maximum = Math.Max(128, (int)Math.Ceiling(GetInstalledMemoryGb())), Value = Math.Clamp(_settings.HeapGigabytes, 2, 128), Width = 100, BackColor = SurfaceRaised, ForeColor = PrimaryText, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, 7, 0, 0) };
+        _heapBox = new NumericUpDown { Minimum = 2, Maximum = 128, Value = Math.Clamp(_settings.HeapGigabytes, 2, 128), Width = 100, BackColor = SurfaceRaised, ForeColor = PrimaryText, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, 7, 0, 0) };
         var gb = MakeLabel("GB", 9, FontStyle.Regular, MutedText); gb.Padding = new Padding(7, 10, 14, 0);
         var saveHeap = MakeButton("Save heap setting", Accent);
         saveHeap.Margin = new Padding(0, 2, 0, 2);
@@ -1594,17 +1594,20 @@ public sealed class MainForm : Form
         catch (Exception ex) { ShowError(ex.Message); }
     }
 
-    private void StopServer()
+    private void StopServer() => TryStopServer();
+
+    private bool TryStopServer()
     {
-        if (!_server.IsRunning) return;
+        if (!_server.IsRunning) return false;
         try
         {
             _userRequestedStop = true;
             _server.RequestStop();
             _stopRequestedAt = DateTime.UtcNow;
             AppendLog("Graceful stop requested (/stop). Waiting for the server to save chunks and AOT cache cleanly…");
+            return true;
         }
-        catch (Exception ex) { ShowError(ex.Message); }
+        catch (Exception ex) { ShowError(ex.Message); return false; }
     }
 
     private void RestartServer()
@@ -1612,7 +1615,8 @@ public sealed class MainForm : Form
         if (!_server.IsRunning) { _ = StartServerAsync(); return; }
         _userRequestedStop = true;
         _restartAfterExit = true;
-        StopServer();
+        if (!TryStopServer())
+            _restartAfterExit = false;
     }
 
     private void ForceStopServer()
@@ -1632,6 +1636,12 @@ public sealed class MainForm : Form
 
         if (_server.IsRunning)
         {
+            if (sanitized.Equals("stop", StringComparison.OrdinalIgnoreCase) ||
+                sanitized.Equals("/stop", StringComparison.OrdinalIgnoreCase))
+            {
+                _userRequestedStop = true;
+                _stopRequestedAt = DateTime.UtcNow;
+            }
             _server.SendCommand(sanitized);
             AppendLog($"> {sanitized}");
             return $"Sent to console: /{sanitized}";
@@ -1694,6 +1704,13 @@ public sealed class MainForm : Form
                     }
                     _userRequestedStop = false;
                 }
+                if (!running && _closeAfterStop)
+                {
+                    _restartAfterExit = false;
+                    _watchdogAutoRestart = false;
+                    Close();
+                    return;
+                }
                 if (!running && _restartAfterExit)
                 {
                     var keepCrashHistory = _watchdogAutoRestart;
@@ -1702,7 +1719,6 @@ public sealed class MainForm : Form
                     await Task.Delay(1800);
                     await StartServerAsync(resetCrashLoop: !keepCrashHistory);
                 }
-                if (!running && _closeAfterStop) Close();
             }
             catch (Exception ex)
             {

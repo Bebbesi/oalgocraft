@@ -28,6 +28,7 @@ public sealed class ServerWatchdogService
     private DateTimeOffset? _nextScheduledRestartUtc;
     private bool _restartTriggeredThisSession;
     private bool _crashLoopTripped;
+    private bool _hasEverBeenHealthy;
     private int _configuredIntervalMinutes;
     private string _lastDetail = "Standing by.";
 
@@ -36,6 +37,7 @@ public sealed class ServerWatchdogService
         var now = DateTimeOffset.UtcNow;
         _sessionStartedUtc = now;
         _lastHealthyUtc = now;
+        _hasEverBeenHealthy = false;
         _restartTriggeredThisSession = false;
         _sentWarnings.Clear();
         _configuredIntervalMinutes = Math.Clamp(scheduledRestartMinutes, 0, 10080);
@@ -80,6 +82,7 @@ public sealed class ServerWatchdogService
     {
         _sessionStartedUtc = null;
         _nextScheduledRestartUtc = null;
+        _hasEverBeenHealthy = false;
         _sentWarnings.Clear();
         _restartTriggeredThisSession = false;
         if (expectedStop)
@@ -146,23 +149,27 @@ public sealed class ServerWatchdogService
 
         var uptime = now - _sessionStartedUtc!.Value;
         if (metricsOrStatusResponsive)
+        {
+            _hasEverBeenHealthy = true;
             _lastHealthyUtc = now;
+        }
 
         if (!settings.WatchdogEnabled)
         {
             return new WatchdogStatus("PAUSED", true, false, uptime, _lastHealthyUtc, null, _recentCrashes.Count, "Watchdog monitoring disabled.");
         }
 
-        // 1. Freeze / Unresponsive detection (after startup grace period)
+        // 1. Freeze / Unresponsive detection (after startup grace period; measure from end of grace if never healthy yet)
         var freezeTimeout = Math.Max(30, settings.WatchdogFreezeTimeoutSeconds);
+        var graceEnd = _sessionStartedUtc.Value.AddSeconds(StartupGraceSeconds);
+        var freezeBaseline = _hasEverBeenHealthy && _lastHealthyUtc is { } lastOk && lastOk > graceEnd ? lastOk : graceEnd;
         if (settings.WatchdogAutoRestartOnCrash &&
-            uptime.TotalSeconds > StartupGraceSeconds &&
-            _lastHealthyUtc is { } lastOk &&
-            (now - lastOk).TotalSeconds >= freezeTimeout &&
+            now > graceEnd &&
+            (now - freezeBaseline).TotalSeconds >= freezeTimeout &&
             !_restartTriggeredThisSession)
         {
             _restartTriggeredThisSession = true;
-            _lastDetail = $"Server unresponsive for {(int)(now - lastOk).TotalSeconds}s — Watchdog initiating restart.";
+            _lastDetail = $"Server unresponsive for {(int)(now - freezeBaseline).TotalSeconds}s — Watchdog initiating restart.";
             triggerFreezeForceRestart();
             return new WatchdogStatus("FREEZE RECOVERY", false, true, uptime, _lastHealthyUtc, TimeSpan.Zero, _recentCrashes.Count, _lastDetail);
         }
