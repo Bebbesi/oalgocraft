@@ -1,0 +1,13 @@
+{
+  "id": "port-26-v25-mod5-itemaccess",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix mutable ItemAccess (IE/Powah/Flux), IE commons-compress IOUtils NCDFE, and SchematicRenderer FULL_MAX",
+  "description": "Wave 3 Slice 05 audit found five real MC 26.4 / NeoForge 26.4 bugs: (1) IE-Suite FluidUtil.getFluidHandler/tryPickUpFluid/tryPlaceFluid used StackItemAccess, blocking every item-type-changing bucket exchange; (2) IE-Suite ClientUtils.readBufferedImage called absent org.apache.commons.compress.utils.IOUtils.closeQuietly (P0 NCDFE); (3) IE-Suite SchematicRenderer compared a freshly allocated MutableBlockPos against FULL_MAX with != instead of !equals (always true); (4) Powah CuriosCompat passed ItemAccess.forStack instead of ItemAccess.forHandlerIndex, discarding all Curios charging; (5) FluxNetworks FluxControllerHandler wireless charging routed all 5 modes through FluxUtils.get -> ItemAccess.forStack, discarding all wireless energy transfer.",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_mod5_26_4.py"
+  ],
+  "notes": "Verified with --self-test (IDEM=True, DET=True, NEG=True), CheckClassAdapter + BasicVerifier, and full-classpath HotSpot java -Xverify:all."
+}
