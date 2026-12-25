@@ -1,0 +1,69 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "create:placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:orange_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:magenta_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:light_blue_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:lime_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:pink_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:gray_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:light_gray_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:cyan_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:purple_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:brown_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:black_placard",
+      "required": false
+    }
+  ]
+}

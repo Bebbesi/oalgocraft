@@ -1,0 +1,80 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createdeco:industrial_iron_catwalk_railing",
+          "modifier": {
+            "type": "minecraft:sequence",
+            "functions": [
+              {
+                "add": false,
+                "count": 0.0,
+                "type": "minecraft:set_count"
+              },
+              {
+                "add": true,
+                "count": 1.0,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "createdeco:industrial_iron_catwalk_railing",
+                  "state": {
+                    "north": "true"
+                  }
+                },
+                "type": "minecraft:set_count"
+              },
+              {
+                "add": true,
+                "count": 1.0,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "createdeco:industrial_iron_catwalk_railing",
+                  "state": {
+                    "south": "true"
+                  }
+                },
+                "type": "minecraft:set_count"
+              },
+              {
+                "add": true,
+                "count": 1.0,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "createdeco:industrial_iron_catwalk_railing",
+                  "state": {
+                    "west": "true"
+                  }
+                },
+                "type": "minecraft:set_count"
+              },
+              {
+                "add": true,
+                "count": 1.0,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "createdeco:industrial_iron_catwalk_railing",
+                  "state": {
+                    "east": "true"
+                  }
+                },
+                "type": "minecraft:set_count"
+              }
+            ]
+          }
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "createdeco:blocks/industrial_iron_catwalk_railing"
+}

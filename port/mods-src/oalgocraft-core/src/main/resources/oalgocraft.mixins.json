@@ -66,6 +66,7 @@
     "RecipeManagerMixin",
     "RecipeManagerRebuildMixin",
     "RegionFileStorageMixin",
+    "PowahBlockDropsMixin",
     "RegionFileVersionMixin",
     "ResourceTextureOldPathMixin",
     "ServerChunkCacheFastMixin",

@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "#c:storage_blocks/andesite_alloy",
+  "result": {
+    "count": 1,
+    "id": "createdeco:andesite_hull"
+  }
+}

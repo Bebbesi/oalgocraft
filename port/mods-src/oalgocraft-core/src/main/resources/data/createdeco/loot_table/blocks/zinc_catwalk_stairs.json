@@ -1,0 +1,71 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createdeco:zinc_catwalk_stairs",
+          "modifier": {
+            "add": false,
+            "count": 1.0,
+            "type": "minecraft:set_count"
+          }
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createdeco:zinc_catwalk_railing",
+          "modifier": {
+            "type": "minecraft:sequence",
+            "functions": [
+              {
+                "add": false,
+                "count": 0.0,
+                "type": "minecraft:set_count"
+              },
+              {
+                "add": true,
+                "count": 1.0,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "createdeco:zinc_catwalk_stairs",
+                  "state": {
+                    "railing_left": "true"
+                  }
+                },
+                "type": "minecraft:set_count"
+              },
+              {
+                "add": true,
+                "count": 1.0,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "createdeco:zinc_catwalk_stairs",
+                  "state": {
+                    "railing_right": "true"
+                  }
+                },
+                "type": "minecraft:set_count"
+              }
+            ]
+          }
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "createdeco:blocks/zinc_catwalk_stairs"
+}

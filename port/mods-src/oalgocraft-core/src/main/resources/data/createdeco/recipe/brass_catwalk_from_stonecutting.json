@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "create:brass_ingot",
+  "result": {
+    "count": 4,
+    "id": "createdeco:brass_catwalk"
+  }
+}

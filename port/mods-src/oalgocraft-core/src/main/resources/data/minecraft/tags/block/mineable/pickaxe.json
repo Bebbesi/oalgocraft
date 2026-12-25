@@ -1,0 +1,1404 @@
+{
+  "values": [
+    {
+      "id": "createdeco:andesite_bars_overlay",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_bars_overlay",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_bars_overlay",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_bars_overlay",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_bars_overlay",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_bars_overlay",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_mesh_fence",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_ladder",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_ladder",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_ladder",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_hull",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_hull",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_hull",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_hull",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_hull",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_hull",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_andesite_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_andesite_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_andesite_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_andesite_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_brass_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_brass_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_brass_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_brass_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_copper_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_copper_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_copper_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_copper_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_industrial_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_industrial_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_industrial_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_industrial_iron_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_zinc_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_zinc_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_zinc_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_zinc_lamp",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_sheet_metal",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_sheet_metal",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_sheet_metal",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_sheet_metal",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_sheet_metal",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_sheet_metal",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_andesite_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_trapdoor",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_brass_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_trapdoor",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_copper_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_industrial_iron_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_trapdoor",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_zinc_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_trapdoor",
+      "required": false
+    },
+    {
+      "id": "createdeco:white_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:orange_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:magenta_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:light_blue_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:lime_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:pink_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:gray_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:light_gray_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:cyan_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:purple_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:brown_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:black_shipping_container",
+      "required": false
+    },
+    {
+      "id": "createdeco:orange_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:magenta_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:light_blue_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:yellow_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:lime_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:pink_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:gray_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:light_gray_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:cyan_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:purple_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:brown_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:green_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:red_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:black_placard",
+      "required": false
+    },
+    {
+      "id": "createdeco:scarlet_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_scarlet_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_scarlet_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_scarlet_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_scarlet_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_scarlet_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_scarlet_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:scarlet_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_scarlet_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_scarlet_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_scarlet_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_scarlet_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_scarlet_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_scarlet_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:scarlet_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_scarlet_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_scarlet_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_scarlet_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_scarlet_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_scarlet_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_scarlet_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:scarlet_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_scarlet_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_scarlet_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_scarlet_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_scarlet_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_scarlet_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_scarlet_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_red_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_red_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_red_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_red_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_red_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_red_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_red_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_red_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_red_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_red_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_red_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_red_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_red_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_red_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_red_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_red_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_red_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_red_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_red_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_red_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_red_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_red_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_red_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_red_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:umber_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_umber_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_umber_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_umber_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_umber_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_umber_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_umber_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:umber_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_umber_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_umber_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_umber_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_umber_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_umber_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_umber_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:umber_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_umber_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_umber_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_umber_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_umber_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_umber_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_umber_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:umber_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_umber_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_umber_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_umber_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_umber_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_umber_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_umber_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:pearl_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_pearl_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_pearl_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_pearl_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_pearl_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_pearl_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_pearl_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:pearl_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_pearl_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_pearl_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_pearl_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_pearl_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_pearl_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_pearl_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:pearl_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_pearl_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_pearl_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_pearl_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_pearl_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_pearl_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_pearl_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:pearl_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_pearl_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_pearl_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_pearl_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_pearl_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_pearl_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_pearl_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:verdant_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_verdant_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_verdant_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_verdant_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_verdant_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_verdant_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_verdant_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:verdant_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_verdant_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_verdant_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_verdant_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_verdant_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_verdant_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_verdant_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:verdant_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_verdant_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_verdant_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_verdant_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_verdant_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_verdant_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_verdant_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:verdant_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_verdant_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_verdant_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_verdant_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_verdant_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_verdant_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_verdant_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:dusk_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dusk_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dusk_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dusk_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dusk_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dusk_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dusk_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:dusk_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dusk_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dusk_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dusk_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dusk_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dusk_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dusk_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:dusk_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dusk_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dusk_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dusk_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dusk_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dusk_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dusk_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:dusk_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dusk_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dusk_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dusk_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dusk_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dusk_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dusk_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_blue_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_blue_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_blue_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_blue_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_blue_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_blue_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_blue_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_blue_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_blue_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_blue_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_blue_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_blue_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_blue_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_blue_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_blue_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_blue_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_blue_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_blue_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:blue_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_blue_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_blue_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_blue_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_blue_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_blue_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_blue_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:dean_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dean_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dean_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dean_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dean_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dean_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dean_bricks",
+      "required": false
+    },
+    {
+      "id": "createdeco:dean_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dean_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dean_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dean_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dean_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dean_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dean_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:dean_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dean_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dean_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dean_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dean_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dean_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dean_brick_slab",
+      "required": false
+    },
+    {
+      "id": "createdeco:dean_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:short_dean_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:tiled_dean_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:long_dean_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:corner_dean_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:cracked_dean_brick_wall",
+      "required": false
+    },
+    {
+      "id": "createdeco:mossy_dean_brick_wall",
+      "required": false
+    }
+  ]
+}

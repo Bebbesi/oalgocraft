@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "appmek"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": "#c:ingots/osmium",
+    "Q": "ae2:quartz_glass",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "QRQ",
+    "R R",
+    "OOO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "appmek:chemical_cell_housing"
+  }
+}

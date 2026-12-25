@@ -1,0 +1,11 @@
+{
+  "id": "port-26-lost-mod-data",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Bring back recipes and drops that three mods lost in the port",
+  "description": "Some 26.4 jars were built from GitHub sources that do not contain the generated data files. Create Deco had no loot tables, no tags and no crafting recipes (389 blocks), Applied Mekanistics had no recipes, and three Powah blocks were marked as having no drops. The data of the original 1.21.1 releases is converted to the 26.4 format and shipped in oalgocraft-core.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

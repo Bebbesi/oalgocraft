@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "createdeco:industrial_iron_coin",
+    "createdeco:industrial_iron_coin",
+    "createdeco:industrial_iron_coin",
+    "createdeco:industrial_iron_coin"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createdeco:industrial_iron_coinstack"
+  }
+}

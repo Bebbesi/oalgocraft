@@ -1,0 +1,224 @@
+{
+  "values": [
+    {
+      "id": "createdeco:andesite_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_bars",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_catwalk",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_catwalk_stairs",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_catwalk_railing",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_support_wedge",
+      "required": false
+    },
+    {
+      "id": "createdeco:andesite_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:iron_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:copper_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_support",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_warning",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_creeper",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_skull",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_flow",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_ice",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_radioactive",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_top_left",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_up",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_top_right",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_left",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_cross",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_right",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_down_left",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_down",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_down_right",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_fluid",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_fire",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_electrical",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_fire_diamond",
+      "required": false
+    },
+    {
+      "id": "createdeco:decal_no_entry",
+      "required": false
+    }
+  ]
+}

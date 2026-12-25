@@ -1,0 +1,40 @@
+{
+  "values": [
+    {
+      "id": "createdeco:andesite_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_andesite_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:brass_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_brass_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_copper_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:industrial_iron_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_industrial_iron_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:zinc_door",
+      "required": false
+    },
+    {
+      "id": "createdeco:locked_zinc_door",
+      "required": false
+    }
+  ]
+}

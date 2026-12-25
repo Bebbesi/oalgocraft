@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdeco"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createdeco:mossy_umber_brick_slab",
+          "modifier": {
+            "add": false,
+            "count": 2.0,
+            "condition": {
+              "type": "minecraft:match_block",
+              "blocks": "createdeco:mossy_umber_brick_slab",
+              "state": {
+                "type": "double"
+              }
+            },
+            "type": "minecraft:set_count"
+          }
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "createdeco:blocks/mossy_umber_brick_slab"
+}

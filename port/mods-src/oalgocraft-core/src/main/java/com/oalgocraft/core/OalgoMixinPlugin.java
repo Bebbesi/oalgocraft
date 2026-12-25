@@ -28,6 +28,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.core.mixin.ImmersiveVehiclesEarlyDamageMixin",
             "com.oalgocraft.core.mixin.InfinityAxeMixin",
             "com.oalgocraft.core.mixin.PaviseBlockEntityMixin",
+            "com.oalgocraft.core.mixin.PowahBlockDropsMixin",
             "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin",
             "com.oalgocraft.core.mixin.ReservoirScanMixin",
             "com.oalgocraft.core.mixin.SfmTestBarrelTankBlockMixin",
