@@ -18,9 +18,11 @@ Fixes (preserves patch_client_qol_26_4, patch_swarm_v24_crashassistant_delete_ra
       and getModJarPathsContainingPart(String).
 
   Nested META-INF/jarjar/app.jar (rewritten deterministically & stored ZIP_STORED):
-  - dev/kostromdan/mods/crash_assistant/app/utils/FileUtils:
+  - dev/kostromdan/mods/crash_assistant/app/utils/FileUtils (Java 8 v52 interface):
       close Files.list(Path) streams via try/finally (with addSuppressed) in
       getModifiedFiles(Path, String) and isCurseForgeEnv().
+      Helpers use ACC_PUBLIC | ACC_STATIC | ACC_SYNTHETIC and INVOKESTATIC itf=true
+      (InterfaceMethodref) to satisfy JVMS 4.6 on Java 8 interfaces and avoid ICCE.
 
 Uses ClassReader.EXPAND_FRAMES + ClassWriter.COMPUTE_MAXS + explicit F_NEW FrameNodes only
 (no automatic frame recomputation), verified with CheckClassAdapter + BasicVerifier.
@@ -121,9 +123,27 @@ public final class PatchW4CrashAssistant {
         return n;
     }
 
-    private static MethodNode buildListAndForEach() {
+    private static int helperAccess(boolean isIface) {
+        return isIface
+            ? (Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC)
+            : (Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC);
+    }
+
+    private static boolean ensureHelperAccess(ClassNode cn, String name, String desc, boolean isIface, boolean apply) {
+        MethodNode mn = findMethod(cn, name, desc);
+        if (mn == null) return false;
+        int want = helperAccess(isIface);
+        if (mn.access != want) {
+            pending++;
+            if (apply) mn.access = want;
+            return true;
+        }
+        return false;
+    }
+
+    private static MethodNode buildListAndForEach(boolean isIface) {
         MethodNode mn = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+            helperAccess(isIface),
             HELPER_FOREACH, HELPER_FOREACH_DESC, null,
             new String[] { "java/io/IOException" }
         );
@@ -201,9 +221,9 @@ public final class PatchW4CrashAssistant {
         return mn;
     }
 
-    private static MethodNode buildListCollectHelper(String name, String desc, String argInternal, String opName, String opDesc) {
+    private static MethodNode buildListCollectHelper(boolean isIface, String name, String desc, String argInternal, String opName, String opDesc) {
         MethodNode mn = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+            helperAccess(isIface),
             name, desc, null,
             new String[] { "java/io/IOException" }
         );
@@ -292,13 +312,20 @@ public final class PatchW4CrashAssistant {
         if (mn == null) {
             throw new RuntimeException("PRECONDITION_MISMATCH: missing " + cn.name + "." + methodName + methodDesc);
         }
+        boolean isIface = (cn.access & Opcodes.ACC_INTERFACE) != 0;
         boolean foundNew = false;
+        boolean fixedItf = false;
         MethodInsnNode listCall = null;
         MethodInsnNode forEachCall = null;
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof MethodInsnNode mi) {
                 if (mi.owner.equals(cn.name) && mi.name.equals(HELPER_FOREACH) && mi.desc.equals(HELPER_FOREACH_DESC)) {
                     foundNew = true;
+                    if (mi.itf != isIface) {
+                        pending++;
+                        fixedItf = true;
+                        if (apply) mi.itf = isIface;
+                    }
                 } else if (mi.getOpcode() == Opcodes.INVOKESTATIC && mi.owner.equals("java/nio/file/Files")
                         && mi.name.equals("list") && mi.desc.equals("(Ljava/nio/file/Path;)Ljava/util/stream/Stream;")) {
                     listCall = mi;
@@ -311,6 +338,7 @@ public final class PatchW4CrashAssistant {
             }
         }
         if (foundNew && listCall == null) {
+            if (fixedItf) return true;
             already++;
             return false;
         }
@@ -321,7 +349,7 @@ public final class PatchW4CrashAssistant {
         if (apply) {
             mn.instructions.remove(listCall);
             mn.instructions.set(forEachCall, new MethodInsnNode(
-                Opcodes.INVOKESTATIC, cn.name, HELPER_FOREACH, HELPER_FOREACH_DESC, false));
+                Opcodes.INVOKESTATIC, cn.name, HELPER_FOREACH, HELPER_FOREACH_DESC, isIface));
         }
         return true;
     }
@@ -332,7 +360,9 @@ public final class PatchW4CrashAssistant {
         if (mn == null) {
             throw new RuntimeException("PRECONDITION_MISMATCH: missing " + cn.name + "." + methodName + methodDesc);
         }
+        boolean isIface = (cn.access & Opcodes.ACC_INTERFACE) != 0;
         boolean foundNew = false;
+        boolean fixedItf = false;
         MethodInsnNode listCall = null;
         MethodInsnNode opCall = null;
         MethodInsnNode toListCall = null;
@@ -341,6 +371,11 @@ public final class PatchW4CrashAssistant {
             if (n instanceof MethodInsnNode mi) {
                 if (mi.owner.equals(cn.name) && mi.name.equals(helperName) && mi.desc.equals(helperDesc)) {
                     foundNew = true;
+                    if (mi.itf != isIface) {
+                        pending++;
+                        fixedItf = true;
+                        if (apply) mi.itf = isIface;
+                    }
                 } else if (mi.getOpcode() == Opcodes.INVOKESTATIC && mi.owner.equals("java/nio/file/Files")
                         && mi.name.equals("list") && mi.desc.equals("(Ljava/nio/file/Path;)Ljava/util/stream/Stream;")) {
                     listCall = mi;
@@ -360,6 +395,7 @@ public final class PatchW4CrashAssistant {
             }
         }
         if (foundNew && listCall == null) {
+            if (fixedItf) return true;
             already++;
             return false;
         }
@@ -372,7 +408,7 @@ public final class PatchW4CrashAssistant {
             mn.instructions.remove(opCall);
             mn.instructions.remove(toListCall);
             mn.instructions.set(collectCall, new MethodInsnNode(
-                Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false));
+                Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, isIface));
         }
         return true;
     }
@@ -408,29 +444,34 @@ public final class PatchW4CrashAssistant {
 
     private static byte[] patchLanguageProvider(byte[] data, boolean apply) {
         ClassNode cn = read(data);
+        boolean isIface = (cn.access & Opcodes.ACC_INTERFACE) != 0;
         boolean changed = false;
         changed |= rewriteListForEach(cn, "migrateLangDirectory", "()V", apply);
         changed |= rewriteListForEach(cn, "getLangFilesInConfigPaths", "()Ljava/util/HashSet;", apply);
+        changed |= ensureHelperAccess(cn, HELPER_FOREACH, HELPER_FOREACH_DESC, isIface, apply);
         if (!changed || !apply) return null;
         if (!hasMethod(cn, HELPER_FOREACH, HELPER_FOREACH_DESC)) {
-            cn.methods.add(buildListAndForEach());
+            cn.methods.add(buildListAndForEach(isIface));
         }
         return writeAndVerify(cn);
     }
 
     private static byte[] patchJarInJarHelper(byte[] data, boolean apply) {
         ClassNode cn = read(data);
+        boolean isIface = (cn.access & Opcodes.ACC_INTERFACE) != 0;
         boolean changed = false;
         changed |= rewriteListForEach(cn, "killAndDeleteOldApps", "()V", apply);
         changed |= rewriteListCollect(cn, "getModJarPathsContainingPart", "(Ljava/lang/String;)Ljava/util/List;",
             HELPER_FILTERED, HELPER_FILTERED_DESC, "filter",
             "(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;", apply);
+        changed |= ensureHelperAccess(cn, HELPER_FOREACH, HELPER_FOREACH_DESC, isIface, apply);
+        changed |= ensureHelperAccess(cn, HELPER_FILTERED, HELPER_FILTERED_DESC, isIface, apply);
         if (!changed || !apply) return null;
         if (!hasMethod(cn, HELPER_FOREACH, HELPER_FOREACH_DESC)) {
-            cn.methods.add(buildListAndForEach());
+            cn.methods.add(buildListAndForEach(isIface));
         }
         if (!hasMethod(cn, HELPER_FILTERED, HELPER_FILTERED_DESC)) {
-            cn.methods.add(buildListCollectHelper(
+            cn.methods.add(buildListCollectHelper(isIface,
                 HELPER_FILTERED, HELPER_FILTERED_DESC,
                 "java/util/function/Predicate", "filter",
                 "(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;"
@@ -441,17 +482,20 @@ public final class PatchW4CrashAssistant {
 
     private static byte[] patchFileUtils(byte[] data, boolean apply) {
         ClassNode cn = read(data);
+        boolean isIface = (cn.access & Opcodes.ACC_INTERFACE) != 0;
         boolean changed = false;
         changed |= rewriteListForEach(cn, "getModifiedFiles", "(Ljava/nio/file/Path;Ljava/lang/String;)Ljava/util/HashSet;", apply);
         changed |= rewriteListCollect(cn, "isCurseForgeEnv", "()Z",
             HELPER_MAPPED, HELPER_MAPPED_DESC, "map",
             "(Ljava/util/function/Function;)Ljava/util/stream/Stream;", apply);
+        changed |= ensureHelperAccess(cn, HELPER_FOREACH, HELPER_FOREACH_DESC, isIface, apply);
+        changed |= ensureHelperAccess(cn, HELPER_MAPPED, HELPER_MAPPED_DESC, isIface, apply);
         if (!changed || !apply) return null;
         if (!hasMethod(cn, HELPER_FOREACH, HELPER_FOREACH_DESC)) {
-            cn.methods.add(buildListAndForEach());
+            cn.methods.add(buildListAndForEach(isIface));
         }
         if (!hasMethod(cn, HELPER_MAPPED, HELPER_MAPPED_DESC)) {
-            cn.methods.add(buildListCollectHelper(
+            cn.methods.add(buildListCollectHelper(isIface,
                 HELPER_MAPPED, HELPER_MAPPED_DESC,
                 "java/util/function/Function", "map",
                 "(Ljava/util/function/Function;)Ljava/util/stream/Stream;"
