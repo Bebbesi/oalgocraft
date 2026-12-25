@@ -2045,7 +2045,27 @@ public class PatchSlice35 implements Opcodes {
     static boolean patchEnchDescMixinItemStack(ClassNode cn, boolean check) {
         MethodNode mn = findMethod(cn, "afterEnchantmentTooltips", null);
         require(mn != null, "EnchDesc MixinItemStack.afterEnchantmentTooltips missing");
-        if (hasMethod(cn, "oalgo$maybeAddHint")) return false;
+        MethodNode existing = findMethod(cn, "oalgo$maybeAddHint", null);
+        if (existing != null) {
+            boolean changed = false;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC
+                        && fi.owner.equals("net/darkhax/enchdesc/common/impl/EnchantmentDescriptionsMod")
+                        && fi.name.equals("config")
+                        && fi.desc.equals("Lnet/darkhax/enchdesc/common/impl/config/Config;")) {
+                    if (check) return true;
+                    fi.desc = "Lnet/darkhax/enchdesc/common/impl/Config;";
+                    changed = true;
+                } else if (n instanceof FieldInsnNode fi && fi.getOpcode() == GETFIELD
+                        && fi.owner.equals("net/darkhax/enchdesc/common/impl/config/Config")
+                        && fi.name.equals("display_activate_text")) {
+                    if (check) return true;
+                    fi.owner = "net/darkhax/enchdesc/common/impl/Config";
+                    changed = true;
+                }
+            }
+            return changed;
+        }
         if (check) return true;
         MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$maybeAddHint", "(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;)V", null, null);
         LabelNode skip = new LabelNode();
@@ -2068,8 +2088,8 @@ public class PatchSlice35 implements Opcodes {
         h.visitJumpInsn(IFEQ, skip.getLabel());
         h.visitMethodInsn(INVOKESTATIC, "net/darkhax/enchdesc/common/impl/EnchantmentDescriptionsMod", "isKeybindConditionMet", "()Z", false);
         h.visitJumpInsn(IFNE, skip.getLabel());
-        h.visitFieldInsn(GETSTATIC, "net/darkhax/enchdesc/common/impl/EnchantmentDescriptionsMod", "config", "Lnet/darkhax/enchdesc/common/impl/config/Config;");
-        h.visitFieldInsn(GETFIELD, "net/darkhax/enchdesc/common/impl/config/Config", "display_activate_text", "Z");
+        h.visitFieldInsn(GETSTATIC, "net/darkhax/enchdesc/common/impl/EnchantmentDescriptionsMod", "config", "Lnet/darkhax/enchdesc/common/impl/Config;");
+        h.visitFieldInsn(GETFIELD, "net/darkhax/enchdesc/common/impl/Config", "display_activate_text", "Z");
         h.visitJumpInsn(IFEQ, skip.getLabel());
         h.visitVarInsn(ALOAD, 1);
         h.visitMethodInsn(INVOKESTATIC, "net/darkhax/enchdesc/common/impl/EnchantmentDescriptionsMod", "getKeybindText", "()Lnet/minecraft/network/chat/Component;", false);
@@ -2211,7 +2231,28 @@ public class PatchSlice35 implements Opcodes {
     static boolean patchUpgradeItem(ClassNode cn, boolean check) {
         MethodNode mn = findMethod(cn, "useOn", "(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;");
         require(mn != null, "UpgradeItem.useOn missing");
-        if (hasMethod(cn, "oalgo$useOnSafe")) return false;
+        MethodNode existing = findMethod(cn, "oalgo$useOnSafe", null);
+        if (existing != null) {
+            boolean changed = false;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                        && mi.owner.equals("net/minecraft/world/level/block/entity/BlockEntity")
+                        && mi.name.equals("saveWithFullMetadata")
+                        && mi.desc.equals("(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;")) {
+                    if (check) return true;
+                    mi.desc = "(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag;";
+                    changed = true;
+                } else if (n instanceof MethodInsnNode mi
+                        && mi.owner.equals("net/minecraft/world/level/storage/TagValueInput")
+                        && mi.name.equals("create")
+                        && mi.desc.equals("(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/storage/ValueInput;")) {
+                    if (check) return true;
+                    mi.desc = "(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/storage/ValueInput;";
+                    changed = true;
+                }
+            }
+            return changed;
+        }
         if (check) return true;
         // Delegate cleanly via static helper preserving WATERLOGGED/LEVEL/FACING, checking server-side & TieredBotanyPotBlock, using consume(1, player)!
         MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$useOnSafe", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;", null, null);
@@ -2245,7 +2286,7 @@ public class PatchSlice35 implements Opcodes {
         h.visitVarInsn(ALOAD, 5);
         h.visitVarInsn(ALOAD, 0);
         h.visitMethodInsn(INVOKEVIRTUAL, "net/minecraft/world/level/Level", "registryAccess", "()Lnet/minecraft/core/RegistryAccess;", false);
-        h.visitMethodInsn(INVOKEVIRTUAL, "net/minecraft/world/level/block/entity/BlockEntity", "saveWithFullMetadata", "(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;", false);
+        h.visitMethodInsn(INVOKEVIRTUAL, "net/minecraft/world/level/block/entity/BlockEntity", "saveWithFullMetadata", "(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag;", false);
         h.visitVarInsn(ASTORE, 6);
         h.visitVarInsn(ALOAD, 5);
         h.visitTypeInsn(INSTANCEOF, "net/minecraft/world/Container");
@@ -2325,7 +2366,7 @@ public class PatchSlice35 implements Opcodes {
         h.visitVarInsn(ALOAD, 0);
         h.visitMethodInsn(INVOKEVIRTUAL, "net/minecraft/world/level/Level", "registryAccess", "()Lnet/minecraft/core/RegistryAccess;", false);
         h.visitVarInsn(ALOAD, 6);
-        h.visitMethodInsn(INVOKESTATIC, "net/minecraft/world/level/storage/TagValueInput", "create", "(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/storage/ValueInput;", false);
+        h.visitMethodInsn(INVOKESTATIC, "net/minecraft/world/level/storage/TagValueInput", "create", "(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/storage/ValueInput;", false);
         h.visitMethodInsn(INVOKEVIRTUAL, "net/minecraft/world/level/block/entity/BlockEntity", "loadWithComponents", "(Lnet/minecraft/world/level/storage/ValueInput;)V", false);
         h.visitLabel(noLoad.getLabel());
         h.visitFrame(F_NEW, 8, new Object[]{"net/minecraft/world/level/Level", "net/minecraft/core/BlockPos", "net/minecraft/world/level/block/state/BlockState", "net/minecraft/world/level/block/Block", "net/minecraft/world/item/context/UseOnContext", "net/minecraft/world/level/block/entity/BlockEntity", "net/minecraft/nbt/CompoundTag", "net/minecraft/world/level/block/state/BlockState"}, 0, new Object[0]);
