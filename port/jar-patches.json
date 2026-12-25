@@ -4139,6 +4139,12 @@
       "jars": ["Create-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Create-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w2_tcon_material_value_tag_26_4.py",
+      "jars": ["Tinkers-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Tinkers-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Tinkers-Suite-26.4.jar"]
     }
   ],
   "old": [
