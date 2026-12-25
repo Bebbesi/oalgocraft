@@ -600,6 +600,12 @@ def main() -> None:
         "ae2lt:module_dig_affinity": 13,
         "advanced_ae:night_vision_card": 13,
         "malum:uranium_node": 10,
+        "ad_astra:cryo_freezer": 12,
+        "ad_astra:energizer": 12,
+        "ad_astra:oxygen_sensor": 12,
+        "ad_astra:sky_stone": 12,
+        "immersiveengineering:slab_storage_uranium": 10,
+        "oritech:jetpack_exo_elytra": 10,
     })
     for creative_item in (
         "storagedrawers:creative_storage_upgrade",
