@@ -58,6 +58,7 @@ public class PatchSlice26Ecologics {
     static final String ITEMS = "net/minecraft/world/item/Items";
     static final String ITEM = "net/minecraft/world/item/Item";
     static final String IR = "net/minecraft/world/InteractionResult";
+    static final String IR_SUCCESS = "net/minecraft/world/InteractionResult$Success";
     static final String CTX = "net/minecraft/world/item/context/BlockPlaceContext";
     static final String MOD_BLOCKS = "samebutdifferent/ecologics/registry/ModBlocks";
     static final String MOSS_LAYER = "samebutdifferent/ecologics/block/MossLayerBlock";
@@ -107,18 +108,31 @@ public class PatchSlice26Ecologics {
         if (mn == null) throw new IllegalStateException("Missing CarpetBlockMixin.useItemOn");
 
         boolean hasSuper = false;
+        boolean hasFixedSuccess = false;
+        boolean hasBadSuccess = false;
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESPECIAL && BLOCK.equals(mi.owner) && "useItemOn".equals(mi.name)) {
                 hasSuper = true;
-                break;
+            } else if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC && IR.equals(fi.owner) && "SUCCESS".equals(fi.name)) {
+                if (("L" + IR_SUCCESS + ";").equals(fi.desc)) hasFixedSuccess = true;
+                else hasBadSuccess = true;
             }
         }
-        if (hasSuper) {
+        if (hasSuper && hasFixedSuccess && !hasBadSuccess) {
             already++;
             return false;
         }
         pending++;
         if (checkOnly) return false;
+
+        if (hasSuper && hasBadSuccess) {
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC && IR.equals(fi.owner) && "SUCCESS".equals(fi.name)) {
+                    fi.desc = "L" + IR_SUCCESS + ";";
+                }
+            }
+            return true;
+        }
 
         mn.instructions.clear();
         mn.tryCatchBlocks.clear();
@@ -179,7 +193,7 @@ public class PatchSlice26Ecologics {
         ins.add(new InsnNode(Opcodes.FCONST_1));
         ins.add(new InsnNode(Opcodes.FCONST_1));
         ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL, "playSound", "(Lnet/minecraft/world/entity/Entity;L" + POS + ";L" + HOLDER + ";L" + SRC + ";FF)V", false));
-        ins.add(new FieldInsnNode(Opcodes.GETSTATIC, IR, "SUCCESS", "L" + IR + ";"));
+        ins.add(new FieldInsnNode(Opcodes.GETSTATIC, IR, "SUCCESS", "L" + IR_SUCCESS + ";"));
         ins.add(new InsnNode(Opcodes.ARETURN));
 
         ins.add(fallback);
