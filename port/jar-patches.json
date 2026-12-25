@@ -4595,6 +4595,38 @@
       "jars": ["Quark-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Quark-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Quark-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w4_post_structure_nbt_26_4.py",
+      "jars": [
+        "Abnormals-Suite-26.4.jar",
+        "AdAstra-Suite-26.4.jar",
+        "Aether-Suite-26.4.jar",
+        "ArsNouveau-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "Create-Suite-26.4.jar",
+        "IceAndFire-Suite-26.4.jar",
+        "LetsDo-Suite-26.4.jar",
+        "Supplementaries-Suite-26.4.jar",
+        "Worldgen-Suite-26.4.jar",
+        "Yungs-Suite-26.4.jar",
+        "arphex-26.4.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar",
+        "eidolon_repraised-26.4.jar",
+        "friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "goety-3.2.3.jar",
+        "hexerei-26.4.jar",
+        "macabre-26.4.jar",
+        "the_bumblezone-26.4.jar"
+      ],
+      "check": ["--check"],
+      "apply": []
+    },
+    {
+      "script": "patch_w4_post_sophisticated_recipe_null_level_26_4.py",
+      "jars": ["Sophisticated-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Sophisticated-Suite-26.4.jar"],
+      "apply": ["{mods}/Sophisticated-Suite-26.4.jar"]
     }
   ],
   "old": [
