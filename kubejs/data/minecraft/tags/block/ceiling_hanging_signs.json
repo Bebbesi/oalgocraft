@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "goety:chorus_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "goety:corrupt_chorus_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "goety:haunted_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "goety:marsh_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "goety:pine_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "goety:rotten_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "goety:windswept_hanging_sign",
+      "required": false
+    }
+  ]
+}

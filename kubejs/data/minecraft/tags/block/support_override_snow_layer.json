@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "bloomingnature:fir_leaves",
+      "required": false
+    },
+    {
+      "id": "environmental:muddy_podzol",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:royal_jelly_block",
+      "required": false
+    }
+  ]
+}

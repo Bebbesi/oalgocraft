@@ -1,0 +1,125 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "atmospheric:tall_yucca_flower",
+      "required": false
+    },
+    {
+      "id": "autumnity:black_dahlia",
+      "required": false
+    },
+    {
+      "id": "autumnity:dahlia",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:cardinal",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:dry_bush_tall",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:sunflower",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:tall_lupine_blue",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:tall_lupine_purple",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:tall_mountain_laurel",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:wild_sunflower",
+      "required": false
+    },
+    {
+      "id": "deep_aether:tall_aerlavender",
+      "required": false
+    },
+    {
+      "id": "deep_aether:tall_aether_cattails",
+      "required": false
+    },
+    {
+      "id": "deep_aether:tall_alien_plant",
+      "required": false
+    },
+    {
+      "id": "environmental:beaming_sunflower",
+      "required": false
+    },
+    {
+      "id": "environmental:bird_of_paradise",
+      "required": false
+    },
+    {
+      "id": "environmental:blazing_sunflower",
+      "required": false
+    },
+    {
+      "id": "environmental:blue_delphinium",
+      "required": false
+    },
+    {
+      "id": "environmental:eclipsed_sunflower",
+      "required": false
+    },
+    {
+      "id": "environmental:flowering_shrub",
+      "required": false
+    },
+    {
+      "id": "environmental:pink_delphinium",
+      "required": false
+    },
+    {
+      "id": "environmental:purple_delphinium",
+      "required": false
+    },
+    {
+      "id": "environmental:radiant_sunflower",
+      "required": false
+    },
+    {
+      "id": "environmental:white_delphinium",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:nightfan_bush",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:pink_rose_bush",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:wild_rice",
+      "required": false
+    },
+    {
+      "id": "meadow:small_fir",
+      "required": false
+    },
+    {
+      "id": "meadow:tall_eriophorum",
+      "required": false
+    },
+    {
+      "id": "ubesdelight:wild_lemongrass",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:flowering_rush",
+      "required": false
+    }
+  ]
+}

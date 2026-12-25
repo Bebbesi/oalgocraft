@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "bloxysstructures:tower_spawner",
+      "required": false
+    }
+  ]
+}

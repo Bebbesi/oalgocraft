@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "irons_spellbooks"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_irons_spellbooks",
+  "target": "irons_spellbooks:wizard_helmet",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "irons_spellbooks:wizard_helmet"
+  }
+}

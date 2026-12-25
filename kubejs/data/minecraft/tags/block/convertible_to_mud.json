@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "aether:aether_dirt",
+      "required": false
+    },
+    {
+      "id": "undergarden:coarse_deepsoil",
+      "required": false
+    },
+    {
+      "id": "undergarden:deepsoil",
+      "required": false
+    }
+  ]
+}

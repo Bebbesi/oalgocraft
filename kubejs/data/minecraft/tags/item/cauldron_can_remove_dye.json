@@ -1,0 +1,249 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "aether:leather_gloves",
+      "required": false
+    },
+    {
+      "id": "aquaculture:bobber",
+      "required": false
+    },
+    {
+      "id": "aquaculture:fishing_line",
+      "required": false
+    },
+    {
+      "id": "extendedwrenches:extended_wrench",
+      "required": false
+    },
+    {
+      "id": "hexerei:broom_seat",
+      "required": false
+    },
+    {
+      "id": "hexerei:coffer",
+      "required": false
+    },
+    {
+      "id": "hexerei:large_satchel",
+      "required": false
+    },
+    {
+      "id": "hexerei:medium_satchel",
+      "required": false
+    },
+    {
+      "id": "hexerei:small_satchel",
+      "required": false
+    },
+    {
+      "id": "hexerei:witch_boots",
+      "required": false
+    },
+    {
+      "id": "hexerei:witch_chestplate",
+      "required": false
+    },
+    {
+      "id": "hexerei:witch_helmet",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:netherite_mage_boots",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:netherite_mage_chestplate",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:netherite_mage_helmet",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:netherite_mage_leggings",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:wizard_boots",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:wizard_chestplate",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:wizard_hat",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:wizard_helmet",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:wizard_leggings",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bear_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:big_plume_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:brigandine_chestplate",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:coif",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:crown_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:crusader_boots",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:crusader_chestplate",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:cuirassier_chestplate",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:cuirassier_leggings",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:dragon_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:ecranche_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:feathers_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:flowercrown_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gambeson_boots",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gambeson_chestplate",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:greathelm",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:griffin_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:hood_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:horse_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:lily_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:lion_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:norman_helmet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:pantyhose",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:plume_left_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:plume_middle_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:plume_right_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:spike_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stechhelm",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:torse_and_mantle_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:torse_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:two_plumes_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:unicorn_decoration",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:viking_horns_decoration",
+      "required": false
+    },
+    {
+      "id": "supplementaries:lunch_basket",
+      "required": false
+    },
+    {
+      "id": "supplementaries:quiver",
+      "required": false
+    },
+    {
+      "id": "tacz:ammo_box",
+      "required": false
+    },
+    {
+      "id": "tacz:glow_gun_pegboard",
+      "required": false
+    },
+    {
+      "id": "tacz:gun_pegboard",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:flower_headwear",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:bedroll",
+      "required": false
+    }
+  ]
+}

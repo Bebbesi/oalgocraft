@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "upgrade_aquatic"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_upgrade_aquatic",
+  "target": "upgrade_aquatic:bedroll",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "upgrade_aquatic:bedroll"
+  }
+}

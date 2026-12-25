@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tacz"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_tacz",
+  "target": "tacz:ammo_box",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "tacz:ammo_box"
+  }
+}

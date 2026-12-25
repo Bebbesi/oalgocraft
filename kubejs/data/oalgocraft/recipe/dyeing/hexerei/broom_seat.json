@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "hexerei"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_hexerei",
+  "target": "hexerei:broom_seat",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "hexerei:broom_seat"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "cluttered:tarrey_town_planter_beige",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_blue",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_fluorescent",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_pink",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_purple",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_red",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_yellow",
+      "required": false
+    },
+    {
+      "id": "supplementaries:planter",
+      "required": false
+    }
+  ]
+}

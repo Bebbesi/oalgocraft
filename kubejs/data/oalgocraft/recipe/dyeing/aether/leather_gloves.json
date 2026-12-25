@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "aether"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_aether",
+  "target": "aether:leather_gloves",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "aether:leather_gloves"
+  }
+}

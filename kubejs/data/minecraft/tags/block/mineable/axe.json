@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "bloxysstructures:loot_crate",
+      "required": false
+    }
+  ]
+}
