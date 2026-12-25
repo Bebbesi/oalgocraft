@@ -4127,6 +4127,12 @@
       "jars": ["Powah-26.4.0-alpha.jar"],
       "check": ["--check", "{mods}/Powah-26.4.0-alpha.jar"],
       "apply": ["--apply", "{mods}/Powah-26.4.0-alpha.jar"]
+    },
+    {
+      "script": "patch_swarm_w2_dh_seedgen_idmap_26_4.py",
+      "jars": ["DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "check": ["--check", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "apply": ["--apply", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"]
     }
   ],
   "old": [
