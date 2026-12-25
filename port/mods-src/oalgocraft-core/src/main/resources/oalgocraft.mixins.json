@@ -6,6 +6,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractContainerMenuMixin",
+    "AdAstraLunarianMixin",
+    "AdAstraOffersMixin",
     "AdAstraPlanetAgeMixin",
     "AdAstraEnergizerMixin",
     "AdAstraPaintingMixin",

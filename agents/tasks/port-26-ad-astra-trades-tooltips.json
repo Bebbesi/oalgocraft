@@ -1,0 +1,13 @@
+{
+  "id": "port-26-ad-astra-trades-tooltips",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Bring back the trades and tooltips of Ad Astra",
+  "description": "Lunarians had the trades of normal villagers, because the 26.4 port of Ad Astra left the method that adds their own trades empty. Item tooltips stayed on \"Hold Shift\", and the energy, fluid and progress bars of the machines showed no tooltip. oalgocraft-core and oalgocraft-client fill in the empty methods. kubejs names its fluids, which showed raw keys such as fluid.ad_astra.oxygen.",
+  "depends_on": [],
+  "touches": [
+    "content"
+  ],
+  "notes": "A Lunarian that already has offers keeps them. New ones, and new levels, use the trades of Ad Astra."
+}

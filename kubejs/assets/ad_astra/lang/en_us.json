@@ -1,0 +1,12 @@
+{
+  "fluid.ad_astra.cryo_fuel": "Cryo Fuel",
+  "fluid.ad_astra.flowing_cryo_fuel": "Flowing Cryo Fuel",
+  "fluid.ad_astra.flowing_fuel": "Flowing Fuel",
+  "fluid.ad_astra.flowing_hydrogen": "Flowing Hydrogen",
+  "fluid.ad_astra.flowing_oil": "Flowing Oil",
+  "fluid.ad_astra.flowing_oxygen": "Flowing Oxygen",
+  "fluid.ad_astra.fuel": "Fuel",
+  "fluid.ad_astra.hydrogen": "Hydrogen",
+  "fluid.ad_astra.oil": "Oil",
+  "fluid.ad_astra.oxygen": "Oxygen"
+}

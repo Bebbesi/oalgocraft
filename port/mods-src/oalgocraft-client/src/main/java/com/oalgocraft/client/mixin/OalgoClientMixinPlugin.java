@@ -21,7 +21,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.client.mixin.AdAstraParticlesMixin",
             "com.oalgocraft.client.mixin.AdAstraPlanetsScreenMixin",
             "com.oalgocraft.client.mixin.AdAstraRocketMixin",
-            "com.oalgocraft.client.mixin.AdAstraSuitTankAccessor");
+            "com.oalgocraft.client.mixin.AdAstraShiftMixin",
+            "com.oalgocraft.client.mixin.AdAstraSuitTankAccessor",
+            "com.oalgocraft.client.mixin.AdAstraTooltipsMixin");
     private static final String SEEDGEN_GPU_FALLBACK_MIXIN = "com.oalgocraft.client.mixin.SeedGenGpuFallbackGuardMixin";
     private static final String JEI_ASYNC_THROTTLE_MIXIN = "com.oalgocraft.client.mixin.JeiAsyncStartThrottleMixin";
     private static final String JEI_PLUGIN_PACE_MIXIN = "com.oalgocraft.client.mixin.JeiPluginCallerPaceMixin";
