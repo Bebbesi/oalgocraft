@@ -106,7 +106,7 @@ _version = 6
 				# If true LODs will fade away as you get closer to them. 
 				# If false LODs will cut off abruptly at a set distance from the camera. 
 				# This setting is affected by the vanilla overdraw prevention config.
-				ditherDhFade = false
+				ditherDhFade = true
 				#
 				# How should vanilla Minecraft fade into Distant Horizons LODs? 
 				# 
@@ -121,7 +121,7 @@ _version = 6
 				#     '0' equals to Vanilla Biome Blending of '1x1' or 'OFF', 
 				#     '1' equals to Vanilla Biome Blending of '3x3', 
 				#     '2' equals to Vanilla Biome Blending of '5x5'...
-				lodBiomeBlending = 0
+				lodBiomeBlending = 1
 				#
 				# How bright LOD colors are. 
 				# 
@@ -157,7 +157,7 @@ _version = 6
 				expandDistantBeacons = true
 				#
 				# If true LOD clouds will be rendered.
-				enableCloudRendering = true
+				enableCloudRendering = false
 				#
 				# False = DH will render a single layer of clouds, like vanilla Minecraft. 
 				# True = DH will render 3 layers of clouds at different heights.
@@ -971,20 +971,20 @@ _version = 6
 	# Prefix of the level keys sent to the clients.
 	# If the mod is running behind a proxy, each backend should use a unique value.
 	# If this value is empty, level key will be based on the server's seed hash.
-	levelKeyPrefix = "v6"
+	levelKeyPrefix = "v7"
 	#
 	# How many LOD generation requests per second should a client send? 
 	# Also limits the number of client requests allowed to stay in the server's queue.
 	generationRequestRateLimit = 80
 	#
 	# Defines the distance allowed to generate around the player.
-	maxGenerationRequestDistance = 256
+	maxGenerationRequestDistance = 384
 	#
 	# If true, clients will receive real-time LOD updates for chunks outside the client's render distance.
 	enableRealTimeUpdates = true
 	#
 	# Defines the distance the player will receive updates around.
-	realTimeUpdateDistanceRadiusInChunks = 32
+	realTimeUpdateDistanceRadiusInChunks = 64
 	#
 	# If true, clients will receive updated LODs when joining or loading new LODs.
 	synchronizeOnLoad = true
