@@ -1,0 +1,11 @@
+{
+  "id": "port-26-creative-inventory-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when the creative inventory opens",
+  "description": "The patch of #798 added every item of Create: Dreams n' Desires to its creative tab. Registrate already fills that tab. NeoForge refuses an item that is in the tab twice, so the game crashed when a player in creative mode opened the inventory. The step is gone, and the script takes the extra code out of jars that have it.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Create suite jars that were patched with the first version have to be patched again."
+}

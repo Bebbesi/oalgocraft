@@ -321,52 +321,34 @@ public class CreateSuiteV25Patcher {
     static Map<String, ClassPatch> buildMainPatches() {
         Map<String, ClassPatch> m = new LinkedHashMap<>();
 
-        // 1. DnDesires: populate BASE_TAB in DesiresCreativeTabs.addCreative
+        // 1. DnDesires: leave DesiresCreativeTabs.addCreative alone. Registrate already fills BASE_TAB, and this method only
+        // takes BurstPackageItem out. The first version of this patch added every item here too. NeoForge refuses an item
+        // that is already in the tab, so the game crashed when the creative inventory opened. Undo it in patched jars.
         m.put("dev/lopyluna/dndesires/register/DesiresCreativeTabs.class", (cn, orig) -> {
             MethodNode mn = findMethod(cn, "addCreative", "(Lnet/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent;)V");
             if (mn == null) return new PatchResult("FAIL", orig, "missing addCreative");
-            if (hasMethodCall(mn, Opcodes.INVOKEVIRTUAL,
-                    "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent",
-                    "accept", "(Lnet/minecraft/world/level/ItemLike;)V")) {
-                return new PatchResult("ALREADY", orig, "BASE_TAB already accepts items");
-            }
-            // Find: aload 4; instanceof BurstPackageItem; ifeq target
             for (AbstractInsnNode n : mn.instructions.toArray()) {
-                if (n instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.INSTANCEOF
-                        && ti.desc.equals("dev/lopyluna/dndesires/content/items/packages/BurstPackageItem")) {
-                    AbstractInsnNode jmp = nextReal(ti);
-                    if (jmp instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IFEQ) {
-                        LabelNode skipAccept = ji.label;
-                        // Locate var 4 slot (obj) before instanceof
-                        AbstractInsnNode prev = prevReal(ti);
-                        if (!(prev instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ALOAD)) continue;
-                        int objSlot = vi.var;
-                        // Frame at skipAccept (where loop jumps to goto back to hasNext)
-                        Frame<BasicValue> fr = frameAt(cn, mn, skipAccept);
-                        if (fr == null) return new PatchResult("FAIL", orig, "no frame at skipAccept");
-                        LabelNode acceptCheck = new LabelNode();
-                        ji.label = acceptCheck;
-                        InsnList ins = new InsnList();
-                        ins.add(acceptCheck);
-                        ins.add(buildFNewFrame(fr, new Object[0]));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, objSlot));
-                        ins.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/minecraft/world/item/Item"));
-                        ins.add(new JumpInsnNode(Opcodes.IFEQ, skipAccept));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, objSlot));
-                        ins.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/item/Items", "AIR", "Lnet/minecraft/world/item/Item;"));
-                        ins.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, skipAccept));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, objSlot));
-                        ins.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/item/Item"));
-                        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent",
-                                "accept", "(Lnet/minecraft/world/level/ItemLike;)V", false));
-                        mn.instructions.insertBefore(skipAccept, ins);
-                        return new PatchResult("PATCHED", emitVerified(cn, cn.name), "populated BASE_TAB items (skipping BurstPackageItem/AIR)");
+                if (!(n instanceof MethodInsnNode accept && accept.name.equals("accept")
+                        && accept.owner.equals("net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent"))) continue;
+                for (AbstractInsnNode c : mn.instructions.toArray()) {
+                    if (!(c instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.INSTANCEOF
+                            && ti.desc.equals("dev/lopyluna/dndesires/content/items/packages/BurstPackageItem")
+                            && nextReal(ti) instanceof JumpInsnNode ji)) continue;
+                    AbstractInsnNode end = accept.getNext();
+                    while (end != null && !(end instanceof LabelNode)) end = end.getNext();
+                    if (end == null) return new PatchResult("FAIL", orig, "no label after accept");
+                    AbstractInsnNode from = ji.label;
+                    ji.label = (LabelNode) end;
+                    while (from != end) {
+                        AbstractInsnNode next = from.getNext();
+                        mn.instructions.remove(from);
+                        from = next;
                     }
+                    return new PatchResult("PATCHED", emitVerified(cn, cn.name), "removed the second copy of the BASE_TAB items");
                 }
+                return new PatchResult("FAIL", orig, "BurstPackageItem check not found");
             }
-            return new PatchResult("FAIL", orig, "pattern not found in addCreative");
+            return new PatchResult("ALREADY", orig, "BASE_TAB is filled by Registrate only");
         });
 
         // 2. Copycats CatMixin: remove foreign SynchedEntityData.defineId on Cat
