@@ -696,10 +696,11 @@ class NonTechQA:
         target = expected.strip().lower()
         while time.monotonic() < deadline:
             try:
-                st = self.c.rpc("player.state", {})
-                actual = str(st.get("gameMode", "")).strip().lower()
-                if actual == target:
-                    return actual
+                st = self.c.rpc("player.vitals", {})
+                if st.get("ok") is not False:
+                    actual = str(st.get("gameMode", "")).strip().lower()
+                    if actual == target:
+                        return actual
             except Exception:
                 pass
             time.sleep(0.2)
@@ -707,7 +708,9 @@ class NonTechQA:
 
     def compute_forward_target(self, distance: float = 16.0) -> dict[str, float]:
         try:
-            st = self.c.rpc("player.state", {})
+            st = self.c.rpc("player.vitals", {})
+            if st.get("ok") is False:
+                return {"x": 0.0, "y": float(DEFAULT_FLOOR_Y) + 1.62, "z": -distance}
             pos = st.get("position") or st.get("pos") or {}
             px = float(pos.get("x", 0.0))
             py = float(pos.get("eyeY", float(pos.get("y", DEFAULT_FLOOR_Y)) + 1.62))
