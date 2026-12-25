@@ -10,7 +10,7 @@
   "tags": [
     "age_15"
   ],
-  "autofocus_id": "22DB530CBDBF831F",
+  "autofocus_id": "0FDAD90A41D397C4",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -148,6 +148,15 @@
       "rewards": [
         {
           "id": "4B73F37FC3A236C6",
+          "type": "item",
+          "item": {
+            "id": "goety:ectoplasm",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "5BC3A4BCBD6CCD59",
           "type": "xp",
           "xp": 205
         }
@@ -219,6 +228,15 @@
       "rewards": [
         {
           "id": "38E581BE42C1ECD6",
+          "type": "item",
+          "item": {
+            "id": "goety:dark_fabric",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4AB9846DE039534C",
           "type": "xp",
           "xp": 168
         }
@@ -250,6 +268,15 @@
       "rewards": [
         {
           "id": "20F1DC6CF4866AA9",
+          "type": "item",
+          "item": {
+            "id": "goety:dark_fabric",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6C7D693549941E2F",
           "type": "xp",
           "xp": 168
         }
@@ -281,6 +308,14 @@
       "rewards": [
         {
           "id": "11B7503C5D5E3193",
+          "type": "item",
+          "item": {
+            "id": "minecraft:totem_of_undying",
+            "count": 1
+          }
+        },
+        {
+          "id": "5E4077EE77440F51",
           "type": "xp",
           "xp": 255
         }
@@ -375,6 +410,14 @@
       "rewards": [
         {
           "id": "72E7FDA8CB0FE8E3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:totem_of_undying",
+            "count": 1
+          }
+        },
+        {
+          "id": "3DAAE22800BC7FCE",
           "type": "xp",
           "xp": 255
         }
@@ -437,6 +480,15 @@
       "rewards": [
         {
           "id": "513C42C8BC90C6B2",
+          "type": "item",
+          "item": {
+            "id": "goety:cursed_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "05498B8CB486B8C3",
           "type": "xp",
           "xp": 205
         }
@@ -593,9 +645,10 @@
           "id": "4A601FC03D8876EA",
           "type": "item",
           "item": {
-            "id": "cataclysm:ignitium_block",
+            "id": "cataclysm:ancient_metal_ingot",
             "count": 1
-          }
+          },
+          "count": 4
         },
         {
           "id": "7F846D419C616A28",
@@ -702,6 +755,15 @@
       "rewards": [
         {
           "id": "38E9F20D853423A5",
+          "type": "item",
+          "item": {
+            "id": "goety:shadow_essence",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "14C6B45A0E01490A",
           "type": "xp",
           "xp": 202
         }
@@ -717,7 +779,8 @@
         "count": 1
       },
       "dependencies": [
-        "68021028BD769190"
+        "68021028BD769190",
+        "170270D62301DED1"
       ],
       "tasks": [
         {
@@ -734,6 +797,15 @@
       "rewards": [
         {
           "id": "0E8B217773D98ABD",
+          "type": "item",
+          "item": {
+            "id": "goety:shadow_essence",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2F6DF2AA2EBC8F78",
           "type": "xp",
           "xp": 202
         }
@@ -745,7 +817,7 @@
       "y": 5.8,
       "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:abyssal_ingot",
+        "id": "oalgocraft:attunement_age15",
         "count": 1
       },
       "dependencies": [
@@ -756,16 +828,24 @@
           "id": "7A1B21C859EF2575",
           "type": "item",
           "item": {
-            "id": "oalgocraft:abyssal_ingot",
+            "id": "oalgocraft:attunement_age15",
             "count": 1
           },
-          "count": 8,
           "consume_items": false
         }
       ],
       "rewards": [
         {
           "id": "6579FB0DB1B4A786",
+          "type": "item",
+          "item": {
+            "id": "goety:shadow_essence",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "0DBC57F72239A78D",
           "type": "xp",
           "xp": 202
         }

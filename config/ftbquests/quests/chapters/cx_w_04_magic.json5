@@ -61,6 +61,14 @@
           "id": "6B92F5BAF4B62B96",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "582A16CAEA24F245",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 6
+          }
         }
       ]
     },
@@ -94,6 +102,14 @@
           "id": "26A51B1D4363D6C2",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "3BDD7A0C0516E1F0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -127,6 +143,14 @@
           "id": "3880C45AA30CA6F8",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "72BCE3F594EAB46C",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -160,6 +184,14 @@
           "id": "483273BADEFE6FAE",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "2AEA6E85D8116D5B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 4
+          }
         }
       ]
     },
@@ -193,6 +225,14 @@
           "id": "0A73726F60CDAD0D",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "27A3F852DD5F6D83",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -226,6 +266,14 @@
           "id": "5A7902C5BE235BE8",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "34AC574FB843B92A",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -259,6 +307,14 @@
           "id": "3AB7C6B4A6474C1B",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "37C3FD727277D90C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -292,6 +348,14 @@
           "id": "6052FF71C2AD627D",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "0DCDC17E2F72C7C0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -325,6 +389,14 @@
           "id": "1B20636FBE46D144",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "1486F2C85D2B639D",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -391,6 +463,14 @@
           "id": "738C3931CA5DE829",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "00AF08C8771703C3",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -424,6 +504,14 @@
           "id": "062B52B8EB975853",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "0FF9C54EC22194D5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 6
+          }
         }
       ]
     },
@@ -457,6 +545,14 @@
           "id": "1BD6A92F6B3CECA8",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "1DA030CDD4B21EBD",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 6
+          }
         }
       ]
     },
@@ -490,6 +586,14 @@
           "id": "7DC093CF5F527773",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "62D1E9F5F32ED4AC",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -523,6 +627,14 @@
           "id": "1606915E3B022521",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "2387C3778AA94B8E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 6
+          }
         }
       ]
     },
@@ -556,6 +668,14 @@
           "id": "78E4D4C2B83A1083",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "3540B5A7FA959D92",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -589,6 +709,14 @@
           "id": "3E42441B8BFEE491",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "1345413AFF39C78F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -622,6 +750,14 @@
           "id": "3ACFDC31A2CA68D8",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "59B4CF799F612D6C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -655,6 +791,14 @@
           "id": "559477D5ED570D0C",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "44CA4A5C1BC52C59",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -688,6 +832,14 @@
           "id": "2DEE12B9121E6013",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "7E05AD4EF6F74BA5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -721,6 +873,14 @@
           "id": "0B3E0B09C9D23C57",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "7D0F3A2EC7CF5017",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -754,6 +914,14 @@
           "id": "5AED0186D0EE6D2C",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "189BB7D469A14591",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -787,6 +955,14 @@
           "id": "144631B03F7F2AB0",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "239CB15459E4F291",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 4
+          }
         }
       ]
     },
@@ -820,6 +996,14 @@
           "id": "4262CA5C3B24DA0E",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "63239C1078D9D0DD",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 4
+          }
         }
       ]
     },
@@ -853,6 +1037,14 @@
           "id": "568813A726812573",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "300321DCC63164A4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -886,6 +1078,14 @@
           "id": "084D444B24DE6326",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "4F52763065956C67",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -919,6 +1119,14 @@
           "id": "795D1624055AAEBA",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "59A34D18CE71A550",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 4
+          }
         }
       ]
     },
@@ -952,6 +1160,14 @@
           "id": "4830598EA2605711",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "33698BDB2BC627ED",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -985,6 +1201,14 @@
           "id": "2E30135987E607A6",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "0810C8D9B4D26991",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1018,6 +1242,14 @@
           "id": "2021FA7BF55E4B37",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "247E0C27CA9E3A27",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1051,6 +1283,14 @@
           "id": "153F0EE301F040CD",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "22E66348303E01E7",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1084,6 +1324,14 @@
           "id": "2DA8926F10ACFB7D",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "42A4EE2F666E5D8F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1117,6 +1365,14 @@
           "id": "702BB28CA8784F1C",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "720E5DDE8B5FA525",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -1150,6 +1406,14 @@
           "id": "68DB95B64C0094C3",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "430BD8478E8191F1",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -1183,6 +1447,14 @@
           "id": "11B3CC9BDCE7FC04",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "55FBCCE576F7E5BE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1216,6 +1488,14 @@
           "id": "3E396593887ABEBD",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "15A146607571E57E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1249,6 +1529,14 @@
           "id": "6F208449027E569B",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "22E32F3EA536AA79",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1282,6 +1570,14 @@
           "id": "38C036515CA48DAF",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "591661D3F63289F1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1315,6 +1611,14 @@
           "id": "1C7848BC00D0F15D",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "19AA8F0DF15EC3AF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 4
+          }
         }
       ]
     },
@@ -1348,6 +1652,14 @@
           "id": "4130E50E8418B98D",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "4C246CDACC6BBA4A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 4
+          }
         }
       ]
     },
@@ -1381,6 +1693,14 @@
           "id": "375DFE2BA0965F37",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "605E80ED0D896574",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     },
@@ -1414,6 +1734,14 @@
           "id": "3C1864821E641D27",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "505A6CC8D62EA81D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1447,6 +1775,14 @@
           "id": "542209C2018D7CCE",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "1474495D33C26A88",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1480,6 +1816,14 @@
           "id": "71968FB4B152383A",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "58DEEE26F35364B8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1513,6 +1857,14 @@
           "id": "2F93628F55B13ACD",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "37C7E249FAE204F3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1546,6 +1898,14 @@
           "id": "179F57BF9B376141",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "79CBC438FE484749",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1579,6 +1939,14 @@
           "id": "7884FC77F176BE37",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "7F420AE12513BFCF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1612,6 +1980,14 @@
           "id": "49A1C10DD9F9C804",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "08DD3355F1B1FBDA",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1645,6 +2021,14 @@
           "id": "2A84174EBEEAC2F5",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "5D6CE035CFB2FD29",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1678,6 +2062,14 @@
           "id": "43B5846512D5611D",
           "type": "xp",
           "xp": 18
+        },
+        {
+          "id": "58FFF8C5ACA5F01B",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 4
+          }
         }
       ]
     }

@@ -61,6 +61,14 @@
           "id": "7DF93C8AF1978C4C",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "1EDDBF3FA4DFAE49",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
         }
       ]
     },
@@ -94,6 +102,14 @@
           "id": "5334930A08EF4EFA",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "09CF6243EEA86677",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 12
+          }
         }
       ]
     },
@@ -127,6 +143,14 @@
           "id": "2783434C6DC285BC",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "3E5B6669CE42BE34",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -160,6 +184,14 @@
           "id": "42A48090A848355D",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "3C5A06B48450DB24",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 12
+          }
         }
       ]
     },
@@ -193,6 +225,14 @@
           "id": "238802AC1BE77442",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "20C6607869409F2E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -226,6 +266,14 @@
           "id": "0232D8166385DBBC",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "13C4B799EE715992",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -259,6 +307,14 @@
           "id": "6B1324BB825278A0",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "0C913A927D3A60B7",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -292,6 +348,14 @@
           "id": "45CAE0E2B6D0C7BC",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "764B41461DC7CF6B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -325,6 +389,14 @@
           "id": "0141DB542F3B49D2",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "51335939A88271FD",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -358,6 +430,14 @@
           "id": "772010B521A0CA28",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "0A4E62F46539F76C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -391,6 +471,14 @@
           "id": "664DF66C1F30DB5A",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "637794137366C69F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 6
+          }
         }
       ]
     },
@@ -424,6 +512,14 @@
           "id": "5535C4BF5A8EB628",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "6FA8AA0A0FE6E232",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -457,6 +553,14 @@
           "id": "5D70EF27D0E6A540",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "1DFA5DC453E38192",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -490,6 +594,14 @@
           "id": "034A64E1CB7721E7",
           "type": "xp",
           "xp": 30
+        },
+        {
+          "id": "590961E0EAF82767",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 12
+          }
         }
       ]
     },
@@ -543,6 +655,14 @@
           "id": "1A763B98BBA428AF",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "0D5864F158490674",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_alloy_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -576,6 +696,14 @@
           "id": "6882C0EEDEFDDD1B",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "20E6A4C740F4E9F2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 3
+          }
         }
       ]
     },
@@ -609,6 +737,14 @@
           "id": "50F8EBE2F6F4CE69",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "15ADF8155F301605",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 3
+          }
         }
       ]
     },
@@ -642,6 +778,14 @@
           "id": "64ACD0BC5DEA0CE1",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "4EC60016939A3A26",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 3
+          }
         }
       ]
     },
@@ -675,6 +819,14 @@
           "id": "0912741656F03FA7",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "457B75AA810A909F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 16
+          }
         }
       ]
     },
@@ -708,6 +860,14 @@
           "id": "379A6E2528517E44",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "027452ADA17C9B3D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 3
+          }
         }
       ]
     },
@@ -741,6 +901,14 @@
           "id": "3DB5BDACD561B89A",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "0C16E0912FA3BBA6",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_alloy_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -774,6 +942,14 @@
           "id": "0633B113E965ADE1",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "4199374200E7193F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 16
+          }
         }
       ]
     },
@@ -807,6 +983,14 @@
           "id": "0BAFC7B4A79FC2F5",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "1BFF40AFE6B61954",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
         }
       ]
     },
@@ -840,6 +1024,14 @@
           "id": "4D36EBA3B9452B0F",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "4CFE256CB84220E3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
         }
       ]
     },
@@ -873,6 +1065,14 @@
           "id": "1ED8666BF39A7364",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "72426B93300950BE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
         }
       ]
     },
@@ -906,6 +1106,14 @@
           "id": "5E0DEB3A0F54BDD0",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "4BCDDC13A7C0E9C8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 3
+          }
         }
       ]
     },
@@ -939,6 +1147,14 @@
           "id": "08410AB874AAA7C0",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "30B7B60B3E70CB01",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -972,6 +1188,14 @@
           "id": "6DF1642E4DE08C14",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "49D6BF39FF194290",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1025,6 +1249,14 @@
           "id": "3E149BFCAC976C8E",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "6D0E3AC07D71FDBB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1058,6 +1290,14 @@
           "id": "2FE0CCFBA53350ED",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "0AA4220AD2575796",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
         }
       ]
     },
@@ -1091,6 +1331,14 @@
           "id": "0E46C06D83082BA1",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "70C5F5D5ADB3182C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 16
+          }
         }
       ]
     },
@@ -1124,6 +1372,14 @@
           "id": "0C32C83DBAAF1333",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "7E56A5FD0D0E1953",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1157,6 +1413,14 @@
           "id": "0631E084DD6B7766",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "18C64A136B40F51F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:echo_shard",
+            "count": 4
+          }
         }
       ]
     },
@@ -1190,6 +1454,14 @@
           "id": "714304DBD6802716",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "0E3E3D7B2246E83B",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 3
+          }
         }
       ]
     },
@@ -1223,6 +1495,14 @@
           "id": "7326709A554B9122",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "633C69E60D81B49F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:echo_shard",
+            "count": 4
+          }
         }
       ]
     },
@@ -1256,6 +1536,14 @@
           "id": "1DAE6432F568BA5E",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "310E7D23EB05082B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:echo_shard",
+            "count": 4
+          }
         }
       ]
     },
@@ -1289,6 +1577,14 @@
           "id": "5E0D097B769F1AF9",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "487BD087E7B77295",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
         }
       ]
     },
@@ -1322,6 +1618,14 @@
           "id": "585023AD65219888",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "709ABCFEAAE2AF19",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 16
+          }
         }
       ]
     },
@@ -1355,6 +1659,14 @@
           "id": "6DC720EDBA7224AD",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "4C6A7CE342DE2343",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1388,6 +1700,14 @@
           "id": "417879D81FADB02A",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "65FC53567B124577",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1421,6 +1741,14 @@
           "id": "0536CA96F3559F0B",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "286AC357EC0E8516",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
         }
       ]
     },
@@ -1454,6 +1782,14 @@
           "id": "26077FE2D2394417",
           "type": "xp",
           "xp": 34
+        },
+        {
+          "id": "672717AE7D2FA0BE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:echo_shard",
+            "count": 4
+          }
         }
       ]
     },
@@ -1507,6 +1843,14 @@
           "id": "6CCE9F7F460E1264",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "313FFE1C591A32AE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1540,6 +1884,14 @@
           "id": "194E3127FCF04FBE",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "4CD1C5E67CCFB965",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1573,6 +1925,14 @@
           "id": "4B0C9AA962039717",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "0DD78D4A31280936",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 2
+          }
         }
       ]
     },
@@ -1606,6 +1966,14 @@
           "id": "3455361C0D6C491D",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "44F115E509F88890",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 24
+          }
         }
       ]
     },
@@ -1639,6 +2007,14 @@
           "id": "78CBBC56C70B16D2",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "66AB73F04C47ED34",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 24
+          }
         }
       ]
     },
@@ -1672,6 +2048,14 @@
           "id": "07836231A35BF939",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "086E7BBDCFB378DB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 24
+          }
         }
       ]
     },
@@ -1705,6 +2089,14 @@
           "id": "5BA4419D7F48D004",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "6710FD652DCB7AE3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 2
+          }
         }
       ]
     },
@@ -1738,6 +2130,14 @@
           "id": "12D06DC2BEA4A6EA",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "4009C732DED32785",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 8
+          }
         }
       ]
     },
@@ -1771,6 +2171,14 @@
           "id": "293F2F55836538B2",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "4DFFC4DE51D665ED",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1804,6 +2212,14 @@
           "id": "5691A52EC5B46A82",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "33AE2A0DCED24314",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 2
+          }
         }
       ]
     },
@@ -1837,6 +2253,14 @@
           "id": "6736A581CA42934F",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "25FAB42010BD5C9A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 24
+          }
         }
       ]
     },
@@ -1870,6 +2294,14 @@
           "id": "75D0F0445ED91A08",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "138D494486F2ADDF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 24
+          }
         }
       ]
     },
@@ -1903,6 +2335,14 @@
           "id": "6B1944EF86779E86",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "519B1C17BE8CE841",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 8
+          }
         }
       ]
     },
@@ -1936,6 +2376,14 @@
           "id": "5548EF5CC9C95DF2",
           "type": "xp",
           "xp": 36
+        },
+        {
+          "id": "11CE60507D7E9794",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 4
+          }
         }
       ]
     }

@@ -61,6 +61,14 @@
           "id": "6F948296D1C6F8E5",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "0CA9EA611B349A19",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -94,6 +102,14 @@
           "id": "7FC1E6C777B99EAF",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "14575E09CF9FFED9",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -127,6 +143,14 @@
           "id": "15D5EAFB2488C497",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "0EB1B61C196D48F5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 2
+          }
         }
       ]
     },
@@ -160,6 +184,14 @@
           "id": "30C7FA74CA8C88B7",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "24E80E9211B5A913",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 2
+          }
         }
       ]
     },
@@ -193,6 +225,14 @@
           "id": "363F9E9BDBEF0204",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "0C71CBBB5B321AC2",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -226,6 +266,14 @@
           "id": "312F960F1748CA74",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "0A8AF6D9A802E474",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -259,6 +307,14 @@
           "id": "7A1666834EC5A4C8",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "4B90A78C9B96182F",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -292,6 +348,14 @@
           "id": "3B6DF6EAC6341F35",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "29DDBA9257CD491C",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -325,6 +389,14 @@
           "id": "09010890E95D6CA8",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "1DE0112BC62CF33C",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -358,6 +430,14 @@
           "id": "5A64EF9FBE0B1B73",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "5DD26D5E66614CD9",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -391,6 +471,14 @@
           "id": "14C8DC385A8843D5",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "04A86840FFB2AEF3",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -424,6 +512,14 @@
           "id": "4C7B3CBA749295FF",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "64CE9673FEBDABA0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -457,6 +553,14 @@
           "id": "3DA6584247657D08",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "10F2F11A950E9802",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -490,6 +594,14 @@
           "id": "1CE4EDACB624AE5A",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "69C4DDAAFF9E629D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -523,6 +635,14 @@
           "id": "31EF21D43D81F4CA",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "30C21E3E94F7C43C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 2
+          }
         }
       ]
     },
@@ -556,6 +676,14 @@
           "id": "6E2D1CCD4DA1B77A",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "0B4081EC0B1E73D9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -589,6 +717,14 @@
           "id": "6C2537A736AD634F",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "1E30344E47214518",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -622,6 +758,14 @@
           "id": "726DCB98E023BA37",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "596ED85E113C4D02",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -655,6 +799,14 @@
           "id": "0AEDA3B11E8F0329",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "7DAA6EE6AF1C3D8A",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -688,6 +840,14 @@
           "id": "4B285F9178F27E6B",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "34D1B8C97341FC4E",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -721,6 +881,14 @@
           "id": "178F11FBFAFE9816",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "02EECC8CC91D1183",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 2
+          }
         }
       ]
     },
@@ -754,6 +922,14 @@
           "id": "040331D83D4CF4CC",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "0CD06D83B7EA6D79",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -787,6 +963,14 @@
           "id": "257776C69ED2A9C7",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "637469C4460B05E1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 2
+          }
         }
       ]
     },
@@ -820,6 +1004,14 @@
           "id": "525972C478C62AC9",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "04106F750C1F3AFB",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -853,6 +1045,14 @@
           "id": "07CD5295159A55A6",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "4B12D02F33E0A802",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 2
+          }
         }
       ]
     },
@@ -906,6 +1106,14 @@
           "id": "34D6B1D6260D4DA9",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "590241E6D6D14372",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 3
+          }
         }
       ]
     },
@@ -939,6 +1147,14 @@
           "id": "78EA4861E1AF9019",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "779AC9777ADEE45B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 8
+          }
         }
       ]
     },
@@ -972,6 +1188,14 @@
           "id": "28EC09380857E9BF",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "732BFA73D6A03261",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
         }
       ]
     },
@@ -1005,6 +1229,14 @@
           "id": "616241C0E3929D13",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "4830E758087222C8",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1038,6 +1270,14 @@
           "id": "4BA73FE3C72E3363",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "67A71B783A864B18",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
         }
       ]
     },
@@ -1071,6 +1311,14 @@
           "id": "5B4908C51FFEC55D",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "49163D4F7760BE05",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
         }
       ]
     },
@@ -1104,6 +1352,14 @@
           "id": "1A48CF2FE3619B83",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "7C1560E49A63D830",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 8
+          }
         }
       ]
     },
@@ -1137,6 +1393,14 @@
           "id": "6081E10225A6787F",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "22270569B360F0B8",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1170,6 +1434,14 @@
           "id": "61DB231BEBFD15BF",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "195691AE05701F4F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
         }
       ]
     },
@@ -1203,6 +1475,14 @@
           "id": "757A5D6AC28015CE",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "5C164EC9ECD3F66E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 3
+          }
         }
       ]
     },
@@ -1236,6 +1516,14 @@
           "id": "33E9E5B494975D60",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "5B5ECD741B0859F7",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 8
+          }
         }
       ]
     },
@@ -1269,6 +1557,14 @@
           "id": "0CD2B316DCDBEA64",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "2258B164EFC404D4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 8
+          }
         }
       ]
     },
@@ -1302,6 +1598,14 @@
           "id": "1CE5D6BD78801CA1",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "464D917360D3226F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 8
+          }
         }
       ]
     },
@@ -1335,6 +1639,14 @@
           "id": "7497CE214C24D499",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "35ED27F50331BF7D",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1368,6 +1680,14 @@
           "id": "2196FFDBA8340054",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "416AB2860C35B0B3",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1401,6 +1721,14 @@
           "id": "40E60C8A21C4D9C3",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "1804B249315B4C49",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 8
+          }
         }
       ]
     },
@@ -1434,6 +1762,14 @@
           "id": "51E7FD45A5AEDC36",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "50F14322246D0AFE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 8
+          }
         }
       ]
     },
@@ -1467,6 +1803,14 @@
           "id": "0A39D5A8943D8568",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "5031D81A7713A173",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 8
+          }
         }
       ]
     },
@@ -1500,6 +1844,14 @@
           "id": "737DC78955F0F561",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "0A18934100FEE2F1",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1533,6 +1885,14 @@
           "id": "692BA05F046E8621",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "0930F72ADD360DBA",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1566,6 +1926,14 @@
           "id": "663913B9507571BF",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "1E8C2C51AAA635D4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 3
+          }
         }
       ]
     },
@@ -1599,6 +1967,14 @@
           "id": "32C6AE6E39F7AD41",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "71DF4BB4F366638C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
         }
       ]
     },
@@ -1632,6 +2008,14 @@
           "id": "293DB7D7F973E402",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "758A267BCDEF7847",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 8
+          }
         }
       ]
     },
@@ -1665,6 +2049,14 @@
           "id": "0C75D1A98E94F525",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "3ABDC286D6C8DCD8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
         }
       ]
     },
@@ -1698,6 +2090,14 @@
           "id": "52EBF2F4F7820029",
           "type": "xp",
           "xp": 16
+        },
+        {
+          "id": "6E0CD8BD51AC333D",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     }

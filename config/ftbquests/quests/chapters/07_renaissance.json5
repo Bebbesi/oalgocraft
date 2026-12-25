@@ -10,7 +10,7 @@
   "tags": [
     "age_07"
   ],
-  "autofocus_id": "01344C9C85910A2D",
+  "autofocus_id": "45FB9D3778A3CE97",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "70DED0605822BEC1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "6B33F7171770D769",
           "type": "xp",
           "xp": 109
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "684FBA3FEB91150F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "7D297AA87F402132",
           "type": "xp",
           "xp": 88
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "06AC9C10FAAF3286",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "52D61E8784FF86F8",
           "type": "xp",
           "xp": 88
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "635AA1C9E9AEF358",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_berry_pie",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3DDC6160D79585CB",
           "type": "xp",
           "xp": 135
         }
@@ -376,6 +412,15 @@
       "rewards": [
         {
           "id": "6B08F66C2D84001A",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_berry_pie",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2EC9593BE51CBC60",
           "type": "xp",
           "xp": 135
         }
@@ -438,6 +483,15 @@
       "rewards": [
         {
           "id": "6ECABC27AAF5B7AE",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:common_ink",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "05D3D6DF8F9BB096",
           "type": "xp",
           "xp": 109
         }
@@ -704,6 +758,15 @@
       "rewards": [
         {
           "id": "4E4A2DB8CE94AE6F",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "647E55ABDE242A4E",
           "type": "xp",
           "xp": 106
         }
@@ -735,6 +798,15 @@
       "rewards": [
         {
           "id": "6DD323FBCDEA223E",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "55996D7967D7117A",
           "type": "xp",
           "xp": 106
         }
@@ -766,6 +838,15 @@
       "rewards": [
         {
           "id": "046F85A8BCE2C4CE",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:source_gem",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "0FE91B3496D2B0A0",
           "type": "xp",
           "xp": 106
         }
@@ -857,7 +938,7 @@
       "y": 8.2,
       "shape": "diamond",
       "icon": {
-        "id": "irons_spellbooks:arcane_essence",
+        "id": "irons_spellbooks:wayward_compass",
         "count": 1
       },
       "size": 1.15,
@@ -875,6 +956,15 @@
       "rewards": [
         {
           "id": "5FC8F67F8FB88677",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:arcane_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "00C5451C81B3EFD1",
           "type": "xp",
           "xp": 150
         }

@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età Divina",
       "description": [
         "Every expedition in the Divine Age starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across sacred groves and spirit altars."
       ],
       "description_it": [
         "Ogni spedizione nell'Età Divina inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra boschi sacri e altari spirituali."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare charge an aura cache",
+          "title": "Charge an aura cache",
           "title_it": "Carica una riserva d'aura",
           "item": "naturesaura:aura_cache",
           "count": 1
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età Divina",
       "description": [
         "Celestial gold is the defining material of the Divine Age.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile celestial gold to outfit your workshops across sacred groves and spirit altars."
       ],
       "description_it": [
         "Materiale simbolo dell'Età Divina: l'oro celeste.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula l'oro celeste per equipaggiare le officine tra boschi sacri e altari spirituali."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x celestial gold",
-          "title_it": "Raccogli 4x l'oro celeste",
+          "title_it": "Raccogli 4 lingotti d'oro celeste",
           "item": "oalgocraft:celestial_gold_ingot",
           "count": 4
         }
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età Divina",
       "description": [
         "Forge the Celestial Gold pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for sacred groves and spirit altars."
       ],
       "description_it": [
         "Forgia il Piccone d'Oro Celeste per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per boschi sacri e altari spirituali."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "mysticalagriculture:prosperity_shard",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 181
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età Divina",
       "description": [
         "The Celestial Gold axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Celestial Gold armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia d'Oro Celeste abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura d'Oro Celeste e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età Divina",
       "description": [
         "Use the Celestial Gold shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around sacred groves and spirit altars."
       ],
       "description_it": [
         "Usa la Pala d'Oro Celeste per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra boschi sacri e altari spirituali."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "naturesaura:infused_iron",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 148
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età Divina",
       "description": [
         "Till productive farmland and clear leaves with the Celestial Gold hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Divine Age food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa d'Oro Celeste.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età Divina."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "naturesaura:infused_iron",
+          "count": 3
+        },
+        {
           "type": "xp",
           "amount": 148
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Divine Age",
       "subtitle_it": "Combattimento · Età Divina",
       "description": [
-        "A sharp Celestial Gold blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Celestial Gold blade is essential before facing valkyrie trials and divine duels.",
+        "Pair it with Celestial Gold armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama d'Oro Celeste affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama d'Oro Celeste affilata è indispensabile contro prove delle valchirie e duelli divini.",
+        "Abbinala all'armatura d'Oro Celeste e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 16
+        },
+        {
           "type": "xp",
           "amount": 225
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Divine Age",
       "subtitle_it": "Arma Facoltativa · Età Divina",
       "description": [
-        "The Celestial Gold spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Celestial Gold spear trades sweeping cuts for safer reach against valkyrie trials and divine duels.",
+        "Use its extended range to control chokepoints across sacred groves and spirit altars."
       ],
       "description_it": [
-        "La Lancia d'Oro Celeste offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia d'Oro Celeste offre portata superiore per tenere a distanza prove delle valchirie e duelli divini.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra boschi sacri e altari spirituali."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Divine Age",
       "subtitle_it": "Armatura 1/4 · Età Divina",
       "description": [
-        "Start the Celestial Gold armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Celestial Gold armor set by shielding your head against valkyrie trials and divine duels.",
+        "Completing all four Celestial Gold pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura d'Oro Celeste proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura d'Oro Celeste proteggendo la testa contro prove delle valchirie e duelli divini.",
+        "Completare tutti e quattro i pezzi d'Oro Celeste prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Divine Age",
       "subtitle_it": "Armatura 2/4 · Età Divina",
       "description": [
-        "The Celestial Gold chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Celestial Gold chestplate supplies the core defense of your Divine Age kit.",
+        "Consider enchanting it before pushing deep into sacred groves and spirit altars."
       ],
       "description_it": [
-        "La Corazza d'Oro Celeste garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza d'Oro Celeste fornisce la difesa principale del tuo kit dell'Età Divina.",
+        "Valuta di incantarla prima di spingerti a fondo tra boschi sacri e altari spirituali."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 225
         }
@@ -416,12 +441,12 @@
       "subtitle": "Armor 3/4 · Divine Age",
       "subtitle_it": "Armatura 3/4 · Età Divina",
       "description": [
-        "Reinforce your stance with Celestial Gold leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Celestial Gold leggings before confronting valkyrie trials and divine duels.",
+        "Only the Celestial Gold boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali d'Oro Celeste prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali d'Oro Celeste prima di affrontare prove delle valchirie e duelli divini.",
+        "Mancano solo gli Stivali d'Oro Celeste per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -451,12 +476,12 @@
       "subtitle": "Armor 4/4 · Divine Age",
       "subtitle_it": "Armatura 4/4 · Età Divina",
       "description": [
-        "Complete the Celestial Gold armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Celestial Gold armor set to stand firm against valkyrie trials and divine duels.",
+        "Together with your Celestial Gold sword, this unlocks the Divine Age boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura d'Oro Celeste e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura d'Oro Celeste per resistere contro prove delle valchirie e duelli divini.",
+        "Insieme alla Spada d'Oro Celeste, sblocca lo scontro col guardiano dell'Età Divina."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -473,6 +498,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "naturesaura:sky_ingot",
+          "count": 4
+        },
         {
           "type": "xp",
           "amount": 181
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Divine Age",
       "subtitle_it": "Scorte Facoltative · Età Divina",
       "description": [
-        "Stock proper Divine Age rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Divine Age rations to sustain long outings through sacred groves and spirit altars.",
+        "Balanced meals grant stronger Nourished buffs when facing valkyrie trials and divine duels."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età Divina per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età Divina per sostenere lunghe uscite tra boschi sacri e altari spirituali.",
+        "Pasti variati potenziano i bonus di Nourished contro prove delle valchirie e duelli divini."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età Divina",
       "description": [
         "Upgrade your workshop logistics with Divine Age storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across sacred groves and spirit altars."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Divina.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra boschi sacri e altari spirituali."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età Divina",
       "description": [
         "Set up repeatable Divine Age production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating celestial gold workflows pays off across sacred groves and spirit altars."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Divina per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a l'oro celeste ripaga subito tra boschi sacri e altari spirituali."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -650,11 +680,11 @@
       "subtitle": "Dimension · Divine Age",
       "subtitle_it": "Dimensione · Età Divina",
       "description": [
-        "Cross into The Celestial Realm once your gear is ready for tougher encounters.",
+        "Cross into The Celestial Realm once your gear is ready for valkyrie trials and divine duels.",
         "Scout resources and landmarks unique to this Divine Age dimension."
       ],
       "description_it": [
-        "Attraversa il portale verso il Regno Celeste quando il tuo equipaggiamento è pronto.",
+        "Attraversa il portale verso il Regno Celeste quando sei pronto contro prove delle valchirie e duelli divini.",
         "Scopri risorse e strutture uniche di questa dimensione dell'Età Divina."
       ],
       "category": "Exploration",
@@ -692,12 +722,12 @@
       "subtitle": "Step 1/5 · Divine Age",
       "subtitle_it": "Passo 1/5 · Età Divina",
       "description": [
-        "Step 1 of 5 along the Divine Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Harvest Inferium Essence from ore or mystical crops to begin resource agriculture.",
+        "Combine essences with an Infusion Crystal to climb through higher seed tiers."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età Divina.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Raccogli Essenza di Inferium da minerali o colture mistiche per avviare le coltivazioni.",
+        "Combinala con un Cristallo d'Infusione per salire ai gradi successivi."
       ],
       "category": "Research",
       "mandatory": true,
@@ -728,12 +758,12 @@
       "subtitle": "Step 2/5 · Divine Age",
       "subtitle_it": "Passo 2/5 · Età Divina",
       "description": [
-        "Step 2 of 5 along the Divine Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Prosperity Shards craft seed bases and infusion pedestals for Mystical Agriculture.",
+        "Fortune pickaxes dramatically increase yields from surface and deepslate veins."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età Divina.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "I Frammenti di Prosperità creano basi per semi e piedistalli di Mystical Agriculture.",
+        "Un piccone con Fortuna aumenta molto la resa delle vene."
       ],
       "category": "Research",
       "mandatory": true,
@@ -752,6 +782,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "occultism:iesnium_ingot",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 178
         }
@@ -764,12 +799,12 @@
       "subtitle": "Step 3/5 · Divine Age",
       "subtitle_it": "Passo 3/5 · Età Divina",
       "description": [
-        "Step 3 of 5 along the Divine Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Arrange Sacrificial Bowls around a chalk pentacle to perform Occultism rituals.",
+        "Pair them with a Golden Sacrificial Bowl at the center to summon helpful spirits."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età Divina.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Disponi le Ciotole Sacrificali attorno a un pentacolo di gesso per i rituali Occultism.",
+        "Abbinale a una Ciotola Dorata al centro per evocare spiriti alleati."
       ],
       "category": "Research",
       "mandatory": true,
@@ -788,6 +823,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "occultism:iesnium_ingot",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 178
         }
@@ -800,12 +840,12 @@
       "subtitle": "Step 4/5 · Divine Age",
       "subtitle_it": "Passo 4/5 · Età Divina",
       "description": [
-        "Step 4 of 5 along the Divine Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Toss diamonds into Spiritfire to attune gems for dimensional storage and foliots.",
+        "Spiritfire burns safely on Demon's Dream fruit without destroying your items."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età Divina.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Getta diamanti nello Spiritfire per sintonizzare gemme destinate a spiriti e archivi.",
+        "Lo Spiritfire arde sul frutto Demon's Dream senza distruggere gli oggetti."
       ],
       "category": "Research",
       "mandatory": true,
@@ -824,6 +864,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "occultism:iesnium_ingot",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 178
         }
@@ -831,31 +876,31 @@
     },
     {
       "key": "a13_step_celestial_gold",
-      "title": "Stockpile celestial gold",
-      "title_it": "Accumula oro celeste",
+      "title": "Attune to the Celestial Realm",
+      "title_it": "Sintonizzati col Regno Celeste",
       "subtitle": "Step 5/5 · Divine Age",
       "subtitle_it": "Passo 5/5 · Età Divina",
       "description": [
-        "Step 5 of 5 along the Divine Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Craft the Age 13 Attunement to stabilize your portal link to the Celestial Realm.",
+        "Carry it alongside celestial gold gear before challenging the Valkyrie Queen."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età Divina.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Forgia la Sintonizzazione dell'Età 13 per stabilizzare il portale verso il Regno Celeste.",
+        "Portala con il tuo equipaggiamento d'oro celeste prima di sfidare la Regina Valchiria."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a13_step_spirit_gem"
       ],
-      "icon": "oalgocraft:celestial_gold_ingot",
+      "icon": "oalgocraft:attunement_age13",
       "tasks": [
         {
           "type": "item",
-          "title": "Stockpile celestial gold",
-          "title_it": "Accumula oro celeste",
-          "item": "oalgocraft:celestial_gold_ingot",
-          "count": 8
+          "title": "Attune to the Celestial Realm",
+          "title_it": "Sintonizzati col Regno Celeste",
+          "item": "oalgocraft:attunement_age13",
+          "count": 1
         }
       ],
       "rewards": [

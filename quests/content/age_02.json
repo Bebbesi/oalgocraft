@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età della Pietra",
       "description": [
         "Every expedition in the Stone Age starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across walled stone settlements and early quarries."
       ],
       "description_it": [
         "Ogni spedizione nell'Età della Pietra inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra insediamenti in pietra e prime cave."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare light the settlement",
+          "title": "Light the settlement",
           "title_it": "Illumina l'insediamento",
           "item": "minecraft:lantern",
           "count": 4
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età della Pietra",
       "description": [
         "Hardened stone is the defining material of the Stone Age.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile hardened stone to outfit your workshops across walled stone settlements and early quarries."
       ],
       "description_it": [
         "Materiale simbolo dell'Età della Pietra: la pietra temprata.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula la pietra temprata per equipaggiare le officine tra insediamenti in pietra e prime cave."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x hardened stone",
-          "title_it": "Raccogli 4x la pietra temprata",
+          "title_it": "Raccogli 4 blocchi di pietra temprata",
           "item": "minecraft:stone",
           "count": 4
         }
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età della Pietra",
       "description": [
         "Forge the Stone pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for walled stone settlements and early quarries."
       ],
       "description_it": [
         "Forgia il Piccone di Pietra per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per insediamenti in pietra e prime cave."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:coal",
+          "count": 12
+        },
+        {
           "type": "xp",
           "amount": 49
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età della Pietra",
       "description": [
         "The Stone axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Stone armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia di Pietra abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura di Pietra e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età della Pietra",
       "description": [
         "Use the Stone shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around walled stone settlements and early quarries."
       ],
       "description_it": [
         "Usa la Pala di Pietra per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra insediamenti in pietra e prime cave."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:sand",
+          "count": 16
+        },
+        {
           "type": "xp",
           "amount": 38
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età della Pietra",
       "description": [
         "Till productive farmland and clear leaves with the Stone hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Stone Age food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa di Pietra.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età della Pietra."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:sand",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 38
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Stone Age",
       "subtitle_it": "Combattimento · Età della Pietra",
       "description": [
-        "A sharp Stone blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Stone blade is essential before facing cavern ambushes and illager scouts.",
+        "Pair it with Stone armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama di Pietra affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama di Pietra affilata è indispensabile contro imboscate in caverna ed esploratori illager.",
+        "Abbinala all'armatura di Pietra e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:cooked_porkchop",
+          "count": 6
+        },
+        {
           "type": "xp",
           "amount": 60
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Stone Age",
       "subtitle_it": "Arma Facoltativa · Età della Pietra",
       "description": [
-        "The Stone spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Stone spear trades sweeping cuts for safer reach against cavern ambushes and illager scouts.",
+        "Use its extended range to control chokepoints across walled stone settlements and early quarries."
       ],
       "description_it": [
-        "La Lancia di Pietra offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia di Pietra offre portata superiore per tenere a distanza imboscate in caverna ed esploratori illager.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra insediamenti in pietra e prime cave."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Stone Age",
       "subtitle_it": "Armatura 1/4 · Età della Pietra",
       "description": [
-        "Start the Stone armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Stone armor set by shielding your head against cavern ambushes and illager scouts.",
+        "Completing all four Stone pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura di Pietra proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura di Pietra proteggendo la testa contro imboscate in caverna ed esploratori illager.",
+        "Completare tutti e quattro i pezzi di Pietra prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Stone Age",
       "subtitle_it": "Armatura 2/4 · Età della Pietra",
       "description": [
-        "The Stone chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Stone chestplate supplies the core defense of your Stone Age kit.",
+        "Consider enchanting it before pushing deep into walled stone settlements and early quarries."
       ],
       "description_it": [
-        "La Corazza di Pietra garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza di Pietra fornisce la difesa principale del tuo kit dell'Età della Pietra.",
+        "Valuta di incantarla prima di spingerti a fondo tra insediamenti in pietra e prime cave."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:cooked_porkchop",
+          "count": 3
+        },
+        {
           "type": "xp",
           "amount": 60
         }
@@ -416,12 +441,12 @@
       "subtitle": "Armor 3/4 · Stone Age",
       "subtitle_it": "Armatura 3/4 · Età della Pietra",
       "description": [
-        "Reinforce your stance with Stone leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Stone leggings before confronting cavern ambushes and illager scouts.",
+        "Only the Stone boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali di Pietra prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali di Pietra prima di affrontare imboscate in caverna ed esploratori illager.",
+        "Mancano solo gli Stivali di Pietra per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -451,12 +476,12 @@
       "subtitle": "Armor 4/4 · Stone Age",
       "subtitle_it": "Armatura 4/4 · Età della Pietra",
       "description": [
-        "Complete the Stone armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Stone armor set to stand firm against cavern ambushes and illager scouts.",
+        "Together with your Stone sword, this unlocks the Stone Age boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura di Pietra e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura di Pietra per resistere contro imboscate in caverna ed esploratori illager.",
+        "Insieme alla Spada di Pietra, sblocca lo scontro col guardiano dell'Età della Pietra."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -473,6 +498,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:golden_carrot",
+          "count": 4
+        },
         {
           "type": "xp",
           "amount": 49
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Stone Age",
       "subtitle_it": "Scorte Facoltative · Età della Pietra",
       "description": [
-        "Stock proper Stone Age rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Stone Age rations to sustain long outings through walled stone settlements and early quarries.",
+        "Balanced meals grant stronger Nourished buffs when facing cavern ambushes and illager scouts."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età della Pietra per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età della Pietra per sostenere lunghe uscite tra insediamenti in pietra e prime cave.",
+        "Pasti variati potenziano i bonus di Nourished contro imboscate in caverna ed esploratori illager."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età della Pietra",
       "description": [
         "Upgrade your workshop logistics with Stone Age storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across walled stone settlements and early quarries."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età della Pietra.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra insediamenti in pietra e prime cave."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età della Pietra",
       "description": [
         "Set up repeatable Stone Age production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating hardened stone workflows pays off across walled stone settlements and early quarries."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età della Pietra per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a la pietra temprata ripaga subito tra insediamenti in pietra e prime cave."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -645,17 +675,17 @@
     },
     {
       "key": "a02_frontier",
-      "title": "Scout the Stone Age frontier",
-      "title_it": "Esplora la frontiera (Età della Pietra)",
+      "title": "Survey elevations with an altimeter",
+      "title_it": "Rileva le quote con un altimetro",
       "subtitle": "Exploration · Stone Age",
       "subtitle_it": "Esplorazione · Età della Pietra",
       "description": [
-        "Survey biomes and structures across the Overworld during the Stone Age.",
-        "A compass anchors your route back to base after long expeditions."
+        "Reading your exact depth helps locate stone strata, caves, and early ore veins.",
+        "Pair it with lanterns when mapping deep ravines around your settlement."
       ],
       "description_it": [
-        "Esplora biomi e strutture dell'Overworld durante l'Età della Pietra.",
-        "Una bussola garantisce sempre la via del ritorno verso la base."
+        "Conoscere la quota esatta aiuta a individuare strati di pietra, grotte e prime vene.",
+        "Abbinalo alle lanterne mentre mappi i burroni attorno al tuo insediamento."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -663,13 +693,14 @@
         "a02_sword",
         "a02_research"
       ],
-      "icon": "minecraft:map",
+      "icon": "supplementaries:altimeter",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a compass on expedition",
-          "title_it": "Porta una bussola in spedizione",
-          "item": "minecraft:compass"
+          "title": "Carry an altimeter underground",
+          "title_it": "Porta un altimetro sottoterra",
+          "item": "supplementaries:altimeter",
+          "count": 1
         }
       ],
       "rewards": [
@@ -692,12 +723,12 @@
       "subtitle": "Step 1/5 · Stone Age",
       "subtitle_it": "Passo 1/5 · Età della Pietra",
       "description": [
-        "Step 1 of 5 along the Stone Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Smelt cobblestone into smooth stone, glass, and early charcoal reserves.",
+        "Pair your furnace with a smoker once meat and stews become staples."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età della Pietra.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Fondi il pietrisco in pietra liscia, vetro e scorte di carbonella.",
+        "Affiancale un affumicatore quando carne e stufati diventano quotidiani."
       ],
       "category": "Research",
       "mandatory": true,
@@ -728,12 +759,12 @@
       "subtitle": "Step 2/5 · Stone Age",
       "subtitle_it": "Passo 2/5 · Età della Pietra",
       "description": [
-        "Step 2 of 5 along the Stone Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Cut stone bricks turn a fragile timber camp into a fireproof settlement.",
+        "Use a stonecutter to shape walls, stairs, and slabs with zero waste."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età della Pietra.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "I mattoni di pietra trasformano il campo di legno in un insediamento sicuro.",
+        "Usa il tagliapietre per ricavare mura, scale e lastre senza sprechi."
       ],
       "category": "Research",
       "mandatory": true,
@@ -752,6 +783,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:torch",
+          "count": 16
+        },
+        {
           "type": "xp",
           "amount": 46
         }
@@ -764,12 +800,12 @@
       "subtitle": "Step 3/5 · Stone Age",
       "subtitle_it": "Passo 3/5 · Età della Pietra",
       "description": [
-        "Step 3 of 5 along the Stone Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Barrels stack neatly under roofs and open even with solid blocks above them.",
+        "Separate ores, timber, and rations early so workshops stay tidy."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età della Pietra.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "I barili si impilano sotto i tetti e si aprono anche con blocchi sopra.",
+        "Separa subito minerali, legname e razioni per tenere ordinata l'officina."
       ],
       "category": "Research",
       "mandatory": true,
@@ -788,6 +824,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:torch",
+          "count": 16
+        },
+        {
           "type": "xp",
           "amount": 46
         }
@@ -800,12 +841,12 @@
       "subtitle": "Step 4/5 · Stone Age",
       "subtitle_it": "Passo 4/5 · Età della Pietra",
       "description": [
-        "Step 4 of 5 along the Stone Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Turn spare seeds, saplings, and crop trimmings into steady bone meal.",
+        "Composting keeps Stone Age farms productive without hunting skeletons."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età della Pietra.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Trasforma semi, alberelli e scarti agricoli in farina d'ossa costante.",
+        "Il compost mantiene produttivi i campi senza dover cacciare scheletri."
       ],
       "category": "Research",
       "mandatory": true,
@@ -824,6 +865,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:torch",
+          "count": 16
+        },
+        {
           "type": "xp",
           "amount": 46
         }
@@ -836,12 +882,12 @@
       "subtitle": "Step 5/5 · Stone Age",
       "subtitle_it": "Passo 5/5 · Età della Pietra",
       "description": [
-        "Step 5 of 5 along the Stone Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Place the Farmer's Delight cooking pot over a heat source to simmer stews.",
+        "Hearty cooked meals grant strong saturation and Nourished diet bonuses."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età della Pietra.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Posiziona la pentola di Farmer's Delight su una fonte di calore per cucinare.",
+        "I piatti caldi offrono alta saturazione e bonus nutrizionali di Nourished."
       ],
       "category": "Research",
       "mandatory": true,
@@ -878,13 +924,11 @@
       "subtitle_it": "Tappa Facoltativa · Età della Pietra",
       "description": [
         "Balance all five food groups to unlock steady nutrition bonuses.",
-        "Optional highlight showcasing a signature mechanic of the Stone Age.",
-        "Evokers join raids from wave five on Normal or Hard, and guard woodland mansions and illager forts."
+        "Optional highlight showcasing a signature mechanic of the Stone Age."
       ],
       "description_it": [
         "Equilibra tutti e cinque i gruppi alimentari per ottenere bonus costanti.",
-        "Tappa facoltativa che introduce una meccanica chiave dell'Età della Pietra.",
-        "Gli Evocatori arrivano nei raid dalla quinta ondata (Normale/Difficile) e presidiano magioni e forti illager."
+        "Tappa facoltativa che introduce una meccanica chiave dell'Età della Pietra."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -901,6 +945,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 4
+        },
         {
           "type": "xp",
           "amount": 65

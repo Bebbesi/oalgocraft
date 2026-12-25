@@ -50,11 +50,11 @@
       "subtitle_it": "Preparazione · Età del Rinascimento",
       "description": [
         "Every expedition in the Renaissance Age starts with reliable field gear.",
-        "Keep these supplies ready before heading underground or into new biomes."
+        "Keep these supplies ready across arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
         "Ogni spedizione nell'Età del Rinascimento inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
+        "Tieni pronte queste scorte tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -65,7 +65,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare bake source berry pies",
+          "title": "Bake source berry pies",
           "title_it": "Prepara torte della Fonte",
           "item": "ars_nouveau:source_berry_pie",
           "count": 4
@@ -91,11 +91,11 @@
       "subtitle_it": "Materiale Chiave · Età del Rinascimento",
       "description": [
         "Arcane steel is the defining material of the Renaissance Age.",
-        "You need a steady supply to forge this tier's tools, weapons, and armor."
+        "Stockpile arcane steel to outfit your workshops across arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
         "Materiale simbolo dell'Età del Rinascimento: l'acciaio arcano.",
-        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
+        "Accumula l'acciaio arcano per equipaggiare le officine tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -107,7 +107,7 @@
         {
           "type": "item",
           "title": "Gather 4x arcane steel",
-          "title_it": "Raccogli 4x l'acciaio arcano",
+          "title_it": "Raccogli 4 lingotti d'acciaio arcano",
           "item": "oalgocraft:arcane_steel_ingot",
           "count": 4
         }
@@ -132,11 +132,11 @@
       "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
         "Forge the Arcane Steel pickaxe to crack tougher ores and speed up mining.",
-        "Stronger mining tiers unlock essential resources for later branches."
+        "This mining tier opens key veins needed for arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
         "Forgia il Piccone d'Acciaio Arcano per rompere minerali più duri e scavare più veloce.",
-        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
+        "Questo grado di scavo apre le vene chiave per biblioteche arcane e santuari della Fonte."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -154,6 +154,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:amethyst_shard",
+          "count": 12
+        },
+        {
           "type": "xp",
           "amount": 109
         }
@@ -167,11 +172,11 @@
       "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
         "The Arcane Steel axe harvests timber quickly and doubles as a heavy cleaver.",
-        "This node opens the armor crafting chain and storage upgrades."
+        "Crafting it opens the Arcane Steel armor line and storage upgrades."
       ],
       "description_it": [
         "L'Ascia d'Acciaio Arcano abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura d'Acciaio Arcano e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -207,11 +212,11 @@
       "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
         "Use the Arcane Steel shovel to clear earth, gravel, and sand when expanding your base.",
-        "Fast terrain clearing saves time during quarry and build projects."
+        "Clean terrain work speeds up building around arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
         "Usa la Pala d'Acciaio Arcano per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare rapidamente il terreno velocizza cave e costruzioni."
+        "Spianare il terreno accelera cave e progetti tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -229,6 +234,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 8
+        },
+        {
           "type": "xp",
           "amount": 88
         }
@@ -242,11 +252,11 @@
       "subtitle_it": "Agricoltura · Età del Rinascimento",
       "description": [
         "Till productive farmland and clear leaves with the Arcane Steel hoe.",
-        "Reliable harvests keep your food diversity high throughout the Age."
+        "Steady harvests keep your Renaissance Age food reserves varied and healthy."
       ],
       "description_it": [
         "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Arcano.",
-        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
+        "Raccolti regolari mantengono varia la tua dieta durante l'Età del Rinascimento."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -264,6 +274,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 88
         }
@@ -276,12 +291,12 @@
       "subtitle": "Combat · Renaissance Age",
       "subtitle_it": "Combattimento · Età del Rinascimento",
       "description": [
-        "A sharp Arcane Steel blade is essential before facing this Age's guardian.",
-        "Pair it with armor and food before venturing into hostile territory."
+        "A sharp Arcane Steel blade is essential before facing wilden hunters and spellbound constructs.",
+        "Pair it with Arcane Steel armor and potions before challenging the Age guardian."
       ],
       "description_it": [
-        "Una lama d'Acciaio Arcano affilata è indispensabile contro il guardiano dell'Età.",
-        "Abbinala a un'armatura completa e provviste prima di uscire."
+        "Una lama d'Acciaio Arcano affilata è indispensabile contro cacciatori wilden e costrutti incantati.",
+        "Abbinala all'armatura d'Acciaio Arcano e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -299,6 +314,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ars_nouveau:source_berry_pie",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 135
         }
@@ -311,12 +331,12 @@
       "subtitle": "Optional Weapon · Renaissance Age",
       "subtitle_it": "Arma Facoltativa · Età del Rinascimento",
       "description": [
-        "The Arcane Steel spear trades sweeping cuts for safer reach against charging foes.",
-        "Ideal for holding narrow dungeon corridors and mounted duels."
+        "The Arcane Steel spear trades sweeping cuts for safer reach against wilden hunters and spellbound constructs.",
+        "Use its extended range to control chokepoints across arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
-        "La Lancia d'Acciaio Arcano offre portata superiore per tenere a distanza i nemici.",
-        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
+        "La Lancia d'Acciaio Arcano offre portata superiore per tenere a distanza cacciatori wilden e costrutti incantati.",
+        "Sfruttane l'allungo per controllare i passaggi stretti tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -346,12 +366,12 @@
       "subtitle": "Armor 1/4 · Renaissance Age",
       "subtitle_it": "Armatura 1/4 · Età del Rinascimento",
       "description": [
-        "Start the Arcane Steel armor set by shielding your head against ambush hits.",
-        "Completing the full set dramatically improves boss survivability."
+        "Start the Arcane Steel armor set by shielding your head against wilden hunters and spellbound constructs.",
+        "Completing all four Arcane Steel pieces prepares you for the chapter trial."
       ],
       "description_it": [
-        "Inizia il set d'armatura d'Acciaio Arcano proteggendo la testa dagli agguati.",
-        "Completare il set aumenta drasticamente la resistenza contro i boss."
+        "Inizia il set d'armatura d'Acciaio Arcano proteggendo la testa contro cacciatori wilden e costrutti incantati.",
+        "Completare tutti e quattro i pezzi d'Acciaio Arcano prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -381,12 +401,12 @@
       "subtitle": "Armor 2/4 · Renaissance Age",
       "subtitle_it": "Armatura 2/4 · Età del Rinascimento",
       "description": [
-        "The Arcane Steel chestplate supplies the bulk of your armor rating.",
-        "Enchant it early if you plan to explore dangerous structures."
+        "The Arcane Steel chestplate supplies the core defense of your Renaissance Age kit.",
+        "Consider enchanting it before pushing deep into arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
-        "La Corazza d'Acciaio Arcano garantisce la parte principale della tua difesa.",
-        "Valuta di incantarla presto prima di entrare in strutture pericolose."
+        "La Corazza d'Acciaio Arcano fornisce la difesa principale del tuo kit dell'Età del Rinascimento.",
+        "Valuta di incantarla prima di spingerti a fondo tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -404,6 +424,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ars_nouveau:source_berry_pie",
+          "count": 2
+        },
+        {
           "type": "xp",
           "amount": 135
         }
@@ -416,12 +441,12 @@
       "subtitle": "Armor 3/4 · Renaissance Age",
       "subtitle_it": "Armatura 3/4 · Età del Rinascimento",
       "description": [
-        "Reinforce your stance with Arcane Steel leggings before the final push.",
-        "Three-quarters of the armor set is now ready for heavy combat."
+        "Reinforce your stance with Arcane Steel leggings before confronting wilden hunters and spellbound constructs.",
+        "Only the Arcane Steel boots remain to finish the full defensive set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali d'Acciaio Arcano prima dello scontro.",
-        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
+        "Rinforza la tua difesa con i Gambali d'Acciaio Arcano prima di affrontare cacciatori wilden e costrutti incantati.",
+        "Mancano solo gli Stivali d'Acciaio Arcano per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -451,12 +476,12 @@
       "subtitle": "Armor 4/4 · Renaissance Age",
       "subtitle_it": "Armatura 4/4 · Età del Rinascimento",
       "description": [
-        "Complete the Arcane Steel armor set and prepare to challenge the Age boss.",
-        "Together with your sword, this unlocks the chapter's trial of strength."
+        "Complete the Arcane Steel armor set to stand firm against wilden hunters and spellbound constructs.",
+        "Together with your Arcane Steel sword, this unlocks the Renaissance Age boss encounter."
       ],
       "description_it": [
-        "Completa il set d'armatura d'Acciaio Arcano e preparati a sfidare il boss dell'Età.",
-        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
+        "Completa il set d'armatura d'Acciaio Arcano per resistere contro cacciatori wilden e costrutti incantati.",
+        "Insieme alla Spada d'Acciaio Arcano, sblocca lo scontro col guardiano dell'Età del Rinascimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -473,6 +498,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:common_ink",
+          "count": 4
+        },
         {
           "type": "xp",
           "amount": 109
@@ -527,12 +557,12 @@
       "subtitle": "Optional Supplies · Renaissance Age",
       "subtitle_it": "Scorte Facoltative · Età del Rinascimento",
       "description": [
-        "Stock proper Renaissance Age rations to sustain exploration and combat healing.",
-        "Varied diets grant stronger buffs through Nourished."
+        "Stock proper Renaissance Age rations to sustain long outings through arcane libraries and source-lit sanctuaries.",
+        "Balanced meals grant stronger Nourished buffs when facing wilden hunters and spellbound constructs."
       ],
       "description_it": [
-        "Prepara provviste adatte all'Età del Rinascimento per sostenere esplorazioni e battaglie.",
-        "Una dieta varia offre bonus migliori tramite Nourished."
+        "Prepara provviste dell'Età del Rinascimento per sostenere lunghe uscite tra biblioteche arcane e santuari della Fonte.",
+        "Pasti variati potenziano i bonus di Nourished contro cacciatori wilden e costrutti incantati."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -569,11 +599,11 @@
       "subtitle_it": "Logistica Facoltativa · Età del Rinascimento",
       "description": [
         "Upgrade your workshop logistics with Renaissance Age storage solutions.",
-        "Organized chests and networks save hours of sorting late-game loot."
+        "Clean sorting keeps resources flowing smoothly across arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Rinascimento.",
-        "Un magazzino ordinato risparmia ore nella gestione del bottino."
+        "Un archivio ordinato mantiene fluide le risorse tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -610,11 +640,11 @@
       "subtitle_it": "Automazione Facoltativa · Età del Rinascimento",
       "description": [
         "Set up repeatable Renaissance Age production to cut manual grinding.",
-        "Each Age rewards players who automate common crafting bottlenecks."
+        "Automating arcane steel workflows pays off across arcane libraries and source-lit sanctuaries."
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età del Rinascimento per ridurre il lavoro manuale.",
-        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+        "Automatizzare i flussi legati a l'acciaio arcano ripaga subito tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -650,11 +680,11 @@
       "subtitle": "Dimension · Renaissance Age",
       "subtitle_it": "Dimensione · Età del Rinascimento",
       "description": [
-        "Cross into The Alchemist's Reach once your gear is ready for tougher encounters.",
+        "Cross into The Alchemist's Reach once your gear is ready for wilden hunters and spellbound constructs.",
         "Scout resources and landmarks unique to this Renaissance Age dimension."
       ],
       "description_it": [
-        "Attraversa il portale verso le Terre dell'Alchimista quando il tuo equipaggiamento è pronto.",
+        "Attraversa il portale verso le Terre dell'Alchimista quando sei pronto contro cacciatori wilden e costrutti incantati.",
         "Scopri risorse e strutture uniche di questa dimensione dell'Età del Rinascimento."
       ],
       "category": "Exploration",
@@ -692,12 +722,12 @@
       "subtitle": "Step 1/5 · Renaissance Age",
       "subtitle_it": "Passo 1/5 · Età del Rinascimento",
       "description": [
-        "Step 1 of 5 along the Renaissance Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Bind diamond, obsidian, and a book into an enchanting table for tier-30 spells.",
+        "Enchanted arcane steel tools dramatically accelerate Renaissance resource gathering."
       ],
       "description_it": [
-        "Passo 1 di 5 nel percorso dell'Età del Rinascimento.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Unisci diamanti, ossidiana e un libro in un tavolo da incantamento di livello 30.",
+        "Gli utensili d'acciaio arcano incantati accelerano ogni raccolta del Rinascimento."
       ],
       "category": "Research",
       "mandatory": true,
@@ -728,12 +758,12 @@
       "subtitle": "Step 2/5 · Renaissance Age",
       "subtitle_it": "Passo 2/5 · Età del Rinascimento",
       "description": [
-        "Step 2 of 5 along the Renaissance Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Craft an Ars Nouveau Novice Spell Book to compose custom glyph combinations.",
+        "Press its spell menu key to design utility, mining, and combat casts."
       ],
       "description_it": [
-        "Passo 2 di 5 nel percorso dell'Età del Rinascimento.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Crea un Libro degli Incantesimi da Novizio di Ars Nouveau per combinare glifi.",
+        "Apri il menu dei glifi per progettare magie di utilità, scavo e combattimento."
       ],
       "category": "Research",
       "mandatory": true,
@@ -752,6 +782,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ars_nouveau:source_gem",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 106
         }
@@ -764,12 +799,12 @@
       "subtitle": "Step 3/5 · Renaissance Age",
       "subtitle_it": "Passo 3/5 · Età del Rinascimento",
       "description": [
-        "Step 3 of 5 along the Renaissance Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Place lapis or amethyst inside an Imbuement Chamber to crystallize Source Gems.",
+        "Link a nearby Source Jar to speed up crafting of elemental essences."
       ],
       "description_it": [
-        "Passo 3 di 5 nel percorso dell'Età del Rinascimento.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Inserisci lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
+        "Affiancale un Vaso della Fonte per accelerare la creazione di essenze elementali."
       ],
       "category": "Research",
       "mandatory": true,
@@ -788,6 +823,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ars_nouveau:source_gem",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 106
         }
@@ -800,12 +840,12 @@
       "subtitle": "Step 4/5 · Renaissance Age",
       "subtitle_it": "Passo 4/5 · Età del Rinascimento",
       "description": [
-        "Step 4 of 5 along the Renaissance Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Use Iron's Spells Inscription Table to slot discovered scrolls into spellbooks.",
+        "Mix arcane schools so you always have mobility, wards, and burst damage ready."
       ],
       "description_it": [
-        "Passo 4 di 5 nel percorso dell'Età del Rinascimento.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Usa il Tavolo d'Iscrizione di Iron's Spells per inserire pergamene nei tomi.",
+        "Combina diverse scuole arcane per avere sempre mobilità, difese e danni pronti."
       ],
       "category": "Research",
       "mandatory": true,
@@ -824,6 +864,11 @@
       ],
       "rewards": [
         {
+          "type": "item",
+          "item": "ars_nouveau:source_gem",
+          "count": 4
+        },
+        {
           "type": "xp",
           "amount": 106
         }
@@ -836,12 +881,12 @@
       "subtitle": "Step 5/5 · Renaissance Age",
       "subtitle_it": "Passo 5/5 · Età del Rinascimento",
       "description": [
-        "Step 5 of 5 along the Renaissance Age progression path.",
-        "Complete this milestone to unlock the next station or tier resource."
+        "Surround your enchanting table with fifteen bookshelves to unlock maximum potency.",
+        "Leave a one-block air gap between shelves and table so arcane runes can flow."
       ],
       "description_it": [
-        "Passo 5 di 5 nel percorso dell'Età del Rinascimento.",
-        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
+        "Circonda il tavolo da incantamento con quindici librerie per la potenza massima.",
+        "Lascia un blocco d'aria tra librerie e tavolo così le rune possano fluire."
       ],
       "category": "Research",
       "mandatory": true,
@@ -873,7 +918,7 @@
     {
       "key": "a07_arcane_trial",
       "title": "Defeat the Wilden Boss",
-      "title_it": "Sconfiggi il Boss Wilden",
+      "title_it": "Sconfiggi il Guardiano Wilden",
       "subtitle": "Age Boss · Renaissance Age",
       "subtitle_it": "Boss dell'Età · Età del Rinascimento",
       "description": [
@@ -895,7 +940,7 @@
         {
           "type": "kill",
           "title": "Defeat a Wilden Boss",
-          "title_it": "Sconfiggi il Boss Wilden",
+          "title_it": "Sconfiggi il Guardiano Wilden",
           "entity": "ars_nouveau:wilden_boss",
           "count": 1
         }
@@ -932,7 +977,7 @@
       "depends_on": [
         "a07_research"
       ],
-      "icon": "irons_spellbooks:arcane_essence",
+      "icon": "irons_spellbooks:wayward_compass",
       "tasks": [
         {
           "type": "dimension",
@@ -942,6 +987,11 @@
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:arcane_essence",
+          "count": 8
+        },
         {
           "type": "xp",
           "amount": 150

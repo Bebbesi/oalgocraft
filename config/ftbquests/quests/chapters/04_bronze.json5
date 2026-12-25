@@ -10,7 +10,7 @@
   "tags": [
     "age_04"
   ],
-  "autofocus_id": "74215586DB9E1A75",
+  "autofocus_id": "2194586097F58338",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -111,7 +111,7 @@
           "id": "614058B6D7D6B881",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_tin",
+            "id": "bronze:tin_ingot",
             "count": 1
           },
           "count": 8
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "285FDF0E624ACCA4",
+          "type": "item",
+          "item": {
+            "id": "bronze:tin_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3D7EA0B03DBFAA49",
           "type": "xp",
           "xp": 73
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "4C74D762393BCD50",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honeycomb",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6CD3F25A8040A4B4",
           "type": "xp",
           "xp": 58
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "30D6321AAB7C5B30",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honeycomb",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "671A150D607A1C3B",
           "type": "xp",
           "xp": 58
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "0B8FBE3ABC9841B8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honey_bottle",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3A5F02F0C9DABED6",
           "type": "xp",
           "xp": 90
         }
@@ -376,6 +412,15 @@
       "rewards": [
         {
           "id": "0B36113F5F8B3267",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honey_bottle",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "47010B0E106257DF",
           "type": "xp",
           "xp": 90
         }
@@ -438,6 +483,15 @@
       "rewards": [
         {
           "id": "17D834BB0AD1F66D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gold_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "6C4415C33F6F0663",
           "type": "xp",
           "xp": 73
         }
@@ -654,7 +708,7 @@
       "y": 5.8,
       "shape": "rsquare",
       "icon": {
-        "id": "mekanism:ingot_bronze",
+        "id": "bronze:bronze_block",
         "count": 1
       },
       "dependencies": [
@@ -665,10 +719,10 @@
           "id": "3AE103A697894E7E",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_block",
             "count": 1
           },
-          "count": 16,
+          "count": 2,
           "consume_items": false
         }
       ],
@@ -706,6 +760,15 @@
       "rewards": [
         {
           "id": "7F5169B90D25088D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3A643DCEE302F6D8",
           "type": "xp",
           "xp": 70
         }
@@ -738,6 +801,15 @@
       "rewards": [
         {
           "id": "1BD1FCCF2B64243B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "281E60B2E60A13FE",
           "type": "xp",
           "xp": 70
         }
@@ -769,6 +841,15 @@
       "rewards": [
         {
           "id": "0187F282901E2EE3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "12896A8C5F55CC05",
           "type": "xp",
           "xp": 70
         }

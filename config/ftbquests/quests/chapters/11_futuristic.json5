@@ -10,7 +10,7 @@
   "tags": [
     "age_11"
   ],
-  "autofocus_id": "774758F766312749",
+  "autofocus_id": "7EAF66B585AA4FD1",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -148,6 +148,15 @@
       "rewards": [
         {
           "id": "696FFA2C9AC130BF",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "1BCBA672B2E36C3F",
           "type": "xp",
           "xp": 157
         }
@@ -219,6 +228,15 @@
       "rewards": [
         {
           "id": "6B91A3E75E3843EC",
+          "type": "item",
+          "item": {
+            "id": "ae2:fluix_crystal",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "1DD5043896F39C29",
           "type": "xp",
           "xp": 128
         }
@@ -250,6 +268,15 @@
       "rewards": [
         {
           "id": "77E7222CCBB58CA3",
+          "type": "item",
+          "item": {
+            "id": "ae2:fluix_crystal",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "450D57A3ACEFFAD5",
           "type": "xp",
           "xp": 128
         }
@@ -281,6 +308,15 @@
       "rewards": [
         {
           "id": "4B97AE31C8C49B92",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "36F4BE249887F12B",
           "type": "xp",
           "xp": 195
         }
@@ -375,6 +411,15 @@
       "rewards": [
         {
           "id": "5C77D11200358B9E",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:cheese",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "2CFD0687802842E1",
           "type": "xp",
           "xp": 195
         }
@@ -437,6 +482,15 @@
       "rewards": [
         {
           "id": "043F4F1A88E5E10C",
+          "type": "item",
+          "item": {
+            "id": "ae2:logic_processor",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "69185EAD0E5DC2CE",
           "type": "xp",
           "xp": 157
         }
@@ -612,7 +666,7 @@
       "y": 3.2,
       "shape": "diamond",
       "icon": {
-        "id": "minecraft:map",
+        "id": "ad_astra:oxygen_loader",
         "count": 1
       },
       "size": 1.15,
@@ -626,7 +680,7 @@
           "id": "0A849CD05BC0DED7",
           "type": "item",
           "item": {
-            "id": "minecraft:compass",
+            "id": "ad_astra:oxygen_loader",
             "count": 1
           },
           "consume_items": false
@@ -707,6 +761,15 @@
       "rewards": [
         {
           "id": "2D851DFDCEA284DA",
+          "type": "item",
+          "item": {
+            "id": "ae2:calculation_processor",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "661E1BF1FA9CBFFD",
           "type": "xp",
           "xp": 154
         }
@@ -738,6 +801,15 @@
       "rewards": [
         {
           "id": "170B9489363FC183",
+          "type": "item",
+          "item": {
+            "id": "ae2:calculation_processor",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2EFFE3517C755553",
           "type": "xp",
           "xp": 154
         }
@@ -769,6 +841,15 @@
       "rewards": [
         {
           "id": "0B6B60A93E94D518",
+          "type": "item",
+          "item": {
+            "id": "ae2:calculation_processor",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2F722D51EBF0B7CD",
           "type": "xp",
           "xp": 154
         }
@@ -877,6 +958,15 @@
       "rewards": [
         {
           "id": "3D1560E55048AB0E",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "08E7A03D5F8582E4",
           "type": "xp",
           "xp": 210
         }
@@ -906,6 +996,15 @@
       "rewards": [
         {
           "id": "4060125439BF1542",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "1BB5EBA56B92DD86",
           "type": "xp",
           "xp": 210
         }
@@ -935,6 +1034,15 @@
       "rewards": [
         {
           "id": "624A5C6AB1453724",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5273869A87B1632F",
           "type": "xp",
           "xp": 210
         }
@@ -964,6 +1072,15 @@
       "rewards": [
         {
           "id": "380655B549FA40CD",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "0D63CD443E1124D0",
           "type": "xp",
           "xp": 210
         }
@@ -993,6 +1110,15 @@
       "rewards": [
         {
           "id": "50F00EFD79FDED54",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "236E152DC9ACB174",
           "type": "xp",
           "xp": 210
         }

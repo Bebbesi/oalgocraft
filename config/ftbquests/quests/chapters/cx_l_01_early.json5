@@ -57,6 +57,14 @@
           "id": "2829F17C831E96A4",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "71ABF50F907B6503",
+          "type": "item",
+          "item": {
+            "id": "minecraft:leather",
+            "count": 4
+          }
         }
       ]
     },
@@ -86,6 +94,14 @@
           "id": "407D75ED9F19924F",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "7E49EF62B8A59CB3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 6
+          }
         }
       ]
     },
@@ -115,6 +131,14 @@
           "id": "54B9A9B3F6E9D535",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "152C2198832E9539",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 4
+          }
         }
       ]
     },
@@ -144,6 +168,14 @@
           "id": "16BABBE18452F094",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "37F8C11B6F84B867",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 8
+          }
         }
       ]
     },
@@ -173,6 +205,14 @@
           "id": "6E63EB3BF476AE74",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "7DEF59CAD3090B1A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 8
+          }
         }
       ]
     },
@@ -202,6 +242,14 @@
           "id": "6719A0C67908880E",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "2AABBD8F8F73D984",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 6
+          }
         }
       ]
     },
@@ -231,6 +279,14 @@
           "id": "5F2F44791CE496A1",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "7CD72ACD7EA2B896",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 8
+          }
         }
       ]
     },
@@ -260,6 +316,14 @@
           "id": "250A02CD74103819",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "1B35BEAD425303E0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 4
+          }
         }
       ]
     },
@@ -289,6 +353,14 @@
           "id": "2D5F30519992CC12",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "6DEDC30BC5127CC2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 6
+          }
         }
       ]
     },
@@ -318,6 +390,14 @@
           "id": "3DFA0C1C7A56C1E0",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "292F930512841301",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 8
+          }
         }
       ]
     },
@@ -347,6 +427,14 @@
           "id": "6F046A395A8DFF96",
           "type": "xp",
           "xp": 29
+        },
+        {
+          "id": "6FA380F99D29FF8A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 6
+          }
         }
       ]
     },
@@ -396,6 +484,14 @@
           "id": "327BBDE3EBBCB627",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "770030F57279EA25",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 8
+          }
         }
       ]
     },
@@ -425,6 +521,14 @@
           "id": "5DC47851FCD2DE04",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "5B6780630FFBFF91",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 2
+          }
         }
       ]
     },
@@ -454,6 +558,14 @@
           "id": "76A7EFFF3F6E9BE4",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "1665B220A6859C9B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 6
+          }
         }
       ]
     },
@@ -483,6 +595,14 @@
           "id": "4D05ACB389D671B5",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "59B564CBB589F731",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 2
+          }
         }
       ]
     },
@@ -512,6 +632,14 @@
           "id": "1D00F4937D504DD4",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "5264F3EC583739EF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 8
+          }
         }
       ]
     },
@@ -541,6 +669,14 @@
           "id": "3AD6EE0302CB1076",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "7E941FEFAAF9616B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 4
+          }
         }
       ]
     },
@@ -570,6 +706,14 @@
           "id": "6D4A377E8370E7A4",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "59A62CDC395AB5DE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 8
+          }
         }
       ]
     },
@@ -599,6 +743,14 @@
           "id": "37932427FB148F72",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "4A9FA0D71AF078D0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 4
+          }
         }
       ]
     },
@@ -628,6 +780,14 @@
           "id": "504BF25208DD0099",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "4A929BA3FB78A352",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 6
+          }
         }
       ]
     },
@@ -657,6 +817,14 @@
           "id": "583407D703428F91",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "31D4A24110035AB9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honey_bottle",
+            "count": 2
+          }
         }
       ]
     },
@@ -686,6 +854,14 @@
           "id": "5C27BAB5A7688048",
           "type": "xp",
           "xp": 33
+        },
+        {
+          "id": "77041A5A648F2D14",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honey_bottle",
+            "count": 2
+          }
         }
       ]
     },
@@ -735,6 +911,14 @@
           "id": "41BC552602AFA48C",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "751D419B4C383701",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lapis_lazuli",
+            "count": 6
+          }
         }
       ]
     },
@@ -764,6 +948,14 @@
           "id": "6647AB6434686B22",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "64BB4B2BE1421F0D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 2
+          }
         }
       ]
     },
@@ -793,6 +985,14 @@
           "id": "621CD3B867A299A3",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "4A7E243EF411FE33",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 6
+          }
         }
       ]
     },
@@ -822,6 +1022,14 @@
           "id": "1B73F8C33D65051E",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "2F23FF21A27F303D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -851,6 +1059,14 @@
           "id": "1E18A933892D5807",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "40616B8917264860",
+          "type": "item",
+          "item": {
+            "id": "minecraft:prismarine_crystals",
+            "count": 4
+          }
         }
       ]
     },
@@ -880,6 +1096,14 @@
           "id": "2187E9B44E752554",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "387FCEADDD2A0ED1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lapis_lazuli",
+            "count": 6
+          }
         }
       ]
     },
@@ -909,6 +1133,14 @@
           "id": "68C9878325C6BE02",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "3B3885C93E24F9E1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -938,6 +1170,14 @@
           "id": "51CFCE90A63CB5EE",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "005EAFAE21DE6536",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -967,6 +1207,14 @@
           "id": "4AF28C65B0BA6955",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "1860B5C3D9BB8EE1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lapis_lazuli",
+            "count": 6
+          }
         }
       ]
     },
@@ -996,6 +1244,14 @@
           "id": "43C44F4C18B598BD",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "26F46CDB565ED65E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 2
+          }
         }
       ]
     },
@@ -1025,6 +1281,14 @@
           "id": "7D132A8CEAB36C13",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "1219E9DC8C5042D5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 2
+          }
         }
       ]
     },
@@ -1054,6 +1318,14 @@
           "id": "0E199760E5B68B1F",
           "type": "xp",
           "xp": 37
+        },
+        {
+          "id": "31C53290DFF8132F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 2
+          }
         }
       ]
     },
@@ -1103,6 +1375,14 @@
           "id": "1B39B4000DB7EB49",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "1D4E25CA2B1289B3",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 4
+          }
         }
       ]
     },
@@ -1132,6 +1412,14 @@
           "id": "0E8E4F7D7A4D344B",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "45124CB2CB939216",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1161,6 +1449,14 @@
           "id": "7D4EAA3309EBE48B",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "330EEC792655153F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 3
+          }
         }
       ]
     },
@@ -1190,6 +1486,14 @@
           "id": "4BCCE6766E469950",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "00973644A1DD5897",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 3
+          }
         }
       ]
     },
@@ -1219,6 +1523,14 @@
           "id": "4C4750B195CF11DE",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "7F303E23D93A605E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 2
+          }
         }
       ]
     },
@@ -1248,6 +1560,14 @@
           "id": "2061A579C9F0E29C",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "796903DAADCE0FFE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 3
+          }
         }
       ]
     },
@@ -1277,6 +1597,14 @@
           "id": "17CE4BBFA58E9D86",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "7BC243A091D37282",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          }
         }
       ]
     },
@@ -1306,6 +1634,14 @@
           "id": "2D8FA515C62F5CC7",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "480746F7351DC01B",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 4
+          }
         }
       ]
     },
@@ -1335,6 +1671,14 @@
           "id": "3C79CAAFF1036438",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "7F197E4A5440A45C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 3
+          }
         }
       ]
     },
@@ -1364,6 +1708,14 @@
           "id": "6D86E38495F4DFE2",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "5D90BED7F6C32DAF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 8
+          }
         }
       ]
     },
@@ -1393,6 +1745,14 @@
           "id": "75BD39733D03A10E",
           "type": "xp",
           "xp": 41
+        },
+        {
+          "id": "149EAE42D42BB310",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 8
+          }
         }
       ]
     },
@@ -1442,6 +1802,14 @@
           "id": "682084912AB66BF8",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "5ACC2E3B6295FD53",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -1471,6 +1839,14 @@
           "id": "364F9385C028CF46",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "032AD4D0B20DD901",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -1500,6 +1876,14 @@
           "id": "4609FAF10C6BB482",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "28A82AC3C20811B1",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1529,6 +1913,14 @@
           "id": "21F4C7D47F2819FC",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "7BD07238754F129B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -1558,6 +1950,14 @@
           "id": "3699AF2988EB3AC9",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "343A4F31C445DDE0",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     },
@@ -1587,6 +1987,14 @@
           "id": "73BCB99E460039F2",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "2362F52E73146EAA",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1616,6 +2024,14 @@
           "id": "49B0AB96C153CFE4",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "53A06B0C722CED5C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 2
+          }
         }
       ]
     },
@@ -1645,6 +2061,14 @@
           "id": "127F27CCA6ACD3C9",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "3B518E99C8AD9F4F",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 6
+          }
         }
       ]
     },
@@ -1674,6 +2098,14 @@
           "id": "11DFDD94FB05F45F",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "1ED60878AB8FD50E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -1703,6 +2135,14 @@
           "id": "7C8D83ECB4D43B20",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "5DC8ED906D5BD509",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 6
+          }
         }
       ]
     },
@@ -1732,6 +2172,14 @@
           "id": "704A2717084B0710",
           "type": "xp",
           "xp": 45
+        },
+        {
+          "id": "033372C0157A84ED",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 2
+          }
         }
       ]
     }

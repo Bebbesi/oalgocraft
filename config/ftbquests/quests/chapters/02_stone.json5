@@ -10,7 +10,7 @@
   "tags": [
     "age_02"
   ],
-  "autofocus_id": "6B2EC04D0A69C271",
+  "autofocus_id": "236F5A1AF96CB766",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "7A621BDD737D299B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "39F89A0F6557081A",
           "type": "xp",
           "xp": 49
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "29D08452A2279D4A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:sand",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "76582EB6855316D2",
           "type": "xp",
           "xp": 38
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "59E5827D1C3646C2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:sand",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6E6A2AD1385BD088",
           "type": "xp",
           "xp": 38
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "20621FE3B743FDA3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_porkchop",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "4CA6988B6D979A91",
           "type": "xp",
           "xp": 60
         }
@@ -376,6 +412,15 @@
       "rewards": [
         {
           "id": "3BEB1861D8F961F4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_porkchop",
+            "count": 1
+          },
+          "count": 3
+        },
+        {
+          "id": "05F97AF148F10D08",
           "type": "xp",
           "xp": 60
         }
@@ -438,6 +483,15 @@
       "rewards": [
         {
           "id": "265FBB2BE6E7C096",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "384817C0472DECD7",
           "type": "xp",
           "xp": 49
         }
@@ -613,7 +667,7 @@
       "y": 3.2,
       "shape": "diamond",
       "icon": {
-        "id": "minecraft:map",
+        "id": "supplementaries:altimeter",
         "count": 1
       },
       "size": 1.15,
@@ -627,7 +681,7 @@
           "id": "420F50ACAC774E88",
           "type": "item",
           "item": {
-            "id": "minecraft:compass",
+            "id": "supplementaries:altimeter",
             "count": 1
           },
           "consume_items": false
@@ -708,6 +762,15 @@
       "rewards": [
         {
           "id": "414C5F71F0F6D31C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "367292A784E1FE24",
           "type": "xp",
           "xp": 46
         }
@@ -740,6 +803,15 @@
       "rewards": [
         {
           "id": "43DED947C15E100C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "130EA43B8718C4F2",
           "type": "xp",
           "xp": 46
         }
@@ -771,6 +843,15 @@
       "rewards": [
         {
           "id": "230F459A23B9342D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "363CF3101123AE9F",
           "type": "xp",
           "xp": 46
         }
@@ -843,6 +924,15 @@
       "rewards": [
         {
           "id": "17622197049FA12F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "2F4F56A530B22FA2",
           "type": "xp",
           "xp": 65
         }

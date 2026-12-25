@@ -10,7 +10,7 @@
   "tags": [
     "age_13"
   ],
-  "autofocus_id": "77BD746A2D58C944",
+  "autofocus_id": "3F38CC1516A0F697",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -148,6 +148,15 @@
       "rewards": [
         {
           "id": "789E64D0670508FF",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:prosperity_shard",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6B89420899CD96F5",
           "type": "xp",
           "xp": 181
         }
@@ -219,6 +228,15 @@
       "rewards": [
         {
           "id": "421EB494C1337CEF",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:infused_iron",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "7D601C99740A4D08",
           "type": "xp",
           "xp": 148
         }
@@ -250,6 +268,15 @@
       "rewards": [
         {
           "id": "3D7A1830D3DC3931",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:infused_iron",
+            "count": 1
+          },
+          "count": 3
+        },
+        {
+          "id": "77D097278F6289F8",
           "type": "xp",
           "xp": 148
         }
@@ -281,6 +308,15 @@
       "rewards": [
         {
           "id": "585A571FC54FBF02",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "148EFE5781A55B8D",
           "type": "xp",
           "xp": 225
         }
@@ -375,6 +411,15 @@
       "rewards": [
         {
           "id": "5A4C822C4D86550E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "19E5E7620E1FE036",
           "type": "xp",
           "xp": 225
         }
@@ -437,6 +482,15 @@
       "rewards": [
         {
           "id": "42F1D393574952B1",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:sky_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "666785BE517A0CAC",
           "type": "xp",
           "xp": 181
         }
@@ -703,6 +757,15 @@
       "rewards": [
         {
           "id": "4042047485D7A6E3",
+          "type": "item",
+          "item": {
+            "id": "occultism:iesnium_ingot",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "65AE52A0B8675EEE",
           "type": "xp",
           "xp": 178
         }
@@ -734,6 +797,15 @@
       "rewards": [
         {
           "id": "341CA932782EADEE",
+          "type": "item",
+          "item": {
+            "id": "occultism:iesnium_ingot",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "52FFB9FB96F64B6C",
           "type": "xp",
           "xp": 178
         }
@@ -766,6 +838,15 @@
       "rewards": [
         {
           "id": "7C8D4678B7D355E0",
+          "type": "item",
+          "item": {
+            "id": "occultism:iesnium_ingot",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2F42425ABDAD5FE7",
           "type": "xp",
           "xp": 178
         }
@@ -777,7 +858,7 @@
       "y": 5.8,
       "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:celestial_gold_ingot",
+        "id": "oalgocraft:attunement_age13",
         "count": 1
       },
       "dependencies": [
@@ -788,10 +869,9 @@
           "id": "3E4C0D2796DD0758",
           "type": "item",
           "item": {
-            "id": "oalgocraft:celestial_gold_ingot",
+            "id": "oalgocraft:attunement_age13",
             "count": 1
           },
-          "count": 8,
           "consume_items": false
         }
       ],

@@ -10,7 +10,7 @@
   "tags": [
     "age_06"
   ],
-  "autofocus_id": "751C523B7C1A5C49",
+  "autofocus_id": "6C7DABB751D9360A",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "758676EB48896B52",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "6C665FEC4CA1FC1D",
           "type": "xp",
           "xp": 97
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "08ADFDC930DEF866",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "7E6C16E06E15D8F5",
           "type": "xp",
           "xp": 78
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "7ADFC3452476FEC8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "638AE2079A93A273",
           "type": "xp",
           "xp": 78
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "1C77D5155E966A76",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "3DE59FF3DFC4F376",
           "type": "xp",
           "xp": 120
         }
@@ -376,6 +412,15 @@
       "rewards": [
         {
           "id": "4C97553EF63B04BB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "68892DDCC884AD3F",
           "type": "xp",
           "xp": 120
         }
@@ -438,6 +483,15 @@
       "rewards": [
         {
           "id": "6019064EB982320C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:obsidian",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "5AA90129843DD37B",
           "type": "xp",
           "xp": 97
         }
@@ -705,6 +759,15 @@
       "rewards": [
         {
           "id": "4579AD002B94E098",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "60C16E8CA3D36C6F",
           "type": "xp",
           "xp": 94
         }
@@ -737,6 +800,15 @@
       "rewards": [
         {
           "id": "2E4239944227E6D2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5FFB7617B1AB90C4",
           "type": "xp",
           "xp": 94
         }
@@ -769,6 +841,15 @@
       "rewards": [
         {
           "id": "52946FE249C7868E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "262221045048A64B",
           "type": "xp",
           "xp": 94
         }
@@ -877,6 +958,15 @@
       "rewards": [
         {
           "id": "6326120DA722571D",
+          "type": "item",
+          "item": {
+            "id": "waystones:return_scroll",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "44B765C9AC12D0FD",
           "type": "xp",
           "xp": 135
         }

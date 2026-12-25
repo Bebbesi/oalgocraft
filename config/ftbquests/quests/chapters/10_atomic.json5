@@ -10,7 +10,7 @@
   "tags": [
     "age_10"
   ],
-  "autofocus_id": "0ECEE9A9B96308B9",
+  "autofocus_id": "73C75CFE5917CDDD",
   "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
@@ -149,6 +149,15 @@
       "rewards": [
         {
           "id": "599E0896485D5F7E",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_osmium",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "16906472F449DBD7",
           "type": "xp",
           "xp": 145
         }
@@ -220,6 +229,15 @@
       "rewards": [
         {
           "id": "37F42C5C9FC2233F",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "7E34E9CE59D6C444",
           "type": "xp",
           "xp": 118
         }
@@ -251,6 +269,15 @@
       "rewards": [
         {
           "id": "2E0CC50D654B566C",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 1
+          },
+          "count": 3
+        },
+        {
+          "id": "62A7125B6C50457B",
           "type": "xp",
           "xp": 118
         }
@@ -282,6 +309,15 @@
       "rewards": [
         {
           "id": "4E1D905A44392D04",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "081EE9B61446FCE7",
           "type": "xp",
           "xp": 180
         }
@@ -376,6 +412,15 @@
       "rewards": [
         {
           "id": "1DFBE126B66B7D95",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "218858DFC1241FDD",
           "type": "xp",
           "xp": 180
         }
@@ -438,6 +483,15 @@
       "rewards": [
         {
           "id": "1EC2081D1EF57272",
+          "type": "item",
+          "item": {
+            "id": "mekanism:basic_control_circuit",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "18E829AE7B67FEA3",
           "type": "xp",
           "xp": 145
         }
@@ -704,6 +758,15 @@
       "rewards": [
         {
           "id": "1770475F345EE5BA",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "62FE34D805169207",
           "type": "xp",
           "xp": 142
         }
@@ -736,6 +799,15 @@
       "rewards": [
         {
           "id": "29182DE86DA463C6",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2F7DA5E5768EB04A",
           "type": "xp",
           "xp": 142
         }
@@ -767,6 +839,15 @@
       "rewards": [
         {
           "id": "4FA15B6FCD62BE3A",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "4D0EE5F3BEBD9B4E",
           "type": "xp",
           "xp": 142
         }
@@ -839,6 +920,15 @@
       "rewards": [
         {
           "id": "6A4F955A7B68CDF8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_eye",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2E7505A25A470901",
           "type": "xp",
           "xp": 185
         }

@@ -61,6 +61,14 @@
           "id": "4ACE8E572C039C39",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "2B2F5694999FAE35",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -94,6 +102,14 @@
           "id": "348A1A7F5D7A88AC",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "0C8C12AEDC2CF058",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -127,6 +143,14 @@
           "id": "38ABA77932D81192",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "1F9ACCE52B196017",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -160,6 +184,14 @@
           "id": "13DDF5B4427C368C",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "7BFE0886FBBBC20D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -193,6 +225,14 @@
           "id": "6C80BA1586DE5CC2",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "4BA95966F855B3C0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -226,6 +266,14 @@
           "id": "09E3F12FCCC40B2B",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "35B423DAAAF6A31F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -259,6 +307,14 @@
           "id": "56D2654BD3B36FDD",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "408E11C9D42D31AA",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -292,6 +348,14 @@
           "id": "1939808EB768A7AB",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "6B6A8FA50A0AD2CA",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -325,6 +389,14 @@
           "id": "488F8587244E433A",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "7C2B644651B6BA49",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -358,6 +430,14 @@
           "id": "367EE2CBB228BCAF",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "43FF1274411DA0C5",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -391,6 +471,14 @@
           "id": "480503046AFD705E",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "7EA0F32B0229E931",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -424,6 +512,14 @@
           "id": "73265B54BE413531",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "78A9905E7F73F2A5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -457,6 +553,14 @@
           "id": "0429AD16C645DD2A",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "650D7687114246FC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -490,6 +594,14 @@
           "id": "5E033E884842D051",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "32176572CF2C8758",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -523,6 +635,14 @@
           "id": "799D6F47304CF049",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "5872DF6AECD7354F",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -556,6 +676,14 @@
           "id": "656774C0D52FB623",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "39B62E21F6D73994",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -589,6 +717,14 @@
           "id": "26173C88F25497D1",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "0CD528A1E6147D6C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -622,6 +758,14 @@
           "id": "2614E23910A3C16E",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "47F77B09176180C5",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -655,6 +799,14 @@
           "id": "40BBC4674541B454",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "496293ABE50B4D0C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -688,6 +840,14 @@
           "id": "0AA0CF526BC8EB9F",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "26E0CF730464CB17",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -721,6 +881,14 @@
           "id": "0C17EC3040BE098D",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "0F8903D91F928567",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -754,6 +922,14 @@
           "id": "76EA22E894591101",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "7EE2B2E15D74D01A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -787,6 +963,14 @@
           "id": "5219B55357707DEA",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "7347BAE79EB6C451",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -820,6 +1004,14 @@
           "id": "05489D6B571F2BD3",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "48214D53ABBC7D9D",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -853,6 +1045,14 @@
           "id": "426D59D206FB9F4E",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "1989C024670F7BAC",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -886,6 +1086,14 @@
           "id": "53331B3E2BEE051C",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "5AB8A8FE3783D162",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -919,6 +1127,14 @@
           "id": "0918FBB9734763F2",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "3097CEC690CB68C6",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -952,6 +1168,14 @@
           "id": "23CB21313F7F6264",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "1A4F911C28B9FBE0",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -985,6 +1209,14 @@
           "id": "78D98C4628CD3245",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "2A6187E7BEE0DA5E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -1018,6 +1250,14 @@
           "id": "744EF1CD6E75AC5B",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "03A9903AEAA2139A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -1051,6 +1291,14 @@
           "id": "30DCD5BFDC34C9BB",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "53109911516E8E73",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1084,6 +1332,14 @@
           "id": "6D6B4D65A0FEC2C0",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "2F4748FD452B898E",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1117,6 +1373,14 @@
           "id": "1C4C792273FE95B7",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "70DA091C1B842AC4",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1150,6 +1414,14 @@
           "id": "2609553EBF838753",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "49EBC87E633B198D",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1183,6 +1455,14 @@
           "id": "7662341E52CBB6D1",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "224070AEC5A1CCAA",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -1216,6 +1496,14 @@
           "id": "53C3847532AC4C2C",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "7D9FA80874D44A27",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1249,6 +1537,14 @@
           "id": "59B34715AA963E67",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "63551D684EB54685",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -1282,6 +1578,14 @@
           "id": "3DB6ED396BEA7107",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "41AB2405F6E2AF6A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -1315,6 +1619,14 @@
           "id": "5FE5821199EEF680",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "24D0685AC9DCCB05",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1348,6 +1660,14 @@
           "id": "63245BD4712A54B6",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "36F39B66DAF77246",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -1381,6 +1701,14 @@
           "id": "17A2211E962290ED",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "4B0FCCA2AE10A433",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 4
+          }
         }
       ]
     },
@@ -1414,6 +1742,14 @@
           "id": "2FFEB60B981D12C2",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "0D35C6E4F69B0DE2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -1447,6 +1783,14 @@
           "id": "73CE095A77B195D2",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "66483BFCBEDF82DB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -1480,6 +1824,14 @@
           "id": "0F08EFF379AF50C3",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "3C7AAB48A7F7466E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -1513,6 +1865,14 @@
           "id": "5BA47DCBAFA1EB98",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "42914F6C0804631D",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -1546,6 +1906,14 @@
           "id": "123F541C36CE13A6",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "714785C0C6592A76",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     },
@@ -1579,6 +1947,14 @@
           "id": "588695417ABF6085",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "0B0CFFBC9BF972EB",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 4
+          }
         }
       ]
     },
@@ -1612,6 +1988,14 @@
           "id": "50B7E57D3FA99347",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "1B282B6B1EBC4756",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
@@ -1645,6 +2029,14 @@
           "id": "7FEC1E47B2C5EFF5",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "6A5EDB2FCC4DD65C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     },
@@ -1678,6 +2070,14 @@
           "id": "11243D66FB8B8393",
           "type": "xp",
           "xp": 20
+        },
+        {
+          "id": "5D81BF820FDA4BC4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
         }
       ]
     }
