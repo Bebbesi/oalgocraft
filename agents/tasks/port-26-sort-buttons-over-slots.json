@@ -1,0 +1,13 @@
+{
+  "id": "port-26-sort-buttons-over-slots",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Keep the sort buttons away from machine slots",
+  "description": "The sort buttons of Inventory Profiles Next covered slots and the redstone button in 22 screens of Ender IO and 3 of Mystical Agriculture. The buttons are turned off in these screens.",
+  "depends_on": [],
+  "touches": [
+    "config/inventoryprofilesnext/integrationHints/oalgocraft.json"
+  ],
+  "notes": ""
+}

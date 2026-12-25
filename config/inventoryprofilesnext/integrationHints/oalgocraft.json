@@ -938,5 +938,80 @@
     },
     "com.brandon3055.draconicevolution.client.gui.GeneratorGui": {
         "playerSideOnly": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.AttractorObeliskScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.AversionObeliskScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.CapacitorBankScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.CrafterScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.DrainScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.FarmingStationScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.FluidTankScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.ImpulseHopperScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.InhibitorObeliskScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.NiardScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.PaintingMachineScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.PoweredSpawnerScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.RelocatorObeliskScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.SoulBinderScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.SoulEngineScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.StirlingGeneratorScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.TravelAnchorScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.VacuumChestScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.VatScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.WiredChargerScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.WirelessChargerScreen": {
+        "ignore": true
+    },
+    "com.enderio.enderio.client.content.machines.gui.screen.XPVacuumScreen": {
+        "ignore": true
+    },
+    "com.blakebr0.mysticalagriculture.client.screen.EssenceFurnaceScreen": {
+        "ignore": true
+    },
+    "com.blakebr0.mysticalagriculture.client.screen.OreInfuserScreen": {
+        "ignore": true
+    },
+    "com.blakebr0.mysticalagriculture.client.screen.SouliumSpawnerScreen": {
+        "ignore": true
     }
 }
