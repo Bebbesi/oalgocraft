@@ -209,10 +209,36 @@ public final class PatchSlice11 {
         String hBe = "oalgo$cullBlockEntity";
         String hBeDesc = "(L" + CULLABLE + ";L" + VEC3 + ";L" + VEC3D + ";)V";
 
-        boolean hasHEnt = hasMethod(cn, hEnt, hEntDesc);
-        boolean hasHBe = hasMethod(cn, hBe, hBeDesc);
-        if (hasHEnt && hasHBe) return new int[]{0, 1};
-        if (hasHEnt != hasHBe) throw new IllegalStateException("MISMATCH: partial CullTask patch");
+        // Repair pre-existing Slice 11 v1 bug: Vec3d.set(DDD) returns V, not Vec3d (4 sites + POP).
+        MethodNode existingEnt = null, existingBe = null;
+        for (MethodNode mn : cn.methods) {
+            if (hEnt.equals(mn.name) && hEntDesc.equals(mn.desc)) existingEnt = mn;
+            if (hBe.equals(mn.name) && hBeDesc.equals(mn.desc)) existingBe = mn;
+        }
+        if (existingEnt != null && existingBe != null) {
+            int fixPending = 0;
+            String badDesc = "(DDD)L" + VEC3D + ";";
+            String goodDesc = "(DDD)V";
+            for (MethodNode mn : new MethodNode[]{existingEnt, existingBe}) {
+                for (AbstractInsnNode n : mn.instructions.toArray()) {
+                    if (n instanceof MethodInsnNode mi && VEC3D.equals(mi.owner) && "set".equals(mi.name) && badDesc.equals(mi.desc)) {
+                        fixPending++;
+                        if (apply) {
+                            mi.desc = goodDesc;
+                            AbstractInsnNode nxt = nextReal(mi);
+                            if (nxt != null && nxt.getOpcode() == POP) {
+                                mn.instructions.remove(nxt);
+                            } else {
+                                throw new IllegalStateException("MISMATCH: expected POP after Vec3d.set in " + mn.name);
+                            }
+                        }
+                    }
+                }
+            }
+            if (fixPending > 0) return new int[]{fixPending, 0};
+            return new int[]{0, 4};
+        }
+        if (existingEnt != null || existingBe != null) throw new IllegalStateException("MISMATCH: partial CullTask patch");
 
         // Locate tracingDistance field owner/desc dynamically from cullEntities
         MethodNode cullEntities = findMethod(cn, "cullEntities", "(L" + VEC3 + ";L" + VEC3D + ";)V");
@@ -339,8 +365,7 @@ public final class PatchSlice11 {
                 il.add(new MethodInsnNode(INVOKESTATIC, "java/lang/Math", "clamp", "(DDD)D", false));
                 il.add(new InsnNode(DADD));
             }
-            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)L" + VEC3D + ";", false));
-            il.add(new InsnNode(POP));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)V", false));
 
             // aabbMax.set(bb.maxX + clamp(v.x*5,0,10), ...)
             il.add(new VarInsnNode(ALOAD, 0));
@@ -357,8 +382,7 @@ public final class PatchSlice11 {
                 il.add(new MethodInsnNode(INVOKESTATIC, "java/lang/Math", "clamp", "(DDD)D", false));
                 il.add(new InsnNode(DADD));
             }
-            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)L" + VEC3D + ";", false));
-            il.add(new InsnNode(POP));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)V", false));
 
             il.add(new VarInsnNode(ALOAD, 1));
             il.add(new VarInsnNode(ALOAD, 0));
@@ -464,8 +488,7 @@ public final class PatchSlice11 {
             il.add(new FieldInsnNode(GETFIELD, AABB, "minY", "D"));
             il.add(new VarInsnNode(ALOAD, 5));
             il.add(new FieldInsnNode(GETFIELD, AABB, "minZ", "D"));
-            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)L" + VEC3D + ";", false));
-            il.add(new InsnNode(POP));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)V", false));
 
             il.add(new VarInsnNode(ALOAD, 0));
             il.add(new FieldInsnNode(GETFIELD, CULL_TASK, "aabbMax", "L" + VEC3D + ";"));
@@ -475,8 +498,7 @@ public final class PatchSlice11 {
             il.add(new FieldInsnNode(GETFIELD, AABB, "maxY", "D"));
             il.add(new VarInsnNode(ALOAD, 5));
             il.add(new FieldInsnNode(GETFIELD, AABB, "maxZ", "D"));
-            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)L" + VEC3D + ";", false));
-            il.add(new InsnNode(POP));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, VEC3D, "set", "(DDD)V", false));
 
             il.add(new VarInsnNode(ALOAD, 1));
             il.add(new VarInsnNode(ALOAD, 0));
