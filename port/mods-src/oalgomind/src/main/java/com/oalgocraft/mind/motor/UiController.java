@@ -11,6 +11,7 @@ import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -52,7 +53,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.common.NeoForge;
+import org.lwjgl.sdl.SDLKeyboard;
 
 /**
  * Synthetic UI, mouse, keyboard, container slot, keybind, and JEI interaction controller for MC 26.4.
@@ -135,13 +138,13 @@ public final class UiController {
             try {
                 executor().submit(() -> {
                     for (HeldKeybind hk : toRelease) {
-                        releaseKeyMapping(hk.mapping);
+                        releaseHeldKeybind(hk);
                     }
                 });
             } catch (Throwable ignored) {
                 for (HeldKeybind hk : toRelease) {
                     try {
-                        releaseKeyMapping(hk.mapping);
+                        releaseHeldKeybind(hk);
                     } catch (Throwable ignored2) {
                         // Best-effort release on shutdown.
                     }
@@ -177,7 +180,7 @@ public final class UiController {
                 if (next <= 0) {
                     it.remove();
                     try {
-                        releaseKeyMapping(hk.mapping);
+                        releaseHeldKeybind(hk);
                     } catch (Throwable ignored) {
                         // Never break client tick loop.
                     }
@@ -826,6 +829,9 @@ public final class UiController {
         int holdTicks = Math.max(0, Math.min(MAX_HOLD_TICKS, JsonUtil.getInt(params, "holdTicks", 0)));
         String action = JsonUtil.getString(params, "action", holdTicks > 0 ? "hold" : "tap")
                 .trim().toLowerCase(Locale.ROOT);
+        String explicitModifierRaw = firstNonBlank(
+                JsonUtil.getString(params, "modifier", ""),
+                JsonUtil.getString(params, "keyModifier", ""));
 
         return executor().call(() -> {
             Minecraft mc = requireClient();
@@ -837,29 +843,67 @@ public final class UiController {
                 return JsonUtil.err("KEYBIND_UNBOUND", "KeyMapping is unbound: " + km.getName());
             }
 
+            KeyModifier mappingModifier = km.getKeyModifier() != null ? km.getKeyModifier() : KeyModifier.NONE;
+            KeyModifier effectiveModifier = resolveKeyModifier(params, mappingModifier);
+            if (effectiveModifier == null) {
+                return JsonUtil.err("INVALID_PARAMS", "Unknown key modifier: " + explicitModifierRaw
+                        + " (expected NONE|ALT|CONTROL|CONTROL_OR_COMMAND|SHIFT)");
+            }
+
             InputConstants.Key key = km.getKey();
             String resolvedName = safeString(km.getName());
+            boolean modifierApplied = false;
+            boolean clickCountFallbackUsed = false;
             switch (action) {
                 case "tap", "click" -> {
                     if (holdTicks > 0) {
-                        pressKeyMapping(km);
-                        heldKeybinds.put(resolvedName, new HeldKeybind(km, holdTicks));
+                        HeldKeybind prev = heldKeybinds.remove(resolvedName);
+                        if (prev != null) {
+                            releaseHeldKeybind(prev);
+                        }
+                        HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, holdTicks);
+                        heldKeybinds.put(resolvedName, hk);
+                        modifierApplied = hk.modifierLease.active();
+                        clickCountFallbackUsed = hk.clickCountFallbackUsed;
                     } else {
-                        KeyMapping.click(key);
+                        TapResult tap = tapKeyMappingWithModifier(km, effectiveModifier);
+                        modifierApplied = tap.modifierApplied();
+                        clickCountFallbackUsed = tap.clickCountFallbackUsed();
                     }
                 }
                 case "hold" -> {
                     int ticks = Math.max(1, holdTicks);
-                    pressKeyMapping(km);
-                    heldKeybinds.put(resolvedName, new HeldKeybind(km, ticks));
+                    HeldKeybind prev = heldKeybinds.remove(resolvedName);
+                    if (prev != null) {
+                        releaseHeldKeybind(prev);
+                    }
+                    HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, ticks);
+                    heldKeybinds.put(resolvedName, hk);
+                    modifierApplied = hk.modifierLease.active();
+                    clickCountFallbackUsed = hk.clickCountFallbackUsed;
                 }
                 case "down", "press" -> {
-                    pressKeyMapping(km);
-                    heldKeybinds.put(resolvedName, new HeldKeybind(km, -1));
+                    HeldKeybind prev = heldKeybinds.remove(resolvedName);
+                    if (prev != null) {
+                        releaseHeldKeybind(prev);
+                    }
+                    HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, -1);
+                    heldKeybinds.put(resolvedName, hk);
+                    modifierApplied = hk.modifierLease.active();
+                    clickCountFallbackUsed = hk.clickCountFallbackUsed;
                 }
                 case "up", "release" -> {
-                    heldKeybinds.remove(resolvedName);
-                    releaseKeyMapping(km);
+                    HeldKeybind prev = heldKeybinds.remove(resolvedName);
+                    if (prev != null) {
+                        releaseHeldKeybind(prev);
+                        modifierApplied = prev.modifierLease.active();
+                    } else {
+                        try {
+                            releaseKeyMapping(km);
+                        } finally {
+                            releaseModifierKeyIfUnused(primaryModifierKeyFor(effectiveModifier));
+                        }
+                    }
                 }
                 default -> {
                     return JsonUtil.err("INVALID_PARAMS", "Invalid keybind action: " + action
@@ -871,6 +915,10 @@ public final class UiController {
             out.addProperty("name", resolvedName);
             out.addProperty("keyName", key != null ? safeString(key.getName()) : "");
             out.addProperty("keyValue", key != null ? key.getValue() : -1);
+            out.addProperty("modifier", effectiveModifier.name());
+            out.addProperty("mappingModifier", mappingModifier.name());
+            out.addProperty("modifierApplied", modifierApplied);
+            out.addProperty("clickCountFallback", clickCountFallbackUsed);
             out.addProperty("action", action);
             out.addProperty("holdTicks", holdTicks);
             out.addProperty("isDown", km.isDown());
@@ -1041,13 +1089,139 @@ public final class UiController {
         return Double.isFinite(y) ? y : screen.height / 2.0;
     }
 
-    private static void pressKeyMapping(KeyMapping km) {
+    private TapResult tapKeyMappingWithModifier(KeyMapping km, KeyModifier modifier) {
         InputConstants.Key key = km.getKey();
-        if (key != null && key != InputConstants.UNKNOWN) {
-            KeyMapping.set(key, true);
-            KeyMapping.click(key);
+        ModifierLease lease = pressModifierKeys(modifier);
+        boolean fallbackUsed = false;
+        try {
+            if (key != null && key != InputConstants.UNKNOWN) {
+                int before = KeyMappingClickReflect.get(km);
+                KeyMapping.click(key);
+                int after = KeyMappingClickReflect.get(km);
+                if (modifier != KeyModifier.NONE && before >= 0 && after <= before) {
+                    fallbackUsed = KeyMappingClickReflect.increment(km);
+                }
+            }
+        } finally {
+            releaseModifierLease(lease);
         }
-        km.setDown(true);
+        return new TapResult(lease.active(), fallbackUsed);
+    }
+
+    private HeldKeybind pressKeyMappingWithModifier(KeyMapping km, KeyModifier modifier, int remainingTicks) {
+        ModifierLease lease = pressModifierKeys(modifier);
+        boolean fallbackUsed = false;
+        try {
+            InputConstants.Key key = km.getKey();
+            if (key != null && key != InputConstants.UNKNOWN) {
+                int before = KeyMappingClickReflect.get(km);
+                KeyMapping.set(key, true);
+                KeyMapping.click(key);
+                int after = KeyMappingClickReflect.get(km);
+                if (modifier != KeyModifier.NONE && before >= 0 && after <= before) {
+                    fallbackUsed = KeyMappingClickReflect.increment(km);
+                }
+            }
+            km.setDown(true);
+            return new HeldKeybind(km, remainingTicks, lease, fallbackUsed);
+        } catch (Throwable t) {
+            try {
+                releaseKeyMapping(km);
+            } finally {
+                releaseModifierLease(lease);
+            }
+            throw t;
+        }
+    }
+
+    private void releaseHeldKeybind(HeldKeybind hk) {
+        try {
+            releaseKeyMapping(hk.mapping);
+        } finally {
+            releaseModifierLease(hk.modifierLease);
+        }
+    }
+
+    private ModifierLease pressModifierKeys(KeyModifier modifier) {
+        InputConstants.Key modKey = primaryModifierKeyFor(modifier);
+        if (modKey == null || modKey == InputConstants.UNKNOWN) {
+            return ModifierLease.NONE;
+        }
+        int scancode = modKey.getValue();
+        byte prevSdl = 0;
+        boolean sdlChanged = false;
+        try {
+            ByteBuffer kb = SDLKeyboard.SDL_GetKeyboardState();
+            if (kb != null && !kb.isReadOnly() && scancode >= 0 && scancode < kb.capacity()) {
+                prevSdl = kb.get(scancode);
+                if (prevSdl == 0) {
+                    kb.put(scancode, (byte) 1);
+                    sdlChanged = true;
+                }
+            }
+        } catch (Throwable ignored) {
+            // Fall back to KeyMapping.set + clickCount reflection when SDL state buffer is unavailable.
+        }
+        try {
+            KeyMapping.set(modKey, true);
+            return new ModifierLease(modKey, scancode, sdlChanged, prevSdl);
+        } catch (Throwable t) {
+            if (sdlChanged) {
+                restoreSdlKeyState(scancode, prevSdl);
+            }
+            throw t;
+        }
+    }
+
+    private void releaseModifierLease(ModifierLease lease) {
+        if (lease == null || !lease.active()) {
+            return;
+        }
+        try {
+            if (lease.sdlChanged() && !isAnyHeldUsingScancode(lease.scancode())) {
+                restoreSdlKeyState(lease.scancode(), lease.previousSdlState());
+            }
+        } finally {
+            releaseModifierKeyIfUnused(lease.modifierKey());
+        }
+    }
+
+    private void releaseModifierKeyIfUnused(InputConstants.Key modKey) {
+        if (modKey == null || modKey == InputConstants.UNKNOWN) {
+            return;
+        }
+        if (!isAnyHeldUsingKey(modKey)) {
+            KeyMapping.set(modKey, false);
+        }
+    }
+
+    private boolean isAnyHeldUsingKey(InputConstants.Key modKey) {
+        for (HeldKeybind hk : heldKeybinds.values()) {
+            if (modKey.equals(hk.modifierLease.modifierKey())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isAnyHeldUsingScancode(int scancode) {
+        for (HeldKeybind hk : heldKeybinds.values()) {
+            if (hk.modifierLease.sdlChanged() && hk.modifierLease.scancode() == scancode) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void restoreSdlKeyState(int scancode, byte previousValue) {
+        try {
+            ByteBuffer kb = SDLKeyboard.SDL_GetKeyboardState();
+            if (kb != null && !kb.isReadOnly() && scancode >= 0 && scancode < kb.capacity()) {
+                kb.put(scancode, previousValue);
+            }
+        } catch (Throwable ignored) {
+            // Best-effort restore inside finally.
+        }
     }
 
     private static void releaseKeyMapping(KeyMapping km) {
@@ -1481,6 +1655,85 @@ public final class UiController {
         };
     }
 
+    /**
+     * Parses a modifier string (e.g. {@code "ALT"}, {@code "ctrl"}, {@code "SHIFT"}, {@code "NONE"})
+     * into a NeoForge {@link KeyModifier}. Returns {@code fallback} (or {@link KeyModifier#NONE}) when
+     * {@code raw} is null/blank, or {@code null} when {@code raw} is unrecognized.
+     */
+    public static KeyModifier parseKeyModifier(String raw, KeyModifier fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback != null ? fallback : KeyModifier.NONE;
+        }
+        String norm = raw.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        return switch (norm) {
+            case "NONE", "NO", "FALSE", "UNMODIFIED" -> KeyModifier.NONE;
+            case "ALT", "LALT", "RALT", "LEFT_ALT", "RIGHT_ALT", "OPTION" -> KeyModifier.ALT;
+            case "CTRL", "CONTROL", "LCTRL", "RCTRL", "LEFT_CONTROL", "RIGHT_CONTROL" -> KeyModifier.CONTROL;
+            case "CONTROL_OR_COMMAND", "CTRL_OR_CMD", "COMMAND", "CMD", "META", "SUPER" ->
+                    KeyModifier.CONTROL_OR_COMMAND;
+            case "SHIFT", "LSHIFT", "RSHIFT", "LEFT_SHIFT", "RIGHT_SHIFT" -> KeyModifier.SHIFT;
+            default -> null;
+        };
+    }
+
+    /**
+     * Resolves the effective NeoForge {@link KeyModifier} for {@code ui.press_keybind}, checking
+     * explicit {@code modifier} / {@code keyModifier} params and falling back to the mapping's own
+     * {@link KeyMapping#getKeyModifier()}. Returns {@code null} if an explicit value is invalid.
+     */
+    public static KeyModifier resolveKeyModifier(JsonObject params, KeyModifier mappingModifier) {
+        KeyModifier fallback = mappingModifier != null ? mappingModifier : KeyModifier.NONE;
+        if (params == null) {
+            return fallback;
+        }
+        String raw = firstNonBlank(
+                JsonUtil.getString(params, "modifier", ""),
+                JsonUtil.getString(params, "keyModifier", ""));
+        return parseKeyModifier(raw, fallback);
+    }
+
+    /** Returns the platform modifier {@link InputConstants.Key} codes for a NeoForge {@link KeyModifier}. */
+    public static InputConstants.Key[] modifierKeysFor(KeyModifier modifier) {
+        if (modifier == null || modifier == KeyModifier.NONE) {
+            return new InputConstants.Key[0];
+        }
+        InputConstants.Key[] codes = modifier.codes();
+        return codes != null ? codes.clone() : new InputConstants.Key[0];
+    }
+
+    /** Returns the primary (left-hand) modifier key for a NeoForge {@link KeyModifier}, or {@code null} for {@code NONE}. */
+    public static InputConstants.Key primaryModifierKeyFor(KeyModifier modifier) {
+        InputConstants.Key[] codes = modifierKeysFor(modifier);
+        return codes.length > 0 ? codes[0] : null;
+    }
+
+    /** Returns the SDL3 modifier bitmask matching a NeoForge {@link KeyModifier}. */
+    public static int modifierMaskFor(KeyModifier modifier) {
+        if (modifier == null || modifier == KeyModifier.NONE) {
+            return 0;
+        }
+        return switch (modifier) {
+            case ALT -> InputConstants.MOD_ALT;
+            case CONTROL -> InputConstants.MOD_CONTROL;
+            case SHIFT -> InputConstants.MOD_SHIFT;
+            case CONTROL_OR_COMMAND -> {
+                InputConstants.Key primary = primaryModifierKeyFor(modifier);
+                int val = primary != null ? primary.getValue() : InputConstants.KEY_LCONTROL;
+                yield (val == InputConstants.KEY_LGUI || val == InputConstants.KEY_RGUI)
+                        ? InputConstants.MOD_SUPER
+                        : InputConstants.MOD_CONTROL;
+            }
+            case NONE -> 0;
+        };
+    }
+
+    private static String firstNonBlank(String first, String second) {
+        if (first != null && !first.isBlank()) {
+            return first;
+        }
+        return second != null ? second : "";
+    }
+
     /** Parses modifier booleans ({@code shift}, {@code ctrl}, {@code alt}, {@code super}) into MC 26.4 SDL3 flags. */
     public static int parseModifiers(JsonObject params, int baseModifiers) {
         int mods = baseModifiers;
@@ -1890,13 +2143,77 @@ public final class UiController {
     private record JeiReflectResult(boolean applied, String previousFilter, String reason) {
     }
 
+    private record TapResult(boolean modifierApplied, boolean clickCountFallbackUsed) {
+    }
+
+    private record ModifierLease(
+            InputConstants.Key modifierKey,
+            int scancode,
+            boolean sdlChanged,
+            byte previousSdlState) {
+        static final ModifierLease NONE = new ModifierLease(null, -1, false, (byte) 0);
+
+        boolean active() {
+            return modifierKey != null && modifierKey != InputConstants.UNKNOWN;
+        }
+    }
+
     private static final class HeldKeybind {
         final KeyMapping mapping;
         int remainingTicks;
+        final ModifierLease modifierLease;
+        final boolean clickCountFallbackUsed;
 
-        HeldKeybind(KeyMapping mapping, int remainingTicks) {
+        HeldKeybind(
+                KeyMapping mapping,
+                int remainingTicks,
+                ModifierLease modifierLease,
+                boolean clickCountFallbackUsed) {
             this.mapping = mapping;
             this.remainingTicks = remainingTicks;
+            this.modifierLease = modifierLease != null ? modifierLease : ModifierLease.NONE;
+            this.clickCountFallbackUsed = clickCountFallbackUsed;
+        }
+    }
+
+    /** Lazy reflection accessor for {@link KeyMapping#clickCount} when SDL modifier state cannot be toggled directly. */
+    private static final class KeyMappingClickReflect {
+        private static final Field CLICK_COUNT = initField();
+
+        private KeyMappingClickReflect() {
+        }
+
+        private static Field initField() {
+            try {
+                Field f = KeyMapping.class.getDeclaredField("clickCount");
+                f.setAccessible(true);
+                return f;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        static int get(KeyMapping km) {
+            if (CLICK_COUNT == null || km == null) {
+                return -1;
+            }
+            try {
+                return CLICK_COUNT.getInt(km);
+            } catch (Throwable ignored) {
+                return -1;
+            }
+        }
+
+        static boolean increment(KeyMapping km) {
+            if (CLICK_COUNT == null || km == null) {
+                return false;
+            }
+            try {
+                CLICK_COUNT.setInt(km, CLICK_COUNT.getInt(km) + 1);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
         }
     }
 

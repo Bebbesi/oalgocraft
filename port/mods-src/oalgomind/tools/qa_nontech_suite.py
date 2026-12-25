@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import re
 import struct
@@ -664,16 +665,17 @@ class NonTechQA:
             pass
         inv = self.c.rpc("player.inventory", {})
         held = ""
-        mainhand = inv.get("mainHand") or inv.get("heldItem") or {}
-        if isinstance(mainhand, dict):
-            held = str(mainhand.get("id") or mainhand.get("item") or "")
+        selected = inv.get("selectedItem") or inv.get("mainHand") or inv.get("heldItem") or {}
+        if isinstance(selected, dict):
+            held = str(selected.get("itemId") or selected.get("id") or selected.get("item") or "")
         if not held:
             for s in inv.get("hotbar", []) or []:
                 if isinstance(s, dict) and s.get("slot") == slot:
-                    held = str(s.get("id") or s.get("item") or "")
+                    held = str(s.get("itemId") or s.get("id") or s.get("item") or "")
                     break
         base_item_id = item_id.split("[", 1)[0].strip()
-        ok = (held == base_item_id) or (bool(r.get("ok")) and "unknown" not in str(r.get("output", "")).lower())
+        cmd_blob = str(r.get("logsDelta") or r.get("output") or "").lower()
+        ok = (held == base_item_id) or (bool(r.get("ok")) and "unknown" not in cmd_blob and "expected" not in cmd_blob)
         out: dict[str, Any] = {"item": item_id, "given": ok, "held": held}
         if use_item and ok:
             try:
@@ -682,11 +684,42 @@ class NonTechQA:
                 ui = self.c.rpc("ui.inspect", {})
                 if ui.get("open"):
                     out["openedScreen"] = str(ui.get("screenClass", ""))
-                    self.c.rpc("ui.close", {})
             except Exception as exc:
                 out["useError"] = str(exc)[:120]
+            finally:
                 self.close_ui_safe()
         return out
+
+    def wait_for_gamemode(self, expected: str, timeout_s: float = 4.0) -> str:
+        deadline = time.monotonic() + timeout_s
+        actual = ""
+        target = expected.strip().lower()
+        while time.monotonic() < deadline:
+            try:
+                st = self.c.rpc("player.state", {})
+                actual = str(st.get("gameMode", "")).strip().lower()
+                if actual == target:
+                    return actual
+            except Exception:
+                pass
+            time.sleep(0.2)
+        return actual
+
+    def compute_forward_target(self, distance: float = 16.0) -> dict[str, float]:
+        try:
+            st = self.c.rpc("player.state", {})
+            pos = st.get("position") or st.get("pos") or {}
+            px = float(pos.get("x", 0.0))
+            py = float(pos.get("eyeY", float(pos.get("y", DEFAULT_FLOOR_Y)) + 1.62))
+            pz = float(pos.get("z", 0.0))
+            yaw_rad = math.radians(float(st.get("yaw", 180.0)))
+            return {
+                "x": round(px - math.sin(yaw_rad) * distance, 2),
+                "y": round(py, 2),
+                "z": round(pz + math.cos(yaw_rad) * distance, 2),
+            }
+        except Exception:
+            return {"x": 0.0, "y": float(DEFAULT_FLOOR_Y) + 1.62, "z": -distance}
 
     def spawn_render_damage_cleanup_entity(
         self,
@@ -699,8 +732,9 @@ class NonTechQA:
     ) -> dict[str, Any]:
         """Spawn entity live, verify via entity.scan, force render via look+capture, damage, clean up."""
         self.close_ui_safe()
-        # Keep player safe distance away facing the spawn point
-        self.cmd(f"tp @s {x + 0.5} {y + 3} {z + 8.5} 180 15", wait_ticks=2)
+        # Keep player safe distance away on loaded ground facing the spawn point
+        self.cmd(f"tp @s {x + 0.5} {y + 3} {z + 8.5} 180 15", wait_ticks=4)
+        self.cmd(f"fill {x - 1} {y - 1} {z - 1} {x + 1} {y - 1} {z + 1} minecraft:stone replace", wait_ticks=1)
         r = self.cmd(f"summon {entity_id} {x + 0.5} {y + 0.5} {z + 0.5}", wait_ticks=6)
         time.sleep(0.35)
         scan = self.c.rpc("entity.scan", {"radius": 48})
@@ -739,7 +773,7 @@ class NonTechQA:
             self.cmd(f"kill @e[type={entity_id},distance=..350]", wait_ticks=2)
             self.cmd("kill @e[type=minecraft:item,distance=..40]", wait_ticks=1)
         else:
-            out["cmdOutput"] = str(r.get("output") or r.get("error") or "")[:160]
+            out["cmdOutput"] = str(r.get("logsDelta") or r.get("output") or r.get("error") or "")[:160]
         return out
 
     # ------------------------------------------------------------------
@@ -974,7 +1008,12 @@ class NonTechQA:
                     gun_test["weaponInfoError"] = str(exc)[:120]
                 gun_test["firstPersonShot"] = self.snap(f"gun_fp_{mod_id}")
                 try:
-                    gun_test["shootResult"] = self.c.rpc("combat.shoot", {"rounds": 2}, timeout=10.0)
+                    target = self.compute_forward_target(16.0)
+                    gun_test["shootResult"] = self.c.rpc(
+                        "combat.shoot",
+                        {**target, "rounds": 2, "reloadIfEmpty": False},
+                        timeout=10.0,
+                    )
                     time.sleep(0.25)
                     gun_test["reloadResult"] = self.c.rpc("combat.reload", {}, timeout=10.0)
                     time.sleep(0.2)
@@ -1173,6 +1212,7 @@ class NonTechQA:
             cur = self.error_cursor()
             self.close_ui_safe()
             self.cmd("gamemode survival", wait_ticks=2)
+            actual_mode = self.wait_for_gamemode("survival", timeout_s=4.0)
             try:
                 jei_res = self.c.rpc("ui.jei_search", {"query": "diamond", "openInventory": True})
                 time.sleep(0.45)
@@ -1183,19 +1223,24 @@ class NonTechQA:
                 ok = bool(jei_res.get("ok")) and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
                 special_uis.append({
                     "name": "jei_search",
+                    "gameModeBefore": actual_mode,
                     "opened": bool(ui.get("open")),
+                    "jeiOk": bool(jei_res.get("ok")),
                     "method": jei_res.get("method", ""),
+                    "code": jei_res.get("code", ""),
+                    "error": jei_res.get("error", ""),
                     "screenClass": ui.get("screenClass", ""),
                     "shot": shot,
                     **delta,
                     "pass": ok,
                 })
-                log(f"  UI    jei_search          ok={jei_res.get('ok')} method={jei_res.get('method','')} err={delta['errorCount']}")
+                log(f"  UI    jei_search          mode={actual_mode} ok={jei_res.get('ok')} method={jei_res.get('method','')} err={delta['errorCount']}")
             except Exception as exc:
                 self.close_ui_safe()
                 special_uis.append({"name": "jei_search", "opened": False, "error": str(exc), "pass": False})
             finally:
                 self.cmd("gamemode creative", wait_ticks=2)
+                self.wait_for_gamemode("creative", timeout_s=3.0)
 
         all_items = firearms_res + armor_res + special_uis
         passed = sum(1 for x in all_items if x.get("pass"))
@@ -1574,6 +1619,7 @@ class NonTechQA:
         self.cmd("oalgocraft age set @s 16", wait_ticks=4)
         self.cmd("oalgocraft boss unlock @s", wait_ticks=2)
         self.cmd("gamemode creative", wait_ticks=2)
+        self.cmd("difficulty normal", wait_ticks=2)
         self.cmd("gamerule mob_griefing false", wait_ticks=2)
         self.cmd("gamerule spawn_mobs false", wait_ticks=2)
         self.cmd("time set noon", wait_ticks=1)
