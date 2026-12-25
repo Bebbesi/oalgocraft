@@ -321,52 +321,74 @@ public class CreateSuiteV25Patcher {
     static Map<String, ClassPatch> buildMainPatches() {
         Map<String, ClassPatch> m = new LinkedHashMap<>();
 
-        // 1. DnDesires: populate BASE_TAB in DesiresCreativeTabs.addCreative
+        // 1. DnDesires: revert duplicate BASE_TAB event.accept() injection in DesiresCreativeTabs.addCreative.
+        // Registrate's AbstractRegistrate.onBuildCreativeModeTabContents -> ItemBuilder.lambda$tab$0 already
+        // populates BASE_TAB; injecting event.accept() crashes Creative Inventory with:
+        //   IllegalArgumentException: Itemstack 1 dndesires:chocolate_milkshake already exists in the tab's list
         m.put("dev/lopyluna/dndesires/register/DesiresCreativeTabs.class", (cn, orig) -> {
             MethodNode mn = findMethod(cn, "addCreative", "(Lnet/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent;)V");
             if (mn == null) return new PatchResult("FAIL", orig, "missing addCreative");
-            if (hasMethodCall(mn, Opcodes.INVOKEVIRTUAL,
+            if (!hasMethodCall(mn, Opcodes.INVOKEVIRTUAL,
                     "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent",
                     "accept", "(Lnet/minecraft/world/level/ItemLike;)V")) {
-                return new PatchResult("ALREADY", orig, "BASE_TAB already accepts items");
+                return new PatchResult("ALREADY", orig, "addCreative clean (no duplicate event.accept)");
             }
-            // Find: aload 4; instanceof BurstPackageItem; ifeq target
+            // Locate: aload objSlot; instanceof BurstPackageItem; ifeq acceptCheck
             for (AbstractInsnNode n : mn.instructions.toArray()) {
                 if (n instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.INSTANCEOF
                         && ti.desc.equals("dev/lopyluna/dndesires/content/items/packages/BurstPackageItem")) {
                     AbstractInsnNode jmp = nextReal(ti);
-                    if (jmp instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IFEQ) {
-                        LabelNode skipAccept = ji.label;
-                        // Locate var 4 slot (obj) before instanceof
-                        AbstractInsnNode prev = prevReal(ti);
-                        if (!(prev instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ALOAD)) continue;
-                        int objSlot = vi.var;
-                        // Frame at skipAccept (where loop jumps to goto back to hasNext)
-                        Frame<BasicValue> fr = frameAt(cn, mn, skipAccept);
-                        if (fr == null) return new PatchResult("FAIL", orig, "no frame at skipAccept");
-                        LabelNode acceptCheck = new LabelNode();
-                        ji.label = acceptCheck;
-                        InsnList ins = new InsnList();
-                        ins.add(acceptCheck);
-                        ins.add(buildFNewFrame(fr, new Object[0]));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, objSlot));
-                        ins.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/minecraft/world/item/Item"));
-                        ins.add(new JumpInsnNode(Opcodes.IFEQ, skipAccept));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, objSlot));
-                        ins.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/item/Items", "AIR", "Lnet/minecraft/world/item/Item;"));
-                        ins.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, skipAccept));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        ins.add(new VarInsnNode(Opcodes.ALOAD, objSlot));
-                        ins.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/item/Item"));
-                        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent",
-                                "accept", "(Lnet/minecraft/world/level/ItemLike;)V", false));
-                        mn.instructions.insertBefore(skipAccept, ins);
-                        return new PatchResult("PATCHED", emitVerified(cn, cn.name), "populated BASE_TAB items (skipping BurstPackageItem/AIR)");
+                    AbstractInsnNode prev = prevReal(ti);
+                    if (!(jmp instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IFEQ)) continue;
+                    if (!(prev instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ALOAD)) continue;
+                    int objSlot = vi.var;
+                    LabelNode acceptCheck = ji.label;
+                    // Match exact 10 injected instructions starting after acceptCheck (+ optional FrameNode)
+                    AbstractInsnNode a0 = nextReal(acceptCheck);
+                    AbstractInsnNode a1 = nextReal(a0);
+                    AbstractInsnNode a2 = nextReal(a1);
+                    AbstractInsnNode a3 = nextReal(a2);
+                    AbstractInsnNode a4 = nextReal(a3);
+                    AbstractInsnNode a5 = nextReal(a4);
+                    AbstractInsnNode a6 = nextReal(a5);
+                    AbstractInsnNode a7 = nextReal(a6);
+                    AbstractInsnNode a8 = nextReal(a7);
+                    AbstractInsnNode a9 = nextReal(a8);
+                    boolean match =
+                        a0 instanceof VarInsnNode v0 && v0.getOpcode() == Opcodes.ALOAD && v0.var == objSlot
+                        && a1 instanceof TypeInsnNode t1 && t1.getOpcode() == Opcodes.INSTANCEOF && t1.desc.equals("net/minecraft/world/item/Item")
+                        && a2 instanceof JumpInsnNode j2 && j2.getOpcode() == Opcodes.IFEQ
+                        && a3 instanceof VarInsnNode v3 && v3.getOpcode() == Opcodes.ALOAD && v3.var == objSlot
+                        && a4 instanceof FieldInsnNode f4 && f4.getOpcode() == Opcodes.GETSTATIC
+                            && f4.owner.equals("net/minecraft/world/item/Items") && f4.name.equals("AIR")
+                        && a5 instanceof JumpInsnNode j5 && j5.getOpcode() == Opcodes.IF_ACMPEQ
+                        && a6 instanceof VarInsnNode v6 && v6.getOpcode() == Opcodes.ALOAD && v6.var == 0
+                        && a7 instanceof VarInsnNode v7 && v7.getOpcode() == Opcodes.ALOAD && v7.var == objSlot
+                        && a8 instanceof TypeInsnNode t8 && t8.getOpcode() == Opcodes.CHECKCAST && t8.desc.equals("net/minecraft/world/item/Item")
+                        && a9 instanceof MethodInsnNode m9 && m9.getOpcode() == Opcodes.INVOKEVIRTUAL
+                            && m9.owner.equals("net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent")
+                            && m9.name.equals("accept") && m9.desc.equals("(Lnet/minecraft/world/level/ItemLike;)V");
+                    if (!match) continue;
+                    LabelNode skipAccept = ((JumpInsnNode) a2).label;
+                    if (((JumpInsnNode) a5).label != skipAccept) continue;
+                    ji.label = skipAccept;
+                    // Remove acceptCheck label, its F_NEW frame, and all 10 injected instructions up to skipAccept
+                    AbstractInsnNode cur = acceptCheck;
+                    while (cur != null && cur != skipAccept) {
+                        AbstractInsnNode nxt = cur.getNext();
+                        mn.instructions.remove(cur);
+                        cur = nxt;
                     }
+                    // Also remove any extra jump references to acceptCheck just in case (none expected)
+                    if (hasMethodCall(mn, Opcodes.INVOKEVIRTUAL,
+                            "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent",
+                            "accept", "(Lnet/minecraft/world/level/ItemLike;)V")) {
+                        return new PatchResult("FAIL", orig, "unexpected remaining accept() call in addCreative");
+                    }
+                    return new PatchResult("PATCHED", emitVerified(cn, cn.name), "removed duplicate BASE_TAB event.accept() injection (BurstPackageItem remove preserved)");
                 }
             }
-            return new PatchResult("FAIL", orig, "pattern not found in addCreative");
+            return new PatchResult("FAIL", orig, "injected event.accept() pattern not found in addCreative");
         });
 
         // 2. Copycats CatMixin: remove foreign SynchedEntityData.defineId on Cat
