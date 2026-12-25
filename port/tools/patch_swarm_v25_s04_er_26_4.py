@@ -306,7 +306,10 @@ public final class PatchS04ER implements Opcodes {
                     && isEjectWastePatched(findMethod(cn, "ejectWaste", "(ZLnet/minecraft/core/BlockPos;)V"));
             }
             case "it/zerono/mods/extremereactors/gamecontent/multiblock/turbine/MultiblockTurbine" -> {
-                yield hasCall(findMethod(cn, "onAssimilate", "(Lit/zerono/mods/zerocore/lib/multiblock/IMultiblockController;)V"), cn.name, "oalgo$assimilateResources", null);
+                yield hasCall(findMethod(cn, "onAssimilate", "(Lit/zerono/mods/zerocore/lib/multiblock/IMultiblockController;)V"), cn.name, "oalgo$assimilateResources", null)
+                    && hasCall(findMethod(cn, "oalgo$assimilateResources", null),
+                        "it/zerono/mods/extremereactors/gamecontent/multiblock/common/FluidContainer",
+                        "syncDataFrom", "(Lit/zerono/mods/zerocore/lib/data/nbt/IMergeableEntity;)V");
             }
             case "it/zerono/mods/extremereactors/gamecontent/multiblock/common/FluidContainer" -> {
                 yield hasFieldPut(findMethod(cn, "resetCoolantCache", "()V"), cn.name, "_cachedVaporization")
@@ -333,7 +336,12 @@ public final class PatchS04ER implements Opcodes {
                 yield f != null && (f.access & ACC_VOLATILE) != 0 && hasCall(findMethod(cn, "getApiTooltipCache", null), cn.name, "oalgo$getApiTooltipCache", null);
             }
             case "it/zerono/mods/zerocore/internal/proxy/GuiErrorData" -> {
-                yield hasCall(findMethod(cn, "apply", "(I)Lit/zerono/mods/zerocore/lib/client/gui/IRichText;"), cn.name, "oalgo$applySafe", null);
+                MethodNode ap = findMethod(cn, "oalgo$applySafe", null);
+                yield hasCall(findMethod(cn, "apply", "(I)Lit/zerono/mods/zerocore/lib/client/gui/IRichText;"), cn.name, "oalgo$applySafe", null)
+                    && ap != null
+                    && !hasCall(ap, "it/zerono/mods/zerocore/lib/client/gui/RichText$Builder", "build", "()Lit/zerono/mods/zerocore/lib/client/gui/IRichText;")
+                    && !hasCall(ap, "it/zerono/mods/zerocore/lib/client/gui/CompositeRichText$Builder", "build", "()Lit/zerono/mods/zerocore/lib/client/gui/IRichText;")
+                    && !hasFieldGet(ap, "it/zerono/mods/zerocore/lib/client/gui/RichText", "EMPTY", "Lit/zerono/mods/zerocore/lib/client/gui/IRichText;");
             }
             case "it/zerono/mods/zerocore/lib/compat/computer/ComputerPeripheral" -> {
                 yield hasTypeNew(findMethod(cn, "<clinit>", "()V"), "java/util/concurrent/ConcurrentHashMap");
@@ -396,6 +404,17 @@ public final class PatchS04ER implements Opcodes {
         if (m == null) return false;
         for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof FieldInsnNode fi && (fi.getOpcode() == PUTFIELD || fi.getOpcode() == PUTSTATIC) && owner.equals(fi.owner) && name.equals(fi.name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean hasFieldGet(MethodNode m, String owner, String name, String desc) {
+        if (m == null) return false;
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi && (fi.getOpcode() == GETFIELD || fi.getOpcode() == GETSTATIC)
+                && owner.equals(fi.owner) && name.equals(fi.name) && (desc == null || desc.equals(fi.desc))) {
                 return true;
             }
         }
@@ -1176,8 +1195,22 @@ public final class PatchS04ER implements Opcodes {
         return b1 && b2 == 2;
     }
 
-    // 18. MultiblockTurbine.onAssimilate
+    // 18. MultiblockTurbine.onAssimilate (handles both unpatched and v1-patched classes)
     static boolean patchMultiblockTurbine(ClassNode cn) {
+        MethodNode existing = findMethod(cn, "oalgo$assimilateResources", null);
+        if (existing != null) {
+            boolean updated = false;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                    && "it/zerono/mods/extremereactors/gamecontent/multiblock/common/FluidContainer".equals(mi.owner)
+                    && "syncDataFrom".equals(mi.name)
+                    && "(Lit/zerono/mods/extremereactors/gamecontent/multiblock/common/FluidContainer;)V".equals(mi.desc)) {
+                    mi.desc = "(Lit/zerono/mods/zerocore/lib/data/nbt/IMergeableEntity;)V";
+                    updated = true;
+                }
+            }
+            return updated;
+        }
         MethodNode m = findMethod(cn, "onAssimilate", "(Lit/zerono/mods/zerocore/lib/multiblock/IMultiblockController;)V");
         boolean inserted = false;
         for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -1202,7 +1235,7 @@ public final class PatchS04ER implements Opcodes {
         h.instructions.add(new VarInsnNode(ALOAD, 1));
         h.instructions.add(new FieldInsnNode(GETFIELD, cn.name, "_fluidContainer", "Lit/zerono/mods/extremereactors/gamecontent/multiblock/common/FluidContainer;"));
         h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/extremereactors/gamecontent/multiblock/common/FluidContainer",
-            "syncDataFrom", "(Lit/zerono/mods/extremereactors/gamecontent/multiblock/common/FluidContainer;)V", false));
+            "syncDataFrom", "(Lit/zerono/mods/zerocore/lib/data/nbt/IMergeableEntity;)V", false));
         h.instructions.add(new VarInsnNode(ALOAD, 0));
         h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, cn.name, "getEnergyBuffer", "()Lit/zerono/mods/zerocore/lib/energy/WideEnergyBuffer;", false));
         h.instructions.add(new VarInsnNode(ALOAD, 1));
@@ -1691,6 +1724,7 @@ public final class PatchS04ER implements Opcodes {
         orig.instructions.add(new MethodInsnNode(INVOKESTATIC, cn.name, "oalgo$applySafe",
             "(L" + cn.name + ";I)Lit/zerono/mods/zerocore/lib/client/gui/IRichText;", false));
         orig.instructions.add(new InsnNode(ARETURN));
+        cn.methods.removeIf(mn -> "oalgo$applySafe".equals(mn.name));
 
         // Clean implementation using readLock -> check -> writeLock (re-read!) -> try/finally unlock
         MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC, "oalgo$applySafe",
@@ -1748,7 +1782,7 @@ public final class PatchS04ER implements Opcodes {
         h.instructions.add(new FieldInsnNode(GETFIELD, cn.name, "_lock", "Ljava/util/concurrent/locks/StampedLock;"));
         h.instructions.add(new VarInsnNode(LLOAD, 2));
         h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "java/util/concurrent/locks/StampedLock", "unlockRead", "(J)V", false));
-        h.instructions.add(new FieldInsnNode(GETSTATIC, "it/zerono/mods/zerocore/lib/client/gui/RichText", "EMPTY", "Lit/zerono/mods/zerocore/lib/client/gui/IRichText;"));
+        h.instructions.add(new FieldInsnNode(GETSTATIC, "it/zerono/mods/zerocore/lib/client/gui/RichText", "EMPTY", "Lit/zerono/mods/zerocore/lib/client/gui/RichText;"));
         h.instructions.add(new InsnNode(ARETURN));
 
         h.instructions.add(buildStart);
@@ -1859,7 +1893,7 @@ public final class PatchS04ER implements Opcodes {
         h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/zerocore/lib/client/gui/RichText$Builder", "objects", "(Ljava/util/List;)Lit/zerono/mods/zerocore/lib/client/gui/RichText$Builder;", false));
         h.instructions.add(new FieldInsnNode(GETSTATIC, "it/zerono/mods/zerocore/lib/data/gfx/Colour", "WHITE", "Lit/zerono/mods/zerocore/lib/data/gfx/Colour;"));
         h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/zerocore/lib/client/gui/RichText$Builder", "defaultColour", "(Lit/zerono/mods/zerocore/lib/data/gfx/Colour;)Lit/zerono/mods/zerocore/lib/client/gui/RichText$Builder;", false));
-        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/zerocore/lib/client/gui/RichText$Builder", "build", "()Lit/zerono/mods/zerocore/lib/client/gui/IRichText;", false));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/zerocore/lib/client/gui/RichText$Builder", "build", "()Lit/zerono/mods/zerocore/lib/client/gui/RichText;", false));
         h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/zerocore/lib/client/gui/CompositeRichText$Builder", "add", "(Lit/zerono/mods/zerocore/lib/client/gui/IRichText;)Lit/zerono/mods/zerocore/lib/client/gui/CompositeRichText$Builder;", false));
         h.instructions.add(new InsnNode(POP));
 
@@ -1887,7 +1921,7 @@ public final class PatchS04ER implements Opcodes {
         h.instructions.add(loopEnd);
         h.instructions.add(new FrameNode(F_NEW, 7, new Object[]{cn.name, INTEGER, LONG, "java/util/List", "it/zerono/mods/zerocore/lib/client/gui/IRichText", "net/minecraft/core/BlockPos", "it/zerono/mods/zerocore/lib/client/gui/CompositeRichText$Builder"}, 0, new Object[]{}));
         h.instructions.add(new VarInsnNode(ALOAD, 7));
-        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/zerocore/lib/client/gui/CompositeRichText$Builder", "build", "()Lit/zerono/mods/zerocore/lib/client/gui/IRichText;", false));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "it/zerono/mods/zerocore/lib/client/gui/CompositeRichText$Builder", "build", "()Lit/zerono/mods/zerocore/lib/client/gui/CompositeRichText;", false));
         h.instructions.add(new VarInsnNode(ASTORE, 5));
         h.instructions.add(new VarInsnNode(ALOAD, 0));
         h.instructions.add(new VarInsnNode(ALOAD, 5));
@@ -1909,7 +1943,7 @@ public final class PatchS04ER implements Opcodes {
         h.instructions.add(new FieldInsnNode(GETFIELD, cn.name, "_lock", "Ljava/util/concurrent/locks/StampedLock;"));
         h.instructions.add(new VarInsnNode(LLOAD, 2));
         h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "java/util/concurrent/locks/StampedLock", "unlockWrite", "(J)V", false));
-        h.instructions.add(new FieldInsnNode(GETSTATIC, "it/zerono/mods/zerocore/lib/client/gui/RichText", "EMPTY", "Lit/zerono/mods/zerocore/lib/client/gui/IRichText;"));
+        h.instructions.add(new FieldInsnNode(GETSTATIC, "it/zerono/mods/zerocore/lib/client/gui/RichText", "EMPTY", "Lit/zerono/mods/zerocore/lib/client/gui/RichText;"));
         h.instructions.add(new InsnNode(ARETURN));
 
         h.instructions.add(catchAll);

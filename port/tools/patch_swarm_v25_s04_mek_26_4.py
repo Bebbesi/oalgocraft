@@ -319,13 +319,15 @@ public final class PatchS04Mek implements Opcodes {
             case "com/jerry/genextras/common/tile/naquadah/TileEntityNaquadahReactorLogicAdapter" ->
                 hasMethod(cn, "oalgo$isOutsideOrNull");
             case "com/jerry/genextras/common/content/naquadah/NaquadahReactorMultiblockData" ->
-                hasMethod(cn, "oalgo$initWaterSteam") && hasMethod(cn, "oalgo$insertPositive");
+                hasCall(findMethod(cn, "oalgo$initWaterSteam", null), "mekanism/common/config/value/CachedIntValue", "get", "()I")
+                    && hasMethod(cn, "oalgo$insertPositive");
             case "it/hurts/shatterbyte/shatterlib/client/config/widget/ToggleWidget" ->
                 hasCall(findMethod(cn, "animateToggle", "()V"), "it/hurts/shatterbyte/shatterlib/client/animation/Tween", "kill", "()V");
             case "meranha/mekaweapons/MekaWeaponsUtils" ->
                 hasMethod(cn, "oalgo$mulAttackOrdinal");
             case "meranha/mekaweapons/items/ItemMekaBow" ->
-                hasMethod(cn, "oalgo$getBowAmmo");
+                hasCall(findMethod(cn, "oalgo$getBowAmmo", null), "meranha/mekaweapons/MekaWeaponsUtils", "isModuleEnabled", "(Lnet/minecraft/core/TypedInstance;Lnet/minecraft/core/Holder;)Z")
+                    && hasCall(findMethod(cn, "oalgo$getBowAmmo", null), "net/minecraft/world/item/ProjectileWeaponItem", "getDefaultCreativeAmmo", "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;");
             case "com/folumo/mekanism_lasers/common/block_entity/ODECM_BlockEntity" ->
                 hasMethod(cn, "oalgo$forceBuildIfServer") && hasMethod(cn, "oalgo$clampImplosionRadius");
             case "com/matyrobbrt/mekanisticrouters/item/ChemicalRefillModule$Compiled" ->
@@ -1378,25 +1380,31 @@ public final class PatchS04Mek implements Opcodes {
     }
 
     // 28. NaquadahReactorMultiblockData: init maxWater/maxSteam + only insert positive powerGen in transferHeat
+    // Handles both unpatched and v1-patched (wrong CachedLongValue desc) classes cleanly.
     static boolean patchNaquadahReactor(ClassNode cn) {
         MethodNode init = findMethod(cn, "<init>", null);
-        for (AbstractInsnNode n = init.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n.getOpcode() == RETURN) {
-                InsnList ins = new InsnList();
-                ins.add(new VarInsnNode(ALOAD, 0));
-                ins.add(new MethodInsnNode(INVOKESTATIC, cn.name, "oalgo$initWaterSteam", "(L" + cn.name + ";)V", false));
-                init.instructions.insertBefore(n, ins);
-                break;
+        boolean hasInitHook = hasCall(init, cn.name, "oalgo$initWaterSteam", "(L" + cn.name + ";)V");
+        if (!hasInitHook) {
+            for (AbstractInsnNode n = init.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n.getOpcode() == RETURN) {
+                    InsnList ins = new InsnList();
+                    ins.add(new VarInsnNode(ALOAD, 0));
+                    ins.add(new MethodInsnNode(INVOKESTATIC, cn.name, "oalgo$initWaterSteam", "(L" + cn.name + ";)V", false));
+                    init.instructions.insertBefore(n, ins);
+                    break;
+                }
             }
         }
+        cn.methods.removeIf(mn -> "oalgo$initWaterSteam".equals(mn.name));
         MethodNode hi = new MethodNode(ACC_PRIVATE | ACC_STATIC, "oalgo$initWaterSteam", "(L" + cn.name + ";)V", null, null);
         hi.instructions.add(new VarInsnNode(ALOAD, 0));
         hi.instructions.add(new VarInsnNode(ALOAD, 0));
         hi.instructions.add(new FieldInsnNode(GETFIELD, cn.name, "injectionRate", "I"));
         hi.instructions.add(new InsnNode(I2L));
         hi.instructions.add(new FieldInsnNode(GETSTATIC, "com/jerry/genextras/common/config/GeneratorsExtraConfig", "extraGenerators", "Lcom/jerry/genextras/common/config/ExtraGeneratorsConfig;"));
-        hi.instructions.add(new FieldInsnNode(GETFIELD, "com/jerry/genextras/common/config/ExtraGeneratorsConfig", "reactorWaterPerInjection", "Lmekanism/common/config/value/CachedLongValue;"));
-        hi.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "mekanism/common/config/value/CachedLongValue", "get", "()J", false));
+        hi.instructions.add(new FieldInsnNode(GETFIELD, "com/jerry/genextras/common/config/ExtraGeneratorsConfig", "reactorWaterPerInjection", "Lmekanism/common/config/value/CachedIntValue;"));
+        hi.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "mekanism/common/config/value/CachedIntValue", "get", "()I", false));
+        hi.instructions.add(new InsnNode(I2L));
         hi.instructions.add(new InsnNode(LMUL));
         hi.instructions.add(new FieldInsnNode(PUTFIELD, cn.name, "maxWater", "J"));
         hi.instructions.add(new VarInsnNode(ALOAD, 0));
@@ -1411,6 +1419,7 @@ public final class PatchS04Mek implements Opcodes {
         hi.instructions.add(new InsnNode(RETURN));
         cn.methods.add(hi);
 
+        if (hasMethod(cn, "oalgo$insertPositive")) return true;
         boolean insOk = false;
         MethodNode th = findMethod(cn, "transferHeat", null);
         for (AbstractInsnNode n = th.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -1493,44 +1502,55 @@ public final class PatchS04Mek implements Opcodes {
     }
 
     // 31. ItemMekaBow.releaseUsing: getDefaultCreativeAmmo only if ARROWENERGY_UNIT enabled
+    // Handles both unpatched and v1-patched (wrong WeaponsModules/isModuleEnabled/getDefaultCreativeAmmo ABI) classes cleanly.
     static boolean patchItemMekaBow(ClassNode cn) {
         MethodNode m = findMethod(cn, "releaseUsing", null);
-        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && "getDefaultCreativeAmmo".equals(mi.name)) {
-                mi.setOpcode(INVOKESTATIC);
-                mi.owner = cn.name;
-                mi.name = "oalgo$getBowAmmo";
-                mi.desc = "(Lnet/minecraft/world/item/ProjectileWeaponItem;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;";
-                mi.itf = false;
-                MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC, "oalgo$getBowAmmo",
-                    "(Lnet/minecraft/world/item/ProjectileWeaponItem;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;",
-                    null, null);
-                LabelNode creativeAmmo = new LabelNode();
-                h.instructions.add(new VarInsnNode(ALOAD, 2));
-                h.instructions.add(new FieldInsnNode(GETSTATIC, "meranha/mekaweapons/WeaponsModules", "ARROWENERGY_UNIT", "Lmekanism/common/registration/impl/ModuleRegistryObject;"));
-                h.instructions.add(new MethodInsnNode(INVOKESTATIC, "meranha/mekaweapons/MekaWeaponsUtils", "isModuleEnabled",
-                    "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/Holder;)Z", false));
-                h.instructions.add(new JumpInsnNode(IFNE, creativeAmmo));
-                h.instructions.add(new VarInsnNode(ALOAD, 1));
-                h.instructions.add(new VarInsnNode(ALOAD, 2));
-                h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/world/entity/LivingEntity", "getProjectile",
-                    "(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;", false));
-                h.instructions.add(new InsnNode(ARETURN));
-                h.instructions.add(creativeAmmo);
-                h.instructions.add(new FrameNode(F_NEW, 3, new Object[]{
-                    "net/minecraft/world/item/ProjectileWeaponItem", "net/minecraft/world/entity/LivingEntity", "net/minecraft/world/item/ItemStack"
-                }, 0, new Object[]{}));
-                h.instructions.add(new VarInsnNode(ALOAD, 0));
-                h.instructions.add(new VarInsnNode(ALOAD, 1));
-                h.instructions.add(new VarInsnNode(ALOAD, 2));
-                h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/world/item/ProjectileWeaponItem", "getDefaultCreativeAmmo",
-                    "(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;", false));
-                h.instructions.add(new InsnNode(ARETURN));
-                cn.methods.add(h);
-                return true;
+        boolean hooked = hasCall(m, cn.name, "oalgo$getBowAmmo", null);
+        if (!hooked) {
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && "getDefaultCreativeAmmo".equals(mi.name)) {
+                    mi.setOpcode(INVOKESTATIC);
+                    mi.owner = cn.name;
+                    mi.name = "oalgo$getBowAmmo";
+                    mi.desc = "(Lnet/minecraft/world/item/ProjectileWeaponItem;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;";
+                    mi.itf = false;
+                    hooked = true;
+                    break;
+                }
             }
         }
-        return false;
+        if (!hooked) return false;
+        cn.methods.removeIf(mn -> "oalgo$getBowAmmo".equals(mn.name));
+        MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC, "oalgo$getBowAmmo",
+            "(Lnet/minecraft/world/item/ProjectileWeaponItem;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;",
+            null, null);
+        LabelNode normalAmmo = new LabelNode();
+        h.instructions.add(new VarInsnNode(ALOAD, 1));
+        h.instructions.add(new TypeInsnNode(INSTANCEOF, "net/minecraft/world/entity/player/Player"));
+        h.instructions.add(new JumpInsnNode(IFEQ, normalAmmo));
+        h.instructions.add(new VarInsnNode(ALOAD, 2));
+        h.instructions.add(new FieldInsnNode(GETSTATIC, "meranha/mekaweapons/items/modules/WeaponsModules", "ARROWENERGY_UNIT", "Lmekanism/common/registration/impl/ModuleRegistryObject;"));
+        h.instructions.add(new MethodInsnNode(INVOKESTATIC, "meranha/mekaweapons/MekaWeaponsUtils", "isModuleEnabled",
+            "(Lnet/minecraft/core/TypedInstance;Lnet/minecraft/core/Holder;)Z", false));
+        h.instructions.add(new JumpInsnNode(IFEQ, normalAmmo));
+        h.instructions.add(new VarInsnNode(ALOAD, 0));
+        h.instructions.add(new VarInsnNode(ALOAD, 1));
+        h.instructions.add(new TypeInsnNode(CHECKCAST, "net/minecraft/world/entity/player/Player"));
+        h.instructions.add(new VarInsnNode(ALOAD, 2));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/world/item/ProjectileWeaponItem", "getDefaultCreativeAmmo",
+            "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;", false));
+        h.instructions.add(new InsnNode(ARETURN));
+        h.instructions.add(normalAmmo);
+        h.instructions.add(new FrameNode(F_NEW, 3, new Object[]{
+            "net/minecraft/world/item/ProjectileWeaponItem", "net/minecraft/world/entity/LivingEntity", "net/minecraft/world/item/ItemStack"
+        }, 0, new Object[]{}));
+        h.instructions.add(new VarInsnNode(ALOAD, 1));
+        h.instructions.add(new VarInsnNode(ALOAD, 2));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/world/entity/LivingEntity", "getProjectile",
+            "(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;", false));
+        h.instructions.add(new InsnNode(ARETURN));
+        cn.methods.add(h);
+        return true;
     }
 
     // 32. ODECM_BlockEntity: onRightClick !isClientSide guard + startImplosion clamp radius <= 32
