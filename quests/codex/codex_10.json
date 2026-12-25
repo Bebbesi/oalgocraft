@@ -17633,111 +17633,6 @@
     },
     {
      "kind": "landmarks",
-     "key": "cx_s_dungeons_arise_heavenly_challenger",
-     "age": 10,
-     "ns": "dungeons_arise",
-     "structure": "dungeons_arise:heavenly_challenger",
-     "title": "Locate: Heavenly Challenger",
-     "title_it": "Trova: Heavenly Challenger",
-     "description": [
-      "Find a Heavenly Challenger (When Dungeons Arise).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Heavenly Challenger (When Dungeons Arise).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "dungeons_arise:heavenly_challenger"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 65
-      }
-     ],
-     "depends_on": [
-      "cx_a10_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_dungeons_arise_heavenly_conqueror",
-     "age": 10,
-     "ns": "dungeons_arise",
-     "structure": "dungeons_arise:heavenly_conqueror",
-     "title": "Locate: Heavenly Conqueror",
-     "title_it": "Trova: Heavenly Conqueror",
-     "description": [
-      "Find a Heavenly Conqueror (When Dungeons Arise).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Heavenly Conqueror (When Dungeons Arise).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "dungeons_arise:heavenly_conqueror"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 65
-      }
-     ],
-     "depends_on": [
-      "cx_a10_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_dungeons_arise_heavenly_rider",
-     "age": 10,
-     "ns": "dungeons_arise",
-     "structure": "dungeons_arise:heavenly_rider",
-     "title": "Locate: Heavenly Rider",
-     "title_it": "Trova: Heavenly Rider",
-     "description": [
-      "Find a Heavenly Rider (When Dungeons Arise).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Heavenly Rider (When Dungeons Arise).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "dungeons_arise:heavenly_rider"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 65
-      }
-     ],
-     "depends_on": [
-      "cx_a10_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
      "key": "cx_s_enderscape_center_gateway",
      "age": 10,
      "ns": "enderscape",
@@ -17878,111 +17773,6 @@
     },
     {
      "kind": "landmarks",
-     "key": "cx_s_legendary_monsters_ancient_tower_remains",
-     "age": 10,
-     "ns": "legendary_monsters",
-     "structure": "legendary_monsters:ancient_tower_remains",
-     "title": "Locate: Ancient Tower Remains",
-     "title_it": "Trova: Antico Torre Remains",
-     "description": [
-      "Find a Ancient Tower Remains (Legendary Monsters).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Ancient Tower Remains (Legendary Monsters).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "legendary_monsters:ancient_tower_remains"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 65
-      }
-     ],
-     "depends_on": [
-      "cx_a10_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_legendary_monsters_shulker_tower",
-     "age": 10,
-     "ns": "legendary_monsters",
-     "structure": "legendary_monsters:shulker_tower",
-     "title": "Locate: Shulker Tower",
-     "title_it": "Trova: Shulker Torre",
-     "description": [
-      "Find a Shulker Tower (Legendary Monsters).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Shulker Tower (Legendary Monsters).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "legendary_monsters:shulker_tower"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 65
-      }
-     ],
-     "depends_on": [
-      "cx_a10_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_legendary_monsters_space_station",
-     "age": 10,
-     "ns": "legendary_monsters",
-     "structure": "legendary_monsters:space_station",
-     "title": "Locate: Space Station",
-     "title_it": "Trova: Space Station",
-     "description": [
-      "Find a Space Station (Legendary Monsters).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Space Station (Legendary Monsters).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "legendary_monsters:space_station"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 65
-      }
-     ],
-     "depends_on": [
-      "cx_a10_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
      "key": "cx_s_medievalend_castle",
      "age": 10,
      "ns": "medievalend",
@@ -18073,41 +17863,6 @@
       {
        "type": "structure",
        "structure": "medievalend:pyramid"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 65
-      }
-     ],
-     "depends_on": [
-      "cx_a10_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_medievalend_ship",
-     "age": 10,
-     "ns": "medievalend",
-     "structure": "medievalend:ship",
-     "title": "Locate: Ship (Medieval Buildings [The End Edition])",
-     "title_it": "Trova: Nave (Medieval Buildings [The End Edition])",
-     "description": [
-      "Find a Ship (Medieval Buildings [The End Edition]).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Ship (Medieval Buildings [The End Edition]).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "medievalend:ship"
       }
      ],
      "rewards": [
@@ -18922,7 +18677,7 @@
       }
      ],
      "depends_on": [
-      "a10_start"
+      "cx_a10_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -18957,7 +18712,7 @@
       }
      ],
      "depends_on": [
-      "a10_start"
+      "cx_a10_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
     },

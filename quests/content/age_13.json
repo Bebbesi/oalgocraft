@@ -961,6 +961,88 @@
       "shape": "gear"
     },
     {
+      "key": "a13_frontier_extra_macabre_limbo",
+      "title": "Chart Limbo",
+      "title_it": "Esplora il Limbo",
+      "subtitle": "Dimension · Divine Age",
+      "subtitle_it": "Dimensione · Età Divina",
+      "description": [
+        "Chart a safe landing or portal route to Limbo.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso il Limbo.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a13_research"
+      ],
+      "icon": "macabre:abhorrent_block",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to Limbo",
+          "title_it": "Raggiungi il Limbo",
+          "dimension": "macabre:limbo"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a13_frontier_extra_macabre_the_pit",
+      "title": "Chart the Pit",
+      "title_it": "Esplora la Fossa",
+      "subtitle": "Dimension · Divine Age",
+      "subtitle_it": "Dimensione · Età Divina",
+      "description": [
+        "Chart a safe landing or portal route to the Pit.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso la Fossa.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a13_research"
+      ],
+      "icon": "macabre:abhorrent_ore",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Pit",
+          "title_it": "Raggiungi la Fossa",
+          "dimension": "macabre:the_pit"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a13_complete",
       "title": "Complete the Divine Age",
       "title_it": "Completa l'Età Divina",

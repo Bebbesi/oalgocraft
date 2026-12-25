@@ -603,7 +603,7 @@
           "id": "5F79C1442DC8A4AF",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }
@@ -714,7 +714,7 @@
           "id": "7CA5B880EE947A31",
           "type": "item",
           "item": {
-            "id": "minecraft:echo_shard",
+            "id": "mekanism:alloy_reinforced",
             "count": 2
           }
         }
@@ -882,7 +882,7 @@
           "id": "19776415C9154496",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_ingot",
+            "id": "oalgocraft:titanium_ingot",
             "count": 3
           }
         }

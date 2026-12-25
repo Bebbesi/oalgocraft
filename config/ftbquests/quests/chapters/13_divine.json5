@@ -931,6 +931,80 @@
       ]
     },
     {
+      "id": "207B938EBCACCACA",
+      "x": 11.0,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "macabre:abhorrent_block",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "4A87FDDFBB96EAED"
+      ],
+      "tasks": [
+        {
+          "id": "106EB980E473581A",
+          "type": "dimension",
+          "dimension": "macabre:limbo"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1B2C0AFDF9050FB6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        },
+        {
+          "id": "5D0E4D9E88221370",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
+      "id": "689C79C6B726B689",
+      "x": 13.2,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "macabre:abhorrent_ore",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "4A87FDDFBB96EAED"
+      ],
+      "tasks": [
+        {
+          "id": "241565D7EE088257",
+          "type": "dimension",
+          "dimension": "macabre:the_pit"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4D4CB87AC423B0B6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        },
+        {
+          "id": "217E5AA559654A8B",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
       "id": "64AAA3EAEFB59898",
       "x": 20.2,
       "y": 0.5,

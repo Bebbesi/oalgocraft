@@ -185,13 +185,13 @@
     "Conferma l'Età della Pietra come frontiera attiva per sbloccare le missioni."
   ],
   "task.6AF38F3E4DAE8339.title": "Inizia l'Età della Pietra",
-  "quest.5A738162D838ADE5.title": "Illumina l'insediamento",
+  "quest.5A738162D838ADE5.title": "Accendi i falò",
   "quest.5A738162D838ADE5.subtitle": "Preparazione · Età della Pietra",
   "quest.5A738162D838ADE5.quest_desc": [
     "Ogni spedizione nell'Età della Pietra inizia con attrezzatura da campo affidabile.",
     "Tieni pronte queste scorte tra insediamenti in pietra e prime cave."
   ],
-  "task.1E17B43B7B5471A9.title": "Illumina l'insediamento",
+  "task.1E17B43B7B5471A9.title": "Accendi i falò",
   "quest.70057E10C632F96A.title": "Ottieni la pietra temprata",
   "quest.70057E10C632F96A.subtitle": "Materiale Chiave · Età della Pietra",
   "quest.70057E10C632F96A.quest_desc": [
@@ -269,13 +269,13 @@
     "Insieme alla Spada di Pietra, sblocca lo scontro col guardiano dell'Età della Pietra."
   ],
   "task.14BA0AE0CCA522A2.title": "Forgia gli Stivali di Pietra",
-  "quest.7ABAAEFBF5FB4906.title": "Prepara un tagliapietre",
+  "quest.7ABAAEFBF5FB4906.title": "Cuoci la pietra liscia",
   "quest.7ABAAEFBF5FB4906.subtitle": "Ricerca · Età della Pietra",
   "quest.7ABAAEFBF5FB4906.quest_desc": [
-    "Il tagliapietre scolpisce mura, pilastri e blocchi senza sprecare pietra.",
+    "Rifondi la pietra comune per ottenere pietra liscia per altiforni e muratura.",
     "Sblocca il percorso principale delle mod dell'Età della Pietra."
   ],
-  "task.46A5648F30392428.title": "Prepara un tagliapietre",
+  "task.46A5648F30392428.title": "Cuoci la pietra liscia",
   "quest.3CF8846E62308704.title": "Cucina stufato sostanzioso",
   "quest.3CF8846E62308704.subtitle": "Scorte Facoltative · Età della Pietra",
   "quest.3CF8846E62308704.quest_desc": [
@@ -297,13 +297,13 @@
     "Automatizzare i flussi legati a la pietra temprata ripaga subito tra insediamenti in pietra e prime cave."
   ],
   "task.445ECCF2FB80D892.title": "Costruisci un affumicatore",
-  "quest.18D3A22BD60C5223.title": "Rileva le quote con un altimetro",
+  "quest.18D3A22BD60C5223.title": "Traccia mappe al tavolo da cartografia",
   "quest.18D3A22BD60C5223.subtitle": "Esplorazione · Età della Pietra",
   "quest.18D3A22BD60C5223.quest_desc": [
-    "Conoscere la quota esatta aiuta a individuare strati di pietra, grotte e prime vene.",
-    "Abbinalo alle lanterne mentre mappi i burroni attorno al tuo insediamento."
+    "Copia, amplia e blocca le mappe del terreno prima di scendere nelle grotte.",
+    "Abbina le rotte tracciate a torce e falò attorno al tuo insediamento."
   ],
-  "task.420F50ACAC774E88.title": "Porta un altimetro sottoterra",
+  "task.420F50ACAC774E88.title": "Crea un tavolo da cartografia",
   "quest.013F6F2D11D9704B.title": "Accendi una fornace",
   "quest.013F6F2D11D9704B.subtitle": "Passo 1/5 · Età della Pietra",
   "quest.013F6F2D11D9704B.quest_desc": [
@@ -332,13 +332,13 @@
     "Il compost mantiene produttivi i campi senza dover cacciare scheletri."
   ],
   "task.4C7E9F68B96FB916.title": "Avvia un compostaggio",
-  "quest.57BEDB5160369639.title": "Cucina un pasto caldo",
+  "quest.57BEDB5160369639.title": "Prepara un tagliere",
   "quest.57BEDB5160369639.subtitle": "Passo 5/5 · Età della Pietra",
   "quest.57BEDB5160369639.quest_desc": [
-    "Posiziona la pentola di Farmer's Delight su una fonte di calore per cucinare.",
-    "I piatti caldi offrono alta saturazione e bonus nutrizionali di Nourished."
+    "Posiziona un tagliere di Farmer's Delight per affettare carne, verdure e pelli.",
+    "Preparare gli ingredienti sul tagliere migliora le provviste e sblocca ricette base."
   ],
-  "task.66A422743EA38C97.title": "Cucina un pasto caldo",
+  "task.66A422743EA38C97.title": "Prepara un tagliere",
   "quest.51FAA742163B2C5B.title": "Apri la guida alimentare Nourished",
   "quest.51FAA742163B2C5B.subtitle": "Tappa Facoltativa · Età della Pietra",
   "quest.51FAA742163B2C5B.quest_desc": [
@@ -482,13 +482,13 @@
     "Automatizzare i flussi legati a il rame lavorato ripaga subito tra miniere dell'età del rame e baie costiere."
   ],
   "task.2F084F522DF16D09.title": "Passa alla fornace di rame",
-  "quest.4310568418391802.title": "Esplora i biomi con la Bussola della Natura",
+  "quest.4310568418391802.title": "Rileva le quote con un altimetro",
   "quest.4310568418391802.subtitle": "Esplorazione · Età del Rame",
   "quest.4310568418391802.quest_desc": [
-    "La Bussola della Natura indica subito i biomi rari dell'Overworld per legno, argilla e minerali.",
-    "Usala per pianificare spedizioni marittime e sotterranee senza girare a vuoto."
+    "L'altimetro misura la tua quota esatta mentre segui vene di rame e caverne profonde.",
+    "Portalo sottoterra per mappare pozzi, burroni e monumenti costieri in sicurezza."
   ],
-  "task.209FF08D4B48C1FF.title": "Crea la Bussola della Natura",
+  "task.209FF08D4B48C1FF.title": "Crea un altimetro di rame",
   "quest.5A7708D3B6581C70.title": "Accumula blocchi di rame",
   "quest.5A7708D3B6581C70.subtitle": "Passo 1/5 · Età del Rame",
   "quest.5A7708D3B6581C70.quest_desc": [
@@ -503,13 +503,13 @@
     "Protegge recinti e scorte durante i temporali più intensi."
   ],
   "task.5A462C05B1452B85.title": "Doma il fulmine",
-  "quest.6335F4AB22685D21.title": "Crea un cannocchiale",
+  "quest.6335F4AB22685D21.title": "Compatta blocchi di rame grezzo",
   "quest.6335F4AB22685D21.subtitle": "Passo 3/5 · Età del Rame",
   "quest.6335F4AB22685D21.quest_desc": [
-    "Unisci rame e ametista per avvistare strutture e affioramenti da lontano.",
-    "Scruta scogliere, coste e monumenti oceanici prima di ingaggiare battaglia."
+    "Conserva il rame appena scavato in blocchi grezzi compatti prima della fusione.",
+    "Tenere le scorte ordinate facilita l'alimentazione di fornaci e fonderie."
   ],
-  "task.12E57F9E9CEC73C5.title": "Crea un cannocchiale",
+  "task.12E57F9E9CEC73C5.title": "Compatta blocchi di rame grezzo",
   "quest.4B3397CB251B72C8.title": "Riporta alla luce il passato",
   "quest.4B3397CB251B72C8.subtitle": "Passo 4/5 · Età del Rame",
   "quest.4B3397CB251B72C8.quest_desc": [
@@ -652,13 +652,13 @@
     "Un archivio ordinato mantiene fluide le risorse tra gilde del bronzo e alveari del Bumblezone."
   ],
   "task.76E6164D36F8B17B.title": "Costruisci barili di scorte",
-  "quest.7E0C763B72B47CAE.title": "Costruisci una centrifuga per api",
+  "quest.7E0C763B72B47CAE.title": "Aggiungi una scatola d'espansione",
   "quest.7E0C763B72B47CAE.subtitle": "Automazione Facoltativa · Età del Bronzo",
   "quest.7E0C763B72B47CAE.quest_desc": [
     "Imposta produzione ripetibile nell'Età del Bronzo per ridurre il lavoro manuale.",
     "Automatizzare i flussi legati a il bronzo ripaga subito tra gilde del bronzo e alveari del Bumblezone."
   ],
-  "task.55BE954C5F14BC4C.title": "Costruisci una centrifuga per api",
+  "task.55BE954C5F14BC4C.title": "Aggiungi una scatola d'espansione",
   "quest.2527DBB00D15D558.title": "Esplora il Bumblezone",
   "quest.2527DBB00D15D558.subtitle": "Dimensione · Età del Bronzo",
   "quest.2527DBB00D15D558.quest_desc": [
@@ -695,13 +695,13 @@
     "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti."
   ],
   "task.7A9054EAEE88900C.title": "Costruisci un alveare avanzato",
-  "quest.76D84FEB3B00BC93.title": "Illumina la via commerciale",
+  "quest.76D84FEB3B00BC93.title": "Crea candele di cera d'api",
   "quest.76D84FEB3B00BC93.subtitle": "Passo 5/5 · Età del Bronzo",
   "quest.76D84FEB3B00BC93.quest_desc": [
-    "Appendi lanterne lungo strade, moli e apiari per tenere lontani i nemici.",
-    "Rotte ben illuminate rendono sicuri gli spostamenti notturni tra avamposti."
+    "Modella favi e spago in candele di cera d'api per apiari e sale di scambio.",
+    "Raggruppale fino a quattro per illuminare con stile le officine del Bronzo."
   ],
-  "task.1BD8CBA9FF1CE4E5.title": "Illumina la via commerciale",
+  "task.1BD8CBA9FF1CE4E5.title": "Crea candele di cera d'api",
   "quest.09615A259B43290F.title": "Sconfiggi Umvuthi, l'Uccello del Sole",
   "quest.09615A259B43290F.subtitle": "Boss dell'Età · Età del Bronzo",
   "quest.09615A259B43290F.quest_desc": [
@@ -1192,13 +1192,13 @@
     "Insieme alla Spada d'Acciaio Arcano, sblocca lo scontro col guardiano dell'Età del Rinascimento."
   ],
   "task.7B068F7B3D0349C3.title": "Forgia gli Stivali d'Acciaio Arcano",
-  "quest.24D90A4055FE6742.title": "Carica gemme della Fonte",
+  "quest.24D90A4055FE6742.title": "Costruisci una camera d'infusione",
   "quest.24D90A4055FE6742.subtitle": "Ricerca · Età del Rinascimento",
   "quest.24D90A4055FE6742.quest_desc": [
-    "Le gemme della Fonte cristallizzano la magia e alimentano le stazioni di Ars Nouveau.",
+    "Inserisci lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
     "Sblocca il percorso principale delle mod dell'Età del Rinascimento."
   ],
-  "task.35137EAD6B080365.title": "Carica gemme della Fonte",
+  "task.35137EAD6B080365.title": "Costruisci una camera d'infusione",
   "quest.3E0D68D8C99616FD.title": "Prepara razioni dello studioso",
   "quest.3E0D68D8C99616FD.subtitle": "Scorte Facoltative · Età del Rinascimento",
   "quest.3E0D68D8C99616FD.quest_desc": [
@@ -1241,13 +1241,13 @@
     "Apri il menu dei glifi per progettare magie di utilità, scavo e combattimento."
   ],
   "task.326206FE6FB979C9.title": "Apri un libro degli incantesimi",
-  "quest.303B8E1B0C8E2039.title": "Costruisci una camera d'infusione",
+  "quest.303B8E1B0C8E2039.title": "Carica gemme della Fonte",
   "quest.303B8E1B0C8E2039.subtitle": "Passo 3/5 · Età del Rinascimento",
   "quest.303B8E1B0C8E2039.quest_desc": [
-    "Inserisci lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
+    "Infondi lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
     "Affiancale un Vaso della Fonte per accelerare la creazione di essenze elementali."
   ],
-  "task.38EBCD38491FB135.title": "Costruisci una camera d'infusione",
+  "task.38EBCD38491FB135.title": "Carica gemme della Fonte",
   "quest.27537BAD86847707.title": "Iscrivi incantesimi",
   "quest.27537BAD86847707.subtitle": "Passo 4/5 · Età del Rinascimento",
   "quest.27537BAD86847707.quest_desc": [
@@ -1269,20 +1269,6 @@
     "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
   ],
   "task.0B497429EC43E51C.title": "Sconfiggi il Guardiano Wilden",
-  "quest.5E35A3F0A1EAC496.title": "Esplora il Crawling",
-  "quest.5E35A3F0A1EAC496.subtitle": "Dimensione · Età del Rinascimento",
-  "quest.5E35A3F0A1EAC496.quest_desc": [
-    "Traccia una rotta sicura verso il Crawling.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-  ],
-  "task.2F78287C7F9867F1.title": "Raggiungi il Crawling",
-  "quest.078FB86FCBBBD142.title": "Esplora le Stanze delle Ragnatele",
-  "quest.078FB86FCBBBD142.subtitle": "Dimensione · Età del Rinascimento",
-  "quest.078FB86FCBBBD142.quest_desc": [
-    "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-  ],
-  "task.13635EAD90B85332.title": "Raggiungi le Stanze delle Ragnatele",
   "quest.59E3FB486FBABDB9.title": "Esplora la Trivella Cremisi",
   "quest.59E3FB486FBABDB9.subtitle": "Dimensione · Età del Rinascimento",
   "quest.59E3FB486FBABDB9.quest_desc": [
@@ -1297,20 +1283,6 @@
     "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
   ],
   "task.1423D3C0AF2C6FCE.title": "Raggiungi la Dimensione Tascabile",
-  "quest.3515DAB7509B6382.title": "Esplora il Limbo",
-  "quest.3515DAB7509B6382.subtitle": "Dimensione · Età del Rinascimento",
-  "quest.3515DAB7509B6382.quest_desc": [
-    "Traccia una rotta sicura verso il Limbo.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-  ],
-  "task.09477D647927FEB8.title": "Raggiungi il Limbo",
-  "quest.5CEE08E444D2E954.title": "Esplora la Fossa",
-  "quest.5CEE08E444D2E954.subtitle": "Dimensione · Età del Rinascimento",
-  "quest.5CEE08E444D2E954.quest_desc": [
-    "Traccia una rotta sicura verso la Fossa.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-  ],
-  "task.4855BE9619185FAE.title": "Raggiungi la Fossa",
   "quest.3F80B0AD0B3D2990.title": "Completa l'Età del Rinascimento",
   "quest.3F80B0AD0B3D2990.subtitle": "Tappa obbligatoria dell'Età",
   "quest.3F80B0AD0B3D2990.quest_desc": [
@@ -1327,13 +1299,13 @@
     "Conferma l'Età Industriale come frontiera attiva per sbloccare le missioni."
   ],
   "task.6E82A93F040A6272.title": "Inizia l'Età Industriale",
-  "quest.0C4EA55FA8E485A6.title": "Porta una chiave inglese",
+  "quest.0C4EA55FA8E485A6.title": "Cola lega di andesite",
   "quest.0C4EA55FA8E485A6.subtitle": "Preparazione · Età Industriale",
   "quest.0C4EA55FA8E485A6.quest_desc": [
     "Ogni spedizione nell'Età Industriale inizia con attrezzatura da campo affidabile.",
     "Tieni pronte queste scorte tra officine cinetiche e scali ferroviari."
   ],
-  "task.02118CB857C87542.title": "Porta una chiave inglese",
+  "task.02118CB857C87542.title": "Cola lega di andesite",
   "quest.47E5D3AD1501DB6B.title": "Ottieni l'acciaio industriale",
   "quest.47E5D3AD1501DB6B.subtitle": "Materiale Chiave · Età Industriale",
   "quest.47E5D3AD1501DB6B.quest_desc": [
@@ -1411,13 +1383,13 @@
     "Insieme alla Spada d'Acciaio Industriale, sblocca lo scontro col guardiano dell'Età Industriale."
   ],
   "task.4FA5D7B5CDB15D7E.title": "Forgia gli Stivali d'Acciaio Industriale",
-  "quest.45F999C1DC62295E.title": "Cola lega di andesite",
+  "quest.45F999C1DC62295E.title": "Costruisci una pressa meccanica",
   "quest.45F999C1DC62295E.subtitle": "Ricerca · Età Industriale",
   "quest.45F999C1DC62295E.quest_desc": [
-    "La lega di andesite è la base degli alberi, ingranaggi e fabbriche Create.",
+    "Lamina lingotti in fogli di ferro, rame e oro per sbloccare utensili e macchinari Create.",
     "Sblocca il percorso principale delle mod dell'Età Industriale."
   ],
-  "task.0790813B1BFD3287.title": "Cola lega di andesite",
+  "task.0790813B1BFD3287.title": "Costruisci una pressa meccanica",
   "quest.5F7914D61751E7A1.title": "Prepara dolci da officina",
   "quest.5F7914D61751E7A1.subtitle": "Scorte Facoltative · Età Industriale",
   "quest.5F7914D61751E7A1.quest_desc": [
@@ -1460,27 +1432,27 @@
     "Collega più ruote sullo stesso albero per alimentare subito l'officina."
   ],
   "task.753E9FA5BBF6F36A.title": "Sfrutta una ruota idraulica",
-  "quest.1538EBED012DE2CB.title": "Costruisci una pressa meccanica",
+  "quest.1538EBED012DE2CB.title": "Forgia una chiave inglese",
   "quest.1538EBED012DE2CB.subtitle": "Passo 3/5 · Età Industriale",
   "quest.1538EBED012DE2CB.quest_desc": [
-    "Posiziona la Pressa Meccanica sopra un deposito o nastro per laminare lingotti.",
-    "Le lamiere di ferro, rame e ottone sbloccano quasi tutti i macchinari Create."
+    "Lamina fogli d'oro con la Pressa Meccanica per forgiare la Chiave Inglese Create.",
+    "Ruota nastri, riduttori e macchinari al volo senza smontare l'impianto."
   ],
-  "task.7CD5B926B4EB9232.title": "Costruisci una pressa meccanica",
-  "quest.35A9A060DE3A80B2.title": "Crea l'ottone",
+  "task.7CD5B926B4EB9232.title": "Forgia una chiave inglese",
+  "quest.35A9A060DE3A80B2.title": "Cattura un bruciatore blaze",
   "quest.35A9A060DE3A80B2.subtitle": "Passo 4/5 · Età Industriale",
   "quest.35A9A060DE3A80B2.quest_desc": [
+    "Usa un bruciatore vuoto su un Blaze del Nether per catturare calore industriale.",
+    "Alimentalo con carbone o torte di blaze sotto un bacino per creare l'ottone."
+  ],
+  "task.75348DCCB7D30BBE.title": "Cattura un bruciatore blaze",
+  "quest.328F8FFBDCCE538D.title": "Crea l'ottone",
+  "quest.328F8FFBDCCE538D.subtitle": "Passo 5/5 · Età Industriale",
+  "quest.328F8FFBDCCE538D.quest_desc": [
     "Miscela rame e zinco in un bacino riscaldato per colare lingotti d'ottone.",
     "L'ottone sblocca imbuti intelligenti, deployer e meccanismi di precisione."
   ],
-  "task.75348DCCB7D30BBE.title": "Crea l'ottone",
-  "quest.328F8FFBDCCE538D.title": "Cattura un bruciatore blaze",
-  "quest.328F8FFBDCCE538D.subtitle": "Passo 5/5 · Età Industriale",
-  "quest.328F8FFBDCCE538D.quest_desc": [
-    "Usa un bruciatore vuoto su un Blaze del Nether per catturare calore industriale.",
-    "Alimentalo con carbone o torte di blaze sotto un bacino per leghe avanzate."
-  ],
-  "task.1D288865CCC14795.title": "Cattura un bruciatore blaze",
+  "task.1D288865CCC14795.title": "Crea l'ottone",
   "quest.2CA1EFDB84EA7E08.title": "Costruisci una macina meccanica",
   "quest.2CA1EFDB84EA7E08.subtitle": "Tappa Facoltativa · Età Industriale",
   "quest.2CA1EFDB84EA7E08.quest_desc": [
@@ -2084,6 +2056,13 @@
     "Apri la cornice della città antica con un Cuore degli Abissi lasciato dal Warden."
   ],
   "task.7C9883674B5E1C54.title": "Raggiungi l'Oltremondo",
+  "quest.002EF5255F637F44.title": "Esplora la Stanza di Pratica Wireless",
+  "quest.002EF5255F637F44.subtitle": "Dimensione · Età Futuristica",
+  "quest.002EF5255F637F44.quest_desc": [
+    "Traccia una rotta sicura verso la Stanza di Pratica Wireless.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.0E29B6011473BC3D.title": "Raggiungi la Stanza di Pratica Wireless",
   "quest.2652B47108916206.title": "Completa l'Età Futuristica",
   "quest.2652B47108916206.subtitle": "Tappa obbligatoria dell'Età",
   "quest.2652B47108916206.quest_desc": [
@@ -2485,6 +2464,20 @@
     "Raccogli dieci Medaglie della Vittoria dalle Valchirie nel Dungeon d'Argento dell'Aether per sfidare la Regina."
   ],
   "task.03F5832661A39471.title": "Sconfiggi la Regina Valchiria",
+  "quest.207B938EBCACCACA.title": "Esplora il Limbo",
+  "quest.207B938EBCACCACA.subtitle": "Dimensione · Età Divina",
+  "quest.207B938EBCACCACA.quest_desc": [
+    "Traccia una rotta sicura verso il Limbo.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.106EB980E473581A.title": "Raggiungi il Limbo",
+  "quest.689C79C6B726B689.title": "Esplora la Fossa",
+  "quest.689C79C6B726B689.subtitle": "Dimensione · Età Divina",
+  "quest.689C79C6B726B689.quest_desc": [
+    "Traccia una rotta sicura verso la Fossa.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.241565D7EE088257.title": "Raggiungi la Fossa",
   "quest.64AAA3EAEFB59898.title": "Completa l'Età Divina",
   "quest.64AAA3EAEFB59898.subtitle": "Tappa obbligatoria dell'Età",
   "quest.64AAA3EAEFB59898.quest_desc": [
@@ -2663,6 +2656,20 @@
     "Le Isole del Caos si generano nell'End Esterno ogni 10.000 blocchi; distruggi tutti i cristalli scudo prima di colpire il Guardiano."
   ],
   "task.6AD82747A9B65F79.title": "Sconfiggi il Guardiano del Caos",
+  "quest.446090E4F9E98223.title": "Esplora il Crawling",
+  "quest.446090E4F9E98223.subtitle": "Dimensione · Età Dimensionale",
+  "quest.446090E4F9E98223.quest_desc": [
+    "Traccia una rotta sicura verso il Crawling.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.5559A5A27801FC05.title": "Raggiungi il Crawling",
+  "quest.5ED3A107C405591E.title": "Esplora le Stanze delle Ragnatele",
+  "quest.5ED3A107C405591E.subtitle": "Dimensione · Età Dimensionale",
+  "quest.5ED3A107C405591E.quest_desc": [
+    "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.05AF871DCCFACC15.title": "Raggiungi le Stanze delle Ragnatele",
   "quest.3028B26511698791.title": "Completa l'Età Dimensionale",
   "quest.3028B26511698791.subtitle": "Tappa obbligatoria dell'Età",
   "quest.3028B26511698791.quest_desc": [
@@ -8996,6 +9003,13 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.712895D61315925F.title": "Apri la sezione Età della Pietra",
+  "task.4AEC96AC8705C54B.title": "Trova: Magione (AdoraBuild: Structures)",
+  "quest.7521B5CDE1B7231E.title": "Trova: Magione (AdoraBuild: Structures)",
+  "quest.7521B5CDE1B7231E.subtitle": "Luoghi Notevoli I (Età 1–5) · Età della Pietra",
+  "quest.7521B5CDE1B7231E.quest_desc": [
+    "Trova la struttura Mansion (AdoraBuild: Structures).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
   "task.3CE912FEAB382CEB.title": "Trova: Tempio (YUNG's Better Desert Temples)",
   "quest.335577EADBD1FBD6.title": "Trova: Tempio (YUNG's Better Desert Temples)",
   "quest.335577EADBD1FBD6.subtitle": "Luoghi Notevoli I (Età 1–5) · Età della Pietra",
@@ -9008,13 +9022,6 @@
   "quest.1B635EB85ACE5F1E.subtitle": "Luoghi Notevoli I (Età 1–5) · Età della Pietra",
   "quest.1B635EB85ACE5F1E.quest_desc": [
     "Trova la struttura Skeleton Dungeon (YUNG's Better Dungeons).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "task.28CB8A02998425B8.title": "Trova: Dungeon (YUNG's Better Dungeons)",
-  "quest.1D6839AAF28C7D61.title": "Trova: Dungeon (YUNG's Better Dungeons)",
-  "quest.1D6839AAF28C7D61.subtitle": "Luoghi Notevoli I (Età 1–5) · Età della Pietra",
-  "quest.1D6839AAF28C7D61.quest_desc": [
-    "Trova la struttura Dungeon (YUNG's Better Dungeons).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.58C9FCB6F46F7F3F.title": "Trova: Tempio (YUNG's Better Jungle Temples)",
@@ -9206,11 +9213,11 @@
     "Trova la struttura Bandit Towers (When Dungeons Arise).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.7DAD855A95E7C29E.title": "Trova: Infestato Tempio",
-  "quest.5AE0B2FC81114046.title": "Trova: Infestato Tempio",
-  "quest.5AE0B2FC81114046.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
-  "quest.5AE0B2FC81114046.quest_desc": [
-    "Trova la struttura Infested Temple (When Dungeons Arise).",
+  "task.2475203A3B4A0E85.title": "Trova: Umvuthana",
+  "quest.0C879C055668C0E5.title": "Trova: Umvuthana",
+  "quest.0C879C055668C0E5.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
+  "quest.0C879C055668C0E5.quest_desc": [
+    "Trova la struttura Umvuthana (Mowzie's Mobs).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.4069F39B512907DE.title": "Trova: Bunker",
@@ -9383,13 +9390,6 @@
     "Trova la struttura Stronghold (YUNG's Better Strongholds).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.72208B123498F753.title": "Trova: Mothership",
-  "quest.07E902570FC39626.title": "Trova: Mothership",
-  "quest.07E902570FC39626.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
-  "quest.07E902570FC39626.quest_desc": [
-    "Trova la struttura Mothership (BloxysStructures).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "task.05102DF84757B16E.title": "Trova: Illager Corsair",
   "quest.61B84297684587F8.title": "Trova: Illager Corsair",
   "quest.61B84297684587F8.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
@@ -9402,6 +9402,13 @@
   "quest.0541052D388F7B66.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
   "quest.0541052D388F7B66.quest_desc": [
     "Trova la struttura Corsair Corvette (When Dungeons Arise: Seven Seas).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.764E51BB3D56E706.title": "Trova: Black Spiral",
+  "quest.200AA54D74E02C2E.title": "Trova: Black Spiral",
+  "quest.200AA54D74E02C2E.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
+  "quest.200AA54D74E02C2E.quest_desc": [
+    "Trova la struttura Black Spiral (Explorify).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.45D0C33666C964AA.title": "Trova: Blackstone Castello",
@@ -9439,13 +9446,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.2D9B9BE2A1EF7D29.title": "Apri la sezione Età del Rinascimento",
-  "task.6CBBA441E3E57F81.title": "Trova: Arcano Biblioteca",
-  "quest.6A270D99D831A09B.title": "Trova: Arcano Biblioteca",
-  "quest.6A270D99D831A09B.subtitle": "Luoghi Notevoli II (Età 6–16) · Età del Rinascimento",
-  "quest.6A270D99D831A09B.quest_desc": [
-    "Trova la struttura Arcane Library (Ars Additions).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "task.664C28A19459C936.title": "Trova: Nexus Torre",
   "quest.20B4AF4E2EA21128.title": "Trova: Nexus Torre",
   "quest.20B4AF4E2EA21128.subtitle": "Luoghi Notevoli II (Età 6–16) · Età del Rinascimento",
@@ -9458,6 +9458,13 @@
   "quest.78C09151C30FC9B5.subtitle": "Luoghi Notevoli II (Età 6–16) · Età del Rinascimento",
   "quest.78C09151C30FC9B5.quest_desc": [
     "Trova la struttura Guardian Wilden Den (Ars Nouveau).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.662CE051ED7D3BD8.title": "Trova: Heavenly Challenger",
+  "quest.15C48DCCEC31B7CE.title": "Trova: Heavenly Challenger",
+  "quest.15C48DCCEC31B7CE.subtitle": "Luoghi Notevoli II (Età 6–16) · Età del Rinascimento",
+  "quest.15C48DCCEC31B7CE.quest_desc": [
+    "Trova la struttura Heavenly Challenger (When Dungeons Arise).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.7CF4763112F3DC52.title": "Trova: Catacomb",
@@ -9551,13 +9558,6 @@
     "Trova la struttura Temple (AdoraBuild: Structures).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.662CE051ED7D3BD8.title": "Trova: Heavenly Challenger",
-  "quest.15C48DCCEC31B7CE.title": "Trova: Heavenly Challenger",
-  "quest.15C48DCCEC31B7CE.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
-  "quest.15C48DCCEC31B7CE.quest_desc": [
-    "Trova la struttura Heavenly Challenger (When Dungeons Arise).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "task.042410A3A5C6E6C2.title": "Trova: Relitto (Explorify)",
   "quest.360ADADE314E2C96.title": "Trova: Relitto (Explorify)",
   "quest.360ADADE314E2C96.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
@@ -9584,6 +9584,13 @@
   "quest.0953117D31E8A90D.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
   "quest.0953117D31E8A90D.quest_desc": [
     "Trova la struttura Castle (Nova Structures).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.289CF29CE89BBB9F.title": "Trova: Drago Scheletro",
+  "quest.42597627FF1BC65F.title": "Trova: Drago Scheletro",
+  "quest.42597627FF1BC65F.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
+  "quest.42597627FF1BC65F.quest_desc": [
+    "Trova la struttura Dragon Skeleton (Nullscape).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "quest.6E17252F6A1B59F9.title": "Età Futuristica",

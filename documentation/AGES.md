@@ -14,7 +14,7 @@ Learn to read the land, keep a fire, and shape flint with bone.
 - Boss: `minecraft:ravager`
 - Dimensions unlocked: `minecraft:overworld`
 - Mods whose items unlock here: additionalstructures, adorabuild_structures, almanac, alternate_current, antiqueatlas, attributefix, autumnity, beachparty, bloomingnature, blueprint, bookshelf, buzzier_bees, catnip, cluttered, comforts, crazy_chambers, crittersandcompanions, ctov, ecologics, enchdesc, explorify, fastfurnace, fastsuite, flib, ftblibrary, ftbquests, ftbteams, ftbxmodcompat, glodium, gravestone, guideme, improved_village_placement, jade, jeed, jei, jeresources, justenoughbreeding, justenoughprofessions, leavesbegone, letmedespawn, lithostitched, lootjs, lootr, mansions, minecraft, mr_lukis_crazychambers, mr_lukis_grandcapitals, mr_lukis_strongholds, mr_lukis_woodlandmansions, mr_trek, naturalist, notreepunchingremastered, nourished, nyfsspiders, overflowingbars, particle_core, patchouli, philipsruins, pingwheel, placebo, polymorph, ponder, prickle, primity, puffish_attributes, puffish_skills, repurposed_structures, rottencreatures, shatterlib, simple_flint_tools, smart_bounds, smartbounds, sparsestructures, spearsmod, species, strongholds, structory, t_and_t, tectonic, terralith, tipsmod, toughasnails, travelerstitles, twigs, unionlib_potionfluid, wildernature
-- Structures that open here: 919 (additionalstructures 132, adorabuild_structures 69, atmospheric 1, autumnity 1, bettermineshafts 13, betterwitchhuts 2, bloomingnature 8, ctov 74, dungeons_arise 3, ecologics 1, environmental 1, explorify 21, formationsoverworld 30, hopo 7, ivp 5, libraryferret 1, meadow 5, minecraft 46, mvs 126, nova_structures 111, philipsruins 13, repurposed_structures 63, structory 15, supplementaries 1, terralith 14, towns_and_towers 57, trek 99)
+- Structures that open here: 913 (additionalstructures 132, adorabuild_structures 68, atmospheric 1, autumnity 1, bettermineshafts 13, betterwitchhuts 2, bloomingnature 8, ctov 74, dungeons_arise 3, ecologics 1, environmental 1, explorify 21, formationsoverworld 30, hopo 7, ivp 5, libraryferret 1, meadow 5, minecraft 46, mvs 126, nova_structures 106, philipsruins 13, repurposed_structures 63, structory 15, supplementaries 1, terralith 14, towns_and_towers 57, trek 99)
 
 ## 2. Stone Age
 
@@ -24,7 +24,7 @@ Stone walls and dependable tools turn a camp into a settlement.
 - Boss: `minecraft:evoker`
 - Dimensions unlocked: —
 - Mods whose items unlock here: alexsmobs, amendments, another_furniture, aquaculture, aquaculturedelight, barbequesdelight, brewinandchewin, ceramics, chipped, citadel, connectedglass, constructionstick, cookingforblockheads, corn_delight, cratedelight, creeperoverhaul, cuisinedelight, culturaldelights, delightful, dramaticdoors, dungeonsdelight, effortlessbuilding, environmental, expandeddelight, farm_and_charm, farmersdelight, farmingforblockheads, framedblocks, friendsandfoes, fruitsdelight, handcrafted, hapi, herbalbrews, interiors, justhammers, mcwbridges, mcwdoors, mcwfences, mcwfurnitures, mcwlights, mcwpaths, mcwroofs, mcwstairs, mcwtrpdoors, mcwwindows, meadow, minersdelight, moonlight, moredelight, neapolitan, oceansdelight, quark, rechiseled, rusticdelight, sereneseasons, storagedelight, supplementaries, suppsquared, ubesdelight, veggiesdelight, vinery
-- Structures that open here: 38 (betterdeserttemples 1, betterdungeons 4, betterjungletemples 1, dungeons_arise 3, friendsandfoes 3, minecraft 1, nova_structures 7, repurposed_structures 10, trek 8); boss structures: `minecraft:mansion`
+- Structures that open here: 39 (adorabuild_structures 1, betterdeserttemples 1, betterdungeons 4, betterjungletemples 1, dungeons_arise 3, friendsandfoes 3, minecraft 1, nova_structures 7, repurposed_structures 10, trek 8); boss structures: `minecraft:mansion`
 
 ## 3. Copper Age
 
@@ -33,8 +33,8 @@ Copper unlocks sturdy fittings, prospecting, and early upgrades.
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `minecraft:elder_guardian`
 - Dimensions unlocked: —
-- Mods whose items unlock here: awesomedungeonocean, botanypots, botanypotstiers, botanytrees, galosphere, hybrid_aquatic, ironfurnaces, itemcollectors, lios_seafaring_dungeons, naturescompass, spelunkery, torchmaster, trashcans, upgrade_aquatic, xpbook
-- Structures that open here: 79 (additionalstructures 17, adorabuild_structures 9, awesomedungeonocean 7, betteroceanmonuments 1, hopo 1, minecraft 2, nova_structures 9, philipsruins 4, repurposed_structures 4, seafaring 5, spelunkery 1, trek 19); boss structures: `minecraft:monument`
+- Mods whose items unlock here: awesomedungeonocean, botanypots, botanypotstiers, botanytrees, galosphere, hybrid_aquatic, ironfurnaces, itemcollectors, lios_seafaring_dungeons, spelunkery, torchmaster, trashcans, upgrade_aquatic, xpbook
+- Structures that open here: 84 (additionalstructures 17, adorabuild_structures 9, awesomedungeonocean 7, betteroceanmonuments 1, hopo 1, minecraft 2, nova_structures 14, philipsruins 4, repurposed_structures 4, seafaring 5, spelunkery 1, trek 19); boss structures: `minecraft:monument`
 
 ## 4. Bronze Age
 
@@ -44,7 +44,7 @@ Bronze joins the first guilds and opens the road to the Bumblezone.
 - Boss: `mowziesmobs:umvuthi`
 - Dimensions unlocked: `the_bumblezone:the_bumblezone`
 - Mods whose items unlock here: atmospheric, biomesoplenty, block_factorys_bosses, bronze, dragonlib, dungeons_arise, integrated_dungeons_arise, productivebees, productivelib, the_bumblezone
-- Structures that open here: 50 (adorabuild_structures 2, atmospheric 2, dungeons_arise 9, nova_structures 3, philipsruins 1, repurposed_structures 1, the_bumblezone 32)
+- Structures that open here: 51 (adorabuild_structures 2, atmospheric 2, dungeons_arise 9, mowziesmobs 1, nova_structures 3, philipsruins 1, repurposed_structures 1, the_bumblezone 32); boss structures: `mowziesmobs:umvuthana_grove`
 
 ## 5. Iron Age
 
@@ -53,8 +53,8 @@ Wrought iron supports deep mines, anvils, and the floating Aether.
 - Quests: 28 (20 mandatory, 8 optional)
 - Boss: `aether:slider`, `mowziesmobs:frostmaw`
 - Dimensions unlocked: `aether:the_aether`, `bloxysstructures:adventure_realm`, `twilightforest:twilight_forest`
-- Mods whose items unlock here: aether, alexscaves, artifacts, battletowers, bloxysstructures, deep_aether, easy_villagers, explorerscompass, garnished, mantle, mowziesmobs, tconstruct, tlc, twilightforest, unionlib
-- Structures that open here: 72 (aether 4, aether_villages 1, alexscaves 14, bloxysstructures 8, deep_aether 1, dungeons_arise 5, explore_ruins_aether 6, mowziesmobs 3, nova_structures 1, tconstruct 4, tlc 1, twilight_treehouses 4, twilightforest 20); boss structures: `aether:bronze_dungeon`, `mowziesmobs:frostmaw_spawn`
+- Mods whose items unlock here: aether, alexscaves, artifacts, battletowers, bloxysstructures, deep_aether, easy_villagers, explorerscompass, garnished, mantle, mowziesmobs, naturescompass, tconstruct, tlc, twilightforest, unionlib
+- Structures that open here: 73 (aether 4, aether_villages 1, alexscaves 14, bloxysstructures 9, deep_aether 1, dungeons_arise 5, explore_ruins_aether 7, mowziesmobs 2, nova_structures 1, tconstruct 4, tlc 1, twilight_treehouses 4, twilightforest 20); boss structures: `aether:bronze_dungeon`, `mowziesmobs:frostmaw_spawn`
 
 ## 6. Medieval Age
 
@@ -64,17 +64,17 @@ Steel arms the medieval realm and opens routes through the Nether.
 - Boss: `minecraft:wither`
 - Dimensions unlocked: `minecraft:the_nether`, `undergarden:undergarden`
 - Mods whose items unlock here: aquamirae, armoroftheages, dungeons_arise_seven_seas, endersdelight, ends_delight, guardvillagers, iceandfire, immersive_armors, incendium, legendary_monsters, magistuarmory, medieval_nether, mutantmonsters, mynethersdelight, rampart, simplyswords, undergarden, waystones
-- Structures that open here: 219 (additionalstructures 18, adorabuild_structures 20, ae2lt 1, awesomedungeonocean 3, betterdungeons 1, betterfortresses 1, betterstrongholds 1, bloxysstructures 1, dungeons_arise_seven_seas 5, explore_ruins_aether 1, explorify 1, formationsnether 21, friendsandfoes 1, hopo 1, iceandfire 3, incendium 9, jeg 1, medieval_nether 5, minecraft 6, mns 58, mvs 4, nova_structures 17, repurposed_structures 32, supplementaries 1, tconstruct 1, the_bumblezone 1, trek 1, undergarden 4); boss structures: `minecraft:fortress`
+- Structures that open here: 217 (additionalstructures 18, adorabuild_structures 20, ae2lt 1, awesomedungeonocean 3, betterdungeons 1, betterfortresses 1, betterstrongholds 1, dungeons_arise_seven_seas 5, explorify 1, formationsnether 21, friendsandfoes 1, hopo 1, iceandfire 3, incendium 9, jeg 1, medieval_nether 5, minecraft 6, mns 58, mvs 4, nova_structures 17, repurposed_structures 32, supplementaries 1, tconstruct 1, the_bumblezone 1, trek 1, undergarden 4); boss structures: `minecraft:fortress`
 
 ## 7. Renaissance Age
 
 Arcane steel brings source magic, spellbooks, and sky alchemy together.
 
-- Quests: 31 (20 mandatory, 11 optional)
+- Quests: 27 (20 mandatory, 7 optional)
 - Boss: `ars_nouveau:wilden_boss`
-- Dimensions unlocked: `arphex:the_crawling`, `arphex:the_webrooms`, `crimson_curse:drill`, `irons_spellbooks:pocket_dimension`, `macabre:limbo`, `macabre:the_pit`, `oalgocraft:age07`
-- Mods whose items unlock here: arphex, ars_additions, ars_nouveau, ars_ocultas, crimson_curse, eidolon_repraised, forbidden_arcanus, hexerei, irons_lib, irons_spellbooks, libraryferret, macabre, malum, modonomicon, mr_crimson_curse, voicespells, wands
-- Structures that open here: 100 (additionalstructures 26, adorabuild_structures 16, ae2lt 1, arphex 8, ars_additions 4, ars_nouveau 3, dungeons_arise 3, eidolon_repraised 3, hexerei 5, irons_spellbooks 9, macabre 5, malum 1, mes 11, nova_structures 2, repurposed_structures 2, tconstruct 1)
+- Dimensions unlocked: `crimson_curse:drill`, `irons_spellbooks:pocket_dimension`, `oalgocraft:age07`
+- Mods whose items unlock here: ars_additions, ars_nouveau, crimson_curse, eidolon_repraised, forbidden_arcanus, hexerei, irons_lib, irons_spellbooks, libraryferret, malum, modonomicon, mr_crimson_curse, voicespells, wands
+- Structures that open here: 28 (ars_additions 4, ars_nouveau 3, dungeons_arise 3, eidolon_repraised 3, hexerei 5, irons_spellbooks 9, malum 1)
 
 ## 8. Industrial Age
 
@@ -103,17 +103,17 @@ Irradiated alloy and containment systems power atomic engineering.
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `minecraft:ender_dragon`
 - Dimensions unlocked: `minecraft:the_end`
-- Mods whose items unlock here: bigreactors, born_in_chaos_v1, compactmekanismmachinesplus, createatomic, createendergateway, createnuclear, crowns, deeperdarker, endermanoverhaul, enderscape, industrialforegoing, jei_mekanism_multiblocks, medieval_end, mekagenjei, mekajadeupgrade, mekanism, mekanism_lasers, mekanism_turrets, mekanism_unleashed, mekanismadditions, mekanismcurios, mekanismgenerators, mekanismtools, mekanisticrouters, mekaweapons, moremekanismprocessing, morenucleosynthesizerrecipes, nullscape, refinedstorage_mekanism_integration, toughasmekanism, zerocore
-- Structures that open here: 42 (additionalstructures 8, endersdelight 1, explorify 1, medieval_end 5, mes 18, minecraft 1, nova_structures 1, nullscape 3, repurposed_structures 4)
+- Mods whose items unlock here: bigreactors, born_in_chaos_v1, compactmekanismmachinesplus, createatomic, createendergateway, createnuclear, crowns, endermanoverhaul, enderscape, industrialforegoing, jei_mekanism_multiblocks, medieval_end, mekagenjei, mekajadeupgrade, mekanism, mekanism_lasers, mekanism_turrets, mekanism_unleashed, mekanismadditions, mekanismcurios, mekanismgenerators, mekanismtools, mekanisticrouters, mekaweapons, moremekanismprocessing, morenucleosynthesizerrecipes, nullscape, refinedstorage_mekanism_integration, toughasmekanism, zerocore
+- Structures that open here: 101 (additionalstructures 34, adorabuild_structures 16, ae2lt 1, endersdelight 1, explorify 1, medieval_end 5, mes 29, minecraft 1, nova_structures 3, nullscape 3, repurposed_structures 6, tconstruct 1)
 
 ## 11. Futuristic Age
 
 Titanium, ME networks, and rockets launch the Futuristic Age.
 
-- Quests: 31 (20 mandatory, 11 optional)
+- Quests: 32 (20 mandatory, 12 optional)
 - Boss: `minecraft:warden`
-- Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `deeperdarker:otherside`
-- Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_toggleable_view_cell, ae2cs, ae2helpers, ae2importexportcard, ae2netanalyser, ae2tb, ae2wtlib, aeinfinitybooster, aeqc, appex, appflux, appliedtacz, arseng, cccbridge, compactmachines, computercraft, createbionics, createstockbridge, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, megacells, mekanismaaa, merequester, schematicenergistics, sfm, wcwt
+- Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `deeperdarker:otherside`, `wcwt:practice`
+- Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_toggleable_view_cell, ae2cs, ae2helpers, ae2importexportcard, ae2netanalyser, ae2tb, ae2wtlib, aeinfinitybooster, aeqc, appex, appflux, appliedtacz, arseng, cccbridge, compactmachines, computercraft, createbionics, createstockbridge, deeperdarker, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, megacells, mekanismaaa, merequester, schematicenergistics, sfm, wcwt
 - Structures that open here: 10 (ad_astra 4, ae2 1, deeperdarker 1, minecraft 1, repurposed_structures 3); boss structures: `minecraft:ancient_city`
 
 ## 12. Cosmic Age
@@ -130,21 +130,21 @@ Quantum materials and alien planets push past familiar physics.
 
 Celestial gold binds divine relics, sacred aura, and spirit craft.
 
-- Quests: 25 (20 mandatory, 5 optional)
+- Quests: 27 (20 mandatory, 7 optional)
 - Boss: `aether:valkyrie_queen`
-- Dimensions unlocked: `oalgocraft:age13`
-- Mods whose items unlock here: codedefinedgui, mystical_garden_cloches, mysticalagradditions, mysticalagriculture, naturesaura, occultism, relics, summoningrituals
-- Structures that open here: 1 (bosses_of_mass_destruction 1); boss structures: `bosses_of_mass_destruction:lich_tower`
+- Dimensions unlocked: `macabre:limbo`, `macabre:the_pit`, `oalgocraft:age13`
+- Mods whose items unlock here: ars_ocultas, codedefinedgui, macabre, mystical_garden_cloches, mysticalagradditions, mysticalagriculture, naturesaura, occultism, relics, summoningrituals
+- Structures that open here: 6 (bosses_of_mass_destruction 1, macabre 5); boss structures: `bosses_of_mass_destruction:lich_tower`
 
 ## 14. Dimensional Age
 
 Dimensional alloy stabilizes rifts and powers draconic fusion.
 
-- Quests: 25 (20 mandatory, 5 optional)
+- Quests: 27 (20 mandatory, 7 optional)
 - Boss: `draconicevolution:draconic_guardian`
-- Dimensions unlocked: `oalgocraft:age14`
-- Mods whose items unlock here: advancednetherite, draconicevolution, rftoolsbase, rftoolsbuilder, rftoolsutility, xnet
-- Structures that open here: —
+- Dimensions unlocked: `arphex:the_crawling`, `arphex:the_webrooms`, `oalgocraft:age14`
+- Mods whose items unlock here: advancednetherite, arphex, draconicevolution, rftoolsbase, rftoolsbuilder, rftoolsutility, xnet
+- Structures that open here: 8 (arphex 8)
 
 ## 15. Age of Oblivion
 

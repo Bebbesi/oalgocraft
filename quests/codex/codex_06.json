@@ -16755,76 +16755,6 @@
     },
     {
      "kind": "landmarks",
-     "key": "cx_s_block_factorys_bosses_underworld_arena",
-     "age": 6,
-     "ns": "block_factorys_bosses",
-     "structure": "block_factorys_bosses:underworld_arena",
-     "title": "Locate: Underworld Arena",
-     "title_it": "Trova: Underworld Arena",
-     "description": [
-      "Find a Underworld Arena (Bosses'Rise).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Underworld Arena (Bosses'Rise).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "block_factorys_bosses:underworld_arena"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_bloxysstructures_mothership",
-     "age": 6,
-     "ns": "bloxysstructures",
-     "structure": "bloxysstructures:mothership",
-     "title": "Locate: Mothership",
-     "title_it": "Trova: Mothership",
-     "description": [
-      "Find a Mothership (BloxysStructures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Mothership (BloxysStructures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "bloxysstructures:mothership"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
      "key": "cx_s_dungeons_arise_illager_corsair",
      "age": 6,
      "ns": "dungeons_arise",
@@ -16880,41 +16810,6 @@
       {
        "type": "structure",
        "structure": "dungeons_arise:illager_galley"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_dungeons_arise_scorched_mines",
-     "age": 6,
-     "ns": "dungeons_arise",
-     "structure": "dungeons_arise:scorched_mines",
-     "title": "Locate: Scorched Mines",
-     "title_it": "Trova: Bruciato Mines",
-     "description": [
-      "Find a Scorched Mines (When Dungeons Arise).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Scorched Mines (When Dungeons Arise).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "dungeons_arise:scorched_mines"
       }
      ],
      "rewards": [
@@ -17125,41 +17020,6 @@
       {
        "type": "structure",
        "structure": "dungeons_arise_seven_seas:victory_frigate"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_explore_ruins_aether_valkyrie_ship",
-     "age": 6,
-     "ns": "explore_ruins_aether",
-     "structure": "explore_ruins_aether:valkyrie_ship",
-     "title": "Locate: Valkyrie Ship",
-     "title_it": "Trova: Valkyrie Nave",
-     "description": [
-      "Find a Valkyrie Ship (Explore Ruins Aether).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Valkyrie Ship (Explore Ruins Aether).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "explore_ruins_aether:valkyrie_ship"
       }
      ],
      "rewards": [
@@ -18260,6 +18120,41 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_legendary_monsters_ancient_tower_remains",
+     "age": 6,
+     "ns": "legendary_monsters",
+     "structure": "legendary_monsters:ancient_tower_remains",
+     "title": "Locate: Ancient Tower Remains",
+     "title_it": "Trova: Antico Torre Remains",
+     "description": [
+      "Find a Ancient Tower Remains (Legendary Monsters).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Ancient Tower Remains (Legendary Monsters).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "legendary_monsters:ancient_tower_remains"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 49
+      }
+     ],
+     "depends_on": [
+      "cx_a06_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_legendary_monsters_cloudy_temple",
      "age": 6,
      "ns": "legendary_monsters",
@@ -18435,6 +18330,41 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_legendary_monsters_shulker_tower",
+     "age": 6,
+     "ns": "legendary_monsters",
+     "structure": "legendary_monsters:shulker_tower",
+     "title": "Locate: Shulker Tower",
+     "title_it": "Trova: Shulker Torre",
+     "description": [
+      "Find a Shulker Tower (Legendary Monsters).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Shulker Tower (Legendary Monsters).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "legendary_monsters:shulker_tower"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 49
+      }
+     ],
+     "depends_on": [
+      "cx_a06_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_legendary_monsters_skeletosaurus_nest",
      "age": 6,
      "ns": "legendary_monsters",
@@ -18490,6 +18420,41 @@
       {
        "type": "structure",
        "structure": "legendary_monsters:soul_fortress_remains"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 49
+      }
+     ],
+     "depends_on": [
+      "cx_a06_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_legendary_monsters_space_station",
+     "age": 6,
+     "ns": "legendary_monsters",
+     "structure": "legendary_monsters:space_station",
+     "title": "Locate: Space Station",
+     "title_it": "Trova: Space Station",
+     "description": [
+      "Find a Space Station (Legendary Monsters).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Space Station (Legendary Monsters).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "legendary_monsters:space_station"
       }
      ],
      "rewards": [
@@ -18700,6 +18665,41 @@
       {
        "type": "structure",
        "structure": "medieval_nether:shrine"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 49
+      }
+     ],
+     "depends_on": [
+      "cx_a06_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_medievalend_ship",
+     "age": 6,
+     "ns": "medievalend",
+     "structure": "medievalend:ship",
+     "title": "Locate: Ship (Medieval Buildings [The End Edition])",
+     "title_it": "Trova: Nave (Medieval Buildings [The End Edition])",
+     "description": [
+      "Find a Ship (Medieval Buildings [The End Edition]).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Ship (Medieval Buildings [The End Edition]).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "medievalend:ship"
       }
      ],
      "rewards": [
@@ -19202,40 +19202,6 @@
       "cx_a06_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
-    }
-   ]
-  },
-  {
-   "slug": "landmarks_1",
-   "title": "Landmarks 2",
-   "title_it": "Luoghi notevoli 2",
-   "icon": "minecraft:map",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a06_landmarks_1_entry",
-     "age": 6,
-     "title": "Landmarks 2",
-     "title_it": "Luoghi notevoli 2",
-     "description": [
-      "Medieval Age Codex: Landmarks 2.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Medievale: Luoghi notevoli 2.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a06_start"
-     ],
-     "icon": "minecraft:map",
-     "depth": -1
     },
     {
      "kind": "landmarks",
@@ -19268,7 +19234,7 @@
       }
      ],
      "depends_on": [
-      "cx_a06_landmarks_1_entry"
+      "cx_a06_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -19303,7 +19269,7 @@
       }
      ],
      "depends_on": [
-      "cx_a06_landmarks_1_entry"
+      "cx_a06_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
     },
@@ -19338,9 +19304,43 @@
       }
      ],
      "depends_on": [
-      "cx_a06_landmarks_1_entry"
+      "cx_a06_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
+    }
+   ]
+  },
+  {
+   "slug": "landmarks_1",
+   "title": "Landmarks 2",
+   "title_it": "Luoghi notevoli 2",
+   "icon": "minecraft:map",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a06_landmarks_1_entry",
+     "age": 6,
+     "title": "Landmarks 2",
+     "title_it": "Luoghi notevoli 2",
+     "description": [
+      "Medieval Age Codex: Landmarks 2.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Medievale: Luoghi notevoli 2.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a06_start"
+     ],
+     "icon": "minecraft:map",
+     "depth": -1
     },
     {
      "kind": "landmarks",
@@ -20464,76 +20464,6 @@
     },
     {
      "kind": "landmarks",
-     "key": "cx_s_nova_structures_skeleton_camp_soul",
-     "age": 6,
-     "ns": "nova_structures",
-     "structure": "nova_structures:skeleton_camp_soul",
-     "title": "Locate: Skeleton Camp",
-     "title_it": "Trova: Scheletro Accampamento",
-     "description": [
-      "Find a Skeleton Camp (Nova Structures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Skeleton Camp (Nova Structures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "nova_structures:skeleton_camp_soul"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_1_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_nova_structures_skeleton_camp_waste",
-     "age": 6,
-     "ns": "nova_structures",
-     "structure": "nova_structures:skeleton_camp_waste",
-     "title": "Locate: Skeleton Camp Waste",
-     "title_it": "Trova: Scheletro Accampamento Waste",
-     "description": [
-      "Find a Skeleton Camp Waste (Nova Structures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Skeleton Camp Waste (Nova Structures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "nova_structures:skeleton_camp_waste"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_1_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
      "key": "cx_s_repurposed_structures_bastion_underground",
      "age": 6,
      "ns": "repurposed_structures",
@@ -20764,41 +20694,6 @@
       {
        "type": "structure",
        "structure": "repurposed_structures:temple_nether_wasteland"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_1_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_species_wraptor_coop",
-     "age": 6,
-     "ns": "species",
-     "structure": "species:wraptor_coop",
-     "title": "Locate: Wraptor Coop",
-     "title_it": "Trova: Wraptor Coop",
-     "description": [
-      "Find a Wraptor Coop (Species).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Wraptor Coop (Species).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "species:wraptor_coop"
       }
      ],
      "rewards": [

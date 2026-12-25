@@ -1208,6 +1208,47 @@
       "shape": "diamond"
     },
     {
+      "key": "a11_frontier_extra_wcwt_practice",
+      "title": "Chart the Wireless Practice Room",
+      "title_it": "Esplora la Stanza di Pratica Wireless",
+      "subtitle": "Dimension · Futuristic Age",
+      "subtitle_it": "Dimensione · Età Futuristica",
+      "description": [
+        "Chart a safe landing or portal route to the Wireless Practice Room.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso la Stanza di Pratica Wireless.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a11_research"
+      ],
+      "icon": "wcwt:wireless_comprehensive_work_terminal",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Wireless Practice Room",
+          "title_it": "Raggiungi la Stanza di Pratica Wireless",
+          "dimension": "wcwt:practice"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:desh_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a11_complete",
       "title": "Complete the Futuristic Age",
       "title_it": "Completa l'Età Futuristica",

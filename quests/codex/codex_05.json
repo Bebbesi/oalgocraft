@@ -13214,6 +13214,41 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_bloxysstructures_mothership",
+     "age": 5,
+     "ns": "bloxysstructures",
+     "structure": "bloxysstructures:mothership",
+     "title": "Locate: Mothership",
+     "title_it": "Trova: Mothership",
+     "description": [
+      "Find a Mothership (BloxysStructures).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Mothership (BloxysStructures).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "bloxysstructures:mothership"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 45
+      }
+     ],
+     "depends_on": [
+      "cx_a05_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_bloxysstructures_ruined_adventure_realm_portal",
      "age": 5,
      "ns": "bloxysstructures",
@@ -13844,6 +13879,41 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_explore_ruins_aether_valkyrie_ship",
+     "age": 5,
+     "ns": "explore_ruins_aether",
+     "structure": "explore_ruins_aether:valkyrie_ship",
+     "title": "Locate: Valkyrie Ship",
+     "title_it": "Trova: Valkyrie Nave",
+     "description": [
+      "Find a Valkyrie Ship (Explore Ruins Aether).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Valkyrie Ship (Explore Ruins Aether).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "explore_ruins_aether:valkyrie_ship"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 45
+      }
+     ],
+     "depends_on": [
+      "cx_a05_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_mowziesmobs_frostmaw_spawn",
      "age": 5,
      "ns": "mowziesmobs",
@@ -13899,41 +13969,6 @@
       {
        "type": "structure",
        "structure": "mowziesmobs:monastery"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 45
-      }
-     ],
-     "depends_on": [
-      "cx_a05_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_mowziesmobs_umvuthana_grove",
-     "age": 5,
-     "ns": "mowziesmobs",
-     "structure": "mowziesmobs:umvuthana_grove",
-     "title": "Locate: Umvuthana",
-     "title_it": "Trova: Umvuthana",
-     "description": [
-      "Find a Umvuthana (Mowzie's Mobs).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Umvuthana (Mowzie's Mobs).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "mowziesmobs:umvuthana_grove"
       }
      ],
      "rewards": [

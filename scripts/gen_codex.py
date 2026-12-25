@@ -286,7 +286,7 @@ def _recipe_penalty(item: str, rtype: str, ing: list[str]) -> int:
 
 def _age_chapter_icon(kind: str, age: int, default_icon: str) -> str:
     if kind == "resources" and age < 5:
-        return {1: "minecraft:flint", 2: "minecraft:coal", 3: "minecraft:copper_ingot", 4: "mekanism:ingot_bronze"}[age]
+        return {1: "minecraft:flint", 2: "minecraft:coal", 3: "minecraft:copper_ingot", 4: "bronze:bronze_ingot"}[age]
     if kind == "bestiary" and age < 5:
         return "minecraft:wooden_sword" if age == 1 else "minecraft:stone_sword"
     return default_icon
@@ -961,14 +961,14 @@ AGE_BONUS_REWARDS: dict[int, list[tuple[str, int]]] = {
     1: [("minecraft:cooked_beef", 4), ("minecraft:torch", 8), ("minecraft:bread", 6), ("minecraft:coal", 6), ("minecraft:leather", 4)],
     2: [("minecraft:golden_carrot", 4), ("minecraft:coal", 8), ("minecraft:cooked_beef", 6), ("minecraft:honey_bottle", 2), ("minecraft:emerald", 2)],
     3: [("minecraft:copper_ingot", 6), ("minecraft:golden_carrot", 6), ("minecraft:prismarine_crystals", 4), ("minecraft:lapis_lazuli", 6), ("minecraft:emerald", 2)],
-    4: [("mekanism:ingot_bronze", 4), ("minecraft:ender_pearl", 2), ("minecraft:golden_apple", 1), ("minecraft:redstone", 8), ("minecraft:emerald", 3)],
+    4: [("bronze:bronze_ingot", 4), ("minecraft:ender_pearl", 2), ("minecraft:golden_apple", 1), ("minecraft:redstone", 8), ("minecraft:emerald", 3)],
     5: [("minecraft:iron_ingot", 6), ("aether:ambrosium_shard", 6), ("oalgocraft:wrought_iron_ingot", 4), ("minecraft:diamond", 2), ("aether:zanite_gemstone", 2)],
     6: [("minecraft:quartz", 8), ("minecraft:blaze_powder", 3), ("mekanism:ingot_steel", 4), ("minecraft:glowstone_dust", 8), ("minecraft:netherite_scrap", 1)],
     7: [("ars_nouveau:source_gem", 4), ("minecraft:amethyst_shard", 6), ("minecraft:experience_bottle", 6), ("minecraft:golden_apple", 2), ("minecraft:emerald", 4)],
     8: [("create:andesite_alloy", 6), ("create:brass_ingot", 4), ("mekanism:ingot_steel", 4), ("minecraft:redstone", 12), ("minecraft:golden_carrot", 8)],
     9: [("mekanism:ingot_steel", 6), ("minecraft:redstone", 16), ("minecraft:diamond", 3), ("minecraft:experience_bottle", 8), ("minecraft:golden_apple", 2)],
-    10: [("mekanism:ingot_osmium", 6), ("mekanism:alloy_infused", 4), ("minecraft:echo_shard", 2), ("minecraft:chorus_fruit", 8), ("minecraft:shulker_shell", 1)],
-    11: [("ae2:certus_quartz_crystal", 6), ("ad_astra:desh_ingot", 4), ("ad_astra:ostrum_ingot", 3), ("minecraft:diamond", 4), ("minecraft:experience_bottle", 10)],
+    10: [("mekanism:ingot_osmium", 6), ("mekanism:alloy_infused", 4), ("mekanism:alloy_reinforced", 2), ("minecraft:chorus_fruit", 8), ("minecraft:shulker_shell", 1)],
+    11: [("ae2:certus_quartz_crystal", 6), ("ad_astra:desh_ingot", 4), ("oalgocraft:titanium_ingot", 3), ("minecraft:diamond", 4), ("minecraft:experience_bottle", 10)],
     12: [("ad_astra:calorite_ingot", 4), ("ae2:certus_quartz_crystal", 8), ("mekanism:alloy_infused", 6), ("minecraft:netherite_scrap", 2), ("minecraft:enchanted_golden_apple", 1)],
     13: [("oalgocraft:celestial_gold_ingot", 3), ("minecraft:nether_star", 1), ("minecraft:diamond", 6), ("minecraft:experience_bottle", 12), ("minecraft:enchanted_golden_apple", 1)],
     14: [("oalgocraft:dimensional_alloy_ingot", 3), ("minecraft:nether_star", 1), ("minecraft:netherite_scrap", 3), ("minecraft:experience_bottle", 16), ("minecraft:enchanted_golden_apple", 1)],

@@ -44,8 +44,8 @@
     },
     {
       "key": "a02_field_kit",
-      "title": "Light the settlement",
-      "title_it": "Illumina l'insediamento",
+      "title": "Light campfires",
+      "title_it": "Accendi i falò",
       "subtitle": "Field Prep · Stone Age",
       "subtitle_it": "Preparazione · Età della Pietra",
       "description": [
@@ -61,14 +61,14 @@
       "depends_on": [
         "a02_start"
       ],
-      "icon": "minecraft:lantern",
+      "icon": "minecraft:campfire",
       "tasks": [
         {
           "type": "item",
-          "title": "Light the settlement",
-          "title_it": "Illumina l'insediamento",
-          "item": "minecraft:lantern",
-          "count": 4
+          "title": "Light campfires",
+          "title_it": "Accendi i falò",
+          "item": "minecraft:campfire",
+          "count": 2
         }
       ],
       "rewards": [
@@ -511,16 +511,16 @@
     },
     {
       "key": "a02_research",
-      "title": "Set up a stonecutter",
-      "title_it": "Prepara un tagliapietre",
+      "title": "Fire smooth stone",
+      "title_it": "Cuoci la pietra liscia",
       "subtitle": "Research · Stone Age",
       "subtitle_it": "Ricerca · Età della Pietra",
       "description": [
-        "A stonecutter carves stone walls, pillars, and masonry with zero waste.",
+        "Re-smelt regular stone to produce smooth stone for blast furnaces and masonry.",
         "This unlocks the core Stone Age mod progression line."
       ],
       "description_it": [
-        "Il tagliapietre scolpisce mura, pilastri e blocchi senza sprecare pietra.",
+        "Rifondi la pietra comune per ottenere pietra liscia per altiforni e muratura.",
         "Sblocca il percorso principale delle mod dell'Età della Pietra."
       ],
       "category": "Research",
@@ -528,14 +528,14 @@
       "depends_on": [
         "a02_signature_material"
       ],
-      "icon": "minecraft:stonecutter",
+      "icon": "minecraft:smooth_stone",
       "tasks": [
         {
           "type": "item",
-          "title": "Set up a stonecutter",
-          "title_it": "Prepara un tagliapietre",
-          "item": "minecraft:stonecutter",
-          "count": 1
+          "title": "Fire smooth stone",
+          "title_it": "Cuoci la pietra liscia",
+          "item": "minecraft:smooth_stone",
+          "count": 4
         }
       ],
       "rewards": [
@@ -623,8 +623,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "farmersdelight:cutting_board",
-          "count": 1
+          "item": "farmersdelight:canvas",
+          "count": 4
         },
         {
           "type": "xp",
@@ -675,17 +675,17 @@
     },
     {
       "key": "a02_frontier",
-      "title": "Survey elevations with an altimeter",
-      "title_it": "Rileva le quote con un altimetro",
+      "title": "Draft maps at a cartography table",
+      "title_it": "Traccia mappe al tavolo da cartografia",
       "subtitle": "Exploration · Stone Age",
       "subtitle_it": "Esplorazione · Età della Pietra",
       "description": [
-        "Reading your exact depth helps locate stone strata, caves, and early ore veins.",
-        "Pair it with lanterns when mapping deep ravines around your settlement."
+        "Clone, expand, and lock terrain maps before venturing deep into Stone Age caves.",
+        "Pair mapped routes with torches and campfires around your expanding settlement."
       ],
       "description_it": [
-        "Conoscere la quota esatta aiuta a individuare strati di pietra, grotte e prime vene.",
-        "Abbinalo alle lanterne mentre mappi i burroni attorno al tuo insediamento."
+        "Copia, amplia e blocca le mappe del terreno prima di scendere nelle grotte.",
+        "Abbina le rotte tracciate a torce e falò attorno al tuo insediamento."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -693,13 +693,13 @@
         "a02_sword",
         "a02_research"
       ],
-      "icon": "supplementaries:altimeter",
+      "icon": "minecraft:cartography_table",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry an altimeter underground",
-          "title_it": "Porta un altimetro sottoterra",
-          "item": "supplementaries:altimeter",
+          "title": "Craft a cartography table",
+          "title_it": "Crea un tavolo da cartografia",
+          "item": "minecraft:cartography_table",
           "count": 1
         }
       ],
@@ -877,30 +877,30 @@
     },
     {
       "key": "a02_step_cooking_pot",
-      "title": "Cook a proper meal",
-      "title_it": "Cucina un pasto caldo",
+      "title": "Prepare a cutting board",
+      "title_it": "Prepara un tagliere",
       "subtitle": "Step 5/5 · Stone Age",
       "subtitle_it": "Passo 5/5 · Età della Pietra",
       "description": [
-        "Place the Farmer's Delight cooking pot over a heat source to simmer stews.",
-        "Hearty cooked meals grant strong saturation and Nourished diet bonuses."
+        "Place a Farmer's Delight cutting board to slice meats, vegetables, and hides cleanly.",
+        "Chopping ingredients on the board improves meal prep and unlocks early recipes."
       ],
       "description_it": [
-        "Posiziona la pentola di Farmer's Delight su una fonte di calore per cucinare.",
-        "I piatti caldi offrono alta saturazione e bonus nutrizionali di Nourished."
+        "Posiziona un tagliere di Farmer's Delight per affettare carne, verdure e pelli.",
+        "Preparare gli ingredienti sul tagliere migliora le provviste e sblocca ricette base."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a02_step_composter"
       ],
-      "icon": "farmersdelight:cooking_pot",
+      "icon": "farmersdelight:cutting_board",
       "tasks": [
         {
           "type": "item",
-          "title": "Cook a proper meal",
-          "title_it": "Cucina un pasto caldo",
-          "item": "farmersdelight:cooking_pot",
+          "title": "Prepare a cutting board",
+          "title_it": "Prepara un tagliere",
+          "item": "farmersdelight:cutting_board",
           "count": 1
         }
       ],

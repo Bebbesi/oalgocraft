@@ -185,13 +185,13 @@
     "Mark the Stone Age as your active frontier to unlock its quests."
   ],
   "task.6AF38F3E4DAE8339.title": "Begin the Stone Age",
-  "quest.5A738162D838ADE5.title": "Light the settlement",
+  "quest.5A738162D838ADE5.title": "Light campfires",
   "quest.5A738162D838ADE5.subtitle": "Field Prep · Stone Age",
   "quest.5A738162D838ADE5.quest_desc": [
     "Every expedition in the Stone Age starts with reliable field gear.",
     "Keep these supplies ready across walled stone settlements and early quarries."
   ],
-  "task.1E17B43B7B5471A9.title": "Light the settlement",
+  "task.1E17B43B7B5471A9.title": "Light campfires",
   "quest.70057E10C632F96A.title": "Secure hardened stone",
   "quest.70057E10C632F96A.subtitle": "Key Material · Stone Age",
   "quest.70057E10C632F96A.quest_desc": [
@@ -269,13 +269,13 @@
     "Together with your Stone sword, this unlocks the Stone Age boss encounter."
   ],
   "task.14BA0AE0CCA522A2.title": "Craft the Stone boots",
-  "quest.7ABAAEFBF5FB4906.title": "Set up a stonecutter",
+  "quest.7ABAAEFBF5FB4906.title": "Fire smooth stone",
   "quest.7ABAAEFBF5FB4906.subtitle": "Research · Stone Age",
   "quest.7ABAAEFBF5FB4906.quest_desc": [
-    "A stonecutter carves stone walls, pillars, and masonry with zero waste.",
+    "Re-smelt regular stone to produce smooth stone for blast furnaces and masonry.",
     "This unlocks the core Stone Age mod progression line."
   ],
-  "task.46A5648F30392428.title": "Set up a stonecutter",
+  "task.46A5648F30392428.title": "Fire smooth stone",
   "quest.3CF8846E62308704.title": "Simmer hearty stew",
   "quest.3CF8846E62308704.subtitle": "Optional Supplies · Stone Age",
   "quest.3CF8846E62308704.quest_desc": [
@@ -297,13 +297,13 @@
     "Automating hardened stone workflows pays off across walled stone settlements and early quarries."
   ],
   "task.445ECCF2FB80D892.title": "Build a fast smoker",
-  "quest.18D3A22BD60C5223.title": "Survey elevations with an altimeter",
+  "quest.18D3A22BD60C5223.title": "Draft maps at a cartography table",
   "quest.18D3A22BD60C5223.subtitle": "Exploration · Stone Age",
   "quest.18D3A22BD60C5223.quest_desc": [
-    "Reading your exact depth helps locate stone strata, caves, and early ore veins.",
-    "Pair it with lanterns when mapping deep ravines around your settlement."
+    "Clone, expand, and lock terrain maps before venturing deep into Stone Age caves.",
+    "Pair mapped routes with torches and campfires around your expanding settlement."
   ],
-  "task.420F50ACAC774E88.title": "Carry an altimeter underground",
+  "task.420F50ACAC774E88.title": "Craft a cartography table",
   "quest.013F6F2D11D9704B.title": "Light a furnace",
   "quest.013F6F2D11D9704B.subtitle": "Step 1/5 · Stone Age",
   "quest.013F6F2D11D9704B.quest_desc": [
@@ -332,13 +332,13 @@
     "Composting keeps Stone Age farms productive without hunting skeletons."
   ],
   "task.4C7E9F68B96FB916.title": "Start a compost heap",
-  "quest.57BEDB5160369639.title": "Cook a proper meal",
+  "quest.57BEDB5160369639.title": "Prepare a cutting board",
   "quest.57BEDB5160369639.subtitle": "Step 5/5 · Stone Age",
   "quest.57BEDB5160369639.quest_desc": [
-    "Place the Farmer's Delight cooking pot over a heat source to simmer stews.",
-    "Hearty cooked meals grant strong saturation and Nourished diet bonuses."
+    "Place a Farmer's Delight cutting board to slice meats, vegetables, and hides cleanly.",
+    "Chopping ingredients on the board improves meal prep and unlocks early recipes."
   ],
-  "task.66A422743EA38C97.title": "Cook a proper meal",
+  "task.66A422743EA38C97.title": "Prepare a cutting board",
   "quest.51FAA742163B2C5B.title": "Read the Nourished diet guide",
   "quest.51FAA742163B2C5B.subtitle": "Optional Milestone · Stone Age",
   "quest.51FAA742163B2C5B.quest_desc": [
@@ -482,13 +482,13 @@
     "Automating worked copper workflows pays off across copper-era mineshafts and coastal coves."
   ],
   "task.2F084F522DF16D09.title": "Upgrade to a copper furnace",
-  "quest.4310568418391802.title": "Chart biomes with Nature's Compass",
+  "quest.4310568418391802.title": "Survey elevations with an altimeter",
   "quest.4310568418391802.subtitle": "Exploration · Copper Age",
   "quest.4310568418391802.quest_desc": [
-    "Nature's Compass points directly to rare Overworld biomes for timber, clay, and ores.",
-    "Use it to plan maritime and subterranean expeditions efficiently."
+    "An altimeter reads your exact depth as you trace copper veins and deep caverns.",
+    "Carry it underground to map shafts, ravines, and coastal monuments safely."
   ],
-  "task.209FF08D4B48C1FF.title": "Craft Nature's Compass",
+  "task.209FF08D4B48C1FF.title": "Craft a copper altimeter",
   "quest.5A7708D3B6581C70.title": "Store copper in bulk",
   "quest.5A7708D3B6581C70.subtitle": "Step 1/5 · Copper Age",
   "quest.5A7708D3B6581C70.quest_desc": [
@@ -503,13 +503,13 @@
     "It also charges nearby copper mechanisms and protects livestock pens."
   ],
   "task.5A462C05B1452B85.title": "Tame the lightning",
-  "quest.6335F4AB22685D21.title": "Craft a scout spyglass",
+  "quest.6335F4AB22685D21.title": "Compact raw copper blocks",
   "quest.6335F4AB22685D21.subtitle": "Step 3/5 · Copper Age",
   "quest.6335F4AB22685D21.quest_desc": [
-    "Combine copper ingots and amethyst to spot structures and ore outcrops afar.",
-    "Scout cliffs, coastlines, and ocean monuments before committing to a fight."
+    "Store freshly mined copper ore in compact raw copper blocks before bulk smelting.",
+    "Keeping reserves tidy makes feeding furnaces and bronze foundries effortless."
   ],
-  "task.12E57F9E9CEC73C5.title": "Craft a scout spyglass",
+  "task.12E57F9E9CEC73C5.title": "Compact raw copper blocks",
   "quest.4B3397CB251B72C8.title": "Dig up the past",
   "quest.4B3397CB251B72C8.subtitle": "Step 4/5 · Copper Age",
   "quest.4B3397CB251B72C8.quest_desc": [
@@ -652,13 +652,13 @@
     "Clean sorting keeps resources flowing smoothly across bronze guilds and Bumblezone hives."
   ],
   "task.76E6164D36F8B17B.title": "Build supply barrels",
-  "quest.7E0C763B72B47CAE.title": "Build a bee centrifuge",
+  "quest.7E0C763B72B47CAE.title": "Add a hive expansion box",
   "quest.7E0C763B72B47CAE.subtitle": "Optional Automation · Bronze Age",
   "quest.7E0C763B72B47CAE.quest_desc": [
     "Set up repeatable Bronze Age production to cut manual grinding.",
     "Automating bronze workflows pays off across bronze guilds and Bumblezone hives."
   ],
-  "task.55BE954C5F14BC4C.title": "Build a bee centrifuge",
+  "task.55BE954C5F14BC4C.title": "Add a hive expansion box",
   "quest.2527DBB00D15D558.title": "Enter The Bumblezone",
   "quest.2527DBB00D15D558.subtitle": "Dimension · Bronze Age",
   "quest.2527DBB00D15D558.quest_desc": [
@@ -695,13 +695,13 @@
     "Add an expansion box on top to raise capacity and install productivity upgrades."
   ],
   "task.7A9054EAEE88900C.title": "Build an advanced hive",
-  "quest.76D84FEB3B00BC93.title": "Light the trade road",
+  "quest.76D84FEB3B00BC93.title": "Pour beeswax candles",
   "quest.76D84FEB3B00BC93.subtitle": "Step 5/5 · Bronze Age",
   "quest.76D84FEB3B00BC93.quest_desc": [
-    "Hang lanterns along roads, docks, and apiaries to keep hostile mobs away.",
-    "Well-lit trade routes make night travel between outposts safe and fast."
+    "Shape honeycomb and string into warm beeswax candles for apiaries and trade halls.",
+    "Group candles in clusters of four to brighten Bronze Age workshops cheaply."
   ],
-  "task.1BD8CBA9FF1CE4E5.title": "Light the trade road",
+  "task.1BD8CBA9FF1CE4E5.title": "Pour beeswax candles",
   "quest.09615A259B43290F.title": "Defeat Umvuthi, the Sunbird",
   "quest.09615A259B43290F.subtitle": "Age Boss · Bronze Age",
   "quest.09615A259B43290F.quest_desc": [
@@ -1192,13 +1192,13 @@
     "Together with your Arcane Steel sword, this unlocks the Renaissance Age boss encounter."
   ],
   "task.7B068F7B3D0349C3.title": "Craft the Arcane Steel boots",
-  "quest.24D90A4055FE6742.title": "Charge source gems",
+  "quest.24D90A4055FE6742.title": "Build an imbuement chamber",
   "quest.24D90A4055FE6742.subtitle": "Research · Renaissance Age",
   "quest.24D90A4055FE6742.quest_desc": [
-    "Source gems crystallize ambient magic and anchor Ars Nouveau stations.",
+    "Place lapis or amethyst inside an Imbuement Chamber to crystallize Source Gems.",
     "This unlocks the core Renaissance Age mod progression line."
   ],
-  "task.35137EAD6B080365.title": "Charge source gems",
+  "task.35137EAD6B080365.title": "Build an imbuement chamber",
   "quest.3E0D68D8C99616FD.title": "Stock scholar rations",
   "quest.3E0D68D8C99616FD.subtitle": "Optional Supplies · Renaissance Age",
   "quest.3E0D68D8C99616FD.quest_desc": [
@@ -1241,13 +1241,13 @@
     "Press its spell menu key to design utility, mining, and combat casts."
   ],
   "task.326206FE6FB979C9.title": "Open a spell book",
-  "quest.303B8E1B0C8E2039.title": "Build an imbuement chamber",
+  "quest.303B8E1B0C8E2039.title": "Charge source gems",
   "quest.303B8E1B0C8E2039.subtitle": "Step 3/5 · Renaissance Age",
   "quest.303B8E1B0C8E2039.quest_desc": [
-    "Place lapis or amethyst inside an Imbuement Chamber to crystallize Source Gems.",
+    "Imbue lapis or amethyst inside your Imbuement Chamber to crystallize Source Gems.",
     "Link a nearby Source Jar to speed up crafting of elemental essences."
   ],
-  "task.38EBCD38491FB135.title": "Build an imbuement chamber",
+  "task.38EBCD38491FB135.title": "Charge source gems",
   "quest.27537BAD86847707.title": "Inscribe spells",
   "quest.27537BAD86847707.subtitle": "Step 4/5 · Renaissance Age",
   "quest.27537BAD86847707.quest_desc": [
@@ -1269,20 +1269,6 @@
     "Defeat this guardian to prove mastery of the Age."
   ],
   "task.0B497429EC43E51C.title": "Defeat a Wilden Boss",
-  "quest.5E35A3F0A1EAC496.title": "Chart the Crawling",
-  "quest.5E35A3F0A1EAC496.subtitle": "Dimension · Renaissance Age",
-  "quest.5E35A3F0A1EAC496.quest_desc": [
-    "Chart a safe landing or portal route to the Crawling.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
-  ],
-  "task.2F78287C7F9867F1.title": "Travel to the Crawling",
-  "quest.078FB86FCBBBD142.title": "Chart the Webrooms",
-  "quest.078FB86FCBBBD142.subtitle": "Dimension · Renaissance Age",
-  "quest.078FB86FCBBBD142.quest_desc": [
-    "Chart a safe landing or portal route to the Webrooms.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
-  ],
-  "task.13635EAD90B85332.title": "Travel to the Webrooms",
   "quest.59E3FB486FBABDB9.title": "Chart the Crimson Drill",
   "quest.59E3FB486FBABDB9.subtitle": "Dimension · Renaissance Age",
   "quest.59E3FB486FBABDB9.quest_desc": [
@@ -1297,20 +1283,6 @@
     "Bring oxygen, backup fuel, or recall scrolls before crossing."
   ],
   "task.1423D3C0AF2C6FCE.title": "Travel to the Pocket Dimension",
-  "quest.3515DAB7509B6382.title": "Chart Limbo",
-  "quest.3515DAB7509B6382.subtitle": "Dimension · Renaissance Age",
-  "quest.3515DAB7509B6382.quest_desc": [
-    "Chart a safe landing or portal route to Limbo.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
-  ],
-  "task.09477D647927FEB8.title": "Travel to Limbo",
-  "quest.5CEE08E444D2E954.title": "Chart the Pit",
-  "quest.5CEE08E444D2E954.subtitle": "Dimension · Renaissance Age",
-  "quest.5CEE08E444D2E954.quest_desc": [
-    "Chart a safe landing or portal route to the Pit.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
-  ],
-  "task.4855BE9619185FAE.title": "Travel to the Pit",
   "quest.3F80B0AD0B3D2990.title": "Complete the Renaissance Age",
   "quest.3F80B0AD0B3D2990.subtitle": "Mandatory Age milestone",
   "quest.3F80B0AD0B3D2990.quest_desc": [
@@ -1327,13 +1299,13 @@
     "Mark the Industrial Age as your active frontier to unlock its quests."
   ],
   "task.6E82A93F040A6272.title": "Begin the Industrial Age",
-  "quest.0C4EA55FA8E485A6.title": "Carry an engineer's wrench",
+  "quest.0C4EA55FA8E485A6.title": "Cast andesite alloy",
   "quest.0C4EA55FA8E485A6.subtitle": "Field Prep · Industrial Age",
   "quest.0C4EA55FA8E485A6.quest_desc": [
     "Every expedition in the Industrial Age starts with reliable field gear.",
     "Keep these supplies ready across kinetic workshops and railway yards."
   ],
-  "task.02118CB857C87542.title": "Carry an engineer's wrench",
+  "task.02118CB857C87542.title": "Cast andesite alloy",
   "quest.47E5D3AD1501DB6B.title": "Secure industrial steel",
   "quest.47E5D3AD1501DB6B.subtitle": "Key Material · Industrial Age",
   "quest.47E5D3AD1501DB6B.quest_desc": [
@@ -1411,13 +1383,13 @@
     "Together with your Industrial Steel sword, this unlocks the Industrial Age boss encounter."
   ],
   "task.4FA5D7B5CDB15D7E.title": "Craft the Industrial Steel boots",
-  "quest.45F999C1DC62295E.title": "Cast andesite alloy",
+  "quest.45F999C1DC62295E.title": "Build a mechanical press",
   "quest.45F999C1DC62295E.subtitle": "Research · Industrial Age",
   "quest.45F999C1DC62295E.quest_desc": [
-    "Andesite alloy is the backbone of Create shafts, gears, and factories.",
+    "Stamp ingots into iron, copper, and golden sheets to unlock Create tools and contraptions.",
     "This unlocks the core Industrial Age mod progression line."
   ],
-  "task.0790813B1BFD3287.title": "Cast andesite alloy",
+  "task.0790813B1BFD3287.title": "Build a mechanical press",
   "quest.5F7914D61751E7A1.title": "Pack factory sweet rolls",
   "quest.5F7914D61751E7A1.subtitle": "Optional Supplies · Industrial Age",
   "quest.5F7914D61751E7A1.quest_desc": [
@@ -1460,27 +1432,27 @@
     "Chain multiple wheels along a shaft to power early workshops effortlessly."
   ],
   "task.753E9FA5BBF6F36A.title": "Harness a water wheel",
-  "quest.1538EBED012DE2CB.title": "Build a mechanical press",
+  "quest.1538EBED012DE2CB.title": "Craft an engineer's wrench",
   "quest.1538EBED012DE2CB.subtitle": "Step 3/5 · Industrial Age",
   "quest.1538EBED012DE2CB.quest_desc": [
-    "Position a Mechanical Press above a depot or belt to stamp ingots into sheets.",
-    "Iron, copper, and brass sheets unlock nearly every Create contraption ahead."
+    "Press golden sheets on your Mechanical Press to assemble Create's Engineer's Wrench.",
+    "Rotate belts, gearboxes, and machines instantly without breaking your setup."
   ],
-  "task.7CD5B926B4EB9232.title": "Build a mechanical press",
-  "quest.35A9A060DE3A80B2.title": "Alloy brass",
+  "task.7CD5B926B4EB9232.title": "Craft an engineer's wrench",
+  "quest.35A9A060DE3A80B2.title": "Capture a blaze burner",
   "quest.35A9A060DE3A80B2.subtitle": "Step 4/5 · Industrial Age",
   "quest.35A9A060DE3A80B2.quest_desc": [
+    "Right-click a Nether Blaze with an empty burner to capture industrial heat.",
+    "Feed it coal or blaze cakes beneath a basin to enable heated brass alloying."
+  ],
+  "task.75348DCCB7D30BBE.title": "Capture a blaze burner",
+  "quest.328F8FFBDCCE538D.title": "Alloy brass",
+  "quest.328F8FFBDCCE538D.subtitle": "Step 5/5 · Industrial Age",
+  "quest.328F8FFBDCCE538D.quest_desc": [
     "Mix copper and zinc inside a heated basin to cast golden Create brass ingots.",
     "Brass unlocks smart funnels, tunnels, deployers, and precision mechanisms."
   ],
-  "task.75348DCCB7D30BBE.title": "Alloy brass",
-  "quest.328F8FFBDCCE538D.title": "Capture a blaze burner",
-  "quest.328F8FFBDCCE538D.subtitle": "Step 5/5 · Industrial Age",
-  "quest.328F8FFBDCCE538D.quest_desc": [
-    "Right-click a Nether Blaze with an empty burner to capture industrial heat.",
-    "Feed it coal or blaze cakes beneath a basin to enable high-tier alloy mixing."
-  ],
-  "task.1D288865CCC14795.title": "Capture a blaze burner",
+  "task.1D288865CCC14795.title": "Alloy brass",
   "quest.2CA1EFDB84EA7E08.title": "Build a Create millstone",
   "quest.2CA1EFDB84EA7E08.subtitle": "Optional Milestone · Industrial Age",
   "quest.2CA1EFDB84EA7E08.quest_desc": [
@@ -2084,6 +2056,13 @@
     "Open the ancient city portal frame with a Heart of the Deep dropped by the Warden."
   ],
   "task.7C9883674B5E1C54.title": "Travel to the Otherside",
+  "quest.002EF5255F637F44.title": "Chart the Wireless Practice Room",
+  "quest.002EF5255F637F44.subtitle": "Dimension · Futuristic Age",
+  "quest.002EF5255F637F44.quest_desc": [
+    "Chart a safe landing or portal route to the Wireless Practice Room.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.0E29B6011473BC3D.title": "Travel to the Wireless Practice Room",
   "quest.2652B47108916206.title": "Complete the Futuristic Age",
   "quest.2652B47108916206.subtitle": "Mandatory Age milestone",
   "quest.2652B47108916206.quest_desc": [
@@ -2485,6 +2464,20 @@
     "Collect ten Victory Medals from Valkyries in the Aether Silver Dungeon to challenge the Queen."
   ],
   "task.03F5832661A39471.title": "Defeat the Valkyrie Queen",
+  "quest.207B938EBCACCACA.title": "Chart Limbo",
+  "quest.207B938EBCACCACA.subtitle": "Dimension · Divine Age",
+  "quest.207B938EBCACCACA.quest_desc": [
+    "Chart a safe landing or portal route to Limbo.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.106EB980E473581A.title": "Travel to Limbo",
+  "quest.689C79C6B726B689.title": "Chart the Pit",
+  "quest.689C79C6B726B689.subtitle": "Dimension · Divine Age",
+  "quest.689C79C6B726B689.quest_desc": [
+    "Chart a safe landing or portal route to the Pit.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.241565D7EE088257.title": "Travel to the Pit",
   "quest.64AAA3EAEFB59898.title": "Complete the Divine Age",
   "quest.64AAA3EAEFB59898.subtitle": "Mandatory Age milestone",
   "quest.64AAA3EAEFB59898.quest_desc": [
@@ -2663,6 +2656,20 @@
     "Chaos Islands spawn in the Outer End every 10,000 blocks; shatter all shield crystals before striking the Guardian."
   ],
   "task.6AD82747A9B65F79.title": "Defeat the Chaos Guardian",
+  "quest.446090E4F9E98223.title": "Chart the Crawling",
+  "quest.446090E4F9E98223.subtitle": "Dimension · Dimensional Age",
+  "quest.446090E4F9E98223.quest_desc": [
+    "Chart a safe landing or portal route to the Crawling.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.5559A5A27801FC05.title": "Travel to the Crawling",
+  "quest.5ED3A107C405591E.title": "Chart the Webrooms",
+  "quest.5ED3A107C405591E.subtitle": "Dimension · Dimensional Age",
+  "quest.5ED3A107C405591E.quest_desc": [
+    "Chart a safe landing or portal route to the Webrooms.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.05AF871DCCFACC15.title": "Travel to the Webrooms",
   "quest.3028B26511698791.title": "Complete the Dimensional Age",
   "quest.3028B26511698791.subtitle": "Mandatory Age milestone",
   "quest.3028B26511698791.quest_desc": [
@@ -8996,6 +9003,13 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.712895D61315925F.title": "Open Stone Age section",
+  "task.4AEC96AC8705C54B.title": "Locate: Mansion (AdoraBuild: Structures)",
+  "quest.7521B5CDE1B7231E.title": "Locate: Mansion (AdoraBuild: Structures)",
+  "quest.7521B5CDE1B7231E.subtitle": "Landmarks I (Ages 1–5) · Stone Age",
+  "quest.7521B5CDE1B7231E.quest_desc": [
+    "Find a Mansion (AdoraBuild: Structures).",
+    "Explorer's Compass can locate structures."
+  ],
   "task.3CE912FEAB382CEB.title": "Locate: Temple (YUNG's Better Desert Temples)",
   "quest.335577EADBD1FBD6.title": "Locate: Temple (YUNG's Better Desert Temples)",
   "quest.335577EADBD1FBD6.subtitle": "Landmarks I (Ages 1–5) · Stone Age",
@@ -9008,13 +9022,6 @@
   "quest.1B635EB85ACE5F1E.subtitle": "Landmarks I (Ages 1–5) · Stone Age",
   "quest.1B635EB85ACE5F1E.quest_desc": [
     "Find a Skeleton Dungeon (YUNG's Better Dungeons).",
-    "Explorer's Compass can locate structures."
-  ],
-  "task.28CB8A02998425B8.title": "Locate: Dungeon (YUNG's Better Dungeons)",
-  "quest.1D6839AAF28C7D61.title": "Locate: Dungeon (YUNG's Better Dungeons)",
-  "quest.1D6839AAF28C7D61.subtitle": "Landmarks I (Ages 1–5) · Stone Age",
-  "quest.1D6839AAF28C7D61.quest_desc": [
-    "Find a Dungeon (YUNG's Better Dungeons).",
     "Explorer's Compass can locate structures."
   ],
   "task.58C9FCB6F46F7F3F.title": "Locate: Temple (YUNG's Better Jungle Temples)",
@@ -9206,11 +9213,11 @@
     "Find a Bandit Towers (When Dungeons Arise).",
     "Explorer's Compass can locate structures."
   ],
-  "task.7DAD855A95E7C29E.title": "Locate: Infested Temple",
-  "quest.5AE0B2FC81114046.title": "Locate: Infested Temple",
-  "quest.5AE0B2FC81114046.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
-  "quest.5AE0B2FC81114046.quest_desc": [
-    "Find a Infested Temple (When Dungeons Arise).",
+  "task.2475203A3B4A0E85.title": "Locate: Umvuthana",
+  "quest.0C879C055668C0E5.title": "Locate: Umvuthana",
+  "quest.0C879C055668C0E5.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
+  "quest.0C879C055668C0E5.quest_desc": [
+    "Find a Umvuthana (Mowzie's Mobs).",
     "Explorer's Compass can locate structures."
   ],
   "task.4069F39B512907DE.title": "Locate: Bunker",
@@ -9383,13 +9390,6 @@
     "Find a Stronghold (YUNG's Better Strongholds).",
     "Explorer's Compass can locate structures."
   ],
-  "task.72208B123498F753.title": "Locate: Mothership",
-  "quest.07E902570FC39626.title": "Locate: Mothership",
-  "quest.07E902570FC39626.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
-  "quest.07E902570FC39626.quest_desc": [
-    "Find a Mothership (BloxysStructures).",
-    "Explorer's Compass can locate structures."
-  ],
   "task.05102DF84757B16E.title": "Locate: Illager Corsair",
   "quest.61B84297684587F8.title": "Locate: Illager Corsair",
   "quest.61B84297684587F8.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
@@ -9402,6 +9402,13 @@
   "quest.0541052D388F7B66.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
   "quest.0541052D388F7B66.quest_desc": [
     "Find a Corsair Corvette (When Dungeons Arise: Seven Seas).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.764E51BB3D56E706.title": "Locate: Black Spiral",
+  "quest.200AA54D74E02C2E.title": "Locate: Black Spiral",
+  "quest.200AA54D74E02C2E.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
+  "quest.200AA54D74E02C2E.quest_desc": [
+    "Find a Black Spiral (Explorify).",
     "Explorer's Compass can locate structures."
   ],
   "task.45D0C33666C964AA.title": "Locate: Blackstone Castle",
@@ -9439,13 +9446,6 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.2D9B9BE2A1EF7D29.title": "Open Renaissance Age section",
-  "task.6CBBA441E3E57F81.title": "Locate: Arcane Library",
-  "quest.6A270D99D831A09B.title": "Locate: Arcane Library",
-  "quest.6A270D99D831A09B.subtitle": "Landmarks II (Ages 6–16) · Renaissance Age",
-  "quest.6A270D99D831A09B.quest_desc": [
-    "Find a Arcane Library (Ars Additions).",
-    "Explorer's Compass can locate structures."
-  ],
   "task.664C28A19459C936.title": "Locate: Nexus Tower",
   "quest.20B4AF4E2EA21128.title": "Locate: Nexus Tower",
   "quest.20B4AF4E2EA21128.subtitle": "Landmarks II (Ages 6–16) · Renaissance Age",
@@ -9458,6 +9458,13 @@
   "quest.78C09151C30FC9B5.subtitle": "Landmarks II (Ages 6–16) · Renaissance Age",
   "quest.78C09151C30FC9B5.quest_desc": [
     "Find a Guardian Wilden Den (Ars Nouveau).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.662CE051ED7D3BD8.title": "Locate: Heavenly Challenger",
+  "quest.15C48DCCEC31B7CE.title": "Locate: Heavenly Challenger",
+  "quest.15C48DCCEC31B7CE.subtitle": "Landmarks II (Ages 6–16) · Renaissance Age",
+  "quest.15C48DCCEC31B7CE.quest_desc": [
+    "Find a Heavenly Challenger (When Dungeons Arise).",
     "Explorer's Compass can locate structures."
   ],
   "task.7CF4763112F3DC52.title": "Locate: Catacomb",
@@ -9551,13 +9558,6 @@
     "Find a Temple (AdoraBuild: Structures).",
     "Explorer's Compass can locate structures."
   ],
-  "task.662CE051ED7D3BD8.title": "Locate: Heavenly Challenger",
-  "quest.15C48DCCEC31B7CE.title": "Locate: Heavenly Challenger",
-  "quest.15C48DCCEC31B7CE.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
-  "quest.15C48DCCEC31B7CE.quest_desc": [
-    "Find a Heavenly Challenger (When Dungeons Arise).",
-    "Explorer's Compass can locate structures."
-  ],
   "task.042410A3A5C6E6C2.title": "Locate: Shipwreck (Explorify)",
   "quest.360ADADE314E2C96.title": "Locate: Shipwreck (Explorify)",
   "quest.360ADADE314E2C96.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
@@ -9584,6 +9584,13 @@
   "quest.0953117D31E8A90D.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
   "quest.0953117D31E8A90D.quest_desc": [
     "Find a Castle (Nova Structures).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.289CF29CE89BBB9F.title": "Locate: Dragon Skeleton",
+  "quest.42597627FF1BC65F.title": "Locate: Dragon Skeleton",
+  "quest.42597627FF1BC65F.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
+  "quest.42597627FF1BC65F.quest_desc": [
+    "Find a Dragon Skeleton (Nullscape).",
     "Explorer's Compass can locate structures."
   ],
   "quest.6E17252F6A1B59F9.title": "Futuristic Age",

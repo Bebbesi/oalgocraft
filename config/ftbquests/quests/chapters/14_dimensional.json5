@@ -927,6 +927,80 @@
       ]
     },
     {
+      "id": "446090E4F9E98223",
+      "x": 11.0,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "arphex:abyssal_crystal",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "5559A5A27801FC05",
+          "type": "dimension",
+          "dimension": "arphex:the_crawling"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "38AB1E900CDCC565",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "56B539177E594242",
+          "type": "xp",
+          "xp": 255
+        }
+      ]
+    },
+    {
+      "id": "5ED3A107C405591E",
+      "x": 13.2,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cobweb",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "05AF871DCCFACC15",
+          "type": "dimension",
+          "dimension": "arphex:the_webrooms"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "031134F0DF360EA3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "623F64D0C7C9BCE7",
+          "type": "xp",
+          "xp": 255
+        }
+      ]
+    },
+    {
       "id": "3028B26511698791",
       "x": 20.2,
       "y": 0.5,

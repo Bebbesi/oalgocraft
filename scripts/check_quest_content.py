@@ -59,7 +59,7 @@ GEAR = ["pickaxe", "axe", "shovel", "hoe", "sword", "spear", "dagger", "greatswo
 ATTUNEMENT_AGES = [7, 9, 13, 14, 15, 16]
 SIGNATURE_ITEMS = {
     1: "minecraft:flint", 2: "minecraft:stone", 3: "minecraft:copper_ingot",
-    4: "mekanism:ingot_bronze", 5: "oalgocraft:wrought_iron_ingot",
+    4: "bronze:bronze_ingot", 5: "oalgocraft:wrought_iron_ingot",
     6: "mekanism:ingot_steel", 7: "oalgocraft:arcane_steel_ingot",
     8: "oalgocraft:industrial_steel_ingot", 9: "oalgocraft:voltaic_alloy_ingot",
     10: "oalgocraft:irradiated_alloy_ingot", 11: "oalgocraft:titanium_ingot",

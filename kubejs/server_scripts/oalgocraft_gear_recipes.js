@@ -94,7 +94,7 @@ ServerEvents.recipes(event => {
     event.shaped('oalgocraft:' + recipe.id, recipe.pattern, recipe.ingredients);
   });
 
-  event.shapeless('oalgocraft:age_guide', ['minecraft:book', 'minecraft:compass']);
+  event.shapeless('oalgocraft:age_guide', ['minecraft:book', 'minecraft:flint']);
   RELIC_RECIPES.forEach(recipe => {
     event.shaped('oalgocraft:relic_' + recipe.age, recipe.pattern, recipe.ingredients);
   });

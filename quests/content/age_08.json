@@ -44,8 +44,8 @@
     },
     {
       "key": "a08_field_kit",
-      "title": "Carry an engineer's wrench",
-      "title_it": "Porta una chiave inglese",
+      "title": "Cast andesite alloy",
+      "title_it": "Cola lega di andesite",
       "subtitle": "Field Prep · Industrial Age",
       "subtitle_it": "Preparazione · Età Industriale",
       "description": [
@@ -61,14 +61,14 @@
       "depends_on": [
         "a08_start"
       ],
-      "icon": "create:wrench",
+      "icon": "create:andesite_alloy",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry an engineer's wrench",
-          "title_it": "Porta una chiave inglese",
-          "item": "create:wrench",
-          "count": 1
+          "title": "Cast andesite alloy",
+          "title_it": "Cola lega di andesite",
+          "item": "create:andesite_alloy",
+          "count": 8
         }
       ],
       "rewards": [
@@ -500,8 +500,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "create:brass_ingot",
-          "count": 6
+          "item": "create:andesite_casing",
+          "count": 4
         },
         {
           "type": "xp",
@@ -511,16 +511,16 @@
     },
     {
       "key": "a08_research",
-      "title": "Cast andesite alloy",
-      "title_it": "Cola lega di andesite",
+      "title": "Build a mechanical press",
+      "title_it": "Costruisci una pressa meccanica",
       "subtitle": "Research · Industrial Age",
       "subtitle_it": "Ricerca · Età Industriale",
       "description": [
-        "Andesite alloy is the backbone of Create shafts, gears, and factories.",
+        "Stamp ingots into iron, copper, and golden sheets to unlock Create tools and contraptions.",
         "This unlocks the core Industrial Age mod progression line."
       ],
       "description_it": [
-        "La lega di andesite è la base degli alberi, ingranaggi e fabbriche Create.",
+        "Lamina lingotti in fogli di ferro, rame e oro per sbloccare utensili e macchinari Create.",
         "Sblocca il percorso principale delle mod dell'Età Industriale."
       ],
       "category": "Research",
@@ -528,14 +528,14 @@
       "depends_on": [
         "a08_signature_material"
       ],
-      "icon": "create:andesite_alloy",
+      "icon": "create:mechanical_press",
       "tasks": [
         {
           "type": "item",
-          "title": "Cast andesite alloy",
-          "title_it": "Cola lega di andesite",
-          "item": "create:andesite_alloy",
-          "count": 8
+          "title": "Build a mechanical press",
+          "title_it": "Costruisci una pressa meccanica",
+          "item": "create:mechanical_press",
+          "count": 1
         }
       ],
       "rewards": [
@@ -582,8 +582,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "create:brass_ingot",
-          "count": 8
+          "item": "create:builders_tea",
+          "count": 4
         },
         {
           "type": "xp",
@@ -795,30 +795,30 @@
     },
     {
       "key": "a08_step_press",
-      "title": "Build a mechanical press",
-      "title_it": "Costruisci una pressa meccanica",
+      "title": "Craft an engineer's wrench",
+      "title_it": "Forgia una chiave inglese",
       "subtitle": "Step 3/5 · Industrial Age",
       "subtitle_it": "Passo 3/5 · Età Industriale",
       "description": [
-        "Position a Mechanical Press above a depot or belt to stamp ingots into sheets.",
-        "Iron, copper, and brass sheets unlock nearly every Create contraption ahead."
+        "Press golden sheets on your Mechanical Press to assemble Create's Engineer's Wrench.",
+        "Rotate belts, gearboxes, and machines instantly without breaking your setup."
       ],
       "description_it": [
-        "Posiziona la Pressa Meccanica sopra un deposito o nastro per laminare lingotti.",
-        "Le lamiere di ferro, rame e ottone sbloccano quasi tutti i macchinari Create."
+        "Lamina fogli d'oro con la Pressa Meccanica per forgiare la Chiave Inglese Create.",
+        "Ruota nastri, riduttori e macchinari al volo senza smontare l'impianto."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a08_step_water_wheel"
       ],
-      "icon": "create:mechanical_press",
+      "icon": "create:wrench",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a mechanical press",
-          "title_it": "Costruisci una pressa meccanica",
-          "item": "create:mechanical_press",
+          "title": "Craft an engineer's wrench",
+          "title_it": "Forgia una chiave inglese",
+          "item": "create:wrench",
           "count": 1
         }
       ],
@@ -836,31 +836,31 @@
     },
     {
       "key": "a08_step_brass",
-      "title": "Alloy brass",
-      "title_it": "Crea l'ottone",
+      "title": "Capture a blaze burner",
+      "title_it": "Cattura un bruciatore blaze",
       "subtitle": "Step 4/5 · Industrial Age",
       "subtitle_it": "Passo 4/5 · Età Industriale",
       "description": [
-        "Mix copper and zinc inside a heated basin to cast golden Create brass ingots.",
-        "Brass unlocks smart funnels, tunnels, deployers, and precision mechanisms."
+        "Right-click a Nether Blaze with an empty burner to capture industrial heat.",
+        "Feed it coal or blaze cakes beneath a basin to enable heated brass alloying."
       ],
       "description_it": [
-        "Miscela rame e zinco in un bacino riscaldato per colare lingotti d'ottone.",
-        "L'ottone sblocca imbuti intelligenti, deployer e meccanismi di precisione."
+        "Usa un bruciatore vuoto su un Blaze del Nether per catturare calore industriale.",
+        "Alimentalo con carbone o torte di blaze sotto un bacino per creare l'ottone."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a08_step_press"
       ],
-      "icon": "create:brass_ingot",
+      "icon": "create:blaze_burner",
       "tasks": [
         {
           "type": "item",
-          "title": "Alloy brass",
-          "title_it": "Crea l'ottone",
-          "item": "create:brass_ingot",
-          "count": 8
+          "title": "Capture a blaze burner",
+          "title_it": "Cattura un bruciatore blaze",
+          "item": "create:blaze_burner",
+          "count": 1
         }
       ],
       "rewards": [
@@ -877,31 +877,31 @@
     },
     {
       "key": "a08_step_coke_brick",
-      "title": "Capture a blaze burner",
-      "title_it": "Cattura un bruciatore blaze",
+      "title": "Alloy brass",
+      "title_it": "Crea l'ottone",
       "subtitle": "Step 5/5 · Industrial Age",
       "subtitle_it": "Passo 5/5 · Età Industriale",
       "description": [
-        "Right-click a Nether Blaze with an empty burner to capture industrial heat.",
-        "Feed it coal or blaze cakes beneath a basin to enable high-tier alloy mixing."
+        "Mix copper and zinc inside a heated basin to cast golden Create brass ingots.",
+        "Brass unlocks smart funnels, tunnels, deployers, and precision mechanisms."
       ],
       "description_it": [
-        "Usa un bruciatore vuoto su un Blaze del Nether per catturare calore industriale.",
-        "Alimentalo con carbone o torte di blaze sotto un bacino per leghe avanzate."
+        "Miscela rame e zinco in un bacino riscaldato per colare lingotti d'ottone.",
+        "L'ottone sblocca imbuti intelligenti, deployer e meccanismi di precisione."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a08_step_brass"
       ],
-      "icon": "create:blaze_burner",
+      "icon": "create:brass_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Capture a blaze burner",
-          "title_it": "Cattura un bruciatore blaze",
-          "item": "create:blaze_burner",
-          "count": 1
+          "title": "Alloy brass",
+          "title_it": "Crea l'ottone",
+          "item": "create:brass_ingot",
+          "count": 8
         }
       ],
       "rewards": [

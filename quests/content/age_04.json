@@ -5,7 +5,7 @@
   "chapter_title_it": "Età del Bronzo",
   "chapter_subtitle": "Bronze joins the first guilds and opens the road to the Bumblezone.",
   "chapter_subtitle_it": "Il bronzo unisce le prime gilde e apre la via verso il Bumblezone.",
-  "icon": "mekanism:ingot_bronze",
+  "icon": "bronze:bronze_ingot",
   "quests": [
     {
       "key": "a04_start",
@@ -102,13 +102,13 @@
       "depends_on": [
         "a04_field_kit"
       ],
-      "icon": "mekanism:ingot_bronze",
+      "icon": "bronze:bronze_ingot",
       "tasks": [
         {
           "type": "item",
           "title": "Gather 4x bronze",
           "title_it": "Raccogli 4 lingotti di bronzo",
-          "item": "mekanism:ingot_bronze",
+          "item": "bronze:bronze_ingot",
           "count": 4
         }
       ],
@@ -634,8 +634,8 @@
     },
     {
       "key": "a04_automation",
-      "title": "Build a bee centrifuge",
-      "title_it": "Costruisci una centrifuga per api",
+      "title": "Add a hive expansion box",
+      "title_it": "Aggiungi una scatola d'espansione",
       "subtitle": "Optional Automation · Bronze Age",
       "subtitle_it": "Automazione Facoltativa · Età del Bronzo",
       "description": [
@@ -651,13 +651,13 @@
       "depends_on": [
         "a04_research"
       ],
-      "icon": "productivebees:centrifuge",
+      "icon": "productivebees:expansion_box_oak",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a bee centrifuge",
-          "title_it": "Costruisci una centrifuga per api",
-          "item": "productivebees:centrifuge",
+          "title": "Add a hive expansion box",
+          "title_it": "Aggiungi una scatola d'espansione",
+          "item": "productivebees:expansion_box_oak",
           "count": 1
         }
       ],
@@ -878,30 +878,30 @@
     },
     {
       "key": "a04_step_lantern",
-      "title": "Light the trade road",
-      "title_it": "Illumina la via commerciale",
+      "title": "Pour beeswax candles",
+      "title_it": "Crea candele di cera d'api",
       "subtitle": "Step 5/5 · Bronze Age",
       "subtitle_it": "Passo 5/5 · Età del Bronzo",
       "description": [
-        "Hang lanterns along roads, docks, and apiaries to keep hostile mobs away.",
-        "Well-lit trade routes make night travel between outposts safe and fast."
+        "Shape honeycomb and string into warm beeswax candles for apiaries and trade halls.",
+        "Group candles in clusters of four to brighten Bronze Age workshops cheaply."
       ],
       "description_it": [
-        "Appendi lanterne lungo strade, moli e apiari per tenere lontani i nemici.",
-        "Rotte ben illuminate rendono sicuri gli spostamenti notturni tra avamposti."
+        "Modella favi e spago in candele di cera d'api per apiari e sale di scambio.",
+        "Raggruppale fino a quattro per illuminare con stile le officine del Bronzo."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a04_step_bee_hive_upgrade"
       ],
-      "icon": "minecraft:lantern",
+      "icon": "minecraft:candle",
       "tasks": [
         {
           "type": "item",
-          "title": "Light the trade road",
-          "title_it": "Illumina la via commerciale",
-          "item": "minecraft:lantern",
+          "title": "Pour beeswax candles",
+          "title_it": "Crea candele di cera d'api",
+          "item": "minecraft:candle",
           "count": 8
         }
       ],

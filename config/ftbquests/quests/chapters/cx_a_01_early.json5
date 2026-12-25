@@ -1451,7 +1451,7 @@
           "id": "0BC422F09BC35EF5",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 4
           }
         }

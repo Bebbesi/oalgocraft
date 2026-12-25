@@ -17245,75 +17245,6 @@
    ]
   },
   {
-   "slug": "landmarks_0",
-   "title": "Landmarks",
-   "title_it": "Luoghi notevoli",
-   "icon": "minecraft:map",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a09_landmarks_0_entry",
-     "age": 9,
-     "title": "Landmarks",
-     "title_it": "Luoghi notevoli",
-     "description": [
-      "Electrical Age Codex: Landmarks.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Elettrica: Luoghi notevoli.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a09_start"
-     ],
-     "icon": "minecraft:map",
-     "depth": -1
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_legendary_monsters_mossy_temple",
-     "age": 9,
-     "ns": "legendary_monsters",
-     "structure": "legendary_monsters:mossy_temple",
-     "title": "Locate: Mossy Temple",
-     "title_it": "Trova: Mossy Tempio",
-     "description": [
-      "Find a Mossy Temple (Legendary Monsters).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Mossy Temple (Legendary Monsters).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "legendary_monsters:mossy_temple"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 61
-      }
-     ],
-     "depends_on": [
-      "cx_a09_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    }
-   ]
-  },
-  {
    "slug": "bestiary_0",
    "title": "Bestiary",
    "title_it": "Bestiario",
@@ -17381,6 +17312,75 @@
       "cx_a09_bestiary_0_entry"
      ],
      "icon": "minecraft:iron_sword"
+    }
+   ]
+  },
+  {
+   "slug": "landmarks_0",
+   "title": "Landmarks",
+   "title_it": "Luoghi notevoli",
+   "icon": "minecraft:map",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a09_landmarks_0_entry",
+     "age": 9,
+     "title": "Landmarks",
+     "title_it": "Luoghi notevoli",
+     "description": [
+      "Electrical Age Codex: Landmarks.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Elettrica: Luoghi notevoli.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a09_start"
+     ],
+     "icon": "minecraft:map",
+     "depth": -1
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_legendary_monsters_mossy_temple",
+     "age": 9,
+     "ns": "legendary_monsters",
+     "structure": "legendary_monsters:mossy_temple",
+     "title": "Locate: Mossy Temple",
+     "title_it": "Trova: Mossy Tempio",
+     "description": [
+      "Find a Mossy Temple (Legendary Monsters).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Mossy Temple (Legendary Monsters).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "legendary_monsters:mossy_temple"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 61
+      }
+     ],
+     "depends_on": [
+      "cx_a09_landmarks_0_entry"
+     ],
+     "icon": "minecraft:map"
     }
    ]
   }

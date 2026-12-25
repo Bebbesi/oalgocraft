@@ -160,7 +160,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "botanypotstiers:mega_bricks_hopper_botany_pot",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -693,7 +693,7 @@
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "naturescompass:naturescompass",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1193,7 +1193,7 @@
           "id": "03BA2D98EF8CA23B",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 4
           }
         }
@@ -1767,7 +1767,7 @@
           "id": "25DED02E68584135",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 4
           }
         }
@@ -1808,7 +1808,7 @@
           "id": "67A0B46995797611",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 4
           }
         }
@@ -1849,7 +1849,7 @@
           "id": "6FAA61E5ABAA851E",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 4
           }
         }
@@ -1943,7 +1943,7 @@
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "sophisticatedbackpacks:feeding_upgrade",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1972,7 +1972,7 @@
           "id": "49EE0C26D5FFE849",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 4
           }
         }
@@ -1984,7 +1984,7 @@
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "sophisticatedbackpacks:void_upgrade",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
