@@ -669,12 +669,14 @@ public final class PatchTechAuditIE {
         fi.add(new VarInsnNode(Opcodes.DSTORE, 8));
         fi.add(new VarInsnNode(Opcodes.DLOAD, 8));
         fi.add(new VarInsnNode(Opcodes.ALOAD, 7));
-        fi.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()D", true));
+        fi.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()I", true));
+        fi.add(new InsnNode(Opcodes.I2D));
         fi.add(new InsnNode(Opcodes.DCMPG));
         fi.add(new JumpInsnNode(Opcodes.IFGE, fNext));
         fi.add(new VarInsnNode(Opcodes.DLOAD, 8));
         fi.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        fi.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()D", true));
+        fi.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()I", true));
+        fi.add(new InsnNode(Opcodes.I2D));
         fi.add(new InsnNode(Opcodes.DCMPG));
         fi.add(new JumpInsnNode(Opcodes.IFGE, fNext));
         fi.add(new VarInsnNode(Opcodes.ALOAD, 7));
@@ -745,12 +747,14 @@ public final class PatchTechAuditIE {
         ni.add(new VarInsnNode(Opcodes.DSTORE, 7));
         ni.add(new VarInsnNode(Opcodes.DLOAD, 7));
         ni.add(new VarInsnNode(Opcodes.ALOAD, 6));
-        ni.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()D", true));
+        ni.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()I", true));
+        ni.add(new InsnNode(Opcodes.I2D));
         ni.add(new InsnNode(Opcodes.DCMPG));
         ni.add(new JumpInsnNode(Opcodes.IFGE, nNext));
         ni.add(new VarInsnNode(Opcodes.DLOAD, 7));
         ni.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        ni.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()D", true));
+        ni.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()I", true));
+        ni.add(new InsnNode(Opcodes.I2D));
         ni.add(new InsnNode(Opcodes.DCMPG));
         ni.add(new JumpInsnNode(Opcodes.IFGE, nNext));
         ni.add(new VarInsnNode(Opcodes.ALOAD, 6));
@@ -820,12 +824,14 @@ public final class PatchTechAuditIE {
         ri.add(new VarInsnNode(Opcodes.DSTORE, 9));
         ri.add(new VarInsnNode(Opcodes.DLOAD, 9));
         ri.add(new VarInsnNode(Opcodes.ALOAD, 8));
-        ri.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()D", true));
+        ri.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()I", true));
+        ri.add(new InsnNode(Opcodes.I2D));
         ri.add(new InsnNode(Opcodes.DCMPG));
         ri.add(new JumpInsnNode(Opcodes.IFGE, gNext));
         ri.add(new VarInsnNode(Opcodes.DLOAD, 9));
         ri.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        ri.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()D", true));
+        ri.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, compIface, "getChunkRangeSq", "()I", true));
+        ri.add(new InsnNode(Opcodes.I2D));
         ri.add(new InsnNode(Opcodes.DCMPG));
         ri.add(new JumpInsnNode(Opcodes.IFGE, gNext));
         ri.add(new VarInsnNode(Opcodes.ALOAD, 4));
@@ -2462,7 +2468,7 @@ public final class PatchTechAuditIE {
         LabelNode lAfterLoop = new LabelNode();
         LabelNode lCheckActive = new LabelNode();
         ti.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        ti.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "blusunrize/immersiveengineering/api/multiblocks/blocks/env/IMultiblockContext", "getState", "()Lblusunrize/immersiveengineering/api/multiblocks/blocks/logic/IMultiblockState;", true));
+        ti.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "blusunrize/immersiveengineering/api/multiblocks/blocks/env/IMultiblockContext", "getState", "()Ljava/lang/Object;", true));
         ti.add(new TypeInsnNode(Opcodes.CHECKCAST, st));
         ti.add(new VarInsnNode(Opcodes.ASTORE, 2)); // state
         ti.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -2607,7 +2613,7 @@ public final class PatchTechAuditIE {
         ci.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/entity/item/ItemEntity"));
         ci.add(new VarInsnNode(Opcodes.ASTORE, 4));
         ci.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        ci.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "blusunrize/immersiveengineering/api/multiblocks/blocks/env/IMultiblockContext", "getState", "()Lblusunrize/immersiveengineering/api/multiblocks/blocks/logic/IMultiblockState;", true));
+        ci.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "blusunrize/immersiveengineering/api/multiblocks/blocks/env/IMultiblockContext", "getState", "()Ljava/lang/Object;", true));
         ci.add(new TypeInsnNode(Opcodes.CHECKCAST, st));
         ci.add(new VarInsnNode(Opcodes.ASTORE, 5));
         ci.add(new VarInsnNode(Opcodes.ALOAD, 5));
@@ -2678,6 +2684,35 @@ public final class PatchTechAuditIE {
         MethodNode lam = findMethod(cn, "lambda$getRemappedQuads$0", null);
         require(clinit != null && getQuads != null && lam != null, "IGBlockEntityRenderer methods missing");
         if (hasMethod(cn, "oalgo$nthValue")) return false;
+
+        // 0. Fix pre-existing IG MC 26.4 NSME in getRenderBoundingBox: IEBlockEntityRenderer no longer declares getRenderBoundingBox(BlockEntity)
+        MethodNode rbb = findMethod(cn, "getRenderBoundingBox", "(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;");
+        if (rbb != null) {
+            for (AbstractInsnNode n : rbb.instructions) {
+                if (n instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKESPECIAL
+                    && "blusunrize/immersiveengineering/client/render/tile/IEBlockEntityRenderer".equals(mi.owner)
+                    && "getRenderBoundingBox".equals(mi.name)
+                    && "(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;".equals(mi.desc)) {
+                    AbstractInsnNode p1 = prevReal(n);
+                    AbstractInsnNode p0 = prevReal(p1);
+                    if (p0 instanceof VarInsnNode v0 && v0.getOpcode() == Opcodes.ALOAD && v0.var == 0
+                        && p1 instanceof VarInsnNode v1 && v1.getOpcode() == Opcodes.ALOAD && v1.var == 1) {
+                        InsnList rep = new InsnList();
+                        rep.add(new TypeInsnNode(Opcodes.NEW, "net/minecraft/world/phys/AABB"));
+                        rep.add(new InsnNode(Opcodes.DUP));
+                        rep.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                        rep.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/entity/BlockEntity", "getBlockPos", "()Lnet/minecraft/core/BlockPos;", false));
+                        rep.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/world/phys/AABB", "<init>", "(Lnet/minecraft/core/BlockPos;)V", false));
+                        rbb.instructions.insertBefore(p0, rep);
+                        rbb.instructions.remove(p0);
+                        rbb.instructions.remove(p1);
+                        rbb.instructions.remove(n);
+                        break;
+                    }
+                }
+            }
+        }
 
         // 1. ConcurrentHashMap instead of HashMap for quadCache
         for (AbstractInsnNode n : clinit.instructions) {
