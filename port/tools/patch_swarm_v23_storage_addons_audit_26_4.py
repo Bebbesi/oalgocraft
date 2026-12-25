@@ -232,7 +232,7 @@ public class PatchStorageAddonsAudit {
             MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "isBeaconState", "(Lnet/minecraft/world/level/block/state/BlockState;)Z", null, null);
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
             m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/block/Blocks", "BEACON", "Lnet/minecraft/world/level/block/Block;"));
-            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockState", "is", "(Lnet/minecraft/world/level/block/Block;)Z", false));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockState", "is", "(Ljava/lang/Object;)Z", false));
             m.instructions.add(new InsnNode(Opcodes.IRETURN));
             cn.methods.add(m);
         }
@@ -284,10 +284,22 @@ public class PatchStorageAddonsAudit {
             m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 13));
             m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 9));
             m.instructions.add(new JumpInsnNode(Opcodes.IF_ICMPGT, lIncCx));
+            String CS = "net/minecraft/world/level/chunk/ChunkSource";
+            LabelNode lHaveCs = new LabelNode(), lGotChunk = new LabelNode();
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LVL, "getChunkSource", "()L" + CS + ";", false));
+            m.instructions.add(new InsnNode(Opcodes.DUP));
+            m.instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lHaveCs));
+            m.instructions.add(new InsnNode(Opcodes.POP));
+            m.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+            m.instructions.add(new JumpInsnNode(Opcodes.GOTO, lGotChunk));
+            m.instructions.add(lHaveCs);
+            m.instructions.add(fNew(loc13, new Object[]{CS}));
             m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 12));
             m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 13));
-            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LVL, "getChunkNow", "(II)L" + CHUNK + ";", false));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CS, "getChunkNow", "(II)L" + CHUNK + ";", false));
+            m.instructions.add(lGotChunk);
+            m.instructions.add(fNew(loc13, new Object[]{CHUNK}));
             m.instructions.add(new VarInsnNode(Opcodes.ASTORE, 14));
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 14));
             m.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lCzNext));
@@ -371,8 +383,21 @@ public class PatchStorageAddonsAudit {
             m.instructions.add(lCz);
             m.instructions.add(fNew(locCz, new Object[0]));
             m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 10)); m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 8)); m.instructions.add(new JumpInsnNode(Opcodes.IF_ICMPGT, lIncCx));
-            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 9)); m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 10));
-            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LVL, "getChunkNow", "(II)L" + CHUNK + ";", false));
+            String CS = "net/minecraft/world/level/chunk/ChunkSource";
+            LabelNode lHaveCs = new LabelNode(), lGotChunk = new LabelNode();
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LVL, "getChunkSource", "()L" + CS + ";", false));
+            m.instructions.add(new InsnNode(Opcodes.DUP));
+            m.instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lHaveCs));
+            m.instructions.add(new InsnNode(Opcodes.POP));
+            m.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+            m.instructions.add(new JumpInsnNode(Opcodes.GOTO, lGotChunk));
+            m.instructions.add(lHaveCs);
+            m.instructions.add(fNew(locCz, new Object[]{CS}));
+            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 9)); m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 10));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CS, "getChunkNow", "(II)L" + CHUNK + ";", false));
+            m.instructions.add(lGotChunk);
+            m.instructions.add(fNew(locCz, new Object[]{CHUNK}));
             m.instructions.add(new VarInsnNode(Opcodes.ASTORE, 11));
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 11)); m.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lCzNext));
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 11)); m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CHUNK, "getBlockEntities", "()Ljava/util/Map;", false));
@@ -387,7 +412,7 @@ public class PatchStorageAddonsAudit {
             m.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/level/block/entity/BlockEntity"));
             m.instructions.add(new VarInsnNode(Opcodes.ASTORE, 13));
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 13));
-            m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/tom/storagemod/platform/Platform", "BLOCK_FILTER", "Lnet/neoforged/neoforge/registries/DeferredHolder;"));
+            m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/tom/storagemod/platform/Platform", "BLOCK_FILTER", "Ljava/util/function/Supplier;"));
             m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/entity/BlockEntity", "hasData", "(Ljava/util/function/Supplier;)Z", false));
             m.instructions.add(new JumpInsnNode(Opcodes.IFEQ, lBeLoop));
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 13)); m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/entity/BlockEntity", "getBlockPos", "()L" + BP + ";", false));
@@ -396,7 +421,7 @@ public class PatchStorageAddonsAudit {
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 14)); m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BP, "getY", "()I", false)); m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 3)); m.instructions.add(new InsnNode(Opcodes.ISUB)); m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Math", "abs", "(I)I", false)); m.instructions.add(new IntInsnNode(Opcodes.BIPUSH, 8)); m.instructions.add(new JumpInsnNode(Opcodes.IF_ICMPGT, lBeLoop));
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 14)); m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BP, "getZ", "()I", false)); m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 4)); m.instructions.add(new InsnNode(Opcodes.ISUB)); m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Math", "abs", "(I)I", false)); m.instructions.add(new IntInsnNode(Opcodes.BIPUSH, 8)); m.instructions.add(new JumpInsnNode(Opcodes.IF_ICMPGT, lBeLoop));
             m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 13));
-            m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/tom/storagemod/platform/Platform", "BLOCK_FILTER", "Lnet/neoforged/neoforge/registries/DeferredHolder;"));
+            m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/tom/storagemod/platform/Platform", "BLOCK_FILTER", "Ljava/util/function/Supplier;"));
             m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/entity/BlockEntity", "getData", "(Ljava/util/function/Supplier;)Ljava/lang/Object;", false));
             m.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, BFA));
             m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BFA, "getFilter", "()L" + BF + ";", false));
@@ -1207,13 +1232,18 @@ public class PatchStorageAddonsAudit {
         };
 
         int pending = 0, already = 0;
-        if (!checkOnly) {
-            Path hp = outDir.resolve(HELPER + ".class");
-            Files.createDirectories(hp.getParent());
-            Files.write(hp, buildHelper());
+        byte[] helperBytes = buildHelper();
+        Path hpIn = inDir.resolve(HELPER + ".class");
+        boolean helperCurrent = Files.exists(hpIn) && Arrays.equals(Files.readAllBytes(hpIn), helperBytes);
+        if (!helperCurrent) {
+            pending++;
+            if (!checkOnly) {
+                Path hp = outDir.resolve(HELPER + ".class");
+                Files.createDirectories(hp.getParent());
+                Files.write(hp, helperBytes);
+            }
         } else {
-            if (!Files.exists(inDir.resolve(HELPER + ".class"))) pending++;
-            else already++;
+            already++;
         }
 
         for (String rel : classes) {
