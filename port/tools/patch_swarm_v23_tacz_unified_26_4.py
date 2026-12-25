@@ -11,8 +11,9 @@ Fixes applied (26 classes + 1 scope geo JSON + 2 lang JSONs; built on top of PR 
        for stencilGunBody, stencilOcularWrite, stencilEqual, oalgo$depthOcularWrite, and
        oalgo$depthClippedDivision -> eliminates unbounded per-texture vkCreateGraphicsPipelines /
        IrisPipelines.registerPipeline leak!
-     - oalgo$depthClippedDivision: ColorTargetState(BlendFunction.TRANSLUCENT) for smooth holo edges
-       on semi-alpha reticles (sight_exp3, sight_uh1).
+     - oalgo$depthClippedDivision: ColorTargetState.DEFAULT (keeps division mask in opaque pass
+       so Reverse-Z LESS_THAN surround plates cannot overpaint the gun body/scope).
+     - lambda$stencilOcularWrite$0: CompareOp.GREATER_THAN; lambda$stencilGunBody$0: writeMask 255.
   2. BedrockGunModel:
      - Reset this.renderMount = false at top of render(...) (stops show_mount leaking onto optics).
      - Use ClientRegistryAccess.registries() instead of unguarded Minecraft.level.registryAccess().
@@ -20,6 +21,9 @@ Fixes applied (26 classes + 1 scope geo JSON + 2 lang JSONs; built on top of PR 
   3. BedrockAttachmentModel:
      - In oalgo$renderBothDepthPortal: draw piggyback sight pair (!isScopeOcular) FIRST and main
        scope pair (isScopeOcular) SECOND so piggyback div[0] cannot bleed into main scope lens.
+     - Gate oalgo$depthOcularWrite / oalgo$depthClippedDivision in oalgo$renderScopeDepthPortal
+       and oalgo$renderBothDepthPortal behind oalgo$isScopeAds(displayContext) (firstPerson &&
+       aimingProgress >= 0.7f) so hipfire/world/GUI keep lit guns, brown arms, and reflective lenses.
   4. scope_aug_default_geo.json:
      - Shift ocular cube origins Z from 3.75 -> 3.77 (inside ocular_ring [3.75, 4.0]) to eliminate
        exact coplanar Z-tie with scope_body (z_max=3.75).
@@ -255,12 +259,15 @@ public class PatchTaczUnified {
 
     private static boolean isPatched(String kind, ClassNode cn) {
         return switch (kind) {
-            case "rt" -> hasField(cn, "OALGO_PIPELINE_CACHE") && isStencilEqualClean(cn);
+            case "rt" -> hasField(cn, "OALGO_PIPELINE_CACHE") && isStencilEqualClean(cn) && isRenderTypesBlackoutClean(cn);
             case "gun_model" -> {
                 MethodNode mn = findMethod(cn, "render", "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/rendertype/RenderType;IIFFFFLcom/github/mcmodderanchor/simplebedrockmodel/v1/client/renderer/MultiBufferSource;)V");
                 yield mn != null && countMethodInsns(mn, RT, "oalgo$isStencilEnabled") > 0;
             }
-            case "att_model" -> hasMethod(cn, "oalgo$renderBothDepthPortal") && checkAttBothOrder(cn);
+            case "att_model" -> hasMethod(cn, "oalgo$renderBothDepthPortal") && checkAttBothOrder(cn)
+                    && hasMethod(cn, "oalgo$isScopeAds")
+                    && methodCalls(cn, "oalgo$renderScopeDepthPortal", cn.name, "oalgo$isScopeAds")
+                    && methodCalls(cn, "oalgo$renderBothDepthPortal", cn.name, "oalgo$isScopeAds");
             case "fp_event" -> hasField(cn, "oalgo$lastGunId") && hasField(cn, "oalgo$lastScopeId");
             case "sod" -> {
                 MethodNode mn = findMethod(cn, "update", "(F)F");
@@ -317,6 +324,11 @@ public class PatchTaczUnified {
     private static boolean hasMethod(ClassNode cn, String name) {
         for (MethodNode mn : cn.methods) if (mn.name.equals(name)) return true;
         return false;
+    }
+
+    private static boolean methodCalls(ClassNode cn, String caller, String owner, String callee) {
+        MethodNode mn = findMethod(cn, caller, null);
+        return mn != null && countMethodInsns(mn, owner, callee) > 0;
     }
 
     private static boolean containsDescCall(MethodNode mn, String name) {
@@ -460,10 +472,98 @@ public class PatchTaczUnified {
         return true;
     }
 
-    // 1. TaczRenderTypes: laser writeDepth=false + shared PIPELINE_CACHE + translucent division
+    private static boolean isRenderTypesBlackoutClean(ClassNode cn) {
+        MethodNode ddiv = findMethod(cn, "oalgo$depthClippedDivision", "(L" + ID + ";)L" + RTYPE + ";");
+        if (ddiv == null) return false;
+        boolean hasDefault = false;
+        for (AbstractInsnNode n : ddiv.instructions) {
+            if (isFieldInsn(n, Opcodes.GETSTATIC, BF, "TRANSLUCENT", "L" + BF + ";")) return false;
+            if (isFieldInsn(n, Opcodes.GETSTATIC, CTS, "DEFAULT", "L" + CTS + ";")) hasDefault = true;
+        }
+        if (!hasDefault) return false;
+
+        MethodNode low = findMethod(cn, "lambda$stencilOcularWrite$0", "(IL" + ID + ";Ljava/lang/String;)L" + RTYPE + ";");
+        if (low != null) {
+            boolean hasGt = false;
+            for (AbstractInsnNode n : low.instructions) {
+                if (isFieldInsn(n, Opcodes.GETSTATIC, CMP, "ALWAYS_PASS", "L" + CMP + ";")) return false;
+                if (isFieldInsn(n, Opcodes.GETSTATIC, CMP, "GREATER_THAN", "L" + CMP + ";")) hasGt = true;
+            }
+            if (!hasGt) return false;
+        }
+
+        MethodNode lgb = findMethod(cn, "lambda$stencilGunBody$0", "(L" + ID + ";Ljava/lang/String;)L" + RTYPE + ";");
+        if (lgb != null) {
+            for (AbstractInsnNode n : lgb.instructions) {
+                if (isMethodInsn(n, Opcodes.INVOKESTATIC, RT, "stencilTest", null)) {
+                    AbstractInsnNode refN = prevReal(n);
+                    AbstractInsnNode wmN = refN != null ? prevReal(refN) : null;
+                    if (!(wmN instanceof IntInsnNode ii && ii.getOpcode() == Opcodes.SIPUSH && ii.operand == 255)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean fixRenderTypesBlackout(ClassNode cn) {
+        boolean changed = false;
+        MethodNode ddiv = findMethod(cn, "oalgo$depthClippedDivision", "(L" + ID + ";)L" + RTYPE + ";");
+        if (ddiv != null) {
+            for (AbstractInsnNode n = ddiv.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW && CTS.equals(t.desc)) {
+                    AbstractInsnNode n1 = nextReal(n);
+                    AbstractInsnNode n2 = n1 != null ? nextReal(n1) : null;
+                    AbstractInsnNode n3 = n2 != null ? nextReal(n2) : null;
+                    if (n1 != null && n1.getOpcode() == Opcodes.DUP
+                            && isFieldInsn(n2, Opcodes.GETSTATIC, BF, "TRANSLUCENT", "L" + BF + ";")
+                            && isMethodInsn(n3, Opcodes.INVOKESPECIAL, CTS, "<init>", "(L" + BF + ";)V")) {
+                        ddiv.instructions.set(n, new FieldInsnNode(Opcodes.GETSTATIC, CTS, "DEFAULT", "L" + CTS + ";"));
+                        ddiv.instructions.remove(n1);
+                        ddiv.instructions.remove(n2);
+                        ddiv.instructions.remove(n3);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        MethodNode low = findMethod(cn, "lambda$stencilOcularWrite$0", "(IL" + ID + ";Ljava/lang/String;)L" + RTYPE + ";");
+        if (low != null) {
+            for (AbstractInsnNode n = low.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (isFieldInsn(n, Opcodes.GETSTATIC, CMP, "ALWAYS_PASS", "L" + CMP + ";")) {
+                    low.instructions.set(n, new FieldInsnNode(Opcodes.GETSTATIC, CMP, "GREATER_THAN", "L" + CMP + ";"));
+                    changed = true;
+                    break;
+                }
+            }
+        }
+
+        MethodNode lgb = findMethod(cn, "lambda$stencilGunBody$0", "(L" + ID + ";Ljava/lang/String;)L" + RTYPE + ";");
+        if (lgb != null) {
+            for (AbstractInsnNode n = lgb.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (isMethodInsn(n, Opcodes.INVOKESTATIC, RT, "stencilTest", null)) {
+                    AbstractInsnNode refN = prevReal(n);
+                    AbstractInsnNode wmN = refN != null ? prevReal(refN) : null;
+                    if (wmN != null && wmN.getOpcode() == Opcodes.ICONST_0) {
+                        lgb.instructions.set(wmN, new IntInsnNode(Opcodes.SIPUSH, 255));
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return changed;
+    }
+
+    // 1. TaczRenderTypes: laser writeDepth=false + shared PIPELINE_CACHE + DEFAULT division pass
     private static boolean patchRenderTypes(ClassNode cn) {
         if (hasField(cn, "OALGO_PIPELINE_CACHE")) {
-            return rewriteStencilEqual(cn);
+            boolean c1 = isStencilEqualClean(cn) ? false : rewriteStencilEqual(cn);
+            boolean c2 = isRenderTypesBlackoutClean(cn) ? false : fixRenderTypesBlackout(cn);
+            return c1 || c2;
         }
         cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
                 "OALGO_PIPELINE_CACHE", "Ljava/util/Map;", null, null));
@@ -635,7 +735,7 @@ public class PatchTaczUnified {
         di.add(new VarInsnNode(Opcodes.ALOAD, 2));
         di.add(new InsnNode(Opcodes.ARETURN));
 
-        // Rewrite oalgo$depthClippedDivision: cached single RenderPipeline + BlendFunction.TRANSLUCENT
+        // Rewrite oalgo$depthClippedDivision: cached single RenderPipeline + ColorTargetState.DEFAULT
         MethodNode ddiv = findMethod(cn, "oalgo$depthClippedDivision", "(L" + ID + ";)L" + RTYPE + ";");
         if (ddiv == null) throw new IllegalStateException("missing oalgo$depthClippedDivision");
         ddiv.instructions.clear(); ddiv.tryCatchBlocks.clear(); ddiv.localVariables.clear();
@@ -661,10 +761,7 @@ public class PatchTaczUnified {
         vi.add(new VarInsnNode(Opcodes.ALOAD, 0));
         vi.add(new LdcInsnNode("oalgo_depth_div"));
         vi.add(new LdcInsnNode("pipeline/oalgo_scope_depth_div"));
-        vi.add(new TypeInsnNode(Opcodes.NEW, CTS));
-        vi.add(new InsnNode(Opcodes.DUP));
-        vi.add(new FieldInsnNode(Opcodes.GETSTATIC, BF, "TRANSLUCENT", "L" + BF + ";"));
-        vi.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CTS, "<init>", "(L" + BF + ";)V", false));
+        vi.add(new FieldInsnNode(Opcodes.GETSTATIC, CTS, "DEFAULT", "L" + CTS + ";"));
         vi.add(new TypeInsnNode(Opcodes.NEW, DSS));
         vi.add(new InsnNode(Opcodes.DUP));
         vi.add(new FieldInsnNode(Opcodes.GETSTATIC, CMP, "LESS_THAN", "L" + CMP + ";"));
@@ -699,7 +796,7 @@ public class PatchTaczUnified {
             gi.add(new FieldInsnNode(Opcodes.GETSTATIC, STO, "KEEP", "L" + STO + ";"));
             gi.add(new FieldInsnNode(Opcodes.GETSTATIC, CMP, "GREATER_THAN", "L" + CMP + ";"));
             gi.add(new IntInsnNode(Opcodes.SIPUSH, 255));
-            gi.add(new InsnNode(Opcodes.ICONST_0));
+            gi.add(new IntInsnNode(Opcodes.SIPUSH, 255));
             gi.add(new IntInsnNode(Opcodes.BIPUSH, 127));
             gi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, RT, "stencilTest", "(L" + STO + ";L" + STO + ";L" + STO + ";L" + CMP + ";III)L" + ST + ";", false));
             gi.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, DSS, "<init>", "(L" + CMP + ";ZL" + ST + ";)V", false));
@@ -733,7 +830,7 @@ public class PatchTaczUnified {
             oi.add(new FieldInsnNode(Opcodes.GETSTATIC, STO, "KEEP", "L" + STO + ";"));
             oi.add(new FieldInsnNode(Opcodes.GETSTATIC, STO, "REPLACE", "L" + STO + ";"));
             oi.add(new FieldInsnNode(Opcodes.GETSTATIC, STO, "KEEP", "L" + STO + ";"));
-            oi.add(new FieldInsnNode(Opcodes.GETSTATIC, CMP, "ALWAYS_PASS", "L" + CMP + ";"));
+            oi.add(new FieldInsnNode(Opcodes.GETSTATIC, CMP, "GREATER_THAN", "L" + CMP + ";"));
             oi.add(new IntInsnNode(Opcodes.SIPUSH, 255));
             oi.add(new IntInsnNode(Opcodes.SIPUSH, 255));
             oi.add(new VarInsnNode(Opcodes.ILOAD, 0));
@@ -801,25 +898,126 @@ public class PatchTaczUnified {
         return true;
     }
 
-    // 3. BedrockAttachmentModel: in oalgo$renderBothDepthPortal draw piggyback (!isScopeOcular) FIRST, scope (isScopeOcular) SECOND
+    // 3. BedrockAttachmentModel:
+    //    (a) In oalgo$renderBothDepthPortal draw piggyback (!isScopeOcular) FIRST, scope (isScopeOcular) SECOND
+    //    (b) Gate depth-portal ocular+division draws in oalgo$renderScopeDepthPortal & oalgo$renderBothDepthPortal
+    //        behind oalgo$isScopeAds(displayContext) (firstPerson && aimingProgress >= 0.7f)
     private static boolean patchBedrockAttachmentModel(ClassNode cn) {
-        MethodNode mn = findMethod(cn, "oalgo$renderBothDepthPortal", null);
-        if (mn == null) throw new IllegalStateException("missing oalgo$renderBothDepthPortal");
-        List<JumpInsnNode> checks = new ArrayList<>();
-        for (AbstractInsnNode n : mn.instructions) {
-            if (n instanceof MethodInsnNode m && m.name.equals("booleanValue")) {
-                AbstractInsnNode nx = nextReal(n);
-                if (nx instanceof JumpInsnNode j && (j.getOpcode() == Opcodes.IFEQ || j.getOpcode() == Opcodes.IFNE)) {
-                    checks.add(j);
+        boolean changed = false;
+        if (!checkAttBothOrder(cn)) {
+            MethodNode mn = findMethod(cn, "oalgo$renderBothDepthPortal", null);
+            if (mn == null) throw new IllegalStateException("missing oalgo$renderBothDepthPortal");
+            List<JumpInsnNode> checks = new ArrayList<>();
+            for (AbstractInsnNode n : mn.instructions) {
+                if (n instanceof MethodInsnNode m && m.name.equals("booleanValue")) {
+                    AbstractInsnNode nx = nextReal(n);
+                    if (nx instanceof JumpInsnNode j && (j.getOpcode() == Opcodes.IFEQ || j.getOpcode() == Opcodes.IFNE)) {
+                        checks.add(j);
+                    }
+                }
+            }
+            if (checks.size() != 4) throw new IllegalStateException("expected 4 isScopeOcular checks in oalgo$renderBothDepthPortal, got " + checks.size());
+            // Swap [0,1] (IFEQ->IFNE = !isScopeOcular first) and [2,3] (IFNE->IFEQ = isScopeOcular second)
+            checks.get(0).setOpcode(Opcodes.IFNE);
+            checks.get(1).setOpcode(Opcodes.IFNE);
+            checks.get(2).setOpcode(Opcodes.IFEQ);
+            checks.get(3).setOpcode(Opcodes.IFEQ);
+            changed = true;
+        }
+        if (!hasMethod(cn, "oalgo$isScopeAds")) {
+            String ctxCls = "net/minecraft/world/item/ItemDisplayContext";
+            String mcCls = "net/minecraft/client/Minecraft";
+            String opCls = "com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator";
+            String dtCls = "net/minecraft/client/DeltaTracker";
+            MethodNode helper = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                    "oalgo$isScopeAds", "(L" + ctxCls + ";)Z", null, null);
+            InsnList hi = helper.instructions;
+            LabelNode lFalse = new LabelNode();
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            hi.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ctxCls, "firstPerson", "()Z", false));
+            hi.add(new JumpInsnNode(Opcodes.IFEQ, lFalse));
+            hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, mcCls, "getInstance", "()L" + mcCls + ";", false));
+            hi.add(new VarInsnNode(Opcodes.ASTORE, 1));
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            hi.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            hi.add(new FieldInsnNode(Opcodes.GETFIELD, mcCls, "player", "Lnet/minecraft/client/player/LocalPlayer;"));
+            hi.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            hi.add(new FieldInsnNode(Opcodes.GETFIELD, mcCls, "player", "Lnet/minecraft/client/player/LocalPlayer;"));
+            hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, opCls, "fromLocalPlayer", "(Lnet/minecraft/client/player/LocalPlayer;)L" + opCls + ";", true));
+            hi.add(new VarInsnNode(Opcodes.ASTORE, 2));
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            hi.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, mcCls, "getDeltaTracker", "()L" + dtCls + ";", false));
+            hi.add(new InsnNode(Opcodes.ICONST_0));
+            hi.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, dtCls, "getGameTimeDeltaPartialTick", "(Z)F", true));
+            hi.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, opCls, "getClientAimingProgress", "(F)F", true));
+            hi.add(new LdcInsnNode(0.7f));
+            hi.add(new InsnNode(Opcodes.FCMPL));
+            hi.add(new JumpInsnNode(Opcodes.IFLT, lFalse));
+            hi.add(new InsnNode(Opcodes.ICONST_1));
+            hi.add(new InsnNode(Opcodes.IRETURN));
+            hi.add(lFalse);
+            hi.add(copyFrame(new Object[]{ctxCls}, new Object[]{}));
+            hi.add(new InsnNode(Opcodes.ICONST_0));
+            hi.add(new InsnNode(Opcodes.IRETURN));
+            cn.methods.add(helper);
+            changed = true;
+        }
+        changed |= insertScopeAdsGuard(cn, "oalgo$renderScopeDepthPortal");
+        changed |= insertScopeAdsGuard(cn, "oalgo$renderBothDepthPortal");
+        return changed;
+    }
+
+    private static boolean insertScopeAdsGuard(ClassNode cn, String methodName) {
+        if (methodCalls(cn, methodName, cn.name, "oalgo$isScopeAds")) return false;
+        MethodNode mn = findMethod(cn, methodName, null);
+        if (mn == null) throw new IllegalStateException("missing " + methodName + " in " + cn.name);
+        AbstractInsnNode ringLoad = null;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (isFieldInsn(n, Opcodes.GETFIELD, cn.name, "ocularRingPath", "Ljava/util/List;")) {
+                AbstractInsnNode pv = prevReal(n);
+                if (pv instanceof VarInsnNode v && v.getOpcode() == Opcodes.ALOAD && v.var == 0) {
+                    ringLoad = pv;
+                    break;
                 }
             }
         }
-        if (checks.size() != 4) throw new IllegalStateException("expected 4 isScopeOcular checks in oalgo$renderBothDepthPortal, got " + checks.size());
-        // Swap [0,1] (IFEQ->IFNE = !isScopeOcular first) and [2,3] (IFNE->IFEQ = isScopeOcular second)
-        checks.get(0).setOpcode(Opcodes.IFNE);
-        checks.get(1).setOpcode(Opcodes.IFNE);
-        checks.get(2).setOpcode(Opcodes.IFEQ);
-        checks.get(3).setOpcode(Opcodes.IFEQ);
+        if (ringLoad == null) throw new IllegalStateException("could not locate ocularRingPath load in " + methodName);
+        AbstractInsnNode scan = ringLoad.getPrevious();
+        while (scan != null && (scan.getType() == AbstractInsnNode.FRAME || scan.getType() == AbstractInsnNode.LINE || scan.getType() == AbstractInsnNode.LABEL)) {
+            AbstractInsnNode pv = scan.getPrevious();
+            if (scan.getType() == AbstractInsnNode.FRAME) {
+                mn.instructions.remove(scan);
+            }
+            scan = pv;
+        }
+        LabelNode lSkip = new LabelNode();
+        InsnList target = new InsnList();
+        target.add(lSkip);
+        target.add(copyFrame(new Object[]{
+                cn.name,
+                "com/mojang/blaze3d/vertex/PoseStack",
+                "net/minecraft/world/item/ItemDisplayContext",
+                RTYPE,
+                Opcodes.INTEGER,
+                Opcodes.INTEGER,
+                "com/github/mcmodderanchor/simplebedrockmodel/v1/client/renderer/MultiBufferSource"
+        }, new Object[]{}));
+        mn.instructions.insertBefore(ringLoad, target);
+
+        InsnList gate = new InsnList();
+        gate.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        gate.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$isScopeAds",
+                "(Lnet/minecraft/world/item/ItemDisplayContext;)Z", false));
+        gate.add(new JumpInsnNode(Opcodes.IFEQ, lSkip));
+        mn.instructions.insert(gate);
+        if (mn.localVariables != null) mn.localVariables.clear();
         return true;
     }
 
