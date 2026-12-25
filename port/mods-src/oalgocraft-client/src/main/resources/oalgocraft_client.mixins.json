@@ -38,7 +38,8 @@
     "SeedGenBiomeInitMixin",
     "SeedGenGpuFallbackGuardMixin",
     "JeiAsyncStartThrottleMixin",
-    "JeiPluginCallerPaceMixin"
+    "JeiPluginCallerPaceMixin",
+    "SectionOcclusionGraphMixin"
   ],
   "injectors": {
     "defaultRequire": 1

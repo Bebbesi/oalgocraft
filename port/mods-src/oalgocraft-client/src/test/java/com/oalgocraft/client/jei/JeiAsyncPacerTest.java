@@ -52,4 +52,40 @@ class JeiAsyncPacerTest {
         Consumer<Object> original = o -> {};
         assertSame(original, JeiAsyncPacer.wrapPluginConsumer("Registering recipes", original));
     }
+
+    @Test
+    void wrapPluginConsumerGuardsDisconnectOnAsyncThreadEvenWithoutPacing() throws InterruptedException {
+        AtomicInteger calls = new AtomicInteger();
+        String prevPaceCores = System.getProperty("oalgocraft.jei.paceCores");
+        try {
+            // Simulate high-core PC (> threshold) where pacing is disabled: disconnect guard must still apply.
+            System.setProperty("oalgocraft.jei.paceCores", "0");
+            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> false);
+            Thread t1 = new Thread(() -> {
+                @SuppressWarnings("unchecked")
+                Consumer<Object> wrapped = JeiAsyncPacer.wrapPluginConsumer("Registering recipes", o -> calls.incrementAndGet());
+                wrapped.accept("plugin");
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            t1.start();
+            t1.join(2000L);
+            assertEquals(0, calls.get());
+
+            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> true);
+            Thread t2 = new Thread(() -> {
+                @SuppressWarnings("unchecked")
+                Consumer<Object> wrapped = JeiAsyncPacer.wrapPluginConsumer("Registering recipes", o -> calls.incrementAndGet());
+                wrapped.accept("plugin");
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            t2.start();
+            t2.join(2000L);
+            assertEquals(1, calls.get());
+        } finally {
+            JeiAsyncPacer.setWorldActiveSupplierForTest(null);
+            if (prevPaceCores == null) {
+                System.clearProperty("oalgocraft.jei.paceCores");
+            } else {
+                System.setProperty("oalgocraft.jei.paceCores", prevPaceCores);
+            }
+        }
+    }
 }
