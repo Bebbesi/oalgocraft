@@ -39,8 +39,9 @@ Covers verified P0/P1/HIGH bugs across tconstruct, mantle, and ceramics (27 clas
   23. LegacyItemFluidResourceHandler: null-check factory.apply(...) in ctor and all 5 methods.
   24. EmptyFluidCopyDataTransfer.getFluid: copy() before applyComponents() (stops mutating cached stack).
   25. FluidTank.drain(int, FluidAction) & CisternTank.drain(int, FluidAction): guard maxDrain <= 0.
-  26. FluidType.{of,fromExtended}: synchronize of() on TYPES and treat FLOWING_LAVA like LAVA.
-  27. FluidContainerTransferManager.setTransfers: reset containerItems = null.
+  26. FluidType.of: synchronize of() on TYPES (no FLOWING_LAVA field exists in MC 26.4;
+      strip any legacy/prior FLOWING_LAVA check from fromExtended).
+  27. FluidContainerTransferManager.setTransfers: reset this.containerItems = null (PUTFIELD).
 
 Uses OW2 ASM 9.x (EXPAND_FRAMES + COMPUTE_MAXS + explicit F_NEW frames + CheckClassAdapter +
 BasicVerifier + full-classpath HotSpot java -Xverify:all). Zero COMPUTE_FRAMES.
@@ -1355,8 +1356,55 @@ public class PatchTinkersSlice07 {
         mn.instructions.insert(pre);
     }
 
-    // 25. Ceramics FluidType: synchronize of() on TYPES and treat FLOWING_LAVA like LAVA in fromExtended()
+    // 25. Ceramics FluidType: synchronize of() on TYPES; MC 26.4 has no Fluids.FLOWING_LAVA
+    private static boolean hasFlowingLavaRef(ClassNode cn) {
+        MethodNode fe = req(cn, "fromExtended", "(L" + FLUID + ";)L" + cn.name + ";");
+        for (AbstractInsnNode i = fe.instructions.getFirst(); i != null; i = i.getNext()) {
+            if (i instanceof FieldInsnNode fi && fi.owner.equals(FLUIDS) && fi.name.equals("FLOWING_LAVA")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void stripFlowingLava(ClassNode cn) {
+        MethodNode fe = req(cn, "fromExtended", "(L" + FLUID + ";)L" + cn.name + ";");
+        int fixed = 0;
+        for (AbstractInsnNode i = fe.instructions.getFirst(); i != null; i = i.getNext()) {
+            if (i instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC && fi.owner.equals(FLUIDS) && fi.name.equals("FLOWING_LAVA")) {
+                AbstractInsnNode aload = prevReal(i);
+                AbstractInsnNode prevJmp = prevReal(aload);
+                AbstractInsnNode nextJmp = nextReal(i);
+                if (aload instanceof VarInsnNode lv && lv.getOpcode() == Opcodes.ALOAD && lv.var == 0
+                        && prevJmp instanceof JumpInsnNode pj && pj.getOpcode() == Opcodes.IF_ACMPEQ
+                        && nextJmp instanceof JumpInsnNode nj && nj.getOpcode() == Opcodes.IF_ACMPNE) {
+                    pj.setOpcode(Opcodes.IF_ACMPNE);
+                    pj.label = nj.label;
+                    // Remove dead FrameNode on the now-fallthrough old isLava label
+                    for (AbstractInsnNode f = nj.getNext(); f != null; f = f.getNext()) {
+                        if (f instanceof LabelNode) continue;
+                        if (f instanceof LineNumberNode) continue;
+                        if (f instanceof FrameNode) {
+                            fe.instructions.remove(f);
+                        }
+                        break;
+                    }
+                    fe.instructions.remove(aload);
+                    fe.instructions.remove(i);
+                    fe.instructions.remove(nj);
+                    fixed++;
+                    break;
+                }
+            }
+        }
+        if (fixed != 1) throw new IllegalStateException("FluidType.fromExtended FLOWING_LAVA pattern not found: " + fixed);
+    }
+
     private static void patchCeramicsFluidType(ClassNode cn) {
+        if (hasMarker(cn)) {
+            stripFlowingLava(cn);
+            return;
+        }
         MethodNode of = req(cn, "of", "(L" + FLUID + ";)L" + cn.name + ";");
         of.instructions.clear();
         of.tryCatchBlocks.clear();
@@ -1414,46 +1462,47 @@ public class PatchTinkersSlice07 {
         of.maxStack = 3;
         of.maxLocals = 4;
 
-        MethodNode fe = req(cn, "fromExtended", "(L" + FLUID + ";)L" + cn.name + ";");
-        int nLava = 0;
-        for (AbstractInsnNode i = fe.instructions.getFirst(); i != null; i = i.getNext()) {
-            if (i instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC && fi.owner.equals(FLUIDS) && fi.name.equals("LAVA")) {
-                AbstractInsnNode jmp = nextReal(i);
-                if (jmp instanceof JumpInsnNode j && j.getOpcode() == Opcodes.IF_ACMPNE) {
-                    LabelNode isLava = new LabelNode();
-                    InsnList alt = new InsnList();
-                    alt.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                    alt.add(new FieldInsnNode(Opcodes.GETSTATIC, FLUIDS, "FLOWING_LAVA", "L" + FFLUID + ";"));
-                    alt.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, isLava));
-                    // Replace IF_ACMPNE j.label -> IF_ACMPEQ isLava; check FLOWING_LAVA; if_acmpne j.label; isLava:
-                    fe.instructions.set(j, new JumpInsnNode(Opcodes.IF_ACMPEQ, isLava));
-                    alt.clear();
-                    alt.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                    alt.add(new FieldInsnNode(Opcodes.GETSTATIC, FLUIDS, "FLOWING_LAVA", "L" + FFLUID + ";"));
-                    alt.add(new JumpInsnNode(Opcodes.IF_ACMPNE, j.label));
-                    alt.add(isLava);
-                    alt.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{FLUID, "net/neoforged/neoforge/fluids/ExtendedFluidProperties"}, 0, new Object[]{}));
-                    AbstractInsnNode after = fe.instructions.get(fe.instructions.indexOf(i) + 1);
-                    fe.instructions.insert(after, alt);
-                    nLava++;
-                    break;
-                }
-            }
+        if (hasFlowingLavaRef(cn)) {
+            stripFlowingLava(cn);
         }
-        if (nLava != 1) throw new IllegalStateException("FluidType.fromExtended LAVA check not found");
     }
 
-    // 26. Ceramics FluidContainerTransferManager.setTransfers: reset containerItems = null
+    // 26. Ceramics FluidContainerTransferManager.setTransfers: reset this.containerItems = null (PUTFIELD)
+    private static boolean hasValidContainerItemsReset(ClassNode cn) {
+        MethodNode mn = req(cn, "setTransfers", "(Ljava/util/List;)V");
+        boolean hasPutField = false;
+        for (AbstractInsnNode i = mn.instructions.getFirst(); i != null; i = i.getNext()) {
+            if (i instanceof FieldInsnNode fi && fi.owner.equals(cn.name) && fi.name.equals("containerItems")) {
+                if (fi.getOpcode() == Opcodes.PUTSTATIC) return false;
+                if (fi.getOpcode() == Opcodes.PUTFIELD) hasPutField = true;
+            }
+        }
+        return hasPutField;
+    }
+
     private static void patchCeramicsTransferManager(ClassNode cn) {
         MethodNode mn = req(cn, "setTransfers", "(Ljava/util/List;)V");
+        // Fix any existing PUTSTATIC containerItems emitted by earlier v25 revision
+        for (AbstractInsnNode i = mn.instructions.getFirst(); i != null; i = i.getNext()) {
+            if (i instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.PUTSTATIC && fi.owner.equals(cn.name) && fi.name.equals("containerItems")) {
+                AbstractInsnNode prev = prevReal(i);
+                if (prev == null || prev.getOpcode() != Opcodes.ACONST_NULL) {
+                    throw new IllegalStateException("Unexpected PUTSTATIC containerItems sequence");
+                }
+                mn.instructions.insertBefore(prev, new VarInsnNode(Opcodes.ALOAD, 0));
+                fi.setOpcode(Opcodes.PUTFIELD);
+                return;
+            }
+        }
         AbstractInsnNode ret = null;
         for (AbstractInsnNode i = mn.instructions.getLast(); i != null; i = i.getPrevious()) {
             if (i.getOpcode() == Opcodes.RETURN) { ret = i; break; }
         }
         if (ret == null) throw new IllegalStateException("setTransfers RETURN not found");
         InsnList ins = new InsnList();
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 0));
         ins.add(new InsnNode(Opcodes.ACONST_NULL));
-        ins.add(new FieldInsnNode(Opcodes.PUTSTATIC, cn.name, "containerItems", "Ljava/util/Set;"));
+        ins.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "containerItems", "Ljava/util/Set;"));
         mn.instructions.insertBefore(ret, ins);
     }
 
@@ -1468,10 +1517,20 @@ public class PatchTinkersSlice07 {
         }
     }
 
+    private static boolean needsAbiHotfix(ClassNode cn) {
+        if (cn.name.equals("knightminer/ceramics/mantle/fluid/type/FluidType")) {
+            return hasFlowingLavaRef(cn);
+        }
+        if (cn.name.equals("knightminer/ceramics/mantle/fluid/transfer/FluidContainerTransferManager")) {
+            return !hasValidContainerItemsReset(cn);
+        }
+        return false;
+    }
+
     private static byte[] patchClass(byte[] in) throws Exception {
         ClassNode cn = new ClassNode();
         new ClassReader(in).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasMarker(cn)) return null;
+        if (hasMarker(cn) && !needsAbiHotfix(cn)) return null;
         switch (cn.name) {
             case "slimeknights/tconstruct/tables/client/inventory/widget/SideButtonsWidget" -> patchSideButtons(cn);
             case "slimeknights/tconstruct/smeltery/client/screen/module/GuiSmelteryTank" -> patchGuiSmelteryTank(cn);
@@ -1516,8 +1575,9 @@ public class PatchTinkersSlice07 {
 
     private static boolean checkClass(byte[] in) {
         ClassNode cn = new ClassNode();
-        new ClassReader(in).accept(cn, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG);
-        return hasMarker(cn);
+        new ClassReader(in).accept(cn, ClassReader.SKIP_DEBUG);
+        if (!hasMarker(cn)) return false;
+        return !needsAbiHotfix(cn);
     }
 
     public static void main(String[] args) throws Exception {
