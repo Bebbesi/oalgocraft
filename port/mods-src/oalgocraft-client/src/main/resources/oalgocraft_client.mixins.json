@@ -19,6 +19,7 @@
     "RenderTypeMixin",
     "SubmitNodeCollectionMixin",
     "PreparedRenderTypeMixin",
+    "GameRendererMixin",
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
     "ContainerScreenSizeAccessor",
