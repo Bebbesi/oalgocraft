@@ -1,0 +1,11 @@
+{
+  "id": "port-26-lost-dynamic-recipes",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Keep the recipes that mods add while the game runs",
+  "description": "Just Enough Guns rebuilds the whole recipe list from the data packs when the server starts, to hide a few of its own recipes. That dropped every recipe that is not in a data pack: the seeds of Mystical Agriculture, all jetpacks, and 1,329 recipes of Slice and Dice and Create Dragons Plus. A mixin in oalgocraft-core puts them back after the rebuild.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
