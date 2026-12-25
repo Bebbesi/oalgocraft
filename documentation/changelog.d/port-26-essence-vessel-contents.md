@@ -1,0 +1,1 @@
+- **port-26:** the Essence Vessel of Mystical Agriculture shows the essence it holds again.
