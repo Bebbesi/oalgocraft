@@ -1399,6 +1399,398 @@
     {
       "id": "createdeco:mossy_dean_brick_wall",
       "required": false
+    },
+    {
+      "id": "ecologics:maple_sap_cauldron",
+      "required": false
+    },
+    {
+      "id": "create_connected:wrapped_copycat_stairs",
+      "required": false
+    },
+    {
+      "id": "create_connected:wrapped_copycat_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:depthrock_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:polished_depthrock_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:depthrock_brick_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:shiverstone_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:shiverstone_brick_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:sediment_stone_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:polished_sediment_stone_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:sediment_stone_brick_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:tremblecrust_wall",
+      "required": false
+    },
+    {
+      "id": "undergarden:tremblecrust_brick_wall",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_tentacles_coral",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_tentacles_coral_fan",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_tentacles_coral_wall_fan",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_tentacles_coral_block",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_golden_coral",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_golden_coral_fan",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_golden_coral_wall_fan",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_golden_coral_block",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_crystallum_coral",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_crystallum_coral_fan",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_crystallum_coral_wall_fan",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:dead_crystallum_coral_block",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:raw_deepsilver_block",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:budding_thioquartz",
+      "required": false
+    },
+    {
+      "id": "hexerei:coffer",
+      "required": false
+    },
+    {
+      "id": "hexerei:coffer_chest",
+      "required": false
+    },
+    {
+      "id": "hexerei:cutting_crystal",
+      "required": false
+    },
+    {
+      "id": "hexerei:mixing_cauldron_dye",
+      "required": false
+    },
+    {
+      "id": "immersivetechnology:advanced_coke_oven_baseheater",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:white_sandstone_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:orange_sandstone_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:black_sandstone_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:sphalerite_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:polished_sphalerite_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:sphalerite_brick_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:orpiment_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:polished_orpiment_wall",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:orpiment_brick_wall",
+      "required": false
+    },
+    {
+      "id": "goety:mixed_end_limestone",
+      "required": false
+    },
+    {
+      "id": "goety:snowy_siltstone_pillar",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_1",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_2",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_3",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_4",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_5",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_6",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_7",
+      "required": false
+    },
+    {
+      "id": "goety:sculptured_statue_8",
+      "required": false
+    },
+    {
+      "id": "immersivegeology:hydrovent_sulfur_dioxide",
+      "required": false
+    },
+    {
+      "id": "immersivegeology:hydrovent_hydrogen_sulfide",
+      "required": false
+    },
+    {
+      "id": "occultism:otherstone_wall",
+      "required": false
+    },
+    {
+      "id": "occultism:othercobblestone_wall",
+      "required": false
+    },
+    {
+      "id": "occultism:smooth_otherstone_wall",
+      "required": false
+    },
+    {
+      "id": "occultism:otherstone_bricks_wall",
+      "required": false
+    },
+    {
+      "id": "occultism:otherrock_wall",
+      "required": false
+    },
+    {
+      "id": "occultism:othercobblerock_wall",
+      "required": false
+    },
+    {
+      "id": "occultism:smooth_otherrock_wall",
+      "required": false
+    },
+    {
+      "id": "occultism:otherrock_bricks_wall",
+      "required": false
+    },
+    {
+      "id": "extra_gauges:display_collector",
+      "required": false
+    },
+    {
+      "id": "deep_aether:highstone",
+      "required": false
+    },
+    {
+      "id": "deep_aether:poison_cauldron",
+      "required": false
+    },
+    {
+      "id": "aether:unstable_obsidian",
+      "required": false
+    },
+    {
+      "id": "lootr:copper_chest",
+      "required": false
+    },
+    {
+      "id": "lootr:exposed_copper_chest",
+      "required": false
+    },
+    {
+      "id": "lootr:weathered_copper_chest",
+      "required": false
+    },
+    {
+      "id": "lootr:oxidized_copper_chest",
+      "required": false
+    },
+    {
+      "id": "delightful:source_berry_milkshake_cauldron",
+      "required": false
+    },
+    {
+      "id": "productivebees:cryo_stasis",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:darkstone_wall",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:polished_darkstone_wall",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:polished_darkstone_brick_wall",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:arcane_polished_darkstone_wall",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:mortar",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:soulless_sandstone_wall",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:essence_cauldron",
+      "required": false
+    },
+    {
+      "id": "createaddition:connector",
+      "required": false
+    },
+    {
+      "id": "createaddition:small_light_connector",
+      "required": false
+    },
+    {
+      "id": "createaddition:large_connector",
+      "required": false
+    },
+    {
+      "id": "createaddition:redstone_relay",
+      "required": false
+    },
+    {
+      "id": "createaddition:barbed_wire",
+      "required": false
+    },
+    {
+      "id": "createaddition:tesla_coil",
+      "required": false
+    },
+    {
+      "id": "createaddition:modular_accumulator",
+      "required": false
+    },
+    {
+      "id": "createaddition:portable_energy_interface",
+      "required": false
+    },
+    {
+      "id": "createaddition:electrum_block",
+      "required": false
+    },
+    {
+      "id": "createaddition:digital_adapter",
+      "required": false
+    },
+    {
+      "id": "createaddition:creative_energy",
+      "required": false
+    },
+    {
+      "id": "spelunkery:polished_quartz_block",
+      "required": false
+    },
+    {
+      "id": "spelunkery:sulfur_geyser",
+      "required": false
+    },
+    {
+      "id": "neapolitan:mango_milkshake_cauldron",
+      "required": false
+    },
+    {
+      "id": "neapolitan:cinnamon_milkshake_cauldron",
+      "required": false
+    },
+    {
+      "id": "neapolitan:bubblegum_milkshake_cauldron",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:grimy_tiles",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:void_worm_effigy",
+      "required": false
+    },
+    {
+      "id": "twilightforest:wrought_iron_fence",
+      "required": false
     }
   ]
 }
