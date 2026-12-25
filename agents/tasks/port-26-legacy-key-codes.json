@@ -1,0 +1,11 @@
+{
+  "id": "port-26-legacy-key-codes",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Make the keys of Super Factory Manager and other mods work again",
+  "description": "Minecraft 26.4 changed its key codes: Enter was 257 and is 40 now. Super Factory Manager still used the old codes everywhere, so Tab, Enter, arrows and Shift did nothing in its program editor. A few screens of other mods had the same problem. OalgoCraft Client gives them the old codes. Several mods also had old codes as default keys: E became F12, V became keypad minus, and one Macabre key became Space. scripts/keybinds.py sets the right defaults now.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Default Options sets keys on a fresh instance only; existing players use Reset in the controls screen or scripts/keybinds.py apply. Point Blank had no reload key in the shipped file, against the comment in the script; it is R again."
+}

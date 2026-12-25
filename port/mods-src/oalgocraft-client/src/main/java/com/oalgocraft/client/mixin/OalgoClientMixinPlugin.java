@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String DH_NEAR_RING_MIXIN = "com.oalgocraft.client.mixin.DhNearRingPriorityMixin";
     private static final String DH_DYNAMIC_NEAR_CLIP_MIXIN = "com.oalgocraft.client.mixin.DhDynamicLoadedRadiusMixin";
+    private static final Set<String> LEGACY_KEY_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.LegacyKeyEventMixin",
+            "com.oalgocraft.client.mixin.LegacyKeyStateMixin",
+            "com.oalgocraft.client.mixin.SfmKeyStateMixin");
     private static final String MALUM_ARMOR_MIXIN = "com.oalgocraft.client.mixin.MalumArmorMixin";
     private static final String LETS_DO_ARMOR_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorMixin";
     private static final String CHEMICAL_KEY_MIXIN = "com.oalgocraft.client.mixin.ChemicalKeyRendererMixin";
@@ -46,6 +50,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
+                || LEGACY_KEY_MIXINS.contains(mixinClassName)
                 || MALUM_ARMOR_MIXIN.equals(mixinClassName)
                 || LETS_DO_ARMOR_MIXIN.equals(mixinClassName)
                 || CHEMICAL_KEY_MIXIN.equals(mixinClassName)

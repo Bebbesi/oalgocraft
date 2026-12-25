@@ -128,6 +128,27 @@ OVERRIDES = {
     "key_key.sfm.label_gun.pull_modifier": "key.keyboard.left.shift",
     "key_key.sfm.label_gun.pick_block_modifier": "key.keyboard.left.alt",
     "key_key.sfm.toggle_network_tool_overlay": "key.keyboard.left.alt",
+    # These mods still give GLFW key codes as defaults; 26.4 reads them as other keys (E became F12, V keypad minus).
+    "key_key.sfm.more_info": "key.keyboard.left.shift",
+    "key_key.sfm.command_palette": "key.keyboard.k:CONTROL",
+    "key_key.sfm.container_inspector.activation_key": "key.keyboard.i:CONTROL",
+    "key_key.sfm.toggle_label_view_key": "key.keyboard.left.alt",
+    "key_key.sfm.label_gun.contiguous_modifier": "key.keyboard.left.control",
+    "key_key.sfm.label_gun.target_manager_modifier": "key.keyboard.right.alt",
+    "key_key.sfm.text_editor.accept_intellisense": "key.keyboard.backslash",
+    "key_key.sfm.manager.text_editor": "key.keyboard.e:CONTROL",
+    "key_key.sfm.title_screen.text_editor": "key.keyboard.e:CONTROL",
+    "key_key.valkyrienskies.ship_down": "key.keyboard.v",
+    "key_key.valkyrienskies.ship_cruise": "key.keyboard.c",
+    "key_key.pointblack.reload": "key.keyboard.r",
+    "key_key.bloxysstructures.use_item_special": "key.keyboard.r",
+    # Their letters (Z X C V B N M , . and G J C V) are all in use, so these get combinations that are free.
+    **{f"key_key.macabre.eye_slot_{slot}": f"key.keyboard.{slot}:ALT" for slot in range(1, 10)},
+    "key_key.advanced_ae.quantum_armor_config": "key.keyboard.comma:CONTROL",
+    "key_key.advanced_ae.quantum_magnet_upgrade": "key.keyboard.g:ALT",
+    "key_key.advanced_ae.quantum_auto_stock_upgrade": "key.keyboard.period:CONTROL",
+    "key_key.advanced_ae.portable_workbench": "key.keyboard.b:CONTROL",
+    "key_key.advanced_ae.pick_craft": "key.keyboard.n:ALT",
     "key_key.carry.desc": "key.keyboard.left.shift",
 
     # --- Vehicle / mount dismount and essential flight/movement defaults ---
@@ -206,7 +227,8 @@ CONTEXTUAL_PREFIXES = (
     "key_key.storagenetwork.", "key_key.extend", "key_key.retract", "key_key.nextDestination", "key_key.prevDestination",
     "key_key.mekanism.key_boost", "key_key.eidolon_repraised.open_docs", "key_key.ars_nouveau.open_documentation",
     "key_key.sophisticatedbackpacks.toggle_upgrade", "key_iris.keybind.shaderPackSelection",
-    "key_key.modularrouters.", "key_key.guideme.", "key_key.modonomicon.", "key_key.carry.",
+    "key_key.valkyrienskies.", "key_key.bloxysstructures.", "key_key.modularrouters.",
+    "key_key.guideme.", "key_key.modonomicon.", "key_key.carry.",
 )
 # Shared keys that are intended (jump also triggers jump abilities, sneak/sprint are vanilla modifiers).
 INTENDED = {"key.keyboard.space", "key.keyboard.left.shift", "key.keyboard.left.control", "key.keyboard.left.alt"}
