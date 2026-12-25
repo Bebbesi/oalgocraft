@@ -246,3 +246,17 @@ def find_asm_classpath(folder: str | Path | None = None) -> str:
     """Return find_asm_jars as a Java class path. Without a folder, OALGO_ASM_CP can hold a finished one."""
     ready = os.environ.get("OALGO_ASM_CP") or os.environ.get("ASM_CP")
     return ready if ready and not folder else os.pathsep.join(find_asm_paths(folder))
+
+
+def find_game_classpath() -> str:
+    """Return the class path to compile code that uses Minecraft and NeoForge: all libraries of an installed game.
+
+    OALGO_GAME_LIBRARIES chooses the libraries folder. Without it, this is the folder of the installed OalgoCraft client.
+    """
+    chosen = os.environ.get("OALGO_GAME_LIBRARIES")
+    folder = Path(chosen) if chosen else (Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+                                          / "OalgoCraft" / "_client" / "libraries")
+    jars = sorted(folder.rglob("*.jar"))
+    if not any(jar.name.startswith("minecraft-client-patched") for jar in jars):
+        raise FileNotFoundError(f"No installed game in {folder}. Set OALGO_GAME_LIBRARIES to its libraries folder.")
+    return os.pathsep.join(str(jar) for jar in jars)

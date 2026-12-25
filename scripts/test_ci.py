@@ -82,6 +82,14 @@ class JarToolsTests(unittest.TestCase):
                 (Path(folder.name) / f"{part}-{version}.jar").touch()
         return Path(folder.name)
 
+    def test_game_classpath_needs_an_installed_game(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"OALGO_GAME_LIBRARIES": folder}):
+            (Path(folder) / "gson.jar").touch()
+            with self.assertRaises(FileNotFoundError):
+                self.tools.find_game_classpath()
+            (Path(folder) / "minecraft-client-patched-1.jar").touch()
+            self.assertEqual(2, len(self.tools.find_game_classpath().split(os.pathsep)))
+
     def test_asm_jars_are_all_of_the_newest_version(self):
         folder = self._asm_folder({"9.8": self.tools.ASM_PARTS, "9.11": self.tools.ASM_PARTS, "9.12": ["asm"]})
         (folder / "asm-9.13-sources.jar").touch()

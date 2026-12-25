@@ -30,7 +30,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_asm_classpath, find_java_tool, sha256_file, verify_zip_integrity
+from jar_tools import find_asm_classpath, find_game_classpath, find_java_tool, sha256_file, verify_zip_integrity
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\GlitchCore-Suite-26.4.jar")
 
@@ -911,9 +911,7 @@ def main() -> int:
             sys.stdout.write(r.stdout)
             sys.stderr.write(r.stderr)
             return r.returncode
-        if not args.cp:
-            raise SystemExit("--cp is required for --apply / --self-test")
-        tool_cls, helper_cls = _compile_tools(work, jar, args.cp)
+        tool_cls, helper_cls = _compile_tools(work, jar, args.cp or find_game_classpath())
         if args.self_test:
             c0, c1, c2, c1b = work / "c0.jar", work / "c1.jar", work / "c2.jar", work / "c1b.jar"
             shutil.copy2(jar, c0)

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-patches-that-cannot-run",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Make four entries of the jar patch list work",
+  "description": "Three scripts asked for an argument that the list does not give, so 'jar_patches.py apply' stopped at them. The patch for Supplementaries needed one that came later in the list.",
+  "depends_on": [],
+  "touches": ["tooling"],
+  "notes": "Found while applying all 595 entries to a copy of the mods. New scripts that compile code against Minecraft can use find_game_classpath from port/tools/jar_tools.py."
+}
