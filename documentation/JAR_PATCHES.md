@@ -47,7 +47,8 @@ player reaches that code. After new patches and before a release, compare the ja
 
     python port/tools/check_jar_links.py --before <old mods> --after <new mods> --libraries <client libraries>
 
-It lists the calls in the changed classes that do not work any more. The list has to be empty.
+It lists the calls in the changed classes that do not work any more, and the classes that Java refuses to load because
+of a wrong stack frame. `BasicVerifier` of ASM does not find the second kind. The list has to be empty.
 
 ## How we get there
 

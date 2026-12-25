@@ -1,0 +1,1 @@
+- **port-26:** `port/tools/check_jar_links.py` also finds patched classes that Java refuses to load.
