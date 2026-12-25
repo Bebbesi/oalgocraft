@@ -1,0 +1,125 @@
+diff --git a/common/src/main/java/dev/corgitaco/dataanchor/mixin/BlockEntityMixin.java b/common/src/main/java/dev/corgitaco/dataanchor/mixin/BlockEntityMixin.java
+index 937fdc1..d24c286 100644
+--- a/common/src/main/java/dev/corgitaco/dataanchor/mixin/BlockEntityMixin.java
++++ b/common/src/main/java/dev/corgitaco/dataanchor/mixin/BlockEntityMixin.java
+@@ -13,7 +13,7 @@ import dev.corgitaco.dataanchor.data.registry.TrackedDataKey;
+ import dev.corgitaco.dataanchor.data.registry.TrackedDataRegistries;
+ import dev.corgitaco.dataanchor.data.type.blockentity.BlockEntityTrackedData;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -72,7 +72,7 @@ public class BlockEntityMixin implements TrackedDataContainer<BlockEntity, Block
+     }
+ 
+     @Inject(method = "loadStatic", at = @At("RETURN"))
+-    private static void dataAnchor$loadStatic(BlockPos pos, BlockState state, CompoundTag tag, HolderLookup.Provider registries, CallbackInfoReturnable<BlockEntity> cir) {
++    private static void dataAnchor$loadStatic(BlockPos pos, BlockState state, CompoundTag tag, HolderGetter.Provider registries, CallbackInfoReturnable<BlockEntity> cir) {
+         if (cir.getReturnValue() instanceof TrackedDataContainer container) {
+             container.dataAnchor$createTrackedData();
+             if (tag.contains("TrackedData")) {
+@@ -92,7 +92,7 @@ public class BlockEntityMixin implements TrackedDataContainer<BlockEntity, Block
+         }
+     }
+ 
+-    @Inject(method = "saveWithFullMetadata", at = @At("RETURN"))
++    @Inject(method = "saveWithFullMetadata(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"))
+     private void dataAnchor$saveWithFullMetadata(CallbackInfoReturnable<CompoundTag> cir) {
+         if (this.dataAnchor$container != null) {
+             CompoundTag trackedData = new CompoundTag();
+diff --git a/common/src/main/java/dev/corgitaco/dataanchor/mixin/ServerLevelMixin.java b/common/src/main/java/dev/corgitaco/dataanchor/mixin/ServerLevelMixin.java
+index 1853066..2f4dc05 100644
+--- a/common/src/main/java/dev/corgitaco/dataanchor/mixin/ServerLevelMixin.java
++++ b/common/src/main/java/dev/corgitaco/dataanchor/mixin/ServerLevelMixin.java
+@@ -44,8 +44,8 @@ import java.util.function.Supplier;
+ public abstract class ServerLevelMixin extends Level {
+ 
+ 
+-    protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
+-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
++    protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, int maxChainedNeighborUpdates) {
++        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, maxChainedNeighborUpdates);
+     }
+ 
+     @Inject(method = "tickChunk", at = @At("RETURN"))
+diff --git a/gradle.properties b/gradle.properties
+index ecff1b7..e7adae6 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -7,24 +7,24 @@ group=dev.corgitaco.dataanchor
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.3
++minecraft_version=26.4
+ mod_name=Data Anchor
+ mod_author=Corgi Taco
+ mod_id=dataanchor
+ license=MPL 2.0
+ credits=
+ description=Simple mod with helpful data attaching and networking utilities including attaching data to entities, chunks, players, and worlds with low boilerplate code. Its own system built from the ground up for multiloader support.
+-minecraft_version_range=[26.3, 26.4)
++minecraft_version_range=[26.4,26.5)
+ ## This is the version of minecraft that the 'common' project uses, you can find a list of all versions here
+ ## https://projects.neoforged.net/neoforged/neoform
+-neo_form_version=26.3-1
++neo_form_version=26.4-1
+ 
+ # Fabric, see https://fabricmc.net/develop/ for new versions
+ fabric_version=0.165.0+26.3
+ fabric_loader_version=0.20.1
+ 
+ # NeoForge, see https://projects.neoforged.net/neoforged/neoforge for new versions
+-neoforge_version=26.3.0.99
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Gradle
+diff --git a/neoforge/src/main/java/dev/corgitaco/dataanchor/neoforge/registry/NeoforgeRegistryHelper.java b/neoforge/src/main/java/dev/corgitaco/dataanchor/neoforge/registry/NeoforgeRegistryHelper.java
+index 7a639d9..69cd412 100644
+--- a/neoforge/src/main/java/dev/corgitaco/dataanchor/neoforge/registry/NeoforgeRegistryHelper.java
++++ b/neoforge/src/main/java/dev/corgitaco/dataanchor/neoforge/registry/NeoforgeRegistryHelper.java
+@@ -24,7 +24,7 @@ public class NeoforgeRegistryHelper implements RegistryHelper{
+ 
+     @Override
+     public <T> Supplier<T> register(Registry<T> registry, Identifier location, Supplier<T> value) {
+-        return CACHED.computeIfAbsent(registry.key(), key -> DeferredRegister.create(registry.key().identifier(), location.getNamespace())).register(location.getPath(), value);
++        return CACHED.computeIfAbsent(registry.key(), key -> DeferredRegister.create(registry.key(), location.getNamespace())).register(location.getPath(), value);
+     }
+ 
+     public static final List<Consumer<NewRegistryEvent>> NEW_REGISTRIES = new ArrayList<>();
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index ad9d0dd..561cedb 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -16,14 +16,14 @@ Simple mod with helpful data attaching and networking utilities including attach
+ [[dependencies.dataanchor]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[26.3.0.20-beta,)"
++versionRange = "[26.4,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.dataanchor]]
+ modId = "minecraft"
+ mandatory = true
+-versionRange = "[26.1,)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 1a41376..ef6d115 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -35,6 +35,6 @@ plugins {
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = "Data Anchor"
+ include("common")
+-include("fabric")
++// include("fabric")
+ include("neoforge")
+ 
