@@ -4,8 +4,8 @@
   "priority": 2,
   "status": "done",
   "title": "Let items of ported mods be enchanted in an enchanting table",
-  "description": "Minecraft replaced Item.getEnchantmentValue with the component enchantable. Items of ported mods still override the old method, so the table offered nothing for them. That hit the magic focuses of Goety, the guns of Just Enough Guns and the weapons of Macabre. LegacyEnchantItems in oalgocraft-core sets the component for these items.",
+  "description": "Minecraft replaced Item.getEnchantmentValue with the component enchantable. Items of ported mods still override the old method, so the table offered nothing for them. That hit the magic focuses of Goety most. LegacyEnchantItems in oalgocraft-core sets the component for these items.",
   "depends_on": [],
   "touches": [],
-  "notes": "Not covered: weapons of NTGL, because each one has its own setting. Works like LegacyRepairItems."
+  "notes": "Not covered: weapons of NTGL, because each one has its own setting, and guns of Just Enough Guns and weapons of Macabre, because no enchantment supports them. Works like LegacyRepairItems."
 }

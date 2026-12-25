@@ -25,20 +25,9 @@ public final class LegacyEnchantItems {
             Map.entry("com.Polarice3.Goety.common.items.equipment.PhilosophersMaceItem", 20),
             Map.entry("com.Polarice3.Goety.common.items.magic.InfernalTome", 5),
             Map.entry("com.Polarice3.Goety.common.items.magic.MagicFocus", 1),
-            Map.entry("com.curseforge.macabre.item.ChaniswordItem", 30),
-            Map.entry("com.curseforge.macabre.item.GrossbowItem", 30),
-            Map.entry("com.curseforge.macabre.item.MawshieldItem", 30),
-            Map.entry("com.curseforge.macabre.item.PumpItem", 30),
-            Map.entry("com.curseforge.macabre.item.ShorganItem", 30),
-            Map.entry("com.curseforge.macabre.item.SpearplunderItem", 30),
-            Map.entry("com.curseforge.macabre.item.TrueGorescytheItem", 30),
-            Map.entry("com.curseforge.macabre.item.ValamonAxeItem", 30),
-            Map.entry("com.curseforge.macabre.item.ValamonGutWhipItem", 30),
-            Map.entry("com.curseforge.macabre.item.ValamonSickleItem", 30),
             Map.entry("com.github.alexthe666.alexsmobs.item.ItemPigshoes", 1),
             Map.entry("com.github.alexthe666.alexsmobs.item.ItemStraddleboard", 1),
-            Map.entry("net.acetheeldritchking.aces_spell_utils.items.weapons.maces.MaceStaffItem", 20),
-            Map.entry("ttv.migami.jeg.item.GunItem", 10));
+            Map.entry("net.acetheeldritchking.aces_spell_utils.items.weapons.maces.MaceStaffItem", 20));
 
     private LegacyEnchantItems() {
     }
