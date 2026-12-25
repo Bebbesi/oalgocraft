@@ -1,0 +1,21 @@
+{
+  "id": "client-bliss-dh-fixes",
+  "block": "client",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix Distant Horizons shader bugs in OalgoCraft-Bliss-Vulkan",
+  "description": "Fixes 4 P0 and 2 P1 Distant Horizons defects in shaders/: guards WATER_SUN_SPECULAR on OVERWORLD_SHADER in DH_translucent.fsh, clamps pow() bases against 0.0 NaN/SPIR-V UB in DH_translucent.fsh, fixes DH_SCREENSPACE_REFLECTIONS depth decoding (64000->65000, full-res colortex12 UV lookup with bounds check, NDC->clip Z conversion, DH_AMBIENT_OCCLUSION guard, and unconditional colortex12.a depth write in composite.fsh across all indirect_effect profiles), removes integer block-snapping in DH_solid.vsh, enables Aether/Twilight Forest dh_terrain/dh_water/dh_generic and world0 dh_generic in shaders.properties with blend.dh_water.colortex7=off, syncs Aether/Twilight Forest dh_shadow.{vsh,fsh} with world0 (LPV_SHADOWS rescale and in/out qualifiers), and maps dark/cavern/void/space mod dimensions in dimension.properties.",
+  "depends_on": [],
+  "touches": [
+    "shaders/dimensions/DH_translucent.fsh",
+    "shaders/dimensions/DH_solid.vsh",
+    "shaders/dimensions/composite.fsh",
+    "shaders/shaders.properties",
+    "shaders/dimension.properties",
+    "shaders/world0_Aether/dh_shadow.vsh",
+    "shaders/world0_Aether/dh_shadow.fsh",
+    "shaders/world0_Twilight_Forest/dh_shadow.vsh",
+    "shaders/world0_Twilight_Forest/dh_shadow.fsh"
+  ],
+  "notes": "Verified with DH preprocessor/balance/pow/symbol sanity script, py scripts/ci_checks.py (0 problems), and py scripts/agents.py validate (rc=0). Open-skylight mod dimensions remain on the world0 fallback."
+}
