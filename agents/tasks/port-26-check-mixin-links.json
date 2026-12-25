@@ -1,0 +1,11 @@
+{
+  "id": "port-26-check-mixin-links",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Check the calls in mixin classes too",
+  "description": "port/tools/check_jar_links.py skipped mixin classes, so it missed a call in a Puffish Attributes mixin with the wrong interface flag. The server crashed when a player with that jar was hit. Mixin classes are now checked like all others. Calls that only exist after Mixin has merged the class are in the jars before the change as well, so they are not reported.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The call itself was fixed in #840."
+}
