@@ -132,17 +132,23 @@ public class PatchS14Quark {
             byte[] raw = Files.readAllBytes(src);
             ClassNode cn = new ClassNode();
             new ClassReader(raw).accept(cn, ClassReader.EXPAND_FRAMES);
-            if (hasMarker(cn)) {
+            boolean marked = hasMarker(cn);
+            boolean restockAbiFix = marked && needsRestockAbiFix(cn);
+            if (marked && !restockAbiFix) {
                 ok++;
                 continue;
             }
             if (mode.equals("check")) {
-                System.out.println("UNPATCHED_CLS " + rel);
+                System.out.println((restockAbiFix ? "UNPATCHED_ABI " : "UNPATCHED_CLS ") + rel);
                 needs++;
                 continue;
             }
-            applyTransform(rel, cn);
-            addMarker(cn);
+            if (restockAbiFix) {
+                patchRestockAbi(cn);
+            } else {
+                applyTransform(rel, cn);
+                addMarker(cn);
+            }
             ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             cn.accept(cw);
             byte[] out = cw.toByteArray();
@@ -156,6 +162,38 @@ public class PatchS14Quark {
         }
         System.out.println("SUMMARY mode=" + mode + " ok=" + ok + " needs=" + needs + " patched=" + patched);
         if (mode.equals("check") && needs > 0) System.exit(1);
+    }
+
+    private static boolean needsRestockAbiFix(ClassNode cn) {
+        if (!cn.name.equals("org/violetmoon/quark/base/handler/InventoryTransferHandler$Restock")) return false;
+        MethodNode mn = findMethod(cn, "transfer", "(Lorg/violetmoon/quark/base/handler/InventoryTransferHandler$TransferPredicate;)V");
+        if (mn == null) return false;
+        for (AbstractInsnNode n : mn.instructions.toArray()) {
+            if (n instanceof MethodInsnNode m
+                    && m.getOpcode() == Opcodes.INVOKESPECIAL
+                    && m.owner.equals("org/violetmoon/quark/base/handler/InventoryTransferHandler$PlayerInvWrapper")
+                    && m.name.equals("<init>")
+                    && m.desc.equals("(Lnet/minecraft/world/entity/player/Inventory;)V")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void patchRestockAbi(ClassNode cn) {
+        MethodNode mn = reqMethod(cn, "transfer", "(Lorg/violetmoon/quark/base/handler/InventoryTransferHandler$TransferPredicate;)V");
+        int hits = 0;
+        for (AbstractInsnNode n : mn.instructions.toArray()) {
+            if (n instanceof MethodInsnNode m
+                    && m.getOpcode() == Opcodes.INVOKESPECIAL
+                    && m.owner.equals("org/violetmoon/quark/base/handler/InventoryTransferHandler$PlayerInvWrapper")
+                    && m.name.equals("<init>")
+                    && m.desc.equals("(Lnet/minecraft/world/entity/player/Inventory;)V")) {
+                m.desc = "(Lnet/minecraft/world/Container;)V";
+                hits++;
+            }
+        }
+        if (hits != 1) throw new IllegalStateException("Expected 1 PlayerInvWrapper.<init>(Inventory) in Restock.transfer, got " + hits);
     }
 
     private static boolean hasMarker(ClassNode cn) {
@@ -384,7 +422,7 @@ public class PatchS14Quark {
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, self, "player", "Lnet/minecraft/world/entity/player/Player;"));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "getInventory", "()Lnet/minecraft/world/entity/player/Inventory;", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "org/violetmoon/quark/base/handler/InventoryTransferHandler$PlayerInvWrapper", "<init>", "(Lnet/minecraft/world/entity/player/Inventory;)V", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "org/violetmoon/quark/base/handler/InventoryTransferHandler$PlayerInvWrapper", "<init>", "(Lnet/minecraft/world/Container;)V", false));
         il.add(new VarInsnNode(Opcodes.ASTORE, 3));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, rh, "size", "()I", true));
