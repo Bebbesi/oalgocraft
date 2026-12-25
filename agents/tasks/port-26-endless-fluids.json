@@ -1,0 +1,11 @@
+{
+  "id": "port-26-endless-fluids",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop fluids of mods from flooding the world",
+  "description": "In Minecraft 26.4 one object is both the still and the flowing form of a fluid. The still fluids of Ad Astra, Goety and Undergarden always said that they are a full source, so each flowing block made new ones without end. The fluids of Industrial Foregoing flowed as a second object that did not know its source, so they vanished and came back all the time. Two mixins in oalgocraft-core give these fluids the vanilla behavior.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The endless fluid was saved as source blocks, so a flood in an existing world stays. It only stops growing."
+}
