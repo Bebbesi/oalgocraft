@@ -19,6 +19,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
 
     static final Set<String> OPTIONAL_MIXINS = Set.of(
             "com.oalgocraft.core.mixin.DhSeedCacheGuardMixin",
+            "com.oalgocraft.core.mixin.ImmersiveVehiclesEarlyDamageMixin",
             "com.oalgocraft.core.mixin.PaviseBlockEntityMixin",
             "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin",
             "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin",

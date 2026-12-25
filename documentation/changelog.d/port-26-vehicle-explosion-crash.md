@@ -1,0 +1,1 @@
+- **port-26:** An explosion near a vehicle of Immersive Vehicles that was just loaded no longer crashes the server.

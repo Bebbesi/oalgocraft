@@ -1,0 +1,11 @@
+{
+  "id": "port-26-vehicle-explosion-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when something explodes near a vehicle that was just loaded",
+  "description": "Immersive Vehicles reads the hitboxes of a vehicle on every hit, but sets them in its first tick. An explosion in the same tick crashed the server. oalgocraft-core now ignores damage to a vehicle until its hitboxes exist.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found with a world that crashed on every start: a rocket of Ad Astra exploded while the chunk was loading. The same world starts with this fix."
+}

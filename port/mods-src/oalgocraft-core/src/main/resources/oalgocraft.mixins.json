@@ -41,6 +41,7 @@
     "GenerationChunkHolderAccessor",
     "GenericPacketSplitterMixin",
     "IdentifierMixin",
+    "ImmersiveVehiclesEarlyDamageMixin",
     "IFluidExtensionMixin",
     "JarContentsPackResourcesMixin",
     "KeepAliveGraceMixin",

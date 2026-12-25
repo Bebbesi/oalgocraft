@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OalgoMixinPluginTest {
     private static final String[][] GATED_TARGETS = {
             {"com.magistuarmory.block.PaviseBlockEntity", "com.oalgocraft.core.mixin.PaviseBlockEntityMixin"},
+            {"mcinterface261.BuilderEntityExisting", "com.oalgocraft.core.mixin.ImmersiveVehiclesEarlyDamageMixin"},
             {"dev.propulsionteam.propulsionsimulated.content.thruster.rcs_thruster.RcsThrusterBlockEntity",
                     "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin"},
             {"com.drmangotea.tfmg.content.engines.types.AbstractSmallEngineBlockEntity",
