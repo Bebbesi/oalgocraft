@@ -98,45 +98,57 @@ public final class DhHorizonPolicy {
     }
 
     /**
-     * Pre-comparator for {@code LodQuadTree#lambda$loadQueuedSections$0}.
-     *
-     * <p>Partitions all sections into three strictly ordered buckets:
-     * <ol>
-     *   <li>Missing ({@code !canRender}) inside the near border ring ({@code distSq <= radiusSq}):
-     *       totally ordered by {@code (distSq, detailLevel, pos)}.</li>
-     *   <li>Missing ({@code !canRender}) outside the near border ring: delegates to DH's existing
-     *       comparator (returns {@code null}).</li>
-     *   <li>Already renderable ({@code canRender}): delegates to DH's existing comparator
-     *       (returns {@code null}).</li>
-     * </ol>
-     *
-     * <p>Because buckets are disjoint and Bucket 0 is a strict total order while Buckets 1 and 2
-     * delegate only within-bucket to DH's comparator, the combined comparator strictly satisfies
-     * Java {@code TimSort} reflexivity, antisymmetry, and transitivity.
-     *
-     * @return comparison result ({@code -1}, {@code 0}, {@code 1}) when decided here, or
-     *         {@code null} to let DH's original comparator decide.
+     * Pre-comparator for {@code LodQuadTree#lambda$loadQueuedSections$0} (legacy 13-arg overload).
      */
     public static Integer comparePreDh(
             boolean aCanRender, long aPos, byte aDetail, int aCenterX, int aCenterZ,
             boolean bCanRender, long bPos, byte bDetail, int bCenterX, int bCenterZ,
             int playerX, int playerZ, long nearRingRadiusSq) {
-        if (aCanRender != bCanRender) {
-            return aCanRender ? 1 : -1;
-        }
-        if (aCanRender) {
-            return null;
-        }
+        return comparePreDh(
+                aCanRender, false, aPos, aDetail, aCenterX, aCenterZ,
+                bCanRender, false, bPos, bDetail, bCenterX, bCenterZ,
+                playerX, playerZ, nearRingRadiusSq);
+    }
 
+    /**
+     * Pre-comparator for {@code LodQuadTree#lambda$loadQueuedSections$0}.
+     *
+     * <p>Partitions all sections into four strictly ordered, disjoint buckets:
+     * <ol>
+     *   <li>Bucket 0: Missing ({@code !canRender}) inside the near border ring
+     *       ({@code distSq <= nearRingRadiusSq}) — totally ordered by {@code (distSq, detailLevel, pos)}.</li>
+     *   <li>Bucket 1: Already renderable but dirty ({@code canRender && dirty}) inside the near border ring
+     *       (e.g. refining coarse downsampled placeholders right outside vanilla render distance) —
+     *       totally ordered by {@code (distSq, detailLevel, pos)}.</li>
+     *   <li>Bucket 2: Missing ({@code !canRender}) outside the near border ring — delegates to DH's
+     *       existing comparator (returns {@code null}).</li>
+     *   <li>Bucket 3: Already renderable ({@code canRender}) outside near-ring dirty — delegates to DH's
+     *       existing comparator (returns {@code null}).</li>
+     * </ol>
+     *
+     * <p>Because all four buckets are strictly disjoint, Buckets 0 and 1 are total orders, and
+     * Buckets 2 and 3 delegate only within-bucket to DH's comparator (within which {@code canRender}
+     * is constant), the combined comparator strictly satisfies Java {@code TimSort} reflexivity,
+     * antisymmetry, and transitivity.
+     *
+     * @return comparison result ({@code -1}, {@code 0}, {@code 1}) when decided here, or
+     *         {@code null} to let DH's original comparator decide.
+     */
+    public static Integer comparePreDh(
+            boolean aCanRender, boolean aDirty, long aPos, byte aDetail, int aCenterX, int aCenterZ,
+            boolean bCanRender, boolean bDirty, long bPos, byte bDetail, int bCenterX, int bCenterZ,
+            int playerX, int playerZ, long nearRingRadiusSq) {
         long distSqA = distSqBlocks(playerX, playerZ, aCenterX, aCenterZ);
         long distSqB = distSqBlocks(playerX, playerZ, bCenterX, bCenterZ);
         boolean inNearA = distSqA <= nearRingRadiusSq;
         boolean inNearB = distSqB <= nearRingRadiusSq;
 
-        if (inNearA != inNearB) {
-            return inNearA ? -1 : 1;
+        int bucketA = sectionLoadBucket(aCanRender, aDirty, inNearA);
+        int bucketB = sectionLoadBucket(bCanRender, bDirty, inNearB);
+        if (bucketA != bucketB) {
+            return Integer.compare(bucketA, bucketB);
         }
-        if (inNearA) {
+        if (bucketA <= 1) {
             int cmp = Long.compare(distSqA, distSqB);
             if (cmp != 0) {
                 return cmp;
@@ -148,5 +160,34 @@ public final class DhHorizonPolicy {
             return Long.compare(aPos, bPos);
         }
         return null;
+    }
+
+    static int sectionLoadBucket(boolean canRender, boolean dirty, boolean inNearRing) {
+        if (!canRender) {
+            return inNearRing ? 0 : 2;
+        }
+        return (dirty && inNearRing) ? 1 : 3;
+    }
+
+    /**
+     * Computes a non-negative priority key for {@code AbstractFullDataNetworkRequestQueue#sendNextRequest}.
+     *
+     * <p>DH's native {@code getChebyshevSignedBlockDistance} subtracts {@code sectionWidth / 2}, giving
+     * large negative scores (e.g. {@code -1024}) to coarse {@code DL=5} sections covering the player and
+     * causing them to download ahead of crisp {@code DL=0} sections right outside vanilla render distance
+     * (which then flood local SQLite with {@code DOWN_SAMPLED} 32x32 cubes).
+     *
+     * <p>Ranking by non-negative Chebyshev distance to the section <em>center</em> (shifted left 5 bits)
+     * with finest {@code detailLevel} winning ties downloads near {@code DL=0} sections first in smooth
+     * concentric rings.
+     */
+    public static int networkRequestPriorityKey(
+            int centerX, int centerZ, byte detailLevel, int playerX, int playerZ) {
+        long dx = Math.abs((long) centerX - (long) playerX);
+        long dz = Math.abs((long) centerZ - (long) playerZ);
+        long centerChebyshev = Math.max(dx, dz);
+        long maxDist = (Integer.MAX_VALUE >>> 5) - 1L;
+        long clampedDist = Math.min(centerChebyshev, maxDist);
+        return (int) ((clampedDist << 5) | (detailLevel & 0x1F));
     }
 }

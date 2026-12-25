@@ -45,11 +45,13 @@ public abstract class DhNearRingPriorityMixin {
         long bPos = b.pos;
         Integer result = DhHorizonPolicy.comparePreDh(
                 a.canRender(),
+                a.renderDataDirty,
                 aPos,
                 DhSectionPos.getDetailLevel(aPos),
                 DhSectionPos.getCenterBlockPosX(aPos),
                 DhSectionPos.getCenterBlockPosZ(aPos),
                 b.canRender(),
+                b.renderDataDirty,
                 bPos,
                 DhSectionPos.getDetailLevel(bPos),
                 DhSectionPos.getCenterBlockPosX(bPos),

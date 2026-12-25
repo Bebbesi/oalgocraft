@@ -59,6 +59,8 @@
     "LanguageSelectScreenMixin",
     "DhNearRingPriorityMixin",
     "DhDynamicLoadedRadiusMixin",
+    "DhNetworkPriorityMixin",
+    "DhSessionConfigMixin",
     "SeedGenBiomeInitMixin",
     "SeedGenGpuFallbackGuardMixin",
     "JeiAsyncStartThrottleMixin",
