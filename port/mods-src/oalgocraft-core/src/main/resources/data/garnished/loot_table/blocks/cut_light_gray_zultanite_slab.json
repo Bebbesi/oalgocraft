@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "garnished"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "garnished:cut_light_gray_zultanite_slab",
+          "modifier": {
+            "type": "minecraft:sequence",
+            "functions": [
+              {
+                "type": "minecraft:set_count",
+                "add": false,
+                "count": 2.0,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "garnished:cut_light_gray_zultanite_slab",
+                  "state": {
+                    "type": "double"
+                  }
+                }
+              },
+              {
+                "type": "minecraft:explosion_decay"
+              }
+            ]
+          }
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "garnished:blocks/cut_light_gray_zultanite_slab"
+}

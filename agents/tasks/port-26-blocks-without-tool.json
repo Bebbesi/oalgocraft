@@ -1,0 +1,11 @@
+{
+  "id": "port-26-blocks-without-tool",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Let the pickaxe harvest 98 blocks and give 39 blocks their drops",
+  "description": "Minecraft 26.4 no longer lists all walls in minecraft:mineable/pickaxe, and some mods never listed their own blocks. These blocks need the right tool, but no tool is right, so they break slowly and give nothing: walls of Biomes O' Plenty, Forbidden Arcanus, Occultism and The Undergarden, and all blocks of Create Crafts & Additions such as the Tesla coil and the connectors. 39 other blocks have no loot table and vanish when a player breaks them.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found with a script that tries every tool on the default state of all 35,588 blocks. The 48 blocks that are left are technical blocks, blocks of bosses and dungeons, and Dreadrock, which needs a better tool than netherite on purpose."
+}
