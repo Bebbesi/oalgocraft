@@ -245,12 +245,15 @@ public final class CoreEvents {
     @SubscribeEvent
     public static void onDimensionTravel(EntityTravelToDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (isDimensionLocked(player, event.getDimension())) event.setCanceled(true);
+    }
+
+    /** {@return whether the Age of the player is too low for the dimension} Tells the player if it is. */
+    public static boolean isDimensionLocked(ServerPlayer player, ResourceKey<Level> dimension) {
         AgeRules rules = RulesManager.server().rules();
-        int required = rules.dimensionAge(event.getDimension().identifier().toString());
-        if (required > AgeState.getAge(player)) {
-            event.setCanceled(true);
-            notifyLocked(player);
-        }
+        if (rules.dimensionAge(dimension.identifier().toString()) <= AgeState.getAge(player)) return false;
+        notifyLocked(player);
+        return true;
     }
 
     @SubscribeEvent

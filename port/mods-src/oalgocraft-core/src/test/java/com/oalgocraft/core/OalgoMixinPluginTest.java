@@ -20,6 +20,7 @@ class OalgoMixinPluginTest {
                     "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin"},
             {"com.ninni.species.server.block.SpringlingEggBlock",
                     "com.oalgocraft.core.mixin.SpringlingEggBlockMixin"},
+            {"earth.terrarium.adastra.common.utils.ModUtils", "com.oalgocraft.core.mixin.AdAstraPlanetAgeMixin"},
             {"quek.undergarden.compat.jei.category.InfusingJEIRecipeCategory",
                     "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin"},
             {"com.niko.voicespells.client.ClientEvents",

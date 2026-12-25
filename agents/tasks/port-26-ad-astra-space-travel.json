@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ad-astra-space-travel",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let rockets of Ad Astra reach the planets",
+  "description": "The game crashed when a rocket reached space, because the planet menu calls a shader method that Minecraft no longer has. oalgocraft-client draws the background of the menu itself. It also brings back the oxygen, energy, rocket and lander displays and the particles of the mod. oalgocraft-core checks the Age of the player before the trip.",
+  "depends_on": [],
+  "touches": ["content"],
+  "notes": "The skies of the planets and the TI-69 screen use the same missing methods, but nothing calls them today. The gauges moved to the right of the minimap in config/ad_astra-client.jsonc."
+}
