@@ -104,12 +104,17 @@
 
           <Button x:Name="PlayButton" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"
                   MinHeight="54" FontSize="20" Content="Play" IsDefault="True" Click="PlayButton_Click" />
-          <Button x:Name="RepairButton" Grid.Row="2" Style="{StaticResource TitleButton}"
-                  Content="Repair files" Click="RepairButton_Click"
-                  ToolTip="Restore missing or damaged mod files from the pack folder" />
-          <Button x:Name="FilesButton" Grid.Row="2" Grid.Column="2" Style="{StaticResource TitleButton}"
-                  Content="Game folder" Click="FilesButton_Click"
-                  ToolTip="Open the game folder: saves, screenshots, logs" />
+          <UniformGrid Grid.Row="2" Grid.ColumnSpan="3" Rows="1" Margin="-4,0">
+            <Button x:Name="RepairButton" Style="{StaticResource TitleButton}" Margin="4,0" Padding="4,4,4,2"
+                    Content="Repair files" Click="RepairButton_Click"
+                    ToolTip="Restore missing or damaged mod files from the pack folder" />
+            <Button x:Name="CustomModsButton" Style="{StaticResource TitleButton}" Margin="4,0" Padding="4,4,4,2"
+                    Content="Custom mods" Click="CustomModsButton_Click"
+                    ToolTip="See, add and remove your own mods. Updates and Repair files keep them." />
+            <Button x:Name="FilesButton" Style="{StaticResource TitleButton}" Margin="4,0" Padding="4,4,4,2"
+                    Content="Game folder" Click="FilesButton_Click"
+                    ToolTip="Open the game folder: saves, screenshots, logs" />
+          </UniformGrid>
         </Grid>
 
         <!-- Where the game is installed, and the link to choose another folder (an installed launcher only). -->

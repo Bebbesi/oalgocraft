@@ -24,11 +24,13 @@ public partial class MainWindow : Window
     private readonly GitHubReleaseClient _releaseClient = new();
     private readonly PackSyncService _packSync;
     private readonly ModUpdateService _modUpdates;
+    private readonly CustomModsService _customMods;
     private readonly ClientSetupService _setup;
     private readonly LauncherUpdater _updater;
     private bool _modCheckStarted;
     private bool _launcherUpdatePromptOpen;
     private bool _modUpdateDialogOpen;
+    private bool _customModsOpen;
     private bool _windowClosed;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly Storyboard _progressAnimation;
@@ -55,6 +57,8 @@ public partial class MainWindow : Window
         _launchService = new MinecraftLaunchService();
         _packSync = new PackSyncService(_launchService.Paths, _releaseClient);
         _modUpdates = new ModUpdateService(_launchService.Paths, _access);
+        _customMods = new CustomModsService(_launchService.Paths.GameDirectory,
+            () => _modUpdates.LatestDiff?.RemoteListing.Select(mod => mod.Name) ?? []);
         _setup = new ClientSetupService(_launchService.Paths);
         _updater = new LauncherUpdater(_releaseClient);
         try
@@ -668,6 +672,9 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ background mod update check
 
+    /// <summary>A dialog is open that a mod update prompt must wait for.</summary>
+    private bool DialogOpen => _launcherUpdatePromptOpen || _modUpdateDialogOpen || _customModsOpen;
+
     private bool CanCheckModUpdates() =>
         !_launchService.Paths.IsDeveloperCopy
         && _launchService.Paths.IsGameInstalled
@@ -675,7 +682,7 @@ public partial class MainWindow : Window
 
     private async Task OnWindowActivatedAsync()
     {
-        if (_windowClosed || !_accessGranted || _busy || _modUpdateDialogOpen || _launcherUpdatePromptOpen || !CanCheckModUpdates())
+        if (_windowClosed || !_accessGranted || _busy || DialogOpen || !CanCheckModUpdates())
             return;
         if (_modUpdates.Prompts.HasDeferredPrompt)
         {
@@ -696,7 +703,7 @@ public partial class MainWindow : Window
 
         UpdateModStatusIndicator(diff);
         if (promptIfChanged && _modUpdates.Prompts.ShouldPromptNowOrDefer(
-                diff, _busy, _gameProcess is not null, _launcherUpdatePromptOpen || _modUpdateDialogOpen))
+                diff, _busy, _gameProcess is not null, DialogOpen))
         {
             await PromptForModUpdateAsync(diff, isPlayRecheck: false);
         }
@@ -707,14 +714,14 @@ public partial class MainWindow : Window
         if (_windowClosed || !_accessGranted || !CanCheckModUpdates())
             return;
         var deferred = _modUpdates.Prompts.TryTakeDeferredPrompt(
-            _busy, _gameProcess is not null, _launcherUpdatePromptOpen || _modUpdateDialogOpen);
+            _busy, _gameProcess is not null, DialogOpen);
         if (deferred is not null)
             _ = PromptForModUpdateAsync(deferred, isPlayRecheck: false);
     }
 
     private async Task<bool> PromptForModUpdateAsync(ModUpdateDiff diff, bool isPlayRecheck)
     {
-        if (_windowClosed || _busy || _gameProcess is not null || _modUpdateDialogOpen || !diff.HasChanges)
+        if (_windowClosed || _busy || _gameProcess is not null || _modUpdateDialogOpen || _customModsOpen || !diff.HasChanges)
             return false;
         bool accepted;
         _modUpdateDialogOpen = true;
@@ -841,6 +848,23 @@ public partial class MainWindow : Window
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         return false;
+    }
+
+    private void CustomModsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _gameProcess is not null || !_accessGranted || DialogOpen)
+            return;
+        _customModsOpen = true;
+        try
+        {
+            new CustomModsWindow(_customMods) { Owner = this }.ShowDialog();
+        }
+        finally
+        {
+            _customModsOpen = false;
+        }
+        CheckPack(); // the mod count
+        ShowDeferredModUpdateIfReady();
     }
 
     private void FilesButton_Click(object sender, RoutedEventArgs e)
@@ -1067,6 +1091,7 @@ public partial class MainWindow : Window
         PlayButton.IsEnabled = open && _playClosed is null;
         PlayButton.Content = _gameProcess is not null ? "Running…" : _account is null ? "Sign in to play" : "Play";
         RepairButton.IsEnabled = open;   // the running game holds the files open
+        CustomModsButton.IsEnabled = open;
         ModUpdateLinkButton.IsEnabled = open;
         FilesButton.IsEnabled = _accessGranted;
         MemorySlider.IsEnabled = usable;

@@ -8,6 +8,7 @@ Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**,
 
 - **One-click install & delta sync:** Automatically downloads and installs **Java 25 LTS**, **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, the latest **`modpack.zip`** (`config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, `shaderpacks/`), and all client mod JARs over **8 parallel HTTPS streams** from Cloudflare R2 via short-lived signed URLs (the launcher holds zero R2 credentials).
 - **Non-destructive updates & migrations:** Tracks pack-managed files in `.oalgocraft-install.json` so updates only download changed files, remove obsolete JARs cleanly, and never touch personal worlds, screenshots, or extra user-added mods. `UserSettingsGuard` preserves existing player-customized configs (`options.txt`, `DistantHorizons.toml`, Sodium/Iris/Radiante, JourneyMap, JEI bookmarks, etc.), `DistantHorizonsConfigMigration` applies targeted idempotent fixes to broken multiplayer streaming limits, and `ShaderConflictGuard` moves conflicting `iris*.jar` aside when optional `radiante*.jar` is installed.
+- **Custom mods:** The **Custom mods** button lists the jars in `mods/` that the pack did not install, and adds or removes them. Pack updates and Repair files keep them. A jar with the same file name as a pack mod is refused; if the pack later adds a mod with that file name, the pack's copy replaces the custom one.
 - **Host-RAM-aware memory sizing & 4-core profile:** `LauncherSettings.ComputeDefaultMemoryGb()` automatically selects:
   - **`12 GB`** on hosts with `>= 24 GB` RAM
   - **`8 GB`** on hosts with `>= 16 GB` RAM
@@ -46,11 +47,13 @@ launcher/
   MicrosoftSignInWindow.xaml(.cs)   # Microsoft device-code sign-in dialog
   OfflineLoginWindow.xaml(.cs)      # Offline username dialog
   ModUpdateWindow.xaml(.cs)         # Background mod update prompt & diff view
+  CustomModsWindow.xaml(.cs)        # The player's own mods: list, add, remove
   Services/
     AccessService.cs                # Access server client, whitelist & R2 signed URLs
     AccountStore.cs                 # DPAPI-protected account token storage
     AotCacheService.cs              # Explicit -XX:AOTMode=off default; opt-in Leyden AOT guard
     ClientSetupService.cs           # Java 25 LTS, Minecraft 26.4, NeoForge 26.4.0.32-beta & 4-core setup
+    CustomModsService.cs            # Tells the player's own jars from the pack's; adds and removes them
     DiskMaintenanceService.cs       # Pre-launch temp/crash/log hygiene & hardlink helper
     DistantHorizonsConfigMigration.cs # Idempotent migration for broken DH streaming caps
     GameFolderMover.cs              # Safe same/cross-drive game folder relocation
@@ -66,7 +69,7 @@ launcher/
     SingleInstanceGuard.cs          # Per-user single-instance mutex & window focus
     SkinService.cs                  # Mojang skin avatar fetcher
     UserSettingsGuard.cs            # Preserves player configs across pack updates
-  OalgoCraft.Launcher.Tests/        # xUnit test suite (7 test files: DH migration, 4-core profile, JVM flags, settings, pack sync, shader guard, user settings guard)
+  OalgoCraft.Launcher.Tests/        # xUnit test suite (8 test files: custom mods, DH migration, 4-core profile, JVM flags, settings, pack sync, shader guard, user settings guard)
 ```
 
 ---

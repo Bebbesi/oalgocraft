@@ -528,6 +528,21 @@ public sealed class PackSyncService : IDisposable
     internal static Dictionary<string, string> LoadInstalledMods(string gameDirectory) =>
         LoadManifestFrom(Path.Combine(gameDirectory, ManifestName)).Mods;
 
+    /// <summary>
+    /// The jars in mods/ that belong to the pack: those from the R2 bucket and those unpacked from modpack.zip.
+    /// Empty when there is no readable install record.
+    /// </summary>
+    internal static HashSet<string> LoadPackJarNames(string gameDirectory)
+    {
+        var manifest = LoadManifestFrom(Path.Combine(gameDirectory, ManifestName));
+        var names = manifest.Mods.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        names.UnionWith(manifest.ReleaseFiles
+            .Where(file => file.StartsWith("mods/", StringComparison.OrdinalIgnoreCase))
+            .Select(file => file["mods/".Length..])
+            .Where(IsPlainJarName));
+        return names;
+    }
+
     private InstallManifest LoadManifest() => LoadManifestFrom(ManifestPath);
 
     private static InstallManifest LoadManifestFrom(string manifestPath)
