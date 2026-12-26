@@ -68,7 +68,7 @@ class IpnConfigSanitizerTest {
         IpnConfigSanitizer.SanitizeResult first = IpnConfigSanitizer.sanitizeDirectory(tempDir);
         assertTrue(first.integrationHintsPatched());
         assertTrue(first.mainConfigPatched());
-        assertEquals(15, first.fieldsChanged());
+        assertEquals(16, first.fieldsChanged());
 
         JsonObject patchedHints = JsonParser.parseString(Files.readString(hintsFile, StandardCharsets.UTF_8)).getAsJsonObject();
         JsonObject invButtons = patchedHints
@@ -83,6 +83,8 @@ class IpnConfigSanitizerTest {
         assertTrue(invButtons.getAsJsonObject("PROFILE_SELECTOR").get("hide").getAsBoolean());
         assertFalse(patchedHints.has(IpnConfigSanitizer.OLD_CURIOS_SCREEN_CLASS));
         assertTrue(patchedHints.has(IpnConfigSanitizer.NEW_CURIOS_SCREEN_CLASS));
+        assertTrue(patchedHints.getAsJsonObject(IpnConfigSanitizer.NEW_CURIOS_SCREEN_CLASS)
+                .get("playerSideOnly").getAsBoolean());
         assertFalse(patchedHints.has(IpnConfigSanitizer.OBSOLETE_COOKING_CLASS));
         assertTrue(patchedHints
                 .getAsJsonObject("com.hrznstudio.titanium.client.screen.container.BasicContainerScreen")

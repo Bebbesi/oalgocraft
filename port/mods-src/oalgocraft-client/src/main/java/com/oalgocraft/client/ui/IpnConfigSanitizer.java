@@ -27,7 +27,9 @@ import org.slf4j.Logger;
  *       offsets on {@code InventoryScreen} (which pushed {@code SORT}, {@code SORT_COLUMNS},
  *       {@code SORT_ROWS}, and {@code MOVE_TO_CONTAINER} onto the bottom-right inventory slots),
  *       stale {@code top.theillusivec4.curios.client.gui.CuriosScreen} key rename to
- *       {@code .screen.CuriosScreen}, and obsolete {@code cookingforblockheads...RecipeBookContainer}.</li>
+ *       {@code .screen.CuriosScreen} with {@code "playerSideOnly": true} (preventing IPN
+ *       container buttons from overlapping the "Crafting" header), and obsolete
+ *       {@code cookingforblockheads...RecipeBookContainer}.</li>
  *   <li>{@code inventoryprofiles.json}: top-left {@code GuiSettings.settings_*} /
  *       {@code editor_*} positions colliding with the FTB Library sidebar ({@code y < 44}) or
  *       stacked on top of each other (e.g. legacy {@code settings_top: 52, editor_top: 52} with
@@ -134,6 +136,15 @@ public final class IpnConfigSanitizer {
                 root.add(NEW_CURIOS_SCREEN_CLASS, oldCurios);
             }
             changed++;
+        }
+
+        JsonObject curiosScreen = getObject(root, NEW_CURIOS_SCREEN_CLASS);
+        if (curiosScreen != null) {
+            JsonElement playerSideOnly = curiosScreen.get("playerSideOnly");
+            if (!(playerSideOnly instanceof JsonPrimitive prim && prim.isBoolean() && prim.getAsBoolean())) {
+                curiosScreen.addProperty("playerSideOnly", true);
+                changed++;
+            }
         }
 
         if (root.has(OBSOLETE_COOKING_CLASS)) {

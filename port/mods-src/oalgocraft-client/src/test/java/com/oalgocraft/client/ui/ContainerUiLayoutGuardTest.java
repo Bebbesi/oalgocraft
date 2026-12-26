@@ -4,8 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.oalgocraft.client.ui.ContainerUiLayoutSolver.ScreenBounds;
 import com.oalgocraft.client.ui.ContainerUiLayoutSolver.WidgetEntry;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -256,6 +261,35 @@ class ContainerUiLayoutGuardTest {
         assertFalse(ContainerUiLayoutSolver.isMovableWidget("mod.SlotLockOverlay", small, true, true, false, false, false, false));
         assertFalse(ContainerUiLayoutSolver.isMovableWidget("top.theillusivec4.curios.client.screen.RenderButton", small, true, true, false, false, false, false));
         assertTrue(ContainerUiLayoutSolver.isMovableWidget("mod.NormalButton", small, true, true, false, false, false, false));
+    }
+
+    @Test
+    void creativeSelfManagedWidgetsExcludedOnlyOnCreativeScreen() {
+        String eye = "com.curseforge.macabrefix.eye.client.MacabreEyeClientForge$EyeButton";
+        String accessory = "com.aetherteam.aether.client.gui.component.inventory.AccessoryButton";
+        assertTrue(ContainerUiLayoutSolver.isSelfManagedCreativeWidget(true, eye));
+        assertTrue(ContainerUiLayoutSolver.isSelfManagedCreativeWidget(true, accessory));
+        assertFalse(ContainerUiLayoutSolver.isSelfManagedCreativeWidget(false, eye));
+        assertFalse(ContainerUiLayoutSolver.isSelfManagedCreativeWidget(false, accessory));
+        assertFalse(ContainerUiLayoutSolver.isSelfManagedCreativeWidget(true, "com.example.OtherButton"));
+    }
+
+    @Test
+    void slotGroupHitTestMixinRegisteredClientOnly() throws Exception {
+        try (var in = getClass().getClassLoader().getResourceAsStream("oalgocraft_client.mixins.json")) {
+            assertTrue(in != null, "Missing oalgocraft_client.mixins.json");
+            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            JsonArray client = root.getAsJsonArray("client");
+            boolean found = false;
+            for (var el : client) {
+                if ("SlotGroupHitTestMixin".equals(el.getAsString())) {
+                    found = true;
+                    break;
+                }
+            }
+            assertTrue(found, "SlotGroupHitTestMixin must be registered in client mixins");
+        }
     }
 
     private static Map<Integer, UiRect> verifyZeroOverlapsAfterSolve(

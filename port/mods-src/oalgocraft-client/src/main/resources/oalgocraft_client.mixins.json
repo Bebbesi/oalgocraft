@@ -23,6 +23,7 @@
     "GameRendererMixin",
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
+    "SlotGroupHitTestMixin",
     "ContainerScreenSizeAccessor",
     "WindowGuiScaleMixin",
     "ModularGuiContainerMixin",

@@ -65,19 +65,23 @@ public final class ContainerUiLayoutGuard {
         List<UiRect> slotBoxes = collectSlotBoxes(screen, leftPos, topPos);
         List<UiRect> forbiddenZones = collectForbiddenZones(screen, leftPos, topPos, imageWidth, imageHeight);
 
+        boolean isCreativeScreen = screen instanceof CreativeModeInventoryScreen;
         List<AbstractWidget> widgetById = new ArrayList<>();
         List<WidgetEntry> entries = new ArrayList<>();
         for (GuiEventListener listener : listeners) {
             if (!(listener instanceof AbstractWidget widget)) {
                 continue;
             }
+            String className = widget.getClass().getName();
+            if (ContainerUiLayoutSolver.isSelfManagedCreativeWidget(isCreativeScreen, className)) {
+                continue;
+            }
             int id = widgetById.size();
             widgetById.add(widget);
-            String className = widget.getClass().getName();
             boolean isEditBox = widget instanceof EditBox;
             boolean isRecipeBookButton = className.contains("RecipeBookToggleButton");
             boolean isSlotContainer = widget instanceof SlotGroup || widget instanceof SlotWidget;
-            boolean isCreativeLeftRail = screen instanceof CreativeModeInventoryScreen && widget.getX() < leftPos;
+            boolean isCreativeLeftRail = isCreativeScreen && widget.getX() < leftPos;
             boolean isExplicitOverlay = ContainerUiLayoutSolver.hasExcludedClassMarker(className) || isCreativeLeftRail;
             UiRect rect = new UiRect(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight());
             entries.add(new WidgetEntry(
