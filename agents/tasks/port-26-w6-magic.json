@@ -1,0 +1,11 @@
+{
+  "id": "port-26-w6-magic",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Wave-6 Magic & Ritual Suites P0/P1 bytecode fixes",
+  "description": "Static bytecode linkage/abstract/BSM and semantic audit across ArsNouveau-Suite-26.4.jar, IronsSpellbooks-Suite-26.4.jar, goety-3.2.3.jar, hexerei-26.4.jar, eidolon_repraised-26.4.jar, ForbiddenArcanus-Suite-26.4.jar, NaturesAura-Suite-26.4.jar, and Mystical-Suite-26.4.jar. Fixed 5 fixed-size NonNullList.clear() UnsupportedOperationException crashes (ArsNouveau TransientCustomContainer.clearContent, IronsSpellbooks AlchemistCauldronTile.handleUpdateTag and clearContent, Hexerei BroomEntity.clearContent and MixingCauldronTile.clearContent), 3 unguarded client packet dispatchers (ArsNouveau, Hexerei, and Eidolon ClientMessageHandler.handleClient via private static synthetic oalgo$handleClientImpl wrapper, fixing the live ars_nouveau:update_mana null-player NPE), 2 unloaded-chunk force-load loops in ArsNouveau (SourcelinkTile.getSurroundingPedestals and IPedestalMachine.pedestalList), and 2 discarded immutable Vec3.normalize() calls in Goety (FlyingItem.tick and MagnetCantrip.callItems). ForbiddenArcanus, NaturesAura, and Mystical audited clean.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Uses OW2 ASM 9.x with ClassReader.EXPAND_FRAMES, ClassWriter.COMPUTE_MAXS, explicit F_NEW frames, CheckClassAdapter, and BasicVerifier. Registered port/tools/patch_w6_magic_26_4.py in port/jar-patches.json."
+}
