@@ -1,0 +1,767 @@
+diff --git a/build.gradle b/build.gradle
+index a3fcab1..6b626a7 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,148 +1,3 @@
+-buildscript {
+-  dependencies {
+-    // same thing forgix uses
+-    classpath 'me.lucko:jar-relocator:1.7'
+-  }
+-}
+-
+-import me.lucko.jarrelocator.JarRelocator
+-import me.lucko.jarrelocator.Relocation
+-
+ plugins {
+-    // see https://fabricmc.net/develop/ for new versions
+-    id 'net.fabricmc.fabric-loom' version '1.15.5' apply(false)
+-    // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.141' apply(false)
+-}
+-
+-// force :fabric and :neoforge to configure so remapJar/jar are registered before reference
+-evaluationDependsOn(':fabric')
+-evaluationDependsOn(':neoforge')
+-
+-// same thing forgix uses
+-def isProbablyTextFile(File file) {
+-  def size = Math.min(file.length(), 4096L) as int
+-  if (size == 0) return true
+-  def data = new byte[size]
+-  file.withInputStream { it.read(data, 0, size) }
+-  return !data.any { it == (byte) 0 }
+-}
+-
+-// relocate platform jar to loader specific prefixes for a final merged jar
+-// jar-relocator handles .class bytecode rewrites, otherwise we use substring replace
+-def relocateLoaderJar(File input, File output, String loaderPrefix, String group) {
+-  def relocatedJar = new File(output.parentFile, "${output.name}.bytecode-relocated.jar")
+-  relocatedJar.delete()
+-  new JarRelocator(input, relocatedJar, [new Relocation(group, "${loaderPrefix}.${group}")]).run()
+-
+-  def workDir = new File(output.parentFile, "${loaderPrefix}-work")
+-  if (workDir.exists()) workDir.deleteDir()
+-  workDir.mkdirs()
+-  ant.unzip(src: relocatedJar, dest: workDir)
+-
+-  // Rename loader-identifying resources so fabric's and neoforge's copies of the
+-  // same-named file (e.g. both ship a "<mod_id>.mixins.json") don't collide on merge.
+-  def renames = [:]
+-  workDir.eachFileRecurse { file ->
+-    if (!file.isFile()) return
+-    if (file.name.endsWith('.accesswidener')) {
+-      renames[file.name] = "${loaderPrefix}-${file.name}"
+-    } else if (file.name.endsWith('.json') && isProbablyTextFile(file)) {
+-      def text = file.text
+-      if (text.contains('"package":') || text.contains('"mappings":') || text.contains('"data":')) {
+-        renames[file.name] = "${loaderPrefix}-${file.name}"
+-      }
+-    }
+-  }
+-  renames.each { oldName, newName ->
+-    workDir.eachFileRecurse { file ->
+-      if (file.isFile() && file.name == oldName) {
+-        file.renameTo(new File(file.parentFile, newName))
+-      }
+-    }
+-  }
+-
+-  // fix references to the relocated package or renamed files
+-  def groupPath = group.replace('.', '/')
+-  def replacements = [(group): "${loaderPrefix}.${group}", (groupPath): "${loaderPrefix}/${groupPath}"] + renames
+-  workDir.eachFileRecurse { file ->
+-    // META-INF/services entries were already correctly renamed/rewritten by
+-    // JarRelocator itself; touching them again here would double the prefix.
+-    if (!file.isFile() || file.name.endsWith('.class') || !isProbablyTextFile(file)) return
+-    if (file.parentFile.name == 'services' && file.parentFile.parentFile?.name == 'META-INF') return
+-    // MANIFEST.MF hard-wraps lines at 72 bytes, so a naive substring replace on the raw
+-    // text can miss a match that the wrap splits across two lines.
+-    if (file.name == 'MANIFEST.MF' && file.parentFile.name == 'META-INF') return
+-    def text = file.text
+-    def newText = text
+-    replacements.each { from, to -> newText = newText.replace(from, to) }
+-    if (newText != text) file.text = newText
+-  }
+-
+-  def manifestFile = new File(workDir, 'META-INF/MANIFEST.MF')
+-  if (manifestFile.exists()) {
+-    def jarManifest
+-    manifestFile.withInputStream { jarManifest = new java.util.jar.Manifest(it) }
+-    def attributes = jarManifest.mainAttributes
+-    def updates = [:]
+-    attributes.each { key, value ->
+-      def newValue = value.toString()
+-      replacements.each { from, to -> newValue = newValue.replace(from, to) }
+-      if (newValue != value.toString()) updates[key.toString()] = newValue
+-    }
+-    updates.each { name, value -> attributes.putValue(name, value) }
+-    manifestFile.withOutputStream { jarManifest.write(it) }
+-  }
+-
+-  output.delete()
+-  ant.zip(destFile: output, basedir: workDir)
+-  workDir.deleteDir()
+-  relocatedJar.delete()
+-}
+-
+-tasks.register('mergeJarsCustom', Jar) {
+-  group = 'distribution'
+-  description = 'Relocates :fabric and :neoforge output under loader-specific packages (same approach as Forgix) and merges them into build/merged/.'
+-
+-  def fabricJarTask = project(':fabric').tasks.named('jar')
+-  def neoforgeJarTask = project(':neoforge').tasks.named('jar')
+-
+-  dependsOn(fabricJarTask, neoforgeJarTask)
+-
+-  def workDir = layout.buildDirectory.dir('tmp/mergeJarsCustom')
+-  def fabricRelocated = workDir.map { it.file('fabric-relocated.jar') }
+-  def neoforgeRelocated = workDir.map { it.file('neoforge-relocated.jar') }
+-
+-  destinationDirectory.set(layout.buildDirectory.dir('merged'))
+-  archiveFileName.set("${mod_id}-merged-${minecraft_version}-${version}.jar")
+-
+-  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+-
+-  doFirst {
+-    workDir.get().asFile.mkdirs()
+-    relocateLoaderJar(fabricJarTask.get().archiveFile.get().asFile, fabricRelocated.get().asFile, 'fabric', project.group.toString())
+-    relocateLoaderJar(neoforgeJarTask.get().archiveFile.get().asFile, neoforgeRelocated.get().asFile, 'neoforge', project.group.toString())
+-
+-    // make sure we don't overwrite the manifest every time
+-    [fabricRelocated, neoforgeRelocated].each { jarProvider ->
+-      new java.util.jar.JarFile(jarProvider.get().asFile).withCloseable { jarFile ->
+-        jarFile.manifest?.mainAttributes?.each { key, value ->
+-          def name = key.toString()
+-          if (name != 'Manifest-Version') {
+-            manifest.attributes([(name): value.toString()])
+-          }
+-        }
+-      }
+-    }
+-  }
+-
+-  from(zipTree(fabricRelocated))
+-  from(zipTree(neoforgeRelocated))
+-}
+-
+-// Define build explicitly so we can hang mergeJarsCustom off of it
+-tasks.register('build') {
+-  group = 'build'
+-  description = 'Aggregate build: builds common/fabric/neoforge and produces the merged jar.'
+-  dependsOn(':common:build', ':fabric:build', ':neoforge:build', 'mergeJarsCustom')
++    id 'net.neoforged.moddev' version '2.0.150' apply(false)
+ }
+diff --git a/common/build.gradle b/common/build.gradle
+index 366208d..9208023 100644
+--- a/common/build.gradle
++++ b/common/build.gradle
+@@ -10,8 +10,6 @@ dependencies {
+   annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+ 
+   compileOnly 'com.electronwill.night-config:toml:3.6.0'
+-
+-  implementation 'monolib:monolib-common:26.1.2-4.1.1'
+ }
+ 
+ neoForge {
+diff --git a/common/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorches.java b/common/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorches.java
+index 05304e4..f6cbb58 100644
+--- a/common/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorches.java
++++ b/common/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorches.java
+@@ -1,14 +1,10 @@
+ package io.github.jason13official.more_beautiful_torches;
+ 
+-import io.github.jason13official.monolib.MonoLib;
+-import io.github.jason13official.monolib.impl.common.sailing.Sailing;
+ import net.minecraft.resources.Identifier;
+ 
+ public class MoreBeautifulTorches {
+ 
+   public static void init() {
+-
+-    Sailing.register(Constants.MOD_ID, MonoLib.createFilename(Constants.MOD_ID, "26.1.2", "1.0.0"));
+   }
+ 
+   public static Identifier identifier(final String path) {
+diff --git a/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModBlocks.java b/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModBlocks.java
+index ea83184..905ecb8 100644
+--- a/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModBlocks.java
++++ b/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModBlocks.java
+@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.RedstoneTorchBlock;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ 
+ public class ModBlocks {
+@@ -29,45 +29,45 @@ public class ModBlocks {
+   private static final List<Block> MATERIALS = List.of(
+       Blocks.ACACIA_LOG, Blocks.ACACIA_PLANKS, Blocks.AMETHYST_BLOCK, Blocks.AMETHYST_CLUSTER,
+       Blocks.ANDESITE, Blocks.BAMBOO_BLOCK, Blocks.BAMBOO_PLANKS, Blocks.BIRCH_LOG,
+-      Blocks.BIRCH_PLANKS, Blocks.BLACK_TERRACOTTA, Blocks.BLACK_WOOL, Blocks.BLACKSTONE,
+-      Blocks.BLUE_ICE, Blocks.BLUE_TERRACOTTA, Blocks.BLUE_WOOL, Blocks.BOOKSHELF,
++      Blocks.BIRCH_PLANKS, Blocks.DYED_TERRACOTTA.black(), Blocks.WOOL.black(), Blocks.BLACKSTONE,
++      Blocks.BLUE_ICE, Blocks.DYED_TERRACOTTA.blue(), Blocks.WOOL.blue(), Blocks.BOOKSHELF,
+       Blocks.BRAIN_CORAL_BLOCK, Blocks.BRICKS, Blocks.BROWN_MUSHROOM, Blocks.BROWN_MUSHROOM_BLOCK,
+-      Blocks.BROWN_TERRACOTTA, Blocks.BROWN_WOOL, Blocks.BUBBLE_CORAL_BLOCK, Blocks.BUDDING_AMETHYST,
++      Blocks.DYED_TERRACOTTA.brown(), Blocks.WOOL.brown(), Blocks.BUBBLE_CORAL_BLOCK, Blocks.BUDDING_AMETHYST,
+       Blocks.CALCITE, Blocks.CHISELED_DEEPSLATE, Blocks.CHISELED_NETHER_BRICKS, Blocks.CHISELED_POLISHED_BLACKSTONE,
+       Blocks.CHISELED_QUARTZ_BLOCK, Blocks.CHISELED_RED_SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.CHISELED_STONE_BRICKS,
+       Blocks.CHORUS_FLOWER, Blocks.CHORUS_PLANT, Blocks.CLAY, Blocks.COAL_BLOCK,
+       Blocks.COAL_ORE, Blocks.COARSE_DIRT, Blocks.COBBLED_DEEPSLATE, Blocks.COBBLESTONE,
+-      Blocks.COPPER_BLOCK, Blocks.COPPER_ORE, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_TILES,
++      Blocks.COPPER_BLOCK.weathering().unaffected(), Blocks.COPPER_ORE, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_TILES,
+       Blocks.CRACKED_NETHER_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.CRIMSON_FUNGUS,
+       Blocks.CRIMSON_NYLIUM, Blocks.CRIMSON_PLANKS, Blocks.CRIMSON_ROOTS, Blocks.CRYING_OBSIDIAN,
+-      Blocks.CUT_COPPER, Blocks.CUT_RED_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.CYAN_TERRACOTTA,
+-      Blocks.CYAN_WOOL, Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_PRISMARINE,
++      Blocks.CUT_COPPER.weathering().unaffected(), Blocks.CUT_RED_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.DYED_TERRACOTTA.cyan(),
++      Blocks.WOOL.cyan(), Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_PRISMARINE,
+       Blocks.DEAD_BRAIN_CORAL_BLOCK, Blocks.DEAD_BUBBLE_CORAL_BLOCK, Blocks.DEAD_FIRE_CORAL_BLOCK, Blocks.DEAD_HORN_CORAL_BLOCK,
+       Blocks.DEAD_TUBE_CORAL_BLOCK, Blocks.DEEPSLATE, Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_COAL_ORE,
+       Blocks.DEEPSLATE_COPPER_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.DEEPSLATE_GOLD_ORE,
+       Blocks.DEEPSLATE_IRON_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DEEPSLATE_TILES, Blocks.DIAMOND_BLOCK,
+       Blocks.DIAMOND_ORE, Blocks.DIORITE, Blocks.DIRT, Blocks.DRIPSTONE_BLOCK,
+       Blocks.EMERALD_BLOCK, Blocks.EMERALD_ORE, Blocks.END_STONE, Blocks.END_STONE_BRICKS,
+-      Blocks.EXPOSED_COPPER, Blocks.EXPOSED_CUT_COPPER, Blocks.FIRE_CORAL_BLOCK, Blocks.GILDED_BLACKSTONE,
++      Blocks.COPPER_BLOCK.weathering().exposed(), Blocks.CUT_COPPER.weathering().exposed(), Blocks.FIRE_CORAL_BLOCK, Blocks.GILDED_BLACKSTONE,
+       Blocks.GLOWSTONE, Blocks.GOLD_BLOCK, Blocks.GOLD_ORE, Blocks.GRANITE,
+-      Blocks.GRAVEL, Blocks.GRAY_TERRACOTTA, Blocks.GRAY_WOOL, Blocks.GREEN_TERRACOTTA,
+-      Blocks.GREEN_WOOL, Blocks.HONEYCOMB_BLOCK, Blocks.HORN_CORAL_BLOCK, Blocks.ICE,
++      Blocks.GRAVEL, Blocks.DYED_TERRACOTTA.gray(), Blocks.WOOL.gray(), Blocks.DYED_TERRACOTTA.green(),
++      Blocks.WOOL.green(), Blocks.HONEYCOMB_BLOCK, Blocks.HORN_CORAL_BLOCK, Blocks.ICE,
+       Blocks.IRON_BARS, Blocks.IRON_BLOCK, Blocks.IRON_ORE, Blocks.JUNGLE_LOG,
+-      Blocks.JUNGLE_PLANKS, Blocks.LAPIS_BLOCK, Blocks.LAPIS_ORE, Blocks.LIGHT_BLUE_TERRACOTTA,
+-      Blocks.LIGHT_BLUE_WOOL, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_WOOL, Blocks.LIME_TERRACOTTA,
+-      Blocks.LIME_WOOL, Blocks.MAGENTA_TERRACOTTA, Blocks.MAGENTA_WOOL, Blocks.MANGROVE_LOG,
++      Blocks.JUNGLE_PLANKS, Blocks.LAPIS_BLOCK, Blocks.LAPIS_ORE, Blocks.DYED_TERRACOTTA.lightBlue(),
++      Blocks.WOOL.lightBlue(), Blocks.DYED_TERRACOTTA.lightGray(), Blocks.WOOL.lightGray(), Blocks.DYED_TERRACOTTA.lime(),
++      Blocks.WOOL.lime(), Blocks.DYED_TERRACOTTA.magenta(), Blocks.WOOL.magenta(), Blocks.MANGROVE_LOG,
+       Blocks.MANGROVE_PLANKS, Blocks.MOSS_BLOCK, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_STONE_BRICKS,
+       Blocks.MUD, Blocks.MUD_BRICKS, Blocks.MUSHROOM_STEM, Blocks.NETHER_BRICKS,
+       Blocks.NETHER_GOLD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.NETHER_WART_BLOCK, Blocks.NETHERITE_BLOCK,
+       Blocks.NETHERRACK, Blocks.OAK_LOG, Blocks.OAK_PLANKS, Blocks.OBSIDIAN,
+-      Blocks.ORANGE_TERRACOTTA, Blocks.ORANGE_WOOL, Blocks.OXIDIZED_COPPER, Blocks.OXIDIZED_CUT_COPPER,
+-      Blocks.PACKED_ICE, Blocks.PACKED_MUD, Blocks.PINK_TERRACOTTA, Blocks.PINK_WOOL,
++      Blocks.DYED_TERRACOTTA.orange(), Blocks.WOOL.orange(), Blocks.COPPER_BLOCK.weathering().oxidized(), Blocks.CUT_COPPER.weathering().oxidized(),
++      Blocks.PACKED_ICE, Blocks.PACKED_MUD, Blocks.DYED_TERRACOTTA.pink(), Blocks.WOOL.pink(),
+       Blocks.POLISHED_ANDESITE, Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_DEEPSLATE,
+-      Blocks.POLISHED_DIORITE, Blocks.POLISHED_GRANITE, Blocks.PRISMARINE_BRICKS, Blocks.PURPLE_TERRACOTTA,
+-      Blocks.PURPLE_WOOL, Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR, Blocks.QUARTZ_BRICKS,
++      Blocks.POLISHED_DIORITE, Blocks.POLISHED_GRANITE, Blocks.PRISMARINE_BRICKS, Blocks.DYED_TERRACOTTA.purple(),
++      Blocks.WOOL.purple(), Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR, Blocks.QUARTZ_BRICKS,
+       Blocks.QUARTZ_PILLAR, Blocks.RAW_COPPER_BLOCK, Blocks.RAW_GOLD_BLOCK, Blocks.RAW_IRON_BLOCK,
+       Blocks.RED_MUSHROOM, Blocks.RED_MUSHROOM_BLOCK, Blocks.RED_NETHER_BRICKS, Blocks.RED_SAND,
+-      Blocks.RED_SANDSTONE, Blocks.RED_TERRACOTTA, Blocks.RED_WOOL, Blocks.REDSTONE_BLOCK,
++      Blocks.RED_SANDSTONE, Blocks.DYED_TERRACOTTA.red(), Blocks.WOOL.red(), Blocks.REDSTONE_BLOCK,
+       Blocks.REDSTONE_ORE, Blocks.ROOTED_DIRT, Blocks.SAND, Blocks.SANDSTONE,
+       Blocks.SCULK, Blocks.SHROOMLIGHT, Blocks.SLIME_BLOCK, Blocks.SMOOTH_BASALT,
+       Blocks.SMOOTH_STONE, Blocks.SOUL_SAND, Blocks.SOUL_SOIL, Blocks.SPONGE,
+@@ -76,8 +76,8 @@ public class ModBlocks {
+       Blocks.STRIPPED_JUNGLE_LOG, Blocks.STRIPPED_MANGROVE_LOG, Blocks.STRIPPED_OAK_LOG, Blocks.STRIPPED_SPRUCE_LOG,
+       Blocks.TERRACOTTA, Blocks.TUBE_CORAL_BLOCK, Blocks.TUFF, Blocks.WARPED_FUNGUS,
+       Blocks.WARPED_NYLIUM, Blocks.WARPED_PLANKS, Blocks.WARPED_ROOTS, Blocks.WARPED_WART_BLOCK,
+-      Blocks.WEATHERED_COPPER, Blocks.WEATHERED_CUT_COPPER, Blocks.WET_SPONGE, Blocks.WHITE_TERRACOTTA,
+-      Blocks.WHITE_WOOL, Blocks.YELLOW_TERRACOTTA, Blocks.YELLOW_WOOL,
++      Blocks.COPPER_BLOCK.weathering().weathered(), Blocks.CUT_COPPER.weathering().weathered(), Blocks.WET_SPONGE, Blocks.DYED_TERRACOTTA.white(),
++      Blocks.WOOL.white(), Blocks.DYED_TERRACOTTA.yellow(), Blocks.WOOL.yellow(),
+ 
+       // New in 1.21.1 vs 1.20.1 (tuff variants added with the Tuff building blocks update).
+       // waxed_chiseled_copper/waxed_copper_bulb/crafter excluded - multi-face or complex model.
+@@ -160,7 +160,7 @@ public class ModBlocks {
+         .noCollision()
+         .instabreak()
+         .lightLevel(state -> lightLevel)
+-        .sound(SoundType.WOOD);
++        .sound(BlockSoundSets.WOOD);
+   }
+ 
+   private static BlockBehaviour.Properties redstoneTorchProperties() {
+@@ -168,7 +168,7 @@ public class ModBlocks {
+         .noCollision()
+         .instabreak()
+         .lightLevel(state -> state.getValue(RedstoneTorchBlock.LIT) ? 7 : 0)
+-        .sound(SoundType.WOOD);
++        .sound(BlockSoundSets.WOOD);
+   }
+ 
+   public static void register(BiConsumer<Block, Identifier> consumer) {
+diff --git a/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModTabs.java b/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModTabs.java
+index 2330368..ada0228 100644
+--- a/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModTabs.java
++++ b/common/src/main/java/io/github/jason13official/more_beautiful_torches/impl/common/registry/ModTabs.java
+@@ -1,8 +1,8 @@
+ package io.github.jason13official.more_beautiful_torches.impl.common.registry;
+ 
+-import io.github.jason13official.monolib.platform.Services;
+ import io.github.jason13official.more_beautiful_torches.Constants;
+ import io.github.jason13official.more_beautiful_torches.MoreBeautifulTorches;
++import io.github.jason13official.more_beautiful_torches.platform.Services;
+ import java.util.function.BiConsumer;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+@@ -15,7 +15,7 @@ public class ModTabs {
+ 
+   public static void register(BiConsumer<CreativeModeTab, Identifier> consumer) {
+ 
+-    MORE_BEAUTIFUL_TORCHES = Services.registry().tabBuilder()
++    MORE_BEAUTIFUL_TORCHES = Services.PLATFORM.tabBuilder()
+         .icon(() -> new ItemStack(ModBlocks.TORCHES.get(0).standing()))
+         .title(Component.translatable("itemGroup.moreBeautifulTorches"))
+         .displayItems(((itemDisplayParameters, output) -> {
+diff --git a/common/src/main/resources/more_beautiful_torches.mixins.json b/common/src/main/resources/more_beautiful_torches.mixins.json
+index 2f4cd7f..0537d5e 100644
+--- a/common/src/main/resources/more_beautiful_torches.mixins.json
++++ b/common/src/main/resources/more_beautiful_torches.mixins.json
+@@ -3,7 +3,7 @@
+   "minVersion": "0.8",
+   "package": "io.github.jason13official.more_beautiful_torches.mixin",
+   "refmap": "${mod_id}.refmap.json",
+-  "compatibilityLevel": "JAVA_18",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [],
+   "client": [
+     "MinecraftMixin"
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+index 2caa62f..91e65df 100644
+--- a/common/src/main/resources/pack.mcmeta
++++ b/common/src/main/resources/pack.mcmeta
+@@ -1,7 +1,7 @@
+ {
+     "pack": {
+         "description": "${mod_name}",
+-        "min_format": 101.0,
+-        "max_format": 101.1
++        "min_format": 129,
++        "max_format": [129, 0]
+     }
+ }
+\ No newline at end of file
+diff --git a/gradle.properties b/gradle.properties
+index 20ae1d0..15d38e9 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,13 +4,13 @@ org.gradle.jvmargs=-Xmx2G
+ org.gradle.daemon=false
+ 
+ # Minecraft / Loader Settings
+-minecraft_version=26.1.2
+-neo_form_version=26.1.2-1
+-neoforge_minecraft_version_range=[26.1, 26.2)
+-fabric_minecraft_version_range=>=26.1 <26.2
++minecraft_version=26.4
++neo_form_version=26.4-1
++neoforge_minecraft_version_range=[26.4,26.5)
++fabric_minecraft_version_range=>=26.4 <26.5
+ fabric_version=0.146.1+26.1.2
+ fabric_loader_version=0.18.4
+-neoforge_version=26.1.2.17-beta
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Mod Details
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index bad7c24..c61a118 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.2.0-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index d5f0052..c02192c 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -4,8 +4,7 @@ plugins {
+ }
+ 
+ dependencies {
+-
+-    implementation "maven.modrinth:monolib:neoforge-26.1.2-4.1.1"
++    // Standalone NeoForge 26.4 port: MonoLib removed.
+ }
+ 
+ neoForge {
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorchesNeoForge.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorchesNeoForge.java
+index f9cad58..abf13c5 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorchesNeoForge.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/MoreBeautifulTorchesNeoForge.java
+@@ -24,6 +24,8 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ import net.neoforged.fml.loading.FMLLoader;
+ import net.neoforged.neoforge.common.NeoForge;
+ import net.neoforged.neoforge.data.event.GatherDataEvent;
++import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
++import io.github.jason13official.more_beautiful_torches.datagen.server.MBTDatagenServer;
+ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+ import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+@@ -47,6 +49,7 @@ public class MoreBeautifulTorchesNeoForge {
+     EVENT_BUS.addListener((Consumer<FMLCommonSetupEvent>) event -> MoreBeautifulTorches.init());
+ 
+     EVENT_BUS.addListener((Consumer<GatherDataEvent.Client>) MBTDatagenClient::init);
++    EVENT_BUS.addListener((Consumer<GatherDataRegistryEntriesEvent>) MBTDatagenServer::initRegistries);
+ 
+     NeoForge.EVENT_BUS.addListener((Consumer<AddServerReloadListenersEvent>) event -> {
+       event.addListener(MoreBeautifulTorches.identifier(Constants.MOD_ID), new ResourceReloadListener());
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTDatagenClient.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTDatagenClient.java
+index 30b8d1f..fc9aac2 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTDatagenClient.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTDatagenClient.java
+@@ -1,17 +1,16 @@
+ package io.github.jason13official.more_beautiful_torches.datagen.client;
+ 
+-import io.github.jason13official.more_beautiful_torches.datagen.server.MBTDatagenServer;
++import io.github.jason13official.more_beautiful_torches.datagen.server.MBTBlockTagProvider;
+ import net.minecraft.server.packs.PackType;
+ import net.neoforged.neoforge.data.event.GatherDataEvent.Client;
+ 
+ public class MBTDatagenClient {
+ 
+   public static void init(Client event) {
+-    event.addProvider(new MBTTorchTextureProvider(
+-        event.getGenerator().getPackOutput(), event.getResourceManager(PackType.CLIENT_RESOURCES)));
+-    event.createProvider(MBTModelProvider::new);
+-    event.createProvider(MBTLanguageProvider::new);
+-
+-    MBTDatagenServer.init(event);
++    event.addProvider(output -> new MBTTorchTextureProvider(
++        output, event.getResourceManager(PackType.CLIENT_RESOURCES)));
++    event.addProvider(MBTModelProvider::new);
++    event.addProvider(MBTLanguageProvider::new);
++    event.addProvider(MBTBlockTagProvider::new);
+   }
+ }
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTLanguageProvider.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTLanguageProvider.java
+index 6d3f9bf..a7f511e 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTLanguageProvider.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTLanguageProvider.java
+@@ -11,7 +11,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
+ public class MBTLanguageProvider extends LanguageProvider {
+ 
+   public MBTLanguageProvider(PackOutput output) {
+-    super(output, Constants.MOD_ID, "en_us");
++    super(output, "en_us");
+   }
+ 
+   @Override
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTModelProvider.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTModelProvider.java
+index 0db16f0..14faebd 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTModelProvider.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTModelProvider.java
+@@ -41,7 +41,7 @@ public class MBTModelProvider extends ModelProvider {
+           .select(net.minecraft.core.Direction.NORTH, Y_ROT_270);
+ 
+   public MBTModelProvider(PackOutput output) {
+-    super(output, Constants.MOD_ID);
++    super(output);
+   }
+ 
+   @Override
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTTorchTextureProvider.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTTorchTextureProvider.java
+index 3cdade9..8c2cee0 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTTorchTextureProvider.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/client/MBTTorchTextureProvider.java
+@@ -61,10 +61,18 @@ public class MBTTorchTextureProvider implements DataProvider {
+     return CompletableFuture.completedFuture(null);
+   }
+ 
++  private BufferedImage readSourceTexture(Block source) throws IOException {
++    Identifier primary = sourceTextureLocation(source);
++    if (resourceManager.getResource(primary).isPresent()) {
++      return readTexture(primary);
++    }
++    return readTexture(fullTexture(BuiltInRegistries.BLOCK.getKey(source).withPrefix("block/").withSuffix("_side")));
++  }
++
+   private void writeTexture(CachedOutput output, String textureName, Identifier mask, int stickRowStart, Block source) {
+     try {
+       BufferedImage maskImage = readTexture(mask);
+-      BufferedImage sourceImage = readTexture(sourceTextureLocation(source));
++      BufferedImage sourceImage = readSourceTexture(source);
+       byte[] png = toPng(composite(maskImage, sourceImage, stickRowStart));
+ 
+       Identifier textureLocation = Identifier.fromNamespaceAndPath(Constants.MOD_ID, textureName);
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockLootProvider.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockLootProvider.java
+index 6fe2b04..2eabcb4 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockLootProvider.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockLootProvider.java
+@@ -3,15 +3,15 @@ package io.github.jason13official.more_beautiful_torches.datagen.server;
+ import io.github.jason13official.more_beautiful_torches.impl.common.registry.ModBlocks;
+ import java.util.Set;
+ import java.util.stream.Stream;
+-import net.minecraft.core.HolderLookup;
+ import net.minecraft.data.loot.BlockLootSubProvider;
++import net.minecraft.data.loot.LootTableSubProvider;
+ import net.minecraft.world.flag.FeatureFlags;
+ import net.minecraft.world.level.block.Block;
+ 
+ public class MBTBlockLootProvider extends BlockLootSubProvider {
+ 
+-  public MBTBlockLootProvider(HolderLookup.Provider registries) {
+-    super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
++  public MBTBlockLootProvider(LootTableSubProvider.Context context) {
++    super(Set.of(), FeatureFlags.REGISTRY.allFlags(), context);
+   }
+ 
+   // wall blocks are built with .overrideLootTable(standing.getLootTable()), so their
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockTagProvider.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockTagProvider.java
+index 5a50074..a3fb493 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockTagProvider.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTBlockTagProvider.java
+@@ -27,7 +27,7 @@ public class MBTBlockTagProvider extends BlockTagsProvider {
+       TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "redstone_torches"));
+ 
+   public MBTBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+-    super(output, lookupProvider, Constants.MOD_ID);
++    super(output, lookupProvider);
+   }
+ 
+   @Override
+@@ -37,27 +37,27 @@ public class MBTBlockTagProvider extends BlockTagsProvider {
+ 
+   @Override
+   protected void addTags(HolderLookup.Provider registries) {
+-    TagAppender<Block, Block> all = tag(TORCHES);
+-    TagAppender<Block, Block> normal = tag(NORMAL_TORCHES);
+-    TagAppender<Block, Block> soul = tag(SOUL_TORCHES);
+-    TagAppender<Block, Block> copper = tag(COPPER_TORCHES);
+-    TagAppender<Block, Block> redstone = tag(REDSTONE_TORCHES);
++    TagAppender<Block> all = tag(TORCHES);
++    TagAppender<Block> normal = tag(NORMAL_TORCHES);
++    TagAppender<Block> soul = tag(SOUL_TORCHES);
++    TagAppender<Block> copper = tag(COPPER_TORCHES);
++    TagAppender<Block> redstone = tag(REDSTONE_TORCHES);
+ 
+     for (ModBlocks.TorchEntry entry : ModBlocks.TORCHES) {
+-      all.add(entry.standing()).add(entry.wall());
+-      normal.add(entry.standing()).add(entry.wall());
++      all.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
++      normal.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
+     }
+     for (ModBlocks.TorchEntry entry : ModBlocks.SOUL_TORCHES) {
+-      all.add(entry.standing()).add(entry.wall());
+-      soul.add(entry.standing()).add(entry.wall());
++      all.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
++      soul.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
+     }
+     for (ModBlocks.TorchEntry entry : ModBlocks.COPPER_TORCHES) {
+-      all.add(entry.standing()).add(entry.wall());
+-      copper.add(entry.standing()).add(entry.wall());
++      all.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
++      copper.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
+     }
+     for (ModBlocks.TorchEntry entry : ModBlocks.REDSTONE_TORCHES) {
+-      all.add(entry.standing()).add(entry.wall());
+-      redstone.add(entry.standing()).add(entry.wall());
++      all.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
++      redstone.add(entry.standing().builtInRegistryHolder().key()).add(entry.wall().builtInRegistryHolder().key());
+     }
+   }
+ }
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTDatagenServer.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTDatagenServer.java
+index f1e8554..d396941 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTDatagenServer.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTDatagenServer.java
+@@ -1,23 +1,13 @@
+ package io.github.jason13official.more_beautiful_torches.datagen.server;
+ 
+-import java.util.List;
+-import java.util.Set;
+ import net.minecraft.data.loot.LootTableProvider;
+ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+-import net.neoforged.neoforge.data.event.GatherDataEvent.Client;
++import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
+ 
+ public class MBTDatagenServer {
+ 
+-  public static void init(Client event) {
+-    event.createProvider(MBTRecipeProvider::new);
+-
+-    event.createProvider((output, registries) -> new LootTableProvider(
+-        output,
+-        Set.of(),
+-        List.of(new LootTableProvider.SubProviderEntry(MBTBlockLootProvider::new, LootContextParamSets.BLOCK)),
+-        registries
+-    ));
+-
+-    event.createProvider(MBTBlockTagProvider::new);
++  public static void initRegistries(GatherDataRegistryEntriesEvent event) {
++    event.recipe(MBTRecipeProvider::new);
++    event.lootTable(new LootTableProvider.SubProviderEntry(MBTBlockLootProvider::new, LootContextParamSets.BLOCK));
+   }
+ }
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTRecipeProvider.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTRecipeProvider.java
+index c35998c..2f91d02 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTRecipeProvider.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/datagen/server/MBTRecipeProvider.java
+@@ -2,61 +2,51 @@ package io.github.jason13official.more_beautiful_torches.datagen.server;
+ 
+ import io.github.jason13official.more_beautiful_torches.impl.common.registry.ModBlocks;
+ import io.github.jason13official.more_beautiful_torches.impl.common.registry.ModBlocks.TorchEntry;
+-import java.util.concurrent.CompletableFuture;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.data.PackOutput;
++import net.minecraft.advancements.Advancement;
+ import net.minecraft.data.recipes.RecipeCategory;
+ import net.minecraft.data.recipes.RecipeOutput;
+ import net.minecraft.data.recipes.RecipeProvider;
++import net.minecraft.data.worldgen.BootstrapContext;
+ import net.minecraft.tags.ItemTags;
+ import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.crafting.Ingredient;
++import net.minecraft.world.item.crafting.Recipe;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ 
+-public class MBTRecipeProvider extends RecipeProvider.Runner {
++public class MBTRecipeProvider extends RecipeProvider {
+ 
+-  public MBTRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+-    super(output, registries);
++  public MBTRecipeProvider(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
++    super(recipeOutput, advancementOutput);
+   }
+ 
+   @Override
+-  public String getName() {
+-    return "More Beautiful Torches Recipes";
++  protected void buildRecipes() {
++    for (TorchEntry entry : ModBlocks.TORCHES) {
++      torch(this.output, entry.standing(), entry.source(),
++          Ingredient.of(Items.STICK), tag(ItemTags.COALS));
++    }
++    for (TorchEntry entry : ModBlocks.SOUL_TORCHES) {
++      torch(this.output, entry.standing(), entry.source(),
++          Ingredient.of(Items.STICK), tag(ItemTags.COALS), Ingredient.of(Blocks.SOUL_SOIL, Blocks.SOUL_SAND));
++    }
++    for (TorchEntry entry : ModBlocks.COPPER_TORCHES) {
++      torch(this.output, entry.standing(), entry.source(),
++          Ingredient.of(Items.STICK), tag(ItemTags.COALS), Ingredient.of(Items.COPPER_NUGGET));
++    }
++    for (TorchEntry entry : ModBlocks.REDSTONE_TORCHES) {
++      torch(this.output, entry.standing(), entry.source(),
++          Ingredient.of(Items.STICK), Ingredient.of(Items.REDSTONE));
++    }
+   }
+ 
+-  @Override
+-  protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+-    return new RecipeProvider(registries, output) {
+-      @Override
+-      protected void buildRecipes() {
+-        for (TorchEntry entry : ModBlocks.TORCHES) {
+-          torch(output, entry.standing(), entry.source(),
+-              Ingredient.of(Items.STICK), tag(ItemTags.COALS));
+-        }
+-        for (TorchEntry entry : ModBlocks.SOUL_TORCHES) {
+-          torch(output, entry.standing(), entry.source(),
+-              Ingredient.of(Items.STICK), tag(ItemTags.COALS), Ingredient.of(Blocks.SOUL_SOIL, Blocks.SOUL_SAND));
+-        }
+-        for (TorchEntry entry : ModBlocks.COPPER_TORCHES) {
+-          torch(output, entry.standing(), entry.source(),
+-              Ingredient.of(Items.STICK), tag(ItemTags.COALS), Ingredient.of(Items.COPPER_NUGGET));
+-        }
+-        for (TorchEntry entry : ModBlocks.REDSTONE_TORCHES) {
+-          torch(output, entry.standing(), entry.source(),
+-              Ingredient.of(Items.STICK), Ingredient.of(Items.REDSTONE));
+-        }
+-      }
+-
+-      private void torch(RecipeOutput output, Block standing, Block source, Ingredient... ingredients) {
+-        var builder = shapeless(RecipeCategory.DECORATIONS, standing, 4)
+-            .requires(source);
+-        for (Ingredient ingredient : ingredients) {
+-          builder.requires(ingredient);
+-        }
+-        builder.unlockedBy(getHasName(source), has(source))
+-            .save(output);
+-      }
+-    };
++  private void torch(RecipeOutput output, Block standing, Block source, Ingredient... ingredients) {
++    var builder = shapeless(RecipeCategory.DECORATIONS, standing, 4)
++        .requires(source);
++    for (Ingredient ingredient : ingredients) {
++      builder.requires(ingredient);
++    }
++    builder.unlockedBy(getHasName(source), has(source))
++        .save(output);
+   }
+ }
+diff --git a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/platform/NeoForgePlatformHelper.java b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/platform/NeoForgePlatformHelper.java
+index 14de640..7636e43 100644
+--- a/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/platform/NeoForgePlatformHelper.java
++++ b/neoforge/src/main/java/io/github/jason13official/more_beautiful_torches/platform/NeoForgePlatformHelper.java
+@@ -4,6 +4,7 @@ import io.github.jason13official.more_beautiful_torches.platform.services.IPlatf
+ import java.nio.file.Path;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.CreativeModeTab.Builder;
++import net.minecraft.world.item.CreativeModeTabs;
+ import net.neoforged.fml.ModList;
+ import net.neoforged.fml.loading.FMLLoader;
+ 
+@@ -36,6 +37,6 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
+   @Override
+   public Builder tabBuilder() {
+ 
+-    return CreativeModeTab.builder();
++    return CreativeModeTab.builder().withTabsBefore(CreativeModeTabs.SPAWN_EGGS);
+   }
+ }
+\ No newline at end of file
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 34cb3ec..0caeb81 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -22,7 +22,7 @@ issueTrackerURL="${mod_url}/issues" #optional
+ [[dependencies.${mod_id}]] #optional
+     modId = "neoforge" #mandatory
+     type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+-    versionRange = "[${neoforge_version},)" #mandatory
++    versionRange = "[26.4,)" #mandatory
+     ordering = "NONE" # The order that this dependency should load in relation to your mod, required to be either 'BEFORE' or 'AFTER' if the dependency is not mandatory
+     side = "BOTH" # Side this dependency is applied on - 'BOTH', 'CLIENT' or 'SERVER'
+ 
+@@ -33,13 +33,6 @@ issueTrackerURL="${mod_url}/issues" #optional
+     ordering = "NONE"
+     side = "BOTH"
+ 
+-[[dependencies.${mod_id}]]
+-    modId = "monolib"
+-    type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+-    versionRange = "[0,)"
+-    ordering = "NONE"
+-    side = "BOTH"
+-
+ # Features are specific properties of the game environment, that you may want to declare you require. This example declares
+ # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
+ # stop your mod loading on the server for example.
+diff --git a/neoforge/src/main/resources/more_beautiful_torches.neoforge.mixins.json b/neoforge/src/main/resources/more_beautiful_torches.neoforge.mixins.json
+index b8a063b..060631e 100644
+--- a/neoforge/src/main/resources/more_beautiful_torches.neoforge.mixins.json
++++ b/neoforge/src/main/resources/more_beautiful_torches.neoforge.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "io.github.jason13official.more_beautiful_torches.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [],
+   "client": [
+     "NeoForgeTitleScreenMixin"
+diff --git a/settings.gradle b/settings.gradle
+index eb246f1..bf50b83 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -23,5 +23,4 @@ plugins {
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = rootProject.projectDir.getName()
+ include('common')
+-include('fabric')
+ include('neoforge')
