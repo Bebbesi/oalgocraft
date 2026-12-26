@@ -43,11 +43,11 @@ public static class AotCacheService
     public static string GetCacheDirectory(string serverDirectory) =>
         Path.Combine(serverDirectory, ".oalgo-aot");
 
-    public static ServerAotPlan Prepare(string serverDirectory, string resolvedJava, string argsFile)
+    public static ServerAotPlan Prepare(string serverDirectory, string resolvedJava, string argsFile, int knownJavaMajor = 0)
     {
         try
         {
-            var javaMajor = ReadJavaMajorFromRelease(resolvedJava);
+            var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : ReadJavaMajorFromRelease(resolvedJava);
             var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
             var userJvmLines = ReadActiveJvmArgs(userJvmArgsPath);
             var hasConflictingFlags = HasConflictingJvmFlags(userJvmLines);
