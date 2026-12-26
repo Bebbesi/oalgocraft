@@ -1,5 +1,7 @@
 package com.oalgocraft.client.jei;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.slf4j.Logger;
@@ -7,17 +9,22 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Lowers {@code JEI-AsyncStart} worker thread priority to {@link Thread#MIN_PRIORITY},
- * aborts plugin callbacks after client disconnect (all core counts), and paces heavy
- * plugin indexing callbacks on low-core PCs (&lt;= 8 logical cores) so world-join chunk
- * meshing and the integrated server thread are never starved.
+ * aborts plugin callbacks immediately on client disconnect / cancellation (all core counts),
+ * and paces heavy plugin indexing callbacks on low-core PCs (&lt;= 8 logical cores) so
+ * world-join chunk meshing and the integrated server thread are never starved.
  */
 public final class JeiAsyncPacer {
     private static final Logger LOGGER = LoggerFactory.getLogger(JeiAsyncPacer.class);
     public static final String ASYNC_THREAD_NAME = "JEI-AsyncStart";
+    private static final String OALGO_JEI_ASYNC_START_CLASS = "mezz.jei.library.startup.OalgoJeiAsyncStart";
     private static final int DEFAULT_PACE_CORES = 8;
     private static final long DEFAULT_PACE_MS = 25L;
     private static final long DEFAULT_SLOW_PLUGIN_MS = 50L;
     private static volatile BooleanSupplier worldActiveSupplier = JeiAsyncPacer::isClientWorldActive;
+    private static volatile Runnable cancelHook = JeiAsyncPacer::cancelJeiAsyncStartReflective;
+    private static volatile BooleanSupplier externalAbortedSupplier = JeiAsyncPacer::isJeiAsyncStartAbortedReflective;
+    private static volatile Class<?> cachedAsyncStartClass;
+    private static volatile boolean asyncStartLookupDone;
 
     private JeiAsyncPacer() {}
 
@@ -25,8 +32,108 @@ public final class JeiAsyncPacer {
         worldActiveSupplier = supplier != null ? supplier : JeiAsyncPacer::isClientWorldActive;
     }
 
+    static void setCancelHookForTest(Runnable hook) {
+        cancelHook = hook != null ? hook : JeiAsyncPacer::cancelJeiAsyncStartReflective;
+    }
+
+    static void setExternalAbortedSupplierForTest(BooleanSupplier supplier) {
+        externalAbortedSupplier = supplier != null ? supplier : JeiAsyncPacer::isJeiAsyncStartAbortedReflective;
+    }
+
+    /**
+     * Signals {@code JEI-AsyncStart} cancellation immediately (e.g. from {@code Minecraft.disconnect} HEAD),
+     * before {@code mc.level}, {@code mc.player}, or {@code mc.getConnection()} are cleared.
+     */
+    public static void cancelAsyncStart() {
+        try {
+            cancelHook.run();
+        } catch (Throwable t) {
+            LOGGER.debug("[OalgoCraft] Failed to signal {} cancellation: {}", ASYNC_THREAD_NAME, t.toString());
+        }
+    }
+
     static boolean isWorldActive() {
         return worldActiveSupplier.getAsBoolean();
+    }
+
+    static boolean isCancelledOrDisconnected() {
+        if (externalAbortedSupplier.getAsBoolean()) {
+            return true;
+        }
+        return !isWorldActive();
+    }
+
+    private static Class<?> resolveAsyncStartClass() {
+        if (asyncStartLookupDone) {
+            return cachedAsyncStartClass;
+        }
+        try {
+            Class<?> cls = Class.forName(OALGO_JEI_ASYNC_START_CLASS);
+            cachedAsyncStartClass = cls;
+            asyncStartLookupDone = true;
+            return cls;
+        } catch (ClassNotFoundException ignored) {
+            asyncStartLookupDone = true;
+            return null;
+        } catch (LinkageError t) {
+            LOGGER.debug("[OalgoCraft] Could not resolve {}: {}", OALGO_JEI_ASYNC_START_CLASS, t.toString());
+            asyncStartLookupDone = true;
+            return null;
+        }
+    }
+
+    private static void cancelJeiAsyncStartReflective() {
+        if (cancelTarget(resolveAsyncStartClass())) {
+            LOGGER.debug("[OalgoCraft] Signalled {}.cancel() on disconnect", ASYNC_THREAD_NAME);
+        }
+    }
+
+    static boolean cancelTarget(Class<?> asyncStartClass) {
+        if (asyncStartClass == null) {
+            return false;
+        }
+        try {
+            Method cancel = asyncStartClass.getMethod("cancel");
+            cancel.invoke(null);
+            return true;
+        } catch (NoSuchMethodException ignored) {
+            // Fall through to setting CANCELLED field if present.
+        } catch (Throwable t) {
+            LOGGER.debug("[OalgoCraft] Failed invoking {}.cancel(): {}", asyncStartClass.getSimpleName(), t.toString());
+            return false;
+        }
+        try {
+            Field cancelledField = asyncStartClass.getField("CANCELLED");
+            cancelledField.setBoolean(null, true);
+            return true;
+        } catch (Throwable t) {
+            LOGGER.debug("[OalgoCraft] Failed setting {}.CANCELLED: {}", asyncStartClass.getSimpleName(), t.toString());
+            return false;
+        }
+    }
+
+    private static boolean isJeiAsyncStartAbortedReflective() {
+        return isTargetAborted(resolveAsyncStartClass());
+    }
+
+    static boolean isTargetAborted(Class<?> asyncStartClass) {
+        if (asyncStartClass == null) {
+            return false;
+        }
+        try {
+            Field cancelledField = asyncStartClass.getField("CANCELLED");
+            if (cancelledField.getBoolean(null)) {
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Method isAborted = asyncStartClass.getMethod("isAborted");
+            Object result = isAborted.invoke(null);
+            return result instanceof Boolean b && b;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private static boolean isClientWorldActive() {
@@ -80,8 +187,8 @@ public final class JeiAsyncPacer {
         final long paceMs = pace ? configuredPaceMs() : 0L;
         final long slowThresholdNs = pace ? configuredSlowPluginMs() * 1_000_000L : 0L;
         return plugin -> {
-            if (isAsyncJeiThread(Thread.currentThread()) && !isWorldActive()) {
-                LOGGER.debug("[OalgoCraft] Skipping {} plugin callback '{}' after client disconnect",
+            if (isAsyncJeiThread(Thread.currentThread()) && isCancelledOrDisconnected()) {
+                LOGGER.debug("[OalgoCraft] Skipping {} plugin callback '{}' after client disconnect or cancellation",
                         ASYNC_THREAD_NAME, title);
                 return;
             }
@@ -89,7 +196,7 @@ public final class JeiAsyncPacer {
             try {
                 delegate.accept(plugin);
             } finally {
-                if (pace && isAsyncJeiThread(Thread.currentThread())) {
+                if (pace && isAsyncJeiThread(Thread.currentThread()) && !isCancelledOrDisconnected()) {
                     long elapsedNs = System.nanoTime() - startNs;
                     if (elapsedNs >= slowThresholdNs) {
                         paceOnce(paceMs);
@@ -104,7 +211,7 @@ public final class JeiAsyncPacer {
     public static void paceBetweenPhasesIfAsync() {
         Thread cur = Thread.currentThread();
         if (shouldPace(Runtime.getRuntime().availableProcessors(), configuredPaceCores(), isAsyncJeiThread(cur))
-                && isWorldActive()) {
+                && !isCancelledOrDisconnected()) {
             paceOnce(configuredPaceMs());
         }
     }
