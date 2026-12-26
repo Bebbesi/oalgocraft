@@ -1,0 +1,58 @@
+---
+navigation:
+  title: Electrical Age
+  icon: oalgocraft:voltaic_alloy_ingot
+  position: 0
+item_ids:
+  - oalgocraft:voltaic_alloy_ingot
+  - oalgocraft:relic_electrical
+  - oalgocraft:attunement_age09
+---
+
+# <Color id="oalgocraft:accent">Age IX — Electrical Age</Color>
+
+<Row gap="8" alignItems="center">
+  <ItemImage id="oalgocraft:voltaic_alloy_ingot" scale="2.5" />
+  <Column>
+    **Voltaic Alloy** bridges kinetic industry and true high-voltage engineering. In this Age you replace shafts and belts with **FE power grids**, build your first **digital storage network**, enter **The Voltaic Wastes** (`oalgocraft:age09`), and defeat the **Forgotten Guardian** in the Undergarden Catacombs.
+  </Column>
+</Row>
+
+## Unlocked Technology & Workshops
+
+All major electrical, storage, and logistics mods open at Age 9:
+
+<ItemGrid>
+  <ItemIcon id="powah:energy_cell_basic" />
+  <ItemIcon id="powah:energizing_orb" />
+  <ItemIcon id="enderio:alloy_smelter" />
+  <ItemIcon id="refinedstorage:controller" />
+  <ItemIcon id="oritech:assembler" />
+  <ItemIcon id="functionalstorage:storage_controller" />
+  <ItemIcon id="toms_storage:crafting_terminal" />
+  <ItemIcon id="pipez:universal_pipe" />
+  <ItemIcon id="modularrouters:modular_router" />
+  <ItemIcon id="chunkloaders:single_chunk_loader" />
+</ItemGrid>
+
+- **Power & Energy:** Powah, Create Crafts & Additions, Create: New Age, Immersive Technology, and Pipez energy pipes.
+- **Machines & Processing:** Ender IO, Oritech, Easy Mob Farm, and More Immersive Wires.
+- **Storage & Logistics:** Refined Storage 2, Tom's Storage, Functional Storage, Modular Routers, Chunk Loaders, Building Gadgets 2, and Simple Magnets.
+- *(Note: PneumaticCraft unlocked earlier at Age 8, so pressurized air lines can already feed your Age 9 factories.)*
+
+## Chapter Overview
+
+| Chapter | Focus | Key Milestones |
+| --- | --- | --- |
+| [1. Starter Power & Cables](01_start_and_power.md) | FE grid fundamentals | `a09_start`, `a09_field_kit`, Energy Cell, Furnator, Redstone, Solar, Energizing Orb |
+| [2. Voltaic Alloy & Gear](02_voltaic_alloy_and_gear.md) | Signature metal & armor | 4x Voltaic Alloy, 5 tools, 4 armor pieces, optional Spear & rations |
+| [3. Digital Storage & Logistics](03_storage_and_logistics.md) | Unified item networks | Refined Storage Controller, Crafting Grid, drawers, pipes, routers |
+| [4. Ender IO & Oritech](04_enderio_and_oritech.md) | High-tier workshops | Energetic Alloy, Alloy Smelter, SAG Mill, Oritech cores & machines |
+| [5. Voltaic Wastes & Boss](05_voltaic_wastes_and_boss.md) | Attunement & combat | Age 9 Attunement, `oalgocraft:age09`, Forgotten Guardian |
+| [6. Electrical Relic & Next Age](06_relic_and_next_age.md) | Chapter seal & prep | Electrical Age Relic (kept!), Age 10 unlock & Atomic checklist |
+
+## Relic Reminder
+
+The <ItemLink id="oalgocraft:relic_electrical" /> is **not consumed** when completing the chapter seal (`a09_complete`). Store every Age relic safely in a locked chest or your Refined Storage system—you will need **all 16 relics** to finish Age 16.
+
+<SubPages icons={true} />

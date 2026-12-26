@@ -1,0 +1,58 @@
+---
+navigation:
+  title: Età Elettrica
+  icon: oalgocraft:voltaic_alloy_ingot
+  position: 0
+item_ids:
+  - oalgocraft:voltaic_alloy_ingot
+  - oalgocraft:relic_electrical
+  - oalgocraft:attunement_age09
+---
+
+# <Color id="oalgocraft:accent">Età IX — Età Elettrica</Color>
+
+<Row gap="8" alignItems="center">
+  <ItemImage id="oalgocraft:voltaic_alloy_ingot" scale="2.5" />
+  <Column>
+    La **Lega Voltaica** unisce l'industria cinetica alla vera ingegneria ad alta tensione. In questa Età sostituisci alberi e cinghie con **reti elettriche FE**, costruisci il tuo primo **archivio digitale**, esplori le **Lande Voltaiche** (`oalgocraft:age09`) e affronti il **Guardiano Dimenticato** nelle Catacombe dell'Undergarden.
+  </Column>
+</Row>
+
+## Tecnologie e Officine Sbloccate
+
+Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviazione e logistica:
+
+<ItemGrid>
+  <ItemIcon id="powah:energy_cell_basic" />
+  <ItemIcon id="powah:energizing_orb" />
+  <ItemIcon id="enderio:alloy_smelter" />
+  <ItemIcon id="refinedstorage:controller" />
+  <ItemIcon id="oritech:assembler" />
+  <ItemIcon id="functionalstorage:storage_controller" />
+  <ItemIcon id="toms_storage:crafting_terminal" />
+  <ItemIcon id="pipez:universal_pipe" />
+  <ItemIcon id="modularrouters:modular_router" />
+  <ItemIcon id="chunkloaders:single_chunk_loader" />
+</ItemGrid>
+
+- **Energia e Reti:** Powah, Create Crafts & Additions, Create: New Age, Immersive Technology e cavi Pipez.
+- **Macchinari e Lavorazioni:** Ender IO, Oritech, Easy Mob Farm e More Immersive Wires.
+- **Archiviazione e Logistica:** Refined Storage 2, Tom's Storage, Functional Storage, Modular Routers, Chunk Loaders, Building Gadgets 2 e Simple Magnets.
+- *(Nota: PneumaticCraft è già sbloccata dall'Età 8, quindi puoi integrare fin da subito linee ad aria compressa nelle nuove officine.)*
+
+## Indice dei Capitoli
+
+| Capitolo | Tema | Tappe Principali |
+| --- | --- | --- |
+| [1. Energia e Cavi Base](01_start_and_power.md) | Basi della rete FE | `a09_start`, `a09_field_kit`, Cella Energetica, Furnator, Pietrarossa, Solare, Sfera Energizzante |
+| [2. Lega Voltaica ed Equipaggiamento](02_voltaic_alloy_and_gear.md) | Metallo chiave e armatura | 4 Lingotti di Lega Voltaica, 5 utensili, armatura completa, Lancia e razioni facoltative |
+| [3. Archivio Digitale e Logistica](03_storage_and_logistics.md) | Reti oggetti unificate | Controller Refined Storage, Griglia di Crafting, cassetti, tubi e router |
+| [4. Ender IO e Oritech](04_enderio_and_oritech.md) | Officine avanzate | Lega Energetica, Alloy Smelter, SAG Mill, nuclei e macchine Oritech |
+| [5. Lande Voltaiche e Boss](05_voltaic_wastes_and_boss.md) | Sintonizzazione e duello | Sintonizzazione Età 9, `oalgocraft:age09`, Guardiano Dimenticato |
+| [6. Reliquia e Prossima Età](06_relic_and_next_age.md) | Sigillo e preparazione | Reliquia dell'Età Elettrica (conservata!), sblocco Età 10 e scorte atomiche |
+
+## Nota sulle Reliquie
+
+La <ItemLink id="oalgocraft:relic_electrical" /> **non viene consumata** quando completi il sigillo del capitolo (`a09_complete`). Conservala al sicuro in un baule dedicato o nella rete Refined Storage: ti serviranno **tutte e 16 le reliquie** per chiudere l'Età 16.
+
+<SubPages icons={true} />

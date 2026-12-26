@@ -1,0 +1,66 @@
+---
+navigation:
+  title: Tinkers' e Utilità
+  parent: index.md
+  position: 40
+  icon: tconstruct:smeltery_controller
+item_ids:
+  - tconstruct:smeltery_controller
+  - tconstruct:seared_bricks
+  - tconstruct:crafting_station
+  - tconstruct:materials_and_you
+  - sophisticatedbackpacks:iron_backpack
+  - easy_villagers:trader
+  - explorerscompass:explorerscompass
+  - naturescompass:naturescompass
+---
+
+# 4. Tinkers' e Utilità
+
+Oltre al ferro vanilla, l'**Età 5** sblocca mod eccellenti per migliorare strumenti, zaini, commerci ed esplorazione. Investire venti minuti qui ti farà risparmiare ore in tutto il resto del modpack.
+
+## Tinkers' Construct (`tconstruct`)
+
+Inizia creando una <ItemLink id="tconstruct:crafting_station" /> (collegata al baule adiacente) e consultando <ItemLink id="tconstruct:materials_and_you" />.
+
+Per costruire una prima **Smeltery** compatta, cuoci grout (argilla, sabbia e ghiaia) in <ItemLink id="tconstruct:seared_bricks" /> e assembla:
+
+- Un <ItemLink id="tconstruct:seared_heater" /> + <ItemLink id="tconstruct:seared_melter" /> per leghe veloci iniziali
+- Oppure una vera <ItemLink id="tconstruct:smeltery_controller" /> con <ItemLink id="tconstruct:seared_faucet" />, <ItemLink id="tconstruct:seared_table" /> e <ItemLink id="tconstruct:seared_basin" />
+
+<RecipeFor id="tconstruct:seared_bricks" />
+
+> **Consiglio:** Gli strumenti di Tinkers' non si distruggono mai a durabilità zero: si rompono e si riparano col materiale base! Consulta <ItemLink id="tconstruct:puny_smelting" /> e <ItemLink id="tconstruct:mighty_smelting" /> per le leghe.
+
+## Più Spazio e Fornaci Veloci
+
+- **Sophisticated Backpacks (Ferro):** Potenzia lo zaino in <ItemLink id="sophisticatedbackpacks:iron_backpack" /> per sbloccare potenziamenti magnete, raccolta, compattazione, fusione automatica e serbatoi.
+  <RecipeFor id="sophisticatedbackpacks:iron_backpack" />
+- **Iron Furnaces:** Tutti i livelli Ferro, Oro, Diamante e Smeraldo si sbloccano nell'Età 5. Una fornace di Diamante svuota intere casse in pochi secondi.
+- **Easy Villagers:** Il blocco <ItemLink id="easy_villagers:trader" /> ospita gli abitanti in sicurezza alla base, perfetto per cercare Ripristino (Mending) e libri incantati senza costruire enormi padiglioni.
+  <RecipeFor id="easy_villagers:trader" />
+
+## Bussole da Esplorazione
+
+- <ItemLink id="explorerscompass:explorerscompass" /> — individua le **strutture sbloccate fino alla tua Età attuale** (come `mowziesmobs:frostmaw_spawn`!). Le strutture di Età 6+ restano nascoste dal blocco server finché non avanzi.
+- <ItemLink id="naturescompass:naturescompass" /> — trova biomi specifici nell'Overworld (comodissima per le pianure innevate dove dorme il Frostmaw!).
+
+<ItemGrid>
+  <ItemIcon id="tconstruct:crafting_station" />
+  <ItemIcon id="tconstruct:seared_bricks" />
+  <ItemIcon id="tconstruct:smeltery_controller" />
+  <ItemIcon id="sophisticatedbackpacks:iron_backpack" />
+  <ItemIcon id="easy_villagers:trader" />
+  <ItemIcon id="explorerscompass:explorerscompass" />
+  <ItemIcon id="naturescompass:naturescompass" />
+</ItemGrid>
+
+## Altre Mod Sbloccate Qui
+
+- **Alex's Caves (`alexscaves`):** Grotte anomale sotterranee esplorabili con le Cave Tablets sulla <ItemLink id="alexscaves:spelunkery_table" /> (i contenuti nucleari restano bloccati fino all'Età 10!).
+- **Artifacts (`artifacts`):** Cimeli rari nei dungeon come <ItemLink id="artifacts:umbrella" /> e <ItemLink id="artifacts:scarf_of_invisibility" />.
+- **Garnished (`garnished`):** Cibi ricchi e blocchi decorativi.
+
+## Prossimo Passo
+
+Lascia l'Overworld alla scoperta delle isole volanti e dei boschi crepuscolari in [Aether e Foresta del Crepuscolo](05_aether_and_twilight.md).

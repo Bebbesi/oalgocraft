@@ -1,0 +1,75 @@
+---
+navigation:
+  title: 2. Equipaggiamento in Lega Dimensionale
+  parent: index.md
+  position: 20
+  icon: oalgocraft:dimensional_chestplate
+item_ids:
+  - oalgocraft:dimensional_pickaxe
+  - oalgocraft:dimensional_axe
+  - oalgocraft:dimensional_shovel
+  - oalgocraft:dimensional_hoe
+  - oalgocraft:dimensional_sword
+  - oalgocraft:dimensional_spear
+  - oalgocraft:dimensional_helmet
+  - oalgocraft:dimensional_chestplate
+  - oalgocraft:dimensional_leggings
+  - oalgocraft:dimensional_boots
+  - advancednetherite:netherite_diamond_ingot
+  - advancednetherite:netherite_emerald_ingot
+  - minecraft:enchanted_golden_apple
+---
+
+# 2. Equipaggiamento in Lega Dimensionale
+
+La Lega Dimensionale incrementa durabilità, velocità, punti armatura e resistenza al contraccolpo rispetto all'Oro Celeste: tutti e nove i pezzi principali sono obbligatori per `a14_complete`.
+
+## Statistiche del grado
+
+| Statistica | Lega Dimensionale (Età 14) |
+| --- | --- |
+| Durabilità utensili | **2.590** |
+| Durabilità armatura | **2.280** |
+| Velocità di scavo | **12,2** (grado Netherite) |
+| Incantabilità | **31** |
+| Armatura (E / C / G / S) | **5 / 8 / 9 / 5** (27 totali) |
+| Tenacia / Resistenza contraccolpo | **3,2** / **0,28** per pezzo |
+
+## Utensili e armi obbligatorie
+
+- **`a14_pickaxe`** — <ItemLink id="oalgocraft:dimensional_pickaxe" /> (danno 6,55).
+- **`a14_axe`** — <ItemLink id="oalgocraft:dimensional_axe" /> (apre la linea d'armatura).
+- **`a14_shovel`** — <ItemLink id="oalgocraft:dimensional_shovel" />.
+- **`a14_hoe`** — <ItemLink id="oalgocraft:dimensional_hoe" /> (parte da `a14_field_kit`).
+- **`a14_sword`** — <ItemLink id="oalgocraft:dimensional_sword" /> (danno 8,55, velocità 1,925; premia con una <ItemLink id="minecraft:enchanted_golden_apple" />!).
+- *(Facoltativa)* **`a14_spear`** — <ItemLink id="oalgocraft:dimensional_spear" /> (danno 7,75).
+
+<ItemGrid>
+  <ItemIcon id="oalgocraft:dimensional_pickaxe" />
+  <ItemIcon id="oalgocraft:dimensional_axe" />
+  <ItemIcon id="oalgocraft:dimensional_shovel" />
+  <ItemIcon id="oalgocraft:dimensional_hoe" />
+  <ItemIcon id="oalgocraft:dimensional_sword" />
+  <ItemIcon id="oalgocraft:dimensional_spear" />
+</ItemGrid>
+
+## Armatura obbligatoria
+
+Forgia in sequenza a partire da **`a14_axe`**:
+
+1. **`a14_helmet`** — <ItemLink id="oalgocraft:dimensional_helmet" />
+2. **`a14_chestplate`** — <ItemLink id="oalgocraft:dimensional_chestplate" /> (premia con una <ItemLink id="minecraft:enchanted_golden_apple" />)
+3. **`a14_leggings`** — <ItemLink id="oalgocraft:dimensional_leggings" />
+4. **`a14_boots`** — <ItemLink id="oalgocraft:dimensional_boots" /> (con la spada sblocca **`a14_age_boss`**!)
+
+<ItemGrid>
+  <ItemIcon id="oalgocraft:dimensional_helmet" />
+  <ItemIcon id="oalgocraft:dimensional_chestplate" />
+  <ItemIcon id="oalgocraft:dimensional_leggings" />
+  <ItemIcon id="oalgocraft:dimensional_boots" />
+</ItemGrid>
+
+## Note aggiuntive (`a14_farm` e Advanced Netherite)
+
+- *(Facoltativa)* **`a14_farm`** richiede una <ItemLink id="minecraft:enchanted_golden_apple" /> (ne ricevi già da `a14_sword` e `a14_chestplate`!) e assegna **2×** essenza Supremium.
+- Anche **Advanced Netherite** (<ItemLink id="advancednetherite:netherite_emerald_ingot" />, <ItemLink id="advancednetherite:netherite_diamond_ingot" />) si sblocca qui, utile per set specializzati con bonus passivi contro enderman o phantom.

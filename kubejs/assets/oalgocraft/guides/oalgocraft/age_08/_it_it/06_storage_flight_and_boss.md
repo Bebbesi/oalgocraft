@@ -1,0 +1,60 @@
+---
+navigation:
+  title: Archivi, Volo e Wroughtnaut
+  parent: index.md
+  position: 60
+  icon: mowziesmobs:wrought_axe
+item_ids:
+  - storagedrawers:oak_full_drawers_1
+  - storagedrawers:controller
+  - sophisticatedstorage:basic_tier_upgrade
+  - immersive_aircraft:airship
+  - immersive_aircraft:biplane
+  - vs_eureka:oak_ship_helm
+  - vs_eureka:balloon
+  - mowziesmobs:wrought_axe
+---
+
+# 6. Archivi, Volo e Wroughtnaut
+
+Con le fabbriche attive, razionalizza i depositi di massa, spicca il volo con aerei o dirigibili e sconfiggi il **boss obbligatorio dell'Età 8**.
+
+## Archiviazione Industriale
+
+- **Storage Drawers:** Raccogli grandi quantità di pietra, ferro, rame e ottone in <ItemLink id="storagedrawers:oak_full_drawers_1" /> collegati a un <ItemLink id="storagedrawers:controller" /> — imbuti e scivoli Create possono scaricare tutto da un'unica faccia!
+- **Sophisticated Storage:** Applica <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> a bauli e barili per aggiungere compattazione, filtro e capienza extra direttamente nei tuoi magazzini!
+
+## Aerei e Aeronavi
+
+- **Immersive Aircraft:** Costruisci un <ItemLink id="immersive_aircraft:airship" /> o un rapido <ItemLink id="immersive_aircraft:biplane" /> a carbone per esplorare dall'alto e cercare le Camere di Ferro.
+- **Valkyrien Skies / Eureka:** Crea la tua nave volante con un <ItemLink id="vs_eureka:oak_ship_helm" /> e blocchi <ItemLink id="vs_eureka:balloon" /> per trasportare basi mobili ovunque!
+
+<ItemGrid>
+  <ItemIcon id="storagedrawers:oak_full_drawers_1" />
+  <ItemIcon id="storagedrawers:controller" />
+  <ItemIcon id="sophisticatedstorage:basic_tier_upgrade" />
+  <ItemIcon id="immersive_aircraft:airship" />
+  <ItemIcon id="immersive_aircraft:biplane" />
+  <ItemIcon id="vs_eureka:oak_ship_helm" />
+</ItemGrid>
+
+## Boss Obbligatorio — Il Ferrous Wroughtnaut (`a08_age_boss`)
+
+<ItemImage id="mowziesmobs:wrought_axe" scale="2.5" />
+
+Sconfiggere il **Ferrous Wroughtnaut** (`mowziesmobs:ferrous_wroughtnaut`) è **obbligatorio** per completare l'Età 8 (`a08_age_boss` richiede `a08_sword` e `a08_boots`).
+
+### Trovare la Camera di Ferro
+
+Cerca **`mowziesmobs:wrought_chamber`** sottoterra (**ora visibile nella Explorer's Compass!**, di solito attorno a Y = 30..50). Avvicinati al cavaliere immobile nella sala di pietra per risvegliarlo.
+
+### Meccanica Chiave — Invulnerabilità Frontale!
+
+- **I colpi frontali non infliggono danni!** L'armatura devia frecce e attacchi frontali.
+- **Aspetta il fendente verticale:** Schiva di lato quando schianta la grande ascia a terra — **la lama resta incastrata per ~2 secondi**, scoprendo la sua **schiena vulnerabile**!
+- Scatta dietro di lui, colpisci **3–4 volte** con la <ItemLink id="oalgocraft:industrial_steel_sword" /> e arretra prima della sua spazzata circolare!
+- **Ricompensa:** Lascia l'indistruttibile <ItemLink id="mowziesmobs:wrought_axe" /> e il suo elmo; la missione regala anche **4** <ItemLink id="create:precision_mechanism" /> e **4 livelli XP**!
+
+## Prossimo Passo
+
+Porta il trofeo alla base e sigilla l'Età Industriale in [Reliquia e Prossima Età](07_relic_and_next_age.md).

@@ -1,0 +1,84 @@
+---
+navigation:
+  title: 6. Le 16 Reliquie e il Boss Finale
+  parent: index.md
+  position: 60
+  icon: oalgocraft:singularity_catalyst
+item_ids:
+  - oalgocraft:relic_primitive
+  - oalgocraft:relic_stone
+  - oalgocraft:relic_copper
+  - oalgocraft:relic_bronze
+  - oalgocraft:relic_iron
+  - oalgocraft:relic_medieval
+  - oalgocraft:relic_renaissance
+  - oalgocraft:relic_industrial
+  - oalgocraft:relic_electrical
+  - oalgocraft:relic_atomic
+  - oalgocraft:relic_futuristic
+  - oalgocraft:relic_cosmic
+  - oalgocraft:relic_divine
+  - oalgocraft:relic_dimensional
+  - oalgocraft:relic_oblivion
+  - oalgocraft:relic_singularity
+  - oalgocraft:singularity_catalyst
+  - oalgocraft:singularity_core
+  - minecraft:enchanted_golden_apple
+---
+
+# 6. Le 16 Reliquie e il Boss Finale
+
+Hai raggiunto il culmine di OalgoCraft. Riunisci ogni reliquia raccolta lungo l'intero viaggio per sigillare l'Età della Singolarità e risvegliare il guardiano supremo!
+
+## Sigillo del capitolo: Tutte le 16 Reliquie (`a16_complete`)
+
+Per prima cosa forgia <ItemLink id="oalgocraft:relic_singularity" /> (Nuclei della Singolarità e un Lingotto dell'Infinito):
+
+<RecipeFor id="oalgocraft:relic_singularity" fallbackText="Nuclei della Singolarità attorno a un Lingotto dell'Infinito." />
+
+Tieni nell'inventario **tutte e 16 le reliquie** contemporaneamente per completare **`a16_complete`** (**non consumate** dalla missione!):
+
+<ItemGrid>
+  <ItemIcon id="oalgocraft:relic_primitive" />
+  <ItemIcon id="oalgocraft:relic_stone" />
+  <ItemIcon id="oalgocraft:relic_copper" />
+  <ItemIcon id="oalgocraft:relic_bronze" />
+  <ItemIcon id="oalgocraft:relic_iron" />
+  <ItemIcon id="oalgocraft:relic_medieval" />
+  <ItemIcon id="oalgocraft:relic_renaissance" />
+  <ItemIcon id="oalgocraft:relic_industrial" />
+  <ItemIcon id="oalgocraft:relic_electrical" />
+  <ItemIcon id="oalgocraft:relic_atomic" />
+  <ItemIcon id="oalgocraft:relic_futuristic" />
+  <ItemIcon id="oalgocraft:relic_cosmic" />
+  <ItemIcon id="oalgocraft:relic_divine" />
+  <ItemIcon id="oalgocraft:relic_dimensional" />
+  <ItemIcon id="oalgocraft:relic_oblivion" />
+  <ItemIcon id="oalgocraft:relic_singularity" />
+</ItemGrid>
+
+**Ricompense della missione:**
+- <ItemLink id="oalgocraft:singularity_catalyst" />
+- Sblocco dello scontro finale (`/oalgocraft boss unlock @s`)
+- **+2 punti classe** e **11 livelli XP**
+
+## Scontro Finale: The Singularity (`a16_boss_victory`)
+
+> **ATTENZIONE — L'evocazione CONSUMA le reliquie!**
+> La missione `a16_complete` **non** consuma le reliquie, ma fare **clic destro** con il <ItemLink id="oalgocraft:singularity_catalyst" /> dentro `oalgocraft:age16` **consuma tutte e 16 le reliquie e il catalizzatore** per risvegliare il boss! Attivalo solo quando sei completamente pronto!
+
+### Profilo del boss (`cataclysm:ender_guardian` — *"The Singularity"*)
+
+| Attributo | Valore |
+| --- | --- |
+| Salute massima | **4.000 HP** |
+| Danno base | **60** |
+| Armatura / Tenacia | **30** / **20** |
+| Resistenza contraccolpo | **1,0** (immune al contraccolpo) |
+
+### Tattiche e bottino
+
+1. Raggiungi **`oalgocraft:age16`** con <ItemLink id="oalgocraft:attunement_age16" /> portando con te le 16 reliquie e il <ItemLink id="oalgocraft:singularity_catalyst" />.
+2. Equipaggia volo, set Singolarità o **Infinito / Draconico**, Totem dell'Infinito o Totem dell'Immortalità, Cosmic Meatballs e mele d'oro incantate.
+3. Resta mobile o in volo per evitare che gli urti gravitazionali ti spingano nel vuoto oltre il bordo dell'isola centrale.
+4. Sconfiggere **The Singularity** lascia un <ItemLink id="oalgocraft:singularity_core" /> senza scadenza e completa **`a16_boss_victory`** (**8×** <ItemLink id="minecraft:enchanted_golden_apple" /> e **25 livelli XP**). Complimenti: hai conquistato OalgoCraft!

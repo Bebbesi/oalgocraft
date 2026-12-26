@@ -1,0 +1,65 @@
+---
+navigation:
+  title: 4. Ender IO & Oritech
+  parent: index.md
+  position: 40
+  icon: enderio:alloy_smelter
+item_ids:
+  - enderio:energetic_alloy_ingot
+  - enderio:alloy_smelter
+  - enderio:sag_mill
+  - enderio:conduit
+  - enderio:basic_capacitor
+  - oritech:assembler
+  - oritech:pulverizer
+  - oritech:foundry
+  - oritech:centrifuge
+  - oritech:refinery
+  - oritech:nuclear_reactor_controller
+---
+
+# 4. Ender IO & Oritech
+
+## Ender IO — Energetic Alloy & Compact Conduits (`a09_research`)
+
+The mandatory research quest asks for **4x <ItemLink id="enderio:energetic_alloy_ingot" />** (rewards **4x <ItemLink id="enderio:basic_capacitor" />**). Completing `a09_boots` already hands you 4 ingots, and once your workshop is running you can smelt them freely inside an **<ItemLink id="enderio:alloy_smelter" />** from gold, redstone, and glowstone.
+
+<ItemGrid>
+  <ItemIcon id="enderio:grains_of_infinity" />
+  <ItemIcon id="enderio:alloy_smelter" />
+  <ItemIcon id="enderio:sag_mill" />
+  <ItemIcon id="enderio:basic_capacitor_bank" />
+  <ItemIcon id="enderio:conduit" />
+  <ItemIcon id="enderio:slice_and_splice" />
+  <ItemIcon id="enderio:soul_binder" />
+  <ItemIcon id="enderio:vibrant_alloy_ingot" />
+</ItemGrid>
+
+- **Starting out:** Set bedrock on fire (flint and steel) to collect **<ItemLink id="enderio:grains_of_infinity" />** for machine chassis.
+- **Core machines:** Build an **<ItemLink id="enderio:sag_mill" />** for ore crushing/byproducts and an **<ItemLink id="enderio:alloy_smelter" />** for <ItemLink id="enderio:conductive_alloy_ingot" />, <ItemLink id="enderio:pulsating_alloy_ingot" />, <ItemLink id="enderio:vibrant_alloy_ingot" />, and <ItemLink id="enderio:soularium_ingot" />.
+- **Capacitors & speed:** Upgrade machines from <ItemLink id="enderio:basic_capacitor" /> -> <ItemLink id="enderio:double_layer_capacitor" /> -> <ItemLink id="enderio:octadic_capacitor" />.
+- **Compact cabling:** Bundle items, fluids, energy, and redstone in a single block space using **<ItemLink id="enderio:conduit" />** plus <ItemLink id="enderio:conduit_binder" /> and <ItemLink id="enderio:conduit_probe" />.
+
+## Oritech — Modular High-Tech Processing
+
+Oritech introduces multi-core factories using upgradable machine cores (<ItemLink id="oritech:machine_core_2" /> up to <ItemLink id="oritech:machine_core_6" />) and reinforced plating (<ItemLink id="oritech:copper_reinforced_plating" />).
+
+<ItemGrid>
+  <ItemIcon id="oritech:pulverizer" />
+  <ItemIcon id="oritech:assembler" />
+  <ItemIcon id="oritech:foundry" />
+  <ItemIcon id="oritech:centrifuge" />
+  <ItemIcon id="oritech:refinery" />
+  <ItemIcon id="oritech:enderic_laser" />
+  <ItemIcon id="oritech:bedrock_extractor" />
+  <ItemIcon id="oritech:nuclear_reactor_controller" />
+</ItemGrid>
+
+- **Core alloys:** <ItemLink id="oritech:adamant_ingot" />, <ItemLink id="oritech:energite_ingot" />, <ItemLink id="oritech:duratium_ingot" />, and <ItemLink id="oritech:fluxite" /> power late-tier <ItemLink id="oritech:motor" />s, <ItemLink id="oritech:hand_drill" />, and <ItemLink id="oritech:chainsaw" />.
+- **Power options:** <ItemLink id="oritech:basic_generator" />, <ItemLink id="oritech:bio_generator" />, <ItemLink id="oritech:fuel_generator" />, <ItemLink id="oritech:lava_generator" />, and <ItemLink id="oritech:big_solar_panel" />—or scale into a modular <ItemLink id="oritech:nuclear_reactor_controller" /> later.
+
+## Other Age 9 Workshop Addons
+
+- **Create Electric Bridges:** Turn Create rotational stress directly into FE (and vice versa) with <ItemLink id="createaddition:alternator" />, <ItemLink id="createaddition:electric_motor" />, and <ItemLink id="createaddition:modular_accumulator" />, or use **Create: New Age** (<ItemLink id="create_new_age:carbon_brushes" /> & <ItemLink id="create_new_age:generator_coil" />).
+- **Immersive Technology:** High-capacity steam power via <ItemLink id="immersivetechnology:steam_turbine" />.
+- **Easy Mob Farm:** Capture mobs safely with <ItemLink id="easy_mob_farm:mob_capture_card" /> and run compact loot generators with <ItemLink id="easy_mob_farm:tier0_mob_farm_template" /> (reduces lag versus huge darkroom farms).
