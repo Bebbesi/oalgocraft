@@ -326,48 +326,6 @@
       ]
     },
     {
-      "id": "7EBE9D6003239E06",
-      "x": 16.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "primity:cast_iron_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "3928EC1A36A7D1E7"
-      ],
-      "tasks": [
-        {
-          "id": "1AF072D76D4EA36D",
-          "type": "item",
-          "item": {
-            "id": "primity:cast_iron_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "32C67709B68EE276",
-          "type": "xp",
-          "xp": 7
-        },
-        {
-          "id": "4785C28F8FB43B9D",
-          "type": "item",
-          "item": {
-            "id": "minecraft:torch",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
       "id": "2F7DA20208CBE5B0",
       "x": 0.0,
       "y": 3.0,
@@ -1518,50 +1476,8 @@
       ]
     },
     {
-      "id": "01EE6E520C107F9A",
-      "x": 8.0,
-      "y": 15.0,
-      "shape": "circle",
-      "icon": {
-        "id": "oritech:biosteel_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "631372574FF56317"
-      ],
-      "tasks": [
-        {
-          "id": "7390F200AA3F1D28",
-          "type": "item",
-          "item": {
-            "id": "oritech:biosteel_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "58609183B9455CCB",
-          "type": "xp",
-          "xp": 17
-        },
-        {
-          "id": "31DDE4E1FC849539",
-          "type": "item",
-          "item": {
-            "id": "minecraft:blaze_powder",
-            "count": 3
-          }
-        }
-      ]
-    },
-    {
       "id": "29178ACC37DC30DA",
-      "x": 10.0,
+      "x": 8.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1603,7 +1519,7 @@
     },
     {
       "id": "5BD56D9CB2B4C84E",
-      "x": 12.0,
+      "x": 10.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1645,7 +1561,7 @@
     },
     {
       "id": "695610CEA6BCDB21",
-      "x": 14.0,
+      "x": 12.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1687,7 +1603,7 @@
     },
     {
       "id": "1B29B9A615AD979B",
-      "x": 16.0,
+      "x": 14.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1723,6 +1639,48 @@
           "item": {
             "id": "minecraft:quartz",
             "count": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "396241FED1C7A133",
+      "x": 16.0,
+      "y": 15.0,
+      "shape": "circle",
+      "icon": {
+        "id": "undergarden:raw_froststeel",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "631372574FF56317"
+      ],
+      "tasks": [
+        {
+          "id": "2F53F14E0CAC784D",
+          "type": "item",
+          "item": {
+            "id": "undergarden:raw_froststeel",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "77C40D8F319748A4",
+          "type": "xp",
+          "xp": 17
+        },
+        {
+          "id": "1B59ADC5D3D36799",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
           }
         }
       ]
@@ -2818,8 +2776,50 @@
       ]
     },
     {
-      "id": "41C141914ADD0762",
+      "id": "53BA0E4485364C5C",
       "x": 4.0,
+      "y": 25.0,
+      "shape": "circle",
+      "icon": {
+        "id": "immersiveengineering:raw_nickel",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "55C25E844E243A98"
+      ],
+      "tasks": [
+        {
+          "id": "5061CD917A15F803",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:raw_nickel",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "565FCA9FE74F6373",
+          "type": "xp",
+          "xp": 21
+        },
+        {
+          "id": "2A27F2354201DE3A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "41C141914ADD0762",
+      "x": 6.0,
       "y": 25.0,
       "shape": "circle",
       "icon": {

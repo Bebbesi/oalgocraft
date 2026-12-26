@@ -36,7 +36,7 @@ Welcome to the **Bronze Age** — the culmination of early metallurgy. By alloyi
 | **Bronze** | <ItemLink id="bronze:bronze_ingot" />, <ItemLink id="bronze:bronze_block" />, knives, sickles, and <ItemLink id="bronze:bronze_horse_armor" /> |
 | **Productive Bees** | <ItemLink id="productivebees:advanced_oak_beehive" />, <ItemLink id="productivebees:expansion_box_oak" />, bee cages, and <ItemLink id="productivebees:centrifuge" /> |
 | **The Bumblezone** | Giant honey dimension entered with an <ItemLink id="minecraft:ender_pearl" /> — best honeycomb source before Age 5 shears! |
-| **Biomes O' Plenty & Atmospheric** | New forests, deserts, savannas, and flora (<ItemLink id="biomesoplenty:rose_quartz_chunk" />, <ItemLink id="atmospheric:aloe_leaves" />) |
+| **Biomes O' Plenty & Atmospheric** | New forests, deserts, savannas, and flora (<ItemLink id="atmospheric:aloe_leaves" />) |
 | **Dungeons Arise** | Selected grand structures packed with early guild-tier loot |
 
 ## Recovering This Book
