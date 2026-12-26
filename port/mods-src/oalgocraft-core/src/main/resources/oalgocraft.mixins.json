@@ -82,6 +82,7 @@
     "ServerChunkCacheFastMixin",
     "ServerChunkCacheMixin",
     "ServerLevelDifficultyDeadlockMixin",
+    "ServerLevelWeatherCycleMixin",
     "SfmTestBarrelTankBlockMixin",
     "SharedZipFileAccessAccessor",
     "TfmgEngineBlockStatesMixin",
