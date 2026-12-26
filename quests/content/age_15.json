@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 245
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_15",
+            "minecraft:item_model": "oalgocraft:age_book_15"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a15_field_kit"
+        "a15_signature_material"
       ],
       "icon": "oalgocraft:abyssal_hoe",
       "tasks": [
@@ -371,7 +380,7 @@
       ],
       "description_it": [
         "Inizia il set d'armatura Abissale proteggendo la testa contro titani antichi e signori dell'Oblio.",
-        "Completare tutti e quattro i pezzi Abissale prepara alla prova del capitolo."
+        "Completare tutti e quattro i pezzi Abissali prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -557,12 +566,12 @@
       "subtitle": "Optional Supplies · Age of Oblivion",
       "subtitle_it": "Scorte Facoltative · Età dell'Oblio",
       "description": [
-        "Stock proper Age of Oblivion rations to sustain long outings through cataclysmic arenas and shadowed keeps.",
-        "Balanced meals grant stronger Nourished buffs when facing ancient titans and oblivion lords."
+        "Hunt an Ender Golem inside Cataclysm's Ruined Citadel (in the End) to claim a Void Core.",
+        "Void Cores are key components for crafting Cataclysm's void-forged weaponry."
       ],
       "description_it": [
-        "Prepara provviste dell'Età dell'Oblio per sostenere lunghe uscite tra arene cataclismatiche e fortezze d'ombra.",
-        "Pasti variati potenziano i bonus di Nourished contro titani antichi e signori dell'Oblio."
+        "Sconfiggi un Ender Golem nella Cittadella in Rovina di Cataclysm (nell'End) per ottenere un Nucleo del Vuoto.",
+        "I Nuclei del Vuoto servono a forgiare le armi del vuoto di Cataclysm."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -598,12 +607,12 @@
       "subtitle": "Optional Logistics · Age of Oblivion",
       "subtitle_it": "Logistica Facoltativa · Età dell'Oblio",
       "description": [
-        "Upgrade your workshop logistics with Age of Oblivion storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across cataclysmic arenas and shadowed keeps."
+        "Defeat Goety's Apostle boss to earn a Night Beacon, a secret occult artifact.",
+        "Place it atop a Nether Portal frame to summon perpetual night when desired."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età dell'Oblio.",
-        "Un archivio ordinato mantiene fluide le risorse tra arene cataclismatiche e fortezze d'ombra."
+        "Sconfiggi l'Apostolo di Goety per ottenere un Faro Notturno, antico manufatto occulto.",
+        "Posizionalo sopra una cornice del Portale del Nether per invocare la notte perpetua."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -639,12 +648,12 @@
       "subtitle": "Optional Automation · Age of Oblivion",
       "subtitle_it": "Automazione Facoltativa · Età dell'Oblio",
       "description": [
-        "Set up repeatable Age of Oblivion production to cut manual grinding.",
-        "Automating abyssal alloy workflows pays off across cataclysmic arenas and shadowed keeps."
+        "Craft a Mech Eye from redstone blocks, iron ingots, and an Eye of Ender.",
+        "Follow it to locate the Harbinger's Ancient Factory and farm Witherite."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età dell'Oblio per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a la lega abissale ripaga subito tra arene cataclismatiche e fortezze d'ombra."
+        "Forgia un Occhio Meccanico con blocchi di pietrarossa, lingotti di ferro e un Occhio di Ender.",
+        "Seguilo per trovare l'Antica Fabbrica dell'Harbinger e recuperare la Witherite."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -794,16 +803,16 @@
     },
     {
       "key": "a15_step_ignitium",
-      "title": "Forge ignitium",
-      "title_it": "Forgia l'ignitium",
+      "title": "Claim ignitium",
+      "title_it": "Ottieni l'ignitium",
       "subtitle": "Step 3/5 · Age of Oblivion",
       "subtitle_it": "Passo 3/5 · Età dell'Oblio",
       "description": [
-        "Defeat Ignis or temper blazing ashes to forge heat-proof Ignitium ingots.",
+        "Defeat Ignis in the Burning Arena to claim 3 heat-proof Ignitium ingots.",
         "Ignitium armor and blades withstand the fiercest assaults of the Oblivion Age."
       ],
       "description_it": [
-        "Sconfiggi Ignis o tempra le sue ceneri per forgiare lingotti di Ignitium.",
+        "Sconfiggi Ignis nell'Arena Ardente per ottenere 3 lingotti di Ignitium resistenti al calore.",
         "Armature e lame in Ignitium resistono agli assalti più feroci dell'Età dell'Oblio."
       ],
       "category": "Research",
@@ -816,10 +825,10 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Forge ignitium",
-          "title_it": "Forgia l'ignitium",
+          "title": "Claim ignitium",
+          "title_it": "Ottieni l'ignitium",
           "item": "cataclysm:ignitium_ingot",
-          "count": 4
+          "count": 3
         }
       ],
       "rewards": [
@@ -882,11 +891,11 @@
       "subtitle": "Step 5/5 · Age of Oblivion",
       "subtitle_it": "Passo 5/5 · Età dell'Oblio",
       "description": [
-        "Weave Goety Dark Fabric using ectoplasm and occult reagents for cursed robes.",
+        "Weave Goety Dark Fabric from string, lapis lazuli, and amethyst for cursed robes.",
         "Dark robes amplify soul-energy spells and protect against necrotic bosses."
       ],
       "description_it": [
-        "Tessi la Stoffa Oscura di Goety con ectoplasma e reagenti occulti per vesti maledette.",
+        "Tessi la Stoffa Oscura di Goety con cordicella, lapislazzuli e ametista per vesti maledette.",
         "Le vesti oscure potenziano gli incantesimi d'anima e proteggono dai boss necrotici."
       ],
       "category": "Research",
@@ -969,11 +978,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

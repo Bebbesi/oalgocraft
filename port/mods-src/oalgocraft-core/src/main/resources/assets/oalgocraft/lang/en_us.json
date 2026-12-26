@@ -1,0 +1,5 @@
+{
+  "message.oalgocraft.sealed_item": "Sealed until your Age unlocks it — you can store it for later, but cannot craft, equip, or use it yet.",
+  "tooltip.oalgocraft.requires_age": "Requires the %s",
+  "tooltip.oalgocraft.sealed_storage_hint": "Can be stored for later; cannot craft, equip, or use yet."
+}
