@@ -40,12 +40,12 @@ Abyssal gear pushes over 3,000 tool durability and 29 total armor points with he
 
 ## Mandatory Tools & Weapons
 
-- **`a15_pickaxe`** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (damage 6.9).
-- **`a15_axe`** — <ItemLink id="oalgocraft:abyssal_axe" /> (opens the armor line).
-- **`a15_shovel`** — <ItemLink id="oalgocraft:abyssal_shovel" />.
-- **`a15_hoe`** — <ItemLink id="oalgocraft:abyssal_hoe" /> (branches from `a15_field_kit`).
-- **`a15_sword`** — <ItemLink id="oalgocraft:abyssal_sword" /> (damage 8.9, speed 1.95; grants a Totem of Undying!).
-- *(Optional)* **`a15_spear`** — <ItemLink id="oalgocraft:abyssal_spear" /> (damage 8.1).
+- **Abyssal Pickaxe** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (damage 6.9).
+- **Abyssal Axe** — <ItemLink id="oalgocraft:abyssal_axe" /> (opens the armor line).
+- **Abyssal Shovel** — <ItemLink id="oalgocraft:abyssal_shovel" />.
+- **Abyssal Hoe** — <ItemLink id="oalgocraft:abyssal_hoe" /> (branches from **Attune a flame eye**).
+- **Abyssal Sword** — <ItemLink id="oalgocraft:abyssal_sword" /> (damage 8.9, speed 1.95; grants a Totem of Undying!).
+- *(Optional)* **Abyssal Spear** — <ItemLink id="oalgocraft:abyssal_spear" /> (damage 8.1).
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_pickaxe" />
@@ -58,12 +58,12 @@ Abyssal gear pushes over 3,000 tool durability and 29 total armor points with he
 
 ## Mandatory Armor Set
 
-Craft in sequence from **`a15_axe`**:
+Craft in sequence from **Abyssal Axe**:
 
-1. **`a15_helmet`** — <ItemLink id="oalgocraft:abyssal_helmet" />
-2. **`a15_chestplate`** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (rewards a Totem of Undying)
-3. **`a15_leggings`** — <ItemLink id="oalgocraft:abyssal_leggings" />
-4. **`a15_boots`** — <ItemLink id="oalgocraft:abyssal_boots" /> (pairs with the sword to unlock **`a15_ignis_trial`**!)
+1. **Abyssal Helmet** — <ItemLink id="oalgocraft:abyssal_helmet" />
+2. **Abyssal Chestplate** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (rewards a Totem of Undying)
+3. **Abyssal Leggings** — <ItemLink id="oalgocraft:abyssal_leggings" />
+4. **Abyssal Boots** — <ItemLink id="oalgocraft:abyssal_boots" /> (pairs with the sword to unlock **Defeat Ignis**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_helmet" />

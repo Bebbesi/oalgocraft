@@ -19,7 +19,7 @@ item_ids:
 
 Oltre al ferro vanilla, l'**Età 5** sblocca mod eccellenti per migliorare strumenti, zaini, commerci ed esplorazione. Investire venti minuti qui ti farà risparmiare ore in tutto il resto del modpack.
 
-## Tinkers' Construct (`tconstruct`)
+## Tinkers' Construct
 
 Inizia creando una <ItemLink id="tconstruct:crafting_station" /> (collegata al baule adiacente) e consultando <ItemLink id="tconstruct:materials_and_you" />.
 
@@ -42,7 +42,7 @@ Per costruire una prima **Smeltery** compatta, cuoci grout (argilla, sabbia e gh
 
 ## Bussole da Esplorazione
 
-- <ItemLink id="explorerscompass:explorerscompass" /> — individua le **strutture sbloccate fino alla tua Età attuale** (come `mowziesmobs:frostmaw_spawn`!). Le strutture di Età 6+ restano nascoste dal blocco server finché non avanzi.
+- <ItemLink id="explorerscompass:explorerscompass" /> — individua le **strutture sbloccate fino alla tua Età attuale** (come la tana del **Frostmaw**!). Le strutture di Età 6+ restano nascoste finché non avanzi.
 - <ItemLink id="naturescompass:naturescompass" /> — trova biomi specifici nell'Overworld (comodissima per le pianure innevate dove dorme il Frostmaw!).
 
 <ItemGrid>
@@ -57,9 +57,9 @@ Per costruire una prima **Smeltery** compatta, cuoci grout (argilla, sabbia e gh
 
 ## Altre Mod Sbloccate Qui
 
-- **Alex's Caves (`alexscaves`):** Grotte anomale sotterranee esplorabili con le Cave Tablets sulla <ItemLink id="alexscaves:spelunkery_table" /> (i contenuti nucleari restano bloccati fino all'Età 10!).
-- **Artifacts (`artifacts`):** Cimeli rari nei dungeon come <ItemLink id="artifacts:umbrella" /> e <ItemLink id="artifacts:scarf_of_invisibility" />.
-- **Garnished (`garnished`):** Cibi ricchi e blocchi decorativi.
+- **Alex's Caves:** Grotte anomale sotterranee esplorabili con le Cave Tablets sulla <ItemLink id="alexscaves:spelunkery_table" /> (i contenuti nucleari restano bloccati fino all'Età 10!).
+- **Artifacts:** Cimeli rari nei dungeon come <ItemLink id="artifacts:umbrella" /> e <ItemLink id="artifacts:scarf_of_invisibility" />.
+- **Garnished:** Cibi ricchi e blocchi decorativi.
 
 ## Prossimo Passo
 

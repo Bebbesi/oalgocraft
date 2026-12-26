@@ -18,14 +18,14 @@ item_ids:
 
 # 2. Calorite & Tier 2–4 Rockets
 
-*(Gating note: `config/oalgocraft/ages.json` unlocks Tier 2–4 rockets, Ostrum, Calorite, Netherite Space Suits, Jet Suits, and Mars/Venus/Mercury/Glacio at **Age 12**.)*
+*(Progression note: Tier 2–4 rockets, Ostrum, Calorite, Netherite Space Suits, Jet Suits, and Mars, Venus, Mercury, and Glacio all unlock at **Age 12**.)*
 
 ## Research & Aerospace Ladder
 
-1. **Refine calorite alloy (`a12_research`):** Present **4x <ItemLink id="ad_astra:calorite_ingot" />** (handed to you by completing `a12_boots`! Rewards 1x <ItemLink id="ae2:item_storage_cell_16k" />).
-2. **Refine desh (`a12_step_desh`):** Gather **8x <ItemLink id="ad_astra:desh_ingot" />** from the Moon's underground craters.
-3. **Build a tier 2 rocket (`a12_step_rocket_2`):** Assemble **1x <ItemLink id="ad_astra:tier_2_rocket" />** in the NASA Workbench using Desh plates, tanks, and engine (rewards 2x <ItemLink id="eternal_starlight:starlit_diamond" />). Unlocks **Mars**.
-4. **Refine ostrum (`a12_step_ostrum`):** Excavate **8x <ItemLink id="ad_astra:ostrum_ingot" />** deep beneath Mars (rewards 2x Starlit Diamonds). Upgrade to a **<ItemLink id="ad_astra:tier_3_rocket" />** to reach **Venus** and **Mercury**!
+1. **Refine calorite alloy:** Present **4x <ItemLink id="ad_astra:calorite_ingot" />** (handed to you by completing **Quantum Boots**! Rewards 1x <ItemLink id="ae2:item_storage_cell_16k" />).
+2. **Refine desh:** Gather **8x <ItemLink id="ad_astra:desh_ingot" />** from the Moon's underground craters.
+3. **Build a tier 2 rocket:** Assemble **1x <ItemLink id="ad_astra:tier_2_rocket" />** in the NASA Workbench using Desh plates, tanks, and engine (rewards 2x <ItemLink id="eternal_starlight:starlit_diamond" />). Unlocks **Mars**.
+4. **Refine ostrum:** Excavate **8x <ItemLink id="ad_astra:ostrum_ingot" />** deep beneath Mars (rewards 2x Starlit Diamonds). Upgrade to a **<ItemLink id="ad_astra:tier_3_rocket" />** to reach **Venus** and **Mercury**!
 5. **Calorite & Tier 4:** Mine **<ItemLink id="ad_astra:calorite_ingot" />** on Venus and Mercury, craft heat-resistant **<ItemLink id="ad_astra:netherite_space_helmet" />** / **<ItemLink id="ad_astra:jet_suit" />** armor, and build your **<ItemLink id="ad_astra:tier_4_rocket" />** to reach frozen **Glacio**!
 
 <ItemGrid>

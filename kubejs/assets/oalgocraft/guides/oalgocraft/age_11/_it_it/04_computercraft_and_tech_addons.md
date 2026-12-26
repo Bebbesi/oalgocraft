@@ -19,8 +19,8 @@ item_ids:
 
 ## Computer e Tartarughe Programmabili (Obbligatori)
 
-- **Avvia un computer da campo (`a11_research`):** Crea **1x <ItemLink id="computercraft:computer_normal" />** (premia con **2x <ItemLink id="computercraft:disk" />**). Con gli script Lua puoi controllare batterie, porte di pietrarossa o leggere la rete ME tramite **Advanced Peripherals** (<ItemLink id="advancedperipherals:me_bridge" />, <ItemLink id="advancedperipherals:environment_detector" />).
-- **Programma una tartaruga (`a11_step_turtle`):** Crea **1x <ItemLink id="computercraft:turtle_normal" />** (premia con 2 processori di calcolo). Ricorda di eseguire `refuel all` con carbone o lava nell'inventario prima di lanciare routine autonome come `excavate 8`!
+- **Avvia un computer da campo:** Crea **1x <ItemLink id="computercraft:computer_normal" />** (premia con **2x <ItemLink id="computercraft:disk" />**). Con gli script Lua puoi controllare batterie, porte di pietrarossa o leggere la rete ME tramite **Advanced Peripherals** (<ItemLink id="advancedperipherals:me_bridge" />, <ItemLink id="advancedperipherals:environment_detector" />).
+- **Programma una tartaruga:** Crea **1x <ItemLink id="computercraft:turtle_normal" />** (premia con 2 processori di calcolo). Ricorda di eseguire **refuel all** con carbone o lava nell'inventario prima di lanciare routine autonome come **excavate 8**!
 
 <ItemGrid>
   <ItemIcon id="computercraft:computer_normal" />
@@ -36,6 +36,6 @@ item_ids:
 ## Energia Wireless, Stanze Compatte e Addon Utili
 
 - **Flux Networks:** Ottieni <ItemLink id="fluxnetworks:flux_dust" /> schiacciando pietrarossa tra ossidiana e bedrock. Attacca una **<ItemLink id="fluxnetworks:flux_plug" />** ai generatori e dei **<ItemLink id="fluxnetworks:flux_point" />** ovunque: energia **cross-dimensionale senza cavi e senza limiti di portata**! Con il <ItemLink id="fluxnetworks:flux_controller" /> ricarichi anche l'armatura a distanza.
-- **Compact Machines (`a11_frontier_extra_compactmachines_compact_world`, facoltativa):** Riduci intere fabbriche rumorose in un solo blocco usando il **<ItemLink id="compactmachines:personal_shrinking_device" />** e una <ItemLink id="compactmachines:new_machine" /> (premia con 4x <ItemLink id="ad_astra:desh_ingot" />).
-- **Super Factory Manager (`sfm`):** Gestisci oggetti, fluidi ed energia con regole leggere tramite <ItemLink id="sfm:manager" /> e <ItemLink id="sfm:cable" />.
+- **Esplora il Mondo Compatto (facoltativa):** Compact Machines si sblocca nell'**Età 11**: riduci intere fabbriche rumorose in un solo blocco usando il **<ItemLink id="compactmachines:personal_shrinking_device" />** e una <ItemLink id="compactmachines:new_machine" /> (premia con 4x <ItemLink id="ad_astra:desh_ingot" />).
+- **Super Factory Manager:** Gestisci oggetti, fluidi ed energia con regole leggere tramite <ItemLink id="sfm:manager" /> e <ItemLink id="sfm:cable" />.
 - **Extended Crafting e Volo:** Usa <ItemLink id="extendedcrafting:basic_table" /> / <ItemLink id="extendedcrafting:advanced_table" /> per griglie 5×5+ e un <ItemLink id="ironjetpacks:jetpack" /> per esplorare senza sforzo crateri lunari e caverne.

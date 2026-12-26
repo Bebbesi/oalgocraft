@@ -27,20 +27,20 @@ Craft all four core tools (plus the hoe from Chapter 1):
 
 | Quest | Item | Recipe Notes |
 |---|---|---|
-| `a05_pickaxe` | <ItemLink id="oalgocraft:wrought_iron_pickaxe" /> | 3 wrought iron + 2 sticks |
-| `a05_axe` | <ItemLink id="oalgocraft:wrought_iron_axe" /> | 3 wrought iron + 2 sticks |
-| `a05_shovel` | <ItemLink id="oalgocraft:wrought_iron_shovel" /> | 1 wrought iron + 2 sticks |
-| `a05_hoe` | <ItemLink id="oalgocraft:wrought_iron_hoe" /> | 2 wrought iron + 2 sticks |
+| **Wrought Iron Pickaxe** | <ItemLink id="oalgocraft:wrought_iron_pickaxe" /> | 3 wrought iron + 2 sticks |
+| **Wrought Iron Axe** | <ItemLink id="oalgocraft:wrought_iron_axe" /> | 3 wrought iron + 2 sticks |
+| **Wrought Iron Shovel** | <ItemLink id="oalgocraft:wrought_iron_shovel" /> | 1 wrought iron + 2 sticks |
+| **Wrought Iron Hoe** | <ItemLink id="oalgocraft:wrought_iron_hoe" /> | 2 wrought iron + 2 sticks |
 
 <RecipeFor id="oalgocraft:wrought_iron_pickaxe" />
 
-> **Tip:** `a05_pickaxe` branches straight into combat gear and rewards extra iron ingots to keep momentum moving. Keep a spare **vanilla diamond pickaxe** in your pack once you reach Y = -58 so you can mine obsidian as soon as Age 6 opens.
+> **Tip:** Crafting the **Wrought Iron Pickaxe** branches straight into combat gear and rewards extra iron ingots to keep momentum moving. Keep a spare **vanilla diamond pickaxe** in your pack once you reach Y = -58 so you can mine obsidian as soon as Age 6 opens.
 
 ## Weapons & Shield
 
-- **Mandatory (`a05_sword`):** Craft the <ItemLink id="oalgocraft:wrought_iron_sword" /> — balanced swing speed and durability for cave ambushes and boss fights.
-- **Optional (`a05_spear`):** Craft the <ItemLink id="oalgocraft:wrought_iron_spear" /> for extra reach when poking dangerous mobs around corners or off narrow sky bridges.
-- **Mandatory (`a05_step_shield`):** Build a <ItemLink id="minecraft:shield" />! Blocking heavy Frostmaw sweeps and skeleton volleys keeps you alive without burning golden apples.
+- **Mandatory — Wrought Iron Sword:** Craft the <ItemLink id="oalgocraft:wrought_iron_sword" /> — balanced swing speed and durability for cave ambushes and boss fights.
+- **Optional — Wrought Iron Spear:** Craft the <ItemLink id="oalgocraft:wrought_iron_spear" /> for extra reach when poking dangerous mobs around corners or off narrow sky bridges.
+- **Mandatory — Raise a shield:** Build a <ItemLink id="minecraft:shield" />! Blocking heavy Frostmaw sweeps and skeleton volleys keeps you alive without burning golden apples.
 
 <RecipeFor id="minecraft:shield" />
 
@@ -48,7 +48,7 @@ Other optional Wrought Iron weapons you can craft with the same ingot pattern in
 
 ## Full Wrought Iron Armor Set
 
-All four armor slots are **mandatory** before challenging the Frostmaw (`a05_age_boss` depends on both `a05_sword` and `a05_boots`):
+All four armor slots are **mandatory** before challenging the Frostmaw (**Defeat the Frostmaw** unlocks once you forge both your **Wrought Iron Sword** and **Wrought Iron Boots**):
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:wrought_iron_helmet" />
@@ -57,14 +57,14 @@ All four armor slots are **mandatory** before challenging the Frostmaw (`a05_age
   <ItemIcon id="oalgocraft:wrought_iron_boots" />
 </ItemGrid>
 
-- `a05_helmet` — <ItemLink id="oalgocraft:wrought_iron_helmet" /> (5 ingots)
-- `a05_chestplate` — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 ingots)
-- `a05_leggings` — <ItemLink id="oalgocraft:wrought_iron_leggings" /> (7 ingots)
-- `a05_boots` — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 ingots)
+- **Wrought Iron Helmet** — <ItemLink id="oalgocraft:wrought_iron_helmet" /> (5 ingots)
+- **Wrought Iron Chestplate** — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 ingots)
+- **Wrought Iron Leggings** — <ItemLink id="oalgocraft:wrought_iron_leggings" /> (7 ingots)
+- **Wrought Iron Boots** — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 ingots)
 
 <RecipeFor id="oalgocraft:wrought_iron_chestplate" />
 
-> **Total cost** for all 4 armor pieces + 5 tools + sword = **40 Wrought Iron Ingots** (before the 4 ingots needed for your Relic).
+> **Total cost** for all 4 armor pieces (24) + 4 tools (9) + sword (2) = **35 Wrought Iron Ingots** (plus **4** for your Relic = **39**, or **40** with the optional spear).
 
 ## Next Step
 

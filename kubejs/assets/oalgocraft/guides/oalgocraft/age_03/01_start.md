@@ -16,11 +16,11 @@ item_ids:
 
 Copper pulls you straight down into deeper ravines and flooded coastal caves. Pack vertical climbing gear before chasing large ore veins.
 
-## `a03_start` — Enter the Copper Age
+## Enter the Copper Age
 
-Tick the checkmark quest **`a03_start`** (*Begin the Copper Age*) after completing `a02_complete`. You receive `65 XP` and this Copper Age codex.
+Tick the checkmark quest **Enter the Copper Age** after completing **Complete the Stone Age**. You receive **65 XP** and this Copper Age codex.
 
-## `a03_field_kit` — Pack Caving Rope Ladders
+## Pack Caving Rope Ladders
 
 <Row gap="6" alignItems="center">
   <ItemImage id="spelunkery:rope_ladder" scale="1.5" />

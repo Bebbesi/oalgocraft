@@ -6,15 +6,13 @@ navigation:
   icon: oalgocraft:relic_primitive
 item_ids:
   - oalgocraft:relic_primitive
-  - minecraft:flint
-  - minecraft:bone
 ---
 
 # Reliquia e Passaggio all'Età della Pietra
 
 Quando tutte e 19 le missioni obbligatorie precedenti sono completate, resta solo il sigillo del capitolo.
 
-## `a01_complete` — Completa l'Età Primitiva
+## Completa l'Età Primitiva
 
 <Row gap="6" alignItems="center">
   <ItemImage id="oalgocraft:relic_primitive" scale="2.0" />
@@ -24,11 +22,11 @@ Quando tutte e 19 le missioni obbligatorie precedenti sono completate, resta sol
   </Column>
 </Row>
 
-Forgia la **Reliquia Primitiva** disponendo **2 <ItemLink id="minecraft:flint" />** e **2 <ItemLink id="minecraft:bone" />** in diagonale sul banco da lavoro:
+Realizza la **Reliquia Primitiva** disponendo **2 <ItemLink id="minecraft:flint" />** e **2 <ItemLink id="minecraft:bone" />** in diagonale sul banco da lavoro:
 
 <RecipeFor id="oalgocraft:relic_primitive" />
 
-Apri il sigillo **`a01_complete`** in FTB Quests con la reliquia nell'inventario: viene verificata e **lasciata nelle tue mani**.
+Apri il sigillo **Completa l'Età Primitiva** in FTB Quests con la reliquia nell'inventario: viene verificata e **lasciata nelle tue mani**.
 
 > **Non buttarla mai!** Riponi <ItemLink id="oalgocraft:relic_primitive" /> in un baule dedicato nella base. Nel capitolo finale (**Età 16 — Singolarità**) dovrai presentare tutte e **16 le Reliquie** insieme.
 
@@ -41,6 +39,6 @@ L'avanzamento sblocca un enorme pacchetto di mod agricole, edili e logistiche:
 - **Costruzione e stoccaggio:** **Quark**, **Supplementaries**, **Ceramics** (secchi d'argilla prima del ferro!), **Rechiseled**, **FramedBlocks**, **Just Hammers** e **Sophisticated Backpacks**.
 - **Prossimo boss:** l'**Evocatore** in magioni della foresta, forti illager o ondata 5 dei raid.
 
-Quando riscatti `a01_complete`, la missione **`a02_start`** ti consegnerà automaticamente la guida dell'**Età della Pietra**.
+Quando riscatti **Completa l'Età Primitiva**, la missione **Entra nell'Età della Pietra** ti consegnerà automaticamente la guida dell'**Età della Pietra**.
 
 [Torna all'Indice](index.md)

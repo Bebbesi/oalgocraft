@@ -19,13 +19,13 @@ item_ids:
 
 Re-Avaritia introduce una scala di banchi da lavoro espansi che culmina nella celebre griglia 9×9.
 
-## Ricerca: Banco Doppiamente Compresso (`a16_research`)
+## Ricerca: Banco Doppiamente Compresso — **Comprimi banchi da lavoro**
 
 Comprimi **9×** banchi da lavoro in un <ItemLink id="avaritia:compressed_crafting_table" />, poi comprimi **9×** di questi (**81** banchi totali) in un <ItemLink id="avaritia:double_compressed_crafting_table" /> (premia con un <ItemLink id="minecraft:beacon" />!).
 
 - È il prerequisito diretto della ricetta del Tavolo Estremo — assemblata dentro il banco di livello 3 **End Crafting Table** di Re-Avaritia!
 
-## Passo 1/5: Tavolo da Lavoro Estremo (`a16_step_extreme_table`)
+## Passo 1/5: Tavolo da Lavoro Estremo — **Costruisci un tavolo da lavoro estremo**
 
 Scala i livelli dei banchi di Re-Avaritia:
 
@@ -42,7 +42,7 @@ Scala i livelli dei banchi di Re-Avaritia:
 
 <RecipeFor id="avaritia:extreme_crafting_table" fallbackText="Si crea sull'End Crafting Table di livello 3 — controlla in JEI." />
 
-## Passo 2/5: Matrice Cristallina (`a16_step_crystal_matrix`)
+## Passo 2/5: Matrice Cristallina — **Forgia lingotti di matrice cristallina**
 
 Forgia **4×** <ItemLink id="avaritia:crystal_matrix_ingot" /> (premia con una Stella del Nether).
 

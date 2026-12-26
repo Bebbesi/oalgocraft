@@ -20,9 +20,9 @@ item_ids:
 
 # 4. Ender IO e Oritech
 
-## Ender IO — Lega Energetica e Condotti Compatti (`a09_research`)
+## Ender IO — Forgia lega energetica e Condotti Compatti
 
-La missione di ricerca obbligatoria chiede **4x <ItemLink id="enderio:energetic_alloy_ingot" />** (premia con **4x <ItemLink id="enderio:basic_capacitor" />**). Completando `a09_boots` ricevi già 4 lingotti, ma una volta costruito l'**<ItemLink id="enderio:alloy_smelter" />** potrai produrla liberamente con oro, pietrarossa e polvere di pietraluminosa.
+La missione di ricerca obbligatoria **Forgia lega energetica** chiede **4x <ItemLink id="enderio:energetic_alloy_ingot" />** (premia con **4x <ItemLink id="enderio:basic_capacitor" />**). Completando **Stivali in Lega Voltaica** ricevi già 4 lingotti, ma una volta costruito l'**<ItemLink id="enderio:alloy_smelter" />** potrai produrla liberamente con oro, pietrarossa e polvere di pietraluminosa.
 
 <ItemGrid>
   <ItemIcon id="enderio:grains_of_infinity" />
@@ -37,7 +37,7 @@ La missione di ricerca obbligatoria chiede **4x <ItemLink id="enderio:energetic_
 
 - **Primi passi:** Dai fuoco alla bedrock (acciarino) per raccogliere **<ItemLink id="enderio:grains_of_infinity" />**, indispensabili per i telai Ender IO.
 - **Macchine chiave:** Costruisci un **<ItemLink id="enderio:sag_mill" />** per frantumare minerali e un **<ItemLink id="enderio:alloy_smelter" />** per forgiare <ItemLink id="enderio:conductive_alloy_ingot" />, <ItemLink id="enderio:pulsating_alloy_ingot" />, <ItemLink id="enderio:vibrant_alloy_ingot" /> e <ItemLink id="enderio:soularium_ingot" />.
-- **Condensatori:** Velocizza le macchine passando da <ItemLink id="enderio:basic_capacitor" /> -> <ItemLink id="enderio:double_layer_capacitor" /> -> <ItemLink id="enderio:octadic_capacitor" />.
+- **Condensatori:** Velocizza le macchine passando da <ItemLink id="enderio:basic_capacitor" /> a <ItemLink id="enderio:double_layer_capacitor" /> e infine a <ItemLink id="enderio:octadic_capacitor" />.
 - **Cablaggio pulito:** Inserisci oggetti, fluidi, energia e pietrarossa in un unico blocco grazie a **<ItemLink id="enderio:conduit" />**, <ItemLink id="enderio:conduit_binder" /> e <ItemLink id="enderio:conduit_probe" />.
 
 ## Oritech — Fabbriche Modulari ad Alta Tecnologia

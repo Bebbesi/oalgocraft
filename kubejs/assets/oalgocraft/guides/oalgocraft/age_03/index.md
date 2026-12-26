@@ -3,9 +3,7 @@ navigation:
   title: Copper Age
   icon: minecraft:copper_ingot
 item_ids:
-  - minecraft:copper_ingot
   - minecraft:cut_copper
-  - oalgocraft:relic_copper
 ---
 
 # Copper Age Guide
@@ -25,11 +23,11 @@ Welcome to the **Copper Age** — your first true metalworking era. Copper upgra
 
 ## Age Goals at a Glance
 
-1. Confirm your entry (`a03_start`) and craft caving rope ladders (`a03_field_kit`).
-2. Smelt <ItemLink id="minecraft:copper_ingot" /> (`a03_signature_material`) and forge your **Copper** tools and full armor (`a03_pickaxe` – `a03_boots`).
-3. Survey raw copper (`a03_research`) and finish all 5 steps (`a03_step_copper_block` – `a03_step_botany_pot`).
-4. Prepare underwater gear and defeat an **Elder Guardian** (`a03_age_boss`) inside an Ocean Monument.
-5. Present <ItemLink id="oalgocraft:relic_copper" /> (`a03_complete`) to unlock the **Bronze Age (Age 4)** and earn **2 class points**.
+1. Confirm **Enter the Copper Age** and complete **Pack caving rope ladders**.
+2. Smelt <ItemLink id="minecraft:copper_ingot" /> (**Secure worked copper**) and craft your **Copper** tools and full armor (**Copper Pickaxe** through **Copper Boots**).
+3. Complete **Survey raw copper veins** and finish all 5 steps (**Store copper in bulk** through **Enrich farm soil**).
+4. Prepare underwater gear and complete **Defeat an Elder Guardian** inside an Ocean Monument.
+5. Present <ItemLink id="oalgocraft:relic_copper" /> in **Complete the Copper Age** to unlock the **Bronze Age (Age 4)** and earn **2 class points**.
 
 ## Key Unlocked Mods
 
@@ -45,14 +43,5 @@ Welcome to the **Copper Age** — your first true metalworking era. Copper upgra
 ## Recovering This Book
 
 Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="minecraft:copper_ingot" /> in any crafting grid to restore this codex.
-
-## Chapters
-
-- [1. Starting Out & Caving Kit](01_start.md)
-- [2. Copper Veins & Early Tin Prospecting](02_resources.md)
-- [3. Copper Tools, Weapons & Armor](03_gear.md)
-- [4. Metalwork, Archaeology & Rich Soil](04_workshops.md)
-- [5. Ocean Exploration & the Elder Guardian](05_exploration_boss.md)
-- [6. Relic Seal & Entering the Bronze Age](06_advancement.md)
 
 <SubPages icons={true} />

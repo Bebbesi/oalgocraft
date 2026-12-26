@@ -19,23 +19,23 @@ item_ids:
 
 # 3. Armi e Armatura Medievale
 
-Il Nether, l'Undergarden e il Wither richiedono una protezione solida in acciaio. Tutti gli attrezzi e i pezzi d'armatura forgiati con `#c:ingots/steel` soddisfano le missioni obbligatorie dell'Età 6.
+Il Nether, l'Undergarden e il Wither richiedono una protezione solida in acciaio. Tutti gli attrezzi e i pezzi d'armatura forgiati con **lingotti d'acciaio unificati** soddisfano le missioni obbligatorie dell'Età 6.
 
 ## Utensili Obbligatori
 
 | Missione | Oggetto | Note |
 |---|---|---|
-| `a06_pickaxe` | <ItemLink id="oalgocraft:medieval_steel_pickaxe" /> | 3 acciaio + 2 bastoni |
-| `a06_axe` | <ItemLink id="oalgocraft:medieval_steel_axe" /> | 3 acciaio + 2 bastoni |
-| `a06_shovel` | <ItemLink id="oalgocraft:medieval_steel_shovel" /> | 1 acciaio + 2 bastoni |
-| `a06_hoe` | <ItemLink id="oalgocraft:medieval_steel_hoe" /> | 2 acciaio + 2 bastoni |
+| **Piccone d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_pickaxe" /> | 3 acciaio + 2 bastoni |
+| **Ascia d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_axe" /> | 3 acciaio + 2 bastoni |
+| **Pala d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_shovel" /> | 1 acciaio + 2 bastoni |
+| **Zappa d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_hoe" /> | 2 acciaio + 2 bastoni |
 
 <RecipeFor id="oalgocraft:medieval_steel_pickaxe" />
 
 ## Armi
 
-- **Obbligatoria (`a06_sword`):** Forgia la <ItemLink id="oalgocraft:medieval_steel_sword" />, affidabile contro Blaze e Scheletri Wither.
-- **Facoltativa (`a06_spear`):** Crea la <ItemLink id="oalgocraft:medieval_steel_spear" /> per tenere a distanza gli Scheletri Wither sui ponti stretti delle fortezze!
+- **Obbligatoria — Spada d'Acciaio Medievale:** Forgia la <ItemLink id="oalgocraft:medieval_steel_sword" />, affidabile contro Blaze e Scheletri Wither.
+- **Facoltativa — Lancia d'Acciaio Medievale:** Crea la <ItemLink id="oalgocraft:medieval_steel_spear" /> per tenere a distanza gli Scheletri Wither sui ponti stretti delle fortezze!
 
 ## Armatura Completa Obbligatoria
 
@@ -46,18 +46,20 @@ Il Nether, l'Undergarden e il Wither richiedono una protezione solida in acciaio
   <ItemIcon id="oalgocraft:medieval_steel_boots" />
 </ItemGrid>
 
-- `a06_helmet` — <ItemLink id="oalgocraft:medieval_steel_helmet" /> (5 acciaio)
-- `a06_chestplate` — <ItemLink id="oalgocraft:medieval_steel_chestplate" /> (8 acciaio)
-- `a06_leggings` — <ItemLink id="oalgocraft:medieval_steel_leggings" /> (7 acciaio)
-- `a06_boots` — <ItemLink id="oalgocraft:medieval_steel_boots" /> (4 acciaio)
+- **Elmo d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_helmet" /> (5 acciaio)
+- **Corazza d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_chestplate" /> (8 acciaio)
+- **Gambali d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_leggings" /> (7 acciaio)
+- **Stivali d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_boots" /> (4 acciaio)
 
 <RecipeFor id="oalgocraft:medieval_steel_chestplate" />
+
+> **Costo totale:** **35** lingotti d'acciaio per utensili obbligatori (9), spada (2) e armatura (24), più **4** per la Reliquia = **39** (**40** con la lancia facoltativa).
 
 ## Equipaggiamento Extra dell'Età 6
 
 - **Netherite:** Scava detriti antichi sotto Y = 15 nel Nether e fondi i frammenti in <ItemLink id="minecraft:netherite_ingot" /> (sbloccato nell'Età 6!).
 - **Immersive Armors & Armor of the Ages:** Prova pezzi pesanti come <ItemLink id="immersive_armors:heavy_chestplate" /> per bonus e resistenza al contraccolpo.
-- **Epic Knights (`magistuarmory`):** Vasta scelta di scudi, lance e armature storiche.
+- **Epic Knights:** Vasta scelta di scudi, lance e armature storiche.
 - **Attrezzi Fiery (Twilight Forest):** Spada e piccone infuocati si sbloccano in questa Età.
 
 ## Prossimo Passo

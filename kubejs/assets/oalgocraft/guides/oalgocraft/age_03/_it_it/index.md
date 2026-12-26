@@ -3,9 +3,7 @@ navigation:
   title: Età del Rame
   icon: minecraft:copper_ingot
 item_ids:
-  - minecraft:copper_ingot
   - minecraft:cut_copper
-  - oalgocraft:relic_copper
 ---
 
 # Guida all'Età del Rame
@@ -25,11 +23,11 @@ Benvenuto nell'**Età del Rame**, la tua prima vera era metallurgica. Il rame ve
 
 ## Obiettivi dell'Età
 
-1. Conferma l'inizio (`a03_start`) e prepara le scale di corda (`a03_field_kit`).
-2. Fondi il <ItemLink id="minecraft:copper_ingot" /> (`a03_signature_material`) e forgia utensili e armatura **di Rame** (`a03_pickaxe` – `a03_boots`).
-3. Esplora le vene grezze (`a03_research`) e completa i 5 passi di officina e suolo (`a03_step_copper_block` – `a03_step_botany_pot`).
-4. Preparati al combattimento sottomarino e sconfiggi un **Guardiano antico** (`a03_age_boss`) in un Monumento oceanico.
-5. Mostra <ItemLink id="oalgocraft:relic_copper" /> (`a03_complete`) per sbloccare l'**Età del Bronzo (Età 4)** e ottenere **2 punti classe**.
+1. Conferma **Entra nell'Età del Rame** e completa **Prepara scale di corda**.
+2. Fondi il <ItemLink id="minecraft:copper_ingot" /> (**Ottieni il rame lavorato**) e realizza utensili e armatura **di Rame** (da **Piccone di Rame** a **Stivali di Rame**).
+3. Completa **Esplora vene di rame grezzo** e i 5 passi di officina e suolo (da **Accumula blocchi di rame** a **Arricchisci il terreno**).
+4. Preparati al combattimento sottomarino e completa **Sconfiggi un Guardiano antico** in un Monumento oceanico.
+5. Mostra <ItemLink id="oalgocraft:relic_copper" /> in **Completa l'Età del Rame** per sbloccare l'**Età del Bronzo (Età 4)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate
 
@@ -45,14 +43,5 @@ Benvenuto nell'**Età del Rame**, la tua prima vera era metallurgica. Il rame ve
 ## Recuperare questo Libro
 
 Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="minecraft:copper_ingot" /> in qualsiasi griglia di crafting per riottenere la guida.
-
-## Capitoli
-
-- [1. Inizio e Kit da Grotta](01_start.md)
-- [2. Vene di Rame e Stagno](02_resources.md)
-- [3. Utensili, Armi e Armatura di Rame](03_gear.md)
-- [4. Officine, Archeologia e Terreno Fertile](04_workshops.md)
-- [5. Oceani e Prova del Guardiano Antico](05_exploration_boss.md)
-- [6. Reliquia e Passaggio all'Età del Bronzo](06_advancement.md)
 
 <SubPages icons={true} />

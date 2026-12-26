@@ -19,7 +19,7 @@ item_ids:
 
 # 2. Equipaggiamento d'Oro Celeste
 
-L'Oro Celeste segna un netto salto in durabilità, incantabilità e tenacia rispetto al set Quantico dell'Età 12. Tutti e quattro gli utensili, la spada e i quattro pezzi d'armatura sono obbligatori per **`a13_complete`**.
+L'Oro Celeste segna un netto salto in durabilità, incantabilità e tenacia rispetto al set Quantico dell'Età 12. Tutti e quattro gli utensili, la spada e i quattro pezzi d'armatura sono obbligatori per **Completa l'Età Divina**.
 
 ## Statistiche del grado
 
@@ -34,12 +34,12 @@ L'Oro Celeste segna un netto salto in durabilità, incantabilità e tenacia risp
 
 ## Utensili e armi obbligatorie
 
-- **`a13_pickaxe`** — <ItemLink id="oalgocraft:celestial_gold_pickaxe" /> (danno 6,2). Incantalo con Fortuna III prima di scavare Frammenti di Prosperità e minerali di Macabre.
-- **`a13_axe`** — <ItemLink id="oalgocraft:celestial_gold_axe" />. Abbattimento rapido e prerequisito del ramo armatura.
-- **`a13_shovel`** — <ItemLink id="oalgocraft:celestial_gold_shovel" />. Ottima per spianare cortili e piazzali rituali.
-- **`a13_hoe`** — <ItemLink id="oalgocraft:celestial_gold_hoe" />. Si sblocca da `a13_field_kit` e prepara i campi di Mystical Agriculture.
-- **`a13_sword`** — <ItemLink id="oalgocraft:celestial_gold_sword" /> (danno 8,2, velocità 1,9). Prerequisito per sfidare la Regina Valchiria.
-- *(Facoltativa)* **`a13_spear`** — <ItemLink id="oalgocraft:celestial_gold_spear" /> (danno 7,4). L'allungo superiore è comodissimo nei corridoi del Dungeon d'Argento.
+- **Piccone d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_pickaxe" /> (danno 6,2). Incantalo con Fortuna III prima di scavare Frammenti di Prosperità e minerali di Macabre.
+- **Ascia d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_axe" />. Abbattimento rapido e prerequisito del ramo armatura.
+- **Pala d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_shovel" />. Ottima per spianare cortili e piazzali rituali.
+- **Zappa d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_hoe" />. Si sblocca da **Carica una riserva d'aura** e prepara i campi di Mystical Agriculture.
+- **Spada d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_sword" /> (danno 8,2, velocità 1,9). Prerequisito per sfidare la Regina Valchiria.
+- *(Facoltativa)* **Lancia d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_spear" /> (danno 7,4). L'allungo superiore è comodissimo nei corridoi del Dungeon d'Argento.
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:celestial_gold_pickaxe" />
@@ -52,12 +52,12 @@ L'Oro Celeste segna un netto salto in durabilità, incantabilità e tenacia risp
 
 ## Armatura obbligatoria
 
-Forgia in sequenza a partire da **`a13_axe`**:
+Forgia in sequenza a partire da **Ascia d'Oro Celeste**:
 
-1. **`a13_helmet`** — <ItemLink id="oalgocraft:celestial_gold_helmet" />
-2. **`a13_chestplate`** — <ItemLink id="oalgocraft:celestial_gold_chestplate" />
-3. **`a13_leggings`** — <ItemLink id="oalgocraft:celestial_gold_leggings" />
-4. **`a13_boots`** — <ItemLink id="oalgocraft:celestial_gold_boots" /> (insieme alla spada sblocca il boss **`a13_age_boss`**!)
+1. **Elmo d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_helmet" />
+2. **Corazza d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_chestplate" />
+3. **Gambali d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_leggings" />
+4. **Stivali d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_boots" /> (insieme alla spada sblocca **Sconfiggi la Regina Valchiria**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:celestial_gold_helmet" />
@@ -68,4 +68,4 @@ Forgia in sequenza a partire da **`a13_axe`**:
 
 ### Consiglio su incantesimi e scorte di Stelle
 
-Con un'incantabilità pari a **29** otterrai facilmente Protezione IV, Indistruttibilità III e Affilatezza alta. L'intero set (4 utensili + spada + 4 pezzi d'armatura) richiede **35 lingotti d'Oro Celeste**: pianifica subito una buona riserva di Stelle del Nether o coltiva teschi/risorse con Mystical Agriculture!
+Con un'incantabilità pari a **29** otterrai facilmente Protezione IV, Indistruttibilità III e Affilatezza alta. L'intero set (4 utensili + spada + 4 pezzi d'armatura) richiede **35 lingotti d'Oro Celeste**, più i 4 lingotti per **Ottieni l'oro celeste**: pianifica subito una buona riserva di Stelle del Nether o coltiva teschi/risorse con Mystical Agriculture!

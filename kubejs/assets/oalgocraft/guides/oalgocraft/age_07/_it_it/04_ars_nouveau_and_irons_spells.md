@@ -23,7 +23,7 @@ L'**Età 7** unisce due grandi sistemi magici complementari: **Ars Nouveau** (in
 
 ## Magia di Ars Nouveau
 
-### Passo — Apri un libro degli incantesimi (`a07_step_spell_book`)
+### Passo — Apri un libro degli incantesimi
 
 Crea il <ItemLink id="ars_nouveau:novice_spell_book" /> e tieni vicino il <ItemLink id="ars_nouveau:worn_notebook" /> per schemi di rituali e macchinari.
 
@@ -35,7 +35,7 @@ Crea il <ItemLink id="ars_nouveau:novice_spell_book" /> e tieni vicino il <ItemL
 
 ## Iron's Spells 'n Spellbooks
 
-### Passo — Iscrivi incantesimi (`a07_step_inscription`)
+### Passo — Iscrivi incantesimi
 
 Crea **1** <ItemLink id="irons_spellbooks:inscription_table" /> per inserire le pergamene trovate nei tuoi libri magici.
 

@@ -5,7 +5,6 @@ navigation:
   position: 40
   icon: cataclysm:the_incinerator
 item_ids:
-  - cataclysm:flame_eye
   - cataclysm:ignitium_ingot
   - cataclysm:burning_ashes
   - cataclysm:the_incinerator
@@ -18,7 +17,7 @@ item_ids:
 
 Ignis è il boss obbligatorio simbolo dell'Età 15, nonché l'**unica** fonte dei lingotti di Ignitium richiesti dal Passo 3/5!
 
-## Boss dell'Età: Ignis (`a15_ignis_trial`)
+## Boss dell'Età: Ignis — **Sconfiggi Ignis**
 
 Si sblocca forgiando <ItemLink id="oalgocraft:abyssal_sword" /> e <ItemLink id="oalgocraft:abyssal_boots" />.
 
@@ -30,7 +29,7 @@ Si sblocca forgiando <ItemLink id="oalgocraft:abyssal_sword" /> e <ItemLink id="
    - Quando entra nella fase di **Fiamma dell'Anima** (blu), i suoi danni aumentano nettamente: tieni pronte le mele d'oro incantate per il rush finale.
 5. Ricompensa missione: **2×** <ItemLink id="minecraft:nether_star" /> e **7 livelli XP**.
 
-## Passo 3/5: Ottieni l'Ignitium (`a15_step_ignitium`)
+## Passo 3/5: Ottieni l'ignitium
 
 Raccogli **3×** <ItemLink id="cataclysm:ignitium_ingot" />.
 

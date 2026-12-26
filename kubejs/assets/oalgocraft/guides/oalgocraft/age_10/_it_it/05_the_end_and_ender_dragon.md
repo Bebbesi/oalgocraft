@@ -15,9 +15,9 @@ item_ids:
 
 # 5. L'End e l'Ender Dragon
 
-## Frontiera Facoltativa — Entra nell'End (`a10_frontier`)
+## Frontiera Facoltativa — Entra nell'End
 
-Segui gli <ItemLink id="minecraft:ender_eye" /> fino a una Roccaforte e accendi il portale dell'End quando hai pronto l'equipaggiamento in **Lega Irradiata** (`a10_boots` + `a10_sword`). Entrare nell'**End** (`minecraft:the_end`) premia con **2x <ItemLink id="mekanism:alloy_reinforced" />** + 250 XP.
+Segui gli <ItemLink id="minecraft:ender_eye" /> fino a una Roccaforte e accendi il portale dell'End quando hai pronto l'equipaggiamento in **Lega Irradiata** (inclusi **Stivali in Lega Irradiata** e **Spada in Lega Irradiata**). Entrare nell'**End** premia con **2x <ItemLink id="mekanism:alloy_reinforced" />** + **250 XP**.
 
 ### Preparazione Consigliata
 
@@ -26,7 +26,7 @@ Segui gli <ItemLink id="minecraft:ender_eye" /> fino a una Roccaforte e accendi 
 - **Pozioni di Caduta Lenta e arco:** distruggi prima i cristalli in cima alle torri di ossidiana.
 - **Zucca intagliata (facoltativa):** evita del tutto di provocare accidentalmente gli Enderman.
 
-## Boss Obbligatorio — Sconfiggi l'Ender Dragon (`a10_age_boss`)
+## Boss Obbligatorio — Sconfiggi l'Ender Dragon
 
 <Row gap="8" alignItems="center">
   <ItemImage id="minecraft:dragon_head" scale="2.0" />

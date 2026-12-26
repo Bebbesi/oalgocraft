@@ -6,14 +6,13 @@ navigation:
   icon: minecraft:wither_skeleton_skull
 item_ids:
   - minecraft:wither_skeleton_skull
-  - minecraft:soul_sand
   - minecraft:milk_bucket
   - minecraft:golden_apple
 ---
 
 # 6. Boss: The Wither
 
-Defeating **The Wither** (`minecraft:wither`) is the **mandatory trial** closing the Medieval Age (`a06_wither_trial`, requires `a06_sword` and `a06_boots`).
+Defeating **The Wither** (**Challenge the Wither**, unlocked after crafting your **Medieval Steel Sword** and **Medieval Steel Boots**) is the **mandatory trial** closing the Medieval Age.
 
 <ItemImage id="minecraft:wither_skeleton_skull" scale="2.5" />
 
@@ -44,7 +43,7 @@ Arrange the 4 <ItemLink id="minecraft:soul_sand" /> in a **T-shape** and place t
 1. **Initial Charge:** Sprint back immediately! When the boss bar fills, the Wither triggers a massive explosion.
 2. **Phase 1 (Above 50% HP):** It flies and fires exploding skulls. Dodge side-to-side down your corridor while pelting it with ranged hits.
 3. **Phase 2 (Below 50% HP):** An armored shell blocks arrows — switch to your **sword**, pop Strength + Regeneration, and stay close to finish it cleanly!
-4. **Loot & Reward:** The Wither drops the **Nether Star** (keep it safe — it powers **Divine Age** beacons and Celestial Gold later!). Claiming `a06_wither_trial` grants **6 Diamonds** and **4 XP levels**.
+4. **Loot & Reward:** The Wither drops the **Nether Star** (keep it safe — it powers **Divine Age** beacons and Celestial Gold later!). Claiming **Challenge the Wither** grants **6 Diamonds** and **4 XP levels**.
 
 ## Next Step
 

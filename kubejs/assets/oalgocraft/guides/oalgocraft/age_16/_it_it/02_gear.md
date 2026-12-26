@@ -42,12 +42,12 @@ Il grado Singolarità è l'apice dell'equipaggiamento forgiato di OalgoCraft, e 
 
 ## Utensili e armi obbligatorie
 
-- **`a16_pickaxe`** — <ItemLink id="oalgocraft:singularity_pickaxe" /> (danno 7,25).
-- **`a16_axe`** — <ItemLink id="oalgocraft:singularity_axe" /> (apre la linea d'armatura).
-- **`a16_shovel`** — <ItemLink id="oalgocraft:singularity_shovel" />.
-- **`a16_hoe`** — <ItemLink id="oalgocraft:singularity_hoe" /> (parte da `a16_field_kit`).
-- **`a16_sword`** — <ItemLink id="oalgocraft:singularity_sword" /> (danno 9,25, velocità 1,975; premia con <ItemLink id="avaritia:cosmic_meatballs" />!).
-- *(Facoltativa)* **`a16_spear`** — <ItemLink id="oalgocraft:singularity_spear" /> (danno 8,45).
+- **Piccone della Singolarità** — <ItemLink id="oalgocraft:singularity_pickaxe" /> (danno 7,25).
+- **Ascia della Singolarità** — <ItemLink id="oalgocraft:singularity_axe" /> (apre la linea d'armatura).
+- **Pala della Singolarità** — <ItemLink id="oalgocraft:singularity_shovel" />.
+- **Zappa della Singolarità** — <ItemLink id="oalgocraft:singularity_hoe" /> (parte da **Intreccia reticoli di diamante**).
+- **Spada della Singolarità** — <ItemLink id="oalgocraft:singularity_sword" /> (danno 9,25, velocità 1,975; premia con <ItemLink id="avaritia:cosmic_meatballs" />!).
+- *(Facoltativa)* **Lancia della Singolarità** — <ItemLink id="oalgocraft:singularity_spear" /> (danno 8,45).
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:singularity_pickaxe" />
@@ -60,12 +60,12 @@ Il grado Singolarità è l'apice dell'equipaggiamento forgiato di OalgoCraft, e 
 
 ## Armatura obbligatoria
 
-Forgia in sequenza a partire da **`a16_axe`**:
+Forgia in sequenza a partire da **Ascia della Singolarità**:
 
-1. **`a16_helmet`** — <ItemLink id="oalgocraft:singularity_helmet" />
-2. **`a16_chestplate`** — <ItemLink id="oalgocraft:singularity_chestplate" /> (premia con <ItemLink id="avaritia:cosmic_meatballs" />)
-3. **`a16_leggings`** — <ItemLink id="oalgocraft:singularity_leggings" />
-4. **`a16_boots`** — <ItemLink id="oalgocraft:singularity_boots" /> (premia con **4×** Record Fragments)
+1. **Elmo della Singolarità** — <ItemLink id="oalgocraft:singularity_helmet" />
+2. **Corazza della Singolarità** — <ItemLink id="oalgocraft:singularity_chestplate" /> (premia con <ItemLink id="avaritia:cosmic_meatballs" />)
+3. **Gambali della Singolarità** — <ItemLink id="oalgocraft:singularity_leggings" />
+4. **Stivali della Singolarità** — <ItemLink id="oalgocraft:singularity_boots" /> (premia con **4×** Frammenti di Disco)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:singularity_helmet" />
@@ -76,6 +76,6 @@ Forgia in sequenza a partire da **`a16_axe`**:
 
 ## Oggetti facoltativi e grado Infinito
 
-- *(Facoltativa)* **`a16_farm`** — Cucina lo <ItemLink id="avaritia:ultimate_stew" /> (premia con Cosmic Meatballs).
-- *(Facoltativa)* **`a16_storage`** — Crea una <ItemLink id="avaritia:endest_pearl" />: non è un deposito, ma un **catalizzatore/granata gravitazionale** che crea una singolarità esplosiva — **non lanciarla vicino alla base!**
+- *(Facoltativa)* **Cucina lo stufato supremo** — Cucina lo <ItemLink id="avaritia:ultimate_stew" /> (premia con Cosmic Meatballs).
+- *(Facoltativa)* **Crea una perla suprema** — Crea una <ItemLink id="avaritia:endest_pearl" />: non è un deposito, ma un **catalizzatore/granata gravitazionale** che crea una singolarità esplosiva — **non lanciarla vicino alla base!**
 - Quando la produzione di neutronio è avviata, punta a <ItemLink id="avaritia:infinity_sword" />, <ItemLink id="avaritia:infinity_pickaxe" />, <ItemLink id="avaritia:infinity_chestplate" />, <ItemLink id="avaritia:infinity_elytra" /> e <ItemLink id="avaritia:infinity_totem" />.

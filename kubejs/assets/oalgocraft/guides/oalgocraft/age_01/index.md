@@ -3,9 +3,7 @@ navigation:
   title: Primitive Age
   icon: minecraft:flint
 item_ids:
-  - minecraft:flint
   - oalgocraft:age_guide
-  - oalgocraft:relic_primitive
 ---
 
 # Primitive Age Guide
@@ -25,11 +23,11 @@ Welcome to the **Primitive Age** — your very first frontier in OalgoCraft. Sto
 
 ## Age Goals at a Glance
 
-1. Confirm your start (`a01_start`) and prepare camp torches (`a01_field_kit`).
-2. Stockpile <ItemLink id="minecraft:flint" /> and craft your full **Primitive** toolset and armor (`a01_pickaxe` through `a01_boots`).
-3. Complete the 5-step survival research chain (`a01_research` to `a01_step_bones`).
-4. Defeat a **Ravager** (`a01_age_boss`) by triggering a village raid.
-5. Present <ItemLink id="oalgocraft:relic_primitive" /> (`a01_complete`) to unlock the **Stone Age (Age 2)** and earn **2 class points**.
+1. Confirm **Enter the Primitive Age** and complete **Carry camp torches**.
+2. Stockpile <ItemLink id="minecraft:flint" /> and craft your full **Primitive** toolset and armor (**Primitive Pickaxe** through **Primitive Boots**).
+3. Complete the initial research (**Shape bone markers**) and the 5 field preparation steps (**Set up a workbench** through **Collect bones**).
+4. Complete **Defeat a Ravager** by triggering a village raid.
+5. Present <ItemLink id="oalgocraft:relic_primitive" /> in **Complete the Primitive Age** to unlock the **Stone Age (Age 2)** and earn **2 class points**.
 
 ## Key Unlocked Mods
 
@@ -45,14 +43,5 @@ Welcome to the **Primitive Age** — your very first frontier in OalgoCraft. Sto
 ## Recovering This Book
 
 If you ever misplace this codex, combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="minecraft:flint" /> in any crafting grid to restore it.
-
-## Chapters
-
-- [1. Starting Out & Field Kit](01_start.md)
-- [2. Flint, Bone & Core Resources](02_resources.md)
-- [3. Primitive Tools, Weapons & Armor](03_gear.md)
-- [4. Camp Workshops & Survival Steps](04_workshops.md)
-- [5. Exploration & the Ravager Trial](05_exploration_boss.md)
-- [6. Relic Seal & Entering the Stone Age](06_advancement.md)
 
 <SubPages icons={true} />

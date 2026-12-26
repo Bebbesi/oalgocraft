@@ -25,7 +25,7 @@ item_ids:
 
 Insieme a Create, l'**Età 8** sblocca **Immersive Engineering** (macchinari industriali in mattoni) e **PneumaticCraft** (sistemi ad aria compressa).
 
-## Immersive Engineering (`immersiveengineering`)
+## Immersive Engineering
 
 Tieni a portata di mano il <ItemLink id="immersiveengineering:manual" /> (*Manuale dell'Ingegnere*) per gli schemi 3D, e crea <ItemLink id="immersiveengineering:hammer" /> + <ItemLink id="immersiveengineering:wirecutter" />.
 
@@ -35,7 +35,7 @@ Tieni a portata di mano il <ItemLink id="immersiveengineering:manual" /> (*Manua
 3. **Forno per Leghe (2×2×2):** **8** <ItemLink id="immersiveengineering:alloybrick" /> per leghe rapide di ottone, bronzo ed electrum.
 4. **Banco da Lavoro e Garden Cloche:** Il <ItemLink id="immersiveengineering:workbench" /> realizza progetti speciali; quando nell'Età 9 arriverà l'elettricità stabile, le <ItemLink id="immersiveengineering:cloche" /> automatizzeranno le colture in un blocco!
 
-## PneumaticCraft (`pneumaticcraft`)
+## PneumaticCraft
 
 Prepara subito la linea pneumatica:
 - Crea il <ItemLink id="pneumaticcraft:ingot_iron_compressed" /> (all'inizio con piccole esplosioni controllate su lingotti di ferro, poi passa subito alla **Camera a Pressione** per zero perdite!).

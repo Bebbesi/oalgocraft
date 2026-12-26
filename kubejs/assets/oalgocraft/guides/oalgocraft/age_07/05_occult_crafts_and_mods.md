@@ -23,7 +23,7 @@ item_ids:
 
 Ars Nouveau and Iron's Spells are only half of the Renaissance library. Four rich arcane mods and building wands also unlock at **Age 7** — all optional, all deeply rewarding.
 
-## Malum (`malum`)
+## Malum
 
 Spirit alchemy centered around harvesting elemental spirits with a scythe:
 - Read <ItemLink id="malum:encyclopedia_arcana" /> for exact altar layouts.
@@ -32,22 +32,22 @@ Spirit alchemy centered around harvesting elemental spirits with a scythe:
 
 <RecipeFor id="malum:spirit_altar" />
 
-## Hexerei (`hexerei`)
+## Hexerei
 
 Witchcraft, swamp huts, herbal mixing, and **early flight**:
 - Start with the <ItemLink id="hexerei:book_of_shadows" /> and place a <ItemLink id="hexerei:mixing_cauldron" /> over water/fire.
 - Craft a <ItemLink id="hexerei:mahogany_broom" /> for smooth early-midgame flight — **amazing for traversing sky islands in The Alchemist's Reach!**
 
-## Forbidden & Arcanus (`forbidden_arcanus`)
+## Forbidden & Arcanus
 
 - Mine glowing blue <ItemLink id="forbidden_arcanus:arcane_crystal" /> underground and craft <ItemLink id="forbidden_arcanus:mundabitur_dust" />.
 - Assemble the multiblock <ItemLink id="forbidden_arcanus:hephaestus_forge" /> later for Eternal Stella (true unbreakable repairs!) and powerful charms.
 
-## Eidolon Repraised (`eidolon_repraised`)
+## Eidolon Repraised
 
 - Set up an <ItemLink id="eidolon_repraised:worktable" /> and <ItemLink id="eidolon_repraised:crucible" /> for alchemical transmutations, talismans, and nocturnal rituals.
 
-## Building Wands (`wands`)
+## Building Wands
 
 - Craft a <ItemLink id="wands:iron_wand" /> to extend walls, roofs, bridges, and floating sky-island platforms in a single click — indispensable before Age 8 factory building!
 

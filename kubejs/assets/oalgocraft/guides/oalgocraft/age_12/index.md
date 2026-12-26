@@ -3,12 +3,6 @@ navigation:
   title: Cosmic Age
   icon: oalgocraft:quantum_crystal
   position: 0
-item_ids:
-  - oalgocraft:quantum_crystal
-  - oalgocraft:relic_cosmic
-  - ad_astra:calorite_ingot
-  - eternal_starlight:starlit_diamond
-  - advanced_ae:quantum_alloy
 ---
 
 # <Color id="oalgocraft:accent">Age XII — Cosmic Age</Color>
@@ -36,14 +30,14 @@ item_ids:
 </ItemGrid>
 
 - **Interplanetary Ad Astra (Age 12):** Tier 2, 3, and 4 rockets, Ostrum, Calorite, Netherite Space Suit, Jet Suit, Cryo Freezer, and **Mars, Venus, Mercury, and Glacio** (plus all four orbits).
-- **Quantum AE2 & Late Tech:** ExtendedAE (+Plus), Advanced AE, Applied Mekanistics (`appmek`), AE2 OmniCells, AE2LT, Mekanism Extras.
-- **Dimensions & Boss Mods:** **Eternal Starlight** (`eternal_starlight:starlight`) and Bosses of Mass Destruction.
+- **Quantum AE2 & Late Tech:** ExtendedAE (+Plus), Advanced AE, Applied Mekanistics, AE2 OmniCells, AE2LT, and Mekanism Extras.
+- **Dimensions & Boss Mods:** **Eternal Starlight** and Bosses of Mass Destruction.
 
 ## Chapter Overview
 
 | Chapter | Focus | Key Milestones |
 | --- | --- | --- |
-| [1. Entro Crystals & Quantum Gear](01_start_and_quantum_gear.md) | Signature crystal & armor | `a12_start`, `a12_field_kit`, 4x Quantum Crystal, 5 tools, 4 armor pieces (`a12_boots`!) |
+| [1. Entro Crystals & Quantum Gear](01_start_and_quantum_gear.md) | Signature crystal & armor | Age start, Entro Crystals, 4x Quantum Crystal, 5 tools, 4 armor pieces (Boots!) |
 | [2. Calorite & Tier 2–4 Rockets](02_calorite_and_rockets.md) | Interplanetary hardware | Calorite research, Desh, Tier 2 Rocket, Ostrum, Cryo Freezer, Jet Suit |
 | [3. Planetary Surveys (Mandatory!)](03_planetary_surveys.md) | 4 alien planets + orbits | **Mars, Venus, Mercury, Glacio** (mandatory!) + 4 orbital stations (optional) |
 | [4. Eternal Starlight](04_eternal_starlight.md) | Starlit dimension | Orb of Prophecy, portal, 4x Starlit Diamonds, Starlight Flowers |
@@ -52,6 +46,6 @@ item_ids:
 
 ## Relic Reminder
 
-The <ItemLink id="oalgocraft:relic_cosmic" /> is **not consumed** by `a12_complete`. Store all **12 collected relics** together safely—you will present **all 16 relics** at Age 16.
+The <ItemLink id="oalgocraft:relic_cosmic" /> is **not consumed** by **Complete the Cosmic Age**. Store all **12 collected relics** together safely—you will present **all 16 relics** at Age 16.
 
 <SubPages icons={true} />

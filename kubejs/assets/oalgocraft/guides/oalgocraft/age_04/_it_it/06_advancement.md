@@ -6,7 +6,6 @@ navigation:
   icon: oalgocraft:relic_bronze
 item_ids:
   - oalgocraft:relic_bronze
-  - bronze:bronze_ingot
   - minecraft:gold_nugget
 ---
 
@@ -14,7 +13,7 @@ item_ids:
 
 Completa le 19 missioni obbligatorie precedenti, forgia la Reliquia del Bronzo ed entra finalmente nella grande era del ferro e dei cieli.
 
-## `a04_complete` — Completa l'Età del Bronzo
+## Completa l'Età del Bronzo
 
 <Row gap="6" alignItems="center">
   <ItemImage id="oalgocraft:relic_bronze" scale="2.0" />
@@ -24,11 +23,11 @@ Completa le 19 missioni obbligatorie precedenti, forgia la Reliquia del Bronzo e
   </Column>
 </Row>
 
-Forgia la **Reliquia del Bronzo** disponendo **4 <ItemLink id="bronze:bronze_ingot" />** a croce attorno a **1 <ItemLink id="minecraft:gold_nugget" />** (ottienila scomponendo uno dei lingotti d'oro ricevuti da `a04_boots` o `a04_age_boss`):
+Forgia la **Reliquia del Bronzo** disponendo **4 <ItemLink id="bronze:bronze_ingot" />** a croce attorno a **1 <ItemLink id="minecraft:gold_nugget" />** (ottienila scomponendo uno dei lingotti d'oro ricevuti da **Stivali di Bronzo** o **Sconfiggi Umvuthi, l'Uccello del Sole**):
 
 <RecipeFor id="oalgocraft:relic_bronze" />
 
-Riscatta **`a04_complete`** in FTB Quests tenendo la reliquia nell'inventario: viene verificata e **lasciata nelle tue mani, mai consumata**.
+Riscatta **Completa l'Età del Bronzo** in FTB Quests tenendo la reliquia nell'inventario: viene verificata e **lasciata nelle tue mani, mai consumata**.
 
 > **Inventario reliquie:** custodisci ora **4 reliquie su 16** — <ItemLink id="oalgocraft:relic_primitive" />, <ItemLink id="oalgocraft:relic_stone" />, <ItemLink id="oalgocraft:relic_copper" /> e <ItemLink id="oalgocraft:relic_bronze" />. Tienile al sicuro per l'**Età 16 (Singolarità)**!
 
@@ -41,6 +40,6 @@ L'Età 5 segna una svolta enorme in tutta OalgoCraft:
 - **Nuove dimensioni:** costruisci il portale di luminite e acqua verso l'**Aether** (e facoltativamente **Twilight Forest** e **Adventure Realm** di BloxysStructures)!
 - **Prossimi upgrade:** fornace di ferro, zaino di ferro e **Frostmaw** di **Mowzie's Mobs** come nuovo boss dell'Età.
 
-Dopo `a04_complete`, la missione **`a05_start`** ti consegnerà automaticamente la guida dell'**Età del Ferro**.
+Dopo **Completa l'Età del Bronzo**, la missione **Entra nell'Età del Ferro** ti consegnerà automaticamente la guida dell'**Età del Ferro**.
 
 [Torna all'Indice](index.md)

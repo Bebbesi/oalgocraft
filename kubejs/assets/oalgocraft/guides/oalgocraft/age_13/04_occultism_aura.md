@@ -39,7 +39,7 @@ item_ids:
 
 With your crops sprouting, turn to Occultism spirit binding and deeper Nature's Aura crafting. Read the <ItemLink id="occultism:dictionary_of_spirits" /> for exact pentacle layouts.
 
-## Step 3/5: Sacrificial Bowl (`a13_step_sacrificial_bowl`)
+## Step 3/5: Sacrificial Bowl — **Prepare a sacrificial bowl**
 
 Craft an <ItemLink id="occultism:sacrificial_bowl" /> from <ItemLink id="occultism:otherstone" />.
 
@@ -49,7 +49,7 @@ Craft an <ItemLink id="occultism:sacrificial_bowl" /> from <ItemLink id="occulti
 
 <RecipeFor id="occultism:sacrificial_bowl" fallbackText="Carved from Occultism Otherstone." />
 
-## Step 4/5: Spirit Attuned Gems (`a13_step_spirit_gem`)
+## Step 4/5: Spirit Attuned Gems — **Attune a spirit gem**
 
 Create **2×** <ItemLink id="occultism:spirit_attuned_gem" /> by tossing diamonds into Spiritfire — it burns harmlessly without destroying your items.
 
@@ -71,7 +71,7 @@ Progress chalks in order to unlock stronger spirits:
 - Eat a Demon's Dream Fruit (or craft Otherworld Goggles) to spot hidden **Iesnium Ore** in the Nether, then mine it with an <ItemLink id="occultism:iesnium_pickaxe" />.
 - Build a <ItemLink id="occultism:dimensional_mineshaft" /> and summon <ItemLink id="occultism:miner_djinni_ores" /> or <ItemLink id="occultism:miner_marid_master" /> for passive ore generation.
 
-## Optional Spirit Storage (`a13_storage`)
+## Optional Spirit Storage — **Bind a spirit storage hub**
 
 Bind an <ItemLink id="occultism:storage_controller" /> (with a <ItemLink id="occultism:dimensional_matrix" /> on top) for a compact cross-dimensional storage hub. Add <ItemLink id="occultism:storage_stabilizer_tier1" /> blocks on the sides to expand slot capacity and carry a <ItemLink id="occultism:storage_remote" /> for anywhere access.
 

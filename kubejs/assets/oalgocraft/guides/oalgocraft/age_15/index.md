@@ -3,14 +3,6 @@ navigation:
   title: Age of Oblivion
   icon: oalgocraft:relic_oblivion
   max_depth: 2
-item_ids:
-  - oalgocraft:relic_oblivion
-  - oalgocraft:abyssal_ingot
-  - oalgocraft:attunement_age15
-  - cataclysm:flame_eye
-  - cataclysm:cursium_ingot
-  - cataclysm:ignitium_ingot
-  - goety:dark_fabric
 ---
 
 # Age of Oblivion (Age 15)
@@ -25,7 +17,7 @@ item_ids:
 
 ## Unlocked Mods in Age 15
 
-Strictly matching live playable items in `config/oalgocraft/ages.json`:
+Strictly matching OalgoCraft's Age gate, this chapter opens:
 
 - **L_Ender's Cataclysm** — Boss-tracking Eyes, Ancient Metal, Witherite, Cursium, Ignitium, and legendary boss arenas.
 - **Cataclysm Spellbooks** — Magic gear and spellbooks forged from Cataclysm boss essences (e.g. <ItemLink id="cataclysm_spellbooks:abyss_spell_book" />, <ItemLink id="cataclysm_spellbooks:codex_of_malice_spell_book" />).
@@ -40,7 +32,7 @@ Strictly matching live playable items in `config/oalgocraft/ages.json`:
 5. Craft <ItemLink id="oalgocraft:attunement_age15" /> and weave **4×** <ItemLink id="goety:dark_fabric" />.
 6. Present <ItemLink id="oalgocraft:relic_oblivion" /> at the chapter seal to enter the final Age.
 
-> **Relic retention:** Completing `a15_complete` **does not consume** <ItemLink id="oalgocraft:relic_oblivion" />. Keep it with your other 14 relics for the Age 16 Singularity seal!
+> **Relic retention:** Completing **Complete the Age of Oblivion** **does not consume** <ItemLink id="oalgocraft:relic_oblivion" />. Keep it with your other 14 relics for the Age 16 Singularity seal!
 
 <ItemGrid>
   <ItemIcon id="cataclysm:flame_eye" />

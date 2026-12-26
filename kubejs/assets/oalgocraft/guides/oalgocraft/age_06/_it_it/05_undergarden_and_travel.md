@@ -19,9 +19,9 @@ item_ids:
 
 Oltre al Nether, l'**Età 6** apre una cupa dimensione sotterranea ricca di nuovi metalli, potenzia il teletrasporto con le **Waystones** e fa fare un salto ai tuoi depositi.
 
-## L'Undergarden (`undergarden:undergarden`)
+## L'Undergarden
 
-Missione facoltativa: `a06_frontier_extra_undergarden_undergarden`.
+Missione facoltativa: **Esplora l'Undergarden**.
 
 Costruisci una cornice tipo portale del Nether in **Mattoni di Pietra** e attivala con un <ItemLink id="undergarden:catalyst" />.
 

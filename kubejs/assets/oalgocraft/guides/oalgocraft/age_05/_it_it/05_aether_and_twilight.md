@@ -19,9 +19,9 @@ item_ids:
 
 L'Età 5 apre **tre nuove dimensioni**: l'**Aether** tra le nuvole, la **Foresta del Crepuscolo** e il **Regno dell'Avventura**. Tutte e tre le missioni dimensionali sono **facoltative**, ma offrono bottini, minerali ed esperienza preziosi.
 
-## L'Aether (`aether:the_aether` — `a05_frontier`)
+## L'Aether — Entra nell'Aether
 
-Costruisci una cornice verticale con **10–14 blocchi di pietra luminosa (Glowstone)** — la stessa forma di un portale del Nether (angoli facoltativi) — e versaci dentro un **secchio d'acqua**. La Glowstone è sbloccata già nell'Età 5 tramite bottini, rovine e mercanti erranti.
+Costruisci una cornice verticale con **10–14** blocchi di <ItemLink id="minecraft:glowstone" /> — la stessa forma di un portale del Nether (angoli facoltativi) — e versaci dentro un **secchio d'acqua**. La Glowstone (<ItemLink id="minecraft:glowstone" /> e <ItemLink id="minecraft:glowstone_dust" />) è sbloccata già nell'Età 5 tramite bottini, rovine e mercanti erranti.
 
 ### Lista di Sopravvivenza
 
@@ -39,9 +39,9 @@ Costruisci una cornice verticale con **10–14 blocchi di pietra luminosa (Glows
   <ItemIcon id="deep_aether:skyjade" />
 </ItemGrid>
 
-## La Foresta del Crepuscolo (`twilightforest:twilight_forest`)
+## La Foresta del Crepuscolo
 
-Missione facoltativa: `a05_frontier_extra_twilightforest_twilight_forest`.
+Missione facoltativa: **Esplora la Foresta del Crepuscolo**.
 
 Per aprire il portale:
 1. Scava una **piscina 2×2 d'acqua** circondata su ogni lato da fiori, erba alta, funghi o alberelli.
@@ -54,9 +54,9 @@ Crea subito una <ItemLink id="twilightforest:magic_map" /> per individuare **Cor
 - Forgia <ItemLink id="twilightforest:ironwood_ingot" /> e raccogli <ItemLink id="twilightforest:steeleaf_ingot" /> per equipaggiamento già incantato.
 - Segui **l'ordine dei boss della mod** (Naga → Lich → ecc.) per evitare la protezione dei biomi successivi! *(Gli attrezzi infuocati Fiery si sbloccano nell'Età 6.)*
 
-## Il Regno dell'Avventura (`bloxysstructures:adventure_realm`)
+## Il Regno dell'Avventura
 
-Missione facoltativa: `a05_frontier_extra_bloxysstructures_adventure_realm`. Porta torce, provviste extra e tanta cura: è una dimensione perfetta per bottini prima delle cacce ai boss.
+Missione facoltativa: **Esplora il Regno dell'Avventura**. Porta torce, provviste extra e tanta cura: è una dimensione perfetta per bottini prima delle cacce ai boss.
 
 ## Prossimo Passo
 

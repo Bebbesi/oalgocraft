@@ -17,12 +17,12 @@ item_ids:
 
 With Bronze armor strapped on and **ender pearls** unlocked, explore your very first extra dimension before challenging the sun god of the savanna.
 
-## `a04_frontier` — Enter The Bumblezone (Optional)
+## Enter The Bumblezone (Optional)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:honey_block" scale="1.5" />
   <Column>
-    **Requirement:** Visit `the_bumblezone:the_bumblezone`<br />
+    **Requirement:** Visit **The Bumblezone**<br />
     **Rewards:** 4x <ItemLink id="minecraft:ender_pearl" /> + 130 XP
   </Column>
 </Row>
@@ -40,12 +40,12 @@ Throw an **<ItemLink id="minecraft:ender_pearl" />** directly into any <ItemLink
 - **Bee diplomacy:** **Never hit bees or break honey blocks right in front of them** unless ready for *Wrath of the Hive*! Feed flowers or pollen, and craft a <ItemLink id="the_bumblezone:honey_compass" /> to locate Queen's structures.
 - **Easy returns:** Keep your <ItemLink id="the_bumblezone:royal_jelly_bottle" /> and <ItemLink id="the_bumblezone:bee_bread" /> stocked — they double as fantastic buffs for the Umvuthi fight!
 
-## `a04_age_boss` — Defeat Umvuthi, the Sunbird
+## Defeat Umvuthi, the Sunbird
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:sunflower" scale="1.5" />
   <Column>
-    **Target:** Kill 1x **Umvuthi, the Sunbird** (`mowziesmobs:umvuthi`)<br />
+    **Target:** Kill 1x **Umvuthi, the Sunbird**<br />
     **Rewards:** 12x <ItemLink id="minecraft:gold_ingot" /> + 3 XP levels
   </Column>
 </Row>

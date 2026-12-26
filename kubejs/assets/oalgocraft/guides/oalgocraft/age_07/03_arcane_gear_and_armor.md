@@ -25,17 +25,17 @@ With a tier-30 enchanting library online, **Arcane Steel** gear shines when pair
 
 | Quest | Item | Recipe Notes |
 |---|---|---|
-| `a07_pickaxe` | <ItemLink id="oalgocraft:arcane_steel_pickaxe" /> | 3 arcane steel + 2 sticks |
-| `a07_axe` | <ItemLink id="oalgocraft:arcane_steel_axe" /> | 3 arcane steel + 2 sticks |
-| `a07_shovel` | <ItemLink id="oalgocraft:arcane_steel_shovel" /> | 1 arcane steel + 2 sticks |
-| `a07_hoe` | <ItemLink id="oalgocraft:arcane_steel_hoe" /> | 2 arcane steel + 2 sticks |
+| **Arcane Steel Pickaxe** | <ItemLink id="oalgocraft:arcane_steel_pickaxe" /> | 3 arcane steel + 2 sticks |
+| **Arcane Steel Axe** | <ItemLink id="oalgocraft:arcane_steel_axe" /> | 3 arcane steel + 2 sticks |
+| **Arcane Steel Shovel** | <ItemLink id="oalgocraft:arcane_steel_shovel" /> | 1 arcane steel + 2 sticks |
+| **Arcane Steel Hoe** | <ItemLink id="oalgocraft:arcane_steel_hoe" /> | 2 arcane steel + 2 sticks |
 
 <RecipeFor id="oalgocraft:arcane_steel_pickaxe" />
 
 ## Weapons
 
-- **Mandatory (`a07_sword`):** Craft <ItemLink id="oalgocraft:arcane_steel_sword" /> — unlocks the **Wilden Boss** quest (`a07_arcane_trial`) together with your boots!
-- **Optional (`a07_spear`):** Craft <ItemLink id="oalgocraft:arcane_steel_spear" /> for kiting Wilden Stalkers and Guardians while mana regenerates.
+- **Mandatory — Arcane Steel Sword:** Craft <ItemLink id="oalgocraft:arcane_steel_sword" /> — unlocks **Defeat the Wilden Boss** together with your boots!
+- **Optional — Arcane Steel Spear:** Craft <ItemLink id="oalgocraft:arcane_steel_spear" /> for kiting Wilden Stalkers and Guardians while mana regenerates.
 
 ## Mandatory Armor Set
 
@@ -46,12 +46,14 @@ With a tier-30 enchanting library online, **Arcane Steel** gear shines when pair
   <ItemIcon id="oalgocraft:arcane_steel_boots" />
 </ItemGrid>
 
-- `a07_helmet` — <ItemLink id="oalgocraft:arcane_steel_helmet" /> (5 ingots)
-- `a07_chestplate` — <ItemLink id="oalgocraft:arcane_steel_chestplate" /> (8 ingots)
-- `a07_leggings` — <ItemLink id="oalgocraft:arcane_steel_leggings" /> (7 ingots)
-- `a07_boots` — <ItemLink id="oalgocraft:arcane_steel_boots" /> (4 ingots)
+- **Arcane Steel Helmet** — <ItemLink id="oalgocraft:arcane_steel_helmet" /> (5 ingots)
+- **Arcane Steel Chestplate** — <ItemLink id="oalgocraft:arcane_steel_chestplate" /> (8 ingots)
+- **Arcane Steel Leggings** — <ItemLink id="oalgocraft:arcane_steel_leggings" /> (7 ingots)
+- **Arcane Steel Boots** — <ItemLink id="oalgocraft:arcane_steel_boots" /> (4 ingots)
 
 <RecipeFor id="oalgocraft:arcane_steel_chestplate" />
+
+> **Total cost:** **35** arcane steel ingots for mandatory tools (9), sword (2), and armor (24), plus **4** for the Relic = **39** (add **4** for the optional Attunement Sigil and **1** for the optional spear).
 
 ## Diamond Backpack Upgrade
 

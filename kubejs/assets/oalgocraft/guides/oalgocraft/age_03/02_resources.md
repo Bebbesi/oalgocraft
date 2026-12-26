@@ -17,7 +17,7 @@ item_ids:
 
 Copper spawns generously across mid-level caves and massively inside **Dripstone Caves** (peaks around Y = 48). While you dig, keep an eye out for **Tin** so your Bronze Age transition is effortless.
 
-## `a03_signature_material` — Secure Worked Copper
+## Secure Worked Copper
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:copper_ingot" scale="1.5" />
@@ -29,7 +29,7 @@ Copper spawns generously across mid-level caves and massively inside **Dripstone
 
 Smelt <ItemLink id="minecraft:raw_copper" /> mined from <ItemLink id="minecraft:copper_ore" /> or <ItemLink id="minecraft:deepslate_copper_ore" />. The **2 coal blocks** awarded here equal 18 pieces of coal — enough to smelt nearly three stacks of ore!
 
-## `a03_research` — Survey Raw Copper Veins
+## Survey Raw Copper Veins
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:raw_copper" scale="1.5" />
@@ -39,10 +39,10 @@ Smelt <ItemLink id="minecraft:raw_copper" /> mined from <ItemLink id="minecraft:
   </Column>
 </Row>
 
-Completing **`a03_research`** opens the 5-step metalwork and soil line (`04_workshops.md`) as well as the copper furnace and altimeter quests.
+Completing **Survey raw copper veins** opens the 5-step metalwork and soil line in [4. Metalwork, Archaeology & Rich Soil](04_workshops.md) as well as the copper furnace and altimeter quests.
 
 - **Use your reward:** <ItemLink id="spelunkery:raw_magnetite" /> crafts into useful cave navigation tools like the <ItemLink id="spelunkery:magnetic_compass" />.
-- **How much copper to mine:** Between tools, armor, 2 copper blocks (18 ingots), 2 raw copper blocks (18 raw copper), lightning rod, brush, relic, and the copper furnace, plan to mine **at least 100–120 raw copper**!
+- **How much copper to mine:** Between tools, armor, 2 copper blocks (18 ingots), 2 raw copper blocks (18 raw copper), lightning rod, brush, relic, and the copper furnace, plan to mine **at least 95–120 raw copper**!
 
 ## Early Tip: Mine Tin While You Cave
 

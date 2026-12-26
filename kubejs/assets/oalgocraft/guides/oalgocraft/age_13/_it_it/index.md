@@ -3,13 +3,6 @@ navigation:
   title: Età Divina
   icon: oalgocraft:relic_divine
   max_depth: 2
-item_ids:
-  - oalgocraft:relic_divine
-  - oalgocraft:celestial_gold_ingot
-  - oalgocraft:attunement_age13
-  - minecraft:nether_star
-  - naturesaura:aura_cache
-  - occultism:sacrificial_bowl
 ---
 
 # Età Divina (Età 13)
@@ -30,7 +23,7 @@ In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 - **Occultism** — Spiritfire, pentacoli in gesso, minatori spirituali e archivio dimensionale (<ItemLink id="occultism:storage_controller" />).
 - **Mystical Agriculture e Agradditions** — Risorse coltivabili da <ItemLink id="mysticalagriculture:inferium_essence" /> fino a Insanium e catalizzatori crux per i boss.
 - **Summoning Rituals e Ars Ocultas** — Altari rituali (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) che integrano Ars Nouveau (Età 7) con gli spiriti di Occultism.
-- **Macabre** — Dimensioni opzionali ad alto rischio con Luna di Sangue (`macabre:limbo` e `macabre:the_pit`).
+- **Macabre** — Dimensioni opzionali ad alto rischio con Luna di Sangue (**Limbo** e **la Fossa**).
 
 ## Percorso obbligatorio (20 missioni)
 

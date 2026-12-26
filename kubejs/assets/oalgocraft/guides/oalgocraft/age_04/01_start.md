@@ -15,11 +15,11 @@ item_ids:
 
 Before diving into alloys and savannas, secure sweet healing supplies and prepare your first beekeeping kit.
 
-## `a04_start` — Enter the Bronze Age
+## Enter the Bronze Age
 
-Tick the checkmark quest **`a04_start`** (*Begin the Bronze Age*) after claiming `a03_complete`. You gain `80 XP` and this Bronze Age codex.
+Tick the checkmark quest **Enter the Bronze Age** after claiming **Complete the Copper Age**. You gain **80 XP** and this Bronze Age codex.
 
-## `a04_field_kit` — Stock Honey Remedies
+## Stock Honey Remedies
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:honey_bottle" scale="1.5" />

@@ -6,7 +6,6 @@ navigation:
   icon: oalgocraft:relic_medieval
 item_ids:
   - oalgocraft:relic_medieval
-  - mekanism:ingot_steel
   - minecraft:shield
 ---
 
@@ -14,28 +13,30 @@ item_ids:
 
 Con armatura d'acciaio, alchimia del Nether e il **Wither** sconfitto, puoi sigillare l'Età 6 ed entrare nell'era arcana del **Rinascimento**.
 
-## Forgiare la Reliquia Medievale (`a06_complete`)
+## Completa l'Età Medievale — Forgiare la Reliquia
 
 <ItemImage id="oalgocraft:relic_medieval" scale="3" />
 
-Disponi **4** lingotti d'acciaio (`#c:ingots/steel`, es. <ItemLink id="mekanism:ingot_steel" />) a croce attorno a **1** <ItemLink id="minecraft:shield" />:
+Disponi **4** lingotti d'acciaio unificati (come <ItemLink id="mekanism:ingot_steel" />) a croce attorno a **1** <ItemLink id="minecraft:shield" />:
 
 <RecipeFor id="oalgocraft:relic_medieval" />
 
-> **Importante — Conserva Ogni Reliquia!** Il sigillo del capitolo **non consuma** la reliquia (`consume_items: false`). Riponi la <ItemLink id="oalgocraft:relic_medieval" /> nel deposito della base: **tutte le 16 reliquie servono per il sigillo finale dell'Età 16!**
+> **Importante — Conserva Ogni Reliquia!** Il sigillo del capitolo **non consuma** la reliquia (resta nel tuo inventario). Riponi la <ItemLink id="oalgocraft:relic_medieval" /> nel deposito della base: **tutte le 16 reliquie servono per il sigillo finale dell'Età 16!**
 
 ## Riepilogo delle 19 Missioni Obbligatorie
 
-- `a06_start`, `a06_field_kit`, `a06_signature_material`, `a06_research`
-- Utensili: `a06_pickaxe`, `a06_axe`, `a06_shovel`, `a06_hoe`
-- Armi e Armatura: `a06_sword`, `a06_helmet`, `a06_chestplate`, `a06_leggings`, `a06_boots`
-- Passi della Fortezza: `a06_step_obsidian`, `a06_step_crossbow`, `a06_step_blaze_rod`, `a06_step_nether_wart`, `a06_step_brewing_stand`
-- Boss dell'Età: `a06_wither_trial` (Affronta il Wither)
+Prima che **Completa l'Età Medievale** si sblocchi, verifica che siano tutte completate:
+
+- **Entra nell'Età Medievale**, **Porta lanterne delle anime**, **Ottieni l'acciaio medievale**, **Raccogli perle di ender**
+- Utensili: **Piccone d'Acciaio Medievale**, **Ascia d'Acciaio Medievale**, **Pala d'Acciaio Medievale**, **Zappa d'Acciaio Medievale**
+- Armi e Armatura: **Spada d'Acciaio Medievale**, **Elmo d'Acciaio Medievale**, **Corazza d'Acciaio Medievale**, **Gambali d'Acciaio Medievale**, **Stivali d'Acciaio Medievale**
+- Passi della Fortezza: **Estrai ossidiana**, **Arma una balestra**, **Caccia i blaze**, **Raccogli verruche del Nether**, **Distilla la prima pozione**
+- Boss dell'Età: **Affronta il Wither**
 
 ## Ricompense allo Sblocco dell'Età 7
 
-- Porta l'intero team all'**Età 7 — Età del Rinascimento** (`/oalgocraft age unlock @s 7`)
-- Concede **+2 Punti Abilità Classe** (`puffish_skills:classes`)
+- Porta automaticamente l'intero team all'**Età 7 — Età del Rinascimento**
+- Concede **+2 Punti Abilità Classe**
 - Concede **6 livelli XP**
 
 ## Prepararsi al Rinascimento
@@ -43,6 +44,6 @@ Disponi **4** lingotti d'acciaio (`#c:ingots/steel`, es. <ItemLink id="mekanism:
 Prima di partire con l'Età 7, accumula:
 - **Lingotti d'acciaio**, **Lapislazzuli**, **Canna da zucchero e Pelle** (per libri e **15 librerie**!)
 - **Diamanti** e **Ossidiana** (Tavolo da Incantamento)
-- **Frammenti di Ametista** (cerca subito una geode sotterranea!)
+- **Frammenti di Ametista** (cerca subito un geode sotterraneo!)
 
-Apri la guida dell'**Età 07 — Età del Rinascimento** appena sblocchi `a07_start`!
+Apri la guida dell'**Età 07 — Età del Rinascimento** appena sblocchi **Entra nell'Età del Rinascimento**!

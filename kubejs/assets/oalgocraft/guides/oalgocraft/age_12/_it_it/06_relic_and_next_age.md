@@ -6,34 +6,26 @@ navigation:
   icon: oalgocraft:relic_cosmic
 item_ids:
   - oalgocraft:relic_cosmic
-  - oalgocraft:quantum_crystal
-  - eternal_starlight:starlit_diamond
   - minecraft:nether_star
   - minecraft:gold_ingot
 ---
 
 # 6. Reliquia e Prossima Età
 
-## Completa l'Età Cosmica (`a12_complete`)
+## Completa l'Età Cosmica
 
 Prima di consegnare la reliquia, verifica di aver completato tutte le **23 missioni obbligatorie precedenti**:
 
-- Avvio capitolo (`a12_start`), cristalli Entro (`a12_field_kit`) e 4 Cristalli Quantici (`a12_signature_material`).
-- Tutti e 5 gli utensili (`a12_pickaxe`, `a12_axe`, `a12_shovel`, `a12_hoe`, `a12_sword`).
-- Tutti e 4 i pezzi d'armatura (`a12_helmet`, `a12_chestplate`, `a12_leggings`, `a12_boots`).
-- Ricerca e catena aerospaziale/quantica (`a12_research`, `a12_step_desh`, `a12_step_rocket_2`, `a12_step_ostrum`, `a12_step_starlit`, `a12_step_quantum`).
-- I quattro rilievi planetari obbligatori (`a12_frontier_extra_ad_astra_mars`, `a12_frontier_extra_ad_astra_venus`, `a12_frontier_extra_ad_astra_mercury`, `a12_frontier_extra_ad_astra_glacio`).
-- Vittoria contro il boss (`a12_gatekeeper_trial` — Spirito del Sole).
+- **Entra nell'Età Cosmica**, **Raccogli cristalli entro** e **Ottieni il cristallo quantico** (4 Cristalli Quantici).
+- Tutti e 5 gli utensili: **Piccone Quantico**, **Ascia Quantica**, **Pala Quantica**, **Zappa Quantica** e **Spada Quantica**.
+- Tutti e 4 i pezzi d'armatura: **Elmo Quantico**, **Corazza Quantica**, **Gambali Quantici** e **Stivali Quantici**.
+- Ricerca e catena aerospaziale/quantica: **Raffina la calorite**, **Raffina il desh**, **Costruisci un razzo di livello 2**, **Raffina l'ostrum**, **Raccogli diamanti stellati** e **Forgia lega quantica**.
+- I quattro rilievi planetari obbligatori: **Esplora Marte**, **Esplora Venere**, **Esplora Mercurio** ed **Esplora Glacio**.
+- Vittoria contro il boss: **Affronta lo Spirito del Sole**.
 
 ### Forgiare la Reliquia dell'Età Cosmica
 
-Crea **1x <ItemLink id="oalgocraft:relic_cosmic" />** con **4x <ItemLink id="oalgocraft:quantum_crystal" />** e **1x <ItemLink id="eternal_starlight:starlit_diamond" />** (o un frammento dell'eco in alternativa):
-
-```text
-[    Vuoto    ] [Cristallo Quantico] [    Vuoto    ]
-[Cristallo Quantico] [Diamante Stellato] [Cristallo Quantico]
-[    Vuoto    ] [Cristallo Quantico] [    Vuoto    ]
-```
+Crea **1x <ItemLink id="oalgocraft:relic_cosmic" />** con **4x <ItemLink id="oalgocraft:quantum_crystal" />** attorno a **1x <ItemLink id="eternal_starlight:starlit_diamond" />** (o un frammento dell'eco in alternativa).
 
 <RecipeFor id="oalgocraft:relic_cosmic" fallbackText="Forgia la Reliquia Cosmica con 4 Cristalli Quantici attorno a 1 Diamante Stellato (o Frammento dell'Eco)." />
 
@@ -46,8 +38,8 @@ Crea **1x <ItemLink id="oalgocraft:relic_cosmic" />** con **4x <ItemLink id="oal
 
 ### Ricompense del Capitolo
 
-- Sblocca l'**Età 13 — Età Divina** (`/oalgocraft age unlock @s 13`).
-- **+2 punti classe** (`puffish_skills:classes`).
+- Sblocca automaticamente l'**Età 13 — Età Divina**.
+- **+2 punti abilità di classe**.
 - **+9 livelli XP**.
 
 ## Lista di Preparazione per l'Età Divina

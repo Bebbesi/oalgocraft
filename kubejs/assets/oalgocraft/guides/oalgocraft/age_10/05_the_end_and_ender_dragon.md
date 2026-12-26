@@ -15,9 +15,9 @@ item_ids:
 
 # 5. The End & Ender Dragon
 
-## Optional Frontier — Enter The End (`a10_frontier`)
+## Optional Frontier — Enter The End
 
-Follow <ItemLink id="minecraft:ender_eye" /> pearls to a Stronghold (Age 6+) and light the End Portal once you hold your full **Irradiated Alloy** gear (`a10_boots` + `a10_sword`). Stepping into **The End** (`minecraft:the_end`) rewards **2x <ItemLink id="mekanism:alloy_reinforced" />** + 250 XP.
+Follow <ItemLink id="minecraft:ender_eye" /> pearls to a Stronghold (Age 6+) and light the End Portal once you hold your full **Irradiated Alloy** gear (including **Irradiated Alloy Boots** and **Irradiated Alloy Sword**). Stepping into **The End** rewards **2x <ItemLink id="mekanism:alloy_reinforced" />** + **250 XP**.
 
 ### Expedition Prep
 
@@ -26,7 +26,7 @@ Follow <ItemLink id="minecraft:ender_eye" /> pearls to a Stronghold (Age 6+) and
 - **Slow Falling potions & bow:** Knock out caged obsidian-pillar crystals safely before rushing the dragon.
 - **Carved pumpkin (optional):** Eliminates accidental Enderman stares completely.
 
-## Mandatory Boss — Defeat the Ender Dragon (`a10_age_boss`)
+## Mandatory Boss — Defeat the Ender Dragon
 
 <Row gap="8" alignItems="center">
   <ItemImage id="minecraft:dragon_head" scale="2.0" />

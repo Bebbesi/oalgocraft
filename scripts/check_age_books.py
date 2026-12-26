@@ -10,8 +10,11 @@ Checks:
      _it_it/index.md, 1:1 EN <-> _it_it mirror, valid lowercase Identifier paths, valid YAML frontmatter,
      acyclic reachable navigation.parent tree, valid relative links/images, only allowed GuideME MDX/XML tags,
      all <ItemImage>/<ItemLink>/<ItemIcon>/<RecipeFor>/<RecipesFor>/item_ids in the pack registry
-     (and <BlockImage> in blocks.txt, <Recipe> in recipes.tsv), and 100% coverage of every mandatory quest
-     in quests/content/age_01..16.json.
+     (and <BlockImage> in blocks.txt, <Recipe> in recipes.tsv), live config/oalgocraft/ages.json
+     Age-gate enforcement (resolved_age <= N), zero raw internal quest keys (aNN_*) or raw modid:id
+     strings or dev jargon/paths in visible body prose, zero duplicate item_ids across chapters in
+     the same book, and 100% coverage of every mandatory quest in quests/content/age_01..16.json
+     by human quest title or XML task item ID (no raw key fallback).
 
 Usage:
   py scripts/check_age_books.py [--allow-missing-pages] [--ages 1,2,3] [--quiet]
@@ -19,13 +22,14 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import lzma
 import re
 import struct
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "kubejs" / "assets" / "oalgocraft"
@@ -34,6 +38,7 @@ GUIDES_ROOT = ASSETS_DIR / "guides" / "oalgocraft"
 LANG_EN = ASSETS_DIR / "lang" / "en_us.json"
 LANG_IT = ASSETS_DIR / "lang" / "it_it.json"
 QUEST_DIR = ROOT / "quests" / "content"
+AGES_JSON = ROOT / "config" / "oalgocraft" / "ages.json"
 RECIPES_JS = ROOT / "kubejs" / "server_scripts" / "oalgocraft_age_books.js"
 GEAR_RECIPES_JS = ROOT / "kubejs" / "server_scripts" / "oalgocraft_gear_recipes.js"
 GEAR_SPEC = ROOT / "scripts" / "gear_spec.json"
@@ -58,10 +63,22 @@ GUIDEME_TAGS = {
     "a", "br", "b", "i", "em", "strong", "code", "span", "div", "p", "sup", "sub",
 }
 ITEM_ID_TAGS = {"ItemImage", "ItemLink", "ItemIcon", "RecipeFor", "RecipesFor"}
+COVERAGE_ITEM_TAGS = {"ItemLink", "ItemImage", "RecipeFor", "ItemIcon"}
 TAG_RE = re.compile(r"<(/?)([A-Za-z][A-Za-z0-9_]*)([^>]*?)(/?)>")
+TAG_SPAN_RE = re.compile(r"<[^>]+>")
 ATTR_RE = re.compile(r'([A-Za-z_][A-Za-z0-9_-]*)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
 QUOTED_BOOL_RE = re.compile(r'\b([A-Za-z_][A-Za-z0-9_-]*)\s*=\s*(?:"(true|false)"|\'(true|false)\')', re.I)
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
+MD_LINK_TARGET_RE = re.compile(r"(\]\()[^)]+(\))")
+# Strict prose polish rules (outside frontmatter).
+QUEST_KEY_RE = re.compile(r"\ba(?:0[1-9]|1[0-6])_[a-z0-9_]+\b")
+RAW_ID_RE = re.compile(r"(?<![/\w.-])([a-z][a-z0-9_.-]*:[a-z0-9_./-]*[a-z0-9_/-])")
+SLASH_CMD_SPAN_RE = re.compile(r"`/(?:oalgocraft|guideme)\b[^`\n]*`")
+URL_RE = re.compile(r"https?://[^\s)\]>]+", re.I)
+DEV_JARGON_RE = re.compile(
+    r"config/oalgocraft/ages\.json|\bconsume_items\b|\bKubeJS\b|\boalgocraft-core\b|\bCoreEvents\b|\bItemAges\b|\bjson5\b",
+    re.I,
+)
 
 AGE_KEYS = [
     "primitive", "stone", "copper", "bronze", "iron", "medieval", "renaissance", "industrial",
@@ -81,8 +98,8 @@ def load_lines(name: str) -> list[str]:
     return []
 
 
-def load_registry() -> tuple[set[str], set[str], set[str], set[str]]:
-    """Return (items, blocks, recipes, tags) from _build/registry or ci/registry + contract KubeJS items."""
+def load_registry() -> tuple[set[str], set[str], set[str], set[str], dict[str, set[str]]]:
+    """Return (items, blocks, recipes, tags, item_tags) from _build/registry or ci/registry + contract KubeJS items."""
     items = {l.strip() for l in load_lines("items.txt") if l.strip()}
     blocks = {l.strip() for l in load_lines("blocks.txt") if l.strip()}
     recipes: set[str] = set()
@@ -91,15 +108,21 @@ def load_registry() -> tuple[set[str], set[str], set[str], set[str]]:
             continue
         recipes.add(line.split("\t", 1)[0].strip())
     tags: set[str] = set()
+    item_tags: dict[str, set[str]] = {}
     for i, line in enumerate(load_lines("item_tags.tsv")):
         if i == 0 or not line.strip():
             continue
         parts = line.split("\t")
         if len(parts) >= 2:
+            iid = parts[0].strip()
+            tset: set[str] = set()
             for t in parts[1].split(","):
                 t = t.strip().lstrip("#")
                 if t:
                     tags.add(t)
+                    tset.add(t)
+            if iid:
+                item_tags[iid] = tset
 
     # Include contract KubeJS items not yet present in older snapshots.
     if GEAR_SPEC.is_file():
@@ -113,7 +136,59 @@ def load_registry() -> tuple[set[str], set[str], set[str], set[str]]:
     items.add("oalgocraft:singularity_catalyst")
     # Tag aliases confirmed in pack jars via oalgocraft_gear_recipes.js.
     tags.update({"c:ingots/copper", "c:ingots/bronze", "c:ingots/steel", "c:ingots/lead", "c:ingots/uranium"})
-    return items, blocks, recipes, tags
+    return items, blocks, recipes, tags, item_tags
+
+
+def load_age_resolver(
+    item_tags: dict[str, set[str]], errors: list[str]
+) -> Callable[[str], tuple[int, str]] | None:
+    """Build live config/oalgocraft/ages.json resolver matching oalgocraft-core AgeRules.
+
+    Resolution order: exempt_items -> items -> patterns -> tags -> namespaces -> fallback_age.
+    """
+    if not AGES_JSON.is_file():
+        errors.append(f"missing live age config: {AGES_JSON.relative_to(ROOT).as_posix()}")
+        return None
+    try:
+        cfg = json.loads(AGES_JSON.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        errors.append(f"{AGES_JSON.relative_to(ROOT).as_posix()}: invalid JSON: {exc}")
+        return None
+
+    exempt = cfg.get("exempt_items", [])
+    exempt_ids = {e for e in exempt if "*" not in e and "?" not in e} | {"minecraft:air"}
+    exempt_globs = [e for e in exempt if "*" in e or "?" in e]
+    items_cfg = {k: int(v) for k, v in (cfg.get("items", {}) or {}).items()}
+    raw_patterns = cfg.get("patterns", [])
+    if isinstance(raw_patterns, dict):
+        patterns = [(k, int(v)) for k, v in raw_patterns.items()]
+    else:
+        patterns = [(p["pattern"], int(p["age"])) for p in raw_patterns if "pattern" in p and "age" in p]
+    tags_cfg = [(t.lstrip("#"), int(a)) for t, a in (cfg.get("tags", {}) or {}).items()]
+    ns_cfg = {k: int(v) for k, v in (cfg.get("namespaces", {}) or {}).items()}
+    fallback = int(cfg.get("fallback_age", 16))
+
+    def resolve(item_id: str) -> tuple[int, str]:
+        if item_id in exempt_ids:
+            return (0, f"exempt_items ({item_id})")
+        for g in exempt_globs:
+            if fnmatch.fnmatchcase(item_id, g):
+                return (0, f"exempt_items ({g})")
+        if item_id in items_cfg:
+            return (items_cfg[item_id], "items")
+        for pat, age in patterns:
+            if fnmatch.fnmatchcase(item_id, pat):
+                return (age, f"pattern {pat}")
+        it = item_tags.get(item_id, ())
+        for t, age in tags_cfg:
+            if t in it:
+                return (age, f"tag #{t}")
+        ns = item_id.split(":", 1)[0]
+        if ns in ns_cfg:
+            return (ns_cfg[ns], f"namespace {ns}")
+        return (fallback, "fallback_age")
+
+    return resolve
 
 
 def png_size(path: Path) -> tuple[int, int] | None:
@@ -377,12 +452,15 @@ def check_recovery_recipes(
 def check_page_file(
     path: Path,
     rel_page: str,
+    age_num: int,
     all_en_pages: set[str],
     items: set[str],
     blocks: set[str],
     recipes: set[str],
+    resolve_age: Callable[[str], tuple[int, str]] | None,
+    seen_item_ids: dict[str, str],
     errors: list[str],
-) -> tuple[dict[str, Any] | None, str]:
+) -> tuple[dict[str, Any] | None, str, set[str]]:
     rel_repo = path.relative_to(ROOT).as_posix()
     if not REL_PATH_RE.match(rel_page):
         errors.append(f"{rel_repo}: path must use lowercase [a-z0-9_./-] only")
@@ -390,7 +468,16 @@ def check_page_file(
     fm, body, fm_err = parse_frontmatter(raw)
     if fm_err:
         errors.append(f"{rel_repo}: {fm_err}")
-        return None, raw
+        return None, raw, set()
+
+    def check_age_gate(context: str, iid: str) -> None:
+        if resolve_age is None:
+            return
+        ra, src = resolve_age(iid)
+        if ra > age_num:
+            errors.append(
+                f"{rel_repo}: {context} {iid!r} resolves to Age {ra} ({src}), exceeds book Age {age_num}"
+            )
 
     if fm is not None:
         nav = fm.get("navigation")
@@ -407,6 +494,8 @@ def check_page_file(
                     errors.append(f"{rel_repo}: invalid navigation.icon id {icon!r}")
                 elif icon not in items:
                     errors.append(f"{rel_repo}: navigation.icon {icon!r} not in pack registry")
+                else:
+                    check_age_gate("navigation.icon", icon)
             parent = nav.get("parent")
             if parent:
                 pref = resolve_page_ref(parent)
@@ -417,8 +506,37 @@ def check_page_file(
                 errors.append(f"{rel_repo}: invalid item_ids entry {iid!r}")
             elif iid not in items:
                 errors.append(f"{rel_repo}: item_ids entry {iid!r} not in pack registry")
+            else:
+                check_age_gate("item_ids", iid)
+            prev = seen_item_ids.get(iid)
+            if prev is not None:
+                errors.append(
+                    f"{rel_repo}: duplicate item_ids entry {iid!r} (already indexed in {prev})"
+                )
+            else:
+                seen_item_ids[iid] = rel_repo
+
+    # Strict prose checks on raw body (outside frontmatter, keeping inline backticks visible).
+    body_no_targets = MD_LINK_TARGET_RE.sub(r"\1\2", body)
+    qkeys = sorted(set(QUEST_KEY_RE.findall(body_no_targets)))
+    if qkeys:
+        errors.append(f"{rel_repo}: raw internal quest key(s) in prose: {qkeys[:6]}")
+    jargon = sorted(set(m.group(0) for m in DEV_JARGON_RE.finditer(body_no_targets)))
+    if jargon:
+        errors.append(f"{rel_repo}: developer jargon/path(s) in prose: {jargon[:6]}")
+    prose_visible = TAG_SPAN_RE.sub(" ", body_no_targets)
+    prose_visible = SLASH_CMD_SPAN_RE.sub(" ", prose_visible)
+    prose_visible = URL_RE.sub(" ", prose_visible)
+    raw_ids = sorted({
+        m.group(1)
+        for m in RAW_ID_RE.finditer(prose_visible)
+        if not m.group(1).startswith(("http:", "https:", "mailto:"))
+    })
+    if raw_ids:
+        errors.append(f"{rel_repo}: raw modid:id string(s) in visible prose: {raw_ids[:6]}")
 
     cleaned = strip_code(body)
+    coverage_items: set[str] = set()
 
     # Check XML/MDX tags and item/block/recipe IDs.
     for m in TAG_RE.finditer(cleaned):
@@ -442,12 +560,18 @@ def check_page_file(
                 errors.append(f"{rel_repo}: <{tag} id={iid!r}> is not a valid Identifier")
             elif iid not in items:
                 errors.append(f"{rel_repo}: <{tag} id={iid!r}> not found in pack registry")
+            else:
+                check_age_gate(f"<{tag}>", iid)
+                if tag in COVERAGE_ITEM_TAGS:
+                    coverage_items.add(iid.lower())
         elif tag == "BlockImage" and "id" in attrs:
             bid = attrs["id"]
             if not ID_RE.match(bid):
                 errors.append(f"{rel_repo}: <BlockImage id={bid!r}> is not a valid Identifier")
             elif blocks and bid not in blocks:
                 errors.append(f"{rel_repo}: <BlockImage id={bid!r}> not found in blocks registry")
+            elif bid in items:
+                check_age_gate("<BlockImage>", bid)
         elif tag == "Recipe" and "id" in attrs:
             rid = attrs["id"]
             if not ID_RE.match(rid):
@@ -476,7 +600,7 @@ def check_page_file(
         if not target.is_file():
             errors.append(f"{rel_repo}: broken relative link {m.group(1)!r}")
 
-    return fm, raw
+    return fm, raw, coverage_items
 
 
 def check_nav_tree(nn: str, parents: dict[str, str | None], errors: list[str]) -> None:
@@ -502,8 +626,15 @@ def check_nav_tree(nn: str, parents: dict[str, str | None], errors: list[str]) -
 
 
 def check_quest_coverage(
-    nn: str, age_dir: Path, en_corpus: str, it_corpus: str, errors: list[str]
+    nn: str,
+    age_dir: Path,
+    en_corpus: str,
+    it_corpus: str,
+    en_xml_items: set[str],
+    it_xml_items: set[str],
+    errors: list[str],
 ) -> None:
+    """Require every mandatory quest to be covered by human title OR XML task item ID (no raw key fallback)."""
     qfile = QUEST_DIR / f"age_{nn}.json"
     if not qfile.is_file():
         errors.append(f"age_{nn}: missing quest source {qfile.relative_to(ROOT).as_posix()}")
@@ -520,16 +651,14 @@ def check_quest_coverage(
         key = q["key"]
         title_en = q.get("title", "")
         title_it = q.get("title_it", "")
-        task_items = [t.get("item", "") for t in q.get("tasks", []) if t.get("type") == "item" and t.get("item")]
+        task_items = [t.get("item", "").lower() for t in q.get("tasks", []) if t.get("type") == "item" and t.get("item")]
         hit_en = (
-            key.lower() in en_low
-            or (title_en and title_en.lower() in en_low)
-            or any(it.lower() in en_low for it in task_items)
+            (title_en and title_en.lower() in en_low)
+            or any(it in en_xml_items for it in task_items)
         )
         hit_it = (
-            key.lower() in it_low
-            or (title_it and title_it.lower() in it_low)
-            or any(it.lower() in it_low for it in task_items)
+            (title_it and title_it.lower() in it_low)
+            or any(it in it_xml_items for it in task_items)
         )
         if not hit_en:
             missing_en.append(f"{key} ({title_en})")
@@ -548,6 +677,7 @@ def check_guide(
     items: set[str],
     blocks: set[str],
     recipes: set[str],
+    resolve_age: Callable[[str], tuple[int, str]] | None,
     allow_missing_pages: bool,
     errors: list[str],
 ) -> None:
@@ -584,10 +714,17 @@ def check_guide(
     it_parents: dict[str, str | None] = {}
     en_texts: list[str] = []
     it_texts: list[str] = []
+    en_xml_items: set[str] = set()
+    it_xml_items: set[str] = set()
+    seen_item_ids_en: dict[str, str] = {}
+    seen_item_ids_it: dict[str, str] = {}
 
     for rel, path in sorted(en_files.items()):
-        fm, raw = check_page_file(path, rel, en_page_set, items, blocks, recipes, errors)
+        fm, raw, cov = check_page_file(
+            path, rel, age, en_page_set, items, blocks, recipes, resolve_age, seen_item_ids_en, errors
+        )
         en_texts.append(raw)
+        en_xml_items.update(cov)
         if fm and fm.get("navigation"):
             p = fm["navigation"].get("parent")
             en_parents[rel] = resolve_page_ref(p) if p else None
@@ -595,8 +732,11 @@ def check_guide(
             en_parents[rel] = None
 
     for rel, path in sorted(it_files.items()):
-        fm, raw = check_page_file(path, rel, en_page_set, items, blocks, recipes, errors)
+        fm, raw, cov = check_page_file(
+            path, rel, age, en_page_set, items, blocks, recipes, resolve_age, seen_item_ids_it, errors
+        )
         it_texts.append(raw)
+        it_xml_items.update(cov)
         if fm and fm.get("navigation"):
             p = fm["navigation"].get("parent")
             it_parents[rel] = resolve_page_ref(p) if p else None
@@ -605,7 +745,7 @@ def check_guide(
 
     check_nav_tree(nn, en_parents, errors)
     check_nav_tree(nn, it_parents, errors)
-    check_quest_coverage(nn, age_dir, "\n".join(en_texts), "\n".join(it_texts), errors)
+    check_quest_coverage(nn, age_dir, "\n".join(en_texts), "\n".join(it_texts), en_xml_items, it_xml_items, errors)
 
 
 def main() -> int:
@@ -630,9 +770,10 @@ def main() -> int:
         return 2
 
     errors: list[str] = []
-    items, blocks, recipes, tags = load_registry()
+    items, blocks, recipes, tags, item_tags = load_registry()
     if not items:
         errors.append("pack registry not found (expected ci/registry/items.txt.xz or _build/registry/items.txt)")
+    resolve_age = load_age_resolver(item_tags, errors)
 
     en_lang = json.loads(LANG_EN.read_text(encoding="utf-8")) if LANG_EN.is_file() else {}
     it_lang = json.loads(LANG_IT.read_text(encoding="utf-8")) if LANG_IT.is_file() else {}
@@ -641,7 +782,7 @@ def main() -> int:
         check_descriptor(f"{age:02d}", en_lang, it_lang, errors)
     check_recovery_recipes(ages, items, tags, errors)
     for age in ages:
-        check_guide(age, items, blocks, recipes, args.allow_missing_pages, errors)
+        check_guide(age, items, blocks, recipes, resolve_age, args.allow_missing_pages, errors)
 
     if not args.quiet:
         for e in errors:

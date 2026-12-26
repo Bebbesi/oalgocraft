@@ -23,9 +23,9 @@ item_ids:
 
 Refined Storage 2 elimina per sempre i bauli sparsi. Non ci sono limiti di canali: collega tutto con <ItemLink id="refinedstorage:cable" /> e alimenta il controller con energia FE stabile.
 
-1. **Obbligatoria (`a09_step_rs_controller`):** Costruisci e alimenta **1x <ItemLink id="refinedstorage:controller" />** (premia con 2x <ItemLink id="powah:crystal_blazing" />).
+1. **Obbligatoria (Cabla una rete di archiviazione):** Costruisci e alimenta **1x <ItemLink id="refinedstorage:controller" />** (premia con 2x <ItemLink id="powah:crystal_blazing" />).
 2. **Dischi di memoria:** Collega una **<ItemLink id="refinedstorage:disk_drive" />** e inserisci dischi <ItemLink id="refinedstorage:1k_storage_disk" />, <ItemLink id="refinedstorage:4k_storage_disk" />, <ItemLink id="refinedstorage:16k_storage_disk" /> o <ItemLink id="refinedstorage:64k_storage_disk" />.
-3. **Facoltativa (`a09_storage`):** Installa **1x <ItemLink id="refinedstorage:crafting_grid" />** sulla rete (ricompensa con 1x <ItemLink id="refinedstorage:4k_storage_disk" />!).
+3. **Facoltativa (Installa una griglia di crafting):** Installa **1x <ItemLink id="refinedstorage:crafting_grid" />** sulla rete (ricompensa con 1x <ItemLink id="refinedstorage:4k_storage_disk" />!).
 4. **Automazione I/O:** Connetti i macchinari con <ItemLink id="refinedstorage:importer" />, <ItemLink id="refinedstorage:exporter" /> ed <ItemLink id="refinedstorage:external_storage" />. Quando vorrai l'autocrafting, aggiungi <ItemLink id="refinedstorage:pattern_grid" /> e <ItemLink id="refinedstorage:autocrafter" />, più una <ItemLink id="refinedstorage:wireless_grid" /> per accedere ovunque in base.
 
 <ItemGrid>
@@ -39,7 +39,7 @@ Refined Storage 2 elimina per sempre i bauli sparsi. Non ci sono limiti di canal
 
 ## Consiglio: Separa i Materiali di Massa dai Dischi
 
-Abbina Refined Storage a **Functional Storage**: collega una parete di cassetti <ItemLink id="functionalstorage:oak_1" /> a un **<ItemLink id="functionalstorage:storage_controller" />**, poi attacca un bus **External Storage** RS sul controller con **priorità alta** (es. `+10`). Pietrisco, pietrarossa, rame e carbone finiranno nei cassetti, lasciando i dischi liberi per utensili e componenti.
+Abbina Refined Storage a **Functional Storage**: collega una parete di cassetti <ItemLink id="functionalstorage:oak_1" /> a un **<ItemLink id="functionalstorage:storage_controller" />**, poi attacca un bus **External Storage** RS sul controller con **priorità alta** (es. **+10**). Pietrisco, pietrarossa, rame e carbone finiranno nei cassetti, lasciando i dischi liberi per utensili e componenti.
 
 ## Alternative Leggere e Utilità di Base
 

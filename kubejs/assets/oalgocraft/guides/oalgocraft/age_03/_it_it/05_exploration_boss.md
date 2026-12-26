@@ -16,7 +16,7 @@ item_ids:
 
 L'Età del Rame sposta la frontiera verso i burroni più profondi e i **Monumenti oceanici** sommersi.
 
-## `a03_frontier` — Rileva le quote con un altimetro (Facoltativa)
+## Rileva le quote con un altimetro (Facoltativa)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="supplementaries:altimeter" scale="1.5" />
@@ -26,18 +26,18 @@ L'Età del Rame sposta la frontiera verso i burroni più profondi e i **Monument
   </Column>
 </Row>
 
-La ricetta KubeJS del modpack costruisce l'**Altimetro** con **4 lingotti di rame** e **1 <ItemLink id="minecraft:redstone" />**.
+In questo modpack, l'**Altimetro** si realizza con **4 lingotti di rame** e **1 <ItemLink id="minecraft:redstone" />**.
 
 > **Dove trovare redstone nell'Età 3:** poiché il piccone di rame è di grado **1** (il grado ferro arriva nell'Età 4 con il bronzo), non puoi ancora scavare il minerale di redstone. Ottienila da **streghe**, **chierici** o **bauli di dungeon e templi**!
 
 Usa l'altimetro per controllare la profondità esatta nelle spedizioni in grotta, poi apri le 2 casse <ItemLink id="aquaculture:box" /> ricevute in premio.
 
-## `a03_age_boss` — Sconfiggi un Guardiano antico
+## Sconfiggi un Guardiano antico
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:prismarine_crystals" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi 1x **Guardiano antico** (`minecraft:elder_guardian`)<br />
+    **Obiettivo:** sconfiggi 1x **Guardiano antico**<br />
     **Ricompense:** 2x <ItemLink id="minecraft:nautilus_shell" /> + 3 livelli XP
   </Column>
 </Row>

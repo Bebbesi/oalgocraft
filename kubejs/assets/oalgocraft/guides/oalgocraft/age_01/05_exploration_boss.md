@@ -16,7 +16,7 @@ item_ids:
 
 With your camp stocked and full Primitive armor equipped, chart nearby waterways and prepare for your first Age guardian.
 
-## `a01_frontier` — Launch a Riverboat (Optional)
+## Launch a Riverboat (Optional)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:oak_boat" scale="1.5" />
@@ -36,17 +36,17 @@ Water travel is the safest way to explore in Age 1. Rivers expose clay banks, gr
 - **Ruins & Camps (Structory / Repurposed Structures):** Occasional leather, saddles, bones, and emeralds before you descend underground.
 - **Pillager Patrols & Outposts:** Keep track of the nearest outpost — you need a Pillager Captain to summon your Age 1 boss.
 
-## `a01_age_boss` — Defeat a Ravager
+## Defeat a Ravager
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:saddle" scale="1.5" />
   <Column>
-    **Target:** Kill 1x **Ravager** (`minecraft:ravager`)<br />
+    **Target:** Kill 1x **Ravager**<br />
     **Rewards:** 8x <ItemLink id="minecraft:emerald" /> + 2 XP levels
   </Column>
 </Row>
 
-> **How to Spawn a Ravager in Age 1:** Defeat a banner-carrying **Pillager Captain** (patrols or Pillager Outposts) to claim an <ItemLink id="minecraft:ominous_bottle" /> (unlocked in Age 1 with the audited pack config). Drink it inside a village to start a **Raid** — Ravagers spawn starting from **Wave 3** (and later waves on Normal/Hard).
+> **How to Spawn a Ravager in Age 1:** Defeat a banner-carrying **Pillager Captain** (patrols or Pillager Outposts) to claim an <ItemLink id="minecraft:ominous_bottle" /> (unlocked in Age 1). Drink it inside a village to start a **Raid** — Ravagers spawn starting from **Wave 3** (and later waves on Normal/Hard).
 
 ### Practical Fight Strategy
 

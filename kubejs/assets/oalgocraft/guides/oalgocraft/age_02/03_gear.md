@@ -23,14 +23,14 @@ Now that bone handles are behind you, every **Stone** tool and weapon combines s
 
 ## Mandatory Tools
 
-All four tools branch straight off **`a02_signature_material`**:
+All four tools branch straight off **Secure hardened stone**:
 
 | Quest | Item | Cost | Reward |
 | --- | --- | --- | --- |
-| `a02_pickaxe` | <ItemLink id="oalgocraft:stone_pickaxe" /> | 3 stone + 2 stick | 12x <ItemLink id="minecraft:coal" />, 49 XP |
-| `a02_axe` | <ItemLink id="oalgocraft:stone_axe" /> | 3 stone + 2 stick | 4x <ItemLink id="minecraft:cooked_porkchop" />, 40 XP |
-| `a02_shovel` | <ItemLink id="oalgocraft:stone_shovel" /> | 1 stone + 2 stick | 16x <ItemLink id="minecraft:sand" />, 38 XP |
-| `a02_hoe` | <ItemLink id="oalgocraft:stone_hoe" /> | 2 stone + 2 stick | 8x <ItemLink id="minecraft:sand" />, 38 XP |
+| Stone Pickaxe | <ItemLink id="oalgocraft:stone_pickaxe" /> | 3 stone + 2 stick | 12x <ItemLink id="minecraft:coal" />, 49 XP |
+| Stone Axe | <ItemLink id="oalgocraft:stone_axe" /> | 3 stone + 2 stick | 4x <ItemLink id="minecraft:cooked_porkchop" />, 40 XP |
+| Stone Shovel | <ItemLink id="oalgocraft:stone_shovel" /> | 1 stone + 2 stick | 16x <ItemLink id="minecraft:sand" />, 38 XP |
+| Stone Hoe | <ItemLink id="oalgocraft:stone_hoe" /> | 2 stone + 2 stick | 8x <ItemLink id="minecraft:sand" />, 38 XP |
 
 <Row gap="8">
   <Column><RecipeFor id="oalgocraft:stone_pickaxe" /></Column>
@@ -39,8 +39,8 @@ All four tools branch straight off **`a02_signature_material`**:
 
 ## Weapons: Sword & Optional Spear
 
-- **`a02_sword` (mandatory):** Craft <ItemLink id="oalgocraft:stone_sword" /> (2 stone + 1 stick) — rewards 6x <ItemLink id="minecraft:cooked_porkchop" /> + 60 XP.
-- **`a02_spear` (optional):** Craft <ItemLink id="oalgocraft:stone_spear" /> (1 stone + 2 stick) for safer pokes against vexes, vindicators, and cavern creepers.
+- **Stone Sword (mandatory):** Craft <ItemLink id="oalgocraft:stone_sword" /> (2 stone + 1 stick) — rewards 6x <ItemLink id="minecraft:cooked_porkchop" /> + 60 XP.
+- **Stone Spear (optional):** Craft <ItemLink id="oalgocraft:stone_spear" /> (1 stone + 2 stick) for safer pokes against vexes, vindicators, and cavern creepers.
 
 More Stone weapon shapes and tunnel helpers unlocked in Age 2:
 
@@ -56,15 +56,15 @@ More Stone weapon shapes and tunnel helpers unlocked in Age 2:
 
 ## Mandatory Stone Armor Set (1/4 – 4/4)
 
-Crafted in order after `a02_axe` (**24 smelted stone total**):
+Crafted in order after **Stone Axe** (**24 smelted stone total**):
 
-1. **`a02_helmet`** — <ItemLink id="oalgocraft:stone_helmet" /> (5 stone, 40 XP)
-2. **`a02_chestplate`** — <ItemLink id="oalgocraft:stone_chestplate" /> (8 stone, 3x <ItemLink id="minecraft:cooked_porkchop" /> + 60 XP)
-3. **`a02_leggings`** — <ItemLink id="oalgocraft:stone_leggings" /> (7 stone, 49 XP)
-4. **`a02_boots`** — <ItemLink id="oalgocraft:stone_boots" /> (4 stone, 4x <ItemLink id="minecraft:golden_carrot" /> + 49 XP)
+1. **Stone Helmet** — <ItemLink id="oalgocraft:stone_helmet" /> (5 stone, 40 XP)
+2. **Stone Chestplate** — <ItemLink id="oalgocraft:stone_chestplate" /> (8 stone, 3x <ItemLink id="minecraft:cooked_porkchop" /> + 60 XP)
+3. **Stone Leggings** — <ItemLink id="oalgocraft:stone_leggings" /> (7 stone, 49 XP)
+4. **Stone Boots** — <ItemLink id="oalgocraft:stone_boots" /> (4 stone, 4x <ItemLink id="minecraft:golden_carrot" /> + 49 XP)
 
 <RecipeFor id="oalgocraft:stone_chestplate" />
 
-Finishing `a02_sword` and `a02_boots` opens the **Evoker** boss encounter (`05_exploration_boss.md`).
+Finishing **Stone Sword** and **Stone Boots** opens the **Evoker** boss encounter in [5. Mapping Caves & the Evoker Trial](05_exploration_boss.md).
 
 **Next:** [4. Settlement Workshops & Nutrition](04_workshops.md)

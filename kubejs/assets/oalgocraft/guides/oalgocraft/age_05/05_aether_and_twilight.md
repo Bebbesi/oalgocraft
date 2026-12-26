@@ -19,9 +19,9 @@ item_ids:
 
 Age 5 unlocks **three new dimensions**: the primary sky frontier **The Aether**, the mystical **Twilight Forest**, and the **Adventure Realm**. All three exploration quests are **optional**, yet they grant great gear, resources, and XP.
 
-## The Aether (`aether:the_aether` — `a05_frontier`)
+## The Aether — Enter The Aether
 
-Build a standard vertical portal frame out of **10–14 Glowstone blocks** (same shape as a Nether portal — corners optional) and pour a **Water Bucket** inside the frame. Note that Glowstone (`minecraft:glowstone` / `minecraft:glowstone_dust`) is explicitly available at Age 5 from loot, ruins, and wandering traders!
+Build a standard vertical portal frame out of **10–14** <ItemLink id="minecraft:glowstone" /> blocks (same shape as a Nether portal — corners optional) and pour a **Water Bucket** inside the frame. Note that Glowstone (<ItemLink id="minecraft:glowstone" /> and <ItemLink id="minecraft:glowstone_dust" />) is explicitly available at Age 5 from loot, ruins, and wandering traders!
 
 ### Survival Checklist
 
@@ -39,9 +39,9 @@ Build a standard vertical portal frame out of **10–14 Glowstone blocks** (same
   <ItemIcon id="deep_aether:skyjade" />
 </ItemGrid>
 
-## The Twilight Forest (`twilightforest:twilight_forest`)
+## The Twilight Forest
 
-Optional quest: `a05_frontier_extra_twilightforest_twilight_forest`.
+Optional quest: **Chart the Twilight Forest**.
 
 To open the Twilight Forest portal:
 1. Dig a **2×2 pool of water** surrounded by flowers, tall grass, saplings, or mushrooms.
@@ -55,9 +55,9 @@ Craft a <ItemLink id="twilightforest:magic_map" /> immediately upon arrival to l
 - Craft <ItemLink id="twilightforest:ironwood_ingot" /> (raw ironwood smelted from roots/gold/iron) and loot <ItemLink id="twilightforest:steeleaf_ingot" /> for durable pre-enchanted gear.
 - Remember: **follow the Twilight Forest boss order** (Naga → Lich → Minoshroom/Hydra → Knight Phantom/Ur-Ghast → Alpha Yeti/Snow Queen) or biome protection effects will push you out! *(Fiery tools stay gated until Age 6.)*
 
-## The Adventure Realm (`bloxysstructures:adventure_realm`)
+## The Adventure Realm
 
-Optional quest: `a05_frontier_extra_bloxysstructures_adventure_realm`. Bring extra torches, food, and recall/waystone prep if available — treat it as a high-reward scavenging expedition before settling in for the boss hunts.
+Optional quest: **Chart the Adventure Realm**. Bring extra torches, food, and recall/waystone prep if available — treat it as a high-reward scavenging expedition before settling in for the boss hunts.
 
 ## Next Step
 

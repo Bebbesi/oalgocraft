@@ -38,15 +38,15 @@ With factories humming, streamline your bulk storage, take to the skies with ind
   <ItemIcon id="vs_eureka:oak_ship_helm" />
 </ItemGrid>
 
-## Mandatory Age Boss — The Ferrous Wroughtnaut (`a08_age_boss`)
+## Mandatory Age Boss — Defeat the Ferrous Wroughtnaut
 
 <ItemImage id="mowziesmobs:wrought_axe" scale="2.5" />
 
-Defeating the **Ferrous Wroughtnaut** (`mowziesmobs:ferrous_wroughtnaut`) is **mandatory** to complete Age 8 (`a08_age_boss`, requires `a08_sword` and `a08_boots`).
+Defeating the **Ferrous Wroughtnaut** is **mandatory** to complete Age 8 (unlocks after crafting your **Industrial Steel Sword** and **Industrial Steel Boots**).
 
 ### Finding the Wrought Chamber
 
-Locate **`mowziesmobs:wrought_chamber`** underground (**now unlocked in Explorer's Compass!** — typically Y = 30..50 beneath plains and forests). Approach the armored knight standing silent in the stone hall to awaken it.
+Locate a **Wrought Chamber** underground (**now unlocked in Explorer's Compass!** — typically Y = 30..50 beneath plains and forests). Approach the armored knight standing silent in the stone hall to awaken it.
 
 ### Crucial Mechanic — Armor Invulnerability!
 

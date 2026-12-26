@@ -5,7 +5,6 @@ navigation:
   position: 10
   icon: minecraft:torch
 item_ids:
-  - oalgocraft:age_guide
   - minecraft:torch
   - minecraft:campfire
   - minecraft:cooked_beef
@@ -16,11 +15,11 @@ item_ids:
 
 Your first day in OalgoCraft sets the pace for the entire run. Before mining or wandering far, claim the chapter start and secure light, warmth, and a safe camp marker.
 
-## `a01_start` — Enter the Primitive Age
+## Enter the Primitive Age
 
-Open the FTB Quests chapter for the **Primitive Age** and tick the checkmark quest **`a01_start`** (*Begin the Primitive Age*). Completing it confirms the frontier and grants this codex alongside your initial XP (`35 XP`).
+Open the FTB Quests chapter for the **Primitive Age** and tick the checkmark quest **Enter the Primitive Age**. Completing it confirms the frontier and grants this codex alongside your initial **35 XP**.
 
-## `a01_field_kit` — Carry Camp Torches
+## Carry Camp Torches
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:torch" scale="1.5" />
@@ -48,7 +47,7 @@ Dark caves and forest shadows spawn raiders fast when you only have primitive ar
   <ItemIcon id="gravestone:obituary" />
 </ItemGrid>
 
-- **Food diversity (`Nourished`):** Check <ItemLink id="nourished:nourished_book" /> early — mixing meats, fruits, vegetables, grains, and sweets grants steady bonuses.
+- **Food diversity (Nourished):** Check <ItemLink id="nourished:nourished_book" /> early — mixing meats, fruits, vegetables, grains, and sweets grants steady bonuses.
 - **Mapping:** Craft or carry an <ItemLink id="antiqueatlas:antique_atlas" /> to mark villages, beaches, and gravel beds before setting out.
 - **No lost items:** If you fall, **Gravestone** preserves your inventory safely and gives you an obituary noting the coordinates.
 

@@ -30,15 +30,15 @@ item_ids:
 
 Draconic Evolution è il cuore dell'Età 14. Progetta la sala di fusione con ampio spazio e una solida riserva di FE alle spalle: le ricette avanzate assorbono enormi picchi d'energia.
 
-## Passo 1/5: Fondi il draconio (`a14_step_draconium`)
+## Passo 1/5: Fondi il draconio
 
 Estrai il **minerale di Draconio** dalle isole e comete dell'End e fondi **16×** <ItemLink id="draconicevolution:draconium_ingot" />. Un piccone con Fortuna III moltiplica la resa di <ItemLink id="draconicevolution:draconium_dust" />.
 
-## Passo 2/5: Nuclei di draconio (`a14_step_draconium_core`)
+## Passo 2/5: Nuclei di draconio — **Forgia un nucleo di draconio**
 
 Forgia **2×** <ItemLink id="draconicevolution:draconium_core" /> (oro, diamante e lingotti di draconio): servono per quasi ogni iniettore, modulo e relè.
 
-## Passo 3/5: Nucleo di fusione (`a14_step_fusion_core`)
+## Passo 3/5: Nucleo di fusione — **Costruisci un nucleo di fusione**
 
 Costruisci un <ItemLink id="draconicevolution:crafting_core" /> e posizionalo al centro di uno spazio aperto.
 
@@ -51,8 +51,8 @@ Costruisci un <ItemLink id="draconicevolution:crafting_core" /> e posizionalo al
 
 ## Passo 4/5: Nucleo di Viverna e Energia
 
-- **`a14_step_wyvern_core`** — Forgia un <ItemLink id="draconicevolution:wyvern_core" /> condensando Nuclei di Draconio, draconio e una Stella del Nether.
-- *(Facoltativa)* **`a14_automation`** — Stabilizza un <ItemLink id="draconicevolution:wyvern_energy_core" /> (premia con un ulteriore Nucleo di Viverna!).
+- **Forgia un nucleo di viverna** — Forgia un <ItemLink id="draconicevolution:wyvern_core" /> condensando Nuclei di Draconio, draconio e una Stella del Nether.
+- *(Facoltativa)* **Stabilizza un nucleo di viverna** — Stabilizza un <ItemLink id="draconicevolution:wyvern_energy_core" /> (premia con un ulteriore Nucleo di Viverna!).
 
 <ItemGrid>
   <ItemIcon id="draconicevolution:draconium_ingot" />

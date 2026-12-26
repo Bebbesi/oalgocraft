@@ -16,9 +16,9 @@ item_ids:
 
 # 1. Aura, Stars & Celestial Gold
 
-Start the Divine Age by confirming the chapter entry quest (**`a13_start`**). Before diving into crops or spirit summoning, establish a clean supply of ambient Aura and Nether Stars — both power everything else in this era.
+Start the Divine Age by confirming the chapter entry quest (**Enter the Divine Age**). Before diving into crops or spirit summoning, establish a clean supply of ambient Aura and Nether Stars — both power everything else in this era.
 
-## Field Kit: Aura Cache (`a13_field_kit`)
+## Field Kit: Aura Cache — **Charge an aura cache**
 
 Craft and charge a <ItemLink id="naturesaura:aura_cache" /> (requires infused stone and <ItemLink id="naturesaura:infused_iron" /> from Nature's Aura).
 
@@ -28,7 +28,7 @@ Craft and charge a <ItemLink id="naturesaura:aura_cache" /> (requires infused st
 
 <RecipeFor id="naturesaura:aura_cache" fallbackText="Check JEI for Nature's Aura Aura Cache." />
 
-## Nether Stars (`a13_research`)
+## Nether Stars — **Claim a nether star**
 
 Claim a <ItemLink id="minecraft:nether_star" /> to unlock the core Divine Age research tree.
 
@@ -36,7 +36,7 @@ Claim a <ItemLink id="minecraft:nether_star" /> to unlock the core Divine Age re
 - Save extra stars: **every single** <ItemLink id="oalgocraft:celestial_gold_ingot" /> consumes one Nether Star, and Age 13 also opens <ItemLink id="minecraft:beacon" /> crafting!
 - Later in this chapter you can automate Nether Stars with <ItemLink id="mysticalagradditions:nether_star_crux" /> beneath Mystical Agriculture crops.
 
-## Signature Material: Celestial Gold (`a13_signature_material`)
+## Signature Material: Celestial Gold — **Secure celestial gold**
 
 Forge **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" />. Each ingot wraps **1×** <ItemLink id="minecraft:nether_star" /> in **8×** <ItemLink id="minecraft:gold_ingot" />, so plan for at least **4 Nether Stars and 32 gold ingots** right away — plus more if you forge the full gear set and relic.
 
@@ -44,4 +44,4 @@ Forge **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" />. Each ingot wrap
 
 ### Quick Farming Tip
 
-Before burning Wither Skulls one by one, enchant a sword with Looting III and keep a small Beacon (`Haste II` / `Strength II`) running at home to cut down grind time across Ages 13–16.
+Before burning Wither Skulls one by one, enchant a sword with Looting III and keep a small Beacon (**Haste II** / **Strength II**) running at home to cut down grind time across Ages 13–16.

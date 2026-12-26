@@ -6,7 +6,6 @@ navigation:
   icon: oalgocraft:relic_atomic
 item_ids:
   - oalgocraft:relic_atomic
-  - oalgocraft:irradiated_alloy_ingot
   - mekanism:ingot_uranium
   - minecraft:diamond
   - minecraft:redstone
@@ -14,27 +13,21 @@ item_ids:
 
 # 6. Reliquia e Prossima Età
 
-## Completa l'Età Atomica (`a10_complete`)
+## Completa l'Età Atomica
 
 Verifica di aver completato tutte le **19 missioni obbligatorie precedenti**:
 
-- Avvio capitolo (`a10_start`), cavi universali (`a10_field_kit`) e 4 lingotti di Lega Irradiata (`a10_signature_material`).
-- Tutti e 5 gli utensili (`a10_pickaxe`, `a10_axe`, `a10_shovel`, `a10_hoe`, `a10_sword`).
-- Tutti e 4 i pezzi d'armatura (`a10_helmet`, `a10_chestplate`, `a10_leggings`, `a10_boots`).
-- Linea Mekanism (`a10_research`, `a10_step_osmium`, `a10_step_infuser`, `a10_step_steel_casing`, `a10_step_enrichment`, `a10_step_energy_cube`).
-- Vittoria contro il boss (`a10_age_boss` — Ender Dragon).
+- **Entra nell'Età Atomica**, **Posa cavi universali** e **Ottieni la lega irradiata** (4 lingotti di Lega Irradiata).
+- Tutti e 5 gli utensili: **Piccone in Lega Irradiata**, **Ascia in Lega Irradiata**, **Pala in Lega Irradiata**, **Zappa in Lega Irradiata** e **Spada in Lega Irradiata**.
+- Tutti e 4 i pezzi d'armatura: **Elmo in Lega Irradiata**, **Corazza in Lega Irradiata**, **Gambali in Lega Irradiata** e **Stivali in Lega Irradiata**.
+- Linea Mekanism: **Stampa circuiti di controllo**, **Estrai osmio**, **Costruisci un infusore metallurgico**, **Crea 2 involucri d'acciaio**, **Arricchisci i minerali** e **Accumula energia in un cubo**.
+- Vittoria contro il boss: **Sconfiggi l'Ender Dragon**.
 
 ### Forgiare la Reliquia dell'Età Atomica
 
-Crea **1x <ItemLink id="oalgocraft:relic_atomic" />** con **4x <ItemLink id="oalgocraft:irradiated_alloy_ingot" />** e **1 lingotto di uranio** (`#c:ingots/uranium`):
+Crea **1x <ItemLink id="oalgocraft:relic_atomic" />** con **4x <ItemLink id="oalgocraft:irradiated_alloy_ingot" />** attorno a **1x <ItemLink id="mekanism:ingot_uranium" />** (va bene qualsiasi lingotto di uranio unificato).
 
-```text
-[  Vuoto   ] [Lega Irradiata] [  Vuoto   ]
-[Lega Irradiata] [  Uranio  ] [Lega Irradiata]
-[  Vuoto   ] [Lega Irradiata] [  Vuoto   ]
-```
-
-<RecipeFor id="oalgocraft:relic_atomic" fallbackText="Forgia la Reliquia Atomica con 4 lingotti di Lega Irradiata attorno a 1 uranio." />
+<RecipeFor id="oalgocraft:relic_atomic" fallbackText="Forgia la Reliquia Atomica con 4 lingotti di Lega Irradiata attorno a 1 lingotto di uranio." />
 
 <Row gap="8" alignItems="center">
   <ItemImage id="oalgocraft:relic_atomic" scale="2.2" />
@@ -45,8 +38,8 @@ Crea **1x <ItemLink id="oalgocraft:relic_atomic" />** con **4x <ItemLink id="oal
 
 ### Ricompense del Capitolo
 
-- Sblocca l'**Età 11 — Età Futuristica** (`/oalgocraft age unlock @s 11`).
-- **+2 punti classe** (`puffish_skills:classes`).
+- Sblocca automaticamente l'**Età 11 — Età Futuristica**.
+- **+2 punti abilità di classe**.
 - **+8 livelli XP**.
 
 ## Lista di Preparazione per l'Età Futuristica

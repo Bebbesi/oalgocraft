@@ -15,11 +15,11 @@ item_ids:
 
 Prima di forgiare leghe e partire per la savana, assicurati rimedi dolci e il kit base per gestire le api.
 
-## `a04_start` — Entra nell'Età del Bronzo
+## Entra nell'Età del Bronzo
 
-Spunta **`a04_start`** (*Inizia l'Età del Bronzo*) dopo aver concluso `a03_complete` per ottenere `80 XP` e questa guida.
+Spunta **Entra nell'Età del Bronzo** dopo aver concluso **Completa l'Età del Rame** per ottenere **80 XP** e questa guida.
 
-## `a04_field_kit` — Prepara scorte di miele
+## Prepara scorte di miele
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:honey_bottle" scale="1.5" />

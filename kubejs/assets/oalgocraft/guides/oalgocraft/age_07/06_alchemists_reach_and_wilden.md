@@ -6,7 +6,6 @@ navigation:
   icon: oalgocraft:attunement_age07
 item_ids:
   - oalgocraft:attunement_age07
-  - oalgocraft:arcane_steel_ingot
   - minecraft:amethyst_shard
   - minecraft:respawn_anchor
   - ars_nouveau:wilden_tribute
@@ -18,7 +17,7 @@ item_ids:
 
 Age 7 unlocks OalgoCraft's first custom floating dimension — **The Alchemist's Reach** — along with two optional side realms and the mandatory **Wilden Boss** battle.
 
-## Attunement Sigil (Optional) — `oalgocraft:attunement_age07`
+## Attunement Sigil (Optional)
 
 <ItemImage id="oalgocraft:attunement_age07" scale="2.5" />
 
@@ -26,23 +25,23 @@ Craft the sigil by placing **4** <ItemLink id="oalgocraft:arcane_steel_ingot" />
 
 <RecipeFor id="oalgocraft:attunement_age07" />
 
-- **How It Works:** **Right-click** the sigil to safely teleport into **`oalgocraft:age07` (The Alchemist's Reach)**. Right-click it again inside `age07` to **return straight to the Overworld**! It is **never consumed**.
+- **How It Works:** **Right-click** the sigil to safely teleport into **The Alchemist's Reach**. Right-click it again while inside the dimension to **return straight to the Overworld**! It is **never consumed**.
 
-## Exploring The Alchemist's Reach (`a07_frontier`)
+## Exploring The Alchemist's Reach
 
-Optional quest `a07_frontier` records your visit to `oalgocraft:age07`:
-- **Look:** Floating calcite and mossy stone islands suspended under perpetual purple-and-teal twilight (`crystal_spires` and `arcane_groves` biomes) with amethyst spires and drifting spores.
+Optional quest **Enter The Alchemist's Reach** records your visit:
+- **Look:** Floating calcite and mossy stone islands suspended under perpetual purple-and-teal twilight (**Crystal Spires** and **Arcane Groves** biomes) with amethyst spires and drifting spores.
 - **Loot:** Abundant **amethyst geodes**, rich **lapis/emerald veins**, and **prismarine / sea-lantern clusters** — ideal for scenic floating mage towers.
-- **Hazards:** **Void fall** between islands (bring a parachute, broom, or pearl!), constant twilight allows `witch`, `enderman`, `skeleton`, and `breeze` spawns in the dark, and **beds explode** — use a <ItemLink id="minecraft:respawn_anchor" /> if you set spawn here!
+- **Hazards:** **Void fall** between islands (bring a parachute, broom, or pearl!), constant twilight allows **witches, endermen, skeletons, and breezes** to spawn in the dark, and **beds explode** — use a <ItemLink id="minecraft:respawn_anchor" /> if you set spawn here!
 
 ## Optional Side Dimensions
 
-- **Pocket Dimension (`a07_frontier_extra_irons_spellbooks_pocket_dimension`):** Enter `irons_spellbooks:pocket_dimension` via Iron's Spellbooks magic for rewards of **8 Arcane Essence** and 150 XP.
-- **Crimson Drill (`a07_frontier_extra_crimson_curse_drill`):** Enter `crimson_curse:drill` prepared for heavy combat and recall scrolls (8 Arcane Essence + 150 XP).
+- **Chart the Pocket Dimension:** Enter the **Pocket Dimension** via Iron's Spellbooks magic for rewards of **8 Arcane Essence** and **150 XP**.
+- **Chart the Crimson Drill:** Enter the **Crimson Drill** prepared for heavy combat and recall scrolls (**8 Arcane Essence** and **150 XP**).
 
-## Mandatory Age Boss — The Wilden Boss (`a07_arcane_trial`)
+## Mandatory Age Boss — Defeat the Wilden Boss
 
-Defeating **`ars_nouveau:wilden_boss`** (Wilden Chimera) is **mandatory** (`a07_arcane_trial`, depends on `a07_sword` and `a07_boots` — check `a07_research` too).
+Defeating the **Wilden Boss** (Wilden Chimera) is **mandatory** (unlocks after crafting your **Arcane Steel Sword** and **Arcane Steel Boots**).
 
 ### Summoning the Wilden Chimera
 

@@ -15,11 +15,11 @@ item_ids:
 
 The Stone Age moves your base off bare dirt and gives you real cooking stations, permanent lighting, and portable water handling.
 
-## `a02_start` — Enter the Stone Age
+## Enter the Stone Age
 
-Tick the checkmark quest **`a02_start`** (*Begin the Stone Age*) after completing `a01_complete`. You gain `50 XP` and this Stone Age codex.
+Tick the checkmark quest **Enter the Stone Age** after completing **Complete the Primitive Age**. You gain **50 XP** and this Stone Age codex.
 
-## `a02_field_kit` — Light Campfires
+## Light Campfires
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:campfire" scale="1.5" />
@@ -45,7 +45,7 @@ Iron buckets and backpacks still have wood/clay alternatives you can grab right 
   <ItemIcon id="farmingforblockheads:market" />
 </ItemGrid>
 
-- **Clay buckets (`Ceramics`):** Smelt an <ItemLink id="ceramics:unfired_clay_bucket" /> into <ItemLink id="ceramics:empty_clay_bucket" /> to haul water and milk safely four Ages before vanilla iron buckets unlock!
+- **Clay buckets (Ceramics):** Smelt an <ItemLink id="ceramics:unfired_clay_bucket" /> into <ItemLink id="ceramics:empty_clay_bucket" /> to haul water and milk safely four Ages before vanilla iron buckets unlock!
 - **First backpack:** Craft a <ItemLink id="sophisticatedbackpacks:backpack" /> (leather + string + chest) to dramatically expand your mining haul.
 - **Season tracking:** **Serene Seasons** affects crop growth — hang a <ItemLink id="sereneseasons:calendar" /> on your farm wall so you never plant out of season.
 

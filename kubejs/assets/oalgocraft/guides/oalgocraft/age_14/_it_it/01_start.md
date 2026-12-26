@@ -17,9 +17,9 @@ item_ids:
 
 # 1. Portatori, Frammenti e Lega
 
-Conferma l'ingresso nel capitolo (**`a14_start`**) e prepara subito il rientro istantaneo prima di esplorare le Isole del Caos o il Regno Fratturato.
+Conferma l'ingresso nel capitolo (**Entra nell'Età Dimensionale**) e prepara subito il rientro istantaneo prima di esplorare le Isole del Caos o il Regno Fratturato.
 
-## Kit da campo: Portatore Carico (`a14_field_kit`)
+## Kit da campo: Portatore Carico — **Carica un portatore dimensionale**
 
 Forgia e carica un <ItemLink id="rftoolsutility:charged_porter" /> (ricompensa: **16×** <ItemLink id="rftoolsbase:dimensionalshard" />!).
 
@@ -29,12 +29,12 @@ Forgia e carica un <ItemLink id="rftoolsutility:charged_porter" /> (ricompensa: 
 
 <RecipeFor id="rftoolsutility:charged_porter" fallbackText="Controlla in JEI la ricetta del Portatore Carico." />
 
-## Materiale chiave: Lega Dimensionale (`a14_signature_material`)
+## Materiale chiave: Lega Dimensionale — **Ottieni la lega dimensionale**
 
 Forgia **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" /> (ricompensa: **12×** polvere di draconio). Ogni lingotto combina **frammenti di Netherite**, **perle di Ender** e **ametista**: con le colture di Mystical Agriculture dell'Età 13 puoi produrla senza fatica.
 
 <RecipeFor id="oalgocraft:dimensional_alloy_ingot" fallbackText="Frammenti di Netherite, perle di Ender e ametista." />
 
-## Ricerca: Frammenti Dimensionali (`a14_research`)
+## Ricerca: Frammenti Dimensionali — **Estrai frammenti dimensionali**
 
 Raccogli **8×** <ItemLink id="rftoolsbase:dimensionalshard" /> (ricompensa: **4×** <ItemLink id="rftoolsbase:infused_diamond" />). Scava il minerale dimensionale nell'Overworld profondo, nel Nether o nell'End con Fortuna III e infondi i macchinari RFTools per ridurre drasticamente il consumo energetico.

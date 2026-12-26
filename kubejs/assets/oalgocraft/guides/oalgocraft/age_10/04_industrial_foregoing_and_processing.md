@@ -23,8 +23,8 @@ item_ids:
 
 Climb from 2x to 4x/5x yields as your chemical network grows:
 
-- **2x:** <ItemLink id="mekanism:enrichment_chamber" /> -> <ItemLink id="mekanism:energized_smelter" />.
-- **3x:** <ItemLink id="mekanism:purification_chamber" /> (fed with Oxygen from <ItemLink id="mekanism:electrolytic_separator" />) -> <ItemLink id="mekanism:crusher" /> -> Enrichment -> Smelter.
+- **2x:** <ItemLink id="mekanism:enrichment_chamber" /> → <ItemLink id="mekanism:energized_smelter" />.
+- **3x:** <ItemLink id="mekanism:purification_chamber" /> (fed with Oxygen from <ItemLink id="mekanism:electrolytic_separator" />) → <ItemLink id="mekanism:crusher" /> → Enrichment → Smelter.
 - **Utility machines:** <ItemLink id="mekanism:osmium_compressor" /> creates <ItemLink id="mekanism:ingot_refined_obsidian" /> and <ItemLink id="mekanism:ingot_refined_glowstone" />; <ItemLink id="mekanism:rotary_condensentrator" /> converts gases/fluids 1:1 (including cross-mod hydrogen/ethylene/oxygen bridges back into Create mixers); <ItemLink id="mekanism:pressurized_reaction_chamber" /> crafts substrate and HDPE plastic.
 - **Signature gear:** Craft the <ItemLink id="mekanism:configurator" /> (wrench + pipe mode switcher), the fast <ItemLink id="mekanism:atomic_disassembler" />, the <ItemLink id="mekanism:digital_miner" /> for filtered automated mining, and eventually <ItemLink id="mekanism:mekasuit_helmet" /> powered armor!
 - **Piping:** <ItemLink id="mekanism:basic_logistical_transporter" /> (items), <ItemLink id="mekanism:basic_mechanical_pipe" /> (fluids), and <ItemLink id="mekanism:basic_pressurized_tube" /> (gases/chemicals).
@@ -42,7 +42,7 @@ Climb from 2x to 4x/5x yields as your chemical network grows:
 </ItemGrid>
 
 1. Start with a **<ItemLink id="industrialforegoing:machine_frame_pity" />** and place **<ItemLink id="industrialforegoing:fluid_extractor" />** blocks facing **acacia logs** to drain liquid latex.
-2. Pump latex + water into a **<ItemLink id="industrialforegoing:latex_processing_unit" />** -> smelt <ItemLink id="industrialforegoing:dryrubber" /> into **<ItemLink id="industrialforegoing:plastic" />**.
+2. Pump latex + water into a **<ItemLink id="industrialforegoing:latex_processing_unit" />** → smelt <ItemLink id="industrialforegoing:dryrubber" /> into **<ItemLink id="industrialforegoing:plastic" />**.
 3. Use the **<ItemLink id="industrialforegoing:dissolution_chamber" />** for advanced machine frames, speed upgrades, and automation gear.
 4. Build a **<ItemLink id="industrialforegoing:mob_slaughter_factory" />** for Liquid Meat & Pink Slime, unlocking void-mining **<ItemLink id="industrialforegoing:ore_laser_base" />** setups!
 

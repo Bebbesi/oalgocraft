@@ -3,13 +3,6 @@ navigation:
   title: Divine Age
   icon: oalgocraft:relic_divine
   max_depth: 2
-item_ids:
-  - oalgocraft:relic_divine
-  - oalgocraft:celestial_gold_ingot
-  - oalgocraft:attunement_age13
-  - minecraft:nether_star
-  - naturesaura:aura_cache
-  - occultism:sacrificial_bowl
 ---
 
 # Divine Age (Age 13)
@@ -30,7 +23,7 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 - **Occultism** — Spiritfire attunement, chalk pentacles, spirit miners, and dimensional storage (<ItemLink id="occultism:storage_controller" />).
 - **Mystical Agriculture & Agradditions** — Renewable resource crops from <ItemLink id="mysticalagriculture:inferium_essence" /> up through Insanium and boss cruxes.
 - **Summoning Rituals & Ars Ocultas** — Cross-mod ritual altars (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) linking earlier Ars Nouveau magic (Age 7) with Occultism spirits.
-- **Macabre** — Optional high-risk Blood Moon dimensions (`macabre:limbo` and `macabre:the_pit`).
+- **Macabre** — Optional high-risk Blood Moon dimensions (**Limbo** and **The Pit**).
 
 ## Progression Roadmap (20 Mandatory Quests)
 

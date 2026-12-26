@@ -25,7 +25,7 @@ item_ids:
 
 Alongside Create, **Age 8** unlocks **Immersive Engineering** (heavy brick multiblocks & early power prep) and **PneumaticCraft** (compressed air factories).
 
-## Immersive Engineering (`immersiveengineering`)
+## Immersive Engineering
 
 Keep the <ItemLink id="immersiveengineering:manual" /> (*Engineer's Manual*) in your library for 3D multiblock blueprints, and craft an <ItemLink id="immersiveengineering:hammer" /> + <ItemLink id="immersiveengineering:wirecutter" />.
 
@@ -35,7 +35,7 @@ Keep the <ItemLink id="immersiveengineering:manual" /> (*Engineer's Manual*) in 
 3. **Alloy Kiln (2×2×2):** Build with **8** <ItemLink id="immersiveengineering:alloybrick" /> for effortless brass, bronze, and electrum alloying.
 4. **Engineer's Workbench & Garden Cloche:** Craft an <ItemLink id="immersiveengineering:workbench" /> for blueprint parts, and once Age 9 adds steady electricity, <ItemLink id="immersiveengineering:cloche" /> units automate crops compactly!
 
-## PneumaticCraft (`pneumaticcraft`)
+## PneumaticCraft
 
 Start pressurized automation early:
 - Craft <ItemLink id="pneumaticcraft:ingot_iron_compressed" /> (safely blast iron ingots with small TNT/explosion charges in an enclosed pit — watch out for losses, or build a **Pressure Chamber** quickly!).

@@ -21,37 +21,31 @@ item_ids:
 
 # 1. Entro Crystals & Quantum Gear
 
-## Step 1 — Enter the Cosmic Age (`a12_start`)
+## Step 1 — Enter the Cosmic Age
 
 Mark **Enter the Cosmic Age** active. Before launching across the solar system, gather Echo Shards, Amethyst Shards, Diamonds, and Fluix dust.
 
-## Step 2 — Gather Entro Crystals (`a12_field_kit`)
+## Step 2 — Gather entro crystals
 
-Collect **4x <ItemLink id="extendedae:entro_crystal" />** (rewards **2x <ItemLink id="eternal_starlight:starlit_diamond" />**!). You craft/grow Entro crystals from ExtendedAE's <ItemLink id="extendedae:entro_dust" /> / budding Entro blocks converted from Fluix blocks—they power extended assemblers and pattern providers.
+Collect **4x <ItemLink id="extendedae:entro_crystal" />** (rewards **2x <ItemLink id="eternal_starlight:starlit_diamond" />**!). You craft or grow Entro crystals from ExtendedAE's <ItemLink id="extendedae:entro_dust" /> / budding Entro blocks converted from Fluix blocks—they power extended assemblers and pattern providers.
 
-## Step 3 — Secure Quantum Crystal (`a12_signature_material`)
+## Step 3 — Secure quantum crystal
 
-Collect **4x <ItemLink id="oalgocraft:quantum_crystal" />** (rewards **6x <ItemLink id="ad_astra:ostrum_ingot" />**!). Craft each crystal from **4 diamonds**, **4 echo shards**, and **1 amethyst shard**:
-
-```text
-[  Diamond  ] [ Echo Shard ] [  Diamond  ]
-[Echo Shard ] [  Amethyst  ] [Echo Shard ]
-[  Diamond  ] [ Echo Shard ] [  Diamond  ]
-```
+Collect **4x <ItemLink id="oalgocraft:quantum_crystal" />** (rewards **6x <ItemLink id="ad_astra:ostrum_ingot" />**!). Craft each crystal from **4 diamonds**, **4 echo shards**, and **1 amethyst shard**.
 
 <RecipeFor id="oalgocraft:quantum_crystal" fallbackText="Craft Quantum Crystal from 4 diamonds, 4 echo shards, and 1 amethyst shard." />
 
-*Stock check:* All mandatory gear needs **34 crystals**, plus **4 more** for the Cosmic Relic (**38+ crystals total**).
+*Stock check:* All mandatory gear needs **35 crystals** (**11** for the 5 tools + **24** for the 4 armor pieces), plus **4 more** for the Cosmic Relic (**39+ crystals total**, or **41** with the optional Spear).
 
 ## Mandatory Tools & Weapons
 
 | Quest | Item | Notes |
 | --- | --- | --- |
-| `a12_pickaxe` | <ItemLink id="oalgocraft:quantum_pickaxe" /> | Unlocks `a12_sword`; rewards 6x Ostrum |
-| `a12_axe` | <ItemLink id="oalgocraft:quantum_axe" /> | Unlocks armor line & `a12_storage`; rewards 4x <ItemLink id="eternal_starlight:thermal_springstone_ingot" /> |
-| `a12_shovel` | <ItemLink id="oalgocraft:quantum_shovel" /> | Clears planetary regolith rapidly; rewards 4x Entro crystals |
-| `a12_hoe` | <ItemLink id="oalgocraft:quantum_hoe" /> | Fast field tending; rewards 2x Entro crystals |
-| `a12_sword` | <ItemLink id="oalgocraft:quantum_sword" /> | Needed before the Sun Spirit duel; rewards 4x golden apples |
+| **Quantum Pickaxe** | <ItemLink id="oalgocraft:quantum_pickaxe" /> | Unlocks **Quantum Sword**; rewards 6x Ostrum |
+| **Quantum Axe** | <ItemLink id="oalgocraft:quantum_axe" /> | Unlocks the armor line & **Build an extended assembler**; rewards 4x <ItemLink id="eternal_starlight:thermal_springstone_ingot" /> |
+| **Quantum Shovel** | <ItemLink id="oalgocraft:quantum_shovel" /> | Clears planetary regolith rapidly; rewards 4x Entro crystals |
+| **Quantum Hoe** | <ItemLink id="oalgocraft:quantum_hoe" /> | Fast field tending; rewards 2x Entro crystals |
+| **Quantum Sword** | <ItemLink id="oalgocraft:quantum_sword" /> | Needed before the Sun Spirit duel; rewards 4x golden apples |
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:quantum_pickaxe" />
@@ -62,7 +56,7 @@ Collect **4x <ItemLink id="oalgocraft:quantum_crystal" />** (rewards **6x <ItemL
   <ItemIcon id="oalgocraft:quantum_spear" />
 </ItemGrid>
 
-- **Quantum Spear (`a12_spear`, optional):** Extended melee reach helpful inside Eternal Starlight ruins and planetary dungeons.
+- **Quantum Spear (optional):** Extended melee reach helpful inside Eternal Starlight ruins and planetary dungeons.
 
 ## Mandatory Armor Set
 
@@ -73,7 +67,7 @@ Collect **4x <ItemLink id="oalgocraft:quantum_crystal" />** (rewards **6x <ItemL
   <ItemIcon id="oalgocraft:quantum_boots" />
 </ItemGrid>
 
-- **<ItemLink id="oalgocraft:quantum_helmet" />** (`a12_helmet`)
-- **<ItemLink id="oalgocraft:quantum_chestplate" />** (`a12_chestplate`) — rewards 2x golden apples
-- **<ItemLink id="oalgocraft:quantum_leggings" />** (`a12_leggings`)
-- **<ItemLink id="oalgocraft:quantum_boots" />** (`a12_boots`) — **Critical Unlock!** Finishing the boots rewards **4x <ItemLink id="ad_astra:calorite_ingot" />**, which **immediately completes `a12_research`** even before your first trip to Venus or Mercury!
+- **Quantum Helmet:** <ItemLink id="oalgocraft:quantum_helmet" />
+- **Quantum Chestplate:** <ItemLink id="oalgocraft:quantum_chestplate" /> — rewards 2x golden apples
+- **Quantum Leggings:** <ItemLink id="oalgocraft:quantum_leggings" />
+- **Quantum Boots:** <ItemLink id="oalgocraft:quantum_boots" /> — **Critical Unlock!** Finishing the boots rewards **4x <ItemLink id="ad_astra:calorite_ingot" />**, which **immediately completes Refine calorite alloy** even before your first trip to Venus or Mercury!

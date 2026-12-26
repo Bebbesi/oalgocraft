@@ -16,7 +16,7 @@ item_ids:
 
 The Copper Age turns your gaze from surface camps to deep ravines and sunken **Ocean Monuments**.
 
-## `a03_frontier` — Survey Elevations with an Altimeter (Optional)
+## Survey Elevations with an Altimeter (Optional)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="supplementaries:altimeter" scale="1.5" />
@@ -26,18 +26,18 @@ The Copper Age turns your gaze from surface camps to deep ravines and sunken **O
   </Column>
 </Row>
 
-This pack's KubeJS recipe crafts the **Altimeter** with **4 copper ingots** and **1 <ItemLink id="minecraft:redstone" />**.
+In this modpack, the **Altimeter** is crafted with **4 copper ingots** and **1 <ItemLink id="minecraft:redstone" />**.
 
 > **Where to get redstone in Age 3:** Because your copper pickaxe is harvest tier **1** (iron-tier picks arrive in Age 4 Bronze), you cannot mine redstone ore blocks yet. Obtain redstone dust from **Witches**, **Cleric villagers**, or **dungeon / temple / mine chests**!
 
 Check your depth cleanly as you trace ravines and flooded coastal tunnels, and crack open the 2 reward <ItemLink id="aquaculture:box" /> crates for bonus fishing loot.
 
-## `a03_age_boss` — Defeat an Elder Guardian
+## Defeat an Elder Guardian
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:prismarine_crystals" scale="1.5" />
   <Column>
-    **Target:** Kill 1x **Elder Guardian** (`minecraft:elder_guardian`)<br />
+    **Target:** Kill 1x **Elder Guardian**<br />
     **Rewards:** 2x <ItemLink id="minecraft:nautilus_shell" /> + 3 XP levels
   </Column>
 </Row>
