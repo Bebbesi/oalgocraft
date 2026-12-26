@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -225,6 +226,30 @@ public final class CrashShieldState {
             }
             throw new Error("Wrapped fatal JVM error", t);
         }
+    }
+
+    /**
+     * Unwinds any leaked pose stack frames pushed above {@code savedDepth} when a guarded render
+     * call throws. Does nothing if {@code savedDepth < 0} or current depth is already at or below
+     * {@code savedDepth}. Bounded by the initial excess so a faulty {@code popAction} cannot loop.
+     *
+     * @return number of pop actions executed
+     */
+    public static int unwindDepth(int savedDepth, IntSupplier currentDepth, Runnable popAction) {
+        if (savedDepth < 0 || currentDepth == null || popAction == null) {
+            return 0;
+        }
+        int initial = currentDepth.getAsInt();
+        if (initial <= savedDepth) {
+            return 0;
+        }
+        int maxPops = initial - savedDepth;
+        int popped = 0;
+        while (popped < maxPops && currentDepth.getAsInt() > savedDepth) {
+            popAction.run();
+            popped++;
+        }
+        return popped;
     }
 
     public static Throwable unwrapReported(Throwable throwable) {

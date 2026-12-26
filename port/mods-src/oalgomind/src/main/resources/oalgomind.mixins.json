@@ -8,7 +8,8 @@
   "client": [
     "ScreenGuardMixin",
     "ContainerScreenGuardMixin",
-    "BlockEntityRendererGuardMixin"
+    "BlockEntityRendererGuardMixin",
+    "PoseStackAccessor"
   ],
   "injectors": {
     "defaultRequire": 0
