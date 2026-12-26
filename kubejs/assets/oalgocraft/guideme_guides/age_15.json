@@ -1,0 +1,24 @@
+{
+  "default_language": "en_us",
+  "item_settings": {
+    "display_name": {
+      "translate": "book.oalgocraft.age_15.name"
+    },
+    "tooltip_lines": [
+      {
+        "translate": "book.oalgocraft.age_15.tooltip"
+      }
+    ],
+    "model": "oalgocraft:item/age_book_15"
+  },
+  "custom_colors": {
+    "oalgocraft:accent": {
+      "light_mode": "#FF28233F",
+      "dark_mode": "#FF6F54A0"
+    },
+    "oalgocraft:theme": {
+      "light_mode": "#FF40395E",
+      "dark_mode": "#FF9A83C7"
+    }
+  }
+}

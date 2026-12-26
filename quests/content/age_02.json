@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 50
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_02",
+            "minecraft:item_model": "oalgocraft:age_book_02"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a02_field_kit"
+        "a02_signature_material"
       ],
       "icon": "oalgocraft:stone_hoe",
       "tasks": [
@@ -552,16 +561,16 @@
     },
     {
       "key": "a02_farm",
-      "title": "Simmer hearty stew",
-      "title_it": "Cucina stufato sostanzioso",
+      "title": "Cook beef patties",
+      "title_it": "Cuoci hamburger di manzo",
       "subtitle": "Optional Supplies · Stone Age",
       "subtitle_it": "Scorte Facoltative · Età della Pietra",
       "description": [
-        "Stock proper Stone Age rations to sustain long outings through walled stone settlements and early quarries.",
+        "Slice raw beef on a cutting board with a flint knife, then sear the minced beef on a campfire, furnace, or smoker.",
         "Balanced meals grant stronger Nourished buffs when facing cavern ambushes and illager scouts."
       ],
       "description_it": [
-        "Prepara provviste dell'Età della Pietra per sostenere lunghe uscite tra insediamenti in pietra e prime cave.",
+        "Taglia il manzo crudo sul tagliere con un coltello di selce, poi cuoci il macinato su falò, fornace o affumicatore.",
         "Pasti variati potenziano i bonus di Nourished contro imboscate in caverna ed esploratori illager."
       ],
       "category": "Farming",
@@ -569,13 +578,13 @@
       "depends_on": [
         "a02_hoe"
       ],
-      "icon": "farmersdelight:beef_stew",
+      "icon": "farmersdelight:beef_patty",
       "tasks": [
         {
           "type": "item",
-          "title": "Simmer hearty stew",
-          "title_it": "Cucina stufato sostanzioso",
-          "item": "farmersdelight:beef_stew",
+          "title": "Cook beef patties",
+          "title_it": "Cuoci hamburger di manzo",
+          "item": "farmersdelight:beef_patty",
           "count": 4
         }
       ],
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età della Pietra per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a la pietra temprata ripaga subito tra insediamenti in pietra e prime cave."
+        "Automatizzare i flussi legati alla pietra temprata ripaga subito tra insediamenti in pietra e prime cave."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -1010,11 +1019,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Stone walls and dependable tools turn a camp into a settlement.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
