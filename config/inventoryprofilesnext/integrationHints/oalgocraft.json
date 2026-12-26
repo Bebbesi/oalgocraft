@@ -3,23 +3,23 @@
         "buttonHints": {
             "SORT": {
                 "horizontalOffset": 0,
-                "top": -56,
-                "bottom": -56
+                "top": 0,
+                "bottom": 0
             },
             "SORT_COLUMNS": {
                 "horizontalOffset": 0,
-                "top": -56,
-                "bottom": -56
+                "top": 0,
+                "bottom": 0
             },
             "SORT_ROWS": {
                 "horizontalOffset": 0,
-                "top": -56,
-                "bottom": -56
+                "top": 0,
+                "bottom": 0
             },
             "MOVE_TO_CONTAINER": {
                 "horizontalOffset": 0,
-                "top": -56,
-                "bottom": -56
+                "top": 0,
+                "bottom": 0
             },
             "PROFILE_SELECTOR": {
                 "horizontalOffset": 0,
@@ -39,7 +39,7 @@
             }
         }
     },
-    "top.theillusivec4.curios.client.gui.CuriosScreen": {
+    "top.theillusivec4.curios.client.screen.CuriosScreen": {
         "buttonHints": {
             "PROFILE_SELECTOR": {
                 "horizontalOffset": 0,
@@ -925,9 +925,6 @@
         "playerSideOnly": true
     },
     "net.blay09.mods.cookingforblockheads.client.gui.screen.KitchenScreen": {
-        "playerSideOnly": true
-    },
-    "net.blay09.mods.cookingforblockheads.menu.RecipeBookContainer": {
         "playerSideOnly": true
     },
     "codechicken.lib.gui.modular.ModularGuiContainer": {

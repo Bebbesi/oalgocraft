@@ -3,7 +3,10 @@
         "first_run": false
     },
     "GuiSettings": {
-        "settings_top": 52,
-        "editor_top": 52
+        "settings_top": 48,
+        "settings_left": 4,
+        "editor_top": 48,
+        "editor_left": 18,
+        "enable_profiles_ui": false
     }
 }

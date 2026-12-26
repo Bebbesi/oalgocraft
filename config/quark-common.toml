@@ -27,9 +27,9 @@
 	[general.chest_button_offsets]
 		"Player X" = 0
 		"Player Y" = 0
-		"Top X" = 0
+		"Top X" = -37
 		"Top Y" = 0
-		"Middle X" = 0
+		"Middle X" = -49
 		"Middle Y" = 0
 
 [categories]
@@ -310,9 +310,9 @@
 		"Invert Clicks" = false
 
 	[management.inventory_sorting]
-		"Enable Player Inventory" = true
-		"Enable Player Inventory In Chests" = true
-		"Enable Chests" = true
+		"Enable Player Inventory" = false
+		"Enable Player Inventory In Chests" = false
+		"Enable Chests" = false
 		#Play a click when sorting inventories using keybindings
 		"Satisfying Click" = true
 
