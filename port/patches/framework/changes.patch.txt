@@ -1,0 +1,73 @@
+diff --git a/gradle.properties b/gradle.properties
+index edb67a5a885abeef1038ee8095e60b217aa54ad6..1eb7ba4ad94c8df4a2b03aa985fcc2284880d41d 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -14,7 +14,7 @@ fabric_loader_version=0.20.1
+ fabric_minecraft_version_range=~26.4-
+ 
+ # NeoForge
+-neoforge_version=26.4.0.4-beta
++neoforge_version=26.4.0.32-beta
+ neoforge_version_range=[26.4,)
+ neoforge_loader_version_range=[2,)
+ 
+diff --git a/neoforge/src/main/java/com/mrcrayfish/framework/platform/NeoForgeRegistrationHelper.java b/neoforge/src/main/java/com/mrcrayfish/framework/platform/NeoForgeRegistrationHelper.java
+index 96a735bde708c25df940343ef6abd676ae35b838..f30b635005bf61db7be82787dbcc990195fa1a04 100644
+--- a/neoforge/src/main/java/com/mrcrayfish/framework/platform/NeoForgeRegistrationHelper.java
++++ b/neoforge/src/main/java/com/mrcrayfish/framework/platform/NeoForgeRegistrationHelper.java
+@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.neoforged.fml.ModList;
+-import net.neoforged.neoforge.network.IContainerFactory;
++import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+ import net.neoforged.neoforgespi.language.ModFileScanData;
+ import org.apache.commons.lang3.function.TriFunction;
+ import org.objectweb.asm.Type;
+@@ -83,9 +83,9 @@ public class NeoForgeRegistrationHelper implements IRegistrationHelper
+     @Override
+     public <T extends AbstractContainerMenu, D extends IMenuData<D>> MenuType<T> createMenuTypeWithData(StreamCodec<RegistryFriendlyByteBuf, D> codec, TriFunction<Integer, Inventory, D, T> function)
+     {
+-        return new MenuType<>((IContainerFactory<T>) (windowId, inv, buf) -> {
++        return IMenuTypeExtension.create((windowId, inv, buf) -> {
+             return function.apply(windowId, inv, codec.decode(buf));
+-        }, FeatureFlags.DEFAULT_FLAGS);
++        });
+     }
+ 
+     @Override
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index c7391ddb17136a395c1bd70651ac004b84c8f091..c0875880477d608b553ada8d2086053923302c69 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -21,13 +21,13 @@ config = "${mod_id}.common.mixins.json"
+ [[dependencies.${mod_id}]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[${neoforge_version},)"
++versionRange = "${neoforge_version_range}"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[${minecraft_version},)"
++versionRange = "[${minecraft_version},26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+\ No newline at end of file
+diff --git a/settings.gradle b/settings.gradle
+index 402e896a3f2ac2fbcf2eff2b7f68fbe35c8c1216..78ca9f1c8f9ab888cc6a1c5b864f29177e82d804 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -66,5 +66,5 @@ def includeModloader(String name) {
+ rootProject.name = 'Framework'
+ include("common")
+ //includeModloader("forge")
+-includeModloader("fabric")
+-includeModloader("neoforge")
+\ No newline at end of file
++//includeModloader("fabric")
++include("neoforge")
+\ No newline at end of file
