@@ -78,6 +78,7 @@
     "ResourceTextureOldPathMixin",
     "ServerChunkCacheFastMixin",
     "ServerChunkCacheMixin",
+    "ServerLevelDifficultyDeadlockMixin",
     "SfmTestBarrelTankBlockMixin",
     "SharedZipFileAccessAccessor",
     "TfmgEngineBlockStatesMixin",
