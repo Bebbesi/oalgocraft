@@ -45,6 +45,7 @@ TechOptimizer is organized into 11 cooperating client subsystems coordinated by 
 ## Building & Testing
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-25.0.4'
-.\gradlew.bat test build --no-daemon --console=plain
+$env:JAVA_HOME = '<path-to-jdk-25>'
+# gradle-wrapper.jar is gitignored (*.jar); use Gradle 9.4.1+ on PATH (or generate wrapper locally)
+gradle :jar :test --no-daemon --console=plain
 ```

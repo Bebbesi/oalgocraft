@@ -29,7 +29,7 @@ abstract class LegacyUseMixin extends Block {
         super(properties);
     }
 
-    @Shadow
+    @Shadow(remap = false)
     public abstract InteractionResult use(
             BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit);
 
