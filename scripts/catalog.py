@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Dump top Modrinth NeoForge 1.21.1 mods per category to _build/catalog.tsv (slug, downloads, category, client/server, title, description)."""
+"""Dump top Modrinth NeoForge mods per category (for the MC version in scripts/platform.json) to _build/catalog.tsv."""
 import json, os, sys, urllib.parse, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(ROOT, "scripts", "platform.json"), encoding="utf-8") as fh:
+    MC = json.load(fh)["minecraft"]
 UA = {"User-Agent": "oalgocraft-modpack-builder/0.1"}
 cats = sys.argv[1:] or ["technology","magic","adventure","storage","food","worldgen","equipment","mobs","decoration","utility","transportation","game-mechanics","management","optimization","economy"]
 seen, rows = set(), []
 for c in cats:
     for off in range(0, 200, 100):
-        f = json.dumps([["versions:1.21.1"],["categories:neoforge"],["project_type:mod"],[f"categories:{c}"]])
+        f = json.dumps([[f"versions:{MC}"],["categories:neoforge"],["project_type:mod"],[f"categories:{c}"]])
         u = "https://api.modrinth.com/v2/search?" + urllib.parse.urlencode({"facets": f, "index": "downloads", "limit": 100, "offset": off})
-        hits = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60))["hits"]
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as resp:
+            hits = json.load(resp)["hits"]
         for h in hits:
             if h["slug"] in seen: continue
             seen.add(h["slug"])

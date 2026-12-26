@@ -646,7 +646,7 @@ def check_quest_coverage(
     missing_it: list[str] = []
 
     for q in qdata.get("quests", []):
-        if q.get("optional", False):
+        if not q.get("mandatory", True):
             continue
         key = q["key"]
         title_en = q.get("title", "")
