@@ -4823,6 +4823,12 @@
       "jars": ["Create-Suite-26.4.jar", "Tinkers-Suite-26.4.jar"],
       "check": ["--check", "{mods}"],
       "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_iaf_bliss_iris_26_4.py",
+      "jars": ["IceAndFire-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/IceAndFire-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/IceAndFire-Suite-26.4.jar"]
     }
   ],
   "old": [
