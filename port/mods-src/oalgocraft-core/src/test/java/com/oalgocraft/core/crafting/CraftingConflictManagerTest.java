@@ -1,0 +1,204 @@
+package com.oalgocraft.core.crafting;
+
+import io.netty.buffer.Unpooled;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class CraftingConflictManagerTest {
+    private record FakeRecipe(String id, String itemId, int count, String components, boolean locked) {
+        boolean sameOutput(FakeRecipe other) {
+            return itemId.equals(other.itemId)
+                    && count == other.count
+                    && components.equals(other.components);
+        }
+    }
+
+    @AfterEach
+    void cleanup() {
+        CraftingConflictManager.clearAll();
+        CraftingConflictClientState.clear();
+    }
+
+    @Test
+    void sortsUnlockedFirstThenDeterministicRecipeId() {
+        List<FakeRecipe> raw = List.of(
+                new FakeRecipe("modc:zeta_door", "modc:door", 3, "", false),
+                new FakeRecipe("moda:alpha_locked", "moda:locked_a", 1, "", true),
+                new FakeRecipe("modb:beta_door", "modb:door", 3, "", false),
+                new FakeRecipe("modd:delta_locked", "modd:locked_d", 1, "", true));
+
+        var result = CraftingConflictManager.selectAndDedup(
+                raw, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, null);
+
+        assertEquals(List.of("modb:beta_door", "modc:zeta_door", "moda:alpha_locked", "modd:delta_locked"),
+                result.options().stream().map(CraftingConflictManager.RecipeCandidate::recipeId).toList());
+        assertEquals(0, result.selectedIndex());
+        assertEquals("modb:beta_door", result.selectedRecipeId());
+    }
+
+    @Test
+    void deduplicatesIdenticalOutputsKeepingUnlockedAndDistinguishesCountOrComponents() {
+        List<FakeRecipe> raw = List.of(
+                // Locked recipe sorts alphabetically before unlocked recipe with identical output.
+                new FakeRecipe("aaa:dup_locked", "minecraft:chest", 1, "", true),
+                new FakeRecipe("zzz:dup_unlocked", "minecraft:chest", 1, "", false),
+                // Same itemId, different count -> distinct option!
+                new FakeRecipe("mod:chest_x2", "minecraft:chest", 2, "", false),
+                // Same itemId & count, different components -> distinct option!
+                new FakeRecipe("mod:chest_tagged", "minecraft:chest", 1, "{display:{Name:'Fancy'}}", false),
+                // Duplicate of tagged variant -> deduplicated!
+                new FakeRecipe("mod:chest_tagged_dup", "minecraft:chest", 1, "{display:{Name:'Fancy'}}", false));
+
+        var result = CraftingConflictManager.selectAndDedup(
+                raw, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, null);
+
+        assertEquals(3, result.options().size());
+        assertEquals(List.of("mod:chest_tagged", "mod:chest_x2", "zzz:dup_unlocked"),
+                result.options().stream().map(CraftingConflictManager.RecipeCandidate::recipeId).toList());
+        assertFalse(result.options().get(2).locked());
+    }
+
+    @Test
+    void keepsStickySelectionAcrossRepeatedMatchesAndFallsBackWhenGone() {
+        List<FakeRecipe> raw = List.of(
+                new FakeRecipe("moda:first", "moda:first", 1, "", false),
+                new FakeRecipe("modb:second", "modb:second", 1, "", false),
+                new FakeRecipe("modc:third", "modc:third", 1, "", false));
+
+        var sticky = CraftingConflictManager.selectAndDedup(
+                raw, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, "modc:third");
+        assertEquals(2, sticky.selectedIndex());
+        assertEquals("modc:third", sticky.selectedRecipeId());
+
+        // Same grid still matches modc:third -> selection stays sticky even after removing moda:first.
+        List<FakeRecipe> narrowed = List.of(
+                new FakeRecipe("modb:second", "modb:second", 1, "", false),
+                new FakeRecipe("modc:third", "modc:third", 1, "", false));
+        var stillSticky = CraftingConflictManager.selectAndDedup(
+                narrowed, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, sticky.selectedRecipeId());
+        assertEquals(1, stillSticky.selectedIndex());
+        assertEquals("modc:third", stillSticky.selectedRecipeId());
+
+        // If preferred id was deduplicated away by a better-sorted identical output, select the kept equivalent.
+        List<FakeRecipe> dupGrid = List.of(
+                new FakeRecipe("aaa:kept", "shared:item", 1, "", false),
+                new FakeRecipe("zzz:hinted_dup", "shared:item", 1, "", false),
+                new FakeRecipe("bbb:other", "other:item", 1, "", false));
+        var fallbackDup = CraftingConflictManager.selectAndDedup(
+                dupGrid, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, "zzz:hinted_dup");
+        assertEquals(0, fallbackDup.selectedIndex());
+        assertEquals("aaa:kept", fallbackDup.selectedRecipeId());
+
+        // Once selected recipe disappears completely, fall back cleanly to index 0.
+        List<FakeRecipe> changed = List.of(new FakeRecipe("modx:new", "modx:new", 1, "", false));
+        var reset = CraftingConflictManager.selectAndDedup(
+                changed, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, "modc:third");
+        assertEquals(0, reset.selectedIndex());
+        assertEquals("modx:new", reset.selectedRecipeId());
+
+        var empty = CraftingConflictManager.selectAndDedup(
+                List.<FakeRecipe>of(), FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, "modc:third");
+        assertTrue(empty.isEmpty());
+        assertNull(empty.selectedRecipeId());
+    }
+
+    @Test
+    void wrapIndexHandlesForwardBackwardAndOverflow() {
+        assertEquals(0, CraftingConflictManager.wrapIndex(0, 1, 0));
+        assertEquals(0, CraftingConflictManager.wrapIndex(0, -1, 1));
+        assertEquals(1, CraftingConflictManager.wrapIndex(0, 1, 3));
+        assertEquals(2, CraftingConflictManager.wrapIndex(1, 1, 3));
+        assertEquals(0, CraftingConflictManager.wrapIndex(2, 1, 3));
+        assertEquals(2, CraftingConflictManager.wrapIndex(0, -1, 3));
+        assertEquals(1, CraftingConflictManager.wrapIndex(2, -1, 3));
+        assertEquals(1, CraftingConflictManager.wrapIndex(0, 4, 3));
+        assertEquals(2, CraftingConflictManager.wrapIndex(0, -4, 3));
+        int minWrap = CraftingConflictManager.wrapIndex(0, Integer.MIN_VALUE, 3);
+        assertTrue(minWrap >= 0 && minWrap < 3);
+    }
+
+    @Test
+    void cleansSelectionStateByContainerPlayerAndServerStop() {
+        UUID p1 = UUID.randomUUID();
+        UUID p2 = UUID.randomUUID();
+
+        CraftingConflictManager.setSelectedRecipe(p1, 0, "mod:a");
+        CraftingConflictManager.setSelectedRecipe(p1, 1, "mod:b");
+        CraftingConflictManager.setSelectedRecipe(p2, 1, "mod:c");
+        assertEquals(3, CraftingConflictManager.trackedSelectionCount());
+        assertEquals("mod:b", CraftingConflictManager.getSelectedRecipe(p1, 1));
+
+        CraftingConflictManager.clearContainer(p1, 1);
+        assertNull(CraftingConflictManager.getSelectedRecipe(p1, 1));
+        assertEquals("mod:a", CraftingConflictManager.getSelectedRecipe(p1, 0));
+        assertEquals("mod:c", CraftingConflictManager.getSelectedRecipe(p2, 1));
+
+        CraftingConflictManager.clearPlayer(p1);
+        assertNull(CraftingConflictManager.getSelectedRecipe(p1, 0));
+        assertEquals("mod:c", CraftingConflictManager.getSelectedRecipe(p2, 1));
+
+        CraftingConflictManager.clearAll();
+        assertEquals(0, CraftingConflictManager.trackedSelectionCount());
+        assertEquals(0, CraftingConflictManager.trackedSnapshotCount());
+    }
+
+    @Test
+    void clientStateStoresAndClearsConflictsCleanly() {
+        assertFalse(CraftingConflictClientState.hasConflict(7));
+        assertEquals(0, CraftingConflictClientState.selectedIndex(7));
+        assertEquals(0, CraftingConflictClientState.totalCount(7));
+        assertEquals("", CraftingConflictClientState.recipeId(7));
+        assertEquals("", CraftingConflictClientState.outputLabel(7));
+        assertEquals("", CraftingConflictClientState.modName(7));
+
+        CraftingConflictClientState.update(7, 1, 3, "minecraft:oak_trapdoor", "Oak Trapdoor", "Minecraft");
+        assertTrue(CraftingConflictClientState.hasConflict(7));
+        assertEquals(1, CraftingConflictClientState.selectedIndex(7));
+        assertEquals(3, CraftingConflictClientState.totalCount(7));
+        assertEquals("minecraft:oak_trapdoor", CraftingConflictClientState.recipeId(7));
+        assertEquals("Oak Trapdoor", CraftingConflictClientState.outputLabel(7));
+        assertEquals("Minecraft", CraftingConflictClientState.modName(7));
+
+        // Clamps out-of-range indices defensively.
+        CraftingConflictClientState.update(7, 99, 3, "mod:x", "X", "Mod");
+        assertEquals(2, CraftingConflictClientState.selectedIndex(7));
+
+        // totalCount <= 1 removes the entry automatically.
+        CraftingConflictClientState.update(7, 0, 1, "mod:x", "X", "Mod");
+        assertFalse(CraftingConflictClientState.hasConflict(7));
+        assertEquals(0, CraftingConflictClientState.totalCount(7));
+        assertEquals("", CraftingConflictClientState.recipeId(7));
+
+        CraftingConflictClientState.update(2, 0, 2, "a:b", "B", "A");
+        CraftingConflictClientState.clear();
+        assertFalse(CraftingConflictClientState.hasConflict(2));
+    }
+
+    @Test
+    void payloadsRoundTripThroughStreamCodecs() {
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
+                Unpooled.buffer(),
+                (net.minecraft.core.RegistryAccess) null,
+                (net.neoforged.neoforge.network.connection.ConnectionType) null);
+        try {
+            CraftingConflictPayload s2c =
+                    new CraftingConflictPayload(5, 2, 4, "quark:oak_chest", "Oak Chest", "Quark");
+            CraftingConflictPayload.STREAM_CODEC.encode(buf, s2c);
+            assertEquals(s2c, CraftingConflictPayload.STREAM_CODEC.decode(buf));
+
+            CycleCraftingRecipePayload c2s = new CycleCraftingRecipePayload(5, -1);
+            CycleCraftingRecipePayload.STREAM_CODEC.encode(buf, c2s);
+            assertEquals(c2s, CycleCraftingRecipePayload.STREAM_CODEC.decode(buf));
+        } finally {
+            buf.release();
+        }
+    }
+}
