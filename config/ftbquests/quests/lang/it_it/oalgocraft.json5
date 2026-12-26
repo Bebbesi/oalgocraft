@@ -3200,12 +3200,12 @@
     "Crea Cut Shellstone (fabbricazione).",
     "Ingredienti: Shellstone Slab"
   ],
-  "task.127BD355E3D79B00.title": "Crea: Dorato Saw",
-  "quest.44CA796B4A2DBE29.title": "Crea: Dorato Saw",
-  "quest.44CA796B4A2DBE29.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
-  "quest.44CA796B4A2DBE29.quest_desc": [
-    "Crea Golden Saw (fabbricazione).",
-    "Ingredienti: Bastone, Lingotto d'oro"
+  "task.056BBC9A6896EDD8.title": "Crea: Plant String",
+  "quest.43056B7D0A86DBBC.title": "Crea: Plant String",
+  "quest.43056B7D0A86DBBC.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
+  "quest.43056B7D0A86DBBC.quest_desc": [
+    "Crea Plant String (fabbricazione).",
+    "Ingredienti: Grass Fiber"
   ],
   "task.2DF25FB1ABF63148.title": "Crea: Ascia primitiva di selce e ossa",
   "quest.278DDE58152DFD85.title": "Crea: Ascia primitiva di selce e ossa",
@@ -3214,12 +3214,12 @@
     "Crea Ascia primitiva di selce e ossa (fabbricazione).",
     "Ingredienti: Selce, Osso"
   ],
-  "task.2DAA4F12790BCA5B.title": "Crea: Blocco of Cast Ferro (Primity)",
-  "quest.1468464A4D636995.title": "Crea: Blocco of Cast Ferro (Primity)",
-  "quest.1468464A4D636995.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
-  "quest.1468464A4D636995.quest_desc": [
-    "Crea Block of Cast Iron (fabbricazione).",
-    "Ingredienti: Cast Iron Ingot"
+  "task.00CEB6B8B50CD2B3.title": "Crea: Flint Ascia (Primity)",
+  "quest.4AFE1BF19FF22422.title": "Crea: Flint Ascia (Primity)",
+  "quest.4AFE1BF19FF22422.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
+  "quest.4AFE1BF19FF22422.quest_desc": [
+    "Crea Flint Axe (fabbricazione).",
+    "Ingredienti: Flint Axe Head, Bastone"
   ],
   "task.774070FA490A105A.title": "Crea: Flint Knife (Simple Flint Tools)",
   "quest.5CA0572AC696DF57.title": "Crea: Flint Knife (Simple Flint Tools)",
@@ -3311,13 +3311,6 @@
   "quest.6D3B99FD3D07DB68.quest_desc": [
     "Crea Patatine di Mais (taglio).",
     "Ingredienti: Tortilla"
-  ],
-  "task.04B8ABC5F313B727.title": "Crea: Pumpkin Milkshake",
-  "quest.122C47B3B6698366.title": "Crea: Pumpkin Milkshake",
-  "quest.122C47B3B6698366.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
-  "quest.122C47B3B6698366.quest_desc": [
-    "Ottieni Pumpkin Milkshake per la tua officina dell'Età della Pietra.",
-    "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
   ],
   "task.35BC6F49B6E433CE.title": "Crea: Tall Oak Stable Horse Door",
   "quest.1612980F46A2969B.title": "Crea: Tall Oak Stable Horse Door",
@@ -3424,6 +3417,13 @@
     "Crea Reinforced Core (fabbricazione).",
     "Ingredienti: Blocco di redstone, Blocco d'oro, Impact Core"
   ],
+  "task.34CC31CC3D2EA56A.title": "Crea: Glass Ponte",
+  "quest.5748D901825A74B4.title": "Crea: Glass Ponte",
+  "quest.5748D901825A74B4.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
+  "quest.5748D901825A74B4.quest_desc": [
+    "Crea Glass Bridge (fabbricazione).",
+    "Ingredienti: Pannello di vetro, Vetro"
+  ],
   "chapter.2AE8B2C3B0993E8C.title": "Natura e Artigianato",
   "chapter.2AE8B2C3B0993E8C.subtitle": "Oggetti chiave dalle Età 3–4",
   "quest.51AF48E24A5190C1.title": "Età del Rame",
@@ -3454,12 +3454,12 @@
     "Crea Mud Brick Hopper Botany Pot (fabbricazione).",
     "Ingredienti: Tramoggia, Mud Brick Botany Pot"
   ],
-  "task.06A55E7FBB6C8354.title": "Crea: Mega Mattone Hopper Botany Pot",
-  "quest.7CD5DE9FCF7BF26E.title": "Crea: Mega Mattone Hopper Botany Pot",
-  "quest.7CD5DE9FCF7BF26E.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.7CD5DE9FCF7BF26E.quest_desc": [
-    "Crea Mega Brick Hopper Botany Pot (fabbricazione).",
-    "Ingredienti: Tramoggia, Mega Brick Botany Pot"
+  "task.4E61295341DFB455.title": "Crea: Chiseled Tin",
+  "quest.3C97019BA401AFBE.title": "Crea: Chiseled Tin",
+  "quest.3C97019BA401AFBE.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.3C97019BA401AFBE.quest_desc": [
+    "Crea Chiseled Tin (tagliapietre).",
+    "Ingredienti: Block of Tin"
   ],
   "task.6E0D1A755098DA29.title": "Crea: Tin Tiles",
   "quest.4363EFDC4A107295.title": "Crea: Tin Tiles",
@@ -3467,6 +3467,13 @@
   "quest.4363EFDC4A107295.quest_desc": [
     "Crea Tin Tiles (tagliapietre).",
     "Ingredienti: Cut Tin"
+  ],
+  "task.4493D2DFFBF16D26.title": "Crea: Red Mushroom TV",
+  "quest.66B2A1D75BC8112C.title": "Crea: Red Mushroom TV",
+  "quest.66B2A1D75BC8112C.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.66B2A1D75BC8112C.quest_desc": [
+    "Crea Red Mushroom TV (fabbricazione).",
+    "Ingredienti: Parafulmine, Red Mushroom Cap, Vetro oscurato, Polvere di redstone"
   ],
   "task.042778BB91B92618.title": "Crea: Rame Watering Can",
   "quest.61750CFFD5FA074E.title": "Crea: Rame Watering Can",
@@ -3482,18 +3489,18 @@
     "Crea Copper Stick (fabbricazione).",
     "Ingredienti: Lingotto di rame, Bastone"
   ],
-  "task.1B86B83884CAFAFE.title": "Crea: Fluid Gauge",
-  "quest.2E2BF762F6777B29.title": "Crea: Fluid Gauge",
-  "quest.2E2BF762F6777B29.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.2E2BF762F6777B29.quest_desc": [
-    "Crea Fluid Gauge (fabbricazione).",
-    "Ingredienti: Lingotto di rame, Bussola"
-  ],
   "task.3B707A347F2C8DBB.title": "Crea: Short Driftwood Door",
   "quest.031454376DCFA97C.title": "Crea: Short Driftwood Door",
   "quest.031454376DCFA97C.subtitle": "Natura e Artigianato · Età del Rame",
   "quest.031454376DCFA97C.quest_desc": [
     "Crea Short Driftwood Door (tagliapietre).",
+    "Ingredienti: Porta di legno alla deriva"
+  ],
+  "task.6D124591BB9F9D23.title": "Crea: Tall Driftwood Door",
+  "quest.469D212A3E2C3D74.title": "Crea: Tall Driftwood Door",
+  "quest.469D212A3E2C3D74.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.469D212A3E2C3D74.quest_desc": [
+    "Crea Tall Driftwood Door (fabbricazione).",
     "Ingredienti: Porta di legno alla deriva"
   ],
   "task.5FF4441F15F94B2C.title": "Crea: Silo di rame",
@@ -3544,13 +3551,6 @@
   "quest.5BCE0B9C44E77069.quest_desc": [
     "Crea Whistle (fabbricazione).",
     "Ingredienti: Lingotto di rame, Cordicella"
-  ],
-  "task.28FFC9EEE2D4CF12.title": "Crea: Bussola della Natura",
-  "quest.733A17BF32279487.title": "Crea: Bussola della Natura",
-  "quest.733A17BF32279487.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.733A17BF32279487.quest_desc": [
-    "Crea Bussola della Natura (fabbricazione).",
-    "Ingredienti: Arboscello di quercia, Tronco di quercia scura, Bussola"
   ],
   "task.3FAAD888A59C27CB.title": "Crea: Rame Saw",
   "quest.0B84A073466E994B.title": "Crea: Rame Saw",
@@ -3734,6 +3734,13 @@
     "Crea Pugnale di bronzo (fabbricazione).",
     "Ingredienti: Bronze Ingot, Bastone"
   ],
+  "task.72B5FCD4BD20A4C3.title": "Crea: Alabarda di bronzo",
+  "quest.1CF5BF65A71AB69F.title": "Crea: Alabarda di bronzo",
+  "quest.1CF5BF65A71AB69F.subtitle": "Natura e Artigianato · Età del Bronzo",
+  "quest.1CF5BF65A71AB69F.quest_desc": [
+    "Crea Alabarda di bronzo (fabbricazione).",
+    "Ingredienti: Bronze Ingot, Bastone"
+  ],
   "task.15A55007DC24C83F.title": "Crea: Advanced Driftwood Beehive",
   "quest.7AD442DD6CCA56BE.title": "Crea: Advanced Driftwood Beehive",
   "quest.7AD442DD6CCA56BE.subtitle": "Natura e Artigianato · Età del Bronzo",
@@ -3748,6 +3755,13 @@
     "Crea Advanced River Beehive (fabbricazione).",
     "Ingredienti: Assi del fiume, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
   ],
+  "task.102738380833AAE1.title": "Crea: Centrifuga (Productive Bees)",
+  "quest.552C290633E70B14.title": "Crea: Centrifuga (Productive Bees)",
+  "quest.552C290633E70B14.subtitle": "Natura e Artigianato · Età del Bronzo",
+  "quest.552C290633E70B14.quest_desc": [
+    "Crea Centrifuga (fabbricazione).",
+    "Ingredienti: Mola, Calderone"
+  ],
   "task.1331228826B0C43E.title": "Crea: Lanterna di duskbound",
   "quest.5895701E87BC21CA.title": "Crea: Lanterna di duskbound",
   "quest.5895701E87BC21CA.subtitle": "Natura e Artigianato · Età del Bronzo",
@@ -3761,20 +3775,6 @@
   "quest.2FD5AC6F47D37483.quest_desc": [
     "Crea Gravisabbia (fabbricazione).",
     "Ingredienti: Sabbia, Perla di ender"
-  ],
-  "task.0E4CD6161A08E25E.title": "Crea: Feeding Upgrade",
-  "quest.08B1C1F1FD17EFBE.title": "Crea: Feeding Upgrade",
-  "quest.08B1C1F1FD17EFBE.subtitle": "Natura e Artigianato · Età del Bronzo",
-  "quest.08B1C1F1FD17EFBE.quest_desc": [
-    "Crea Feeding Upgrade (fabbricazione).",
-    "Ingredienti: Carota d'oro, Mela d'oro, Upgrade Base, Fetta di anguria luccicante, Perla di ender"
-  ],
-  "task.6CD3F6A593EB0839.title": "Crea: Vuoto Upgrade (Sophisticated Backpacks)",
-  "quest.1EA5555A4EA40BEA.title": "Crea: Vuoto Upgrade (Sophisticated Backpacks)",
-  "quest.1EA5555A4EA40BEA.subtitle": "Natura e Artigianato · Età del Bronzo",
-  "quest.1EA5555A4EA40BEA.quest_desc": [
-    "Crea Void Upgrade (fabbricazione).",
-    "Ingredienti: Perla di ender, Ossidiana, Upgrade Base, Polvere di redstone"
   ],
   "task.45E2768EC7C709C3.title": "Crea: Fiore Headwear",
   "quest.0279FCFBD001F9C4.title": "Crea: Fiore Headwear",
@@ -4221,20 +4221,6 @@
     "Crea Enchanter's Wand (apparato di incantamento).",
     "Ingredienti: Tronco di Archwood ardente, Fonte gemma, Lingotto d'oro, Essenza dell'Aria, Essenza di manipolazione"
   ],
-  "task.1ECF78DCB39CF772.title": "Crea: ME Source Converter (Ars Énergistique)",
-  "quest.778BE3A475BBD6C8.title": "Crea: ME Source Converter (Ars Énergistique)",
-  "quest.778BE3A475BBD6C8.subtitle": "Magia e Alchimia · Età del Rinascimento",
-  "quest.778BE3A475BBD6C8.quest_desc": [
-    "Crea ME Source Converter (fabbricazione).",
-    "Ingredienti: ME Source Converter"
-  ],
-  "task.491FF3DE6E144BDF.title": "Crea: ME Source Converter (Ars Énergistique)",
-  "quest.493E4A9B94D76885.title": "Crea: ME Source Converter (Ars Énergistique)",
-  "quest.493E4A9B94D76885.subtitle": "Magia e Alchimia · Età del Rinascimento",
-  "quest.493E4A9B94D76885.quest_desc": [
-    "Crea ME Source Converter (fabbricazione).",
-    "Ingredienti: ME Source Converter"
-  ],
   "task.7B4AC5AB1E4B09B1.title": "Crea: Porta bassa di mogano",
   "quest.551FD1B8456E822B.title": "Crea: Porta bassa di mogano",
   "quest.551FD1B8456E822B.subtitle": "Magia e Alchimia · Età del Rinascimento",
@@ -4326,6 +4312,13 @@
     "Crea Gloomy Gathering (cottura).",
     "Ingredienti: Cooked Tenebrous Meat, Crushed Shroomlight, Scheggia di ametista"
   ],
+  "task.0C2568B9C5B46A1D.title": "Crea: Altare",
+  "quest.16DFE080360E9FBC.title": "Crea: Altare",
+  "quest.16DFE080360E9FBC.subtitle": "Magia e Alchimia · Età del Rinascimento",
+  "quest.16DFE080360E9FBC.quest_desc": [
+    "Crea Altar (fabbricazione).",
+    "Ingredienti: Mahogany Slab, Mahogany Planks"
+  ],
   "task.3B255C01D4D15360.title": "Crea: Crow Ankh Amuleto",
   "quest.67A6CFC1871A22C2.title": "Crea: Crow Ankh Amuleto",
   "quest.67A6CFC1871A22C2.subtitle": "Magia e Alchimia · Età del Rinascimento",
@@ -4374,6 +4367,13 @@
   "quest.1C98B1FE19F4994B.quest_desc": [
     "Crea Diario fragile (fabbricazione).",
     "Ingredienti: Lingotto di rame, Carta, Cordicella"
+  ],
+  "task.1C4542C6BA080750.title": "Crea: Libro degli incantesimi incantati",
+  "quest.490D55362113D654.title": "Crea: Libro degli incantesimi incantati",
+  "quest.490D55362113D654.subtitle": "Magia e Alchimia · Età del Rinascimento",
+  "quest.490D55362113D654.quest_desc": [
+    "Crea Libro degli incantesimi incantati (fabbricazione).",
+    "Ingredienti: Diamante, Pelle di cinghiale, Tela Arcana, Libro incantato"
   ],
   "task.76A6AE35A0A797F9.title": "Crea: Anello of Visibility",
   "quest.29F3BDE8FF97192A.title": "Crea: Anello of Visibility",
@@ -4981,12 +4981,12 @@
     "Crea Eso Jetpack (fabbricazione).",
     "Ingredienti: Ion Thruster, Eso Corazza, Serbatoio Portatile, Jetpack"
   ],
-  "task.075C1C16AE7BEB85.title": "Crea: Eso Elytra Potenziata",
-  "quest.6BD19EDF7A7D6FE0.title": "Crea: Eso Elytra Potenziata",
-  "quest.6BD19EDF7A7D6FE0.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.6BD19EDF7A7D6FE0.quest_desc": [
-    "Crea Eso Elytra Potenziata (fabbricazione).",
-    "Ingredienti: Ion Thruster, Elytra Potenziata, Serbatoio Portatile, Eso Corazza"
+  "task.604741B3B37BBA8E.title": "Crea: Reactor Quad Barra",
+  "quest.3F3BEDD3F7EB9BF0.title": "Crea: Reactor Quad Barra",
+  "quest.3F3BEDD3F7EB9BF0.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.3F3BEDD3F7EB9BF0.quest_desc": [
+    "Crea Reactor Quad Rod (fabbricazione).",
+    "Ingredienti: Reactor Double Rod, Reactor Neutron Reflector"
   ],
   "task.1159670EFB456BF0.title": "Crea: Refinery Chamber Module",
   "quest.235ED013F14137AA.title": "Crea: Refinery Chamber Module",
@@ -5107,20 +5107,6 @@
     "Crea Penalty Anchor (fabbricazione).",
     "Ingredienti: Rivestimento di treno, Occhio di ender"
   ],
-  "task.1C05AEBE6355DD02.title": "Crea: Echo Door",
-  "quest.71FCC5B8E4871470.title": "Crea: Echo Door",
-  "quest.71FCC5B8E4871470.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.71FCC5B8E4871470.quest_desc": [
-    "Crea Echo Door (taglio).",
-    "Ingredienti: Echo Planks"
-  ],
-  "task.672F50B3F5FFC806.title": "Crea: Sonorous Bastone",
-  "quest.20D7D9C5F26AA35C.title": "Crea: Sonorous Bastone",
-  "quest.20D7D9C5F26AA35C.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.20D7D9C5F26AA35C.quest_desc": [
-    "Crea Sonorous Staff (fabbricazione).",
-    "Ingredienti: Cristallo delle anime, Heart of the Deep, Osso di sculk"
-  ],
   "task.59AB243D151E6F19.title": "Crea: Cassettierda di ender",
   "quest.2A7E9B7189137CE2.title": "Crea: Cassettierda di ender",
   "quest.2A7E9B7189137CE2.subtitle": "Energia e Atomo · Età Atomica",
@@ -5128,12 +5114,19 @@
     "Crea Cassettierda di ender (fabbricazione).",
     "Ingredienti: Assi di quercia, Cassettiera di quercia (2x2), Baule di ender"
   ],
-  "task.629580324CCC964B.title": "Crea: Resonanz Engineering Blocco",
-  "quest.42287E51A0C06588.title": "Crea: Resonanz Engineering Blocco",
-  "quest.42287E51A0C06588.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.42287E51A0C06588.quest_desc": [
-    "Crea Resonanz Engineering Block (fabbricazione).",
-    "Ingredienti: Lamiera di piombo, Advanced Electronic Component, Scheggia di risonanza"
+  "task.47A6293C53C3BC15.title": "Crea: Piastra di piombo",
+  "quest.48ADA8A03BAEEBFE.title": "Crea: Piastra di piombo",
+  "quest.48ADA8A03BAEEBFE.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.48ADA8A03BAEEBFE.quest_desc": [
+    "Crea Piastra di piombo (pressatura).",
+    "Ingredienti: Lingotto di Piombo"
+  ],
+  "task.1936A791EC2FEC00.title": "Crea: Piastra di uranio",
+  "quest.2B2A87DA72E55B26.title": "Crea: Piastra di uranio",
+  "quest.2B2A87DA72E55B26.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.2B2A87DA72E55B26.quest_desc": [
+    "Crea Piastra di uranio (martellatura).",
+    "Ingredienti: Lingotto di Uranio"
   ],
   "task.428972DF68D9C590.title": "Crea: Animal Baby Separator",
   "quest.4F39C74ECF513750.title": "Crea: Animal Baby Separator",
@@ -5141,6 +5134,13 @@
   "quest.4F39C74ECF513750.quest_desc": [
     "Crea Animal Baby Separator (fabbricazione).",
     "Ingredienti: Lamiera Di Plastica, Carota d'oro, Grano, Pity Machine Frame, Colorante viola, Gold Gear"
+  ],
+  "task.1458613BBD28768D.title": "Crea: Bioreactor",
+  "quest.10579B6E40266D7B.title": "Crea: Bioreactor",
+  "quest.10579B6E40266D7B.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.10579B6E40266D7B.quest_desc": [
+    "Crea Bioreactor (fabbricazione).",
+    "Ingredienti: Lamiera Di Plastica, Diamond Gear, Palla di gelatina, Pity Machine Frame, Mattone, Zucchero"
   ],
   "task.441CFF81233DBBC8.title": "Crea: Fabbrica di iniezione élite",
   "quest.371A85C1A20B21C0.title": "Crea: Fabbrica di iniezione élite",
@@ -5249,13 +5249,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.30FCF7EBAAA9F638.title": "Apri la sezione Età Futuristica",
-  "task.2B5AD2267FAFE374.title": "Crea: Calorite Serbatoio",
-  "quest.4586E21F8F9B6E36.title": "Crea: Calorite Serbatoio",
-  "quest.4586E21F8F9B6E36.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
-  "quest.4586E21F8F9B6E36.quest_desc": [
-    "Crea Calorite Tank (fabbricazione).",
-    "Ingredienti: Calorite Plate, Ostrum Tank, Steel Rod"
-  ],
   "task.27F37E435124D034.title": "Crea: Desh Serbatoio",
   "quest.07BE79FE4B3E2744.title": "Crea: Desh Serbatoio",
   "quest.07BE79FE4B3E2744.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
@@ -5263,12 +5256,19 @@
     "Crea Desh Tank (fabbricazione).",
     "Ingredienti: Desh Plate, Steel Tank, Steel Rod"
   ],
-  "task.5BE3E9214846C6C2.title": "Crea: Ostrum Serbatoio",
-  "quest.0EF0F4FFF26F4E0D.title": "Crea: Ostrum Serbatoio",
-  "quest.0EF0F4FFF26F4E0D.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
-  "quest.0EF0F4FFF26F4E0D.quest_desc": [
-    "Crea Ostrum Tank (fabbricazione).",
-    "Ingredienti: Ostrum Plate, Desh Tank, Steel Rod"
+  "task.7A471A3974B2A62A.title": "Crea: Large Gas Serbatoio",
+  "quest.5E8D33DBC8EE85E7.title": "Crea: Large Gas Serbatoio",
+  "quest.5E8D33DBC8EE85E7.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
+  "quest.5E8D33DBC8EE85E7.quest_desc": [
+    "Crea Large Gas Tank (fabbricazione).",
+    "Ingredienti: Steel Rod, Steel Plate, Gas Tank"
+  ],
+  "task.2FF6ABF390323465.title": "Crea: Water Pompa",
+  "quest.161A757FDEE3D0BC.title": "Crea: Water Pompa",
+  "quest.161A757FDEE3D0BC.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
+  "quest.161A757FDEE3D0BC.quest_desc": [
+    "Crea Water Pump (fabbricazione).",
+    "Ingredienti: Steel Plate, Desh Plate, Gas Tank, Tramoggia"
   ],
   "task.6C17D7941E4351FD.title": "Crea: Pezzo del controller",
   "quest.3192DFD39BB76C0B.title": "Crea: Pezzo del controller",
@@ -6033,7 +6033,7 @@
   "quest.3928EC1A36A7D1E7.title": "Età Primitiva",
   "quest.3928EC1A36A7D1E7.subtitle": "Risorse I (Età 1–8)",
   "quest.3928EC1A36A7D1E7.quest_desc": [
-    "Risorse I (Età 1–8): 8 missioni facoltative sbloccate nell'Età Primitiva.",
+    "Risorse I (Età 1–8): 7 missioni facoltative sbloccate nell'Età Primitiva.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.2DD7F7C6EC688191.title": "Apri la sezione Età Primitiva",
@@ -6084,13 +6084,6 @@
   "quest.4BD643F2FBCBB4F7.subtitle": "Risorse I (Età 1–8) · Età Primitiva",
   "quest.4BD643F2FBCBB4F7.quest_desc": [
     "Raccogli 8 Polvere di redstone.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.1AF072D76D4EA36D.title": "Raccogli 8x Cast Ferro Lingotto (Primity)",
-  "quest.7EBE9D6003239E06.title": "Raccogli: Cast Ferro Lingotto (Primity)",
-  "quest.7EBE9D6003239E06.subtitle": "Risorse I (Età 1–8) · Età Primitiva",
-  "quest.7EBE9D6003239E06.quest_desc": [
-    "Raccogli 8 Cast Iron Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "quest.2F7DA20208CBE5B0.title": "Età della Pietra",
@@ -6303,13 +6296,6 @@
     "Raccogli 4 Quarzo del Nether.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.7390F200AA3F1D28.title": "Raccogli 8x Lingotto Di Bioacciaio",
-  "quest.01EE6E520C107F9A.title": "Raccogli: Lingotto Di Bioacciaio",
-  "quest.01EE6E520C107F9A.subtitle": "Risorse I (Età 1–8) · Età Medievale",
-  "quest.01EE6E520C107F9A.quest_desc": [
-    "Raccogli 8 Lingotto Di Bioacciaio.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.6360330E11329CA6.title": "Raccogli 8x Cloggrum Lingotto",
   "quest.29178ACC37DC30DA.title": "Raccogli: Cloggrum Lingotto",
   "quest.29178ACC37DC30DA.subtitle": "Risorse I (Età 1–8) · Età Medievale",
@@ -6336,6 +6322,13 @@
   "quest.1B29B9A615AD979B.subtitle": "Risorse I (Età 1–8) · Età Medievale",
   "quest.1B29B9A615AD979B.quest_desc": [
     "Raccogli 8 Raw Cloggrum.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.2F53F14E0CAC784D.title": "Raccogli 8x Grezzo Froststeel",
+  "quest.396241FED1C7A133.title": "Raccogli: Grezzo Froststeel",
+  "quest.396241FED1C7A133.subtitle": "Risorse I (Età 1–8) · Età Medievale",
+  "quest.396241FED1C7A133.quest_desc": [
+    "Raccogli 8 Raw Froststeel.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "quest.1C6BA32728F13EA0.title": "Età del Rinascimento",
@@ -6446,7 +6439,7 @@
   "quest.55C25E844E243A98.title": "Età Industriale",
   "quest.55C25E844E243A98.subtitle": "Risorse I (Età 1–8)",
   "quest.55C25E844E243A98.quest_desc": [
-    "Risorse I (Età 1–8): 12 missioni facoltative sbloccate nell'Età Industriale.",
+    "Risorse I (Età 1–8): 13 missioni facoltative sbloccate nell'Età Industriale.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.2AD599651B96507E.title": "Apri la sezione Età Industriale",
@@ -6527,6 +6520,13 @@
     "Raccogli 8 Raw Bauxite.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.5061CD917A15F803.title": "Raccogli 8x Grezzo Nickel (Immersive Engineering)",
+  "quest.53BA0E4485364C5C.title": "Raccogli: Grezzo Nickel (Immersive Engineering)",
+  "quest.53BA0E4485364C5C.subtitle": "Risorse I (Età 1–8) · Età Industriale",
+  "quest.53BA0E4485364C5C.quest_desc": [
+    "Raccogli 8 Raw Nickel.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "task.608EC05C8B4B8C7C.title": "Raccogli 8x Compressed Ferro Lingotto",
   "quest.41C141914ADD0762.title": "Raccogli: Compressed Ferro Lingotto",
   "quest.41C141914ADD0762.subtitle": "Risorse I (Età 1–8) · Età Industriale",
@@ -6539,7 +6539,7 @@
   "quest.28FB92608B188A16.title": "Età Elettrica",
   "quest.28FB92608B188A16.subtitle": "Risorse II (Età 9–16)",
   "quest.28FB92608B188A16.quest_desc": [
-    "Risorse II (Età 9–16): 20 missioni facoltative sbloccate nell'Età Elettrica.",
+    "Risorse II (Età 9–16): 21 missioni facoltative sbloccate nell'Età Elettrica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5AC44DF483A52331.title": "Apri la sezione Età Elettrica",
@@ -6648,6 +6648,13 @@
     "Raccogli 4 Cristallo vibrante.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.07F59D7BFEFCC418.title": "Raccogli 4x Cristallo del meteo",
+  "quest.4CD6AEC545B17DBD.title": "Raccogli: Cristallo del meteo",
+  "quest.4CD6AEC545B17DBD.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.4CD6AEC545B17DBD.quest_desc": [
+    "Raccogli 4 Cristallo del meteo.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "task.564DDF62657D5691.title": "Raccogli 8x Lingotto Di Adamantio",
   "quest.6B396366DF7F1C98.title": "Raccogli: Lingotto Di Adamantio",
   "quest.6B396366DF7F1C98.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
@@ -6749,17 +6756,10 @@
   "quest.717BF911BB3E4093.title": "Età Futuristica",
   "quest.717BF911BB3E4093.subtitle": "Risorse II (Età 9–16)",
   "quest.717BF911BB3E4093.quest_desc": [
-    "Risorse II (Età 9–16): 10 missioni facoltative sbloccate nell'Età Futuristica.",
+    "Risorse II (Età 9–16): 8 missioni facoltative sbloccate nell'Età Futuristica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.33B35D5510AF2CC4.title": "Apri la sezione Età Futuristica",
-  "task.4D5FBF3FC6722C9A.title": "Raccogli 8x Calorite Lingotto",
-  "quest.0B17FC0D2EAA6170.title": "Raccogli: Calorite Lingotto",
-  "quest.0B17FC0D2EAA6170.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
-  "quest.0B17FC0D2EAA6170.quest_desc": [
-    "Raccogli 8 Calorite Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.313C8C1F6D0CA5BD.title": "Raccogli 8x Desh Lingotto",
   "quest.3085C5F4D8702EF7.title": "Raccogli: Desh Lingotto",
   "quest.3085C5F4D8702EF7.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
@@ -6767,32 +6767,11 @@
     "Raccogli 8 Desh Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.649401BB8066A645.title": "Raccogli 8x Ostrum Lingotto",
-  "quest.44BF40C2BE127221.title": "Raccogli: Ostrum Lingotto",
-  "quest.44BF40C2BE127221.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
-  "quest.44BF40C2BE127221.quest_desc": [
-    "Raccogli 8 Ostrum Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.7B7612568442CDC3.title": "Raccogli 8x Grezzo Calorite",
-  "quest.21CAE0393148B7A4.title": "Raccogli: Grezzo Calorite",
-  "quest.21CAE0393148B7A4.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
-  "quest.21CAE0393148B7A4.quest_desc": [
-    "Raccogli 8 Raw Calorite.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.0EBEA9C544C39CE0.title": "Raccogli 8x Grezzo Desh",
   "quest.28B3547D0090554F.title": "Raccogli: Grezzo Desh",
   "quest.28B3547D0090554F.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
   "quest.28B3547D0090554F.quest_desc": [
     "Raccogli 8 Raw Desh.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.71C958CAD95FF1C4.title": "Raccogli 8x Grezzo Ostrum",
-  "quest.1B5D1D60101BF0FF.title": "Raccogli: Grezzo Ostrum",
-  "quest.1B5D1D60101BF0FF.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
-  "quest.1B5D1D60101BF0FF.quest_desc": [
-    "Raccogli 8 Raw Ostrum.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "task.0B6503E9225AEFB7.title": "Raccogli 4x Cristallo di quarzo certus",
@@ -6816,6 +6795,13 @@
     "Raccogli 4 Cristallo di quarzo certus carico.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.6DA98F645A713D22.title": "Raccogli 8x Polvere d'omega (Applied Energistics 2)",
+  "quest.34E68B1B544C6155.title": "Raccogli: Polvere d'omega (Applied Energistics 2)",
+  "quest.34E68B1B544C6155.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
+  "quest.34E68B1B544C6155.quest_desc": [
+    "Raccogli 8 Polvere d'omega.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "task.71E2006433367FC0.title": "Raccogli 4x Cristallo di Fluix",
   "quest.4BDFC4DB2A0D3646.title": "Raccogli: Cristallo di Fluix",
   "quest.4BDFC4DB2A0D3646.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
@@ -6823,10 +6809,17 @@
     "Raccogli 4 Cristallo di Fluix.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.1419E6CBE8FD1848.title": "Raccogli 8x Polvere di Fluix",
+  "quest.6C1EDF88C807CA67.title": "Raccogli: Polvere di Fluix",
+  "quest.6C1EDF88C807CA67.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
+  "quest.6C1EDF88C807CA67.quest_desc": [
+    "Raccogli 8 Polvere di Fluix.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "quest.67AF9B1F279AD39A.title": "Età Cosmica",
   "quest.67AF9B1F279AD39A.subtitle": "Risorse II (Età 9–16)",
   "quest.67AF9B1F279AD39A.quest_desc": [
-    "Risorse II (Età 9–16): 8 missioni facoltative sbloccate nell'Età Cosmica.",
+    "Risorse II (Età 9–16): 9 missioni facoltative sbloccate nell'Età Cosmica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.6E9603D7F1B60394.title": "Apri la sezione Età Cosmica",
@@ -6856,6 +6849,13 @@
   "quest.3BD8CB31B65A42A7.subtitle": "Risorse II (Età 9–16) · Età Cosmica",
   "quest.3BD8CB31B65A42A7.quest_desc": [
     "Raccogli 8 Amaramber Ingot.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.66DA8AEF0B7468F7.title": "Raccogli 4x Blue Starlight Cristallo Frammento",
+  "quest.2BD48C3AE0CEE892.title": "Raccogli: Blue Starlight Cristallo Frammento",
+  "quest.2BD48C3AE0CEE892.subtitle": "Risorse II (Età 9–16) · Età Cosmica",
+  "quest.2BD48C3AE0CEE892.quest_desc": [
+    "Raccogli 4 Blue Starlight Crystal Shard.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "task.196F56E2359DED1F.title": "Raccogli 4x Entro Cristallo",

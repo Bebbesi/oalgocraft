@@ -40,8 +40,9 @@ def start(name, cmd):
                  f'schtasks /delete /tn "{PREFIX + name}" /f >nul 2>&1\r\n')
     # schtasks needs a trigger; a one-time trigger already in the past never fires (the task is started with /run).
     # A fixed 23:59 used to fire at midnight and start every leftover test client again.
-    past = (datetime.datetime.now() - datetime.timedelta(minutes=2)).strftime("%H:%M")
-    if past > datetime.datetime.now().strftime("%H:%M"):   # just after midnight: yesterday's time would be tonight
+    now = datetime.datetime.now()
+    past = (now - datetime.timedelta(minutes=2)).strftime("%H:%M")
+    if past > now.strftime("%H:%M"):   # just after midnight: yesterday's time would be tonight
         past = "00:00"
     r = schtasks("/create", "/tn", PREFIX + name, "/tr", f'cmd /c "{bat}"', "/sc", "once", "/st", past,
                  "/it", "/f")
@@ -73,8 +74,10 @@ def main():
         time.sleep(1)
     time.sleep(0.5)
     schtasks("/delete", "/tn", PREFIX + name, "/f")
-    print(open(out, encoding="utf-8", errors="replace").read(), end="")
-    return int(open(rc).read().strip() or 1)
+    with open(out, encoding="utf-8", errors="replace") as fh:
+        print(fh.read(), end="")
+    with open(rc, encoding="utf-8", errors="replace") as fh:
+        return int(fh.read().strip() or 1)
 
 
 if __name__ == "__main__":
