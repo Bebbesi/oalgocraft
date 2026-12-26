@@ -60,8 +60,27 @@ public final class OalgoLoadingScreenStyle {
     private static final byte[] PIXEL_PERCENT = {
             0b11001, 0b11010, 0b00100, 0b00100, 0b01011, 0b10011, 0b00000
     };
+    private static final byte[] PIXEL_SPACE = {
+            0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000
+    };
+    private static final byte[] PIXEL_A = {
+            0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001
+    };
+    private static final byte[] PIXEL_B = {
+            0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110
+    };
+    private static final byte[] PIXEL_E = {
+            0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111
+    };
+    private static final byte[] PIXEL_S = {
+            0b01111, 0b10000, 0b10000, 0b01110, 0b00001, 0b00001, 0b11110
+    };
+    private static final byte[] PIXEL_T = {
+            0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100
+    };
 
     public static final String TAGLINE = "A JOURNEY THROUGH SIXTEEN AGES";
+    public static final String WATERMARK_TEXT = "BETA TEST";
 
     private static final boolean ENABLED = parseEnabled(System.getProperty(ENABLED_PROPERTY));
 
@@ -107,17 +126,23 @@ public final class OalgoLoadingScreenStyle {
     }
 
     /**
-     * Returns the 7-row 5-bit bitmap for {@code '0'..'9'} or {@code '%'}, or {@code null} for
-     * unsupported characters.
+     * Returns the 7-row 5-bit bitmap for {@code '0'..'9'}, {@code '%'}, {@code ' '}, or supported
+     * watermark letters ({@code A, B, E, S, T}), or {@code null} for unsupported characters.
      */
     public static byte[] pixelGlyphRows(char c) {
         if (c >= '0' && c <= '9') {
             return PIXEL_DIGITS[c - '0'];
         }
-        if (c == '%') {
-            return PIXEL_PERCENT;
-        }
-        return null;
+        return switch (Character.toUpperCase(c)) {
+            case '%' -> PIXEL_PERCENT;
+            case ' ' -> PIXEL_SPACE;
+            case 'A' -> PIXEL_A;
+            case 'B' -> PIXEL_B;
+            case 'E' -> PIXEL_E;
+            case 'S' -> PIXEL_S;
+            case 'T' -> PIXEL_T;
+            default -> null;
+        };
     }
 
     public static int measurePixelTextWidth(String text, int scale) {
@@ -134,8 +159,8 @@ public final class OalgoLoadingScreenStyle {
     }
 
     /**
-     * Renders a centered 5x7 pixel-art string ({@code '0'..'9'}, {@code '%'}) with a 1px dark
-     * drop shadow using {@code sink} — zero {@code FontManager} dependency.
+     * Renders a centered 5x7 pixel-art string with a 1px dark drop shadow using {@code sink} —
+     * zero {@code FontManager} dependency.
      */
     public static void drawCenteredPixelText(
             String text, int centerX, int topY, int scale, int fgColor, int shadowColor, PixelFillSink sink) {
@@ -143,7 +168,32 @@ public final class OalgoLoadingScreenStyle {
             return;
         }
         int totalWidth = measurePixelTextWidth(text, scale);
-        int cursorX = centerX - totalWidth / 2;
+        drawPixelText(text, centerX - totalWidth / 2, topY, scale, fgColor, shadowColor, sink);
+    }
+
+    /**
+     * Renders a right-aligned 5x7 pixel-art string with a 1px dark drop shadow using {@code sink}
+     * — zero {@code FontManager} dependency.
+     */
+    public static void drawRightAlignedPixelText(
+            String text, int rightX, int topY, int scale, int fgColor, int shadowColor, PixelFillSink sink) {
+        if (text == null || text.isEmpty() || scale <= 0 || sink == null) {
+            return;
+        }
+        int totalWidth = measurePixelTextWidth(text, scale);
+        drawPixelText(text, rightX - totalWidth, topY, scale, fgColor, shadowColor, sink);
+    }
+
+    /**
+     * Renders a left-aligned 5x7 pixel-art string with a 1px dark drop shadow using {@code sink}
+     * — zero {@code FontManager} dependency.
+     */
+    public static void drawPixelText(
+            String text, int leftX, int topY, int scale, int fgColor, int shadowColor, PixelFillSink sink) {
+        if (text == null || text.isEmpty() || scale <= 0 || sink == null) {
+            return;
+        }
+        int cursorX = leftX;
         int stepX = (PIXEL_GLYPH_WIDTH + PIXEL_GLYPH_SPACING) * scale;
 
         for (int idx = 0; idx < text.length(); idx++) {

@@ -165,6 +165,16 @@ public abstract class OalgoLoadingOverlayMixin {
                 oalgocraft$drawProgressBar(graphics, x0, y0, x1, y1, barAlpha);
             }
         }
+
+        // Bottom-right "BETA TEST" watermark (5x7 pixel-art via fill(), zero FontManager dependency)
+        OalgoLoadingScreenStyle.drawRightAlignedPixelText(
+                OalgoLoadingScreenStyle.WATERMARK_TEXT,
+                width - 10,
+                height - 10 - OalgoLoadingScreenStyle.PIXEL_GLYPH_HEIGHT,
+                1,
+                OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.GOLD_MAIN, contentAlpha * 0.85F),
+                OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.PIXEL_SHADOW, contentAlpha * 0.80F),
+                graphics::fill);
     }
 
     @Unique
