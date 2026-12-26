@@ -4925,6 +4925,12 @@
       "jars": ["BetterCombat-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/BetterCombat-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/BetterCombat-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_meadow_flowerpot_big_26_4.py",
+      "jars": ["LetsDo-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/LetsDo-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/LetsDo-Suite-26.4.jar"]
     }
   ],
   "old": [
