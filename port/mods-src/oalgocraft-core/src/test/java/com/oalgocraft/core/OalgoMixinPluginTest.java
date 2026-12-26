@@ -38,6 +38,8 @@ class OalgoMixinPluginTest {
                     "com.oalgocraft.core.mixin.AdAstraTraderTimerMixin"},
             {"com.chaosthedude.explorerscompass.item.ExplorersCompassItem",
                     "com.oalgocraft.core.mixin.ExplorersCompassListMixin"},
+            {"dev.shadowsoffire.fastbench.util.FastBenchUtil",
+                    "com.oalgocraft.core.mixin.FastBenchUtilConflictMixin"},
             {"quek.undergarden.compat.jei.category.InfusingJEIRecipeCategory",
                     "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin"},
             {"com.niko.voicespells.client.ClientEvents",

@@ -30,6 +30,7 @@ public final class ClientEvents {
         cachedTooltips = null;
         ClientState.reset();
         RulesManager.resetClient();
+        com.oalgocraft.core.crafting.CraftingConflictClientState.clear();
     }
 
     @SubscribeEvent
