@@ -54,6 +54,265 @@ def polygon(draw: ImageDraw.ImageDraw, points, colors):
         draw.line((points[0], points[1]), fill=light, width=1)
 
 
+ARMOR_KINDS = ("helmet", "chestplate", "leggings", "boots")
+
+# 16x16 pixel-art armor templates across 3 visual tiers (matching Armor.tier):
+#   '.': transparent, 'O': outline, 'S': deep shadow, 'M': mid shadow,
+#   'B': base body, 'L': light, 'H': highlight, 'W': peak gleam,
+#   'A': accent, 'G': bright accent, 'V': dark interior / strap
+ARMOR_TEMPLATES = {
+    "helmet": {
+        0: [
+            "................",
+            "................",
+            "....OOOOOOOO....",
+            "...OWHHHHLLBO...",
+            "..OHHHLLLLBBMO..",
+            "..OHLLBBBBBMMSO.",
+            "..OLLLLBBBBBMSO.",
+            "..OBOOOVVVOOOBO.",
+            "..OBO......OBMO.",
+            "..OMO......OMSO.",
+            "..OSOO....OOMSO.",
+            "...OO......OOO..",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+        1: [
+            "................",
+            ".....OOOOOO.....",
+            "...OOWHHHLLOO...",
+            "..OHHHHLLLLBBO..",
+            "..OHLLBBAAABBMO.",
+            ".OHLLBBBBBBBMMSO",
+            ".OBBBOOOOOOOBMSO",
+            ".OBBOVVVAVVVOBSO",
+            ".OMBO..OBO..OMSO",
+            ".OMSO..OMO..OSSO",
+            "..OSOO.OOO.OOSO.",
+            "...OOO.....OOO..",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+        2: [
+            "......OOOO......",
+            "....OOWHHHOO....",
+            "..OOWHHGGHHHOO..",
+            ".OWHHLLAAALLBBO.",
+            ".OHHLLBBBBBBBMO.",
+            ".OHLLBGGGGGBBMSO",
+            ".OBBBOOOOOOOBMSO",
+            ".OBOOGGGGGGOOBSO",
+            ".OMBOOVVVVVOOMSO",
+            ".OMSO..OBO..OSSO",
+            "..OSOO.OMO.OOSO.",
+            "...OOO.OOO.OOO..",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+    },
+    "chestplate": {
+        0: [
+            "................",
+            "..OOOO....OOOO..",
+            ".OWHLLOOOOLLBBO.",
+            ".OHHLBVVVVBLLMO.",
+            ".OHLLBBBBBBBBMO.",
+            ".OBBBBBMMBBBBMSO",
+            "..OOBBMMMMBBBOO.",
+            "...OBBMMMMBBMO..",
+            "...OBBVAAVBMSO..",
+            "...OBBBMMBBMSO..",
+            "...OMBBMMBMSSO..",
+            "...OMMMMMMMSSO..",
+            "...OSSSSSSSSSO..",
+            "....OOOOOOOOO...",
+            "................",
+            "................",
+        ],
+        1: [
+            "..OOOO....OOOO..",
+            ".OWHHLOOOOLBBMO.",
+            "OWHHHLLVVLLBBMSO",
+            "OHHLLBBBBBBBMMOO",
+            "OBBBLBBGGMBBMMSO",
+            ".OOOBBMMMMBBBOO.",
+            "...OBBMAAMBBMO..",
+            "...OBBBMMBBMSO..",
+            "...OMBBMMBBMSO..",
+            "...OMMBMMBMSSO..",
+            "...OMMMMMMMSSO..",
+            "...OSSSSSSSSSO..",
+            "....OOOOOOOOO...",
+            "................",
+            "................",
+            "................",
+        ],
+        2: [
+            ".OOOOO....OOOOO.",
+            "OWHHHLOOOOLHBBMO",
+            "OHHHLBVVVVBLLMSO",
+            "OHLLBBAGGABBMMOO",
+            "OBBBLBGGGGMBBMSO",
+            ".OOOBBAGGABBBMO.",
+            "...OBBMMMMBBMSO.",
+            "...OBBMAAMBBMSO.",
+            "...OMBBMMBMSSSO.",
+            "...OMMMMMMMSSSO.",
+            "...OSSSSGSSSSSO.",
+            "....OOOOOOOOOO..",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+    },
+    "leggings": {
+        0: [
+            "................",
+            "...OOOOOOOOOO...",
+            "..OVVVVAAMVVVO..",
+            "..OHHHLLLLBBMO..",
+            "..OHLLBBBBBMMSO.",
+            "..OBBBBBMMBBMSO.",
+            "..OBBBBOOBBBMSO.",
+            "..OMBBO..OBMSSO.",
+            "..OMMSO..OMSSSO.",
+            "..OMMSO..OMSSSO.",
+            "..OSSSO..OSSSSO.",
+            "..OSSSO..OSSSSO.",
+            "..OSSSO..OSSSSO.",
+            "...OOO....OOOO..",
+            "................",
+            "................",
+        ],
+        1: [
+            "..OOOOOOOOOOOO..",
+            "..OHHLLAAALLBMO.",
+            "..OVVVVMMVVVMSO.",
+            "..OHLLBBBBBMMSO.",
+            "..OBBBBMMBBBMSO.",
+            "..OBBBBOOBBBMSO.",
+            "..OMBBO..OBMSSO.",
+            "..OLHLO..OLHLSO.",
+            "..OBBBO..OBBMSO.",
+            "..OMMSO..OMSSSO.",
+            "..OMMSO..OMSSSO.",
+            "..OSSSO..OSSSSO.",
+            "..OSSSO..OSSSSO.",
+            "...OOO....OOOO..",
+            "................",
+            "................",
+        ],
+        2: [
+            "..OOOOOOOOOOOO..",
+            ".OWHHLLGGLLBBMO.",
+            ".OVVVVVAAVVVMSO.",
+            ".OHHLLBBBBBBMMSO",
+            "..OBBBBMMBBBMSO.",
+            "..OBBBBOOBBBMSO.",
+            "..OMGBO..OBMGSO.",
+            "..OLHLO..OLHLSO.",
+            "..OGGGO..OGGGSO.",
+            "..OBBBO..OBBMSO.",
+            "..OMMSO..OMSSSO.",
+            "..OSSSO..OSSSSO.",
+            "..OSSSO..OSSSSO.",
+            "...OOO....OOOO..",
+            "................",
+            "................",
+        ],
+    },
+    "boots": {
+        0: [
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "..OOOO....OOOO..",
+            ".OHLLBO..OHLLBO.",
+            ".OBBBMO..OBBBMO.",
+            ".OBBMOO..OOBBMO.",
+            ".OMBMOO..OOMBMO.",
+            ".OMMMSSO.OSSMMO.",
+            ".OSSSSSO.OSSSSO.",
+            "..OOOOO...OOOOO.",
+            "................",
+            "................",
+            "................",
+        ],
+        1: [
+            "................",
+            "................",
+            "................",
+            "..OOOO....OOOO..",
+            ".OWHLBO..OWHLBO.",
+            ".OHLBMO..OHLBMO.",
+            ".OBBBMO..OBBBMO.",
+            ".OBAMMO..OMMABO.",
+            ".OMBMOO..OOMBMO.",
+            ".OMMMSSO.OSSMMO.",
+            ".OSSSSSO.OSSSSO.",
+            "..OOOOO...OOOOO.",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+        2: [
+            "................",
+            "................",
+            "..OOOO....OOOO..",
+            ".OWHHBO..OWHHBO.",
+            ".OHLBMO..OHLBMO.",
+            ".OBGBMO..OBGBMO.",
+            ".OBBMOO..OOBBMO.",
+            ".OMAMSO..OSSMAO.",
+            ".OMBMSSO.OSSBMO.",
+            ".OSSSSSO.OSSSSO.",
+            "..OOOOO...OOOOO.",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+    },
+}
+
+
+def armor_icon(kind, age_index):
+    body, light, shadow, edge, accent = PALETTES[age_index]
+    tier = 0 if age_index < 4 else 1 if age_index < 10 else 2
+    tech = age_index >= 6
+    grid = ARMOR_TEMPLATES[kind][tier]
+    palette = {
+        "O": rgba(edge),
+        "S": rgba(shadow),
+        "M": mix(shadow, body, 0.5),
+        "B": rgba(body),
+        "L": mix(body, light, 0.55),
+        "H": rgba(light),
+        "W": mix(light, "#FFFFFF", 0.35),
+        "A": rgba(accent) if tech else rgba(light),
+        "G": mix(accent, "#FFFFFF", 0.35) if tech else mix(light, "#FFFFFF", 0.25),
+        "V": mix(edge, "#0B0B12", 0.45),
+    }
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                image.putpixel((x, y), palette[ch])
+    return image
+
+
 def icon(kind, colors):
     image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
@@ -473,6 +732,8 @@ def main():
             shape = kind
         if shape in TOOL_KINDS:
             tool_icon(shape, age_index).save(item_dir / f"{path}.png")
+        elif shape in ARMOR_KINDS:
+            armor_icon(shape, age_index).save(item_dir / f"{path}.png")
         else:
             icon(shape, PALETTES[age_index]).save(item_dir / f"{path}.png")
 
