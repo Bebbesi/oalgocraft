@@ -4805,6 +4805,12 @@
       "jars": ["JEI-Suite-26.4.jar"],
       "check": ["--check", "{mods}/JEI-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/JEI-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_jei_malum_occ_26_4.py",
+      "jars": ["Malum-Suite-26.4.jar", "Occultism-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Malum-Suite-26.4.jar", "{mods}/Occultism-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Malum-Suite-26.4.jar", "{mods}/Occultism-Suite-26.4.jar"]
     }
   ],
   "old": [
