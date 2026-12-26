@@ -4752,6 +4752,12 @@
       "jars": ["VoiceChat-Suite-26.4.jar", "journeymap-neoforge-26.4-6.0.12.jar"],
       "check": ["--check", "{mods}/VoiceChat-Suite-26.4.jar", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"],
       "apply": ["--apply", "{mods}/VoiceChat-Suite-26.4.jar", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"]
+    },
+    {
+      "script": "patch_w6_render_engine_26_4.py",
+      "jars": ["moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
+      "check": ["--check", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
+      "apply": ["--apply", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"]
     }
   ],
   "old": [
