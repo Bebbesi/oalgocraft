@@ -201,4 +201,13 @@ class CraftingConflictManagerTest {
             buf.release();
         }
     }
+
+    @Test
+    void formatOutputLabelPreservesRealNameAndMarksLockedAge() {
+        assertEquals("Oak Chest", CraftingConflictManager.formatOutputLabel("Oak Chest", false, 1));
+        assertEquals("Diamond Chestplate [Age 7]",
+                CraftingConflictManager.formatOutputLabel("Diamond Chestplate", true, 7));
+        assertEquals("Mystery Relic [Sealed]",
+                CraftingConflictManager.formatOutputLabel("Mystery Relic", true, 0));
+    }
 }

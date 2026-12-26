@@ -86,6 +86,7 @@ public final class CraftingConflictManager {
     private record MatchedOutput(
             RecipeHolder<CraftingRecipe> holder,
             ItemStack output,
+            int requiredAge,
             boolean locked,
             String recipeId) {
     }
@@ -486,8 +487,9 @@ public final class CraftingConflictManager {
             if (assembled.isEmpty() || !assembled.isItemEnabled(enabledFeatures)) {
                 continue;
             }
-            boolean locked = !exemptCreative && ages.age(assembled) > playerAge;
-            rawMatches.add(new MatchedOutput(holder, assembled, locked, recipeIdString(holder)));
+            int requiredAge = ages.age(assembled);
+            boolean locked = !exemptCreative && requiredAge > playerAge;
+            rawMatches.add(new MatchedOutput(holder, assembled, requiredAge, locked, recipeIdString(holder)));
         }
 
         return selectAndDedup(
@@ -539,7 +541,15 @@ public final class CraftingConflictManager {
                 selection.options().size(),
                 selected.recipeId(),
                 selected.output(),
+                selected.requiredAge(),
                 selected.locked());
+    }
+
+    static String formatOutputLabel(String hoverName, boolean locked, int requiredAge) {
+        if (!locked) {
+            return hoverName;
+        }
+        return requiredAge > 0 ? hoverName + " [Age " + requiredAge + "]" : hoverName + " [Sealed]";
     }
 
     private static CraftingConflictPayload buildPayload(
@@ -548,12 +558,13 @@ public final class CraftingConflictManager {
             int totalCount,
             String recipeId,
             ItemStack output,
+            int requiredAge,
             boolean locked) {
         if (totalCount <= 1) {
             return CraftingConflictPayload.empty(containerId);
         }
-        String label = locked ? AgeLock.HIDDEN_NAME.getString() : output.getHoverName().getString();
-        String modName = locked ? AgeLock.HIDDEN_NAME.getString() : resolveModDisplayName(output);
+        String label = formatOutputLabel(output.getHoverName().getString(), locked, requiredAge);
+        String modName = resolveModDisplayName(output);
         return new CraftingConflictPayload(containerId, selectedIndex, totalCount, recipeId, label, modName);
     }
 
@@ -700,9 +711,10 @@ public final class CraftingConflictManager {
                 String recipeId = recipeIdString(chosenRecipe);
                 setSelectedRecipe(player.getUUID(), containerId, recipeId);
 
-                boolean locked = AgeLock.isLocked(player, chosenStack);
+                int requiredAge = AgeLock.requiredAge(player, chosenStack);
+                boolean locked = requiredAge > AgeLock.playerAge(player);
                 CraftingConflictPayload payload =
-                        buildPayload(containerId, nextIndex, count, recipeId, chosenStack, locked);
+                        buildPayload(containerId, nextIndex, count, recipeId, chosenStack, requiredAge, locked);
                 LAST_SENT.put(new MenuKey(player.getUUID(), containerId), payload);
                 PacketDistributor.sendToPlayer(player, payload);
             } catch (ReflectiveOperationException e) {
