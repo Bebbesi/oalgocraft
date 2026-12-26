@@ -70,10 +70,14 @@ public sealed class ClientSetupService : IDisposable
         @"^(\s*lodChunkRenderDistanceRadius\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex DhHorizontalQualityPattern = new(
         @"^(\s*horizontalQuality\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex DhMaxHorizontalResolutionPattern = new(
+        @"^(\s*maxHorizontalResolution\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex DhThreadsPattern = new(
         @"^(\s*numberOfThreads\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex DhRunTimeRatioPattern = new(
         @"^(\s*threadRunTimeRatio\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex DhChunkGeneratorModePattern = new(
+        @"^(\s*chunkGeneratorMode\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
 
     private static readonly (string Key, string Value)[] FourCoreOptionsOverrides =
     [
@@ -120,12 +124,15 @@ public sealed class ClientSetupService : IDisposable
                 "_version = 6\n\n" +
                 "[client]\n" +
                 "\t[client.advanced.graphics.quality]\n" +
-                "\t\tlodChunkRenderDistanceRadius = 32\n" +
-                "\t\thorizontalQuality = \"LOW\"\n\n" +
+                "\t\tlodChunkRenderDistanceRadius = 96\n" +
+                "\t\thorizontalQuality = \"MEDIUM\"\n" +
+                "\t\tmaxHorizontalResolution = \"TWO_BLOCKS\"\n\n" +
                 "[common]\n" +
+                "\t[common.worldGenerator]\n" +
+                "\t\tchunkGeneratorMode = \"PRE_EXISTING_ONLY\"\n\n" +
                 "\t[common.multiThreading]\n" +
-                "\t\tnumberOfThreads = 1\n" +
-                "\t\tthreadRunTimeRatio = \"0.15\"\n";
+                "\t\tnumberOfThreads = 2\n" +
+                "\t\tthreadRunTimeRatio = \"0.35\"\n";
             File.WriteAllText(dhPath, minimalDhToml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
 
@@ -169,10 +176,12 @@ public sealed class ClientSetupService : IDisposable
         try
         {
             var text = File.ReadAllText(dhPath);
-            text = DhLodRadiusPattern.Replace(text, "${1}32");
-            text = DhHorizontalQualityPattern.Replace(text, "${1}\"LOW\"");
-            text = DhThreadsPattern.Replace(text, "${1}1");
-            text = DhRunTimeRatioPattern.Replace(text, "${1}\"0.15\"");
+            text = DhLodRadiusPattern.Replace(text, "${1}96");
+            text = DhHorizontalQualityPattern.Replace(text, "${1}\"MEDIUM\"");
+            text = DhMaxHorizontalResolutionPattern.Replace(text, "${1}\"TWO_BLOCKS\"");
+            text = DhThreadsPattern.Replace(text, "${1}2");
+            text = DhRunTimeRatioPattern.Replace(text, "${1}\"0.35\"");
+            text = DhChunkGeneratorModePattern.Replace(text, "${1}\"PRE_EXISTING_ONLY\"");
             File.WriteAllText(dhPath, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

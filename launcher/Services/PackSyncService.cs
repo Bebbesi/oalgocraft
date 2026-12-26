@@ -119,6 +119,11 @@ public sealed class PackSyncService : IDisposable
             done.Add($"pack {release.Tag} installed ({files} files)");
         }
 
+        // Targeted, idempotent migration for existing DistantHorizons.toml files preserved by UserSettingsGuard.
+        const string dhRelativePath = "config/DistantHorizons.toml";
+        if (!InLinkedFolder(GameDirectory, dhRelativePath))
+            DistantHorizonsConfigMigration.MigrateFile(SafePath(GameDirectory, dhRelativePath) ?? "");
+
         // 2. mods from Cloudflare R2, through the access server
         IReadOnlyList<RemoteMod>? syncedMods = null;
         if (syncMods || reinstall)

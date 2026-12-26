@@ -43,10 +43,12 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
         Assert.Equal("ONE_FRAME", perf["chunk_build_defer_mode"]!.GetValue<string>());
 
         var dhText = File.ReadAllText(Path.Combine(_tempRoot, "config", "DistantHorizons.toml"));
-        Assert.Contains("lodChunkRenderDistanceRadius = 32", dhText);
-        Assert.Contains("horizontalQuality = \"LOW\"", dhText);
-        Assert.Contains("numberOfThreads = 1", dhText);
-        Assert.Contains("threadRunTimeRatio = \"0.15\"", dhText);
+        Assert.Contains("lodChunkRenderDistanceRadius = 96", dhText);
+        Assert.Contains("horizontalQuality = \"MEDIUM\"", dhText);
+        Assert.Contains("maxHorizontalResolution = \"TWO_BLOCKS\"", dhText);
+        Assert.Contains("numberOfThreads = 2", dhText);
+        Assert.Contains("threadRunTimeRatio = \"0.35\"", dhText);
+        Assert.Contains("chunkGeneratorMode = \"PRE_EXISTING_ONLY\"", dhText);
 
         var optionsLines = File.ReadAllLines(Path.Combine(_tempRoot, "options.txt"));
         Assert.Contains("renderDistance:8", optionsLines);
@@ -109,12 +111,15 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
             ["config/DistantHorizons.toml"] = """
                 _version = 6
                 [client.advanced.graphics.quality]
-                				lodChunkRenderDistanceRadius = 48
-                				horizontalQuality = "MEDIUM"
+                				lodChunkRenderDistanceRadius = 192
+                				horizontalQuality = "HIGH"
+                				maxHorizontalResolution = "BLOCK"
                 				enableSsao = false
+                [common.worldGenerator]
+                		chunkGeneratorMode = "INTERNAL_SERVER"
                 [common.multiThreading]
-                		numberOfThreads = 2
-                		threadRunTimeRatio = "0.25"
+                		numberOfThreads = 4
+                		threadRunTimeRatio = "0.75"
                 """,
             ["config/defaultoptions/options.txt"] =
                 "renderDistance:12\nsimulationDistance:8\nentityDistanceScaling:0.85\ndarkMojangStudiosBackground:true\nmipmapLevels:4\n",
@@ -136,10 +141,12 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
 
         // Fresh 4-core install tuned DistantHorizons.toml while preserving other keys
         var dhText = File.ReadAllText(Path.Combine(paths.GameDirectory, "config", "DistantHorizons.toml"));
-        Assert.Contains("lodChunkRenderDistanceRadius = 32", dhText);
-        Assert.Contains("horizontalQuality = \"LOW\"", dhText);
-        Assert.Contains("numberOfThreads = 1", dhText);
-        Assert.Contains("threadRunTimeRatio = \"0.15\"", dhText);
+        Assert.Contains("lodChunkRenderDistanceRadius = 96", dhText);
+        Assert.Contains("horizontalQuality = \"MEDIUM\"", dhText);
+        Assert.Contains("maxHorizontalResolution = \"TWO_BLOCKS\"", dhText);
+        Assert.Contains("numberOfThreads = 2", dhText);
+        Assert.Contains("threadRunTimeRatio = \"0.35\"", dhText);
+        Assert.Contains("chunkGeneratorMode = \"PRE_EXISTING_ONLY\"", dhText);
         Assert.Contains("enableSsao = false", dhText);
 
         // Fresh 4-core install seeded options.txt from defaultoptions with 4-core overrides
