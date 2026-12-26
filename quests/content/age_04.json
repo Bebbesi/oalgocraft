@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 80
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_04",
+            "minecraft:item_model": "oalgocraft:age_book_04"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a04_field_kit"
+        "a04_signature_material"
       ],
       "icon": "oalgocraft:bronze_hoe",
       "tasks": [
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età del Bronzo per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a il bronzo ripaga subito tra gilde del bronzo e alveari del Bumblezone."
+        "Automatizzare i flussi legati al bronzo ripaga subito tra gilde del bronzo e alveari del Bumblezone."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -761,11 +770,13 @@
       "subtitle_it": "Passo 2/5 · Età del Bronzo",
       "description": [
         "Build a wooden beehive near flowering meadows to domesticate wild bees.",
-        "A campfire tucked beneath the hive keeps bees calm when harvesting combs."
+        "A campfire tucked beneath the hive keeps bees calm when collecting honey bottles.",
+        "Before shears unlock in Age 5, craft the needed honeycombs from Bumblezone honeycomb blocks."
       ],
       "description_it": [
         "Costruisci un alveare vicino ai fiori per addomesticare le api selvatiche.",
-        "Un falò acceso sotto l'alveare calma le api durante la raccolta dei favi."
+        "Un falò acceso sotto l'alveare calma le api quando raccogli ampolle di miele.",
+        "Finché le cesoie restano sigillate (Età 5), ricava i favi dai blocchi di favi del Bumblezone."
       ],
       "category": "Research",
       "mandatory": true,
@@ -801,12 +812,12 @@
       "subtitle": "Step 3/5 · Bronze Age",
       "subtitle_it": "Passo 3/5 · Età del Bronzo",
       "description": [
-        "Shear full beehives for honeycombs to wax copper, build candles, and upgrade hives.",
-        "Honeycomb reserves are essential before entering the Bumblezone."
+        "Iron shears unlock in Age 5: throw an ender pearl at a beehive to enter The Bumblezone, mine honeycomb blocks, and craft each into 4 honeycombs.",
+        "Honeycomb reserves let you craft hives, candles, and Productive Bees expansion upgrades."
       ],
       "description_it": [
-        "Usa le cesoie sugli alveari pieni per ottenere favi utili a cera e potenziamenti.",
-        "Una buona scorta di favi è indispensabile prima di entrare nel Bumblezone."
+        "Le cesoie di ferro si sbloccano nell'Età 5: lancia una perla di ender contro un alveare per entrare nel Bumblezone e scomporre i blocchi di favi in 4 favi ciascuno.",
+        "Le scorte di favi servono per costruire alveari, candele e potenziamenti di Productive Bees."
       ],
       "category": "Research",
       "mandatory": true,
@@ -843,11 +854,13 @@
       "subtitle_it": "Passo 4/5 · Età del Bronzo",
       "description": [
         "Upgrade to a Productive Bees advanced hive to house specialty resource bees.",
-        "Add an expansion box on top to raise capacity and install productivity upgrades."
+        "Add an expansion box on top to raise capacity and install productivity upgrades.",
+        "Use a Coconut Crab Claw from beach crabs in the crafting recipe while iron shears remain sealed until Age 5."
       ],
       "description_it": [
         "Passa a un alveare avanzato di Productive Bees per ospitare api da risorse.",
-        "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti."
+        "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti.",
+        "Nella ricetta puoi usare una Chela di granchio del cocco (spiagge) finché le cesoie di ferro restano sigillate (Età 5)."
       ],
       "category": "Research",
       "mandatory": true,
@@ -968,11 +981,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Bronze joins the first guilds and opens the road to the Bumblezone.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Il bronzo unisce le prime gilde e apre la via verso il Bumblezone.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
