@@ -41,7 +41,7 @@ public static class ServerFilesService
             var worldName = ReadProperties(root).GetValueOrDefault("level-name", "world");
             if (string.IsNullOrWhiteSpace(worldName) || worldName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || worldName.Contains('/') || worldName.Contains('\\')) return true;
             var worldDirectory = Path.GetFullPath(Path.Combine(root, worldName));
-            if (!worldDirectory.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return true;
+            if (!worldDirectory.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase)) return true;
             var sessionLock = Path.Combine(worldDirectory, "session.lock");
             if (File.Exists(sessionLock) && IsFileHeldOpen(sessionLock)) return true;
             var activeLog = Path.Combine(root, "logs", "latest.log");
@@ -176,10 +176,31 @@ public static class ServerFilesService
         if (gigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(gigabytes), "Heap size must be between 2 and 128 GB.");
         var path = Path.Combine(directory, "user_jvm_args.txt");
         var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
-        lines.RemoveAll(line => Regex.IsMatch(line.Trim(), @"^-Xm[sx]\S*", RegexOptions.IgnoreCase));
-        lines.Insert(0, $"-Xmx{gigabytes}G");
-        lines.Insert(0, $"-Xms{Math.Min(2, gigabytes)}G");
-        File.WriteAllLines(path, lines, new UTF8Encoding(false));
+        var updated = new List<string>(lines.Count + 2);
+        foreach (var line in lines)
+        {
+            var trimmed = line.TrimStart();
+            if (trimmed.Length == 0 || trimmed.StartsWith('#'))
+            {
+                updated.Add(line);
+                continue;
+            }
+            var rawTokens = trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            var tokens = rawTokens
+                .Where(token => !Regex.IsMatch(token, @"^-Xm[sx]\S*", RegexOptions.IgnoreCase))
+                .ToArray();
+            if (tokens.Length == 0) continue;
+            updated.Add(tokens.Length == rawTokens.Length
+                ? line
+                : string.Join(' ', tokens));
+        }
+        // Keep leading comment headers (e.g. scripts/server_loader.py's managed header) on line 0.
+        var insertAt = 0;
+        while (insertAt < updated.Count && updated[insertAt].TrimStart().StartsWith('#'))
+            insertAt++;
+        updated.Insert(insertAt, $"-Xmx{gigabytes}G");
+        updated.Insert(insertAt, $"-Xms{Math.Min(2, gigabytes)}G");
+        File.WriteAllLines(path, updated, new UTF8Encoding(false));
     }
 
     public static Dictionary<string, string> ReadProperties(string directory)
@@ -340,7 +361,7 @@ public static class ServerFilesService
             cancellationToken.ThrowIfCancellationRequested();
             if (string.IsNullOrEmpty(entry.Name)) continue;
             var destination = Path.GetFullPath(Path.Combine(root, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
-            if (!destination.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (!destination.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected archive contains a path outside the server folder.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             await using var input = entry.Open();
@@ -382,7 +403,7 @@ public static class ServerFilesService
             var relative = normalized[prefix.Length..];
             if (string.IsNullOrEmpty(relative)) continue;
             var destination = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
-            if (!destination.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (!destination.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected archive contains a path outside the server folder.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             await using var input = entry.Open();
@@ -392,4 +413,7 @@ public static class ServerFilesService
         // A server-pack archive cannot carry this user's EULA acceptance.
         ResetEulaToFalse(root);
     }
+
+    private static string EnsureTrailingSeparator(string path) =>
+        path.EndsWith(Path.DirectorySeparatorChar) ? path : path + Path.DirectorySeparatorChar;
 }

@@ -1,0 +1,1 @@
+- **port-26:** Fixed a `StackOverflowError` during world creation caused by re-entrant `hasCraftingRemainingItem` / `getCraftingRemainingItem` lookups in `LegacyItemMethods`, and added `remap = false` to `@Shadow` annotations inside non-remapped `oalgocraft-core` mixins (`LegacyUseMixin`, `ProductiveBeesHiveMixin`, `DhSeedCacheGuardMixin`, `ImmersiveVehiclesEarlyDamageMixin`).

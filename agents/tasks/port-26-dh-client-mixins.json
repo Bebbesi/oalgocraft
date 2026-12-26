@@ -1,0 +1,11 @@
+{
+  "id": "port-26-dh-client-mixins",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Fix DH zoom priority, season-sync initial clear, and SeedGen Vulkan guard",
+  "description": "Follow-up on PR #955 for three oalgocraft-client Distant Horizons / SeedGen issues: (1) DhNearRingPriorityMixin delegates immediately to DH native sorting while zoomActive is true (via DhHorizonPolicy.shouldYieldToDhNative) so spyglass zoom keeps DH cone/crosshair prioritization. (2) DhSeasonTintSync records the default initial EARLY_SPRING sub-season per level without clearing DH render caches on join, and on real transitions calls clearCachedTints() followed by non-destructive IDhApiRenderProxy.reloadRenderDataCache() (falling back to clearRenderDataCache() if missing or throwing). (3) SeedGenGpuFallbackGuard skips auto-disabling SeedGenConfig.enabled on systems with more than 8 logical CPUs or without usable OpenGL compute limits (e.g. Vulkan where GlCapabilities reports maxWorkGroupInvocations == 0 or unknown vendor/renderer/version).",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Rebased onto origin/main aa48c5c0 (#955), which already merged the 4-bucket DhHorizonPolicy comparator, LodRenderSection.renderDataDirty stub, DhNetworkPriorityMixin, and DhSessionConfigMixin. Verified IDhApiRenderProxy.reloadRenderDataCache() against DistantHorizons-3.4.1-26.4-fabric-neoforge.jar and GlCapabilities fields/methods against DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar with javap."
+}

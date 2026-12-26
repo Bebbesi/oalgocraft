@@ -10,7 +10,9 @@ import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,6 +29,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -70,6 +73,7 @@ public final class UiController {
     private static final int MAX_WIDGET_WALK_DEPTH = 8;
     private static final int MAX_DRAG_STEPS = 64;
     private static final int MAX_WAIT_TICKS = 200;
+    private static final int DEFAULT_JEI_WAIT_TICKS = 6;
     private static final int MAX_HOLD_TICKS = 6000;
     private static final int SDL_KEYCODE_SCANCODE_MASK = 1 << 30;
     private static final long TICK_WAIT_MARGIN_MS = 3000L;
@@ -629,6 +633,8 @@ public final class UiController {
         }
 
         MindMainThreadExecutor exec = executor();
+        // Capture caller thread before entering exec.call(...); inside the lambda isOnMainThread() is always true.
+        boolean callerOnMainThread = exec.isOnMainThread();
         JsonObject immediate = exec.call(() -> {
             Minecraft mc = requireClient();
             if (mc.player == null || mc.gameMode == null) {
@@ -658,7 +664,7 @@ public final class UiController {
                 res.add("beforeSlot", beforeSlot);
             }
             res.add("beforeCarried", beforeCarried);
-            if (waitTicks == 0 || exec.isOnMainThread()) {
+            if (waitTicks == 0 || callerOnMainThread) {
                 if (slotIndex >= 0 && slotIndex < menu.slots.size()) {
                     res.add("afterSlot", serializeSlot(menu.slots.get(slotIndex)));
                 }
@@ -671,7 +677,7 @@ public final class UiController {
             return res;
         });
 
-        if (!JsonUtil.getBool(immediate, "ok", false) || waitTicks <= 0 || exec.isOnMainThread()) {
+        if (!JsonUtil.getBool(immediate, "ok", false) || waitTicks <= 0 || callerOnMainThread) {
             return immediate;
         }
 
@@ -854,6 +860,8 @@ public final class UiController {
             String resolvedName = safeString(km.getName());
             boolean modifierApplied = false;
             boolean clickCountFallbackUsed = false;
+            boolean keyInputDispatched = false;
+            boolean noActiveScreen = mc.gui != null && activeScreen(mc) == null;
             switch (action) {
                 case "tap", "click" -> {
                     if (holdTicks > 0) {
@@ -861,14 +869,16 @@ public final class UiController {
                         if (prev != null) {
                             releaseHeldKeybind(prev);
                         }
-                        HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, holdTicks);
+                        HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, holdTicks, noActiveScreen);
                         heldKeybinds.put(resolvedName, hk);
                         modifierApplied = hk.modifierLease.active();
                         clickCountFallbackUsed = hk.clickCountFallbackUsed;
+                        keyInputDispatched = hk.dispatchedKeyEvent != null;
                     } else {
-                        TapResult tap = tapKeyMappingWithModifier(km, effectiveModifier);
+                        TapResult tap = tapKeyMappingWithModifier(km, effectiveModifier, noActiveScreen);
                         modifierApplied = tap.modifierApplied();
                         clickCountFallbackUsed = tap.clickCountFallbackUsed();
+                        keyInputDispatched = tap.keyInputDispatched();
                     }
                 }
                 case "hold" -> {
@@ -877,26 +887,29 @@ public final class UiController {
                     if (prev != null) {
                         releaseHeldKeybind(prev);
                     }
-                    HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, ticks);
+                    HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, ticks, noActiveScreen);
                     heldKeybinds.put(resolvedName, hk);
                     modifierApplied = hk.modifierLease.active();
                     clickCountFallbackUsed = hk.clickCountFallbackUsed;
+                    keyInputDispatched = hk.dispatchedKeyEvent != null;
                 }
                 case "down", "press" -> {
                     HeldKeybind prev = heldKeybinds.remove(resolvedName);
                     if (prev != null) {
                         releaseHeldKeybind(prev);
                     }
-                    HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, -1);
+                    HeldKeybind hk = pressKeyMappingWithModifier(km, effectiveModifier, -1, noActiveScreen);
                     heldKeybinds.put(resolvedName, hk);
                     modifierApplied = hk.modifierLease.active();
                     clickCountFallbackUsed = hk.clickCountFallbackUsed;
+                    keyInputDispatched = hk.dispatchedKeyEvent != null;
                 }
                 case "up", "release" -> {
                     HeldKeybind prev = heldKeybinds.remove(resolvedName);
                     if (prev != null) {
                         releaseHeldKeybind(prev);
                         modifierApplied = prev.modifierLease.active();
+                        keyInputDispatched = prev.dispatchedKeyEvent != null;
                     } else {
                         try {
                             releaseKeyMapping(km);
@@ -919,6 +932,7 @@ public final class UiController {
             out.addProperty("mappingModifier", mappingModifier.name());
             out.addProperty("modifierApplied", modifierApplied);
             out.addProperty("clickCountFallback", clickCountFallbackUsed);
+            out.addProperty("keyInputDispatched", keyInputDispatched);
             out.addProperty("action", action);
             out.addProperty("holdTicks", holdTicks);
             out.addProperty("isDown", km.isDown());
@@ -929,55 +943,191 @@ public final class UiController {
     private JsonObject rpcJeiSearch(JsonObject params) throws Exception {
         String query = JsonUtil.getString(params, "query", "");
         boolean openInventory = JsonUtil.getBool(params, "openInventory", true);
+        int maxWaitTicks = clampJeiWaitTicks(params, DEFAULT_JEI_WAIT_TICKS);
 
-        return executor().call(() -> {
+        MindMainThreadExecutor exec = executor();
+        // Capture caller thread before entering exec.call(...); inside the lambda isOnMainThread() is always true.
+        boolean callerOnMainThread = exec.isOnMainThread();
+        CompletableFuture<JsonObject> resultFuture = new CompletableFuture<>();
+        AtomicReference<CompletableFuture<JsonObject>> activeWait = new AtomicReference<>();
+
+        JsonObject immediate = exec.call(() -> {
             Minecraft mc = requireClient();
-
-            // 1. Soft reflection directly into JEI runtime filter (works with or without screen focus).
-            JeiReflectResult reflectResult = trySetJeiFilterViaReflection(query);
-            if (reflectResult.applied) {
-                JsonObject out = JsonUtil.ok();
-                out.addProperty("method", "jei_runtime");
-                out.addProperty("query", query);
-                out.addProperty("previousFilter", reflectResult.previousFilter);
-                return out;
-            }
-
-            // 2. Fallback: ensure a container screen is open if requested, then type into JEI/search EditBox.
             boolean openedInventory = false;
             Screen screen = activeScreen(mc);
-            if (screen == null && openInventory && mc.player != null && mc.gui != null) {
+            if (shouldOpenInventoryForJeiSearch(openInventory, screen != null, mc.player != null && mc.gui != null)) {
                 mc.gui.setScreen(new InventoryScreen(mc.player));
                 screen = activeScreen(mc);
                 openedInventory = screen != null;
             }
+            return attemptOrScheduleJeiSearch(
+                    mc,
+                    query,
+                    openInventory,
+                    openedInventory,
+                    maxWaitTicks,
+                    0,
+                    callerOnMainThread,
+                    resultFuture,
+                    activeWait);
+        });
 
-            if (screen != null) {
-                List<WidgetEntry> widgets = collectWidgets(screen);
-                WidgetEntry searchWidget = findJeiOrSearchEditBox(widgets);
-                if (searchWidget != null && searchWidget.instance instanceof EditBox editBox) {
-                    String prev = editBox.getValue();
-                    focusGuiListener(screen, editBox);
-                    editBox.setValue(query);
-                    editBox.moveCursorToEnd(false);
-                    JsonObject out = JsonUtil.ok();
-                    out.addProperty("method", "widget_editbox");
-                    out.addProperty("query", query);
-                    out.addProperty("previousFilter", prev);
-                    out.addProperty("value", editBox.getValue());
-                    out.addProperty("openedInventory", openedInventory);
-                    out.addProperty("widgetClass", editBox.getClass().getName());
-                    return out;
-                }
+        if (immediate != null) {
+            return immediate;
+        }
+        if (resultFuture.isDone()) {
+            return resultFuture.get();
+        }
+
+        long timeoutMs = Math.max(exec.defaultTimeoutMs(), maxWaitTicks * 150L + TICK_WAIT_MARGIN_MS);
+        try {
+            return resultFuture.get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            CompletableFuture<JsonObject> pending = activeWait.getAndSet(null);
+            if (pending != null) {
+                pending.cancel(false);
             }
-
-            JsonObject err = JsonUtil.err("JEI_UNAVAILABLE",
-                    reflectResult.reason != null ? reflectResult.reason
-                            : "JEI runtime not detected and no search EditBox found");
-            err.addProperty("openedInventory", openedInventory);
+            resultFuture.cancel(false);
+            JsonObject err = JsonUtil.err("JEI_WAIT_TIMEOUT",
+                    "Timed out waiting for JEI overlay readiness after " + timeoutMs + " ms");
+            err.addProperty("query", query);
+            err.addProperty("maxWaitTicks", maxWaitTicks);
+            return err;
+        } catch (InterruptedException e) {
+            CompletableFuture<JsonObject> pending = activeWait.getAndSet(null);
+            if (pending != null) {
+                pending.cancel(false);
+            }
+            resultFuture.cancel(false);
+            Thread.currentThread().interrupt();
+            JsonObject err = JsonUtil.err("JEI_WAIT_INTERRUPTED",
+                    "Interrupted while waiting for JEI overlay readiness");
             err.addProperty("query", query);
             return err;
-        });
+        }
+    }
+
+    private JsonObject attemptOrScheduleJeiSearch(
+            Minecraft mc,
+            String query,
+            boolean openInventory,
+            boolean openedInventory,
+            int remainingTicks,
+            int waitedTicks,
+            boolean onMainThread,
+            CompletableFuture<JsonObject> resultFuture,
+            AtomicReference<CompletableFuture<JsonObject>> activeWait) {
+        if (resultFuture.isDone()) {
+            return null;
+        }
+
+        Screen screen = activeScreen(mc);
+        boolean opened = screen != null;
+        String screenClass = opened ? screen.getClass().getName() : "";
+
+        JeiRuntimeProbe probe = probeJeiRuntime();
+        boolean runtimeReady = probe.runtime != null;
+        boolean hasSearchWidget = false;
+        if (opened && (!runtimeReady || Boolean.FALSE.equals(probe.overlayDisplayed))) {
+            hasSearchWidget = findJeiOrSearchEditBox(collectWidgets(screen)) != null;
+        }
+
+        if (shouldWaitForJeiOverlay(
+                openInventory,
+                opened,
+                runtimeReady,
+                probe.overlayDisplayed,
+                hasSearchWidget,
+                remainingTicks,
+                onMainThread)) {
+            CompletableFuture<JsonObject> next = scheduleTickWait(1, nextMc -> {
+                if (resultFuture.isDone()) {
+                    return null;
+                }
+                try {
+                    JsonObject done = attemptOrScheduleJeiSearch(
+                            nextMc,
+                            query,
+                            openInventory,
+                            openedInventory,
+                            remainingTicks - 1,
+                            waitedTicks + 1,
+                            false,
+                            resultFuture,
+                            activeWait);
+                    if (done != null) {
+                        resultFuture.complete(done);
+                    }
+                    return done;
+                } catch (Throwable t) {
+                    resultFuture.completeExceptionally(t);
+                    return null;
+                }
+            });
+            activeWait.set(next);
+            next.whenComplete((ignored, err) -> {
+                if (err != null && !resultFuture.isDone()) {
+                    resultFuture.completeExceptionally(err);
+                }
+            });
+            return null;
+        }
+
+        String reflectReason = probe.reason;
+        if (runtimeReady) {
+            JeiReflectResult reflectResult = applyJeiFilter(probe.runtime, query);
+            if (reflectResult.applied) {
+                String warning = firstNonBlank(reflectResult.reason, probe.reason);
+                return buildJeiSearchResult(
+                        "jei_runtime",
+                        query,
+                        reflectResult.previousFilter,
+                        opened,
+                        openedInventory,
+                        screenClass,
+                        probe.overlayDisplayed,
+                        warning.isEmpty() ? null : warning,
+                        waitedTicks);
+            }
+            reflectReason = firstNonBlank(reflectResult.reason, probe.reason);
+            if (reflectReason.isEmpty()) {
+                reflectReason = null;
+            }
+        }
+
+        if (opened) {
+            List<WidgetEntry> widgets = collectWidgets(screen);
+            WidgetEntry searchWidget = findJeiOrSearchEditBox(widgets);
+            if (searchWidget != null && searchWidget.instance instanceof EditBox editBox) {
+                String prev = editBox.getValue();
+                focusGuiListener(screen, editBox);
+                editBox.setValue(query);
+                editBox.moveCursorToEnd(false);
+                JsonObject out = buildJeiSearchResult(
+                        "widget_editbox",
+                        query,
+                        prev,
+                        opened,
+                        openedInventory,
+                        screenClass,
+                        probe.overlayDisplayed,
+                        reflectReason,
+                        waitedTicks);
+                out.addProperty("value", editBox.getValue());
+                out.addProperty("widgetClass", editBox.getClass().getName());
+                return out;
+            }
+        }
+
+        return buildJeiSearchError(
+                reflectReason != null ? reflectReason
+                        : "JEI runtime not detected and no search EditBox found",
+                query,
+                opened,
+                openedInventory,
+                screenClass,
+                probe.overlayDisplayed,
+                waitedTicks);
     }
 
     // -------------------------------------------------------------------------
@@ -1089,28 +1239,56 @@ public final class UiController {
         return Double.isFinite(y) ? y : screen.height / 2.0;
     }
 
-    private TapResult tapKeyMappingWithModifier(KeyMapping km, KeyModifier modifier) {
+    private TapResult tapKeyMappingWithModifier(KeyMapping km, KeyModifier modifier, boolean noActiveScreen) {
         InputConstants.Key key = km.getKey();
         ModifierLease lease = pressModifierKeys(modifier);
         boolean fallbackUsed = false;
+        boolean keyInputDispatched = false;
+        boolean dispatchKeyInput = key != null
+                && key != InputConstants.UNKNOWN
+                && shouldDispatchKeyInputEvent(key.getType(), noActiveScreen);
         try {
             if (key != null && key != InputConstants.UNKNOWN) {
-                int before = KeyMappingClickReflect.get(km);
-                KeyMapping.click(key);
-                int after = KeyMappingClickReflect.get(km);
-                if (modifier != KeyModifier.NONE && before >= 0 && after <= before) {
-                    fallbackUsed = KeyMappingClickReflect.increment(km);
+                if (dispatchKeyInput) {
+                    KeyMapping.set(key, true);
+                }
+                try {
+                    int before = KeyMappingClickReflect.get(km);
+                    KeyMapping.click(key);
+                    int after = KeyMappingClickReflect.get(km);
+                    if (modifier != KeyModifier.NONE && before >= 0 && after <= before) {
+                        fallbackUsed = KeyMappingClickReflect.increment(km);
+                    }
+                    if (dispatchKeyInput) {
+                        KeyEvent pressEv = buildKeyEventForInputKey(key.getValue(), modifier);
+                        keyInputDispatched = true;
+                        try {
+                            ClientHooks.onKeyInput(pressEv, InputConstants.PRESS);
+                        } finally {
+                            KeyMapping.set(key, false);
+                            ClientHooks.onKeyInput(pressEv, InputConstants.RELEASE);
+                        }
+                    }
+                } finally {
+                    if (dispatchKeyInput && !keyInputDispatched) {
+                        KeyMapping.set(key, false);
+                    }
                 }
             }
         } finally {
             releaseModifierLease(lease);
         }
-        return new TapResult(lease.active(), fallbackUsed);
+        return new TapResult(lease.active(), fallbackUsed, keyInputDispatched);
     }
 
-    private HeldKeybind pressKeyMappingWithModifier(KeyMapping km, KeyModifier modifier, int remainingTicks) {
+    private HeldKeybind pressKeyMappingWithModifier(
+            KeyMapping km,
+            KeyModifier modifier,
+            int remainingTicks,
+            boolean noActiveScreen) {
         ModifierLease lease = pressModifierKeys(modifier);
         boolean fallbackUsed = false;
+        KeyEvent dispatchedKeyEvent = null;
         try {
             InputConstants.Key key = km.getKey();
             if (key != null && key != InputConstants.UNKNOWN) {
@@ -1121,13 +1299,26 @@ public final class UiController {
                 if (modifier != KeyModifier.NONE && before >= 0 && after <= before) {
                     fallbackUsed = KeyMappingClickReflect.increment(km);
                 }
+                if (shouldDispatchKeyInputEvent(key.getType(), noActiveScreen)) {
+                    dispatchedKeyEvent = buildKeyEventForInputKey(key.getValue(), modifier);
+                }
             }
             km.setDown(true);
-            return new HeldKeybind(km, remainingTicks, lease, fallbackUsed);
+            if (dispatchedKeyEvent != null) {
+                ClientHooks.onKeyInput(dispatchedKeyEvent, InputConstants.PRESS);
+            }
+            return new HeldKeybind(km, remainingTicks, lease, fallbackUsed, dispatchedKeyEvent);
         } catch (Throwable t) {
             try {
                 releaseKeyMapping(km);
             } finally {
+                if (dispatchedKeyEvent != null) {
+                    try {
+                        ClientHooks.onKeyInput(dispatchedKeyEvent, InputConstants.RELEASE);
+                    } catch (Throwable ignored) {
+                        // Preserve original exception during cleanup.
+                    }
+                }
                 releaseModifierLease(lease);
             }
             throw t;
@@ -1137,6 +1328,9 @@ public final class UiController {
     private void releaseHeldKeybind(HeldKeybind hk) {
         try {
             releaseKeyMapping(hk.mapping);
+            if (hk.dispatchedKeyEvent != null) {
+                ClientHooks.onKeyInput(hk.dispatchedKeyEvent, InputConstants.RELEASE);
+            }
         } finally {
             releaseModifierLease(hk.modifierLease);
         }
@@ -1474,11 +1668,12 @@ public final class UiController {
     // Soft Reflection for JEI & MouseHandler cursor coordinates
     // -------------------------------------------------------------------------
 
-    private static JeiReflectResult trySetJeiFilterViaReflection(String query) {
+    private static JeiRuntimeProbe probeJeiRuntime() {
         String[] runtimeOwners = {
                 "mezz.jei.common.Internal",
                 "mezz.jei.library.runtime.JeiRuntime"
         };
+        String lastReason = null;
         for (String ownerName : runtimeOwners) {
             try {
                 Class<?> cls = Class.forName(ownerName);
@@ -1486,45 +1681,98 @@ public final class UiController {
                 for (String getter : new String[]{"getOptionalJeiRuntime", "getJeiRuntime", "getInstance"}) {
                     try {
                         Method m = cls.getMethod(getter);
+                        if (!Modifier.isStatic(m.getModifiers()) || m.getParameterCount() != 0) {
+                            continue;
+                        }
                         Object raw = m.invoke(null);
                         if (raw instanceof Optional<?> opt) {
                             runtime = opt.orElse(null);
-                        } else {
-                            runtime = raw;
+                            break;
                         }
-                        if (runtime != null) {
+                        if (raw != null) {
+                            runtime = raw;
                             break;
                         }
                     } catch (NoSuchMethodException ignored) {
-                        // Try next factory method.
+                        // Try next static factory method.
                     }
                 }
                 if (runtime == null) {
                     continue;
                 }
-                Method getFilter = runtime.getClass().getMethod("getIngredientFilter");
-                Object filter = getFilter.invoke(runtime);
-                if (filter == null) {
-                    continue;
-                }
-                String prev = "";
-                try {
-                    Method getText = filter.getClass().getMethod("getFilterText");
-                    Object val = getText.invoke(filter);
-                    prev = val != null ? val.toString() : "";
-                } catch (Throwable ignored) {
-                    // Optional read.
-                }
-                Method setText = filter.getClass().getMethod("setFilterText", String.class);
-                setText.invoke(filter, query);
-                return new JeiReflectResult(true, prev, null);
+                return probeJeiOverlay(runtime);
             } catch (ClassNotFoundException ignored) {
                 // JEI not installed or class relocated.
             } catch (Throwable t) {
-                return new JeiReflectResult(false, "", "JEI reflection failed: " + t.getClass().getSimpleName() + ": " + t.getMessage());
+                Throwable cause = unwrapCause(t);
+                lastReason = "JEI reflection failed (" + ownerName + "): "
+                        + cause.getClass().getSimpleName() + ": " + cause.getMessage();
             }
         }
-        return new JeiReflectResult(false, "", null);
+        return new JeiRuntimeProbe(null, null, lastReason);
+    }
+
+    private static JeiRuntimeProbe probeJeiOverlay(Object runtime) {
+        try {
+            Method getOverlay = runtime.getClass().getMethod("getIngredientListOverlay");
+            Object overlay = getOverlay.invoke(runtime);
+            if (overlay == null) {
+                return new JeiRuntimeProbe(runtime, Boolean.FALSE, null);
+            }
+            Method isDisplayed = overlay.getClass().getMethod("isListDisplayed");
+            Object displayed = isDisplayed.invoke(overlay);
+            if (displayed instanceof Boolean b) {
+                return new JeiRuntimeProbe(runtime, b, null);
+            }
+            return new JeiRuntimeProbe(runtime, null, null);
+        } catch (NoSuchMethodException ignored) {
+            return new JeiRuntimeProbe(runtime, null, null);
+        } catch (Throwable t) {
+            Throwable cause = unwrapCause(t);
+            return new JeiRuntimeProbe(
+                    runtime,
+                    null,
+                    "JEI overlay probe failed: " + cause.getClass().getSimpleName() + ": " + cause.getMessage());
+        }
+    }
+
+    private static JeiReflectResult applyJeiFilter(Object runtime, String query) {
+        try {
+            Method getFilter = runtime.getClass().getMethod("getIngredientFilter");
+            Object filter = getFilter.invoke(runtime);
+            if (filter == null) {
+                return new JeiReflectResult(false, "", "JEI getIngredientFilter() returned null");
+            }
+            String prev = "";
+            String readWarning = null;
+            try {
+                Method getText = filter.getClass().getMethod("getFilterText");
+                Object val = getText.invoke(filter);
+                prev = val != null ? val.toString() : "";
+            } catch (NoSuchMethodException ignored) {
+                // Optional read when API omits getFilterText.
+            } catch (Throwable t) {
+                Throwable cause = unwrapCause(t);
+                readWarning = "JEI getFilterText failed: "
+                        + cause.getClass().getSimpleName() + ": " + cause.getMessage();
+            }
+            Method setText = filter.getClass().getMethod("setFilterText", String.class);
+            setText.invoke(filter, query);
+            return new JeiReflectResult(true, prev, readWarning);
+        } catch (Throwable t) {
+            Throwable cause = unwrapCause(t);
+            return new JeiReflectResult(
+                    false,
+                    "",
+                    "JEI reflection failed: " + cause.getClass().getSimpleName() + ": " + cause.getMessage());
+        }
+    }
+
+    private static Throwable unwrapCause(Throwable t) {
+        if (t instanceof InvocationTargetException ite && ite.getCause() != null) {
+            return ite.getCause();
+        }
+        return t;
     }
 
     // -------------------------------------------------------------------------
@@ -1596,6 +1844,99 @@ public final class UiController {
     // -------------------------------------------------------------------------
     // Pure Static Parsing & Normalization Helpers (testable without MC runtime)
     // -------------------------------------------------------------------------
+
+    /**
+     * Returns true when {@code ui.jei_search} should open the player inventory screen first.
+     */
+    public static boolean shouldOpenInventoryForJeiSearch(
+            boolean openInventoryRequested,
+            boolean hasActiveScreen,
+            boolean hasPlayerAndGui) {
+        return openInventoryRequested && !hasActiveScreen && hasPlayerAndGui;
+    }
+
+    /**
+     * Reads and clamps the optional {@code waitTicks} retry budget for {@code ui.jei_search}.
+     */
+    public static int clampJeiWaitTicks(JsonObject params, int defaultTicks) {
+        int fallback = Math.max(0, Math.min(MAX_WAIT_TICKS, defaultTicks));
+        int requested = JsonUtil.getInt(params, "waitTicks", fallback);
+        return Math.max(0, Math.min(MAX_WAIT_TICKS, requested));
+    }
+
+    /**
+     * Returns true when {@code ui.jei_search} should wait another client tick for JEI overlay readiness
+     * before applying the filter or falling back to a search EditBox.
+     */
+    public static boolean shouldWaitForJeiOverlay(
+            boolean openInventoryRequested,
+            boolean hasActiveScreen,
+            boolean runtimeReady,
+            Boolean overlayDisplayed,
+            boolean hasSearchWidget,
+            int remainingTicks,
+            boolean onMainThread) {
+        if (onMainThread || remainingTicks <= 0 || !hasActiveScreen) {
+            return false;
+        }
+        if (runtimeReady) {
+            return Boolean.FALSE.equals(overlayDisplayed) && !hasSearchWidget;
+        }
+        return !hasSearchWidget;
+    }
+
+    /**
+     * Builds a normalized success payload for {@code ui.jei_search} reflecting actual screen/overlay state.
+     */
+    public static JsonObject buildJeiSearchResult(
+            String method,
+            String query,
+            String previousFilter,
+            boolean opened,
+            boolean openedInventory,
+            String screenClass,
+            Boolean overlayDisplayed,
+            String reflectionWarning,
+            int waitedTicks) {
+        JsonObject out = JsonUtil.ok();
+        out.addProperty("method", method != null ? method : "");
+        out.addProperty("query", query != null ? query : "");
+        out.addProperty("previousFilter", previousFilter != null ? previousFilter : "");
+        out.addProperty("opened", opened);
+        out.addProperty("openedInventory", openedInventory);
+        out.addProperty("screenClass", screenClass != null ? screenClass : "");
+        out.addProperty("waitedTicks", Math.max(0, waitedTicks));
+        if (overlayDisplayed != null) {
+            out.addProperty("overlayDisplayed", overlayDisplayed);
+        }
+        if (reflectionWarning != null && !reflectionWarning.isBlank()) {
+            out.addProperty("reflectionWarning", reflectionWarning);
+        }
+        return out;
+    }
+
+    /**
+     * Builds a normalized {@code JEI_UNAVAILABLE} error payload for {@code ui.jei_search}.
+     */
+    public static JsonObject buildJeiSearchError(
+            String reason,
+            String query,
+            boolean opened,
+            boolean openedInventory,
+            String screenClass,
+            Boolean overlayDisplayed,
+            int waitedTicks) {
+        JsonObject err = JsonUtil.err("JEI_UNAVAILABLE", reason);
+        err.addProperty("query", query != null ? query : "");
+        err.addProperty("opened", opened);
+        err.addProperty("openedInventory", openedInventory);
+        err.addProperty("screenClass", screenClass != null ? screenClass : "");
+        err.addProperty("waitedTicks", Math.max(0, waitedTicks));
+        if (overlayDisplayed != null) {
+            err.addProperty("overlayDisplayed", overlayDisplayed);
+        }
+        return err;
+    }
 
     /**
      * Resolves mouse button parameter into MC 26.4 SDL3 button ID
@@ -1705,6 +2046,22 @@ public final class UiController {
     public static InputConstants.Key primaryModifierKeyFor(KeyModifier modifier) {
         InputConstants.Key[] codes = modifierKeysFor(modifier);
         return codes.length > 0 ? codes[0] : null;
+    }
+
+    /**
+     * Returns true when {@code ui.press_keybind} should also dispatch NeoForge
+     * {@link ClientHooks#onKeyInput(KeyEvent, int)} (mirroring {@code KeyboardHandler.keyPress}).
+     */
+    public static boolean shouldDispatchKeyInputEvent(InputConstants.Type keyType, boolean noActiveScreen) {
+        return noActiveScreen && keyType == InputConstants.Type.KEYBOARD;
+    }
+
+    /**
+     * Builds the MC 26.4 SDL3 {@link KeyEvent} passed to {@link ClientHooks#onKeyInput(KeyEvent, int)}
+     * for a keyboard {@link KeyMapping} press/release.
+     */
+    public static KeyEvent buildKeyEventForInputKey(int scancode, KeyModifier modifier) {
+        return new KeyEvent(scancode, scancodeToSdlKeycode(scancode), modifierMaskFor(modifier), false);
     }
 
     /** Returns the SDL3 modifier bitmask matching a NeoForge {@link KeyModifier}. */
@@ -2140,10 +2497,13 @@ public final class UiController {
     private record ResolvedPoint(double x, double y, WidgetEntry widget, String error) {
     }
 
+    private record JeiRuntimeProbe(Object runtime, Boolean overlayDisplayed, String reason) {
+    }
+
     private record JeiReflectResult(boolean applied, String previousFilter, String reason) {
     }
 
-    private record TapResult(boolean modifierApplied, boolean clickCountFallbackUsed) {
+    private record TapResult(boolean modifierApplied, boolean clickCountFallbackUsed, boolean keyInputDispatched) {
     }
 
     private record ModifierLease(
@@ -2163,16 +2523,19 @@ public final class UiController {
         int remainingTicks;
         final ModifierLease modifierLease;
         final boolean clickCountFallbackUsed;
+        final KeyEvent dispatchedKeyEvent;
 
         HeldKeybind(
                 KeyMapping mapping,
                 int remainingTicks,
                 ModifierLease modifierLease,
-                boolean clickCountFallbackUsed) {
+                boolean clickCountFallbackUsed,
+                KeyEvent dispatchedKeyEvent) {
             this.mapping = mapping;
             this.remainingTicks = remainingTicks;
             this.modifierLease = modifierLease != null ? modifierLease : ModifierLease.NONE;
             this.clickCountFallbackUsed = clickCountFallbackUsed;
+            this.dispatchedKeyEvent = dispatchedKeyEvent;
         }
     }
 

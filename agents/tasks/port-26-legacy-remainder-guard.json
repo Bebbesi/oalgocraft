@@ -1,0 +1,14 @@
+{
+  "id": "port-26-legacy-remainder-guard",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop legacy crafting remainder recursion and fix non-remapped mixin shadows",
+  "description": "LegacyItemMethods.hasLegacyRemainder called Goety's SingleStackItem.hasCraftingRemainingItem, which called back into Item.getCraftingRemainder and LegacyCraftingRemainderMixin during ModifyDefaultComponentsEvent, causing a StackOverflowError that aborted world loads. Guard both hasLegacyRemainder and legacyRemainder with a ThreadLocal re-entrancy flag. Also change bare @Shadow annotations to @Shadow(remap = false) in @Mixin(..., remap = false) classes (LegacyUseMixin, ProductiveBeesHiveMixin, DhSeedCacheGuardMixin, ImmersiveVehiclesEarlyDamageMixin) to prevent InvalidMixinException at boot.",
+  "depends_on": [
+    "port-26-legacy-item-methods",
+    "port-26-legacy-callbacks"
+  ],
+  "touches": [],
+  "notes": "Verified with Gradle unit tests including re-entrancy and exception-reset tests in LegacyItemMethodsTest."
+}
