@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -53,6 +54,9 @@ public abstract class FilePackResourcesMixin {
 
     @Unique
     private volatile ArchivePackIndex oalgocraft$dataIndex;
+
+    @Unique
+    private final AtomicBoolean oalgocraft$closed = new AtomicBoolean();
 
     @Inject(
             method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/server/packs/resources/IoSupplier;",
@@ -89,7 +93,8 @@ public abstract class FilePackResourcesMixin {
             return;
         }
         Path jarPath = ((SharedZipFileAccessAccessor) this.zipFileAccess).oalgocraft$getFile().toPath();
-        cir.setReturnValue(StripedZipFilePool.createSupplier(jarPath, fullPath, IoSupplier.create(zipFile, entry)));
+        cir.setReturnValue(StripedZipFilePool.createSupplier(
+                jarPath, fullPath, IoSupplier.create(zipFile, entry), this.oalgocraft$closed));
     }
 
     @Unique
@@ -161,7 +166,8 @@ public abstract class FilePackResourcesMixin {
                 if (entry != null) {
                     resourceOutput.accept(
                             id,
-                            StripedZipFilePool.createSupplier(jarPath, fullPath, IoSupplier.create(zipFile, entry)));
+                            StripedZipFilePool.createSupplier(
+                                    jarPath, fullPath, IoSupplier.create(zipFile, entry), this.oalgocraft$closed));
                 }
             } else if (!ArchivePackIndex.isIgnorableDocumentationPath(relPath)) {
                 LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, relPath);
@@ -172,6 +178,7 @@ public abstract class FilePackResourcesMixin {
 
     @Inject(method = "close", at = @At("HEAD"))
     private void oalgocraft$clearIndexOnClose(CallbackInfo ci) {
+        this.oalgocraft$closed.set(true);
         this.oalgocraft$clientIndex = null;
         this.oalgocraft$dataIndex = null;
         StripedZipFilePool.closeArchive(((SharedZipFileAccessAccessor) this.zipFileAccess).oalgocraft$getFile().toPath());

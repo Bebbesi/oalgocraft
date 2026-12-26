@@ -73,7 +73,16 @@ public abstract class ServerLevelDifficultyDeadlockMixin {
         ServerLevel self = (ServerLevel) (Object) this;
         boolean chunkPresent = fullChunk != null;
         long inhabitedTime = chunkPresent ? fullChunk.getInhabitedTime() : 0L;
-        float moonBrightness = chunkPresent ? this.getMoonBrightness(pos) : 0.0F;
+        float moonBrightness = 0.0F;
+        if (chunkPresent) {
+            try {
+                moonBrightness = this.getMoonBrightness(pos);
+            } catch (NullPointerException ignored) {
+                // ValueSampler.getDimensionValue reads non-volatile cachedTickValue twice while
+                // the Server thread calls invalidateTickCache().
+                moonBrightness = 0.0F;
+            }
+        }
         cir.setReturnValue(ServerLevelDifficultyGuard.resolveOffThreadDifficulty(
                 self.getDifficulty(),
                 self.getOverworldClockTime(),

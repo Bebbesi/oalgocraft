@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Accelerates {@link JarContentsPackResources#getNamespaces} and
@@ -56,6 +57,9 @@ public abstract class JarContentsPackResourcesMixin {
     @Unique
     private volatile ArchivePackIndex oalgocraft$dataIndex;
 
+    @Unique
+    private final AtomicBoolean oalgocraft$closed = new AtomicBoolean();
+
     @Inject(
             method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/server/packs/resources/IoSupplier;",
             at = @At("HEAD"),
@@ -86,7 +90,8 @@ public abstract class JarContentsPackResourcesMixin {
         JarResource resource = this.contents.get(fullPath);
         cir.setReturnValue(resource == null
                 ? null
-                : StripedZipFilePool.createSupplier(this.contents.getPrimaryPath(), fullPath, resource::open));
+                : StripedZipFilePool.createSupplier(
+                        this.contents.getPrimaryPath(), fullPath, resource::open, this.oalgocraft$closed));
     }
 
     @Inject(method = "getNamespaces", at = @At("HEAD"), cancellable = true)
@@ -135,7 +140,10 @@ public abstract class JarContentsPackResourcesMixin {
                 String fullPath = nsPrefix + relPath;
                 JarResource resource = this.contents.get(fullPath);
                 if (resource != null) {
-                    resourceOutput.accept(id, StripedZipFilePool.createSupplier(jarPath, fullPath, resource::open));
+                    resourceOutput.accept(
+                            id,
+                            StripedZipFilePool.createSupplier(
+                                    jarPath, fullPath, resource::open, this.oalgocraft$closed));
                 }
             } else if (!ArchivePackIndex.isIgnorableDocumentationPath(relPath)) {
                 LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, relPath);
@@ -164,6 +172,7 @@ public abstract class JarContentsPackResourcesMixin {
 
     @Inject(method = "close", at = @At("HEAD"))
     private void oalgocraft$clearIndexOnClose(CallbackInfo ci) {
+        this.oalgocraft$closed.set(true);
         this.oalgocraft$clientIndex = null;
         this.oalgocraft$dataIndex = null;
         StripedZipFilePool.closeArchive(this.contents.getPrimaryPath());

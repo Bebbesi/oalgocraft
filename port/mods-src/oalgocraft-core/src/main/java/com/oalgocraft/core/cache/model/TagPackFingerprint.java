@@ -1,5 +1,6 @@
 package com.oalgocraft.core.cache.model;
 
+import com.oalgocraft.core.resources.OalgoWorldgenPackFilter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
@@ -21,6 +22,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
@@ -29,6 +31,8 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Computes a strict SHA-256 fingerprint for a {@link ResourceManager}'s active pack stack
@@ -39,6 +43,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
  * invocations during a single reload share one fingerprint computation.
  */
 public final class TagPackFingerprint {
+    private static final Logger LOGGER = LoggerFactory.getLogger("oalgocraft-cache");
+    private static final Set<String> LOGGED_ERRORS = ConcurrentHashMap.newKeySet();
+    private static final int MAX_LOGGED_ERRORS = 64;
     private static final Map<ResourceManager, String> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
     private static final String[] NESTED_PATH_FIELDS = {"zipFileAccess", "content", "contents", "jarContents"};
     private static final MethodType OBJECT_GETTER_TYPE = MethodType.methodType(Object.class, Object.class);
@@ -80,6 +87,8 @@ public final class TagPackFingerprint {
         try (Stream<PackResources> packs = resourceManager.listPacks()) {
             packs.forEach(pack -> hashPack(md, pack));
         } catch (Throwable ex) {
+            logOnce("listPacks:" + ex.getClass().getName(),
+                    "[oalgocraft-cache] TagPackFingerprint listPacks fallback: {}", ex.toString());
             // Fallback: non-cacheable dynamic manager
             updateUtf(md, "FALLBACK:" + System.nanoTime());
         }
@@ -92,9 +101,19 @@ public final class TagPackFingerprint {
         return toHex16(md.digest());
     }
 
-    private static void hashPack(MessageDigest md, PackResources pack) {
+    static void hashPack(MessageDigest md, PackResources pack) {
+        if (pack == null) {
+            updateUtf(md, "PACK:NULL");
+            return;
+        }
+        if (pack instanceof OalgoWorldgenPackFilter.FilteringPackResources filtered) {
+            updateUtf(md, "FILTER");
+            updateLong(md, filtered.filterFlags());
+            hashPack(md, filtered.delegate());
+            return;
+        }
         updateUtf(md, "PACK");
-        updateUtf(md, pack.packId());
+        updateUtf(md, safePackId(pack));
         updateUtf(md, pack.getClass().getName());
 
         Path backingPath = tryExtractBackingPath(pack);
@@ -112,28 +131,82 @@ public final class TagPackFingerprint {
      */
     static void hashVirtualPack(MessageDigest md, PackResources pack) {
         boolean vanilla = pack instanceof VanillaPackResources;
+        String packId = safePackId(pack);
         try {
-            Set<String> namespaces = new TreeSet<>(pack.getNamespaces(PackType.SERVER_DATA));
+            Set<String> rawNamespaces = pack.getNamespaces(PackType.SERVER_DATA);
+            if (rawNamespaces == null) {
+                updateUtf(md, "NS:NULL");
+                return;
+            }
+            Set<String> namespaces = new TreeSet<>();
+            for (String ns : rawNamespaces) {
+                if (ns != null) {
+                    namespaces.add(ns);
+                }
+            }
             updateUtf(md, "NS:" + namespaces.size());
             for (String ns : namespaces) {
                 updateUtf(md, ns);
                 if (!vanilla) {
                     Map<String, IoSupplier<InputStream>> tags = new TreeMap<>();
-                    pack.listResources(PackType.SERVER_DATA, ns, "tags", (id, file) -> tags.put(id.toString(), file));
+                    try {
+                        pack.listResources(PackType.SERVER_DATA, ns, "tags", (id, file) -> {
+                            if (id != null) {
+                                tags.put(id.toString(), file);
+                            }
+                        });
+                    } catch (RuntimeException ex) {
+                        logOnce("list:" + packId + ":" + ns + ":" + ex.getClass().getName(),
+                                "[oalgocraft-cache] TagPackFingerprint listResources failed for pack '{}' ({}) ns='{}': {}",
+                                packId, pack.getClass().getName(), ns, ex.toString());
+                        updateUtf(md, "TAGS:ERR:" + ex.getClass().getName());
+                        continue;
+                    }
                     updateLong(md, tags.size());
                     for (Map.Entry<String, IoSupplier<InputStream>> tag : tags.entrySet()) {
                         updateUtf(md, tag.getKey());
-                        try (InputStream in = tag.getValue().get()) {
+                        IoSupplier<InputStream> supplier = tag.getValue();
+                        if (supplier == null) {
+                            updateUtf(md, "TAG:NULL");
+                            continue;
+                        }
+                        try (InputStream in = supplier.get()) {
+                            if (in == null) {
+                                updateUtf(md, "TAG:STREAM_NULL");
+                                continue;
+                            }
                             byte[] content = in.readAllBytes();
                             updateLong(md, content.length);
                             md.update(content);
+                        } catch (IOException | RuntimeException ex) {
+                            logOnce("tag:" + packId + ":" + ex.getClass().getName(),
+                                    "[oalgocraft-cache] TagPackFingerprint failed reading '{}' in pack '{}' ({}): {}",
+                                    tag.getKey(), packId, pack.getClass().getName(), ex.toString());
+                            updateUtf(md, "TAG:ERR:" + ex.getClass().getName());
                         }
                     }
                 }
             }
-        } catch (Throwable ex) {
-            // Unknown content: never reuse a cache for it
-            updateUtf(md, "NS:ERR:" + System.nanoTime());
+        } catch (RuntimeException ex) {
+            logOnce("ns:" + packId + ":" + ex.getClass().getName(),
+                    "[oalgocraft-cache] TagPackFingerprint failed inspecting pack '{}' ({}): {}",
+                    packId, pack.getClass().getName(), ex.toString());
+            updateUtf(md, "NS:ERR:" + ex.getClass().getName());
+        }
+    }
+
+    private static String safePackId(PackResources pack) {
+        try {
+            String id = pack.packId();
+            return id != null ? id : pack.getClass().getName();
+        } catch (Throwable ignored) {
+            return pack.getClass().getName();
+        }
+    }
+
+    private static void logOnce(String key, String format, Object... args) {
+        if (LOGGED_ERRORS.size() < MAX_LOGGED_ERRORS && LOGGED_ERRORS.add(key)) {
+            LOGGER.info(format, args);
         }
     }
 
@@ -201,6 +274,7 @@ public final class TagPackFingerprint {
         MethodHandle primaryPathGetter = null;
         try {
             Method m = objClass.getMethod("getPrimaryPath");
+            m.setAccessible(true);
             primaryPathGetter = lookup.unreflect(m).asType(OBJECT_GETTER_TYPE);
         } catch (Throwable ignored) {
             // Try fields

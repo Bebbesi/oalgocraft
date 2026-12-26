@@ -44,9 +44,16 @@ public final class ServerLevelDifficultyGuard {
             long inhabitedTime,
             FloatSupplier moonBrightnessSupplier
     ) {
-        float moonBrightness = fullChunkPresent && moonBrightnessSupplier != null
-                ? moonBrightnessSupplier.getAsFloat()
-                : 0.0F;
+        float moonBrightness = 0.0F;
+        if (fullChunkPresent && moonBrightnessSupplier != null) {
+            try {
+                moonBrightness = moonBrightnessSupplier.getAsFloat();
+            } catch (NullPointerException ignored) {
+                // ValueSampler.getDimensionValue reads non-volatile cachedTickValue twice while
+                // the Server thread calls invalidateTickCache().
+                moonBrightness = 0.0F;
+            }
+        }
         return resolveOffThreadDifficulty(difficulty, overworldClockTime, fullChunkPresent, inhabitedTime, moonBrightness);
     }
 

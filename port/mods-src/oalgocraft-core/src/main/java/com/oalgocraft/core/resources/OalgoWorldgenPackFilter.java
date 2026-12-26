@@ -446,6 +446,17 @@ public final class OalgoWorldgenPackFilter {
             return delegate.getMetadataSection(deserializer);
         }
 
+        public PackResources delegate() {
+            return delegate;
+        }
+
+        public int filterFlags() {
+            return (filterOalgoWorldgen ? 1 : 0)
+                    | (applyKubeFilters ? 2 : 0)
+                    | (filterMissingLegendaryMonstersSounds ? 4 : 0)
+                    | (filterLegacyDataMaps ? 8 : 0);
+        }
+
         @Override
         public void close() {
             delegate.close();

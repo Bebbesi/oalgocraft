@@ -210,4 +210,34 @@ class CraftingConflictManagerTest {
         assertEquals("Mystery Relic [Sealed]",
                 CraftingConflictManager.formatOutputLabel("Mystery Relic", true, 0));
     }
+
+    @Test
+    void collectSafeMatchesSkipsThrowingRecipeAndKeepsValidMatches() {
+        List<String> candidates = List.of("mod:good_before", "enderio:bad_recipe", "mod:good_after");
+        List<String> failed = new java.util.ArrayList<>();
+
+        List<String> matched = CraftingConflictManager.collectSafeMatches(
+                candidates,
+                id -> {
+                    if ("enderio:bad_recipe".equals(id)) {
+                        throw new IllegalArgumentException("Expected stack to be non-empty.");
+                    }
+                    return id.startsWith("mod:good_");
+                },
+                id -> id,
+                (id, ex) -> failed.add(id + ":" + ex.getClass().getSimpleName()));
+
+        assertEquals(List.of("mod:good_before", "mod:good_after"), matched);
+        assertEquals(List.of("enderio:bad_recipe:IllegalArgumentException"), failed);
+    }
+
+    @Test
+    void failureLogRateLimiterSuppressesStormAndReArmsAfterCooldown() {
+        var timestamps = new java.util.concurrent.ConcurrentHashMap<String, Long>();
+        assertTrue(CraftingConflictManager.shouldLogWarning(timestamps, "k", 1_000L, 30_000L));
+        assertFalse(CraftingConflictManager.shouldLogWarning(timestamps, "k", 1_500L, 30_000L));
+        assertFalse(CraftingConflictManager.shouldLogWarning(timestamps, "k", 30_999L, 30_000L));
+        assertTrue(CraftingConflictManager.shouldLogWarning(timestamps, "k", 31_000L, 30_000L));
+        assertTrue(CraftingConflictManager.shouldLogWarning(timestamps, "other", 31_100L, 30_000L));
+    }
 }
