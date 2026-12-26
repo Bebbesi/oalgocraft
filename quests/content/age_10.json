@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 170
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_10",
+            "minecraft:item_model": "oalgocraft:age_book_10"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a10_field_kit"
+        "a10_signature_material"
       ],
       "icon": "oalgocraft:irradiated_hoe",
       "tasks": [
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Atomica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a la lega irradiata ripaga subito tra centrali a fissione e avamposti dell'End."
+        "Automatizzare i flussi legati alla lega irradiata ripaga subito tra centrali a fissione e avamposti dell'End."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -794,8 +803,8 @@
     },
     {
       "key": "a10_step_steel_casing",
-      "title": "Make a steel casing",
-      "title_it": "Crea un involucro d'acciaio",
+      "title": "Make 2 steel casings",
+      "title_it": "Crea 2 involucri d'acciaio",
       "subtitle": "Step 3/5 · Atomic Age",
       "subtitle_it": "Passo 3/5 · Età Atomica",
       "description": [
@@ -815,8 +824,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Make a steel casing",
-          "title_it": "Crea un involucro d'acciaio",
+          "title": "Make 2 steel casings",
+          "title_it": "Crea 2 involucri d'acciaio",
           "item": "mekanism:steel_casing",
           "count": 2
         }
@@ -1007,11 +1016,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Irradiated alloy and containment systems power atomic engineering.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

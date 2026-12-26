@@ -1,0 +1,58 @@
+---
+navigation:
+  title: Create Automation & Rails
+  parent: index.md
+  position: 40
+  icon: create:track
+item_ids:
+  - create:crushing_wheel
+  - create:mechanical_crafter
+  - create:steam_engine
+  - create:fluid_tank
+  - create:andesite_funnel
+  - create:brass_funnel
+  - create:track
+  - create:track_station
+  - create:rotation_speed_controller
+  - createoreexcavation:drilling_machine
+  - createdieselgenerators:diesel_engine
+---
+
+# 4. Create Automation & Rails
+
+Once Brass is flowing, **Create** explodes into full factory engineering: infinite ore drilling, bulk smelting/washing, steam boilers, logistics routing, and cross-biome trains.
+
+## High-Output Kinetics & Processing
+
+- **Steam Boilers:** Build a multiblock tower of <ItemLink id="create:fluid_tank" />s heated by Blaze Burners, pump water in, and bolt on <ItemLink id="create:steam_engine" />s for thousands of Stress Units!
+- **Speed Control:** Pair a <ItemLink id="create:rotation_speed_controller" /> with a Large Cogwheel to dial any exact RPM from 1 to 256. Monitor networks with <ItemLink id="create:speedometer" /> and <ItemLink id="create:stressometer" />.
+- **Bulk Processing:** Place an <ItemLink id="create:encased_fan" /> behind **water** (bulk washing raw ores for nuggets!), **lava** (bulk smelting), or **soul fire** (haunting).
+- **Mechanical Crafters & Crushing Wheels:** Assemble a **3×5 grid** of <ItemLink id="create:mechanical_crafter" />s to craft massive <ItemLink id="create:crushing_wheel" />s for peak ore-crushing yields.
+
+<RecipeFor id="create:rotation_speed_controller" />
+
+## Smart Logistics & Trains
+
+- Use <ItemLink id="create:andesite_funnel" /> and <ItemLink id="create:brass_funnel" /> (filterable!) alongside <ItemLink id="create:belt_connector" />s and <ItemLink id="create:mechanical_arm" />s to route resources cleanly into Item Vaults.
+- Explore **Create's logistics blocks** (<ItemLink id="create:packager" />, <ItemLink id="create:stock_link" />) for factory-wide package requests!
+- Lay <ItemLink id="create:track" />, place a <ItemLink id="create:track_station" />, attach <ItemLink id="create:controls" /> to a superglued train, and decorate routes with **Steam 'n' Rails** (<ItemLink id="railways:semaphore" />).
+
+## Create Addons Worth Checking
+
+- **Create Ore Excavation:** Survey infinite deep veins and drop a <ItemLink id="createoreexcavation:drilling_machine" /> for endless copper, iron, zinc, and gold!
+- **Create Diesel Generators:** Distill crude oil into fuel for compact <ItemLink id="createdieselgenerators:diesel_engine" /> torque.
+
+<ItemGrid>
+  <ItemIcon id="create:steam_engine" />
+  <ItemIcon id="create:rotation_speed_controller" />
+  <ItemIcon id="create:crushing_wheel" />
+  <ItemIcon id="create:brass_funnel" />
+  <ItemIcon id="create:track_station" />
+  <ItemIcon id="create:packager" />
+  <ItemIcon id="createoreexcavation:drilling_machine" />
+  <ItemIcon id="createdieselgenerators:diesel_engine" />
+</ItemGrid>
+
+## Next Step
+
+Build classic brick multiblocks and compressed-air crafting in [Immersive Engineering & Air](05_immersive_engineering_and_air.md).
