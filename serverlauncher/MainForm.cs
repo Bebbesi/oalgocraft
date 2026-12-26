@@ -1253,6 +1253,9 @@ public sealed class MainForm : Form
                         }
                         else
                         {
+                            // Clean shutdown marker ('Clearing ModLoader') with no crash report means an intentional
+                            // /stop (e.g. run in-game by an OP) wedged during teardown; do not count it as a crash.
+                            _userRequestedStop = true;
                             AppendLog($"[Watchdog] Server JVM still alive {cleanDeadlineSec}s after 'Clearing ModLoader' (stuck non-daemon mod threads) — force-terminating cleanly.");
                         }
                         try { _server.ForceStop(); } catch { }
@@ -1717,6 +1720,8 @@ public sealed class MainForm : Form
                     _restartAfterExit = false;
                     _watchdogAutoRestart = false;
                     await Task.Delay(1800);
+                    if (IsDisposed || Disposing || _closeAfterStop)
+                        return;
                     await StartServerAsync(resetCrashLoop: !keepCrashHistory);
                 }
             }
