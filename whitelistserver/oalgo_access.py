@@ -2,10 +2,10 @@
 """OalgoCraft access server: launcher accounts, the player whitelist and a small admin panel.
 
 One file, Python 3.9+ standard library only, about 15-20 MB of RAM. It listens on one port (6767) for both:
-  * the launcher API  (/api/register, /api/login, /api/me, /api/logout), JSON over HTTPS;
-  * the admin panel   (/admin), HTML forms, no JavaScript: the whitelist, and the mod files in a
-    Cloudflare R2 bucket (/admin/files: upload .jar files, list and delete them). Uploads are
-    streamed to disk, never held in memory.
+  * the launcher API  (/api/register, /api/login, /api/me, /api/mods, /api/logout), JSON over HTTPS;
+  * the admin panel   (/admin), HTML forms with one tiny autosave script (/admin.js): the whitelist,
+    and the mod files in a Cloudflare R2 bucket (/admin/files: upload .jar files, list and delete them).
+    Uploads are streamed to disk, never held in memory.
 
 Run:  python3 oalgo_access.py              (first start prints the one-time admin login)
       python3 oalgo_access.py --reset-admin (forgot the admin login: makes a new one-time login)
