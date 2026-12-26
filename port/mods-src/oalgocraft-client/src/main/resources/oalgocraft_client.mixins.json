@@ -55,6 +55,7 @@
     "AdAstraSuitTankAccessor",
     "AdAstraTooltipsMixin",
     "VulkanGpuSurfaceMixin",
+    "CubeMapPreloadMixin",
     "OalgoLoadingOverlayMixin",
     "LanguageSelectScreenMixin",
     "DhNearRingPriorityMixin",
