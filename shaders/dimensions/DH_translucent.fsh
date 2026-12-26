@@ -309,8 +309,10 @@ void main() {
 				BackgroundReflection = skyCloudsFromTex(mat3(gbufferModelViewInverse) * reflectedVector, colortex4).rgb / 1200.0; 
 			#endif
 
-			#if defined WATER_SUN_SPECULAR && defined OVERWORLD_SHADER
+			#ifdef OVERWORLD_SHADER
+			#ifdef WATER_SUN_SPECULAR
 				SunReflection = (DirectLightColor * Shadows) * GGX(normalize(normals), -normalize(viewPos), normalize(WsunVec2), roughness, f0) * (1.0-Reflections.a);
+			#endif
 			#endif
 
 			Reflections_Final = mix(FinalColor, mix(BackgroundReflection, Reflections.rgb, Reflections.a), fresnel);
