@@ -22,6 +22,15 @@ public abstract class ModelManagerDedupCleanupMixin {
         ValueInterner.beginResourceReloadWindow();
     }
 
+    @Inject(method = "lambda$loadBlockModels$2", at = @At("HEAD"), cancellable = true)
+    private static void oalgocraft$skipBlockModelLoadOnShutdown(
+            java.util.Map.Entry<?, ?> entry,
+            CallbackInfoReturnable<?> cir) {
+        if (StripedZipFilePool.isClientStopping()) {
+            cir.setReturnValue(null);
+        }
+    }
+
     @Inject(method = "apply", at = @At("TAIL"))
     private void oalgocraft$clearModelDedupPools(CallbackInfo ci) {
         ModelDedupPools.clearAfterModelReload();

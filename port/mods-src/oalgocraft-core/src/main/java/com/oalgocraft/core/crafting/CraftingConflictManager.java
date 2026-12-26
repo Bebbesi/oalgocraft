@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -94,6 +95,9 @@ public final class CraftingConflictManager {
     private static final ConcurrentHashMap<MenuKey, String> SELECTED_RECIPES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<MenuKey, CraftingConflictPayload> LAST_SENT = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, String> MOD_DISPLAY_NAMES = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Long> FAILURE_LOG_TIMESTAMPS = new ConcurrentHashMap<>();
+    private static final long FAILURE_LOG_COOLDOWN_MS = 30_000L;
+    private static final int MAX_FAILURE_LOG_KEYS = 256;
 
     private CraftingConflictManager() {
     }
@@ -226,6 +230,7 @@ public final class CraftingConflictManager {
     static void clearAll() {
         SELECTED_RECIPES.clear();
         LAST_SENT.clear();
+        FAILURE_LOG_TIMESTAMPS.clear();
     }
 
     static int trackedSelectionCount() {
@@ -465,8 +470,22 @@ public final class CraftingConflictManager {
         }
 
         RecipeMap recipeMap = level.recipeAccess().recipeMap();
-        List<RecipeHolder<CraftingRecipe>> matching =
-                recipeMap.getRecipesFor(RecipeType.CRAFTING, input, level).toList();
+        List<RecipeHolder<CraftingRecipe>> matching;
+        try {
+            matching = recipeMap.getRecipesFor(RecipeType.CRAFTING, input, level).toList();
+        } catch (RuntimeException e) {
+            logRecipeFailure("getRecipesFor:" + e.getClass().getName(),
+                    "[oalgocraft] Crafting recipe lookup failed for {} ({}); falling back to safe per-recipe matching",
+                    e.getMessage());
+            matching = collectSafeMatches(
+                    recipeMap.byType(RecipeType.CRAFTING),
+                    holder -> safeMatches(holder, input, level),
+                    CraftingConflictManager::recipeIdString,
+                    (id, ex) -> logRecipeFailure(
+                            "match:" + id,
+                            "[oalgocraft] Skipping failing crafting recipe match {} ({})",
+                            ex.getMessage()));
+        }
         if (matching.isEmpty()) {
             return new SelectionResult<>(List.of(), 0, null);
         }
@@ -500,12 +519,61 @@ public final class CraftingConflictManager {
                 preferredId);
     }
 
+    static <T> List<T> collectSafeMatches(
+            Iterable<T> candidates,
+            Predicate<T> matcher,
+            Function<T, String> idFn,
+            BiConsumer<String, RuntimeException> onFailure) {
+        if (candidates == null) {
+            return List.of();
+        }
+        List<T> matched = new ArrayList<>();
+        for (T candidate : candidates) {
+            if (candidate == null) {
+                continue;
+            }
+            try {
+                if (matcher.test(candidate)) {
+                    matched.add(candidate);
+                }
+            } catch (RuntimeException ex) {
+                if (onFailure != null) {
+                    String id = idFn != null ? idFn.apply(candidate) : String.valueOf(candidate);
+                    onFailure.accept(id, ex);
+                }
+            }
+        }
+        return matched;
+    }
+
+    static boolean shouldLogWarning(
+            ConcurrentHashMap<String, Long> timestamps, String key, long nowMs, long cooldownMs) {
+        if (timestamps.size() >= MAX_FAILURE_LOG_KEYS && !timestamps.containsKey(key)) {
+            timestamps.clear();
+        }
+        Long previous = timestamps.get(key);
+        if (previous != null && nowMs - previous < cooldownMs) {
+            return false;
+        }
+        timestamps.put(key, nowMs);
+        return true;
+    }
+
+    private static void logRecipeFailure(String key, String message, @Nullable String detail) {
+        if (shouldLogWarning(FAILURE_LOG_TIMESTAMPS, key, System.currentTimeMillis(), FAILURE_LOG_COOLDOWN_MS)) {
+            OalgoCraft.LOG.warn(message, key, detail);
+        }
+    }
+
     private static boolean safeMatches(RecipeHolder<CraftingRecipe> holder, CraftingInput input, ServerLevel level) {
         try {
             return holder.value().matches(input, level);
         } catch (RuntimeException e) {
-            OalgoCraft.LOG.debug("[oalgocraft] skipping failing recipe match {}: {}",
-                    recipeIdString(holder), e.getMessage());
+            String id = recipeIdString(holder);
+            logRecipeFailure(
+                    "match:" + id,
+                    "[oalgocraft] Skipping failing crafting recipe match {} ({})",
+                    e.getMessage());
             return false;
         }
     }

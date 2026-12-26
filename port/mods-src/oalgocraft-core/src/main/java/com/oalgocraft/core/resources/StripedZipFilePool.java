@@ -37,18 +37,59 @@ public final class StripedZipFilePool {
 
     private static final ConcurrentHashMap<Path, StripeSet> POOL = new ConcurrentHashMap<>(64);
     private static final ConcurrentHashMap<Path, Boolean> ELIGIBLE = new ConcurrentHashMap<>(256);
+    private static final AtomicBoolean CLIENT_STOPPING = new AtomicBoolean();
 
     private StripedZipFilePool() {}
 
+    /**
+     * Marks the client process as shutting down so in-flight model/blockstate/item reload workers
+     * exit quietly instead of hitting closed {@link ZipFile} archives and spamming error logs.
+     */
+    public static void markClientStopping() {
+        CLIENT_STOPPING.set(true);
+    }
+
+    public static boolean isClientStopping() {
+        return CLIENT_STOPPING.get();
+    }
+
+    static void resetClientStoppingForTest() {
+        CLIENT_STOPPING.set(false);
+    }
+
+    public static boolean isZipFileClosedException(Throwable error) {
+        Throwable cur = error;
+        int depth = 0;
+        while (cur != null && depth < 8) {
+            if (cur instanceof ArchiveClosedException) {
+                return true;
+            }
+            if (cur instanceof IllegalStateException) {
+                String msg = cur.getMessage();
+                if (msg != null && msg.contains("zip file closed")) {
+                    return true;
+                }
+            }
+            cur = cur.getCause();
+            depth++;
+        }
+        return false;
+    }
+
     public static IoSupplier<InputStream> createSupplier(
             Path jarPath, String entryPath, IoSupplier<InputStream> fallback) {
+        return createSupplier(jarPath, entryPath, fallback, null);
+    }
+
+    public static IoSupplier<InputStream> createSupplier(
+            Path jarPath, String entryPath, IoSupplier<InputStream> fallback, AtomicBoolean packClosed) {
         if (!OalgoPerfFlags.STRIPED_ZIP_READS || jarPath == null || entryPath == null) {
             return fallback;
         }
         if (!isEligibleArchive(jarPath)) {
             return fallback;
         }
-        return () -> openEntry(jarPath, entryPath, fallback);
+        return () -> openEntry(jarPath, entryPath, fallback, packClosed);
     }
 
     static boolean isEligibleArchive(Path jarPath) {
@@ -68,10 +109,20 @@ public final class StripedZipFilePool {
 
     static InputStream openEntry(Path jarPath, String entryPath, IoSupplier<InputStream> fallback)
             throws IOException {
+        return openEntry(jarPath, entryPath, fallback, null);
+    }
+
+    static InputStream openEntry(
+            Path jarPath, String entryPath, IoSupplier<InputStream> fallback, AtomicBoolean packClosed)
+            throws IOException {
+        if (packClosed != null && packClosed.get()) {
+            throw new ArchiveClosedException("Archive closed: " + entryPath);
+        }
         int stripe = (int) (Thread.currentThread().threadId() & (STRIPES - 1));
-        if (stripe == 0) {
-            // Stripe 0 uses the pack's own primary ZipFile to avoid opening a duplicate handle.
-            return fallback.get();
+        if (stripe == 0 || CLIENT_STOPPING.get()) {
+            // Stripe 0 uses the pack's own primary ZipFile to avoid opening a duplicate handle;
+            // during client shutdown, do not open new stripe handles.
+            return openFallbackSafely(entryPath, fallback, packClosed);
         }
         StripeSet set = POOL.computeIfAbsent(jarPath, StripeSet::new);
         StripeHandle handle = set.getOrOpen(stripe);
@@ -94,7 +145,33 @@ public final class StripedZipFilePool {
                 }
             }
         }
-        return fallback.get();
+        return openFallbackSafely(entryPath, fallback, packClosed);
+    }
+
+    private static InputStream openFallbackSafely(
+            String entryPath, IoSupplier<InputStream> fallback, AtomicBoolean packClosed)
+            throws IOException {
+        if (packClosed != null && packClosed.get()) {
+            throw new ArchiveClosedException("Archive closed: " + entryPath);
+        }
+        try {
+            return fallback.get();
+        } catch (IllegalStateException ex) {
+            if (isZipFileClosedException(ex)) {
+                throw new ArchiveClosedException("Archive closed: " + entryPath, ex);
+            }
+            throw ex;
+        }
+    }
+
+    public static final class ArchiveClosedException extends IOException {
+        ArchiveClosedException(String message) {
+            super(message);
+        }
+
+        ArchiveClosedException(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 
     public static void closeArchive(Path jarPath) {

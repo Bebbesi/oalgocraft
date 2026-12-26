@@ -75,4 +75,32 @@ final class ServerLevelDifficultyGuardTest {
         assertEquals(expected.getEffectiveDifficulty(), actual.getEffectiveDifficulty(), 1e-6F);
         assertEquals(expected.getSpecialMultiplier(), actual.getSpecialMultiplier(), 1e-6F);
     }
+
+    @Test
+    void offThreadMoonBrightnessNpeRaceFallsBackToZeroWithoutLosingInhabitedTime() {
+        DifficultyInstance actual = ServerLevelDifficultyGuard.resolveOffThreadDifficulty(
+                Difficulty.HARD,
+                240_000L,
+                true,
+                3_600_000L,
+                () -> {
+                    throw new NullPointerException("cachedTickValue cleared by invalidateTickCache");
+                }
+        );
+
+        DifficultyInstance expected = new DifficultyInstance(Difficulty.HARD, 240_000L, 3_600_000L, 0.0F);
+        assertEquals(expected.getDifficulty(), actual.getDifficulty());
+        assertEquals(expected.getEffectiveDifficulty(), actual.getEffectiveDifficulty(), 1e-6F);
+        assertEquals(expected.getSpecialMultiplier(), actual.getSpecialMultiplier(), 1e-6F);
+
+        assertThrows(IllegalStateException.class, () -> ServerLevelDifficultyGuard.resolveOffThreadDifficulty(
+                Difficulty.NORMAL,
+                240_000L,
+                true,
+                0L,
+                () -> {
+                    throw new IllegalStateException("non-NPE failure must propagate");
+                }
+        ));
+    }
 }

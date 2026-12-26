@@ -187,13 +187,81 @@ class TagModelCacheTest {
         assertNotEquals(fingerprint(file, "{\"a\":1}"), fingerprint(file, "{\"a\":2}"));
     }
 
+    @Test
+    void virtualPackErrorOrNullEntryRemainsDeterministicAndInvalidatesOnRecovery() {
+        Identifier file = Identifier.fromNamespaceAndPath("generated", "tags/item/broken.json");
+        String err1 = fingerprintWithTagError(file, new IllegalStateException("stale trie entry"));
+        String err2 = fingerprintWithTagError(file, new IllegalStateException("stale trie entry"));
+        assertEquals(err1, err2, "Unreadable virtual tag must not poison fingerprint with nanoTime");
+
+        String recovered = fingerprint(file, "{\"values\":[\"minecraft:stone\"]}");
+        assertNotEquals(err1, recovered, "Recovered tag content must invalidate previous error fingerprint");
+
+        String nullNs1 = fingerprintWithNullNamespaces();
+        String nullNs2 = fingerprintWithNullNamespaces();
+        assertEquals(nullNs1, nullNs2, "Null namespaces must yield a deterministic fingerprint");
+
+        String listErr1 = fingerprintWithListError(new IllegalStateException("list failure"));
+        String listErr2 = fingerprintWithListError(new IllegalStateException("list failure"));
+        assertEquals(listErr1, listErr2, "listResources error must not poison fingerprint with nanoTime");
+        assertNotEquals(listErr1, recovered);
+    }
+
+    @Test
+    void filteringPackUnwrapsDelegateAndTracksFilterFlags() {
+        Identifier file = Identifier.fromNamespaceAndPath("generated", "tags/item/filtered.json");
+        PackResources delegateA = virtualPack(file, () -> new ByteArrayInputStream("{\"a\":1}".getBytes(StandardCharsets.UTF_8)));
+        PackResources delegateB = virtualPack(file, () -> new ByteArrayInputStream("{\"a\":2}".getBytes(StandardCharsets.UTF_8)));
+
+        PackResources wrappedA1 = new com.oalgocraft.core.resources.OalgoWorldgenPackFilter.FilteringPackResources(delegateA);
+        PackResources wrappedA2 = new com.oalgocraft.core.resources.OalgoWorldgenPackFilter.FilteringPackResources(delegateA);
+        PackResources wrappedB = new com.oalgocraft.core.resources.OalgoWorldgenPackFilter.FilteringPackResources(delegateB);
+
+        assertEquals(hashPackHex(wrappedA1), hashPackHex(wrappedA2));
+        assertNotEquals(hashPackHex(wrappedA1), hashPackHex(wrappedB));
+    }
+
     private static String fingerprint(Identifier file, String content) {
+        return virtualHash(virtualPack(file, () -> new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8))));
+    }
+
+    private static String fingerprintWithTagError(Identifier file, RuntimeException error) {
+        return virtualHash(virtualPack(file, () -> {
+            throw error;
+        }));
+    }
+
+    private static String fingerprintWithNullNamespaces() {
         PackResources pack = (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(),
+                new Class<?>[]{PackResources.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "getNamespaces" -> null;
+                    case "packId" -> "null_ns";
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+        return virtualHash(pack);
+    }
+
+    private static String fingerprintWithListError(RuntimeException error) {
+        PackResources pack = (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(),
+                new Class<?>[]{PackResources.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "getNamespaces" -> Set.of("generated");
+                    case "listResources" -> {
+                        throw error;
+                    }
+                    case "packId" -> "list_err";
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+        return virtualHash(pack);
+    }
+
+    private static PackResources virtualPack(Identifier file, IoSupplier<InputStream> data) {
+        return (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(),
                 new Class<?>[]{PackResources.class}, (proxy, method, args) -> {
-                    IoSupplier<InputStream> data = () -> new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
                     switch (method.getName()) {
                         case "getNamespaces":
                             return Set.of("generated");
+                        case "packId":
+                            return "generated_pack";
                         case "getResource":
                             return args[1].equals(file) ? data : null;
                         case "listResources":
@@ -205,9 +273,22 @@ class TagModelCacheTest {
                             throw new UnsupportedOperationException(method.getName());
                     }
                 });
+    }
+
+    private static String virtualHash(PackResources pack) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             TagPackFingerprint.hashVirtualPack(md, pack);
+            return HexFormat.of().formatHex(md.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String hashPackHex(PackResources pack) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            TagPackFingerprint.hashPack(md, pack);
             return HexFormat.of().formatHex(md.digest());
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);

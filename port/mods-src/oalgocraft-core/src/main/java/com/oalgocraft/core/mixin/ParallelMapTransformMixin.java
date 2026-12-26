@@ -1,6 +1,7 @@
 package com.oalgocraft.core.mixin;
 
 import com.oalgocraft.core.perf.OalgoPerfFlags;
+import com.oalgocraft.core.perf.ParallelMapTransformHelper;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -42,15 +43,17 @@ public abstract class ParallelMapTransformMixin {
             return;
         }
 
-        final Object[] keys = new Object[size];
-        final Object[] values = new Object[size];
-        int idx = 0;
-        for (Map.Entry<K, U> entry : input.entrySet()) {
-            keys[idx] = entry.getKey();
-            values[idx] = entry.getValue();
-            idx++;
+        ParallelMapTransformHelper.EntrySnapshot snapshot = ParallelMapTransformHelper.snapshotEntries(input);
+        final int count = snapshot.count();
+        if (count == 0) {
+            cir.setReturnValue(CompletableFuture.completedFuture(Map.of()));
+            return;
         }
-        final int count = idx;
+        if (count <= 1 || count <= maxTasks) {
+            return;
+        }
+        final Object[] keys = snapshot.keys();
+        final Object[] values = snapshot.values();
         final Object[] outputs = new Object[count];
         final int batchSize = Mth.positiveCeilDiv(count, maxTasks);
         final int numBatches = Mth.positiveCeilDiv(count, batchSize);
