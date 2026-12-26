@@ -13,11 +13,11 @@ captureLatestLog = true
 #How often should a full backup be created if only modified files should be saved? This creates a full backup when x minutes are over and the next backup needs to be done. Once a year is default.
 # Default: 525960
 # Range: 1 ~ 5259600
-fullBackupTimer = 525960
+fullBackupTimer = 1440
 #The max amount of backup chains to keep.
 # Default: 10
 # Range: 1 ~ 32767
-backupChainsToKeep = 5
+backupChainsToKeep = 3
 #The time between two backups in minutes
 #5 = each 5 minutes
 #60 = each hour
@@ -37,7 +37,7 @@ sendMessages = true
 #The max size of storage the backup folder. If it takes more storage, old files will be deleted.
 #Needs to be written as <number><space><storage type>
 #Valid storage types: B, KB, MB, GB, TB
-maxDiskSize = "20 GB"
+maxDiskSize = "24 GB"
 #Used to define the output path.
 outputPath = "simplebackups"
 #Defines the backup format.
@@ -107,7 +107,7 @@ useTickCounter = false
 	#All files with paths matching this pattern will be skipped
 	#Example: '.*\.temp$' excludes all files ending with .temp
 	#Leave empty to disable regex-based file exclusion
-	ignored_files_regex = ""
+	ignored_files_regex = "(^|.*/)DistantHorizons\\.sqlite(-(wal|shm))?$"
 
 [mod_compat]
 	#Should backup notifications be sent to Discord by using mc2discord? (needs to be installed)
