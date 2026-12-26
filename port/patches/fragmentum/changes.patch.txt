@@ -1,0 +1,397 @@
+diff --git a/build.gradle b/build.gradle
+index 53c2648..205f472 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,5 +1,3 @@
+ plugins {
+-    id 'net.fabricmc.fabric-loom' version '1.16-SNAPSHOT' apply false
+-    id 'net.neoforged.moddev' version '2.0.141' apply false
+-    id 'dev.obscuria.hekate' version '1.2.0' apply false
+-}
+\ No newline at end of file
++    id 'net.neoforged.moddev' version '2.0.150' apply false
++}
+diff --git a/buildSrc/src/main/groovy/multiloader-common.gradle b/buildSrc/src/main/groovy/multiloader-common.gradle
+index 9df8554..468f6ec 100644
+--- a/buildSrc/src/main/groovy/multiloader-common.gradle
++++ b/buildSrc/src/main/groovy/multiloader-common.gradle
+@@ -24,10 +24,6 @@ repositories {
+         }
+         filter { includeGroupAndSubgroups('org.spongepowered') }
+     }
+-    maven {
+-        name = "ObscuriaLocal"
+-        url = uri("/Users/obscuria/Modding/maven")
+-    }
+     maven {
+         name = "Obscuria"
+         url = "https://raw.githubusercontent.com/ObscuriaLithium/modding/main/maven/"
+@@ -143,9 +139,6 @@ publishing {
+         }
+     }
+     repositories {
+-        maven {
+-            name = 'ObscuriaMaven'
+-            url = uri('/Users/obscuria/Modding/maven')
+-        }
++        mavenLocal()
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/dev/obscuria/fragmentum/common/FragmentumLayer.java b/common/src/main/java/dev/obscuria/fragmentum/common/FragmentumLayer.java
+index 09c44c8..29f550d 100644
+--- a/common/src/main/java/dev/obscuria/fragmentum/common/FragmentumLayer.java
++++ b/common/src/main/java/dev/obscuria/fragmentum/common/FragmentumLayer.java
+@@ -20,6 +20,7 @@ import java.nio.file.Path;
+ import java.util.List;
+ import java.util.Optional;
+ import java.util.function.Consumer;
++import java.util.stream.Stream;
+ 
+ @UtilityClass
+ @ApiStatus.Internal
+@@ -90,13 +91,13 @@ public final class FragmentumLayer {
+     public record ResourcesSupplier(Path root) implements Pack.ResourcesSupplier {
+ 
+         @Override
+-        public PackResources openPrimary(PackLocationInfo info) {
++        public PackMetadataResources openMetadata(PackLocationInfo info) {
+             return new Resources(info, root);
+         }
+ 
+         @Override
+-        public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
+-            return new Resources(info, root);
++        public Stream<PackResources> openResources(PackLocationInfo info, Pack.Metadata metadata) {
++            return Stream.of(new Resources(info, root));
+         }
+     }
+ }
+diff --git a/common/src/main/java/dev/obscuria/fragmentum/v2/core/common/richtext/_RichTextTags.java b/common/src/main/java/dev/obscuria/fragmentum/v2/core/common/richtext/_RichTextTags.java
+index 8b67a33..64e6fd0 100644
+--- a/common/src/main/java/dev/obscuria/fragmentum/v2/core/common/richtext/_RichTextTags.java
++++ b/common/src/main/java/dev/obscuria/fragmentum/v2/core/common/richtext/_RichTextTags.java
+@@ -5,7 +5,7 @@ import dev.obscuria.fragmentum.v2.api.common.Color;
+ import dev.obscuria.fragmentum.v2.api.common.richtext.ChromaPresets;
+ import dev.obscuria.fragmentum.v2.api.common.richtext.RichTextContext;
+ import dev.obscuria.fragmentum.v2.api.common.richtext.RichTextTag;
+-import net.minecraft.ChatFormatting;
++import net.minecraft.network.chat.TextColor;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import java.util.HashMap;
+@@ -97,9 +97,9 @@ public final class _RichTextTags {
+ 
+         private @Nullable Color resolveColor(String arg) {
+             if (arg.startsWith("#")) return Color.parse(arg);
+-            @Nullable var named = ChatFormatting.getByName(arg);
+-            if (named != null && named.getColor() != null) return Color.packedRGB(named.getColor());
+-            return null;
++            return TextColor.parseColor(arg).result()
++                    .map(textColor -> Color.packedRGB(textColor.getValue()))
++                    .orElse(null);
+         }
+     }
+ 
+diff --git a/common/src/main/resources/fragmentum.mixins.json b/common/src/main/resources/fragmentum.mixins.json
+index 8f7a615..e0847b2 100644
+--- a/common/src/main/resources/fragmentum.mixins.json
++++ b/common/src/main/resources/fragmentum.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "dev.obscuria.fragmentum.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "MixinMinecraftServer",
+     "MixinServerPacksSource"
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+index 52854ec..3f43988 100644
+--- a/common/src/main/resources/pack.mcmeta
++++ b/common/src/main/resources/pack.mcmeta
+@@ -1,6 +1,7 @@
+ {
+     "pack": {
+         "description": "${mod_name}",
+-        "pack_format": 8
++        "min_format": 104,
++        "max_format": 129
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/gradle.properties b/gradle.properties
+index b43c6b0..0d9817f 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -27,11 +27,11 @@ description=The lightweight framework for the Obscuria Collection cross-platform
+ credits=
+ 
+ # Common
+-minecraft_version=26.1
+-minecraft_version_range=[26.1, 26.2)
+-neo_form_version=26.1-1
+-config_version=26.1.4
+-yacl_version=3.9.3
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neo_form_version=26.4-1
++config_version=26.4.4
++yacl_version=3.9.12
+ 
+ # Fabric
+ fabric_version=0.144.0+26.1
+@@ -39,7 +39,7 @@ fabric_loader_version=0.18.4
+ fabric_modmenu_version=18.0.0-beta.1
+ 
+ # NeoForge
+-neoforge_version=26.1.0.1-beta
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Gradle
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index dbc3ce4..c61a118 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.0-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index 2794fd5..b4a365a 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -1,7 +1,6 @@
+ plugins {
+     id 'multiloader-loader'
+     id 'net.neoforged.moddev'
+-    id 'dev.obscuria.hekate'
+ }
+ 
+ apply from: 'dependencies.gradle'
+@@ -59,12 +58,3 @@ sourceSets.configureEach {
+         }
+     }
+ }
+-
+-modrinth {
+-    autoAddDependsOn = false
+-}
+-
+-hekate {
+-    metadata = uri(metadata_lookup)
+-    minecraftVersions = ['26.1', '26.1.1', '26.1.2']
+-}
+\ No newline at end of file
+diff --git a/neoforge/dependencies.gradle b/neoforge/dependencies.gradle
+index 5d714da..b5e7de4 100644
+--- a/neoforge/dependencies.gradle
++++ b/neoforge/dependencies.gradle
+@@ -1,4 +1,5 @@
+ dependencies {
++    api("dev.isxander:yet-another-config-lib:${yacl_version}+${minecraft_version}-neoforge")
+     jarJar("dev.isxander:yet-another-config-lib:${yacl_version}+${minecraft_version}-neoforge")
+     //jarJar('com.github.FiguraMC.luaj:luaj-core:3.0.8-figura')
+     //jarJar('com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura')
+diff --git a/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeClientRegistrar.java b/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeClientRegistrar.java
+index 1a2b2a7..a6ad491 100644
+--- a/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeClientRegistrar.java
++++ b/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeClientRegistrar.java
+@@ -4,18 +4,21 @@ import dev.obscuria.fragmentum.neoforge.NeoForgeFragmentum;
+ import dev.obscuria.fragmentum.v2.api.client.ClientRegistrar;
+ import dev.obscuria.fragmentum.v2.api.common.registry.*;
+ import net.minecraft.client.color.block.BlockTintSource;
++import net.minecraft.client.core.registries.ClientRegistries;
+ import net.minecraft.client.model.geom.ModelLayerLocation;
+ import net.minecraft.client.particle.ParticleProvider;
++import net.minecraft.client.particle.ParticleResources;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.core.particles.ParticleOptions;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ import java.util.Arrays;
+ import java.util.List;
+@@ -23,23 +26,31 @@ import java.util.List;
+ public record NeoForgeClientRegistrar(String modId) implements ClientRegistrar {
+ 
+     @Override public <T extends Entity> void registerEntityRenderer(DeferredEntity<T> entity, EntityRendererProvider<T> provider) {
+-        NeoForgeFragmentum.addListener(modId, (final EntityRenderersEvent.RegisterRenderers event) ->
+-                event.registerEntityRenderer(entity.get(), provider));
++        NeoForgeFragmentum.addListener(modId, (final RegisterEvent event) ->
++                event.register(ClientRegistries.ENTITY_RENDERER,
++                        BuiltInRegistries.ENTITY_TYPE.getKey(entity.get()),
++                        () -> provider));
+     }
+ 
+     @Override public <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(DeferredBlockEntity<T> entity, BlockEntityRendererProvider<T, S> provider) {
+-        NeoForgeFragmentum.addListener(modId, (final EntityRenderersEvent.RegisterRenderers event) ->
+-                event.registerBlockEntityRenderer(entity.get(), provider));
++        NeoForgeFragmentum.addListener(modId, (final RegisterEvent event) ->
++                event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
++                        BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.get()),
++                        () -> provider));
+     }
+ 
+     @Override public <T extends ParticleOptions> void registerParticleRenderer(DeferredParticle<T> particle, ParticleProvider<T> provider) {
+-        NeoForgeFragmentum.addListener(modId, (final RegisterParticleProvidersEvent event) ->
+-                event.registerSpecial(particle.get(), provider));
++        NeoForgeFragmentum.addListener(modId, (final RegisterEvent event) ->
++                event.register(ClientRegistries.PARTICLE_PROVIDER,
++                        BuiltInRegistries.PARTICLE_TYPE.getKey(particle.get()),
++                        () -> provider));
+     }
+ 
+     @Override public <T extends ParticleOptions> void registerTexturedParticleRenderer(DeferredParticle<T> particle, TexturedParticleProvider<T> provider) {
+-        NeoForgeFragmentum.addListener(modId, (final RegisterParticleProvidersEvent event) ->
+-                event.registerSpriteSet(particle.get(), provider::create));
++        NeoForgeFragmentum.addListener(modId, (final RegisterEvent event) ->
++                event.register(ClientRegistries.PARTICLE_PROVIDER,
++                        BuiltInRegistries.PARTICLE_TYPE.getKey(particle.get()),
++                        () -> ParticleResources.instantiateSpriteParticleRegistration(particle.get(), provider::create)));
+     }
+ 
+     @Override public void registerModelLayer(ModelLayerLocation location, ModelLayerProvider provider) {
+diff --git a/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeRegistrar.java b/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeRegistrar.java
+index 4343294..79c6fc3 100644
+--- a/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeRegistrar.java
++++ b/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/registry/NeoForgeRegistrar.java
+@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
++import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ import net.neoforged.neoforge.registries.NewRegistryEvent;
+ import net.neoforged.neoforge.registries.RegistryBuilder;
+@@ -68,18 +68,18 @@ public record NeoForgeRegistrar(String modId) implements Registrar {
+     }
+ 
+     @Override public <T> void createDataRegistry(ResourceKey<Registry<T>> registryKey, Supplier<Codec<T>> codec) {
+-        NeoForgeFragmentum.addListener(modId, (final DataPackRegistryEvent.NewRegistry event) ->
+-                event.dataPackRegistry(registryKey, codec.get()));
++        NeoForgeFragmentum.addListener(modId, (final NewDatapackRegistryEvent event) ->
++                event.worldRegistry(registryKey, codec.get()));
+     }
+ 
+     @Override public <T> void createSyncedDataRegistry(ResourceKey<Registry<T>> registryKey, Supplier<Codec<T>> codec) {
+-        NeoForgeFragmentum.addListener(modId, (final DataPackRegistryEvent.NewRegistry event) ->
+-                event.dataPackRegistry(registryKey, codec.get(), codec.get()));
++        NeoForgeFragmentum.addListener(modId, (final NewDatapackRegistryEvent event) ->
++                event.worldRegistry(registryKey, codec.get(), codec.get()));
+     }
+ 
+     @Override public <T> void createSyncedDataRegistry(ResourceKey<Registry<T>> registryKey, Supplier<Codec<T>> codec, Supplier<Codec<T>> networkCodec) {
+-        NeoForgeFragmentum.addListener(modId, (final DataPackRegistryEvent.NewRegistry event) ->
+-                event.dataPackRegistry(registryKey, codec.get(), networkCodec.get()));
++        NeoForgeFragmentum.addListener(modId, (final NewDatapackRegistryEvent event) ->
++                event.worldRegistry(registryKey, codec.get(), networkCodec.get()));
+     }
+ 
+     @Override public void registerAttributes(DeferredEntity<? extends LivingEntity> entity, AttributeSupplier.Builder builder) {
+diff --git a/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/service/NeoForgeConfigService.java b/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/service/NeoForgeConfigService.java
+index 5789032..11a5954 100644
+--- a/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/service/NeoForgeConfigService.java
++++ b/neoforge/src/main/java/dev/obscuria/fragmentum/neoforge/service/NeoForgeConfigService.java
+@@ -16,12 +16,12 @@ public final class NeoForgeConfigService implements ConfigService {
+ 
+     @Override public void registerCommon(String modId, String fileName, ModConfigSpec.Builder builder) {
+         var container = ModLoadingContext.get().getActiveContainer();
+-        container.registerConfig(ModConfig.Type.COMMON, builder.build(), fileName);
++        container.registerConfig(ModConfig.Type.LOCAL, builder.build(), fileName);
+     }
+ 
+     @Override public void registerServer(String modId, String fileName, ModConfigSpec.Builder builder) {
+         var container = ModLoadingContext.get().getActiveContainer();
+-        container.registerConfig(ModConfig.Type.SERVER, builder.build(), fileName);
++        container.registerConfig(ModConfig.Type.SYNCED, builder.build(), fileName);
+     }
+ 
+     private NeoForgeConfigService() {}
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index f470f3a..7800913 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -30,6 +30,6 @@ side = "BOTH"
+ [[dependencies.${mod_id}]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[${neoforge_version},)"
++versionRange = "[26.4,)"
+ ordering = "NONE"
+ side = "BOTH"
+diff --git a/neoforge/src/main/resources/fragmentum.neoforge.mixins.json b/neoforge/src/main/resources/fragmentum.neoforge.mixins.json
+index d745f10..e2e2100 100644
+--- a/neoforge/src/main/resources/fragmentum.neoforge.mixins.json
++++ b/neoforge/src/main/resources/fragmentum.neoforge.mixins.json
+@@ -2,14 +2,13 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "dev.obscuria.fragmentum.neoforge.mixin",
+-  "compatibilityLevel": "JAVA_21",
+-  "mixins": [
+-    "client.MixinClientTooltipComponentManager"
+-  ],
++  "compatibilityLevel": "JAVA_25",
++  "mixins": [],
+   "client": [
++    "client.MixinClientTooltipComponentManager"
+   ],
+   "server": [],
+   "injectors": {
+     "defaultRequire": 1
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/settings.gradle b/settings.gradle
+index fd81fd4..215ed6b 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -2,25 +2,6 @@ pluginManagement {
+     repositories {
+         gradlePluginPortal()
+         mavenCentral()
+-        exclusiveContent {
+-            forRepository {
+-                maven {
+-                    name = 'Fabric'
+-                    url = uri('https://maven.fabricmc.net')
+-                }
+-            }
+-            filter {
+-                includeGroupAndSubgroups('net.fabricmc')
+-            }
+-        }
+-        maven {
+-            name = 'ObscuriaLocal'
+-            url = uri('/Users/obscuria/Modding/maven')
+-        }
+-        maven {
+-            name = 'Obscuria'
+-            url = 'https://raw.githubusercontent.com/ObscuriaLithium/modding/main/maven/'
+-        }
+     }
+ }
+ 
+@@ -30,5 +11,4 @@ plugins {
+ 
+ rootProject.name = 'fragmentum'
+ include('common')
+-include('fabric')
+ include('neoforge')
