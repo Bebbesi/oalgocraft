@@ -136,8 +136,81 @@ class SeedGenGpuFallbackGuardTest {
         assertEquals(0, disables.get());
     }
 
+    public static final class FakeGpuSelfTest {
+        private static volatile Boolean passed = null;
+
+        static void reset() {
+            passed = null;
+        }
+
+        static Boolean result() {
+            return passed;
+        }
+    }
+
     @Test
     void seedGenEnabledDefaultsFalseWhenClassMissing() {
         assertFalse(SeedGenBiomeInitHelper.isSeedGenEnabled());
+    }
+
+    @Test
+    void identifiesVulkanBackendNamesCaseInsensitively() {
+        assertTrue(SeedGenGpuFallbackGuard.isVulkanBackendName("Vulkan"));
+        assertTrue(SeedGenGpuFallbackGuard.isVulkanBackendName("vulkan"));
+        assertTrue(SeedGenGpuFallbackGuard.isVulkanBackendName("RenderPearl Vulkan"));
+        assertFalse(SeedGenGpuFallbackGuard.isVulkanBackendName("OpenGL"));
+        assertFalse(SeedGenGpuFallbackGuard.isVulkanBackendName(""));
+        assertFalse(SeedGenGpuFallbackGuard.isVulkanBackendName(null));
+    }
+
+    @Test
+    void skipsSelfTestOnVulkanOrMissingOrZeroedUnknownGlCapsOnly() {
+        // Explicit Vulkan backend skips even before GlCapabilities is initialized
+        assertTrue(SeedGenGpuFallbackGuard.shouldSkipSelfTest(() -> true, () -> false));
+
+        // Non-Vulkan with missing/unusable GL context skips
+        FakeGlCapabilities.usable = false;
+        FakeGlCapabilities.instance = null;
+        assertTrue(SeedGenGpuFallbackGuard.isMissingOrZeroedUnknownGlCapabilities(FakeGlCapabilities.class));
+        assertTrue(SeedGenGpuFallbackGuard.shouldSkipSelfTest(
+                () -> false, () -> SeedGenGpuFallbackGuard.isMissingOrZeroedUnknownGlCapabilities(FakeGlCapabilities.class)));
+
+        // Non-Vulkan before GlCapabilities.instance is populated must NOT skip
+        FakeGlCapabilities.usable = true;
+        FakeGlCapabilities.instance = null;
+        assertFalse(SeedGenGpuFallbackGuard.isMissingOrZeroedUnknownGlCapabilities(FakeGlCapabilities.class));
+
+        // Blaze3D Vulkan zeroed all-unknown GlCapabilities snapshot skips
+        FakeGlCapabilities.instance = new FakeGlCapabilities(0, "unknown", "unknown", "unknown");
+        assertTrue(SeedGenGpuFallbackGuard.isMissingOrZeroedUnknownGlCapabilities(FakeGlCapabilities.class));
+
+        // Genuine old OpenGL GPU without compute shaders must NOT be skipped as Vulkan
+        FakeGlCapabilities.instance = new FakeGlCapabilities(0, "Intel", "Intel UHD Graphics 630", "3.3.0");
+        assertFalse(SeedGenGpuFallbackGuard.isMissingOrZeroedUnknownGlCapabilities(FakeGlCapabilities.class));
+
+        // Genuine OpenGL GPU with compute support must NOT be skipped
+        FakeGlCapabilities.instance = new FakeGlCapabilities(1024, "NVIDIA", "GTX 1060", "4.6.0");
+        assertFalse(SeedGenGpuFallbackGuard.isMissingOrZeroedUnknownGlCapabilities(FakeGlCapabilities.class));
+
+        // Null class safety
+        assertFalse(SeedGenGpuFallbackGuard.isMissingOrZeroedUnknownGlCapabilities(null));
+    }
+
+    @Test
+    void markSelfTestSkippedCachesFalseAndLogsOnce() {
+        FakeGpuSelfTest.reset();
+        try {
+            assertTrue(SeedGenGpuFallbackGuard.markSelfTestSkipped(FakeGpuSelfTest.class));
+            assertEquals(Boolean.FALSE, FakeGpuSelfTest.result());
+
+            // Second call is idempotent (no duplicate log)
+            assertFalse(SeedGenGpuFallbackGuard.markSelfTestSkipped(FakeGpuSelfTest.class));
+            assertEquals(Boolean.FALSE, FakeGpuSelfTest.result());
+
+            // Null class is tolerated safely
+            assertFalse(SeedGenGpuFallbackGuard.markSelfTestSkipped(null));
+        } finally {
+            FakeGpuSelfTest.reset();
+        }
     }
 }

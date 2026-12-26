@@ -5,11 +5,37 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 
 class JeiAsyncPacerTest {
+
+    public static final class FakeAsyncStart {
+        public static volatile boolean CANCELLED = false;
+        public static volatile boolean ABORTED = false;
+        public static final AtomicInteger CANCEL_CALLS = new AtomicInteger();
+
+        public static void cancel() {
+            CANCELLED = true;
+            CANCEL_CALLS.incrementAndGet();
+        }
+
+        public static boolean isAborted() {
+            return ABORTED;
+        }
+
+        static void reset() {
+            CANCELLED = false;
+            ABORTED = false;
+            CANCEL_CALLS.set(0);
+        }
+    }
+
+    public static final class FakeFieldOnlyAsyncStart {
+        public static volatile boolean CANCELLED = false;
+    }
 
     @Test
     void detectsAsyncJeiThreadByExactName() {
@@ -86,6 +112,121 @@ class JeiAsyncPacerTest {
             } else {
                 System.setProperty("oalgocraft.jei.paceCores", prevPaceCores);
             }
+        }
+    }
+
+    @Test
+    void cancelAsyncStartAbortsPluginCallbacksAndPhasePacingWhileWorldStillActive() throws InterruptedException {
+        AtomicInteger calls = new AtomicInteger();
+        AtomicInteger cancelInvocations = new AtomicInteger();
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        String prevPaceCores = System.getProperty("oalgocraft.jei.paceCores");
+        String prevPaceMs = System.getProperty("oalgocraft.jei.paceMs");
+        try {
+            // Simulate disconnect HEAD: mc.level/player/connection are STILL active.
+            System.setProperty("oalgocraft.jei.paceCores", "0");
+            System.setProperty("oalgocraft.jei.paceMs", "5000");
+            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> true);
+            JeiAsyncPacer.setCancelHookForTest(() -> {
+                cancelInvocations.incrementAndGet();
+                cancelled.set(true);
+            });
+            JeiAsyncPacer.setExternalAbortedSupplierForTest(cancelled::get);
+
+            // Before cancel: plugin runs normally.
+            Thread t1 = new Thread(() -> {
+                @SuppressWarnings("unchecked")
+                Consumer<Object> wrapped = JeiAsyncPacer.wrapPluginConsumer("Registering recipes", o -> calls.incrementAndGet());
+                wrapped.accept("plugin-1");
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            t1.start();
+            t1.join(2000L);
+            assertEquals(1, calls.get());
+
+            // Signal disconnect HEAD cancellation while worldActive is still true.
+            JeiAsyncPacer.cancelAsyncStart();
+            assertEquals(1, cancelInvocations.get());
+
+            Thread t2 = new Thread(() -> {
+                @SuppressWarnings("unchecked")
+                Consumer<Object> wrapped = JeiAsyncPacer.wrapPluginConsumer("Registering recipes", o -> calls.incrementAndGet());
+                wrapped.accept("plugin-2");
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            t2.start();
+            t2.join(2000L);
+            assertEquals(1, calls.get());
+
+            // Phase pacing must NOT sleep after cancellation even when paceCores enables pacing.
+            System.setProperty("oalgocraft.jei.paceCores", String.valueOf(Runtime.getRuntime().availableProcessors()));
+            long startNs = System.nanoTime();
+            Thread t3 = new Thread(JeiAsyncPacer::paceBetweenPhasesIfAsync, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            t3.start();
+            t3.join(2000L);
+            long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
+            assertTrue(elapsedMs < 1000L, "Expected cancelled pacing to return immediately, took " + elapsedMs + "ms");
+
+            // Simulate next world launch clearing OalgoJeiAsyncStart.CANCELLED.
+            cancelled.set(false);
+            System.setProperty("oalgocraft.jei.paceCores", "0");
+            Thread t4 = new Thread(() -> {
+                @SuppressWarnings("unchecked")
+                Consumer<Object> wrapped = JeiAsyncPacer.wrapPluginConsumer("Registering recipes", o -> calls.incrementAndGet());
+                wrapped.accept("plugin-3");
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            t4.start();
+            t4.join(2000L);
+            assertEquals(2, calls.get());
+        } finally {
+            JeiAsyncPacer.setWorldActiveSupplierForTest(null);
+            JeiAsyncPacer.setCancelHookForTest(null);
+            JeiAsyncPacer.setExternalAbortedSupplierForTest(null);
+            if (prevPaceCores == null) {
+                System.clearProperty("oalgocraft.jei.paceCores");
+            } else {
+                System.setProperty("oalgocraft.jei.paceCores", prevPaceCores);
+            }
+            if (prevPaceMs == null) {
+                System.clearProperty("oalgocraft.jei.paceMs");
+            } else {
+                System.setProperty("oalgocraft.jei.paceMs", prevPaceMs);
+            }
+        }
+    }
+
+    @Test
+    void reflectiveCancelAndAbortHandleMethodFieldAndNullTargets() {
+        FakeAsyncStart.reset();
+        FakeFieldOnlyAsyncStart.CANCELLED = false;
+
+        assertFalse(JeiAsyncPacer.cancelTarget(null));
+        assertFalse(JeiAsyncPacer.isTargetAborted(null));
+
+        assertFalse(JeiAsyncPacer.isTargetAborted(FakeAsyncStart.class));
+        assertTrue(JeiAsyncPacer.cancelTarget(FakeAsyncStart.class));
+        assertTrue(FakeAsyncStart.CANCELLED);
+        assertEquals(1, FakeAsyncStart.CANCEL_CALLS.get());
+        assertTrue(JeiAsyncPacer.isTargetAborted(FakeAsyncStart.class));
+
+        FakeAsyncStart.CANCELLED = false;
+        assertFalse(JeiAsyncPacer.isTargetAborted(FakeAsyncStart.class));
+        FakeAsyncStart.ABORTED = true;
+        assertTrue(JeiAsyncPacer.isTargetAborted(FakeAsyncStart.class));
+
+        assertFalse(JeiAsyncPacer.isTargetAborted(FakeFieldOnlyAsyncStart.class));
+        assertTrue(JeiAsyncPacer.cancelTarget(FakeFieldOnlyAsyncStart.class));
+        assertTrue(FakeFieldOnlyAsyncStart.CANCELLED);
+        assertTrue(JeiAsyncPacer.isTargetAborted(FakeFieldOnlyAsyncStart.class));
+    }
+
+    @Test
+    void cancelAsyncStartHandlesThrowingHookSafely() {
+        try {
+            JeiAsyncPacer.setCancelHookForTest(() -> {
+                throw new IllegalStateException("simulated cancel error");
+            });
+            JeiAsyncPacer.cancelAsyncStart();
+        } finally {
+            JeiAsyncPacer.setCancelHookForTest(null);
         }
     }
 }

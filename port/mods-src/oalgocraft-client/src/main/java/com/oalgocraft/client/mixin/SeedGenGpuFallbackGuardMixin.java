@@ -8,11 +8,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Auto-disables DistantHorizonsSeedGen client CPU fallback when {@link GpuSelfTest#runOnce()}
- * fails (e.g. on GTX 1060 / compute-incompatible drivers).
+ * Short-circuits {@link GpuSelfTest#runOnce()} under Vulkan / non-OpenGL backends with a clear
+ * INFO skip log, and auto-disables DistantHorizonsSeedGen client CPU fallback when the self-test
+ * genuinely fails on a real OpenGL context on low-core systems (e.g. GTX 1060).
  */
 @Mixin(value = GpuSelfTest.class, remap = false)
 public abstract class SeedGenGpuFallbackGuardMixin {
+    @Inject(method = "runOnce", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void oalgo$skipGpuSelfTestOnVulkan(CallbackInfoReturnable<Boolean> cir) {
+        if (SeedGenGpuFallbackGuard.shouldSkipSelfTest()) {
+            SeedGenGpuFallbackGuard.markSelfTestSkipped(GpuSelfTest.class);
+            cir.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "runOnce", at = @At("RETURN"), require = 0)
     private static void oalgo$onGpuSelfTestReturn(CallbackInfoReturnable<Boolean> cir) {
         Boolean passed = cir.getReturnValue();
