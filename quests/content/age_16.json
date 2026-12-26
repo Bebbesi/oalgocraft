@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 260
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_16",
+            "minecraft:item_model": "oalgocraft:age_book_16"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a16_field_kit"
+        "a16_signature_material"
       ],
       "icon": "oalgocraft:singularity_hoe",
       "tasks": [
@@ -516,11 +525,11 @@
       "subtitle": "Research · Age of Singularity",
       "subtitle_it": "Ricerca · Età della Singolarità",
       "description": [
-        "Compressing crafting tables twice is the direct prerequisite for Avaritia's 9x9 Extreme Crafting Table.",
+        "Compressing crafting tables twice prepares the core of Avaritia's Extreme Crafting Table (crafted on an End Crafting Table).",
         "This unlocks the core Age of Singularity mod progression line."
       ],
       "description_it": [
-        "Comprimere due volte i banchi da lavoro è il prerequisito diretto per il Tavolo Estremo 9x9 di Avaritia.",
+        "Comprimere due volte i banchi da lavoro prepara il nucleo del Tavolo Estremo di Avaritia (creato sul Tavolo dell'End).",
         "Sblocca il percorso principale delle mod dell'Età della Singolarità."
       ],
       "category": "Research",
@@ -598,12 +607,12 @@
       "subtitle": "Optional Logistics · Age of Singularity",
       "subtitle_it": "Logistica Facoltativa · Età della Singolarità",
       "description": [
-        "Upgrade your workshop logistics with Age of Singularity storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across singularity tables and infinity arrays."
+        "Craft an Endest Pearl from end stone, ender pearls, neutronium, and a Nether Star.",
+        "It is a key ingredient for the Infinity Catalyst and collapses nearby targets when thrown."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età della Singolarità.",
-        "Un archivio ordinato mantiene fluide le risorse tra banchi della singolarità e matrici infinite."
+        "Forgia una Perla Suprema con pietra dell'End, perle di ender, neutronio e una Stella del Nether.",
+        "È un ingrediente chiave del Catalizzatore dell'Infinito e attira i bersagli vicini quando viene lanciata."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età della Singolarità per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a il nucleo della singolarità ripaga subito tra banchi della singolarità e matrici infinite."
+        "Automatizzare i flussi legati al nucleo della singolarità ripaga subito tra banchi della singolarità e matrici infinite."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -722,11 +731,11 @@
       "subtitle": "Step 1/5 · Age of Singularity",
       "subtitle_it": "Passo 1/5 · Età della Singolarità",
       "description": [
-        "Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities.",
+        "Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities (Crystal Matrix Ingots can be crafted on a normal 3x3 table first).",
         "Set up an ME terminal right beside it to feed massive ingredient grids smoothly."
       ],
       "description_it": [
-        "Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali.",
+        "Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali (i Lingotti di Matrice Cristallina si creano prima sul banco 3x3).",
         "Affiancagli un terminale ME per gestire agevolmente gli ingredienti massivi."
       ],
       "category": "Research",
@@ -966,11 +975,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Singularity matter converges every Age relic into infinity crafting.",
-        "Gather all 16 relics at the final seal to claim the Singularity Catalyst and 2 class points."
+        "Gather all 16 relics (kept, not consumed) at the final seal to claim the Singularity Catalyst and 2 class points."
       ],
       "description_it": [
         "La materia della singolarità converge ogni reliquia verso l'infinito.",
-        "Riunisci tutte le 16 reliquie al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe."
+        "Riunisci tutte le 16 reliquie (non vengono consumate) al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe."
       ],
       "category": "Endgame",
       "mandatory": true,

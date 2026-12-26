@@ -9,5 +9,5 @@
     "port-26-lost-jar-patches"
   ],
   "touches": [],
-  "notes": "The loot tables also matter on the server. Done when jar_patches.py verify shows ok for patch_swarm_loot, patch_swarm_p2z_quark_dev_cape and patch_swarm_v24_gui_text_alpha on the published jars."
+  "notes": "The loot tables also matter on the server. Done when jar_patches.py verify shows ok for patch_swarm_loot, patch_swarm_p2z_quark_dev_cape and patch_swarm_v24_gui_text_alpha on the published jars. Progress (2026-12-26): patch_swarm_p2z_quark_dev_cape_26_4.py applied to Quark-Suite-26.4.jar (0 problem(s)), verified in-game with offline Dev profile (exit code 0), and published to R2 (15,038,530 B, SHA-256 994d4649edf8d39f588a92540ff00dc9549431411d7c8b28a17f8066a1a6ed9a, ETag 4f784353dc516a55d5253bf2430c49e5). patch_swarm_loot and patch_swarm_v24_gui_text_alpha remain pending."
 }

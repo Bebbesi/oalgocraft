@@ -40,6 +40,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.core.mixin.AdAstraPlanetAgeMixin",
             "com.oalgocraft.core.mixin.AdAstraEnergizerMixin",
             "com.oalgocraft.core.mixin.AdAstraTraderTimerMixin",
+            "com.oalgocraft.core.mixin.FastBenchUtilConflictMixin",
             "com.oalgocraft.core.mixin.client.GarnishedJeiCategoriesMixin",
             "com.oalgocraft.core.mixin.client.MariesLibItemEditorJeiMixin",
             "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin",
