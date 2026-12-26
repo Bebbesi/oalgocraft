@@ -4793,6 +4793,12 @@
       "jars": ["Aether-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/Aether-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/Aether-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_core_libs_26_4.py",
+      "jars": ["Titanium-Suite-26.4.jar", "KubeJS-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Titanium-Suite-26.4.jar", "{mods}/KubeJS-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Titanium-Suite-26.4.jar", "{mods}/KubeJS-Suite-26.4.jar"]
     }
   ],
   "old": [
