@@ -1,0 +1,15 @@
+{
+  "id": "port-26-w6-jei-create-tcon",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Optimize Create, Create: Dragons Plus, and Tinkers' Construct JEI plugins",
+  "description": "Adds idempotent OW2 ASM 9.x patcher port/tools/patch_w6_jei_create_tcon_26_4.py for Create-Suite-26.4.jar and Tinkers-Suite-26.4.jar. Eliminates Stream/lambda/ItemStack[] allocations in CreateRecipeHelper.getItems and ItemHelper.matchIngredients for non-custom ingredients, drops premature NonNullList.copyOf in MechanicalPressBlockEntity.canCompress, pre-checks SpoutCategory filling via TransferHelper.fill(..., true) before stack.copy()/ItemAccess while caching fluid/item registry keys and plain-item Ingredients, adds weak-ref caching and bitmask dye prefiltering for FanColoringCategory/AutomatedColoringCategory, and caches MaterialStatsId -> List<IMaterial> while dropping redundant ItemStack.copy() calls after ToolStack.createStack()/withMaterial() in ToolMaterialSwappingRecipe and TinkerStationPartSwapping.",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_w6_jei_create_tcon_26_4.py",
+    "port/jar-patches.json",
+    "documentation/changelog.d/port-26-w6-jei-create-tcon.md"
+  ],
+  "notes": "Leaves OalgoCreateJeiPerf.class and all v21 check anchors intact (v21 --check rc=0). Client disconnect payload race is fixed centrally outside Create-Suite; decorator INFO log spam originates in JEI AdvancedRegistration."
+}

@@ -4817,6 +4817,12 @@
       "jars": ["AlexsCaves-Suite-26.4.jar", "AlexsMobs-Suite-26.4.jar", "Cataclysm-Suite-26.4.jar", "mowziesmobs-26.4-1.8.2.jar", "naturalist-neoforge-26.4-2.0.7.jar"],
       "check": ["--check", "{mods}"],
       "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_jei_create_tcon_26_4.py",
+      "jars": ["Create-Suite-26.4.jar", "Tinkers-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
     }
   ],
   "old": [
