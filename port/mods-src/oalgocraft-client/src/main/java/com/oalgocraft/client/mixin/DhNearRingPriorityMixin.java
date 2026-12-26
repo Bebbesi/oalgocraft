@@ -33,7 +33,7 @@ public abstract class DhNearRingPriorityMixin {
             LodRenderSection a,
             LodRenderSection b,
             CallbackInfoReturnable<Integer> cir) {
-        if (playerPos == null || a == null || b == null) {
+        if (DhHorizonPolicy.shouldYieldToDhNative(zoomActive, playerPos != null, a != null, b != null)) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();

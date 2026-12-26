@@ -1,0 +1,48 @@
+---
+navigation:
+  title: Reliquia e Prossima Età
+  parent: index.md
+  position: 70
+  icon: oalgocraft:relic_renaissance
+item_ids:
+  - oalgocraft:relic_renaissance
+---
+
+# 7. Reliquia e Prossima Età
+
+Completati biblioteca, tomi incantati e la prova del **Guardiano Wilden**, forgia la **Reliquia dell'Età del Rinascimento** per entrare nell'era di ingranaggi e fabbriche dell'**Età 8**.
+
+## Completa l'Età del Rinascimento — Forgiare la Reliquia
+
+<ItemImage id="oalgocraft:relic_renaissance" scale="3" />
+
+Disponi **4** <ItemLink id="oalgocraft:arcane_steel_ingot" /> a croce attorno a **1** <ItemLink id="ars_nouveau:source_gem" />:
+
+<RecipeFor id="oalgocraft:relic_renaissance" />
+
+> **Importante — Conserva Ogni Reliquia!** Il sigillo del capitolo **non consuma** la reliquia (resta nel tuo inventario). Riponi la <ItemLink id="oalgocraft:relic_renaissance" /> nel deposito della base: **tutte le 16 reliquie servono per il sigillo finale dell'Età 16!**
+
+## Riepilogo delle 19 Missioni Obbligatorie
+
+Prima che **Completa l'Età del Rinascimento** si sblocchi, verifica che siano tutte completate:
+
+- **Entra nell'Età del Rinascimento**, **Prepara torte della Fonte**, **Ottieni l'acciaio arcano**, **Costruisci una camera d'infusione**
+- Utensili: **Piccone d'Acciaio Arcano**, **Ascia d'Acciaio Arcano**, **Pala d'Acciaio Arcano**, **Zappa d'Acciaio Arcano**
+- Armi e Armatura: **Spada d'Acciaio Arcano**, **Elmo d'Acciaio Arcano**, **Corazza d'Acciaio Arcano**, **Gambali d'Acciaio Arcano**, **Stivali d'Acciaio Arcano**
+- Passi Arcani: **Studia l'incantamento**, **Apri un libro degli incantesimi**, **Carica gemme della Fonte**, **Iscrivi incantesimi**, **Riempi una biblioteca**
+- Boss dell'Età: **Sconfiggi il Guardiano Wilden**
+
+## Ricompense allo Sblocco dell'Età 8
+
+- Porta automaticamente l'intero team all'**Età 8 — Età Industriale**
+- Concede **+2 Punti Abilità Classe**
+- Concede **6 livelli XP**
+
+## Prepararsi all'Età Industriale
+
+Prima di iniziare l'Età 8, raccogli:
+- **Andesite**, **Zinco** (vene attorno a Y = 0..70), **Rame**, **Ferro**, **Pietrarossa** e **Acciaio**
+- **Alghe (Kelp)** da essiccare per i nastri trasportatori di Create
+- Un **Bruciatore Blaze vuoto** pronto per catturare un **Blaze del Nether**
+
+Apri la guida dell'**Età 08 — Età Industriale** non appena sblocchi **Entra nell'Età Industriale**!
