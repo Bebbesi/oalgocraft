@@ -28,7 +28,7 @@ while True:
         time.sleep(15)
 import atexit; atexit.register(lambda: os.path.exists(LOCK) and os.remove(LOCK))
 if a.fresh: shutil.rmtree(os.path.join(S, "world"), ignore_errors=True)
-args_file = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", "win_args.txt"))[0]
+args_file = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", "win_args.txt" if os.name == "nt" else "unix_args.txt"))[0]
 cmd = ["java", "@user_jvm_args.txt", "@" + os.path.relpath(args_file, S), "nogui"]
 os.makedirs(os.path.join(ROOT, "_build", "logs"), exist_ok=True)
 logp = os.path.join(ROOT, "_build", "logs", time.strftime("server-%H%M%S.log"))

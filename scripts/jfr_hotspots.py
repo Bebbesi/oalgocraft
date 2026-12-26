@@ -11,17 +11,19 @@ import argparse
 import collections
 import json
 import os
+import shutil
 import subprocess
 import sys
 
 
 def jfr_tool():
     home = os.environ.get("JAVA_HOME")
-    for c in ([os.path.join(home, "bin", "jfr.exe"), os.path.join(home, "bin", "jfr")] if home else []) + [
-            r"C:\Program Files\Eclipse Adoptium\jdk-21.0.10.7-hotspot\bin\jfr.exe"]:
-        if os.path.exists(c):
-            return c
-    return "jfr"
+    if home:
+        for exe in ("jfr.exe", "jfr"):
+            cand = os.path.join(home, "bin", exe)
+            if os.path.exists(cand):
+                return cand
+    return shutil.which("jfr") or "jfr"
 
 
 def frame_name(f):

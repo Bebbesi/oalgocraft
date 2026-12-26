@@ -64,7 +64,7 @@ def write_bench_pack():
     d = os.path.join(ROOT, "_server", "world", "datapacks", BENCH_PACK)
     fn = os.path.join(d, "data", BENCH_PACK, "function")
     os.makedirs(fn, exist_ok=True)
-    json.dump({"pack": {"pack_format": 48, "description": "OalgoCraft chunk-loading benchmark"}},
+    json.dump({"pack": {"min_format": 129, "max_format": 129, "description": "OalgoCraft chunk-loading benchmark"}},
               open(os.path.join(d, "pack.mcmeta"), "w"))
     open(os.path.join(fn, "setup.mcfunction"), "w").write("scoreboard objectives add oalgo_bench dummy\n")
     for i, (bx, bz) in enumerate(LOAD_BLOCKS):
@@ -82,7 +82,7 @@ def load_test(r, timeout=300):
     """Time loading chunks that are on disk and not in memory: force-load a 16x16 block, then count its loaded
     chunks (bench datapack) every 50 ms until all 256 are loaded. Chunky can't do this: it skips existing chunks."""
     setup = r.cmd(f"function {BENCH_PACK}:setup")
-    if re.search(r"Unknown|Can't find|Incorrect", setup):  # 1.21 answers "Running function ..." on success
+    if re.search(r"Unknown|Can't find|Incorrect", setup):  # vanilla answers "Running function ..." on success
         return {"error": "benchmark datapack not loaded: " + setup.strip()[:120]}
     times = []
     for i, (bx, bz) in enumerate(LOAD_BLOCKS):

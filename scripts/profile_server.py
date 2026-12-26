@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -42,14 +43,18 @@ def server_pid():
     return int(out[0]) if out else None
 
 
-def jcmd_path():
+def _jdk_tool(name):
     home = os.environ.get("JAVA_HOME")
-    cands = [os.path.join(home, "bin", "jcmd.exe")] if home else []
-    cands += [r"C:\Program Files\Eclipse Adoptium\jdk-21.0.10.7-hotspot\bin\jcmd.exe"]
-    for c in cands:
-        if os.path.exists(c):
-            return c
-    return "jcmd"
+    if home:
+        for exe in (f"{name}.exe", name):
+            cand = os.path.join(home, "bin", exe)
+            if os.path.exists(cand):
+                return cand
+    return shutil.which(name) or name
+
+
+def jcmd_path():
+    return _jdk_tool("jcmd")
 
 
 def heap_mb(pid):
@@ -69,8 +74,8 @@ def heap_mb(pid):
 
 
 def gc_pauses(jfr):
-    """Pause statistics from the recording (jfr view gc-pauses, JDK 21)."""
-    tool = jcmd_path().replace("jcmd", "jfr")
+    """Pause statistics from the recording (jfr view gc-pauses, JDK 25+)."""
+    tool = _jdk_tool("jfr")
     try:
         out = subprocess.run([tool, "view", "gc-pauses", jfr], capture_output=True, text=True, timeout=300).stdout
     except (OSError, subprocess.TimeoutExpired):

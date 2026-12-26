@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
+PLATFORM = json.loads((ROOT / "scripts" / "platform.json").read_text(encoding="utf-8"))
+MC_VERSION = PLATFORM["minecraft"]
+JAVA_VERSION = int(PLATFORM["java"])
+
 SERVER_PROPERTIES = (
     "# OalgoCraft defaults. allow-flight must stay true: jetpacks, spells and dimension teleports\n"
     "# otherwise get players kicked with 'Flying is not enabled on this server'.\n"
-    "allow-flight=true\nmotd=OalgoCraft 26.4\nview-distance=10\nsimulation-distance=8\nspawn-protection=0\n"
+    f"allow-flight=true\nmotd=OalgoCraft {MC_VERSION}\nview-distance=10\nsimulation-distance=8\nspawn-protection=0\n"
     "# The first chunk generation after a start or /reload blocks the server thread for 30-50 s while Biolith resolves\n"
     "# the biome feature-order cycles between the worldgen mods; the vanilla 60 s watchdog crashed the test server once.\n"
     "max-tick-time=180000\n"
@@ -19,16 +25,15 @@ SERVER_PROPERTIES = (
     "# Easy raids stop at wave 3 and never bring an Evoker, the Age 2 boss (Evokers come from wave 5, Normal or Hard).\n"
     "difficulty=normal\n"
 )
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jvm_flags import server_args  # noqa: E402
 
 SERVER_JVM_ARGS = (
     "# OalgoCraft: 349 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). Starting at -Xms2G with\n"
-    "# IHOP=50 + Adaptive IHOP, MaxHeapFreeRatio=55, StringDeduplication, Netty arena caps, 60s periodic GC, and AOTMode=off\n"
+    "# IHOP=65 + Adaptive IHOP, MaxHeapFreeRatio=60, StringDeduplication, Netty arena caps, 60s periodic GC, and AOTMode=off\n"
     "# returns idle RAM to the OS without Remark/IHOP concurrent-mark thrashing. See documentation/PERFORMANCE.md.\n"
     "# -Dneoforge.readTimeout=300: joining clients can spend minutes building JEI; it avoids spurious kicks.\n"
-    + "\n".join(server_args("g1", 2, 8, major=25)) + "\n"
+    + "\n".join(server_args("g1", 2, 8, major=JAVA_VERSION)) + "\n"
 )
 RUNTIME_DIRS = ("config", "defaultconfigs", "kubejs", "quests", "scripts", "documentation")
 CUSTOM_JARS = (
@@ -69,7 +74,6 @@ def add_tree(archive: zipfile.ZipFile, source_dir: Path, archive_dir: str) -> in
 
 def main() -> int:
     """Builds the client instance archive and the dedicated-server archive (server-side jars only)."""
-    import json
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--outdir", type=Path, default=ROOT / "_build" / "release")
     args = parser.parse_args()
@@ -99,7 +103,7 @@ def main() -> int:
 
     outdir.mkdir(parents=True, exist_ok=True)
     for kind, jars in (("client", mod_jars), ("server", [j for j in mod_jars if server_side(j)])):
-        output = outdir / f"OalgoCraft-26.4-{kind}.zip"
+        output = outdir / f"OalgoCraft-{MC_VERSION}-{kind}.zip"
         count = 0
         with zipfile.ZipFile(output, "w", allowZip64=True) as archive:
             for source in jars:

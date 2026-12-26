@@ -17,9 +17,17 @@ concurrent-mark nKlass segfault under modded heap load, and enabled only on ZGC 
 receives -XX:AOTMode=off to prevent Leyden AOT bootstrap hangs/crashes on dynamic NeoForge 26.4 class unloading.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
+
+_PLATFORM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "platform.json")
+try:
+    with open(_PLATFORM_PATH, encoding="utf-8") as _fh:
+        DEFAULT_JAVA_MAJOR = int(json.load(_fh).get("java", 25))
+except (OSError, ValueError, TypeError):
+    DEFAULT_JAVA_MAJOR = 25
 
 G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100", "-XX:+UnlockExperimentalVMOptions",
       "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=20", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M",
@@ -79,11 +87,11 @@ def version_args(major):
     return [AOT_OFF] if major and major >= 25 else []
 
 
-def server_args(profile="g1", xms_gb=2, xmx_gb=8, major=21):
+def server_args(profile="g1", xms_gb=2, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
     return _server_args(profile, xms_gb, xmx_gb, major) + version_args(major)
 
 
-def _server_args(profile, xms_gb, xmx_gb, major=21):
+def _server_args(profile, xms_gb, xmx_gb, major=DEFAULT_JAVA_MAJOR):
     xms_gb = min(xms_gb, xmx_gb)
     if profile == "plain":
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
@@ -109,7 +117,7 @@ def _server_args(profile, xms_gb, xmx_gb, major=21):
     raise ValueError("unknown JVM profile " + profile)
 
 
-def client_args(major=21):
+def client_args(major=DEFAULT_JAVA_MAJOR):
     """G1 for the client: tuned from the server flags with a shorter pause target (50 ms), 16 MB regions, IHOP 65 +
     Adaptive IHOP, MaxHeapFreeRatio 60 (40% Remark occupancy < IHOP 65), Netty arena caps, and 60s idle heap return.
     The heap size is set by the launcher. Keep in step with G1Flags/CommonGcFlags in
@@ -131,7 +139,7 @@ def client_args(major=21):
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
 
 
-def user_jvm_args_text(profile="g1", xms_gb=2, xmx_gb=8, major=21):
+def user_jvm_args_text(profile="g1", xms_gb=2, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
     return "\n".join(server_args(profile, xms_gb, xmx_gb, major)) + "\n"
 
 
@@ -140,6 +148,6 @@ if __name__ == "__main__":
     ap.add_argument("--profile", default="g1")
     ap.add_argument("--xms", type=int, default=2)
     ap.add_argument("--xmx", type=int, default=8)
-    ap.add_argument("--java-major", type=int, default=25, help="Java major version the server will run on")
+    ap.add_argument("--java-major", type=int, default=DEFAULT_JAVA_MAJOR, help="Java major version the server will run on")
     a = ap.parse_args()
     print(user_jvm_args_text(a.profile, a.xms, a.xmx, a.java_major), end="")
