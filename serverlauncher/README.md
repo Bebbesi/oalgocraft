@@ -1,24 +1,24 @@
-# OalgoCraft Dedicated Server Manager (`OalgoCraft.Server.exe` — `v1.0.22`)
+# OalgoCraft Dedicated Server Manager (`OalgoCraft.Server.exe`)
 
-Windows desktop server manager for **OalgoCraft `v1.0.22`** (**Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, **Java 25 LTS**, **`120` fused server JARs**). Built with `.NET 8` Windows Forms (`net8.0-windows`) on top of GPUcraft with an OalgoCraft pack management layer and shipped as a standalone single-file executable **`OalgoCraft.Server.exe`** on the [GitHub Releases](https://github.com/Bebbesi/oalgocraft/releases/latest) page.
+Windows desktop server manager for **OalgoCraft** (**Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, **Java 25 LTS**; platform versions read from `scripts/platform.json` when run inside a repository clone). Built with `.NET 8` Windows Forms (`net8.0-windows`) on top of GPUcraft with an OalgoCraft pack management layer and shipped as a standalone single-file executable **`OalgoCraft.Server.exe`** on the [GitHub Releases](https://github.com/Bebbesi/oalgocraft/releases/latest) page.
 
 ---
 
-## What's New in `v1.0.22`
+## Key Capabilities & Recent Server Manager Updates
 
-- **Standalone single-file `OalgoCraft.Server.exe`:** Published with zero sidecar DLL dependencies required for day-to-day server operation.
+- **Standalone single-file `OalgoCraft.Server.exe`:** When published with `dotnet publish`, runs with zero sidecar DLL dependencies required for day-to-day server operation.
 - **Full Watchdog panel on the `SERVER` tab:**
   - Crash detection & automatic restart with a built-in **crash-loop circuit breaker** (stops auto-restarting after `3` crashes within `10` minutes).
   - Freeze-timeout monitoring (default `120s`) and scheduled periodic graceful restarts (`0` = disabled, `1..10080` minutes).
   - **5 customizable RCON `/say` restart broadcast message slots:** `5 min`, `1 min`, `30 sec`, `10 sec`, and `Restarting now`, sent in-game before saving the world and restarting.
   - Compact Watchdog status card also remains visible on **Overview**.
-- **Live Mod Search bar on `MOD & WORLD`:** Case-insensitive real-time filename filtering across all `120` installed server JARs, with a Clear button and live match counter.
-- **Tuned `#361` G1GC + Netty flags & `-XX:AOTMode=off`:**
-  - Writes `-Xms2G` + configured `-Xmx` (`8G` minimum, `12G` recommended) to `user_jvm_args.txt` while preserving the pack's G1GC, Netty arena, and read-timeout flags.
+- **Live Mod Search bar on `MODS & WORLDS`:** Case-insensitive real-time filename filtering across installed server JARs, with a Clear button and live match counter.
+- **Tuned G1GC + Netty flags & `-XX:AOTMode=off`:**
+  - Writes `-Xms2G` + configured `-Xmx` (`2–128G`, `8G` minimum, `12G` recommended) to `user_jvm_args.txt` while preserving leading comment headers (such as `scripts/server_loader.py`'s managed header) and the pack's G1GC, Netty arena, and read-timeout flags.
   - `AotCacheService` explicitly passes **`-XX:AOTMode=off`** on Java 25+ by default (Project Leyden AOT is strictly opt-in via `OALGO_ENABLE_AOT=1` to prevent `JDK-8397398` C2 `SIGSEGV` crashes during NeoForge 26.4 dynamic class unloading), keeping `.oalgo-aot/` empty.
   - Automatically adds `--enable-native-access=ALL-UNNAMED` on Java 25+.
 - **`Mekanism*` config & world safety:** Pack updates preserve `world/`, `server.properties`, `ops.json`, `whitelist.json`, `banned-*.json`, and live server `Mekanism*` configs (`0` unwanted `.bak` overwrites).
-- **Verified live `v1.0.22` server performance** (`120` fused JARs, `view-distance=32`, `simulation-distance=16`, `-Xms2G -Xmx12G`):
+- **Last recorded live `v1.0.22` server benchmark** (`120` fused JARs, `view-distance=32`, `simulation-distance=16`, `-Xms2G -Xmx12G`):
   - **`Done (9.876s)!`** (`58.1s` wall-clock boot)
   - **`20.000 TPS`** overall (`7.619 ms/tick`), Overworld **`20.000 TPS` (`1.886 ms/tick`)** across 36 dimensions
   - **`7,622.9 MB` RSS** (`3,516 MiB` live G1 heap used / `6,512 MiB` committed)
@@ -31,10 +31,10 @@ Windows desktop server manager for **OalgoCraft `v1.0.22`** (**Minecraft `26.4`*
 | Page | Capabilities |
 |---|---|
 | **Overview** | Start / graceful Stop / Restart / Kill controls, live TPS / MSPT / player count (from GPUCraft `.oalgo-metrics.json` with automatic RCON fallback), compact Watchdog health card, CPU / RAM / temperature monitor, and NVIDIA CUDA GPU readiness probe. |
-| **Server** | OalgoCraft pack installation & updates (via `scripts/server_loader.py` when run inside a repo clone), EULA acceptance, interactive server console (stdin or external RCON attach), and the full **Watchdog & 5-slot RCON restart message** configuration panel. |
-| **Players** | Live online player list with click-to-run admin actions (Kick, Ban, Pardon, Heal, Feed, Clear Effects, Kill, XP, Gamemode, OP, TP Spawn, Clear Inv, Whisper). |
-| **Mods & World** | Searchable `mods/*.jar` browser (`120` fused server JARs), Add/Remove `.jar`, world selector, full ZIP server backup & restore (uses Windows Restart Manager to detect external `session.lock` handles safely), and Windows server-pack ZIP import. |
-| **Settings** | Java 25 executable auto-discovery, `-Xms2G` / `-Xmx` memory allocation (`2–128 GB`, `8 GB` minimum / `12 GB` recommended), `server.properties` editor, and GPUCraft CUDA configuration. |
+| **Server** | OalgoCraft pack installation & updates (via `scripts/server_loader.py` when run inside a repo clone), EULA acceptance, interactive server console (stdin or external RCON attach; leading `/` is stripped), and the full **Watchdog & 5-slot RCON restart message** configuration panel. |
+| **Giocatori (Players)** | Live online player list with click-to-run admin actions (Kick, Ban, Pardon, Heal, Feed, Clear Effects, Kill, XP, Gamemode, OP, TP Spawn, Clear Inv, Whisper). |
+| **Mods & Worlds** | Searchable `mods/*.jar` browser, Add/Remove `.jar`, world selector, and full ZIP server backup & restore (uses Windows Restart Manager to detect external `session.lock` handles safely). |
+| **Settings** | Java 25 executable auto-discovery, `-Xms2G` / `-Xmx` memory allocation (`2–128 GB`, `8 GB` minimum / `12 GB` recommended), and GPUCraft CUDA driver/toolkit diagnostics and mod installer. |
 
 ---
 
@@ -53,10 +53,12 @@ serverlauncher/
     AotCacheService.cs              # Explicit -XX:AOTMode=off default on Java 25+; opt-in Leyden AOT
     ServerFilesService.cs           # Heap writer, mod search filter, Restart Manager lock detection, backup/restore
     OalgoPackService.cs             # Repo detection, NeoForge args discovery, server_loader.py bridge
+    PackPlatform.cs                 # Reads scripts/platform.json (MC 26.4, NeoForge 26.4.0.32-beta, Java 25)
     ServerMetricsService.cs         # GPUCraft .oalgo-metrics.json reader + RCON metrics fallback
+    ServerStatusService.cs          # Local MC 26.4 Server List Ping client (protocol 778)
     RconClient.cs                   # Built-in Source RCON client
     AppSettings.cs                  # Persisted settings in %LOCALAPPDATA%\OalgoCraftServer\settings.json
-    NvidiaGpuBackendProbe.cs        # NVIDIA GPU / CUDA driver & toolkit detection for GPUCraft v2.0.5
+    NvidiaGpuBackendProbe.cs        # NVIDIA GPU / CUDA driver & toolkit detection for GPUCraft
 ```
 
 ---
@@ -66,13 +68,13 @@ serverlauncher/
 Requires the **.NET 8 SDK** on Windows (`net8.0-windows`).
 
 ```powershell
-# Build Release
+# Build Release (multi-file output under serverlauncher\bin\Release\net8.0-windows\)
 dotnet build serverlauncher\NeoForgeServerManager.csproj -c Release
 
 # Publish standalone single-file OalgoCraft.Server.exe
 dotnet publish serverlauncher\NeoForgeServerManager.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 
-# Or package via Build.ps1
+# Or package the multi-file Release output into OalgoCraftServer-win-x64.zip
 .\serverlauncher\Build.ps1
 ```
 

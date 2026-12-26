@@ -1,19 +1,19 @@
-# Porting di OalgoCraft a Minecraft 26.4 (Vulkan nativo) — COMPLETATO (`v1.0.22` LIVE)
+# Porting di OalgoCraft a Minecraft 26.4 (Vulkan nativo) — COMPLETATO (`v1.0.26` LIVE)
 
-> **Stato:** **COMPLETATO & LIVE IN PRODUZIONE (`v1.0.22`, 2026-12-23)** — **0** mod in attesa, **0** bloccanti aperti, **0** `ERROR`/`FATAL` sul server dedicato live (`20.000 TPS`, `1.886 ms/t`).
+> **Stato:** **COMPLETATO & LIVE IN PRODUZIONE (`v1.0.26`, 2026-12-26)** — **0** mod in attesa, **0** bloccanti aperti, **0** `ERROR`/`FATAL` sul server dedicato live (baseline QA `v1.0.22`: `20.000 TPS`, `1.886 ms/t`).
 >
-> **Catalogo autorevole live MC 26.4:** [`documentation/MODLIST_26_4.md`](MODLIST_26_4.md) (`130` JAR client / `120` JAR server, `542` `modId` live unici + `kotlinforforge-6.6.0-all.jar`, `79` suite multi-mod incluse `30` suite v5).
+> **Catalogo autorevole live MC 26.4:** [`documentation/MODLIST_26_4.md`](MODLIST_26_4.md) (`130` JAR client / `120` JAR server nel baseline `v1.0.22`, `542` `modId` live unici + `kotlinforforge-6.6.0-all.jar`, `79` suite multi-mod incluse `30` suite v5).
 > *(Nota: [`documentation/MODLIST.md`](MODLIST.md) resta generato automaticamente dal lock storico MC 1.21.1 `scripts/modlist.lock.json` tramite `scripts/gen_docs.py`.)*
 
-## Obiettivo e vincoli (stato finale `v1.0.22`)
+## Obiettivo e vincoli (stato finale `v1.0.26`)
 
-- **Piattaforma di produzione:** Minecraft **`26.4`**, NeoForge **`26.4.0.32-beta`** (`loader/earlydisplay 13.0.0`, `moddev-gradle 2.0.150`, Gradle `9.9.4`), **Java `25.0.5.1 LTS`** (`-XX:AOTMode=off` sui profili launcher; `-XX:+UseCompactObjectHeaders` rimosso dopo analisi `hs_err` G1GC su Java 25).
+- **Piattaforma di produzione:** Minecraft **`26.4`**, NeoForge **`26.4.0.32-beta`** (`loader/earlydisplay 13.0.0`, `moddev-gradle 2.0.150`, Gradle `9.4.1` CI / `9.9.4` wrapper), **Java `25.0.5.1 LTS`** (`-XX:AOTMode=off` sui profili launcher; `-XX:+UseCompactObjectHeaders` rimosso dopo analisi `hs_err` G1GC su Java 25).
 - **Rendering Vulkan nativo:** backend **Vulkan nativo di Mojang** (`lwjgl-sdl`) + **Iris Vulkan** (`iris-neoforge-1.12.5+mc26.4.1.jar`, shader **OFF** di default). Tutti i JAR propri e portati hanno `0` chiamate dirette OpenGL/GLFW/`GlStateManager`. `VulkanModNeoForge` e `Forgified Fabric API` sono stati rimossi.
-- **Roster consolidato `v1.0.22`:**
+- **Roster consolidato (baseline `v1.0.22`, aggiornamenti patch `v1.0.23`–`v1.0.26`):**
   - **Client:** **`130` JAR** (`1852.4 MiB` — `128` in `client-v4-modlist.txt` + `iris-neoforge-1.12.5+mc26.4.1.jar` + `oalgocraft-client-1.0.0-mc26.4.jar`), **`541` `modId` live** (`539` core + `iris` + `oalgocraft_client`) + `kotlinforforge-6.6.0-all.jar`. Riduzione da `207 -> 130` JAR (`-77` JAR) tramite fusione deterministica v5 (`port/tools/fuse_v5_suites_26_4.py`).
   - **Server dedicato:** **`120` JAR** (`1720.2 MiB` — `119` JAR condivisi + `gpucraft-2.0.5.jar` server-only), **`507` `modId` live** + `kotlinforforge-6.6.0-all.jar`. Riduzione da `202 -> 120` JAR (`-82` JAR) con rimozione verificata via bytecode di tutti i mod strettamente client-only (`11` JAR client-only esclusi dal server).
   - **Suite multi-mod:** **`79` suite multi-mod** attive (`30` suite v5 con `0` split package e `@EventBusSubscriber` scoped).
-  - **Tooling riproducibile:** **`331` patcher idempotenti** in `port/tools/` (`patch_*.py`) e **`324` cartelle** in `port/patches/`.
+  - **Tooling riproducibile (`v1.0.26`):** **`772` script `patch_*.py`** in `port/tools/` (`793` file `.py` totali, `0` errori `py_compile`), **`659` script unici attivi (`794` entry)** registrati in `port/jar-patches.json`, **`113` script legacy** in `old` (`0` non registrati, `0` warning/errori CI) e **`324` cartelle** in `port/patches/`.
 - **Novità principali su MC 26.4:**
   - `DistantHorizonsSeedGen` (`SeedGen 0.9.1`, portato per MC 26.4 / DH 3.4.1 Vulkan, PR `#332`–`#336`, `#360`, `#371`, `#383`, `#389`).
   - `Better-Leaves` (resource pack Motschen's Better Leaves 9.6 attivo di default, PR `#331`, `#338`, `#350`).
@@ -1263,3 +1263,31 @@ La pack 1.21.1 resta completamente invariata.
 | **Client `asus-rog`** | RTX 5080 (Vulkan + Iris) | **130** JAR | **PASS** — boot pulito, ingresso MP & rendering Vulkan verificati |
 | **Client `nerv`** | RTX 3070 8 GB (Vulkan + Iris) | **130** JAR | **PASS** — boot pulito, VRAM sotto budget grazie a cap mip=2 (`#373`) |
 | **Client `flyinguwu`** | GTX 1060 6 GB (Vulkan + Iris) | **130** JAR | **PASS** — entry-level 6 GB VRAM verificato senza OOM né crash |
+
+## Aggiornamenti post-lancio `v1.0.23`–`v1.0.26` (2026-12-26)
+
+| Release | Commit / Tag | Sintesi tecnica |
+|---|---|---|
+| **`v1.0.23`** | `f82b255e` (`2026-12-26`) | Fix **Distant Horizons `3.4.1` + SeedGen `0.9.1` + Bliss-Vulkan** (fast-path cache fetch, stop cascata `CHUNKS_ONLY`, clear sticky regenerate `#963`); protezione deadlock worldgen off-thread `ServerLevel.getCurrentDifficultyAt` in `oalgocraft-core` + `Quark-Suite` (`#1008`); fix sync `RegistryAccess` `ZeroCore` e `Spelunkery`. |
+| **`v1.0.24`** | `eb32d796` (`2026-12-26`) | Fix stabilità & perf **Wave 6** (`#984`–`#1006`: launcher, KubeJS, `Better-Leaves`, Sodium `VertexBufferWriter` su IceAndFire + shader `WATER_SUN_SPECULAR`, JEI startup/runtime); audit completo **FTB Quests 16 Età** (`#1010`); **16 libri GuideME bilingue EN/IT** (`#1011`); fix `AetherTitleScreen` + registrazione `patch_aether_titlescreen_modsbutton_26_4.py` (`#1012`/`#1013`) e `patch_w6_iaf_bliss_iris_26_4.py` (`#1018`); preload Vulkan `CubeMap` in `oalgocraft-client` (`#1017`). |
+| **`v1.0.25`** | `79e64273` (`2026-12-26`) | Rifinitura di tutti i **16 libri GuideME** bilingue (`#1035`, `232` pagine EN/`_it_it`: `0` chiavi quest interne, `0` `modid:id` grezzi in prosa, `0` conflitti YAML `item_ids:` duplicati per locale) + 6 check di regressione stretti in `scripts/check_age_books.py`. |
+| **`v1.0.26`** | `c14cc7b0` (`2026-12-26`) | Ciclo giorno/notte asimmetrico (**15 min giorno / 5 min notte**) in `oalgocraft-core` (`#1054`); rollout R2 della protezione deadlock `#1008` (`oalgocraft-core` + `Quark-Suite`) e del fix `oalgocraft-client` Vulkan `CubeMap` `#1017`; bump launcher `1.0.26` (`#1067`). |
+
+### Matrice build standalone `port/mods-src/` (JDK `25.0.5.1` + Gradle `9.4.1`)
+
+> Nota: `gradle-wrapper.jar` è ignorato da `*.jar` nel repository; in CI invocare Gradle `9.4.1` di sistema (`gradle :jar :test --no-daemon --console=plain`).
+
+| Modulo (`port/mods-src/*`) | Esito standalone CI | Suite / Test JUnit | JAR prodotto | Note |
+|---|---|---:|---|---|
+| `oalgocraft-core` | **PASS** | `63` / `280` (`0` fail/skip) | `oalgocraft-core-1.0.0-mc26.4.jar` | API JEI da `maven.blamejared.com` + `downloadAssets` |
+| `oalgocraft-client` | **PASS** | `15` / `63` (`0` fail/skip) | `oalgocraft-client-1.0.0-mc26.4.jar` | Solo Maven Central + NeoForged |
+| `oalgomind` | **PASS** | `8` / `75` (`0` fail/skip) | `_oalgomind-1.0.0-mc26.4.jar` | `downloadAssets`; wrapper dichiara `8.14.3` ma passa con `9.4.1` |
+| `scalablelux` | **PASS** | `1` / `2` (`0` fail/skip) | `ScalableLux-NeoForge-26.4.jar` | Solo Maven Central + NeoForged (nessun `gradlew`) |
+| `techoptimizer` | **PASS** | `9` / `45` (`0` fail/skip) | `techoptimizer-1.0.0-mc26.4.jar` | `mavenLocal()` + `mavenCentral()` + `downloadAssets` |
+| `fastworkbench` | **SKIP (non standalone)** | `0` / `0` | `FastWorkbench-NeoForge-26.4.jar` | Richiede `Placebo-Suite-26.4.jar` esterno via `-PplaceboJar` / `OALGO_PLACEBO_JAR` |
+
+### Stato registro patcher (`port/jar-patches.json` & `port/tools/`)
+
+- Script `port/tools/patch_*.py`: **`772`** (`793` file `.py` totali in `port/tools/`, **`0`** errori `py_compile`).
+- `python port/tools/jar_patches.py check`: **`659` script unici registrati (`794` entry)**, **`113` script legacy in `old`**, **`0` script mancanti**, **`0` errori** (`0` warning in `scripts/ci_checks.py`).
+- `patch_w6_iaf_bliss_iris_26_4.py` (`IceAndFire-Suite-26.4.jar`), `patch_aether_titlescreen_modsbutton_26_4.py` (`Aether-Suite-26.4.jar`) e `patch_quark_forgotten_worldgen_deadlock_26_4.py` (`Quark-Suite-26.4.jar`) risultano tutti registrati e attivi.
