@@ -4835,6 +4835,78 @@
       "jars": ["macabre-26.4.jar"],
       "check": ["--check", "{mods}/macabre-26.4.jar"],
       "apply": ["--apply", "{mods}/macabre-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_a_lithium_random_26_4.py",
+      "jars": ["lithium-neoforge-0.27.0+mc26.4.jar"],
+      "check": ["--check", "{mods}/lithium-neoforge-0.27.0+mc26.4.jar"],
+      "apply": ["--apply", "{mods}/lithium-neoforge-0.27.0+mc26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_a_dh_disconnect_26_4.py",
+      "jars": ["DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"],
+      "check": ["--check", "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"],
+      "apply": ["--apply", "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"]
+    },
+    {
+      "script": "patch_logfix_a_letsdo_oasis_pond_26_4.py",
+      "jars": ["LetsDo-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/LetsDo-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/LetsDo-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_a_naturesaura_be_26_4.py",
+      "jars": ["NaturesAura-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/NaturesAura-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/NaturesAura-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_b_voicechat_mic_close_26_4.py",
+      "jars": ["VoiceChat-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/VoiceChat-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/VoiceChat-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_b_mantle_retexturable_jei_26_4.py",
+      "jars": ["Tinkers-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Tinkers-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Tinkers-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_b_create_controlled_posestack_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_b_jei_async_cancel_26_4.py",
+      "jars": ["JEI-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/JEI-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/JEI-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_c_supp_mobcontainer_and_lithium_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_c_vs2_lithium_options_26_4.py",
+      "jars": ["VS2-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/VS2-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/VS2-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_c_ftb_jei_perf_26_4.py",
+      "jars": ["FTB-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/FTB-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/FTB-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_logfix_c_structure_nbt_26_4.py",
+      "jars": ["Worldgen-Suite-26.4.jar", "CC-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/CC-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/CC-Suite-26.4.jar"]
     }
   ],
   "old": [
