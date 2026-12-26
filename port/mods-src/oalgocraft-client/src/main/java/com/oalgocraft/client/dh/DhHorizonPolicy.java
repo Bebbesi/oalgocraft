@@ -98,6 +98,16 @@ public final class DhHorizonPolicy {
     }
 
     /**
+     * Returns {@code true} when {@code DhNearRingPriorityMixin} must yield immediately to DH's
+     * native comparator without touching {@code Minecraft.getInstance()} — in particular while
+     * spyglass zoom is active so DH keeps its native cone/crosshair prioritization.
+     */
+    public static boolean shouldYieldToDhNative(
+            boolean zoomActive, boolean hasPlayerPos, boolean hasA, boolean hasB) {
+        return zoomActive || !hasPlayerPos || !hasA || !hasB;
+    }
+
+    /**
      * Pre-comparator for {@code LodQuadTree#lambda$loadQueuedSections$0} (legacy 13-arg overload).
      */
     public static Integer comparePreDh(
