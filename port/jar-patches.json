@@ -4829,6 +4829,12 @@
       "jars": ["IceAndFire-Suite-26.4.jar"],
       "check": ["--check", "{mods}/IceAndFire-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/IceAndFire-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_ui_macabre_eye_button_26_4.py",
+      "jars": ["macabre-26.4.jar"],
+      "check": ["--check", "{mods}/macabre-26.4.jar"],
+      "apply": ["--apply", "{mods}/macabre-26.4.jar"]
     }
   ],
   "old": [
