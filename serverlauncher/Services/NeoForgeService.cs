@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -38,7 +39,13 @@ public sealed class NeoForgeService
         var installerName = $"neoforge-{version}-installer.jar";
         var installerPath = Path.Combine(directory, installerName);
         var installerUrl = $"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/{installerName}";
-        if (!File.Exists(installerPath))
+        var expectedSha256 = (await Client.GetStringAsync(installerUrl + ".sha256", cancellationToken)).Trim();
+        if (!Regex.IsMatch(expectedSha256, "^[0-9a-fA-F]{64}$"))
+            throw new InvalidDataException("NeoForge's checksum for its installer could not be read. Try again later.");
+
+        var needsDownload = !File.Exists(installerPath) ||
+            !ComputeSha256(installerPath).Equals(expectedSha256, StringComparison.OrdinalIgnoreCase);
+        if (needsDownload)
         {
             progress.Report($"Downloading NeoForge {version} installer…");
             using var response = await Client.GetAsync(installerUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -52,11 +59,17 @@ public sealed class NeoForgeService
                     await remote.CopyToAsync(local, cancellationToken);
                     await local.FlushAsync(cancellationToken);
                 }
+                if (!ComputeSha256(temporary).Equals(expectedSha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"Downloaded NeoForge {version} installer failed SHA-256 verification.");
                 File.Move(temporary, installerPath, true);
             }
             finally
             {
-                if (File.Exists(temporary)) File.Delete(temporary);
+                try
+                {
+                    if (File.Exists(temporary)) File.Delete(temporary);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
         }
 
@@ -90,5 +103,11 @@ public sealed class NeoForgeService
         if (!File.Exists(Path.Combine(directory, "run.bat")))
             throw new InvalidOperationException("Installer completed but run.bat was not created. Check the installer output and selected folder.");
         progress.Report("NeoForge server installation completed. Review the EULA before starting the server.");
+    }
+
+    private static string ComputeSha256(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(stream));
     }
 }

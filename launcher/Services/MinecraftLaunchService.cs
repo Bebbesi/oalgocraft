@@ -214,10 +214,16 @@ public sealed class MinecraftLaunchService
             TryDisposeLogWriter();
         };
 
-        if (!process.Start())
+        try
+        {
+            if (!process.Start())
+                throw new InvalidOperationException("Java could not start the Minecraft process.");
+        }
+        catch
         {
             logWriter.Dispose();
-            throw new InvalidOperationException("Java could not start the Minecraft process.");
+            process.Dispose();
+            throw;
         }
 
         lock (_activeProcessLock)

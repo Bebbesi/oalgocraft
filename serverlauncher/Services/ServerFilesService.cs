@@ -41,7 +41,7 @@ public static class ServerFilesService
             var worldName = ReadProperties(root).GetValueOrDefault("level-name", "world");
             if (string.IsNullOrWhiteSpace(worldName) || worldName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || worldName.Contains('/') || worldName.Contains('\\')) return true;
             var worldDirectory = Path.GetFullPath(Path.Combine(root, worldName));
-            if (!worldDirectory.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return true;
+            if (!worldDirectory.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase)) return true;
             var sessionLock = Path.Combine(worldDirectory, "session.lock");
             if (File.Exists(sessionLock) && IsFileHeldOpen(sessionLock)) return true;
             var activeLog = Path.Combine(root, "logs", "latest.log");
@@ -340,7 +340,7 @@ public static class ServerFilesService
             cancellationToken.ThrowIfCancellationRequested();
             if (string.IsNullOrEmpty(entry.Name)) continue;
             var destination = Path.GetFullPath(Path.Combine(root, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
-            if (!destination.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (!destination.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected archive contains a path outside the server folder.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             await using var input = entry.Open();
@@ -382,7 +382,7 @@ public static class ServerFilesService
             var relative = normalized[prefix.Length..];
             if (string.IsNullOrEmpty(relative)) continue;
             var destination = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
-            if (!destination.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (!destination.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected archive contains a path outside the server folder.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             await using var input = entry.Open();
@@ -392,4 +392,7 @@ public static class ServerFilesService
         // A server-pack archive cannot carry this user's EULA acceptance.
         ResetEulaToFalse(root);
     }
+
+    private static string EnsureTrailingSeparator(string path) =>
+        path.EndsWith(Path.DirectorySeparatorChar) ? path : path + Path.DirectorySeparatorChar;
 }
