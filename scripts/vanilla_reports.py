@@ -15,24 +15,32 @@ MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "oalgocraft-ci"})
-    return urllib.request.urlopen(req, timeout=120).read()
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return resp.read()
 
 
 def main():
-    version = json.load(open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8"))["mc"]
+    with open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8") as fh:
+        version = json.load(fh)["mc"]
     if os.path.isfile(os.path.join(OUT, "reports", "registries.json")):
         print(f"vanilla {version} reports already in {OUT}")
         return 0
     entry = next(v for v in json.loads(get(MANIFEST))["versions"] if v["id"] == version)
     server = json.loads(get(entry["url"]))["downloads"]["server"]
     jar = os.path.join(ROOT, "_build", "cache", f"minecraft-server-{version}.jar")
-    if not os.path.isfile(jar) or hashlib.sha1(open(jar, "rb").read()).hexdigest() != server["sha1"]:
+    if os.path.isfile(jar):
+        with open(jar, "rb") as fh:
+            digest = hashlib.sha1(fh.read()).hexdigest()
+    else:
+        digest = None
+    if digest != server["sha1"]:
         data = get(server["url"])
         if hashlib.sha1(data).hexdigest() != server["sha1"]:
             print("server jar SHA-1 mismatch", file=sys.stderr)
             return 1
         os.makedirs(os.path.dirname(jar), exist_ok=True)
-        open(jar, "wb").write(data)
+        with open(jar, "wb") as fh:
+            fh.write(data)
     work = tempfile.mkdtemp()
     try:
         subprocess.run(["java", "-DbundlerMainClass=net.minecraft.data.Main", "-jar", jar, "--reports", "--server",

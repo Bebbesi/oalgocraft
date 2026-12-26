@@ -14,14 +14,16 @@ def files(*patterns):
 
 for f in files("scripts/*.py"):
     try:
-        compile(open(f, encoding="utf-8").read(), f, "exec")
+        with open(f, encoding="utf-8") as fh:
+            compile(fh.read(), f, "exec")
     except SyntaxError as e:
         errors.append(f"python: {os.path.relpath(f, ROOT)}:{e.lineno}: {e.msg}")
 
 for f in files("scripts/*.json", "kubejs/**/*.json", "config/**/*.json", "defaultconfigs/**/*.json",
                "resourcepacks/**/*.json", "resourcepacks/**/*.mcmeta"):
     try:
-        text = open(f, encoding="utf-8-sig").read()
+        with open(f, encoding="utf-8-sig") as fh:
+            text = fh.read()
         # Mod configs such as tectonic.json allow // comment lines (JSON5); drop them before parsing.
         json.loads("\n".join("" if l.lstrip().startswith("//") else l for l in text.splitlines()))
     except ValueError as e:
@@ -29,11 +31,13 @@ for f in files("scripts/*.json", "kubejs/**/*.json", "config/**/*.json", "defaul
 
 for f in files("config/**/*.toml", "defaultconfigs/**/*.toml"):
     try:
-        tomllib.load(open(f, "rb"))
+        with open(f, "rb") as fh:
+            tomllib.load(fh)
     except tomllib.TOMLDecodeError as e:
         errors.append(f"toml: {os.path.relpath(f, ROOT)}: {e}")
 
-lock = json.load(open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8"))
+with open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8") as fh:
+    lock = json.load(fh)
 seen = set()
 for m in lock["mods"]:
     for key in ("slug", "filename", "url"):
@@ -46,7 +50,8 @@ for m in lock["mods"]:
     seen.add(m.get("slug"))
 
 # With this option off, slimes and other translucent entities turn into cut-outs of the sky.
-shader_settings = open(os.path.join(ROOT, "shaders", "lib", "settings.glsl"), encoding="utf-8").read()
+with open(os.path.join(ROOT, "shaders", "lib", "settings.glsl"), encoding="utf-8") as fh:
+    shader_settings = fh.read()
 if "\n\t#define TRANSLUCENT_ENTITIES\n" not in shader_settings:
     errors.append("shaders: lib/settings.glsl must define TRANSLUCENT_ENTITIES")
 
