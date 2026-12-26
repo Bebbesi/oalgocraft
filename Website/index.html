@@ -51,7 +51,7 @@
       </nav>
     </div>
     <p class="hero-meta">OalgoCraft <span data-meta="release"></span> · Minecraft <span data-meta="mc"></span> · NeoForge <span data-meta="neoforge"></span></p>
-    <p class="hero-meta right"><span data-meta="client_jars"></span> fused JARs (<span data-meta="mod_ids"></span> mod IDs) · <span data-meta="quests"></span> quests</p>
+    <p class="hero-meta right"><span data-meta="client_jars"></span> client JARs (<span data-meta="mod_ids"></span> mod IDs) · <span data-meta="quests"></span> quests</p>
   </section>
 
   <section class="section">
@@ -68,11 +68,13 @@
         <dl class="facts">
           <dt>Version</dt><dd>OalgoCraft <span data-meta="release"></span> · Minecraft <span data-meta="mc"></span>, NeoForge <span data-meta="neoforge"></span>, Java 25 LTS</dd>
           <dt>Ages</dt><dd>16 chapters, from Primitive to Singularity</dd>
-          <dt>Quests</dt><dd><span data-meta="quests"></span> in the Age chapters, plus over 7,000 optional ones in the Codex</dd>
+          <dt>Quests</dt><dd><span data-meta="quests"></span> in the 16 Age chapters, plus 958 optional ones in the Codex (1,385 total across 32 chapters)</dd>
+          <dt>Guidebooks</dt><dd>16 bilingual (EN/IT) chaptered GuideME books — one per Age (press <kbd>G</kbd>)</dd>
           <dt>Bosses</dt><dd>one mandatory boss for each of Ages 1–15, plus the final fight</dd>
           <dt>Gear</dt><dd><span data-meta="gear"></span> pieces made for the pack, 14 per Age</dd>
           <dt>Dimensions</dt><dd><span data-meta="dimensions"></span> gated by Age, 6 made for the pack</dd>
-          <dt>Mods</dt><dd><span data-meta="client_jars"></span> fused client JARs (<span data-meta="mod_ids"></span> mod IDs) / <span data-meta="server_jars"></span> server JARs (<span data-meta="mods"></span> catalogued + the two OalgoCraft mods)</dd>
+          <dt>Day / Night</dt><dd>15-minute day / 5-minute night Overworld cycle (<code>config/oalgocraft/day_night_cycle.json</code>)</dd>
+          <dt>Mods</dt><dd><span data-meta="client_jars"></span> client JARs in R2 / <span data-meta="server_jars"></span> server JARs (<span data-meta="mod_ids"></span> mod IDs, incl. GPUCraft 2.0.6 on server)</dd>
           <dt>Memory</dt><dd>8 GB to play on a server, 10 GB in singleplayer</dd>
         </dl>
       </div>
@@ -113,27 +115,27 @@
       <div class="cards">
         <article class="panel">
           <h3>OalgoCraft <span data-meta="release"></span> · Minecraft 26.4</h3>
-          <p>Runs on Minecraft <span data-meta="mc"></span> with NeoForge <span data-meta="neoforge"></span>, Java 25 LTS and the Vulkan renderer — shipped as <span data-meta="client_jars"></span> fused client JARs (<span data-meta="mod_ids"></span> mod IDs) and <span data-meta="server_jars"></span> server JARs.</p>
+          <p>Runs on Minecraft <span data-meta="mc"></span> with NeoForge <span data-meta="neoforge"></span>, Java 25 LTS and Vulkan (with CubeMap preload and worldgen deadlock fixes) — <span data-meta="client_jars"></span> client JARs in R2 and <span data-meta="server_jars"></span> server JARs (<span data-meta="mod_ids"></span> mod IDs).</p>
         </article>
         <article class="panel">
-          <h3>OalgoCraft Launcher</h3>
-          <p>Installs Java, the game and the mods, checks for updates and lets you choose memory and garbage collector. <a href="installazione.html">How to use it</a></p>
+          <h3>Launcher &amp; Server UI</h3>
+          <p>OalgoCraft Launcher manages Java, updates, memory and GC on Windows. Dedicated hosts get <strong>OalgoCraft Server UI</strong> (<code>OalgoCraft.Server.exe</code>) with Watchdog, 5-slot RCON restart broadcasts, live Mod Search and GPUCraft telemetry. <a href="installazione.html">How to use them</a></p>
         </article>
         <article class="panel">
-          <h3>Codex</h3>
-          <p>Next to the sixteen chapters, over 7,000 optional quests sorted by Age: each mod's recipes, resources, a bestiary, biomes and structures.</p>
+          <h3>16 Age GuideME Books</h3>
+          <p>Every Age now ships a bilingual (EN/IT) chaptered GuideME guidebook (116 pages per language) awarded right along the quest line, next to the 958 optional Codex quests.</p>
         </article>
         <article class="panel">
-          <h3>Classes</h3>
-          <p>Warrior, Ranger, Mage, Rogue, Cleric and Artisan, with skill trees. Every finished Age grants 2 class points. Key <kbd>K</kbd>.</p>
+          <h3>15m Day / 5m Night Cycle</h3>
+          <p>The Overworld runs an asymmetric 15-minute day and 5-minute night cycle via <code>oalgocraft-core</code>, configurable in <code>config/oalgocraft/day_night_cycle.json</code>.</p>
         </article>
         <article class="panel">
-          <h3>Shaders</h3>
-          <p>Includes OalgoCraft-Bliss shaders for Iris, disabled by default for maximum FPS — enable them anytime in Video Settings.</p>
+          <h3>GPUCraft &amp; Bliss-Vulkan</h3>
+          <p>Server-side <strong>GPUCraft 2.0.6</strong> provides CUDA worldgen acceleration and live metrics. Clients include <code>OalgoCraft-Bliss-Vulkan</code> for Iris, OFF by default for maximum FPS — toggle anytime with <kbd>F8</kbd>.</p>
         </article>
         <article class="panel">
-          <h3>Tidier Creative menu</h3>
-          <p>38 mod families (213 tabs) are unified with side-tabs, including Create, Farmer's Delight, Mekanism, Tinkers' Construct and Applied Energistics 2.</p>
+          <h3>Classes &amp; Tidier Creative Menu</h3>
+          <p>Six classes with skill trees (key <kbd>K</kbd>, 2 points per finished Age), plus 38 unified Creative mod families with side-tabs across Create, Farmer's Delight, Mekanism, Tinkers' Construct and AE2.</p>
         </article>
       </div>
     </div>
@@ -166,7 +168,7 @@
       <div>
         <p class="eyebrow">First night</p>
         <h3>Survive the Primitive Age</h3>
-        <p>You start with flint and bone tools. Seasons and nutrition are active: grow in-season crops, eat varied food, and chart your world with JourneyMap and Antique Atlas.</p>
+        <p>You start with flint and bone tools under a 15-minute day / 5-minute night cycle. Seasons and nutrition are active: grow in-season crops, eat varied food, and chart your world with JourneyMap and Antique Atlas.</p>
         <p><a href="meccaniche.html#sopravvivenza">Survival systems</a></p>
       </div>
       <div>
