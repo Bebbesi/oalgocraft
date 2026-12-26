@@ -6,6 +6,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ci_coverage as cov  # noqa: E402
+import ci_generated as gen  # noqa: E402
 import ci_registry as reg  # noqa: E402
 import check_deps as deps  # noqa: E402
 
@@ -214,8 +215,38 @@ class Files(unittest.TestCase):
         self.assertIs(cov.rule_for("shaders/dimensions/final.fsh")[1], cov.check_glsl)
         self.assertIs(cov.rule_for("shaders/lang/en_us.lang")[1], cov.check_lang)
 
+    def test_workflow_rules_match_26_4_mods_and_age_books(self):
+        for mod in cov.MODS_26_4_CI:
+            for rel in (f"port/mods-src/{mod}/src/main/java/A.java", f"port/mods-src/{mod}/build.gradle"):
+                pattern, check = cov.rule_for(rel)
+                self.assertTrue(pattern.startswith(f"port/mods-src/{mod}/"), rel)
+                check(os.path.join(cov.ROOT, rel))
+        self.assertEqual(cov.rule_for("modsrc/oalgocraft-core/src/main/java/A.java")[0], "*.java")
+        for rel in (
+            "kubejs/assets/oalgocraft/guideme_guides/age_01.json",
+            "kubejs/assets/oalgocraft/guides/oalgocraft/age_01/index.md",
+            "kubejs/server_scripts/oalgocraft_age_books.js",
+        ):
+            pattern, check = cov.rule_for(rel)
+            self.assertNotIn(pattern, ("*.json", "*.md", "*.js"), rel)
+            full = os.path.join(cov.ROOT, rel)
+            if os.path.exists(full):
+                check(full)
 
-class Dependencies(Files):
+
+class GeneratedTests(unittest.TestCase):
+    def test_find_stale_reports_deleted_untracked_and_renamed(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(
+                gen.find_stale([" D docs/gone.md", "?? docs/new.md", "R  old.md -> docs/missing.md"], root=d),
+                ["docs/gone.md (deleted)", "docs/new.md (new file, not committed)", "docs/missing.md (deleted)"],
+            )
+
+
+class Dependencies(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, True)
     def missing(self, *args, **tomls):
         """What check_deps.py reports for jars with these neoforge.mods.toml files, and its exit code."""
         for name, toml in tomls.items():

@@ -811,12 +811,12 @@
       ]
     },
     {
-      "id": "44CA796B4A2DBE29",
+      "id": "43056B7D0A86DBBC",
       "x": 20.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "notreepunchingremastered:golden_saw",
+        "id": "notreepunchingremastered:plant_string",
         "count": 1
       },
       "optional": true,
@@ -826,10 +826,10 @@
       ],
       "tasks": [
         {
-          "id": "127BD355E3D79B00",
+          "id": "056BBC9A6896EDD8",
           "type": "item",
           "item": {
-            "id": "notreepunchingremastered:golden_saw",
+            "id": "notreepunchingremastered:plant_string",
             "count": 1
           },
           "consume_items": false
@@ -837,15 +837,15 @@
       ],
       "rewards": [
         {
-          "id": "37E302675E4CB7FE",
+          "id": "7CED797414F47F55",
           "type": "xp",
           "xp": 6
         },
         {
-          "id": "2F97C0CF7BD46BB2",
+          "id": "516D67FF1D2F4B6F",
           "type": "item",
           "item": {
-            "id": "minecraft:cooked_beef",
+            "id": "minecraft:leather",
             "count": 4
           }
         }
@@ -893,12 +893,12 @@
       ]
     },
     {
-      "id": "1468464A4D636995",
+      "id": "4AFE1BF19FF22422",
       "x": 4.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
-        "id": "primity:cast_iron_block",
+        "id": "primity:flint_axe",
         "count": 1
       },
       "optional": true,
@@ -908,10 +908,10 @@
       ],
       "tasks": [
         {
-          "id": "2DAA4F12790BCA5B",
+          "id": "00CEB6B8B50CD2B3",
           "type": "item",
           "item": {
-            "id": "primity:cast_iron_block",
+            "id": "primity:flint_axe",
             "count": 1
           },
           "consume_items": false
@@ -919,15 +919,15 @@
       ],
       "rewards": [
         {
-          "id": "3560BA08316FD3FB",
+          "id": "436F3AADE985E1E2",
           "type": "xp",
           "xp": 6
         },
         {
-          "id": "30D82170E0539742",
+          "id": "3D059675D44C6F13",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "minecraft:coal",
             "count": 6
           }
         }
@@ -1446,50 +1446,9 @@
       ]
     },
     {
-      "id": "122C47B3B6698366",
+      "id": "1612980F46A2969B",
       "x": 20.0,
       "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "dndesires:pumpkin_milkshake",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "5D07AD5366572837"
-      ],
-      "tasks": [
-        {
-          "id": "04B8ABC5F313B727",
-          "type": "item",
-          "item": {
-            "id": "dndesires:pumpkin_milkshake",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "188707D72193899C",
-          "type": "xp",
-          "xp": 8
-        },
-        {
-          "id": "6EE025D8821D60A2",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "1612980F46A2969B",
-      "x": 2.0,
-      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "dramaticdoors:tall_macaw_oak_stable_head_door",
@@ -1529,7 +1488,7 @@
     },
     {
       "id": "5A9295417778257A",
-      "x": 4.0,
+      "x": 2.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1570,7 +1529,7 @@
     },
     {
       "id": "2528E83C845DBBB7",
-      "x": 6.0,
+      "x": 4.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1611,7 +1570,7 @@
     },
     {
       "id": "631251202FB791FA",
-      "x": 8.0,
+      "x": 6.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1652,7 +1611,7 @@
     },
     {
       "id": "6266183A65C0E459",
-      "x": 10.0,
+      "x": 8.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1693,7 +1652,7 @@
     },
     {
       "id": "3975016E29563C3F",
-      "x": 12.0,
+      "x": 10.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1734,7 +1693,7 @@
     },
     {
       "id": "21AFA89580FF0C2E",
-      "x": 14.0,
+      "x": 12.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1775,7 +1734,7 @@
     },
     {
       "id": "1AE84B221460B33B",
-      "x": 16.0,
+      "x": 14.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1816,7 +1775,7 @@
     },
     {
       "id": "7B255ABD7561A55E",
-      "x": 18.0,
+      "x": 16.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1857,7 +1816,7 @@
     },
     {
       "id": "2867F69BFDE9A174",
-      "x": 20.0,
+      "x": 18.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1898,8 +1857,8 @@
     },
     {
       "id": "0EA238538667EBD8",
-      "x": 2.0,
-      "y": 11.0,
+      "x": 20.0,
+      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "gravestone:gravestone",
@@ -1939,7 +1898,7 @@
     },
     {
       "id": "0FC4617D1FCB9FC6",
-      "x": 4.0,
+      "x": 2.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -1980,7 +1939,7 @@
     },
     {
       "id": "7B37C9063CF7038E",
-      "x": 6.0,
+      "x": 4.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -2021,7 +1980,7 @@
     },
     {
       "id": "3C602A091AD09AF9",
-      "x": 8.0,
+      "x": 6.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -2062,7 +2021,7 @@
     },
     {
       "id": "4411B40FBA7ADFA6",
-      "x": 10.0,
+      "x": 8.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -2097,6 +2056,47 @@
           "item": {
             "id": "minecraft:cooked_beef",
             "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "5748D901825A74B4",
+      "x": 10.0,
+      "y": 11.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mcwbridges:glass_bridge",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5D07AD5366572837"
+      ],
+      "tasks": [
+        {
+          "id": "34CC31CC3D2EA56A",
+          "type": "item",
+          "item": {
+            "id": "mcwbridges:glass_bridge",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2FA4CEFE4FCE2245",
+          "type": "xp",
+          "xp": 8
+        },
+        {
+          "id": "03471662F7640F5F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honey_bottle",
+            "count": 2
           }
         }
       ]
