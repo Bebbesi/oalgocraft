@@ -40,7 +40,6 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -50,8 +49,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.io.IOException;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -60,15 +57,11 @@ import java.util.concurrent.TimeUnit;
 
 @EventBusSubscriber(modid = OalgoCraft.MOD_ID)
 public final class CoreEvents {
-    private static final Component LOCKED_NOTICE =
-            Component.literal("This item is sealed by your Age. Complete the current chapter to unlock it.");
+    static final Component LOCKED_NOTICE =
+            Component.translatableWithFallback(AgeLock.SEALED_NOTICE_KEY, AgeLock.SEALED_NOTICE_FALLBACK);
     static final long LOCK_NOTICE_COOLDOWN_NS = TimeUnit.MILLISECONDS.toNanos(2_000L);
-    static final long PICKUP_DEDUP_WINDOW_NS = TimeUnit.SECONDS.toNanos(30L);
-    static final int MAX_TRACKED_PICKUPS_PER_PLAYER = 64;
 
     private static final ConcurrentHashMap<UUID, Long> LAST_LOCK_NOTICE_NS = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<UUID, LinkedHashMap<Integer, Long>> RECENT_LOCKED_PICKUPS_NS =
-            new ConcurrentHashMap<>();
 
     private static final Map<Integer, ResourceKey<Level>> ATTUNEMENT_DIMENSIONS = Map.of(
             7, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age07")),
@@ -165,21 +158,11 @@ public final class CoreEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        // Using, placing, attacking, picking up and crafting locked items are refused by their own events; this
-        // scan only catches items that arrive some other way (containers, commands, other mods), so every
-        // 4 ticks is enough. Players are staggered by entity id so they are not all scanned on the same tick.
+        // Picking up, carrying, and storing locked items in regular inventory/hotbar/offhand/chests/barrels/backpacks
+        // is allowed; this scan only unequips locked wearables from Armor/Curios/Accessories slots back to regular
+        // inventory (dropping only if full). Players are staggered by entity id so they are not all scanned on the same tick.
         if (((player.tickCount + player.getId()) & 3) != 0) return;
         ejectLockedInventory(player);
-    }
-
-    @SubscribeEvent
-    public static void onPickup(ItemEntityPickupEvent.Pre event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
-        if (!AgeLock.isLocked(player, event.getItemEntity().getItem())) return;
-        event.setCanPickup(TriState.FALSE);
-        if (shouldSendLockedPickupNotice(player.getUUID(), event.getItemEntity().getId(), System.nanoTime())) {
-            player.sendSystemMessage(LOCKED_NOTICE);
-        }
     }
 
     @SubscribeEvent
@@ -276,21 +259,34 @@ public final class CoreEvents {
     }
 
     /**
-     * Items are never deleted: a locked stack goes to the ground at the player's feet, skips the toss event (another
-     * mod cancelling it would lose the stack) and never despawns, since its owner can't pick it up until the Age is reached.
+     * Items are never deleted: when a locked wearable cannot fit in regular inventory (or a locked craft slips past
+     * container guards), it is dropped at the player's feet without despawning and skips the toss event so another mod
+     * cancelling toss cannot lose the stack.
      */
     private static void dropPreserved(ServerPlayer player, ItemStack stack) {
         ItemEntity dropped = player.drop(stack, false, Prediction.SERVER_ONLY);
         if (dropped != null) {
             dropped.setUnlimitedLifetime();
-            recordSuppressedPickup(player.getUUID(), dropped.getId(), System.nanoTime());
         }
+    }
+
+    private static void returnToInventoryOrDrop(ServerPlayer player, ItemStack stack) {
+        Inventory inventory = player.getInventory();
+        com.oalgocraft.core.rules.ContainerAgeLock.returnToInventoryOrDrop(
+                stack,
+                inventory::add,
+                overflow -> dropPreserved(player, overflow)
+        );
     }
 
     /**
      * Runs every 4 ticks for every player (see onPlayerTick), so the player's Age and creative exemption are read once per call instead of
      * once per slot (each read is a scoreboard lookup), and players at the top Age skip the scan: every rule is
      * clamped to the highest Age when ages.json is parsed, so nothing can be locked for them.
+     *
+     * <p>Regular inventory/hotbar slots (0..35) and offhand storage (40) are intentionally left untouched so players can
+     * keep and organize future-Age loot. Only equipped Armor slots (36..39) and Curios/Accessories slots are unequipped,
+     * returning locked wearables to regular inventory first and dropping to the ground only when inventory is full.
      */
     /** Curios and Accessories keep their own slots outside the vanilla inventory; only touched when loaded. */
     private static final boolean CURIOS_LOADED = net.neoforged.fml.ModList.get().isLoaded("curios");
@@ -303,24 +299,21 @@ public final class CoreEvents {
         int playerAge = AgeState.getAge(player);
         if (playerAge >= rules.maxAge()) return;
         Inventory inventory = player.getInventory();
-        boolean found = false;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (stack.isEmpty() || ages.age(stack) <= playerAge) continue;
-            ItemStack preserved = stack.copy();
-            stack.setCount(0);
-            dropPreserved(player, preserved);
-            found = true;
-        }
+        final int age = playerAge;
+        boolean found = com.oalgocraft.core.rules.ContainerAgeLock.unequipLockedArmorSlots(
+                inventory.getContainerSize(),
+                inventory::getItem,
+                inventory::setItem,
+                stack -> ages.age(stack) > age,
+                stack -> returnToInventoryOrDrop(player, stack)
+        );
         if (CURIOS_LOADED) {
-            final int age = playerAge;
             found |= com.oalgocraft.core.compat.CuriosCompat.eject(player, stack -> ages.age(stack) > age,
-                    stack -> dropPreserved(player, stack));
+                    stack -> returnToInventoryOrDrop(player, stack));
         }
         if (ACCESSORIES_LOADED) {
-            final int age = playerAge;
             found |= com.oalgocraft.core.compat.AccessoriesCompat.eject(player, stack -> ages.age(stack) > age,
-                    stack -> dropPreserved(player, stack));
+                    stack -> returnToInventoryOrDrop(player, stack));
         }
         if (found) notifyLocked(player);
     }
@@ -336,7 +329,7 @@ public final class CoreEvents {
         notifyLocked(player);
     }
 
-    private static void notifyLocked(ServerPlayer player) {
+    public static void notifyLocked(ServerPlayer player) {
         if (shouldSendLockNotice(player.getUUID(), System.nanoTime())) {
             player.sendSystemMessage(LOCKED_NOTICE);
         }
@@ -357,70 +350,15 @@ public final class CoreEvents {
         return allowed[0];
     }
 
-    static boolean shouldSendLockedPickupNotice(UUID playerId, int entityId, long nowNanos) {
-        if (playerId == null) {
-            return false;
-        }
-        LinkedHashMap<Integer, Long> recent = RECENT_LOCKED_PICKUPS_NS.computeIfAbsent(
-                playerId,
-                ignored -> new LinkedHashMap<>(16, 0.75f, true)
-        );
-        boolean suppressed;
-        synchronized (recent) {
-            pruneExpiredPickups(recent, nowNanos);
-            Long previousTouch = recent.get(entityId);
-            suppressed = previousTouch != null && nowNanos - previousTouch < PICKUP_DEDUP_WINDOW_NS;
-            recent.put(entityId, nowNanos);
-            trimOldestPickups(recent);
-        }
-        return !suppressed && shouldSendLockNotice(playerId, nowNanos);
-    }
-
-    static void recordSuppressedPickup(UUID playerId, int entityId, long nowNanos) {
-        if (playerId == null) {
-            return;
-        }
-        LinkedHashMap<Integer, Long> recent = RECENT_LOCKED_PICKUPS_NS.computeIfAbsent(
-                playerId,
-                ignored -> new LinkedHashMap<>(16, 0.75f, true)
-        );
-        synchronized (recent) {
-            pruneExpiredPickups(recent, nowNanos);
-            recent.put(entityId, nowNanos);
-            trimOldestPickups(recent);
-        }
-    }
-
-    private static void pruneExpiredPickups(LinkedHashMap<Integer, Long> recent, long nowNanos) {
-        Iterator<Map.Entry<Integer, Long>> it = recent.entrySet().iterator();
-        while (it.hasNext()) {
-            if (nowNanos - it.next().getValue() >= PICKUP_DEDUP_WINDOW_NS) {
-                it.remove();
-            } else {
-                break; // access-ordered map: remaining entries are at least as recent
-            }
-        }
-    }
-
-    private static void trimOldestPickups(LinkedHashMap<Integer, Long> recent) {
-        Iterator<Map.Entry<Integer, Long>> it = recent.entrySet().iterator();
-        while (recent.size() > MAX_TRACKED_PICKUPS_PER_PLAYER && it.hasNext()) {
-            it.next();
-            it.remove();
-        }
-    }
-
     static void clearLockNoticeState(UUID playerId) {
         if (playerId == null) {
             return;
         }
         LAST_LOCK_NOTICE_NS.remove(playerId);
-        RECENT_LOCKED_PICKUPS_NS.remove(playerId);
     }
 
     static void clearAllLockNoticeState() {
         LAST_LOCK_NOTICE_NS.clear();
-        RECENT_LOCKED_PICKUPS_NS.clear();
     }
 
     private static boolean isItem(ItemStack stack, String id) {

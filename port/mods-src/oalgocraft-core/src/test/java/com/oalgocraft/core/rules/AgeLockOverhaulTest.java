@@ -1,0 +1,305 @@
+package com.oalgocraft.core.rules;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+final class AgeLockOverhaulTest {
+    @BeforeAll
+    static void bindItemComponents() {
+        DataComponentMap defaults = DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE, 64).build();
+        for (Item item : List.of(
+                Items.FLINT,
+                Items.ENDER_PEARL,
+                Items.DIAMOND_HELMET,
+                Items.DIAMOND_CHESTPLATE,
+                Items.LEATHER_HELMET,
+                Items.RAW_IRON,
+                Items.NETHER_STAR
+        )) {
+            if (!item.builtInRegistryHolder().areComponentsBound()) {
+                item.builtInRegistryHolder().bindComponents(defaults);
+            }
+        }
+    }
+
+    @Test
+    void leavesMainInventoryHotbarAndOffhandUntouchedWhileUnequippingLockedArmorOnly() {
+        ItemStack[] slots = new ItemStack[41];
+        for (int i = 0; i < slots.length; i++) slots[i] = ItemStack.EMPTY;
+        slots[0] = new ItemStack(Items.ENDER_PEARL, 4);      // hotbar storage (locked)
+        slots[15] = new ItemStack(Items.RAW_IRON, 12);       // main inventory storage (locked)
+        slots[35] = new ItemStack(Items.NETHER_STAR, 1);     // last main inventory slot (locked)
+        slots[36] = new ItemStack(Items.DIAMOND_CHESTPLATE, 1); // armor slot (locked -> unequip!)
+        slots[39] = new ItemStack(Items.LEATHER_HELMET, 1);  // armor slot (unlocked -> keep!)
+        slots[40] = new ItemStack(Items.DIAMOND_HELMET, 1);  // offhand storage (locked -> keep!)
+
+        List<ItemStack> inventoryStored = new ArrayList<>();
+        List<ItemStack> dropped = new ArrayList<>();
+        boolean found = ContainerAgeLock.unequipLockedArmorSlots(
+                slots.length,
+                i -> slots[i],
+                (i, s) -> slots[i] = s,
+                stack -> !stack.is(Items.LEATHER_HELMET),
+                stack -> ContainerAgeLock.returnToInventoryOrDrop(
+                        stack,
+                        st -> {
+                            inventoryStored.add(st.copy());
+                            st.setCount(0);
+                            return true;
+                        },
+                        dropped::add
+                )
+        );
+
+        assertTrue(found);
+        assertEquals(4, slots[0].getCount());
+        assertEquals(12, slots[15].getCount());
+        assertEquals(1, slots[35].getCount());
+        assertTrue(slots[36].isEmpty(), "Locked equipped armor must be removed from armor slot");
+        assertTrue(slots[39].is(Items.LEATHER_HELMET), "Unlocked armor must stay equipped");
+        assertTrue(slots[40].is(Items.DIAMOND_HELMET), "Offhand storage must not be ejected");
+        assertEquals(1, inventoryStored.size());
+        assertTrue(inventoryStored.getFirst().is(Items.DIAMOND_CHESTPLATE));
+        assertTrue(dropped.isEmpty(), "Must return to inventory instead of dropping when space exists");
+    }
+
+    @Test
+    void returnToInventoryOrDropReturnsFullFirstPartialSecondAndDropsOnlyOverflow() {
+        List<ItemStack> stored = new ArrayList<>();
+        List<ItemStack> dropped = new ArrayList<>();
+
+        // 1. Inventory has space -> stored, zero drops.
+        ContainerAgeLock.returnToInventoryOrDrop(
+                new ItemStack(Items.DIAMOND_HELMET, 1),
+                st -> {
+                    stored.add(st.copy());
+                    st.setCount(0);
+                    return true;
+                },
+                dropped::add
+        );
+        assertEquals(1, stored.size());
+        assertTrue(dropped.isEmpty());
+
+        // 2. Inventory completely full -> full stack dropped.
+        stored.clear();
+        ContainerAgeLock.returnToInventoryOrDrop(
+                new ItemStack(Items.DIAMOND_CHESTPLATE, 1),
+                st -> false,
+                dropped::add
+        );
+        assertTrue(stored.isEmpty());
+        assertEquals(1, dropped.size());
+        assertTrue(dropped.getFirst().is(Items.DIAMOND_CHESTPLATE));
+        assertEquals(1, dropped.getFirst().getCount());
+
+        // 3. Partial fit (3 fit, 2 overflow) -> only overflow dropped.
+        dropped.clear();
+        ContainerAgeLock.returnToInventoryOrDrop(
+                new ItemStack(Items.ENDER_PEARL, 5),
+                st -> {
+                    stored.add(new ItemStack(st.getItem(), 3));
+                    st.shrink(3);
+                    return false;
+                },
+                dropped::add
+        );
+        assertEquals(1, stored.size());
+        assertEquals(3, stored.getFirst().getCount());
+        assertEquals(1, dropped.size());
+        assertEquals(2, dropped.getFirst().getCount());
+    }
+
+    @Test
+    void allowsAllTransfersBetweenInventoryChestsBarrelsAndBackpacks() {
+        for (ContainerInput input : ContainerInput.values()) {
+            assertFalse(
+                    ContainerAgeLock.shouldCancelClick(
+                            10, 54, 0, input,
+                            false, false,
+                            true, true,
+                            btn -> true,
+                            () -> false,
+                            () -> false
+                    ),
+                    "Storage transfer must be allowed for " + input
+            );
+        }
+        assertFalse(ContainerAgeLock.shouldCancelClick(
+                -999, 54, 0, ContainerInput.PICKUP,
+                false, false,
+                true, true,
+                btn -> true,
+                () -> true,
+                () -> true
+        ));
+    }
+
+    @Test
+    void blocksTakingLockedItemsFromResultSlotsWhileAllowingUnlockedResults() {
+        for (ContainerInput input : ContainerInput.values()) {
+            assertTrue(
+                    ContainerAgeLock.shouldCancelClick(
+                            0, 37, 0, input,
+                            false, true,
+                            true, false,
+                            btn -> false,
+                            () -> false,
+                            () -> false
+                    ),
+                    "Locked ResultSlot must block " + input + " before inputs are consumed"
+            );
+            assertFalse(
+                    ContainerAgeLock.shouldCancelClick(
+                            0, 37, 0, input,
+                            false, true,
+                            false, false,
+                            btn -> false,
+                            () -> false,
+                            () -> false
+                    ),
+                    "Unlocked ResultSlot must allow " + input
+            );
+        }
+
+        // PICKUP_ALL on a regular slot while carrying a locked item must be blocked if a matching locked output exists.
+        assertTrue(ContainerAgeLock.shouldCancelClick(
+                12, 37, 0, ContainerInput.PICKUP_ALL,
+                false, false,
+                true, true,
+                btn -> false,
+                () -> true,
+                () -> false
+        ));
+        assertFalse(ContainerAgeLock.shouldCancelClick(
+                12, 37, 0, ContainerInput.PICKUP_ALL,
+                false, false,
+                true, true,
+                btn -> false,
+                () -> false,
+                () -> false
+        ));
+    }
+
+    @Test
+    void blocksEquippingLockedItemsIntoArmorAndCuriosWhileAllowingUnequip() {
+        // Placing or dragging a locked item into armor/Curios is blocked.
+        assertTrue(ContainerAgeLock.shouldCancelClick(
+                5, 46, 0, ContainerInput.PICKUP,
+                true, false,
+                false, true,
+                btn -> false, () -> false, () -> false
+        ));
+        assertTrue(ContainerAgeLock.shouldCancelClick(
+                5, 46, 1, ContainerInput.QUICK_CRAFT,
+                true, false,
+                false, true,
+                btn -> false, () -> false, () -> false
+        ));
+        // Hotbar/offhand SWAP of a locked item into armor/Curios is blocked; unlocked swap is allowed.
+        assertTrue(ContainerAgeLock.shouldCancelClick(
+                5, 46, 2, ContainerInput.SWAP,
+                true, false,
+                true, false,
+                btn -> btn == 2, () -> false, () -> false
+        ));
+        assertFalse(ContainerAgeLock.shouldCancelClick(
+                5, 46, 3, ContainerInput.SWAP,
+                true, false,
+                true, false,
+                btn -> btn == 2, () -> false, () -> false
+        ));
+        // Taking a locked item OUT of armor/Curios with empty/unlocked cursor is allowed.
+        assertFalse(ContainerAgeLock.shouldCancelClick(
+                5, 46, 0, ContainerInput.PICKUP,
+                true, false,
+                true, false,
+                btn -> false, () -> false, () -> false
+        ));
+        assertFalse(ContainerAgeLock.shouldCancelClick(
+                5, 46, 0, ContainerInput.QUICK_MOVE,
+                true, false,
+                true, false,
+                btn -> false, () -> false, () -> false
+        ));
+        // Shift-clicking a locked wearable in InventoryMenu is blocked ONLY when a compatible equipment slot is empty.
+        assertTrue(ContainerAgeLock.shouldCancelClick(
+                20, 46, 0, ContainerInput.QUICK_MOVE,
+                false, false,
+                true, false,
+                btn -> false, () -> false, () -> true
+        ));
+        assertFalse(ContainerAgeLock.shouldCancelClick(
+                20, 46, 0, ContainerInput.QUICK_MOVE,
+                false, false,
+                true, false,
+                btn -> false, () -> false, () -> false
+        ));
+    }
+
+    @Test
+    void identifiesArmorBoundsAndModdedEquipmentSlotTypeNames() {
+        assertFalse(ContainerAgeLock.isArmorSlotIndex(35));
+        assertTrue(ContainerAgeLock.isArmorSlotIndex(36));
+        assertTrue(ContainerAgeLock.isArmorSlotIndex(39));
+        assertFalse(ContainerAgeLock.isArmorSlotIndex(40));
+
+        assertTrue(ContainerAgeLock.isMatchingEquipmentTypeName(
+                "top.theillusivec4.curios.common.inventory.CurioSlot", "CurioSlot"));
+        assertTrue(ContainerAgeLock.isMatchingEquipmentTypeName(
+                "top.theillusivec4.curios.api.type.ICurioSlot", "ICurioSlot"));
+        assertTrue(ContainerAgeLock.isMatchingEquipmentTypeName(
+                "io.wispforest.accessories.menu.AccessoriesSlot", "AccessoriesSlot"));
+        assertTrue(ContainerAgeLock.isMatchingEquipmentTypeName(
+                "dev.emi.trinkets.SurvivalTrinketSlot", "SurvivalTrinketSlot"));
+        assertFalse(ContainerAgeLock.isMatchingEquipmentTypeName(
+                "net.minecraft.world.inventory.Slot", "Slot"));
+        assertFalse(ContainerAgeLock.isMatchingEquipmentTypeName(
+                "net.p3pp3rf1y.sophisticatedcore.common.gui.StorageInventorySlot", "StorageInventorySlot"));
+    }
+
+    @Test
+    void langFilesHaveParityAndMatchAgeLockFallbacks() throws Exception {
+        JsonObject en = readLang("assets/oalgocraft/lang/en_us.json");
+        JsonObject it = readLang("assets/oalgocraft/lang/it_it.json");
+        Set<String> expectedKeys = Set.of(
+                AgeLock.SEALED_NOTICE_KEY,
+                AgeLock.REQUIRES_AGE_KEY,
+                AgeLock.SEALED_STORAGE_HINT_KEY
+        );
+        assertEquals(expectedKeys, en.keySet());
+        assertEquals(expectedKeys, it.keySet());
+        assertEquals(AgeLock.SEALED_NOTICE_FALLBACK, en.get(AgeLock.SEALED_NOTICE_KEY).getAsString());
+        assertEquals(AgeLock.REQUIRES_AGE_FALLBACK, en.get(AgeLock.REQUIRES_AGE_KEY).getAsString());
+        assertEquals(AgeLock.SEALED_STORAGE_HINT_FALLBACK, en.get(AgeLock.SEALED_STORAGE_HINT_KEY).getAsString());
+        for (String key : expectedKeys) {
+            assertFalse(it.get(key).getAsString().isBlank(), "Italian translation must be non-blank for " + key);
+        }
+    }
+
+    private static JsonObject readLang(String resourcePath) throws Exception {
+        try (InputStream in = AgeLockOverhaulTest.class.getClassLoader().getResourceAsStream(resourcePath)) {
+            assertNotNull(in, "Missing resource " + resourcePath);
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
+}
