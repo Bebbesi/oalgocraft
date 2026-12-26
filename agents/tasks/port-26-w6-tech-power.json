@@ -1,0 +1,11 @@
+{
+  "id": "port-26-w6-tech-power",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Wave-6 tech power & endgame audit fixes (Powah, FluxNetworks, Re-Avaritia, McJty, Draconic, CompactMachines)",
+  "description": "Audited all 7 tech-power/endgame suites (9,493 classes incl. nested jarjar) against MC/NeoForge 26.4 and recent client logs (linkCore=0, abstract=0, verify=0). Mekanism-Suite-26.4.jar passed clean audit (0 patches). Added idempotent OW2 ASM 9.x patcher port/tools/patch_w6_tech_power_26_4.py fixing 24 confirmed classes across 6 jars: C2S ServerLevel/Level.getBlockEntity isLoaded guards (Powah x4, FluxNetworks lambda$onTileNetwork$0, McJty x5), Identifier.tryParse fallbacks on saved/spawner NBT (FluxNetworks FluxUtils/PhantomFluxDevice, Draconic SmeltingLogic/TargetPos/WorldEntity/ItemCore), Re-Avaritia Optional.orElseThrow/get crashes (InfinityTridentItem, SideConfigurationCardItem, InfinityClockItem), fixed-size NonNullList.isEmpty() bugs (NeutronCollectorTile, NeutronCompressorTile), InfinityClockMenu.quickMoveStack dead branch/stdout spam, McJty ShieldProjectorTileEntity absent enchantment guard, and CompactMachines ClientMachinePacketHandler null-level/null-BE guard.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Uses OW2 ASM 9.x with EXPAND_FRAMES, COMPUTE_MAXS, explicit F_NEW frames in new helpers, untouched oalgo$<name>Impl rename+wrapper on ItemCore.useOn and ClientMachinePacketHandler.setMachineColor, CheckClassAdapter + BasicVerifier verification, and deterministic ZIP rewriting preserving ZIP_STORED on nested jarjar archives."
+}
