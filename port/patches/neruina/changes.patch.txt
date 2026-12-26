@@ -1,0 +1,135 @@
+diff --git a/buildSrc/src/main/kotlin/neruina.common.gradle.kts b/buildSrc/src/main/kotlin/neruina.common.gradle.kts
+index 84ccc77..db03c7d 100644
+--- a/buildSrc/src/main/kotlin/neruina.common.gradle.kts
++++ b/buildSrc/src/main/kotlin/neruina.common.gradle.kts
+@@ -47,6 +47,8 @@ tasks {
+             "mod_license" to mod("license"),
+             "minecraft_version" to minecraft,
+             "minecraft_dependency" to listProp("mod.compatible_versions").first() + configurableDep,
++            "neoforge_minecraft_dependency" to (deps("neoforge_minecraft_dependency") ?: "[${listProp("mod.compatible_versions").first()},)"),
++            "neoforge_dependency" to (deps("neoforge_dependency") ?: "[0,)"),
+         )
+ 
+         inputs.properties(props)
+diff --git a/src/main/java/com/bawnorton/neruina/data/NeruinaDataGen.java b/src/main/java/com/bawnorton/neruina/data/NeruinaDataGen.java
+index 057a34d..01dae94 100644
+--- a/src/main/java/com/bawnorton/neruina/data/NeruinaDataGen.java
++++ b/src/main/java/com/bawnorton/neruina/data/NeruinaDataGen.java
+@@ -84,8 +84,12 @@ public final class NeruinaDataGen {
+ 	/^public static void gatherData(GatherDataEvent event) {
+ 		DataGenerator gen = event.getGenerator();
+ 	^///?}
++		//? if >=26.4 {
++		/^gen.getVanillaPack(true).addProvider(mainPack -> new PackMetadataGenerator(mainPack)
++		^///?} else {
+ 		PackOutput mainPack = gen.getPackOutput();
+ 		gen.addProvider(true, new PackMetadataGenerator(mainPack)
++		//?}
+ 				.add(
+ 						//? if >=1.21.10 {
+ 						PackMetadataSection.SERVER_TYPE,
+diff --git a/src/main/java/com/bawnorton/neruina/mixin/CommandManagerMixin.java b/src/main/java/com/bawnorton/neruina/mixin/CommandManagerMixin.java
+index fb3d406..b0e2aa5 100644
+--- a/src/main/java/com/bawnorton/neruina/mixin/CommandManagerMixin.java
++++ b/src/main/java/com/bawnorton/neruina/mixin/CommandManagerMixin.java
+@@ -1,6 +1,9 @@
+ package com.bawnorton.neruina.mixin;
+ 
+ import com.bawnorton.neruina.command.NeruinaCommandHandler;
++//? if >=26.4 {
++/*import com.llamalad7.mixinextras.sugar.Local;
++*///?}
+ import com.mojang.brigadier.CommandDispatcher;
+ import net.minecraft.commands.CommandSourceStack;
+ import net.minecraft.commands.Commands;
+@@ -13,6 +16,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ @Mixin(Commands.class)
+ public abstract class CommandManagerMixin {
++	//? if >=26.4 {
++	/*@Inject(
++			method = "<init>",
++			at = @At(
++					value = "INVOKE",
++					target = "Lcom/mojang/brigadier/CommandDispatcher;setConsumer(Lcom/mojang/brigadier/ResultConsumer;)V",
++					remap = false
++			)
++	)
++	private void addCommands(CallbackInfo ci, @Local CommandDispatcher<CommandSourceStack> dispatcher) {
++		NeruinaCommandHandler.register(dispatcher);
++	}
++	*///?} else {
+ 	@Shadow
+ 	@Final
+ 	private CommandDispatcher<CommandSourceStack> dispatcher;
+@@ -21,4 +37,5 @@ public abstract class CommandManagerMixin {
+ 	private void addCommands(CallbackInfo ci) {
+ 		NeruinaCommandHandler.register(dispatcher);
+ 	}
++	//?}
+ }
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index e208c1c..703b79c 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -14,13 +14,14 @@ license = "${mod_license}"
+ [[dependencies.${mod_id}]]
+     modId = "neoforge"
+     type = "required"
++    versionRange = "${neoforge_dependency}"
+     ordering = "NONE"
+     side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+     modId = "minecraft"
+     type = "required"
+-    versionRange = "[${minecraft_dependency},)"
++    versionRange = "${neoforge_minecraft_dependency}"
+ 
+ [[dependencies.${mod_id}]]
+     modId = "configurable"
+diff --git a/stonecutter.gradle.kts b/stonecutter.gradle.kts
+index 97f0a88..1186007 100644
+--- a/stonecutter.gradle.kts
++++ b/stonecutter.gradle.kts
+@@ -2,7 +2,7 @@ plugins {
+     kotlin("jvm") version "2.2.0" apply false
+     id("dev.kikugie.stonecutter")
+     id("fabric-loom") version "1.16-SNAPSHOT" apply false
+-    id("net.neoforged.moddev") version "2.0.+" apply false
++    id("net.neoforged.moddev") version "2.0.150" apply false
+     id("me.modmuss50.mod-publish-plugin") version "2.1.1" apply false
+ }
+ 
+diff --git a/stonecutter.properties.toml b/stonecutter.properties.toml
+index ea7fa3a..5f1de85 100644
+--- a/stonecutter.properties.toml
++++ b/stonecutter.properties.toml
+@@ -94,3 +94,13 @@ deps.http_core="4.4"
+ deps.http_client="4.5"
+ 
+ mod.compatible_versions=["26.3", ]
++
++["26.4"]
++deps.neoforge="26.4.0.32-beta"
++deps.neoforge_minecraft_dependency="[26.4,26.5)"
++deps.neoforge_dependency="[26.4,)"
++deps.configurable="3.5.3+26.3"
++deps.http_core="4.4"
++deps.http_client="4.5"
++
++mod.compatible_versions=["26.4"]
+diff --git a/versions.json b/versions.json
+index 8a73a6f..b03cea6 100644
+--- a/versions.json
++++ b/versions.json
+@@ -20,6 +20,7 @@
+     "26.2-fabric:26.2:build.fabric-unobf.gradle.kts",
+     "26.2-neoforge:26.2:build.neoforge.gradle.kts",
+     "26.3-fabric:26.3:build.fabric-unobf.gradle.kts",
+-    "26.3-neoforge:26.3:build.neoforge.gradle.kts"
++    "26.3-neoforge:26.3:build.neoforge.gradle.kts",
++    "26.4-neoforge:26.4:build.neoforge.gradle.kts"
+   ]
+ }
+\ No newline at end of file
