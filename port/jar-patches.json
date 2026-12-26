@@ -4693,6 +4693,12 @@
       "jars": ["Abnormals-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Abnormals-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Abnormals-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_vehicles_combat_26_4.py",
+      "jars": ["VS2-Suite-26.4.jar", "Immersive-Vehicles-26.4-24.0.0.jar", "Immersive-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
     }
   ],
   "old": [
