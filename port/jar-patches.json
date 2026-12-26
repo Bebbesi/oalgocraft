@@ -4793,6 +4793,48 @@
       "jars": ["Aether-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/Aether-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/Aether-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_core_libs_26_4.py",
+      "jars": ["Titanium-Suite-26.4.jar", "KubeJS-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Titanium-Suite-26.4.jar", "{mods}/KubeJS-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Titanium-Suite-26.4.jar", "{mods}/KubeJS-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_jei_core_26_4.py",
+      "jars": ["JEI-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/JEI-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/JEI-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_jei_malum_occ_26_4.py",
+      "jars": ["Malum-Suite-26.4.jar", "Occultism-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Malum-Suite-26.4.jar", "{mods}/Occultism-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Malum-Suite-26.4.jar", "{mods}/Occultism-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_mobs_bosses_26_4.py",
+      "jars": ["AlexsCaves-Suite-26.4.jar", "AlexsMobs-Suite-26.4.jar", "Cataclysm-Suite-26.4.jar", "mowziesmobs-26.4-1.8.2.jar", "naturalist-neoforge-26.4-2.0.7.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_jei_create_tcon_26_4.py",
+      "jars": ["Create-Suite-26.4.jar", "Tinkers-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_iaf_bliss_iris_26_4.py",
+      "jars": ["IceAndFire-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/IceAndFire-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/IceAndFire-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_ui_macabre_eye_button_26_4.py",
+      "jars": ["macabre-26.4.jar"],
+      "check": ["--check", "{mods}/macabre-26.4.jar"],
+      "apply": ["--apply", "{mods}/macabre-26.4.jar"]
     }
   ],
   "old": [
