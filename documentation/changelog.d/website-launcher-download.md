@@ -1,0 +1,1 @@
+- Website: a "Download launcher for Windows" button on the home and installation pages always gets `OalgoCraft-Setup.exe` from the latest GitHub release.

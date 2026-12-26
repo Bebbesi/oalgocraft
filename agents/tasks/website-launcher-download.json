@@ -1,0 +1,11 @@
+{
+  "id": "website-launcher-download",
+  "block": "website",
+  "priority": 2,
+  "status": "done",
+  "title": "Add a launcher download button to the website",
+  "description": "Download button on the home and installation pages for OalgoCraft-Setup.exe of the latest GitHub release.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The link uses releases/latest/download/OalgoCraft-Setup.exe, so every release must keep that asset name (launcher/Services/LauncherUpdater.cs needs it too)."
+}

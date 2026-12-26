@@ -90,6 +90,8 @@ kbd {
 .btn:focus-visible { outline: none; }
 .btn[disabled], .btn.is-off { color: var(--muted); background: var(--face-off); border-color: var(--edge-off); cursor: default; }
 .btn[disabled]::before, .btn.is-off::before { background: #4a4037; }
+.btn.primary { background: var(--face-hi); border-color: var(--edge-hi); }
+.btn.primary:hover, .btn.primary:focus-visible { background: #6b452f; }
 .btn.small { min-height: 32px; padding: 4px 12px 2px; font-size: 14px; }
 
 /* ------------------------------------------------------------------ header */
