@@ -1,0 +1,11 @@
+{
+  "id": "port-26-titanium-outputs",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let Industrial Foregoing machines store their results",
+  "description": "The output slots of many Industrial Foregoing machines refuse every item, so that pipes cannot fill them. In the port the same filter also stopped the machine itself, so Resourceful Furnace, Dissolution Chamber, Ore Laser Base, Mob Crusher, Dye Mixer, Potion Brewer, Sludge Refiner and others never stored a result. The filter now counts for pipes, hoppers, pulling from a neighbour and the screen only.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Titanium InventoryComponent.isValid returned the input filter, and ItemStacksResourceHandler.insert asks isValid. The mixins are in OalgoCraft Core."
+}

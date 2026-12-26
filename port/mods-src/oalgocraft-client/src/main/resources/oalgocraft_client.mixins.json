@@ -23,6 +23,7 @@
     "GameRendererMixin",
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
+    "SlotGroupHitTestMixin",
     "ContainerScreenSizeAccessor",
     "WindowGuiScaleMixin",
     "ModularGuiContainerMixin",
@@ -34,6 +35,7 @@
     "CreativeModeTabsMixin",
     "CreativeModeInventoryScreenMixin",
     "KeyboardHandlerMixin",
+    "LegacyFluidNamesMixin",
     "LegacyKeyEventMixin",
     "LegacyKeyStateMixin",
     "SfmKeyStateMixin",
@@ -54,10 +56,13 @@
     "AdAstraSuitTankAccessor",
     "AdAstraTooltipsMixin",
     "VulkanGpuSurfaceMixin",
+    "CubeMapPreloadMixin",
     "OalgoLoadingOverlayMixin",
     "LanguageSelectScreenMixin",
     "DhNearRingPriorityMixin",
     "DhDynamicLoadedRadiusMixin",
+    "DhNetworkPriorityMixin",
+    "DhSessionConfigMixin",
     "SeedGenBiomeInitMixin",
     "SeedGenGpuFallbackGuardMixin",
     "JeiAsyncStartThrottleMixin",
@@ -68,7 +73,10 @@
     "AdAstraEntityRenderersMixin",
     "AdAstraBlockRenderersMixin",
     "MachineTooltipsMixin",
-    "RefinedStorageTooltipsMixin"
+    "RefinedStorageTooltipsMixin",
+    "PacketProcessorAccessor",
+    "MinecraftDisconnectMixin",
+    "ClientPayloadContextMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -10,6 +10,7 @@ import com.oalgocraft.core.progression.QuestAgeProgression;
 import com.oalgocraft.core.resources.LegacyDataMapBridge;
 import com.oalgocraft.core.resources.AdAstraSuits;
 import com.oalgocraft.core.resources.LegacyEnchantItems;
+import com.oalgocraft.core.resources.LegacyItemMethods;
 import com.oalgocraft.core.resources.LegacyRepairItems;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,7 @@ public final class OalgoCraft {
         modBus.addListener(ModNetwork::register);
         modBus.addListener(EventPriority.LOWEST, LegacyDataMapBridge::onModifyDefaultComponents);
         modBus.addListener(EventPriority.LOWEST, LegacyEnchantItems::onModifyDefaultComponents);
+        modBus.addListener(EventPriority.LOWEST, LegacyItemMethods::onModifyDefaultComponents);
         modBus.addListener(EventPriority.LOWEST, LegacyRepairItems::onModifyDefaultComponents);
         modBus.addListener(EventPriority.LOWEST, AdAstraSuits::onModifyDefaultComponents);
         modBus.addListener(EventPriority.LOWEST, TemptRangeAttributeCompat::onModifyEntityAttributes);

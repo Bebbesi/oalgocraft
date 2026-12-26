@@ -1,0 +1,11 @@
+{
+  "id": "port-26-fluid-names",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Show the names of about 130 modded fluids",
+  "description": "NeoForge 26.4 looks for the name of a fluid under fluid.<mod>.<name>. 15 ported mods ship it only under the old key fluid_type.<mod>.<name>, so machines, JEI and Jade showed the raw key. OalgoCraft Client uses the old key when the new one is missing, in every language.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Mods: Immersive Engineering, Immersive Petroleum, Immersive Technology, PneumaticCraft, Industrial Foregoing, Iron's Spellbooks, Ad Astra, Mystical Agradditions, Delightful, The Bumblezone and others. Seen in game with the Essence of Industrial Foregoing."
+}
