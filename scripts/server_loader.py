@@ -365,7 +365,7 @@ def write_server_files(target: Path, xms: int | None, xmx: int | None, major: in
     old_xms = re.search(r"(?m)^-Xms(\d+)G", text)
     old_xmx = re.search(r"(?m)^-Xmx(\d+)G", text)
     new_xmx = xmx if xmx is not None else (int(old_xmx.group(1)) if managed and old_xmx else 8)
-    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 2)
+    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 6)
     new_xms = min(new_xms, new_xmx)
     expected = JVM_HEADER + "\n" + "\n".join(server_args("g1", new_xms, new_xmx, major)) + "\n"
     if xms is None and xmx is None and ((managed and text == expected) or (not managed and has_heap)):

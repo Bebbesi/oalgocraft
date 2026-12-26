@@ -3,9 +3,10 @@
 
 Profiles (pick with --profile or OALGO_JVM_PROFILE):
   plain   -Xms/-Xmx only (what the pack used before; JVM-default G1).
-  g1      G1 tuned for a 349-mod MC 26.4 server (Temurin 25, -Xms2G, 16M regions, IHOP 65 + Adaptive IHOP,
-          MaxHeapFreeRatio 60 so Remark shrinking (40%) stays well below IHOP, 100ms pause target, 512m CodeCache &
-          MetaspaceSize, StringDeduplication, SoftRefLRU=10, Netty pooled-arena caps, 60s idle heap return, AOT OFF).
+  g1      G1 tuned for a 349-mod MC 26.4 server (Temurin 25, -Xms6G default clamped to -Xmx, 16M regions,
+          IHOP 65 + Adaptive IHOP, MinHeapFreeRatio 30 / MaxHeapFreeRatio 80 so Remark shrinking does not trap
+          committed heap near IHOP, 100ms pause target, 768m CodeCache & MetaspaceSize, StringDeduplication,
+          SoftRefLRU=10, Netty pooled-arena caps + noNative, 60s idle heap return, AOT OFF).
   g1fixed The same G1 flags with Xms = Xmx and pre-touched memory: steadier under load, highest idle RAM.
   zgc     Generational ZGC (JDK 21 needs -XX:+ZGenerational): sub-millisecond pauses, 30s ZUncommit, compact headers
           on Java 25+, string deduplication.
@@ -35,24 +36,25 @@ G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100",
       "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP", "-XX:G1MixedGCLiveThresholdPercent=90",
       "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16", "-XX:+PerfDisableSharedMem",
       "-XX:MaxTenuringThreshold=4"]
-# Avoid CodeCache GC Threshold pauses (default 240M overflows on 331 mods) and early boot Metadata GC churn
-# (steady-state server Metaspace is ~690 MB; MetaspaceSize only raises the first-GC threshold, not reserved RAM).
-SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m", "-XX:MaxDirectMemorySize=2G"]
-CLIENT_RUNTIME = ["-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m", "-XX:MaxDirectMemorySize=4G"]
+# Avoid CodeCache GC Threshold pauses (default 240M overflows; 512M still hit thresholds twice in 5 min) and
+# early boot Metadata GC churn (steady-state server Metaspace is ~690 MB; MetaspaceSize only raises the first-GC
+# threshold, not reserved RAM).
+SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:MetaspaceSize=768m", "-XX:MaxDirectMemorySize=2G"]
+CLIENT_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:MetaspaceSize=768m", "-XX:MaxDirectMemorySize=4G"]
 # Bound Netty 4 pooled direct arenas/chunks and per-thread recyclers so high-core hosts do not reserve hundreds of
-# MiB of off-heap direct buffers or leak PoolThreadCache buffers on non-Netty worker threads.
+# MiB of off-heap direct buffers or leak PoolThreadCache buffers on non-Netty worker threads. Also disable Netty's
+# native OS-transport probes so Windows logs do not emit Log4j2 AppenderLoggingException for kqueue/epoll.Native.
 NETTY_SERVER = ["-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=4",
                 "-Dio.netty.allocator.numDirectArenas=4", "-Dio.netty.recycler.maxCapacityPerThread=1024",
-                "-Dio.netty.allocator.useCacheForAllThreads=false"]
+                "-Dio.netty.allocator.useCacheForAllThreads=false", "-Dio.netty.transport.noNative=true"]
 NETTY_CLIENT = ["-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=2",
                 "-Dio.netty.allocator.numDirectArenas=2", "-Dio.netty.recycler.maxCapacityPerThread=1024",
-                "-Dio.netty.allocator.useCacheForAllThreads=false"]
+                "-Dio.netty.allocator.useCacheForAllThreads=false", "-Dio.netty.transport.noNative=true"]
 COMMON = ["-Dneoforge.readTimeout=300"]
-# G1 shrinks the committed heap at Remark down to live / (1 - MaxHeapFreeRatio/100). Setting MaxHeapFreeRatio=30
-# forced occupancy to 70% — permanently above IHOP=45/35 — causing continuous Concurrent Mark + Mixed GC thrashing.
-# MaxHeapFreeRatio=60 shrinks idle heap to 40% occupancy, keeping a 25-point margin below IHOP=65 while still
-# avoiding continuous Concurrent Mark cycles when steady live occupancy sits around 50-55% of committed heap.
-SHRINK = ["-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=60"]
+# G1 shrinks the committed heap at Remark down to live / (1 - MaxHeapFreeRatio/100). MaxHeapFreeRatio=60 still
+# trapped the live server at 5.0-5.9 GB / 12 GB right at IHOP=65 (366 CMCs, 171 Pinned EvacFail in gc.log.1).
+# MinHeapFreeRatio=30 / MaxHeapFreeRatio=80 lets committed heap expand into headroom instead of thrashing.
+SHRINK = ["-XX:MinHeapFreeRatio=30", "-XX:MaxHeapFreeRatio=80"]
 # Server only. Must stay in the working directory: the JVM refuses to start if the log's directory is missing.
 # Keep info-level gc logging only and cap total rotated logs at 15 MiB (3 x 5M) to avoid disk churn.
 GC_LOG = "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M"
@@ -87,7 +89,7 @@ def version_args(major):
     return [AOT_OFF] if major and major >= 25 else []
 
 
-def server_args(profile="g1", xms_gb=2, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
+def server_args(profile="g1", xms_gb=6, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
     return _server_args(profile, xms_gb, xmx_gb, major) + version_args(major)
 
 
@@ -96,9 +98,9 @@ def _server_args(profile, xms_gb, xmx_gb, major=DEFAULT_JAVA_MAJOR):
     if profile == "plain":
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
     if profile == "g1":
-        # Benchmarked on MC 26.4 / Temurin 25: MaxHeapFreeRatio=60 keeps Remark occupancy (40%) well below
-        # IHOP=65 (+ Adaptive IHOP), eliminating continuous Concurrent Mark cycles at 53.6% live occupancy
-        # while 60s periodic GC + SoftRefLRU=10 + Netty arena caps keep idle heap and off-heap direct RAM bounded.
+        # Tuned from gc.log.1/gc.log.0 on MC 26.4 / Temurin 25: MinHeapFreeRatio=30 / MaxHeapFreeRatio=80 with
+        # -Xms6G (clamped to -Xmx) keeps committed heap from stalling right at IHOP=65 (+ Adaptive IHOP),
+        # while 60s periodic GC + SoftRefLRU=10 + Netty arena caps/noNative bound idle and off-heap RAM.
         return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + NETTY_SERVER
                 + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=60000",
                    "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + [GC_LOG] + COMMON)
@@ -119,9 +121,9 @@ def _server_args(profile, xms_gb, xmx_gb, major=DEFAULT_JAVA_MAJOR):
 
 def client_args(major=DEFAULT_JAVA_MAJOR):
     """G1 for the client: tuned from the server flags with a shorter pause target (50 ms), 16 MB regions, IHOP 65 +
-    Adaptive IHOP, MaxHeapFreeRatio 60 (40% Remark occupancy < IHOP 65), Netty arena caps, and 60s idle heap return.
-    The heap size is set by the launcher. Keep in step with G1Flags/CommonGcFlags in
-    launcher/Services/MinecraftLaunchService.cs."""
+    Adaptive IHOP, MinHeapFreeRatio 30 / MaxHeapFreeRatio 80, 768m CodeCache & MetaspaceSize, Netty arena caps +
+    noNative, and 60s idle heap return. The heap size is set by the launcher. Keep in step with G1Flags/CommonGcFlags
+    in launcher/Services/MinecraftLaunchService.cs."""
     overrides = {
         "-XX:MaxGCPauseMillis=": "-XX:MaxGCPauseMillis=50",
         "-XX:G1NewSizePercent=": "-XX:G1NewSizePercent=30",
@@ -139,14 +141,14 @@ def client_args(major=DEFAULT_JAVA_MAJOR):
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
 
 
-def user_jvm_args_text(profile="g1", xms_gb=2, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
+def user_jvm_args_text(profile="g1", xms_gb=6, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
     return "\n".join(server_args(profile, xms_gb, xmx_gb, major)) + "\n"
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="g1")
-    ap.add_argument("--xms", type=int, default=2)
+    ap.add_argument("--xms", type=int, default=6)
     ap.add_argument("--xmx", type=int, default=8)
     ap.add_argument("--java-major", type=int, default=DEFAULT_JAVA_MAJOR, help="Java major version the server will run on")
     a = ap.parse_args()

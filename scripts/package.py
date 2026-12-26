@@ -29,11 +29,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jvm_flags import server_args  # noqa: E402
 
 SERVER_JVM_ARGS = (
-    "# OalgoCraft: 349 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). Starting at -Xms2G with\n"
-    "# IHOP=65 + Adaptive IHOP, MaxHeapFreeRatio=60, StringDeduplication, Netty arena caps, 60s periodic GC, and AOTMode=off\n"
-    "# returns idle RAM to the OS without Remark/IHOP concurrent-mark thrashing. See documentation/PERFORMANCE.md.\n"
+    "# OalgoCraft: 349 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). Starting at -Xms6G with\n"
+    "# IHOP=65 + Adaptive IHOP, MinHeapFreeRatio=30, MaxHeapFreeRatio=80, 768m CodeCache & MetaspaceSize,\n"
+    "# StringDeduplication, Netty arena caps + noNative, 60s periodic GC, and AOTMode=off\n"
+    "# avoids Remark/IHOP concurrent-mark thrashing and Windows Netty native-probe errors. See documentation/PERFORMANCE.md.\n"
     "# -Dneoforge.readTimeout=300: joining clients can spend minutes building JEI; it avoids spurious kicks.\n"
-    + "\n".join(server_args("g1", 2, 8, major=JAVA_VERSION)) + "\n"
+    + "\n".join(server_args("g1", 6, 8, major=JAVA_VERSION)) + "\n"
 )
 RUNTIME_DIRS = ("config", "defaultconfigs", "kubejs", "quests", "scripts", "documentation")
 CUSTOM_JARS = (
