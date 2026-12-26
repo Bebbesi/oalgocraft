@@ -23,7 +23,7 @@ The KubeJS API was verified against the installed `kubejs-neoforge-2101.7.2-buil
 - [ArmorMaterialBuilder.java](https://raw.githubusercontent.com/KubeJS-Mods/KubeJS/2101/src/main/java/dev/latvian/mods/kubejs/item/ArmorMaterialBuilder.java)
 - [ArmorItemBuilder.java](https://raw.githubusercontent.com/KubeJS-Mods/KubeJS/2101/src/main/java/dev/latvian/mods/kubejs/item/custom/ArmorItemBuilder.java)
 
-Armor textures are in the `textures/models/armor` layout; Minecraft 26.4 reads armor from equipment assets, so they move there during the port.
+Minecraft 26.4 equipment assets live under `kubejs/assets/oalgocraft/equipment/` and `kubejs/assets/oalgocraft/textures/entity/equipment/` alongside the legacy `textures/models/armor/` layer directory.
 
 ## Verification limits
 

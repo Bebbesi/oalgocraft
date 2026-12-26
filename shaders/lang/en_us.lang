@@ -785,7 +785,7 @@ screen.DISTANT_HORIZONS_SETTINGS = §2Distant Horizons §fSettings
 	option.DISTANT_HORIZONS_SHADOWMAP=DH Shadowmap Support
 	option.TOGGLE_VL_FOG=Toggle Volumetric Fog
 
-////////////////////////////////// COMMENT //////////////////////////////////
+# ////////////////////////////////// COMMENT //////////////////////////////////
 
 option.sunPathRotation.comment=Configure the angle of the sun or moon to cast longer shadows.
 option.sun_illuminance.comment=Configure the brightness of the sun.
@@ -1095,11 +1095,11 @@ option.OVERDRAW_MAX_DISTANCE.comment=Configure the DH overdraw prevention distan
 option.DH_AMBIENT_OCCLUSION.comment=[WIP] Toggle the AO in DH chunks. ONLY work with SSAO.
 option.DH_SUBSURFACE_SCATTERING.comment=[WIP] Toggle the SSS in DH chunks.
 option.DH_SCREENSPACE_REFLECTIONS.comment=[WIP] Toggle the SSR in DH chunks.
-option.DH_TAA_JITTER.comment=Toggle TAA Jitter in DH chuncks.
-option.DH_NOISE_TEXTURE=Toggle noise texture in DH chuncks to make transition between normal chunks and DH chuncks less obvious.
-option.NOISE_RESOLUTION=Configure the noise resolution used in DH chunks.
-option.NOISE_INTENSITY=Configure the noise intensity used in DH chunks.
-option.NOISE_DROPOFF=Configure the dropoff of noise.
+option.DH_TAA_JITTER.comment=Toggle TAA Jitter in DH chunks.
+option.DH_NOISE_TEXTURE.comment=Toggle noise texture in DH chunks to make transition between normal chunks and DH chunks less obvious.
+option.NOISE_RESOLUTION.comment=Configure the noise resolution used in DH chunks.
+option.NOISE_INTENSITY.comment=Configure the noise intensity used in DH chunks.
+option.NOISE_DROPOFF.comment=Configure the dropoff of noise.
 
 option.DH_KNOWN_ISSUES.comment=Click to cycle the known issues.
 
