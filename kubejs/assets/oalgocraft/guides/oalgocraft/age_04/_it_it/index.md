@@ -36,7 +36,7 @@ Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legan
 | **Bronze** | <ItemLink id="bronze:bronze_ingot" />, <ItemLink id="bronze:bronze_block" />, coltelli, falcetti e <ItemLink id="bronze:bronze_horse_armor" /> |
 | **Productive Bees** | <ItemLink id="productivebees:advanced_oak_beehive" />, <ItemLink id="productivebees:expansion_box_oak" />, gabbie per api e <ItemLink id="productivebees:centrifuge" /> |
 | **The Bumblezone** | Dimensione di miele accessibile con una <ItemLink id="minecraft:ender_pearl" /> — fonte ideale di favi prima dell'Età 5! |
-| **Biomes O' Plenty & Atmospheric** | Nuovi biomi, legni e flora (<ItemLink id="biomesoplenty:rose_quartz_chunk" />, <ItemLink id="atmospheric:aloe_leaves" />) |
+| **Biomes O' Plenty & Atmospheric** | Nuovi biomi, legni e flora (<ItemLink id="atmospheric:aloe_leaves" />) |
 | **Dungeons Arise** | Strutture monumentali selezionate con ottimo bottino |
 
 ## Recuperare questo Libro
