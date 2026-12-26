@@ -1,0 +1,11 @@
+{
+  "id": "port-26-seedgen-gating",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Register PR #955 SeedGen perf patcher and gate remaining 6 unconditional mixins",
+  "description": "PR #955 added port/tools/patch_dh_seedgen_perf_fix_26_4.py (gating ReloadCoalesceMixin, PropagateCoalesceMixin, WorldGenSpeedGateMixin, SeedSharing.tellServerWhatWeHave, and SeedWorldGenBinding.onLevelLoad, plus lowering ReloadCoalescer to 150/500 ms) without listing it in port/jar-patches.json or handling the remaining 6 unconditional mixins. Done: registered patch_dh_seedgen_perf_fix_26_4.py in port/jar-patches.json and added port/tools/patch_w5_seedgen_gating_26_4.py right after it to remove RenderThreadBudgetMixin, GeneratorBusyMixin, FullDataSourceV2RepoMixin, and RepoWriteInvalidationMixin from seedrenderer.dh.mixins.json and insert `if (!SeedGenConfig.get().enabled) return;` at entry of ClientRetrievalMixin.seedrenderer$drawItHereInstead and ClientGenerationGateMixin.seedrenderer$nothingToWaitFor.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified via javap that ReloadCoalesceMixin does not invoke any method injected by FullDataSourceV2RepoMixin, the removed mixins' .class files stay in the jar so DhMixinCompatibility (REQUIRES) stays satisfied, and SqliteTuningMixin stays skipped on DH 3.4.1 via SUPERSEDED_BY (EDhApiDatabaseSyncMode). Uses OW2 ASM 9.x with EXPAND_FRAMES, COMPUTE_MAXS, explicit F_NEW frames, CheckClassAdapter, and BasicVerifier."
+}
