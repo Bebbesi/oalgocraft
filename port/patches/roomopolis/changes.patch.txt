@@ -1,0 +1,1848 @@
+diff --git a/build.gradle b/build.gradle
+index f9b19b6..d9058e1 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -3,7 +3,7 @@ plugins {
+     id 'eclipse'
+     id 'idea'
+     id 'maven-publish'
+-    id 'net.neoforged.moddev' version '2.0.140'
++    id 'net.neoforged.moddev' version '2.0.150'
+     id 'net.darkhax.curseforgegradle' version '1.1.24'
+     id "com.modrinth.minotaur" version "2.+"
+ }
+@@ -76,16 +76,8 @@ dependencies {
+ 
+     //JEI
+     implementation("mezz.jei:jei-${jei_mc_version}-neoforge:${jei_version}")
+-    //Connectivity
+-    runtimeOnly("curse.maven:connectivity-470193:7866655")
+-    //Cupboard
+-    runtimeOnly("curse.maven:cupboard-326652:7904113")
+-    //AE2
+-    implementation("curse.maven:applied-energistics-2-223794:${ae2}")
+-    //Guide ME
+-    implementation("curse.maven:guideme-1173950:7929350")
+-    //Refined Storage
+-    implementation("curse.maven:refined-storage-243076:${refined_storage}")
++    //AE2 + Refined Storage (optional integrations, compile against local 26.4 jars)
++    compileOnly(files("${local_mods_dir}/AE2-Suite-26.4.jar", "${local_mods_dir}/RefinedStorage-Suite-26.4.jar"))
+ 
+ }
+ 
+diff --git a/gradle.properties b/gradle.properties
+index 8d3d557..5890c2d 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,10 +4,10 @@ org.gradle.daemon=false
+ org.gradle.debug=false
+ 
+ ## Environment Properties
+-minecraft_version=26.1.2
+-minecraft_version_range=[26.1, 26.1.2]
+-neo_version=26.1.2.100
+-neo_version_range=[26.1.0.100,)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neo_version=26.4.0.32-beta
++neo_version_range=[26.4,)
+ loader_version_range=[4,)
+ 
+ ## Mod Properties
+@@ -19,10 +19,10 @@ mod_group_id=com.benbenlaw.rooms
+ mod_authors=benbenlaw
+ mod_description=Rooms for days.
+ 
+-jei_mc_version=26.1.2
+-jei_version=29.40.0.101
+-refined_storage=8117736
+-ae2=8041962
++jei_mc_version=26.4
++jei_version=32.5.0.16
++# Directory holding the 26.4 AE2 / Refined Storage jars used for compileOnly (not shipped)
++local_mods_dir=libs
+ 
+ ## Auto Updates
+ curseforge_id=1000075
+diff --git a/src/main/java/com/benbenlaw/roomopolis/data/RoomsDataGenerators.java b/src/main/java/com/benbenlaw/roomopolis/data/RoomsDataGenerators.java
+index 5b53170..ac236e6 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/data/RoomsDataGenerators.java
++++ b/src/main/java/com/benbenlaw/roomopolis/data/RoomsDataGenerators.java
+@@ -1,30 +1,15 @@
+ package com.benbenlaw.roomopolis.data;
+ 
+ import com.benbenlaw.Roomopolis;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.data.DataGenerator;
+-import net.minecraft.data.PackOutput;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.data.event.GatherDataEvent;
+ 
+-import java.util.concurrent.CompletableFuture;
+-
+ @EventBusSubscriber(modid = Roomopolis.MOD_ID)
+ public class RoomsDataGenerators {
+ 
+     @SubscribeEvent
+     public static void gatherData(GatherDataEvent.Client event) {
+-
+-        DataGenerator generator = event.getGenerator();
+-        PackOutput packOutput = generator.getPackOutput();
+-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+-
+-        generator.addProvider(true, new RoomsModelProvider(packOutput));
+-
+-
+-
++        event.addProvider(RoomsModelProvider::new);
+     }
+-
+-
+ }
+diff --git a/src/main/java/com/benbenlaw/roomopolis/data/RoomsModelProvider.java b/src/main/java/com/benbenlaw/roomopolis/data/RoomsModelProvider.java
+index 7289b04..f3c61cb 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/data/RoomsModelProvider.java
++++ b/src/main/java/com/benbenlaw/roomopolis/data/RoomsModelProvider.java
+@@ -1,6 +1,5 @@
+ package com.benbenlaw.roomopolis.data;
+ 
+-import com.benbenlaw.Roomopolis;
+ import com.benbenlaw.roomopolis.item.RoomopolisItems;
+ import net.minecraft.client.data.models.BlockModelGenerators;
+ import net.minecraft.client.data.models.ItemModelGenerators;
+@@ -11,7 +10,7 @@ import net.minecraft.data.PackOutput;
+ public class RoomsModelProvider extends ModelProvider {
+ 
+     public RoomsModelProvider(PackOutput output) {
+-        super(output, Roomopolis.MOD_ID);
++        super(output);
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/benbenlaw/roomopolis/event/UpdateKeyCache.java b/src/main/java/com/benbenlaw/roomopolis/event/UpdateKeyCache.java
+index 706975f..25ce4d6 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/event/UpdateKeyCache.java
++++ b/src/main/java/com/benbenlaw/roomopolis/event/UpdateKeyCache.java
+@@ -50,7 +50,7 @@ public class UpdateKeyCache {
+         com.benbenlaw.roomopolis.loader.CustomTemplateStore.sendList(serverPlayer);
+ 
+         ServerLevel level = serverPlayer.level();
+-        StructureTemplateManager structureManager = level.getStructureManager();
++        StructureTemplateManager structureManager = level.getStructureTemplateManager();
+ 
+         Map<Identifier, TemplateDefinition> toSend = new LinkedHashMap<>(TemplateData.DATA);
+         toSend.putAll(com.benbenlaw.roomopolis.loader.CustomTemplateStore.visibleDefinitions(serverPlayer));
+diff --git a/src/main/java/com/benbenlaw/roomopolis/event/client/ClientEvents.java b/src/main/java/com/benbenlaw/roomopolis/event/client/ClientEvents.java
+index 71852c2..a7fc35c 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/event/client/ClientEvents.java
++++ b/src/main/java/com/benbenlaw/roomopolis/event/client/ClientEvents.java
+@@ -22,11 +22,10 @@ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.client.event.ClientTickEvent;
+ import net.neoforged.neoforge.client.event.InputEvent;
+-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
++import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import net.neoforged.neoforge.client.gui.VanillaHudLayers;
+ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ 
+ @EventBusSubscriber(modid = Roomopolis.MOD_ID, value = Dist.CLIENT)
+@@ -35,14 +34,10 @@ public class ClientEvents {
+     private static final int ACTION_COOLDOWN_TICKS = 10;
+     private static long lastActionTick = -ACTION_COOLDOWN_TICKS;
+ 
+-    @SubscribeEvent
+-    public static void onRenderLevel(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+-        SelectionBoxRenderer.render(event);
+-        PlacerPreviewRenderer.onRenderLevel(event);
+-    }
+-
+     @SubscribeEvent
+     public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
++        SelectionBoxRenderer.submit(event);
++        PlacerPreviewRenderer.submit(event);
+         GhostBlockEntityRenderer.submit(event);
+     }
+ 
+@@ -54,8 +49,8 @@ public class ClientEvents {
+     }
+ 
+     @SubscribeEvent
+-    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+-        event.registerAbove(VanillaGuiLayers.HOTBAR, Roomopolis.identifier("placer_hud"), PlacerHud::render);
++    public static void onRegisterGuiLayers(RegisterHudLayersEvent event) {
++        event.registerAbove(VanillaHudLayers.HOTBAR, Roomopolis.identifier("placer_hud"), PlacerHud::render);
+     }
+ 
+     @SubscribeEvent
+@@ -83,7 +78,7 @@ public class ClientEvents {
+             return;
+         }
+ 
+-        if (mc.screen != null) return;
++        if (mc.gui.screen() != null) return;
+ 
+         Direction facing = player.getDirection();
+ 
+@@ -176,7 +171,7 @@ public class ClientEvents {
+         boolean complete = PlacerSelectionState.setCorner(target);
+ 
+         if (complete) {
+-            mc.setScreen(new CreateTemplateScreen(PlacerSelectionState.first(), PlacerSelectionState.second()));
++            mc.gui.setScreen(new CreateTemplateScreen(PlacerSelectionState.first(), PlacerSelectionState.second()));
+         } else {
+             player.sendOverlayMessage(Component.translatable("message.rooms.create.first_set").withStyle(ChatFormatting.GREEN));
+         }
+diff --git a/src/main/java/com/benbenlaw/roomopolis/event/client/GhostBlockEntityRenderer.java b/src/main/java/com/benbenlaw/roomopolis/event/client/GhostBlockEntityRenderer.java
+index 199d475..780b142 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/event/client/GhostBlockEntityRenderer.java
++++ b/src/main/java/com/benbenlaw/roomopolis/event/client/GhostBlockEntityRenderer.java
+@@ -80,7 +80,7 @@ public class GhostBlockEntityRenderer {
+ 
+         blockEntity.setLevel(mc.level);
+ 
+-        BlockEntityRenderState renderState = dispatcher.tryExtractRenderState(blockEntity, partialTick, null, null);
++        BlockEntityRenderState renderState = dispatcher.tryExtractRenderState(blockEntity, partialTick, null, false, null);
+         if (renderState == null) return;
+ 
+         renderState.lightCoords = FULL_BRIGHT;
+diff --git a/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerHud.java b/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerHud.java
+index c156b7d..c2c264d 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerHud.java
++++ b/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerHud.java
+@@ -7,7 +7,6 @@ import com.benbenlaw.roomopolis.loader.TemplateDefinition;
+ import com.benbenlaw.roomopolis.screen.PlacerUi;
+ import com.benbenlaw.roomopolis.supply.NetworkSupplies;
+ import com.benbenlaw.roomopolis.screen.TemplateRestrictionLines;
+-import net.minecraft.client.DeltaTracker;
+ import net.minecraft.client.KeyMapping;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+@@ -54,10 +53,10 @@ public class PlacerHud {
+     private static long lastRefresh = 0;
+     private static long lastRequest = 0;
+ 
+-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
++    public static void render(GuiGraphicsExtractor graphics) {
+ 
+         Minecraft mc = Minecraft.getInstance();
+-        if (mc.player == null || mc.options.hideGui || mc.screen != null) return;
++        if (mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
+ 
+         ItemStack held = mc.player.getMainHandItem();
+         if (!(held.getItem() instanceof PlacerItem)) return;
+diff --git a/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerKeys.java b/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerKeys.java
+index 7cd990a..6057fa4 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerKeys.java
++++ b/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerKeys.java
+@@ -4,21 +4,20 @@ import com.benbenlaw.Roomopolis;
+ import com.mojang.blaze3d.platform.InputConstants;
+ import net.minecraft.client.KeyMapping;
+ import net.neoforged.neoforge.client.settings.KeyConflictContext;
+-import org.lwjgl.glfw.GLFW;
+ 
+ public class PlacerKeys {
+ 
+     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Roomopolis.identifier("placer"));
+ 
+-    public static final KeyMapping NUDGE_FORWARD = key("nudge_forward", GLFW.GLFW_KEY_UP);
+-    public static final KeyMapping NUDGE_BACK = key("nudge_back", GLFW.GLFW_KEY_DOWN);
+-    public static final KeyMapping NUDGE_LEFT = key("nudge_left", GLFW.GLFW_KEY_LEFT);
+-    public static final KeyMapping NUDGE_RIGHT = key("nudge_right", GLFW.GLFW_KEY_RIGHT);
+-    public static final KeyMapping NUDGE_UP = key("nudge_up", GLFW.GLFW_KEY_PAGE_UP);
+-    public static final KeyMapping NUDGE_DOWN = key("nudge_down", GLFW.GLFW_KEY_PAGE_DOWN);
+-    public static final KeyMapping ROTATE_CLOCKWISE = key("rotate_clockwise", GLFW.GLFW_KEY_R);
+-    public static final KeyMapping ROTATE_COUNTER_CLOCKWISE = key("rotate_counter_clockwise", GLFW.GLFW_KEY_T);
+-    public static final KeyMapping RESET = key("reset", GLFW.GLFW_KEY_BACKSPACE);
++    public static final KeyMapping NUDGE_FORWARD = key("nudge_forward", InputConstants.KEY_UP);
++    public static final KeyMapping NUDGE_BACK = key("nudge_back", InputConstants.KEY_DOWN);
++    public static final KeyMapping NUDGE_LEFT = key("nudge_left", InputConstants.KEY_LEFT);
++    public static final KeyMapping NUDGE_RIGHT = key("nudge_right", InputConstants.KEY_RIGHT);
++    public static final KeyMapping NUDGE_UP = key("nudge_up", InputConstants.KEY_PAGEUP);
++    public static final KeyMapping NUDGE_DOWN = key("nudge_down", InputConstants.KEY_PAGEDOWN);
++    public static final KeyMapping ROTATE_CLOCKWISE = key("rotate_clockwise", InputConstants.KEY_R);
++    public static final KeyMapping ROTATE_COUNTER_CLOCKWISE = key("rotate_counter_clockwise", InputConstants.KEY_T);
++    public static final KeyMapping RESET = key("reset", InputConstants.KEY_BACKSPACE);
+ 
+     public static final KeyMapping[] ALL = {
+             NUDGE_FORWARD, NUDGE_BACK, NUDGE_LEFT, NUDGE_RIGHT, NUDGE_UP, NUDGE_DOWN,
+@@ -26,6 +25,6 @@ public class PlacerKeys {
+     };
+ 
+     private static KeyMapping key(String name, int defaultKey) {
+-        return new KeyMapping("key.rooms.placer." + name, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, defaultKey, CATEGORY);
++        return new KeyMapping("key.rooms.placer." + name, KeyConflictContext.IN_GAME, InputConstants.Type.KEYBOARD, defaultKey, CATEGORY);
+     }
+ }
+diff --git a/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerPreviewRenderer.java b/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerPreviewRenderer.java
+index d89a9cc..fe91dfc 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerPreviewRenderer.java
++++ b/src/main/java/com/benbenlaw/roomopolis/event/client/PlacerPreviewRenderer.java
+@@ -10,22 +10,20 @@ import com.benbenlaw.roomopolis.util.BlockStateUtil;
+ import com.benbenlaw.roomopolis.util.PlacementCalc;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.blaze3d.vertex.QuadInstance;
+-import com.mojang.blaze3d.vertex.VertexConsumer;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.color.block.BlockColors;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.ShapeRenderer;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.client.renderer.block.BlockQuadOutput;
+ import net.minecraft.client.renderer.block.BlockStateModelSet;
+ import net.minecraft.client.renderer.block.ModelBlockRenderer;
+-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+ import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.resources.model.geometry.BakedQuad;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Vec3i;
+ import net.minecraft.resources.Identifier;
++import net.minecraft.util.ARGB;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.Level;
+@@ -37,8 +35,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
+ import net.minecraft.world.phys.BlockHitResult;
+ import net.minecraft.world.phys.HitResult;
+ import net.minecraft.world.phys.Vec3;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
++import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+ 
++import java.util.ArrayList;
++import java.util.List;
+ import java.util.Optional;
+ 
+ public class PlacerPreviewRenderer {
+@@ -52,9 +52,12 @@ public class PlacerPreviewRenderer {
+     private static final int FULL_BRIGHT = 15728880;
+     private static final int GHOST_TINT = 0x99FFFFFF;
+ 
++    private record GhostQuad(float x, float y, float z, BakedQuad quad, int color, int overlay,
++                             short b0, short b1, short b2, short b3) {}
++
+     private static BlockStateModelSet blockStateModelSet;
+ 
+-    public static void onRenderLevel(RenderLevelStageEvent event) {
++    public static void submit(SubmitCustomGeometryEvent event) {
+ 
+         Minecraft mc = Minecraft.getInstance();
+         Player player = mc.player;
+@@ -134,7 +137,7 @@ public class PlacerPreviewRenderer {
+         Vec3i templateSize = TemplateSizeCache.getTemplateSize(templateId);
+         if (templateSize == null) return;
+ 
+-        PlacementCalc.Result placement = PlacementCalc.compute(level, definition,templateSize, previewPos, previewFace, horizontal, rotationSteps, nudge);
++        PlacementCalc.Result placement = PlacementCalc.compute(level, definition, templateSize, previewPos, previewFace, horizontal, rotationSteps, nudge);
+ 
+         Rotation finalRotation = placement.rotation();
+         StructurePlaceSettings settings = placement.settings();
+@@ -143,13 +146,15 @@ public class PlacerPreviewRenderer {
+         blockStateModelSet = mc.getModelManager().getBlockStateModelSet();
+ 
+         PoseStack poseStack = event.getPoseStack();
+-        Vec3 camPos = mc.gameRenderer.getMainCamera().position();
++        SubmitNodeCollector collector = event.getSubmitNodeCollector();
++        Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;
+ 
+         poseStack.pushPose();
+         poseStack.translate(placementPos.getX() - camPos.x, placementPos.getY() - camPos.y, placementPos.getZ() - camPos.z);
+-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
++
+         ModelBlockRenderer blockRenderer = new ModelBlockRenderer(false, false, BlockColors.createDefault());
+         StructureTemplate.Palette palette = template.palettes.getFirst();
++        List<GhostQuad> quads = new ArrayList<>();
+ 
+         for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+ 
+@@ -161,7 +166,7 @@ public class PlacerPreviewRenderer {
+             Block block = baseState.getBlock();
+ 
+             Block replacement = TemplateData
+-                    .getActivePalette(Minecraft.getInstance().player.getUUID(), definitionId)
++                    .getActivePalette(player.getUUID(), definitionId)
+                     .get(block);
+ 
+             BlockState rotatedState =
+@@ -169,48 +174,52 @@ public class PlacerPreviewRenderer {
+                             ? BlockStateUtil.copyProperties(baseState, replacement.defaultBlockState())
+                             : baseState;
+ 
+-            poseStack.pushPose();
+-
+-            poseStack.translate(rotatedPos.getX(),rotatedPos.getY(),rotatedPos.getZ());
+-
++            int rx = rotatedPos.getX();
++            int ry = rotatedPos.getY();
++            int rz = rotatedPos.getZ();
+             int[] quadCount = {0};
+ 
+             BlockQuadOutput output = (x, y, z, quad, instance) -> {
+                 quadCount[0]++;
+-                putBakedQuad(poseStack, bufferSource, x, y, z, quad, instance, ChunkSectionLayer.CUTOUT);
++                int color = ARGB.multiply(instance.getColor(), GHOST_TINT);
++                quads.add(new GhostQuad(rx + x, ry + y, rz + z, quad, color, instance.overlayCoords(),
++                        instance.getBrightness(0), instance.getBrightness(1),
++                        instance.getBrightness(2), instance.getBrightness(3)));
+             };
+ 
+             blockRenderer.tesselateBlock(output, 0.0F, 0.0F, 0.0F, (BlockAndTintGetter) level, placementPos,
+-                    rotatedState, blockStateModelSet.get(rotatedState),rotatedState.getSeed(placementPos));
++                    rotatedState, blockStateModelSet.get(rotatedState), rotatedState.getSeed(placementPos));
+ 
+             if (quadCount[0] == 0 && !rotatedState.isAir()) {
+                 if (GhostBlockEntityRenderer.canRender(rotatedState)) {
+                     GhostBlockEntityRenderer.queue(rotatedState, placementPos.offset(rotatedPos));
+                 } else {
+-                    VertexConsumer lines = bufferSource.getBuffer(RenderTypes.lines());
+-                    ShapeRenderer.renderShape(poseStack, lines, rotatedState.getShape(level, placementPos), 0, 0, 0, ENTITY_BLOCK_OUTLINE, 2.0f);
++                    poseStack.pushPose();
++                    poseStack.translate(rx, ry, rz);
++                    collector.submitShapeOutline(poseStack, rotatedState.getShape(level, placementPos), RenderTypes.lines(), ENTITY_BLOCK_OUTLINE, 2.0f, false);
++                    poseStack.popPose();
+                 }
+             }
+-
+-            poseStack.popPose();
+         }
+ 
+-        poseStack.popPose();
+-        bufferSource.endBatch();
+-    }
+-
+-    private static void putBakedQuad(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float x,float y, float z, BakedQuad quad, QuadInstance instance, ChunkSectionLayer layer) {
+-
+-        poseStack.pushPose();
+-
+-        poseStack.translate(x, y, z);
+-
+-        VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.translucentMovingBlock());
+-
+-        instance.setLightCoords(FULL_BRIGHT);
+-        instance.multiplyColor(GHOST_TINT);
++        if (!quads.isEmpty()) {
++            collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), (pose, buffer) -> {
++                QuadInstance instance = new QuadInstance();
++                instance.setLightCoords(FULL_BRIGHT);
++                for (GhostQuad gq : quads) {
++                    PoseStack.Pose quadPose = pose.copy();
++                    quadPose.translate(gq.x(), gq.y(), gq.z());
++                    instance.setColor(gq.color());
++                    instance.setOverlayCoords(gq.overlay());
++                    instance.setBrightness(0, gq.b0());
++                    instance.setBrightness(1, gq.b1());
++                    instance.setBrightness(2, gq.b2());
++                    instance.setBrightness(3, gq.b3());
++                    buffer.putBakedQuad(quadPose, gq.quad(), instance);
++                }
++            });
++        }
+ 
+-        buffer.putBakedQuad(poseStack.last(), quad, instance);
+         poseStack.popPose();
+     }
+ 
+@@ -219,7 +228,7 @@ public class PlacerPreviewRenderer {
+         BlockState state = player.level().getBlockState(lookPos);
+ 
+         if (!definition.blockTarget().matches(state)) return false;
+-        if (definition.placement().topOnlyPlacement()&& face != Direction.UP) return false;
++        if (definition.placement().topOnlyPlacement() && face != Direction.UP) return false;
+         if (definition.placement().sideOnlyPlacement() && face.getAxis().isVertical()) return false;
+ 
+         return true;
+diff --git a/src/main/java/com/benbenlaw/roomopolis/event/client/SelectionBoxRenderer.java b/src/main/java/com/benbenlaw/roomopolis/event/client/SelectionBoxRenderer.java
+index 9f7f7ea..ab88725 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/event/client/SelectionBoxRenderer.java
++++ b/src/main/java/com/benbenlaw/roomopolis/event/client/SelectionBoxRenderer.java
+@@ -3,10 +3,7 @@ package com.benbenlaw.roomopolis.event.client;
+ import com.benbenlaw.roomopolis.item.PlacerItem;
+ import com.benbenlaw.roomopolis.loader.CustomTemplateStore;
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.blaze3d.vertex.VertexConsumer;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.ShapeRenderer;
+ import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Vec3i;
+@@ -15,7 +12,7 @@ import net.minecraft.world.phys.BlockHitResult;
+ import net.minecraft.world.phys.HitResult;
+ import net.minecraft.world.phys.Vec3;
+ import net.minecraft.world.phys.shapes.Shapes;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
++import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+ 
+ public class SelectionBoxRenderer {
+ 
+@@ -40,7 +37,7 @@ public class SelectionBoxRenderer {
+         return BlockPos.containing(point);
+     }
+ 
+-    public static void render(RenderLevelStageEvent event) {
++    public static void submit(SubmitCustomGeometryEvent event) {
+ 
+         if (!PlacerSelectionState.isActive()) return;
+ 
+@@ -69,10 +66,9 @@ public class SelectionBoxRenderer {
+         }
+     }
+ 
+-    private static void drawBox(RenderLevelStageEvent event, BlockPos a, BlockPos b, int color) {
++    private static void drawBox(SubmitCustomGeometryEvent event, BlockPos a, BlockPos b, int color) {
+ 
+-        Minecraft mc = Minecraft.getInstance();
+-        Vec3 cam = mc.gameRenderer.getMainCamera().position();
++        Vec3 cam = event.getLevelRenderState().cameraRenderState.pos;
+ 
+         AABB box = new AABB(
+                 Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()),
+@@ -80,10 +76,9 @@ public class SelectionBoxRenderer {
+         ).inflate(0.005);
+ 
+         PoseStack poseStack = event.getPoseStack();
+-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+-        VertexConsumer lines = bufferSource.getBuffer(RenderTypes.lines());
+-
+-        ShapeRenderer.renderShape(poseStack, lines, Shapes.create(box), -cam.x, -cam.y, -cam.z, color, 3.0f);
+-        bufferSource.endBatch(RenderTypes.lines());
++        poseStack.pushPose();
++        poseStack.translate(-cam.x, -cam.y, -cam.z);
++        event.getSubmitNodeCollector().submitShapeOutline(poseStack, Shapes.create(box), RenderTypes.lines(), color, 3.0f, false);
++        poseStack.popPose();
+     }
+ }
+diff --git a/src/main/java/com/benbenlaw/roomopolis/item/PlacerItem.java b/src/main/java/com/benbenlaw/roomopolis/item/PlacerItem.java
+index 7c2af7b..8cee98d 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/item/PlacerItem.java
++++ b/src/main/java/com/benbenlaw/roomopolis/item/PlacerItem.java
+@@ -130,7 +130,7 @@ public class PlacerItem extends Item {
+             }
+         }
+ 
+-        StructureTemplateManager manager = Objects.requireNonNull(level.getServer()).getStructureManager();
++        StructureTemplateManager manager = Objects.requireNonNull(level.getServer()).getStructureTemplateManager();
+         Optional<StructureTemplate> optional = manager.get(definition.templateId());
+         if (optional.isEmpty()) return false;
+ 
+@@ -226,7 +226,7 @@ public class PlacerItem extends Item {
+ 
+             StructureTemplateManager manager =
+                     Objects.requireNonNull(level.getServer())
+-                            .getStructureManager();
++                            .getStructureTemplateManager();
+ 
+             Optional<StructureTemplate> optional =
+                     manager.get(definition.templateId());
+@@ -289,7 +289,7 @@ public class PlacerItem extends Item {
+     public boolean createTemplate(Player player, Level level, PlacementCalc.Result placement, BuildOverlap overlap,
+                                   TemplateDefinition definition, Identifier definitionId) {
+ 
+-        StructureTemplateManager manager = Objects.requireNonNull(level.getServer()).getStructureManager();
++        StructureTemplateManager manager = Objects.requireNonNull(level.getServer()).getStructureTemplateManager();
+         Optional<StructureTemplate> optional = manager.get(definition.templateId());
+ 
+         if (optional.isEmpty()) return false;
+diff --git a/src/main/java/com/benbenlaw/roomopolis/loader/CustomTemplateStore.java b/src/main/java/com/benbenlaw/roomopolis/loader/CustomTemplateStore.java
+index 39af416..26a51d7 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/loader/CustomTemplateStore.java
++++ b/src/main/java/com/benbenlaw/roomopolis/loader/CustomTemplateStore.java
+@@ -184,18 +184,17 @@ public class CustomTemplateStore {
+         String path = uniquePath(player, name);
+         Identifier structureId = Identifier.fromNamespaceAndPath("rooms", path);
+ 
+-        StructureTemplateManager manager = server.getStructureManager();
+-        StructureTemplate template = manager.getOrCreate(structureId);
+-        template.fillFromWorld(level, min, size, false, List.of(Blocks.AIR, Blocks.STRUCTURE_VOID));
++        StructureTemplateManager manager = server.getStructureTemplateManager();
++        StructureTemplate template = StructureTemplate.createFromWorld(
++                level, min, size, player.getName().getString(), false, List.of(Blocks.AIR, Blocks.STRUCTURE_VOID));
+ 
+         if (template.palettes.isEmpty() || template.palettes.getFirst().blocks().isEmpty()) {
+-            manager.remove(structureId);
+             return Result.EMPTY;
+         }
+ 
+         stripBlockEntityData(template);
+ 
+-        template.setAuthor(player.getName().getString());
++        manager.store(structureId, template);
+         manager.save(structureId);
+ 
+         CustomTemplate entry = new CustomTemplate(id, name, owner, player.getName().getString(), path);
+@@ -223,7 +222,7 @@ public class CustomTemplateStore {
+         if (entries.stream().anyMatch(e -> e.path().equals(path))) return true;
+ 
+         Identifier id = Identifier.fromNamespaceAndPath("rooms", path);
+-        return server.getStructureManager().get(id).isPresent();
++        return server.getStructureTemplateManager().get(id).isPresent();
+     }
+ 
+     public static boolean delete(ServerPlayer player, String id) {
+@@ -241,11 +240,11 @@ public class CustomTemplateStore {
+         CustomTemplate.forget(target.structureId());
+         save(server);
+ 
+-        server.getStructureManager().remove(target.structureId());
++        server.getStructureTemplateManager().remove(target.structureId());
+         try {
+             Path file = server.getWorldPath(LevelResource.GENERATED_DIR)
+                     .resolve(target.structureId().getNamespace())
+-                    .resolve("structures")
++                    .resolve("structure")
+                     .resolve(target.structureId().getPath() + ".nbt");
+             Files.deleteIfExists(file);
+         } catch (IOException e) {
+diff --git a/src/main/java/com/benbenlaw/roomopolis/loader/TemplateDefinition.java b/src/main/java/com/benbenlaw/roomopolis/loader/TemplateDefinition.java
+index 340f0d2..d21b2cd 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/loader/TemplateDefinition.java
++++ b/src/main/java/com/benbenlaw/roomopolis/loader/TemplateDefinition.java
+@@ -3,7 +3,8 @@ package com.benbenlaw.roomopolis.loader;
+ import com.benbenlaw.roomopolis.loader.options.*;
+ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
+-import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.nbt.NbtAccounter;
++import net.minecraft.nbt.NbtOps;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.ByteBufCodecs;
+ import net.minecraft.network.codec.StreamCodec;
+@@ -56,7 +57,7 @@ public record TemplateDefinition(
+             TemplatePlacementOptions.STREAM_CODEC, TemplateDefinition::placement,
+             TemplateDoorOptions.STREAM_CODEC, TemplateDefinition::door,
+             TemplateRestrictionOptions.STREAM_CODEC, TemplateDefinition::restrictions,
+-            ByteBufCodecs.fromCodec(PALLET_CODEC), TemplateDefinition::palettes,
++            ByteBufCodecs.fromCodec(PALLET_CODEC, NbtAccounter::unlimitedHeap), TemplateDefinition::palettes,
+             TemplateDefinition::new
+     );
+ }
+\ No newline at end of file
+diff --git a/src/main/java/com/benbenlaw/roomopolis/network/packet/PlaceTemplatePacket.java b/src/main/java/com/benbenlaw/roomopolis/network/packet/PlaceTemplatePacket.java
+index 27f4972..61ffcdb 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/network/packet/PlaceTemplatePacket.java
++++ b/src/main/java/com/benbenlaw/roomopolis/network/packet/PlaceTemplatePacket.java
+@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.phys.Vec3;
+ import net.neoforged.neoforge.network.PacketDistributor;
+ import net.neoforged.neoforge.network.handling.IPayloadHandler;
+ 
+@@ -27,7 +28,7 @@ public record PlaceTemplatePacket(BlockPos clickedPos, Direction face, Direction
+         ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
+         if (!(stack.getItem() instanceof PlacerItem placer)) return;
+         if (!packet.horizontal().getAxis().isHorizontal()) return;
+-        if (player.distanceToSqr(packet.clickedPos().getCenter()) > MAX_ANCHOR_DISTANCE_SQ) return;
++        if (player.distanceToSqr(Vec3.atCenterOf(packet.clickedPos())) > MAX_ANCHOR_DISTANCE_SQ) return;
+         if (!player.level().isLoaded(packet.clickedPos())) return;
+ 
+         boolean placed = placer.tryPlace(player, player.level(), stack, packet);
+diff --git a/src/main/java/com/benbenlaw/roomopolis/renderer/GhostSubmitCollector.java b/src/main/java/com/benbenlaw/roomopolis/renderer/GhostSubmitCollector.java
+index f219bb5..e4b42d9 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/renderer/GhostSubmitCollector.java
++++ b/src/main/java/com/benbenlaw/roomopolis/renderer/GhostSubmitCollector.java
+@@ -3,24 +3,26 @@ package com.benbenlaw.roomopolis.renderer;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.model.Model;
+-import net.minecraft.client.model.geom.ModelPart;
+ import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.block.MovingBlockRenderState;
+-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+ import net.minecraft.client.renderer.entity.state.EntityRenderState;
+ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
++import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
+ import net.minecraft.client.renderer.item.ItemStackRenderState;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.state.level.CameraRenderState;
++import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+-import net.minecraft.client.resources.model.geometry.BakedQuad;
++import net.minecraft.client.renderer.texture.UvMapping;
++import net.minecraft.client.resources.model.geometry.ItemQuads;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.util.FormattedCharSequence;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.phys.Vec3;
++import net.minecraft.world.phys.shapes.VoxelShape;
+ import org.joml.Quaternionf;
+ import org.jspecify.annotations.Nullable;
+ 
+@@ -63,8 +65,8 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+ 
+         @Override
+         public void submitNameTag(PoseStack poseStack, @Nullable Vec3 nameTagAttachment, int offset, Component name, boolean seeThrough,
+-                                  int lightCoords, double distanceToCameraSq, CameraRenderState camera) {
+-            delegate.submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough, lightCoords, distanceToCameraSq, camera);
++                                  int lightCoords, CameraRenderState camera) {
++            delegate.submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough, lightCoords, camera);
+         }
+ 
+         @Override
+@@ -73,6 +75,12 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+             delegate.submitText(poseStack, x, y, string, dropShadow, displayMode, lightCoords, color, backgroundColor, outlineColor);
+         }
+ 
++        @Override
++        public void submitTextBackground(PoseStack poseStack, float x0, float y0, float x1, float y1, int color, Font.DisplayMode displayMode,
++                                         int lightCoords) {
++            delegate.submitTextBackground(poseStack, x0, y0, x1, y1, color, displayMode, lightCoords);
++        }
++
+         @Override
+         public void submitFlame(PoseStack poseStack, EntityRenderState renderState, Quaternionf rotation) {
+             delegate.submitFlame(poseStack, renderState, rotation);
+@@ -85,29 +93,23 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+ 
+         @Override
+         public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords,
+-                                    int overlayCoords, int tintedColor, @Nullable TextureAtlasSprite sprite, int outlineColor,
+-                                    ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
+-            if (sprite != null) {
++                                    int overlayCoords, int tintedColor, @Nullable UvMapping uvMapping, int outlineColor) {
++            if (uvMapping instanceof TextureAtlasSprite sprite) {
+                 renderType = RenderTypes.entityTranslucent(sprite.atlasLocation());
+                 tintedColor = fade(tintedColor);
+             }
+-            delegate.submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
++            delegate.submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, uvMapping, outlineColor);
+         }
+ 
+         @Override
+-        public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, int lightCoords, int overlayCoords,
+-                                    @Nullable TextureAtlasSprite sprite, boolean sheeted, boolean hasFoil, int tintedColor,
+-                                    ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay, int outlineColor) {
+-            if (sprite != null) {
+-                renderType = RenderTypes.entityTranslucent(sprite.atlasLocation());
+-                tintedColor = fade(tintedColor);
+-            }
+-            delegate.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, sheeted, hasFoil, tintedColor, crumblingOverlay, outlineColor);
++        public <S> void submitCrumblingOverlay(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords,
++                                               int overlayCoords, int tintedColor, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
++            delegate.submitCrumblingOverlay(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, crumblingOverlay);
+         }
+ 
+         @Override
+-        public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState) {
+-            delegate.submitMovingBlock(poseStack, movingBlockRenderState);
++        public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState, int outlineColor) {
++            delegate.submitMovingBlock(poseStack, movingBlockRenderState, outlineColor);
+         }
+ 
+         @Override
+@@ -117,13 +119,18 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+         }
+ 
+         @Override
+-        public void submitBreakingBlockModel(PoseStack poseStack, BlockStateModel model, long seed, int progress) {
+-            delegate.submitBreakingBlockModel(poseStack, model, seed, progress);
++        public void submitBreakingBlockModel(PoseStack poseStack, List<BlockStateModelPart> parts, int progress, boolean isBlockTranslucent) {
++            delegate.submitBreakingBlockModel(poseStack, parts, progress, isBlockTranslucent);
++        }
++
++        @Override
++        public void submitShapeOutline(PoseStack poseStack, VoxelShape shape, RenderType renderType, int color, float width, boolean afterTerrain) {
++            delegate.submitShapeOutline(poseStack, shape, renderType, color, width, afterTerrain);
+         }
+ 
+         @Override
+         public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int lightCoords, int overlayCoords, int outlineColor,
+-                               int[] tintLayers, List<BakedQuad> quads, ItemStackRenderState.FoilType foilType) {
++                               int[] tintLayers, ItemQuads quads, ItemStackRenderState.FoilType foilType) {
+             delegate.submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType);
+         }
+ 
+@@ -133,8 +140,13 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+         }
+ 
+         @Override
+-        public void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer) {
+-            delegate.submitParticleGroup(particleGroupRenderer);
++        public void submitQuadParticleGroup(QuadParticleRenderState particles) {
++            delegate.submitQuadParticleGroup(particles);
++        }
++
++        @Override
++        public void submitGizmoPrimitives(DrawableGizmoPrimitives.Group group, CameraRenderState camera, boolean onTop) {
++            delegate.submitGizmoPrimitives(group, camera, onTop);
+         }
+     }
+ 
+@@ -145,8 +157,8 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+ 
+     @Override
+     public void submitNameTag(PoseStack poseStack, @Nullable Vec3 nameTagAttachment, int offset, Component name, boolean seeThrough,
+-                              int lightCoords, double distanceToCameraSq, CameraRenderState camera) {
+-        unordered.submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough, lightCoords, distanceToCameraSq, camera);
++                              int lightCoords, CameraRenderState camera) {
++        unordered.submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough, lightCoords, camera);
+     }
+ 
+     @Override
+@@ -155,6 +167,12 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+         unordered.submitText(poseStack, x, y, string, dropShadow, displayMode, lightCoords, color, backgroundColor, outlineColor);
+     }
+ 
++    @Override
++    public void submitTextBackground(PoseStack poseStack, float x0, float y0, float x1, float y1, int color, Font.DisplayMode displayMode,
++                                     int lightCoords) {
++        unordered.submitTextBackground(poseStack, x0, y0, x1, y1, color, displayMode, lightCoords);
++    }
++
+     @Override
+     public void submitFlame(PoseStack poseStack, EntityRenderState renderState, Quaternionf rotation) {
+         unordered.submitFlame(poseStack, renderState, rotation);
+@@ -167,21 +185,19 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+ 
+     @Override
+     public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords,
+-                                int overlayCoords, int tintedColor, @Nullable TextureAtlasSprite sprite, int outlineColor,
+-                                ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
+-        unordered.submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
++                                int overlayCoords, int tintedColor, @Nullable UvMapping uvMapping, int outlineColor) {
++        unordered.submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, uvMapping, outlineColor);
+     }
+ 
+     @Override
+-    public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, int lightCoords, int overlayCoords,
+-                                @Nullable TextureAtlasSprite sprite, boolean sheeted, boolean hasFoil, int tintedColor,
+-                                ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay, int outlineColor) {
+-        unordered.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, sheeted, hasFoil, tintedColor, crumblingOverlay, outlineColor);
++    public <S> void submitCrumblingOverlay(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords,
++                                           int overlayCoords, int tintedColor, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
++        unordered.submitCrumblingOverlay(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, crumblingOverlay);
+     }
+ 
+     @Override
+-    public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState) {
+-        unordered.submitMovingBlock(poseStack, movingBlockRenderState);
++    public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState, int outlineColor) {
++        unordered.submitMovingBlock(poseStack, movingBlockRenderState, outlineColor);
+     }
+ 
+     @Override
+@@ -191,13 +207,18 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+     }
+ 
+     @Override
+-    public void submitBreakingBlockModel(PoseStack poseStack, BlockStateModel model, long seed, int progress) {
+-        unordered.submitBreakingBlockModel(poseStack, model, seed, progress);
++    public void submitBreakingBlockModel(PoseStack poseStack, List<BlockStateModelPart> parts, int progress, boolean isBlockTranslucent) {
++        unordered.submitBreakingBlockModel(poseStack, parts, progress, isBlockTranslucent);
++    }
++
++    @Override
++    public void submitShapeOutline(PoseStack poseStack, VoxelShape shape, RenderType renderType, int color, float width, boolean afterTerrain) {
++        unordered.submitShapeOutline(poseStack, shape, renderType, color, width, afterTerrain);
+     }
+ 
+     @Override
+     public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int lightCoords, int overlayCoords, int outlineColor,
+-                           int[] tintLayers, List<BakedQuad> quads, ItemStackRenderState.FoilType foilType) {
++                           int[] tintLayers, ItemQuads quads, ItemStackRenderState.FoilType foilType) {
+         unordered.submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType);
+     }
+ 
+@@ -207,7 +228,12 @@ public class GhostSubmitCollector implements SubmitNodeCollector {
+     }
+ 
+     @Override
+-    public void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer) {
+-        unordered.submitParticleGroup(particleGroupRenderer);
++    public void submitQuadParticleGroup(QuadParticleRenderState particles) {
++        unordered.submitQuadParticleGroup(particles);
++    }
++
++    @Override
++    public void submitGizmoPrimitives(DrawableGizmoPrimitives.Group group, CameraRenderState camera, boolean onTop) {
++        unordered.submitGizmoPrimitives(group, camera, onTop);
+     }
+ }
+diff --git a/src/main/java/com/benbenlaw/roomopolis/renderer/GuiRenderer.java b/src/main/java/com/benbenlaw/roomopolis/renderer/GuiRenderer.java
+index be16bad..f58a1f9 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/renderer/GuiRenderer.java
++++ b/src/main/java/com/benbenlaw/roomopolis/renderer/GuiRenderer.java
+@@ -8,27 +8,29 @@ import com.benbenlaw.roomopolis.loader.TemplateData;
+ import com.benbenlaw.roomopolis.util.BlockStateUtil;
+ import com.mojang.blaze3d.platform.Lighting;
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+-import net.minecraft.client.renderer.state.level.CameraRenderState;
+-import net.minecraft.world.level.block.entity.BlockEntity;
+-import com.mojang.blaze3d.vertex.VertexConsumer;
++import com.mojang.blaze3d.vertex.QuadInstance;
+ import com.mojang.math.Axis;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.Sheets;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.block.BlockQuadOutput;
+ import net.minecraft.client.renderer.block.ModelBlockRenderer;
+ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
++import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
++import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
++import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.client.renderer.state.level.CameraRenderState;
++import net.minecraft.client.resources.model.geometry.BakedQuad;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Vec3i;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Mirror;
+ import net.minecraft.world.level.block.Rotation;
++import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+@@ -40,16 +42,17 @@ import java.util.Map;
+ 
+ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderState> {
+ 
+-    private final ModelBlockRenderer blockRenderer;
++    private static final int FULL_BRIGHT = 15728880;
+ 
+-    // Unique texture label per renderer instance
+-    private final String textureLabel;
++    private record SubmittedQuad(float x, float y, float z, BakedQuad quad, int color, int overlay,
++                                 short b0, short b1, short b2, short b3) {}
+ 
+-    public GuiRenderer(MultiBufferSource.BufferSource bufferSource) {
+-        super(bufferSource);
++    private final ModelBlockRenderer blockRenderer;
++    private final String textureLabel;
++    private RenderKey lastKey = null;
+ 
++    public GuiRenderer() {
+         this.textureLabel = "roomopolis_placer_" + System.identityHashCode(this);
+-
+         this.blockRenderer = new ModelBlockRenderer(
+                 Minecraft.getInstance().options.ambientOcclusion().get(),
+                 false,
+@@ -62,8 +65,6 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+         return GuiStructureRenderState.class;
+     }
+ 
+-    private RenderKey lastKey = null;
+-
+     private record RenderKey(Identifier templateId, Identifier definitionId, float rotationTime, Rotation rotation,
+                              int x0, int y0, int x1, int y1, float inViewScale, int paletteHash) {}
+ 
+@@ -80,7 +81,7 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+     }
+ 
+     @Override
+-    protected void renderToTexture(GuiStructureRenderState state, PoseStack poseStack) {
++    protected void renderToTexture(GuiStructureRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+         Minecraft mc = Minecraft.getInstance();
+ 
+         if (mc.level == null || state.templateId() == null) {
+@@ -91,18 +92,13 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+         Identifier definitionId = state.definitionId();
+ 
+         Vec3i size = TemplateSizeCache.getTemplateSize(id);
+-        List<TemplatePaletteCache.BlockPosWithState> blocks =
+-                TemplatePaletteCache.getRenderPalette(id);
++        List<TemplatePaletteCache.BlockPosWithState> blocks = TemplatePaletteCache.getRenderPalette(id);
+ 
+         if (blocks == null || size == null) {
+-
+             var template = FakeStructureTemplateManager.INSTANCE.templates.get(id);
+-
+             if (template != null) {
+-
+                 TemplatePaletteCache.cacheTemplate(id, template);
+                 TemplateSizeCache.setTemplateSize(id, template.getSize());
+-
+                 size = template.getSize();
+                 blocks = TemplatePaletteCache.getRenderPalette(id);
+             }
+@@ -112,11 +108,7 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+             return;
+         }
+ 
+-        float maxDim = Math.max(
+-                size.getX(),
+-                Math.max(size.getY(), size.getZ())
+-        );
+-
++        float maxDim = Math.max(size.getX(), Math.max(size.getY(), size.getZ()));
+         float scale = state.inViewScale() / Math.max(1.0f, maxDim);
+ 
+         Rotation rotation = state.facingRotation();
+@@ -129,15 +121,14 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+         poseStack.pushPose();
+         poseStack.translate(0, 0, 100.0f);
+         poseStack.scale(scale, scale, scale);
+-        poseStack.mulPose(Axis.XP.rotationDegrees(210f));
+-        poseStack.mulPose(Axis.YP.rotationDegrees(state.rotationTime() / 3));
++        poseStack.rotateDegrees(Axis.XP, 210f);
++        poseStack.rotateDegrees(Axis.YP, state.rotationTime() / 3);
+         poseStack.translate(-centerX, -size.getY() / 2.0f, -centerZ);
+ 
+         Map<Block, Block> activePalette = TemplateData.getActivePalette(mc.player.getUUID(), definitionId);
+         Map<BlockPos, BlockState> structure = new HashMap<>(blocks.size() * 2);
+ 
+         for (var blockEntry : blocks) {
+-
+             BlockPos rotatedPos = StructureTemplate.calculateRelativePosition(rotationSettings, blockEntry.pos());
+             BlockState rotatedBaseState = blockEntry.state().rotate(mc.level, blockEntry.pos(), rotation);
+ 
+@@ -149,33 +140,57 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+             structure.put(rotatedPos, finalState);
+         }
+ 
++        List<SubmittedQuad> solidQuads = new ArrayList<>();
++        List<SubmittedQuad> cutoutQuads = new ArrayList<>();
++        List<SubmittedQuad> translucentQuads = new ArrayList<>();
+         List<Map.Entry<BlockPos, BlockState>> entityBlocks = new ArrayList<>();
+ 
+         for (var entry : structure.entrySet()) {
+-            boolean hadQuads = this.renderBlock(mc.level, entry.getValue(), entry.getKey(), structure, poseStack);
++            boolean hadQuads = this.collectBlockQuads(mc.level, entry.getValue(), entry.getKey(), structure,
++                    solidQuads, cutoutQuads, translucentQuads);
+             if (!hadQuads && GhostBlockEntityRenderer.canRender(entry.getValue())) {
+                 entityBlocks.add(entry);
+             }
+         }
+ 
+-        this.bufferSource.endBatch();
+-        this.renderBlockEntities(mc, entityBlocks, poseStack);
++        submitQuads(poseStack, submitNodeCollector, RenderTypes.solidMovingBlock(), solidQuads);
++        submitQuads(poseStack, submitNodeCollector, RenderTypes.cutoutMovingBlock(), cutoutQuads);
++        submitQuads(poseStack, submitNodeCollector, RenderTypes.translucentMovingBlock(), translucentQuads);
++        this.renderBlockEntities(mc, entityBlocks, poseStack, submitNodeCollector);
+ 
+         poseStack.popPose();
+-        this.bufferSource.endBatch();
+         this.lastKey = keyOf(state);
+     }
+ 
+-    private void renderBlockEntities(Minecraft mc, List<Map.Entry<BlockPos, BlockState>> entityBlocks, PoseStack poseStack) {
++    private static void submitQuads(PoseStack poseStack, SubmitNodeCollector collector, RenderType renderType, List<SubmittedQuad> quads) {
++        if (quads.isEmpty()) return;
++        collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
++            QuadInstance instance = new QuadInstance();
++            instance.setLightCoords(FULL_BRIGHT);
++            for (SubmittedQuad sq : quads) {
++                PoseStack.Pose quadPose = pose.copy();
++                quadPose.translate(sq.x(), sq.y(), sq.z());
++                instance.setColor(sq.color());
++                instance.setOverlayCoords(sq.overlay());
++                instance.setBrightness(0, sq.b0());
++                instance.setBrightness(1, sq.b1());
++                instance.setBrightness(2, sq.b2());
++                instance.setBrightness(3, sq.b3());
++                buffer.putBakedQuad(quadPose, sq.quad(), instance);
++            }
++        });
++    }
++
++    private void renderBlockEntities(Minecraft mc, List<Map.Entry<BlockPos, BlockState>> entityBlocks,
++                                     PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+ 
+         if (entityBlocks.isEmpty()) return;
+ 
+-        FeatureRenderDispatcher featureRenderDispatcher = mc.gameRenderer.getFeatureRenderDispatcher();
+         BlockEntityRenderDispatcher dispatcher = mc.getBlockEntityRenderDispatcher();
+         CameraRenderState camera = new CameraRenderState();
+         float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+ 
+-        mc.gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
++        mc.gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+ 
+         for (var entry : entityBlocks) {
+             try {
+@@ -187,61 +202,39 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+ 
+                 poseStack.pushPose();
+                 poseStack.translate(entry.getKey().getX(), entry.getKey().getY(), entry.getKey().getZ());
+-                dispatcher.submit(renderState, poseStack, featureRenderDispatcher.getSubmitNodeStorage(), camera);
++                dispatcher.submit(renderState, poseStack, submitNodeCollector, camera);
+                 poseStack.popPose();
+             } catch (RuntimeException ignored) {
+             }
+         }
+-
+-        featureRenderDispatcher.renderAllFeatures();
+     }
+ 
+-    private boolean renderBlock(
++    private boolean collectBlockQuads(
+             ClientLevel level,
+             BlockState state,
+             BlockPos pos,
+             Map<BlockPos, BlockState> structure,
+-            PoseStack poseStack
++            List<SubmittedQuad> solidQuads,
++            List<SubmittedQuad> cutoutQuads,
++            List<SubmittedQuad> translucentQuads
+     ) {
+-
+-        poseStack.pushPose();
+-
+-        poseStack.translate(
+-                pos.getX(),
+-                pos.getY(),
+-                pos.getZ()
+-        );
+-
+-        BlockStateModel model =
+-                Minecraft.getInstance()
+-                        .getModelManager()
+-                        .getBlockStateModelSet()
+-                        .get(state);
+-
+-        int lightCoords = 15728880;
+-
+-        var renderType =
+-                model.hasMaterialFlag(
+-                        net.minecraft.client.resources.model.geometry.BakedQuad.FLAG_TRANSLUCENT
+-                )
+-                        ? Sheets.translucentBlockSheet()
+-                        : Sheets.cutoutBlockSheet();
+-
+-        VertexConsumer buffer =
+-                this.bufferSource.getBuffer(renderType);
+-
++        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
++        int bx = pos.getX();
++        int by = pos.getY();
++        int bz = pos.getZ();
+         int[] quadCount = {0};
+ 
+-        BlockQuadOutput output = (_, _, _, quad, instance) -> {
+-
++        BlockQuadOutput output = (x, y, z, quad, instance) -> {
+             quadCount[0]++;
+-            instance.setLightCoords(lightCoords);
+-
+-            buffer.putBakedQuad(
+-                    poseStack.last(),
+-                    quad,
+-                    instance
+-            );
++            ChunkSectionLayer layer = quad.materialInfo().layer();
++            SubmittedQuad sq = new SubmittedQuad(bx + x, by + y, bz + z, quad, instance.getColor(), instance.overlayCoords(),
++                    instance.getBrightness(0), instance.getBrightness(1),
++                    instance.getBrightness(2), instance.getBrightness(3));
++            switch (layer) {
++                case SOLID -> solidQuads.add(sq);
++                case CUTOUT -> cutoutQuads.add(sq);
++                case TRANSLUCENT -> translucentQuads.add(sq);
++            }
+         };
+ 
+         this.blockRenderer.tesselateBlock(
+@@ -256,7 +249,6 @@ public class GuiRenderer extends PictureInPictureRenderer<GuiStructureRenderStat
+                 0
+         );
+ 
+-        poseStack.popPose();
+         return quadCount[0] > 0 || state.isAir();
+     }
+ 
+diff --git a/src/main/java/com/benbenlaw/roomopolis/screen/BlockListScreen.java b/src/main/java/com/benbenlaw/roomopolis/screen/BlockListScreen.java
+index d6e2e91..cb03bcf 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/screen/BlockListScreen.java
++++ b/src/main/java/com/benbenlaw/roomopolis/screen/BlockListScreen.java
+@@ -11,7 +11,6 @@ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.util.Mth;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.ItemStack;
+@@ -99,14 +98,16 @@ public class BlockListScreen extends Screen {
+     }
+ 
+     @Override
+-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractBackground(graphics, mouseX, mouseY, delta);
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+         PlacerUi.panel(graphics, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractRenderState(graphics, mouseX, mouseY, delta);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        super.extractRenderState(graphics);
++        int mouseX = graphics.mouseX();
++        int mouseY = graphics.mouseY();
+ 
+         Font font = Minecraft.getInstance().font;
+         Player player = Minecraft.getInstance().player;
+@@ -140,7 +141,7 @@ public class BlockListScreen extends Screen {
+         }
+ 
+         List<Map.Entry<Block, Integer>> required = requiredBlocks();
+-        currentPage = Mth.clamp(currentPage, 0, maxPage());
++        currentPage = Math.clamp(currentPage, 0, maxPage());
+ 
+         int start = currentPage * ROWS_PER_PAGE;
+         int end = Math.min(start + ROWS_PER_PAGE, required.size());
+@@ -187,7 +188,7 @@ public class BlockListScreen extends Screen {
+     @Override
+     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+         if (scrollY != 0) {
+-            currentPage = Mth.clamp(currentPage + (scrollY > 0 ? -1 : 1), 0, maxPage());
++            currentPage = Math.clamp(currentPage + (scrollY > 0 ? -1 : 1), 0, maxPage());
+             return true;
+         }
+         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+@@ -195,7 +196,7 @@ public class BlockListScreen extends Screen {
+ 
+     @Override
+     public void onClose() {
+-        Minecraft.getInstance().setScreen(parent);
++        Minecraft.getInstance().gui.setScreen(parent);
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/benbenlaw/roomopolis/screen/ClientScreens.java b/src/main/java/com/benbenlaw/roomopolis/screen/ClientScreens.java
+index f59afb3..99a47fd 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/screen/ClientScreens.java
++++ b/src/main/java/com/benbenlaw/roomopolis/screen/ClientScreens.java
+@@ -6,6 +6,6 @@ import net.minecraft.network.chat.Component;
+ public class ClientScreens {
+ 
+     public static void openPlacerScreen() {
+-        Minecraft.getInstance().setScreen(new PlacerScreen(Component.literal("Room Placer")));
++        Minecraft.getInstance().gui.setScreen(new PlacerScreen(Component.literal("Room Placer")));
+     }
+ }
+\ No newline at end of file
+diff --git a/src/main/java/com/benbenlaw/roomopolis/screen/CreateTemplateScreen.java b/src/main/java/com/benbenlaw/roomopolis/screen/CreateTemplateScreen.java
+index 7447cdc..ea6763c 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/screen/CreateTemplateScreen.java
++++ b/src/main/java/com/benbenlaw/roomopolis/screen/CreateTemplateScreen.java
+@@ -69,14 +69,16 @@ public class CreateTemplateScreen extends Screen {
+     }
+ 
+     @Override
+-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractBackground(graphics, mouseX, mouseY, delta);
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+         PlacerUi.panel(graphics, panelX, panelY, WIDTH, HEIGHT);
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractRenderState(graphics, mouseX, mouseY, delta);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        super.extractRenderState(graphics);
++        int mouseX = graphics.mouseX();
++        int mouseY = graphics.mouseY();
+ 
+         Font font = Minecraft.getInstance().font;
+ 
+@@ -103,7 +105,7 @@ public class CreateTemplateScreen extends Screen {
+ 
+     @Override
+     public boolean keyPressed(KeyEvent event) {
+-        if ((event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) && !tooLarge) {
++        if (event.isConfirmation() && !tooLarge) {
+             confirm();
+             return true;
+         }
+@@ -113,12 +115,12 @@ public class CreateTemplateScreen extends Screen {
+     private void confirm() {
+         ClientPacketDistributor.sendToServer(new CreateTemplatePacket(cornerA, cornerB, nameBox.getValue()));
+         PlacerSelectionState.cancel();
+-        Minecraft.getInstance().setScreen(null);
++        Minecraft.getInstance().gui.setScreen(null);
+     }
+ 
+     private void cancel() {
+         PlacerSelectionState.cancel();
+-        Minecraft.getInstance().setScreen(null);
++        Minecraft.getInstance().gui.setScreen(null);
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/benbenlaw/roomopolis/screen/PaletteScreen.java b/src/main/java/com/benbenlaw/roomopolis/screen/PaletteScreen.java
+index cd99d2d..874db89 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/screen/PaletteScreen.java
++++ b/src/main/java/com/benbenlaw/roomopolis/screen/PaletteScreen.java
+@@ -3,12 +3,10 @@ package com.benbenlaw.roomopolis.screen;
+ import com.benbenlaw.roomopolis.compoment.RoomsDataComponents;
+ import com.benbenlaw.roomopolis.loader.TemplateData;
+ import com.benbenlaw.roomopolis.loader.TemplateDefinition;
+-import com.benbenlaw.roomopolis.mixin.GuiGraphicsExtractorAccessor;
+ import com.benbenlaw.roomopolis.loader.SavedTemplates;
+ import com.benbenlaw.roomopolis.network.packet.SyncFullPalette;
+ import com.benbenlaw.roomopolis.network.packet.SyncPaletteSelection;
+ import com.benbenlaw.roomopolis.network.packet.SyncPlacerStack;
+-import com.benbenlaw.roomopolis.renderer.GuiRenderer;
+ import com.benbenlaw.roomopolis.renderer.GuiStructureRenderState;
+ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.Minecraft;
+@@ -17,7 +15,6 @@ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.state.gui.GuiRenderState;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+@@ -59,7 +56,6 @@ public class PaletteScreen extends Screen {
+     private String popupText = "";
+ 
+     private TemplateDefinition definition;
+-    private GuiRenderer renderer;
+ 
+     private Block selectedSource;
+ 
+@@ -125,7 +121,6 @@ public class PaletteScreen extends Screen {
+     @Override
+     protected void init() {
+         this.definition = TemplateData.getTemplateDefinition(templateId);
+-        this.renderer = new GuiRenderer(Minecraft.getInstance().renderBuffers().bufferSource());
+ 
+         paletteScrollOffset = 0;
+         resultsScrollOffset = 0;
+@@ -165,7 +160,7 @@ public class PaletteScreen extends Screen {
+         nameBox.setMaxLength(32);
+         nameBox.setValue(popupText);
+         nameBox.setResponder(text -> popupText = text);
+-        nameBox.visible = popupOpen;
++        nameBox.setVisible(popupOpen);
+         addWidget(nameBox);
+ 
+         popupButtons.clear();
+@@ -278,8 +273,8 @@ public class PaletteScreen extends Screen {
+     }
+ 
+     @Override
+-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractBackground(graphics, mouseX, mouseY, delta);
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+ 
+         int x = (width - imageWidth) / 2;
+         int y = (height - imageHeight) / 2;
+@@ -288,19 +283,22 @@ public class PaletteScreen extends Screen {
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        renderContent(graphics, popupOpen ? -1000 : mouseX, popupOpen ? -1000 : mouseY, delta);
+-
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
+         if (popupOpen) {
+-            renderPopup(graphics, mouseX, mouseY, delta);
++            graphics.extractWithoutMouse(() -> renderContent(graphics));
++            renderPopup(graphics);
++        } else {
++            renderContent(graphics);
+         }
+     }
+ 
+-    private void renderPopup(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
++    private void renderPopup(GuiGraphicsExtractor graphics) {
+ 
+         Font font = Minecraft.getInstance().font;
+         int popupX = (width - POPUP_WIDTH) / 2;
+         int popupY = (height - POPUP_HEIGHT) / 2;
++        int mouseX = graphics.mouseX();
++        int mouseY = graphics.mouseY();
+ 
+         PlacerUi.dim(graphics, width, height);
+         PlacerUi.panel(graphics, popupX, popupY, POPUP_WIDTH, POPUP_HEIGHT);
+@@ -308,17 +306,17 @@ public class PaletteScreen extends Screen {
+         graphics.text(font, Component.translatable("tooltip.rooms.palette.save_title"), popupX + 8, popupY + 8, PlacerUi.TITLE_COLOR, true);
+         graphics.text(font, Component.translatable("tooltip.rooms.palette.name"), popupX + 8, popupY + 17, PlacerUi.MUTED_COLOR, false);
+ 
+-        nameBox.extractRenderState(graphics, mouseX, mouseY, delta);
++        nameBox.extractRenderState(graphics);
+         PlacerUi.renderAll(popupButtons, graphics, mouseX, mouseY);
+     }
+ 
+-    private void renderContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractRenderState(graphics, mouseX, mouseY, delta);
++    private void renderContent(GuiGraphicsExtractor graphics) {
++        super.extractRenderState(graphics);
+ 
+         int x = (width - imageWidth) / 2;
+         int y = (height - imageHeight) / 2;
+ 
+-        PlacerUi.renderAll(buttons, graphics, mouseX, mouseY);
++        PlacerUi.renderAll(buttons, graphics, graphics.mouseX(), graphics.mouseY());
+ 
+         if (definition == null) return;
+ 
+@@ -346,10 +344,7 @@ public class PaletteScreen extends Screen {
+                 null, rotationTime, x + 10, y + 20, x + 88, y + 98, 1.0f,
+                 definition.templateId(), templateId, definition.placement().rotation(), 50.0f);
+ 
+-        GuiRenderState state = ((GuiGraphicsExtractorAccessor) graphics).getGuiRenderState();
+-        if (state != null) {
+-            renderer.prepare(preview, state, Minecraft.getInstance().getWindow().getGuiScale());
+-        }
++        graphics.submitPictureInPictureRenderState(preview);
+     }
+ 
+     private void drawPaletteUI(GuiGraphicsExtractor graphics, int x, int y) {
+@@ -426,8 +421,7 @@ public class PaletteScreen extends Screen {
+ 
+     @Override
+     public void onClose() {
+-        if (renderer != null) renderer.close();
+-        Minecraft.getInstance().setScreen(parent);
++        Minecraft.getInstance().gui.setScreen(parent);
+     }
+ 
+     private void openSavePopup() {
+@@ -443,14 +437,14 @@ public class PaletteScreen extends Screen {
+         String baseName = Component.translatable(definition.translatableName()).getString();
+         popupText = SavedTemplates.defaultName(templateId, baseName);
+         nameBox.setValue(popupText);
+-        nameBox.visible = true;
++        nameBox.setVisible(true);
+         popupOpen = true;
+         setFocused(nameBox);
+     }
+ 
+     private void closePopup() {
+         popupOpen = false;
+-        nameBox.visible = false;
++        nameBox.setVisible(false);
+         setFocused(null);
+     }
+ 
+@@ -473,11 +467,11 @@ public class PaletteScreen extends Screen {
+     @Override
+     public boolean keyPressed(KeyEvent event) {
+         if (popupOpen) {
+-            if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
++            if (event.isConfirmation()) {
+                 confirmSave();
+                 return true;
+             }
+-            if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
++            if (event.isEscape()) {
+                 closePopup();
+                 return true;
+             }
+diff --git a/src/main/java/com/benbenlaw/roomopolis/screen/PlacerScreen.java b/src/main/java/com/benbenlaw/roomopolis/screen/PlacerScreen.java
+index 0a4b330..be15e21 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/screen/PlacerScreen.java
++++ b/src/main/java/com/benbenlaw/roomopolis/screen/PlacerScreen.java
+@@ -11,11 +11,9 @@ import com.benbenlaw.roomopolis.item.FakeStructureTemplateManager;
+ import com.benbenlaw.roomopolis.loader.SavedTemplates;
+ import com.benbenlaw.roomopolis.loader.TemplateData;
+ import com.benbenlaw.roomopolis.loader.TemplateDefinition;
+-import com.benbenlaw.roomopolis.mixin.GuiGraphicsExtractorAccessor;
+ import com.benbenlaw.roomopolis.network.packet.DeleteCustomTemplatePacket;
+ import com.benbenlaw.roomopolis.network.packet.DeleteGlobalTemplatePacket;
+ import com.benbenlaw.roomopolis.network.packet.SyncPlacerStack;
+-import com.benbenlaw.roomopolis.renderer.GuiRenderer;
+ import com.benbenlaw.roomopolis.renderer.GuiStructureRenderState;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+@@ -24,10 +22,8 @@ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.state.gui.GuiRenderState;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.util.Mth;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+@@ -127,7 +123,6 @@ public class PlacerScreen extends Screen {
+     private int page = 0;
+     private String searchQuery = "";
+ 
+-    private final Map<Identifier, GuiRenderer> renderers = new HashMap<>();
+     private final Map<Identifier, GuiStructureRenderState> staticStates = new HashMap<>();
+     private final List<PlacerUi.FlatButton> buttons = new ArrayList<>();
+     private PlacerUi.FlatButton prevButton;
+@@ -150,8 +145,8 @@ public class PlacerScreen extends Screen {
+         int availableWidth = width - SCREEN_PADDING * 2 - PANEL_MARGIN * 2;
+         int availableHeight = height - SCREEN_PADDING * 2 - CHROME_HEIGHT;
+ 
+-        columns = Mth.clamp((availableWidth + CARD_GAP) / COL_PITCH, MIN_COLUMNS, MAX_COLUMNS);
+-        rows = Mth.clamp((availableHeight + 4) / ROW_PITCH, 1, MAX_ROWS);
++        columns = Math.clamp((availableWidth + CARD_GAP) / COL_PITCH, MIN_COLUMNS, MAX_COLUMNS);
++        rows = Math.clamp((availableHeight + 4) / ROW_PITCH, 1, MAX_ROWS);
+ 
+         panelWidth = columns * COL_PITCH - CARD_GAP + PANEL_MARGIN * 2;
+         panelHeight = rows * ROW_PITCH - 4 + CHROME_HEIGHT;
+@@ -212,8 +207,6 @@ public class PlacerScreen extends Screen {
+         }
+ 
+         staticStates.remove(entry.key());
+-        var renderer = renderers.remove(entry.key());
+-        if (renderer != null) renderer.close();
+     }
+ 
+     private void startCreate() {
+@@ -262,21 +255,31 @@ public class PlacerScreen extends Screen {
+     }
+ 
+     @Override
+-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractBackground(graphics, mouseX, mouseY, delta);
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+         PlacerUi.panel(graphics, panelX, panelY, panelWidth, panelHeight);
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int realMouseX, int realMouseY, float delta) {
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
+ 
+-        boolean popup = pendingDelete != null;
+-        int mouseX = popup ? -1000 : realMouseX;
+-        int mouseY = popup ? -1000 : realMouseY;
++        Font font = Minecraft.getInstance().font;
++        if (pendingDelete != null) {
++            int realMouseX = graphics.mouseX();
++            int realMouseY = graphics.mouseY();
++            graphics.extractWithoutMouse(() -> renderContent(graphics, font));
++            renderDeletePopup(graphics, font, realMouseX, realMouseY);
++        } else {
++            renderContent(graphics, font);
++        }
++    }
+ 
+-        super.extractRenderState(graphics, mouseX, mouseY, delta);
++    private void renderContent(GuiGraphicsExtractor graphics, Font font) {
+ 
+-        Font font = Minecraft.getInstance().font;
++        int mouseX = graphics.mouseX();
++        int mouseY = graphics.mouseY();
++
++        super.extractRenderState(graphics);
+ 
+         graphics.text(font, Component.translatable("item.rooms.placer"), panelX + PANEL_MARGIN, panelY + 8, 0xFFFFFFFF, true);
+ 
+@@ -288,7 +291,6 @@ public class PlacerScreen extends Screen {
+ 
+         Identifier heldId = heldTemplateId();
+         float rotationTime = (System.currentTimeMillis() % 36000) / 10.0f;
+-        int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+ 
+         Card hoveredCard = null;
+         boolean deleteHovered = false;
+@@ -308,7 +310,7 @@ public class PlacerScreen extends Screen {
+                 graphics.outline(card.x() + 1, card.y() + 1, CARD_SIZE - 2, CARD_SIZE - 2, PlacerUi.SELECTED_BORDER);
+             }
+ 
+-            renderPreview(graphics, card, rotationTime, guiScale, previewHovered);
++            renderPreview(graphics, card, rotationTime, previewHovered);
+ 
+             graphics.centeredText(font, PlacerUi.fit(font, entry.name(), CARD_WIDTH), card.x() + CARD_WIDTH / 2, card.y() + CARD_SIZE + 4, 0xFFFFFFFF);
+ 
+@@ -352,10 +354,6 @@ public class PlacerScreen extends Screen {
+                     : hoveredCard.entry().name();
+             graphics.setTooltipForNextFrame(font, tip, mouseX, mouseY);
+         }
+-
+-        if (popup) {
+-            renderDeletePopup(graphics, font, realMouseX, realMouseY);
+-        }
+     }
+ 
+     private void renderDeletePopup(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
+@@ -415,7 +413,7 @@ public class PlacerScreen extends Screen {
+         return TemplateData.getActivePalette(player.getUUID(), heldId).equals(entry.palette());
+     }
+ 
+-    private void renderPreview(GuiGraphicsExtractor graphics, Card card, float rotationTime, int guiScale, boolean hovered) {
++    private void renderPreview(GuiGraphicsExtractor graphics, Card card, float rotationTime, boolean hovered) {
+ 
+         Font font = Minecraft.getInstance().font;
+         Entry entry = card.entry();
+@@ -456,11 +454,7 @@ public class PlacerScreen extends Screen {
+             }
+         }
+ 
+-        GuiRenderState stateObject = ((GuiGraphicsExtractorAccessor) graphics).getGuiRenderState();
+-        GuiRenderer renderer = renderers.computeIfAbsent(
+-                entry.key(), key -> new GuiRenderer(Minecraft.getInstance().renderBuffers().bufferSource())
+-        );
+-        renderer.prepare(state, stateObject, guiScale);
++        graphics.submitPictureInPictureRenderState(state);
+ 
+         if (large) {
+             graphics.text(font, Component.translatable("tooltip.rooms.placer.large"), card.x() + 4, card.y() + 4, PlacerUi.MUTED_COLOR, true);
+@@ -492,10 +486,6 @@ public class PlacerScreen extends Screen {
+         }
+ 
+         super.onClose();
+-        for (GuiRenderer renderer : renderers.values()) {
+-            renderer.close();
+-        }
+-        renderers.clear();
+         staticStates.clear();
+     }
+ 
+@@ -529,7 +519,7 @@ public class PlacerScreen extends Screen {
+             }
+ 
+             if (PlacerUi.inside(event.x(), event.y(), card.x(), card.y(), CARD_SIZE, CARD_SIZE)) {
+-                Minecraft.getInstance().setScreen(new TemplateScreen(entry.definitionId(), this, entry.variant()));
++                Minecraft.getInstance().gui.setScreen(new TemplateScreen(entry.definitionId(), this, entry.variant()));
+                 return true;
+             }
+ 
+@@ -561,7 +551,7 @@ public class PlacerScreen extends Screen {
+     @Override
+     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+         if (scrollY != 0) {
+-            page = Mth.clamp(page + (scrollY > 0 ? -1 : 1), 0, maxPage());
++            page = Math.clamp(page + (scrollY > 0 ? -1 : 1), 0, maxPage());
+             return true;
+         }
+         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+diff --git a/src/main/java/com/benbenlaw/roomopolis/screen/TemplateScreen.java b/src/main/java/com/benbenlaw/roomopolis/screen/TemplateScreen.java
+index 09067b6..d9876cf 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/screen/TemplateScreen.java
++++ b/src/main/java/com/benbenlaw/roomopolis/screen/TemplateScreen.java
+@@ -3,7 +3,6 @@ package com.benbenlaw.roomopolis.screen;
+ import com.benbenlaw.roomopolis.compoment.RoomsDataComponents;
+ import com.benbenlaw.roomopolis.loader.TemplateData;
+ import com.benbenlaw.roomopolis.loader.TemplateDefinition;
+-import com.benbenlaw.roomopolis.mixin.GuiGraphicsExtractorAccessor;
+ import com.benbenlaw.roomopolis.event.client.ClientGlobalTemplates;
+ import com.benbenlaw.roomopolis.loader.CustomTemplate;
+ import com.benbenlaw.roomopolis.event.client.ClientCustomTemplates;
+@@ -11,14 +10,12 @@ import com.benbenlaw.roomopolis.loader.GlobalTemplate;
+ import com.benbenlaw.roomopolis.network.packet.DeleteGlobalTemplatePacket;
+ import com.benbenlaw.roomopolis.network.packet.ShareTemplatePacket;
+ import com.benbenlaw.roomopolis.network.packet.SyncPlacerStack;
+-import com.benbenlaw.roomopolis.renderer.GuiRenderer;
+ import com.benbenlaw.roomopolis.renderer.GuiStructureRenderState;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.state.gui.GuiRenderState;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+@@ -39,7 +36,6 @@ public class TemplateScreen extends Screen {
+     private final Screen parent;
+     private final PaletteVariant variant;
+ 
+-    private GuiRenderer renderer;
+     private TemplateDefinition definition;
+     private int panelX, panelY;
+ 
+@@ -60,9 +56,6 @@ public class TemplateScreen extends Screen {
+     @Override
+     protected void init() {
+ 
+-        if (renderer != null) renderer.close();
+-        renderer = new GuiRenderer(Minecraft.getInstance().renderBuffers().bufferSource());
+-
+         definition = TemplateData.getTemplateDefinition(templateId);
+ 
+         panelX = (width - PANEL_WIDTH) / 2;
+@@ -78,13 +71,13 @@ public class TemplateScreen extends Screen {
+         x += 24 + 4;
+ 
+         buttons.add(new PlacerUi.FlatButton(Component.translatable("tooltip.rooms.blocklist"), PlacerUi.Style.BLUE,
+-                () -> Minecraft.getInstance().setScreen(new BlockListScreen(templateId, this)))
++                () -> Minecraft.getInstance().gui.setScreen(new BlockListScreen(templateId, this)))
+                 .bounds(x, buttonY, 62, BUTTON_HEIGHT));
+         x += 62 + 4;
+ 
+         if (definition != null && definition.restrictions().showInPlacer() && !CustomTemplate.isCustomId(templateId)) {
+             buttons.add(new PlacerUi.FlatButton(Component.translatable("tooltip.rooms.palette"), PlacerUi.Style.BLUE,
+-                    () -> Minecraft.getInstance().setScreen(new PaletteScreen(templateId, this)))
++                    () -> Minecraft.getInstance().gui.setScreen(new PaletteScreen(templateId, this)))
+                     .bounds(x, buttonY, 56, BUTTON_HEIGHT));
+             x += 56 + 4;
+         }
+@@ -100,15 +93,17 @@ public class TemplateScreen extends Screen {
+     }
+ 
+     @Override
+-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+-        super.extractBackground(graphics, mouseX, mouseY, delta);
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+         PlacerUi.panel(graphics, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
+ 
+-        super.extractRenderState(graphics, mouseX, mouseY, delta);
++        super.extractRenderState(graphics);
++        int mouseX = graphics.mouseX();
++        int mouseY = graphics.mouseY();
+ 
+         if (definition == null) return;
+ 
+@@ -130,8 +125,7 @@ public class TemplateScreen extends Screen {
+                     1.0f, definition.templateId(), variant != null ? variant.previewKey() : templateId, definition.placement().rotation(), 70.0f
+             );
+ 
+-            GuiRenderState stateObject = ((GuiGraphicsExtractorAccessor) graphics).getGuiRenderState();
+-            renderer.prepare(previewState, stateObject, Minecraft.getInstance().getWindow().getGuiScale());
++            graphics.submitPictureInPictureRenderState(previewState);
+         } else {
+             graphics.centeredText(font, Component.translatable("tooltip.rooms.placer.hidden"),
+                     previewX + PREVIEW_SIZE / 2, previewY + PREVIEW_SIZE / 2 - 4, PlacerUi.MUTED_COLOR);
+@@ -230,18 +224,14 @@ public class TemplateScreen extends Screen {
+     }
+ 
+     private void goBack() {
+-        if (renderer != null) renderer.close();
+-        renderer = null;
+-        Minecraft.getInstance().setScreen(parent);
++        Minecraft.getInstance().gui.setScreen(parent);
+     }
+ 
+     private void closeAll() {
+-        if (renderer != null) renderer.close();
+-        renderer = null;
+         if (parent instanceof PlacerScreen placerScreen) {
+             placerScreen.onClose();
+         }
+-        Minecraft.getInstance().setScreen(null);
++        Minecraft.getInstance().gui.setScreen(null);
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/benbenlaw/roomopolis/util/FakeForwardingServerLevel.java b/src/main/java/com/benbenlaw/roomopolis/util/FakeForwardingServerLevel.java
+index 66b8859..6dbc613 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/util/FakeForwardingServerLevel.java
++++ b/src/main/java/com/benbenlaw/roomopolis/util/FakeForwardingServerLevel.java
+@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.flag.FeatureFlagSet;
+ import net.minecraft.world.level.*;
+ import net.minecraft.world.level.biome.Biome;
+-import net.minecraft.world.level.biome.BiomeManager;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+@@ -296,11 +295,6 @@ public class FakeForwardingServerLevel implements ServerLevelAccessor {
+         return delegate.getSkyDarken();
+     }
+ 
+-    @Override
+-    public BiomeManager getBiomeManager() {
+-        return delegate.getBiomeManager();
+-    }
+-
+     @Override
+     public Holder<Biome> getBiome(BlockPos pos) {
+         return delegate.getBiome(pos);
+@@ -312,13 +306,8 @@ public class FakeForwardingServerLevel implements ServerLevelAccessor {
+     }
+ 
+     @Override
+-    public Holder<Biome> getNoiseBiome(int i, int j, int k) {
+-        return delegate.getNoiseBiome(i, j, k);
+-    }
+-
+-    @Override
+-    public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
+-        return delegate.getUncachedNoiseBiome(x, y, z);
++    public Holder<Biome> getUncachedBiome(int x, int y, int z) {
++        return delegate.getUncachedBiome(x, y, z);
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/benbenlaw/roomopolis/util/KeepBlocksProcessor.java b/src/main/java/com/benbenlaw/roomopolis/util/KeepBlocksProcessor.java
+index 7f02d36..7d737f5 100644
+--- a/src/main/java/com/benbenlaw/roomopolis/util/KeepBlocksProcessor.java
++++ b/src/main/java/com/benbenlaw/roomopolis/util/KeepBlocksProcessor.java
+@@ -1,16 +1,18 @@
+ package com.benbenlaw.roomopolis.util;
+ 
++import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.level.levelgen.structure.templatesystem.NopProcessor;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
++import org.jspecify.annotations.Nullable;
+ 
+ import java.util.Set;
+ 
+ /** Stops a template placing anything at the given positions. Only used while placing, so never serialised. */
+-public class KeepBlocksProcessor extends StructureProcessor {
++public class KeepBlocksProcessor implements StructureProcessor {
+ 
+     private final Set<BlockPos> kept;
+ 
+@@ -19,15 +21,16 @@ public class KeepBlocksProcessor extends StructureProcessor {
+     }
+ 
+     @Override
+-    public StructureTemplate.StructureBlockInfo process(LevelReader level, BlockPos offset, BlockPos pivot,
+-                                                        StructureTemplate.StructureBlockInfo original,
+-                                                        StructureTemplate.StructureBlockInfo processed,
+-                                                        StructurePlaceSettings settings, StructureTemplate template) {
++    public StructureTemplate.@Nullable StructureBlockInfo processBlock(LevelReader level, BlockPos offset, BlockPos pivot,
++                                                                      StructureTemplate.StructureBlockInfo original,
++                                                                      StructureTemplate.StructureBlockInfo processed,
++                                                                      StructurePlaceSettings settings,
++                                                                      @Nullable StructureTemplate template) {
+         return kept.contains(processed.pos()) ? null : processed;
+     }
+ 
+     @Override
+-    protected StructureProcessorType<?> getType() {
+-        return StructureProcessorType.NOP;
++    public MapCodec<? extends StructureProcessor> codec() {
++        return NopProcessor.MAP_CODEC;
+     }
+ }
+diff --git a/src/main/resources/pack.mcmeta b/src/main/resources/pack.mcmeta
+index 237a883..0838ae8 100644
+--- a/src/main/resources/pack.mcmeta
++++ b/src/main/resources/pack.mcmeta
+@@ -1,8 +1,7 @@
+ {
+     "pack": {
+         "description": "Roomopolis resources",
+-        "pack_format": 15,
+-        "forge:resource_pack_format": 15,
+-        "forge:data_pack_format": 15
++        "min_format": 104,
++        "max_format": 129
+     }
+ }
+diff --git a/src/main/resources/rooms.mixins.json b/src/main/resources/rooms.mixins.json
+index c28841a..3812957 100644
+--- a/src/main/resources/rooms.mixins.json
++++ b/src/main/resources/rooms.mixins.json
+@@ -1,7 +1,7 @@
+ {
+   "required": true,
+   "package": "com.benbenlaw.roomopolis.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "GuiGraphicsExtractorAccessor"
+   ],
