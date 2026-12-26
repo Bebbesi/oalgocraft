@@ -1,0 +1,66 @@
+---
+navigation:
+  title: Tinkers' & Utilities
+  parent: index.md
+  position: 40
+  icon: tconstruct:smeltery_controller
+item_ids:
+  - tconstruct:smeltery_controller
+  - tconstruct:seared_bricks
+  - tconstruct:crafting_station
+  - tconstruct:materials_and_you
+  - sophisticatedbackpacks:iron_backpack
+  - easy_villagers:trader
+  - explorerscompass:explorerscompass
+  - naturescompass:naturescompass
+---
+
+# 4. Tinkers' & Utilities
+
+Beyond vanilla iron, **Age 5** unlocks some of the pack's best quality-of-life and tool-smithing mods. Spending twenty minutes here saves hours across the rest of the progression.
+
+## Tinkers' Construct (`tconstruct`)
+
+Start your modular foundry by crafting a <ItemLink id="tconstruct:crafting_station" /> (which stays linked to an adjacent chest) and reading <ItemLink id="tconstruct:materials_and_you" />.
+
+To build a compact early **Smeltery**, gather grout (clay, sand, gravel), smelt it into <ItemLink id="tconstruct:seared_bricks" />, and place:
+
+- A <ItemLink id="tconstruct:seared_heater" /> or fuel tank + <ItemLink id="tconstruct:seared_melter" /> for early small-batch alloying
+- Or a full <ItemLink id="tconstruct:smeltery_controller" /> with <ItemLink id="tconstruct:seared_faucet" />, <ItemLink id="tconstruct:seared_table" />, and <ItemLink id="tconstruct:seared_basin" />
+
+<RecipeFor id="tconstruct:seared_bricks" />
+
+> **Tip:** Tinkers' tools never disappear at 0 durability — they simply break and repair with raw material on a station or sharpening kit! Check <ItemLink id="tconstruct:puny_smelting" /> and <ItemLink id="tconstruct:mighty_smelting" /> for alloy ratios.
+
+## Carry More, Smelt Faster
+
+- **Sophisticated Backpacks (Iron Tier):** Upgrade your backpack to an <ItemLink id="sophisticatedbackpacks:iron_backpack" /> to unlock **Tier 2 stack upgrades**, **magnet/pickup/compacting/smelting upgrades**, and tank modules.
+  <RecipeFor id="sophisticatedbackpacks:iron_backpack" />
+- **Iron Furnaces:** Iron, Gold, Diamond, and Emerald furnace tiers all unlock in Age 5. A Diamond Furnace burns through stacks of cobble and raw ore in seconds.
+- **Easy Villagers:** Craft a <ItemLink id="easy_villagers:trader" /> block to house villagers cleanly at base — ideal for rolling Mending, Unbreaking, or diamond gear trades safely without building giant trading halls.
+  <RecipeFor id="easy_villagers:trader" />
+
+## Scouting Compasses
+
+- <ItemLink id="explorerscompass:explorerscompass" /> — searches for **structures unlocked at your current Age or lower** (e.g., `mowziesmobs:frostmaw_spawn`!). Note: the server Age gate blocks locating structures from Age 6+ until you advance.
+- <ItemLink id="naturescompass:naturescompass" /> — locates specific Overworld biomes (handy for snowy plains where the Frostmaw sleeps!).
+
+<ItemGrid>
+  <ItemIcon id="tconstruct:crafting_station" />
+  <ItemIcon id="tconstruct:seared_bricks" />
+  <ItemIcon id="tconstruct:smeltery_controller" />
+  <ItemIcon id="sophisticatedbackpacks:iron_backpack" />
+  <ItemIcon id="easy_villagers:trader" />
+  <ItemIcon id="explorerscompass:explorerscompass" />
+  <ItemIcon id="naturescompass:naturescompass" />
+</ItemGrid>
+
+## Also Unlocked Here
+
+- **Alex's Caves (`alexscaves`):** Underground cavern anomalies open up — look for Cave Tablets and examine them on an <ItemLink id="alexscaves:spelunkery_table" />. (Nuclear/uranium content remains locked until Age 10!)
+- **Artifacts (`artifacts`):** Rare dungeon curios such as <ItemLink id="artifacts:umbrella" /> and <ItemLink id="artifacts:scarf_of_invisibility" />.
+- **Garnished (`garnished`):** Rich foods and decorative nut/stone blocks.
+
+## Next Step
+
+Step off the Overworld and explore the floating skies and twilight woods in [Aether & Twilight Forest](05_aether_and_twilight.md).

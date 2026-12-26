@@ -1,0 +1,49 @@
+---
+navigation:
+  title: 3. Archivio Digitale e Logistica
+  parent: index.md
+  position: 30
+  icon: refinedstorage:controller
+item_ids:
+  - refinedstorage:controller
+  - refinedstorage:disk_drive
+  - refinedstorage:crafting_grid
+  - refinedstorage:4k_storage_disk
+  - refinedstorage:wireless_grid
+  - functionalstorage:storage_controller
+  - toms_storage:crafting_terminal
+  - pipez:universal_pipe
+  - modularrouters:modular_router
+  - chunkloaders:single_chunk_loader
+---
+
+# 3. Archivio Digitale e Logistica
+
+## Refined Storage 2 — Il Primo Archivio Digitale
+
+Refined Storage 2 elimina per sempre i bauli sparsi. Non ci sono limiti di canali: collega tutto con <ItemLink id="refinedstorage:cable" /> e alimenta il controller con energia FE stabile.
+
+1. **Obbligatoria (`a09_step_rs_controller`):** Costruisci e alimenta **1x <ItemLink id="refinedstorage:controller" />** (premia con 2x <ItemLink id="powah:crystal_blazing" />).
+2. **Dischi di memoria:** Collega una **<ItemLink id="refinedstorage:disk_drive" />** e inserisci dischi <ItemLink id="refinedstorage:1k_storage_disk" />, <ItemLink id="refinedstorage:4k_storage_disk" />, <ItemLink id="refinedstorage:16k_storage_disk" /> o <ItemLink id="refinedstorage:64k_storage_disk" />.
+3. **Facoltativa (`a09_storage`):** Installa **1x <ItemLink id="refinedstorage:crafting_grid" />** sulla rete (ricompensa con 1x <ItemLink id="refinedstorage:4k_storage_disk" />!).
+4. **Automazione I/O:** Connetti i macchinari con <ItemLink id="refinedstorage:importer" />, <ItemLink id="refinedstorage:exporter" /> ed <ItemLink id="refinedstorage:external_storage" />. Quando vorrai l'autocrafting, aggiungi <ItemLink id="refinedstorage:pattern_grid" /> e <ItemLink id="refinedstorage:autocrafter" />, più una <ItemLink id="refinedstorage:wireless_grid" /> per accedere ovunque in base.
+
+<ItemGrid>
+  <ItemIcon id="refinedstorage:controller" />
+  <ItemIcon id="refinedstorage:disk_drive" />
+  <ItemIcon id="refinedstorage:crafting_grid" />
+  <ItemIcon id="refinedstorage:4k_storage_disk" />
+  <ItemIcon id="refinedstorage:pattern_grid" />
+  <ItemIcon id="refinedstorage:autocrafter" />
+</ItemGrid>
+
+## Consiglio: Separa i Materiali di Massa dai Dischi
+
+Abbina Refined Storage a **Functional Storage**: collega una parete di cassetti <ItemLink id="functionalstorage:oak_1" /> a un **<ItemLink id="functionalstorage:storage_controller" />**, poi attacca un bus **External Storage** RS sul controller con **priorità alta** (es. `+10`). Pietrisco, pietrarossa, rame e carbone finiranno nei cassetti, lasciando i dischi liberi per utensili e componenti.
+
+## Alternative Leggere e Utilità di Base
+
+- **Tom's Simple Storage:** Se vuoi cercare subito tra i bauli esistenti prima di produrre silicio RS, collegali con <ItemLink id="toms_storage:inventory_connector" /> e <ItemLink id="toms_storage:crafting_terminal" /> (oppure <ItemLink id="toms_storage:storage_terminal" />).
+- **Pipez:** Tubi compatti e leggeri per i server: <ItemLink id="pipez:item_pipe" />, <ItemLink id="pipez:fluid_pipe" />, <ItemLink id="pipez:energy_pipe" /> e <ItemLink id="pipez:universal_pipe" />.
+- **Modular Routers:** Un **<ItemLink id="modularrouters:modular_router" />** sposta oggetti, fluidi ed energia a distanza senza riempire le pareti di cavi.
+- **Chunk Loading e Comodità:** Piazza un **<ItemLink id="chunkloaders:single_chunk_loader" />** su generatori e archivio, porta un **<ItemLink id="simplemagnets:basicmagnet" />** in miniera e costruisci rapidamente con **<ItemLink id="buildinggadgets2:gadget_building" />**.
