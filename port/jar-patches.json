@@ -4907,6 +4907,12 @@
       "jars": ["Worldgen-Suite-26.4.jar", "CC-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/CC-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/CC-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_cpm_versioncheck_26_4.py",
+      "jars": ["CustomPlayerModels-26.4-0.6.28c.jar"],
+      "check": ["--check", "--jar", "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"],
+      "apply": ["--apply", "--jar", "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"]
     }
   ],
   "old": [
