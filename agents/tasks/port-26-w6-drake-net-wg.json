@@ -1,0 +1,11 @@
+{
+  "id": "port-26-w6-drake-net-wg",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "26.4: AsyncLocator thread safety, Terralith legacy attributes, and template pool typos",
+  "description": "Wave-6 dedicated server & worldgen suite audit across Worldgen-Suite, DungeonsAndTaverns-Suite, Yungs-Suite, Moogs-Suite, and servercore: (1) integrated_api AsyncLocator lacked volatile/synchronization around locatingExecutorService, called shutdown() instead of shutdownNow(), and dropped exceptions without calling CompletableFuture.completeExceptionally; (2) Terralith spire/layer4.nbt retained 4 legacy MC 1.20.x minecraft:generic.* AttributeName IDs causing StructureTemplate serialization warnings; (3) dungeons_arise merchant_campsite_streets.json referenced a missing street_4 piece (only street_4_main.nbt exists as the start piece); (4) Yungs BetterDungeons big_stairs_terminators.json and BetterFortresses halls.json pointed to wrong paths for shipped .nbt templates. Done: port/tools/patch_w6_drake_net_wg_26_4.py patches Worldgen-Suite-26.4.jar and Yungs-Suite-26.4.jar deterministically while preserving all mr_crimson_curse entries untouched.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified statically via --check (exit 1) -> --self-test (IDEM/DET/NEG OK) -> --apply (exit 0) -> --check (exit 0), VerifyJars (fail=0), check_jar_links.py, mr_crimson_curse SHA-256 unchanged, ci_checks.py, ci_coverage.py, and agents.py validate. Dedicated server SocketException: Connection reset entries correlate with abrupt client disconnects (9-57 ms before lost connection), and Can't keep up! warnings correlate with initial join chunk load and fast-flight chunk generation rather than STW GC pauses."
+}

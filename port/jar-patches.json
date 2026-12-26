@@ -4429,6 +4429,12 @@
       "apply": ["--apply", "{mods}/Worldgen-Suite-26.4.jar"]
     },
     {
+      "script": "patch_w6_drake_net_wg_26_4.py",
+      "jars": ["Worldgen-Suite-26.4.jar", "Yungs-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/Yungs-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/Yungs-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_w4_slice27_26_4.py",
       "jars": ["iris-neoforge-1.12.5+mc26.4.1.jar"],
       "check": ["--check", "--target", "iris", "--jar", "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"],
