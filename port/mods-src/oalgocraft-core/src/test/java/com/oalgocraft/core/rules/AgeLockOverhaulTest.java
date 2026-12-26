@@ -2,12 +2,14 @@ package com.oalgocraft.core.rules;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.oalgocraft.core.events.CoreEvents;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.ContainerInput;
@@ -275,6 +277,67 @@ final class AgeLockOverhaulTest {
                 "net.minecraft.world.inventory.Slot", "Slot"));
         assertFalse(ContainerAgeLock.isMatchingEquipmentTypeName(
                 "net.p3pp3rf1y.sophisticatedcore.common.gui.StorageInventorySlot", "StorageInventorySlot"));
+    }
+
+    @Test
+    void rightClickBlockPolicyAllowsOpeningUnlockedContainersWhileHoldingSealedItem() {
+        // (a) Unlocked BlockEntity + locked held item + not sneaking -> deny item use only (allow container open).
+        assertEquals(
+                CoreEvents.RightClickBlockAction.DENY_ITEM_USE_ONLY,
+                CoreEvents.resolveRightClickBlock(true, () -> false, () -> true, false)
+        );
+
+        // (b) Unlocked BlockEntity + locked held item + sneaking -> cancel.
+        assertEquals(
+                CoreEvents.RightClickBlockAction.CANCEL,
+                CoreEvents.resolveRightClickBlock(true, () -> false, () -> true, true)
+        );
+
+        // (c) Locked BlockEntity -> cancel immediately without checking held item.
+        AtomicBoolean heldChecked = new AtomicBoolean(false);
+        assertEquals(
+                CoreEvents.RightClickBlockAction.CANCEL,
+                CoreEvents.resolveRightClickBlock(
+                        true,
+                        () -> true,
+                        () -> {
+                            heldChecked.set(true);
+                            return false;
+                        },
+                        false
+                )
+        );
+        assertFalse(heldChecked.get(), "Locked BlockEntity must cancel before checking held item");
+
+        // (d) Regular non-BlockEntity block + locked held item -> cancel without checking block item.
+        AtomicBoolean blockChecked = new AtomicBoolean(false);
+        assertEquals(
+                CoreEvents.RightClickBlockAction.CANCEL,
+                CoreEvents.resolveRightClickBlock(
+                        false,
+                        () -> {
+                            blockChecked.set(true);
+                            return true;
+                        },
+                        () -> true,
+                        false
+                )
+        );
+        assertFalse(blockChecked.get(), "Non-BlockEntity block must not be checked as a locked machine/container");
+        assertEquals(
+                CoreEvents.RightClickBlockAction.CANCEL,
+                CoreEvents.resolveRightClickBlock(false, () -> false, () -> true, true)
+        );
+
+        // Unlocked held item on unlocked BlockEntity or regular block -> allow.
+        assertEquals(
+                CoreEvents.RightClickBlockAction.ALLOW,
+                CoreEvents.resolveRightClickBlock(true, () -> false, () -> false, false)
+        );
+        assertEquals(
+                CoreEvents.RightClickBlockAction.ALLOW,
+                CoreEvents.resolveRightClickBlock(false, () -> false, () -> false, false)
+        );
     }
 
     @Test
