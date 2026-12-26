@@ -243,16 +243,23 @@ public sealed class PackSyncService : IDisposable
 
         // Files the previous release put there and this one no longer has.
         var managedMods = manifest.Mods.Keys.Select(name => "mods/" + name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var retainedOld = new List<string>();
         foreach (var old in manifest.ReleaseFiles.Except(installed, StringComparer.OrdinalIgnoreCase))
         {
             if (!managedMods.Contains(old) && !InLinkedFolder(GameDirectory, old) &&
                 !UserSettingsGuard.IsPreservedUserConfig(old))
-                TryDeleteFile(SafePath(GameDirectory, old));
+            {
+                var oldPath = SafePath(GameDirectory, old);
+                if (oldPath is not null && !TryDeleteFile(oldPath) && File.Exists(oldPath))
+                    retainedOld.Add(old);
+            }
         }
 
         manifest.ReleaseTag = release.Tag;
         manifest.ReleaseAssetId = release.AssetId;
-        manifest.ReleaseFiles = installed;
+        manifest.ReleaseFiles = retainedOld.Count == 0
+            ? installed
+            : installed.Concat(retainedOld).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         SaveManifest(manifest);
         TryDeleteFile(zipPath);
         return installed.Count;
@@ -396,10 +403,15 @@ public sealed class PackSyncService : IDisposable
                 sessionDownloaded.Remove(gone);
                 continue;
             }
-            if (IsPlainJarName(gone) && TryDeleteFile(Path.Combine(ModsDirectory, gone)))
+            var gonePath = Path.Combine(ModsDirectory, gone);
+            if (IsPlainJarName(gone) && TryDeleteFile(gonePath))
                 removed++;
-            manifest.Mods.Remove(gone);
-            sessionDownloaded.Remove(gone);
+            // Keep locked jars in the manifest so the next sync retries deleting them instead of stranding stale jars.
+            if (!IsPlainJarName(gone) || !File.Exists(gonePath))
+            {
+                manifest.Mods.Remove(gone);
+                sessionDownloaded.Remove(gone);
+            }
         }
         SaveManifest(manifest);
         return (downloaded, removed);
@@ -467,7 +479,7 @@ public sealed class PackSyncService : IDisposable
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} failed ETag MD5 verification. Try again.");
             }
-            File.Move(part, destination, overwrite: true);
+            await MoveFileWithRetryAsync(part, destination, ct);
         }
         catch (HttpRequestException exception)
         {
@@ -536,11 +548,46 @@ public sealed class PackSyncService : IDisposable
         return new InstallManifest();
     }
 
+    private static readonly JsonSerializerOptions IndentedJsonOptions = new() { WriteIndented = true };
+
     private void SaveManifest(InstallManifest manifest)
     {
         var temporary = ManifestPath + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temporary, ManifestPath, overwrite: true);
+        File.WriteAllText(temporary, JsonSerializer.Serialize(manifest, IndentedJsonOptions));
+        MoveFileWithRetry(temporary, ManifestPath);
+    }
+
+    private static async Task MoveFileWithRetryAsync(string source, string destination, CancellationToken ct)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.Move(source, destination, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < 3 && !ct.IsCancellationRequested &&
+                                       ex is IOException or UnauthorizedAccessException)
+            {
+                await Task.Delay(100 << attempt, ct);
+            }
+        }
+    }
+
+    private static void MoveFileWithRetry(string source, string destination)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.Move(source, destination, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < 3 && ex is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(100 << attempt);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ files
