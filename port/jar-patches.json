@@ -4627,6 +4627,18 @@
       "jars": ["Sophisticated-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Sophisticated-Suite-26.4.jar"],
       "apply": ["{mods}/Sophisticated-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_dh_seedgen_perf_fix_26_4.py",
+      "jars": ["DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"]
+    },
+    {
+      "script": "patch_w5_seedgen_gating_26_4.py",
+      "jars": ["DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "check": ["--check", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "apply": ["--apply", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"]
     }
   ],
   "old": [
