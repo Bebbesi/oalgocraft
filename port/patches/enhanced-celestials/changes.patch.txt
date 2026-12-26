@@ -1,0 +1,3055 @@
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blood_moon.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blood_moon.json
+index 3cee414..bc1b92c 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blood_moon.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blood_moon.json
+@@ -40,7 +40,7 @@
+       "force_surface_spawning": true,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -83,4 +83,4 @@
+     }
+   },
+   "xp_amplifier": 1.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blue_moon.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blue_moon.json
+index 9fd9522..b195df2 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blue_moon.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/blue_moon.json
+@@ -43,7 +43,7 @@
+       "force_surface_spawning": false,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -98,4 +98,4 @@
+     }
+   },
+   "xp_amplifier": 2.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/default.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/default.json
+index 0c779d7..1ea0dd3 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/default.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/default.json
+@@ -25,7 +25,7 @@
+       "force_surface_spawning": false,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -48,4 +48,4 @@
+     }
+   },
+   "xp_amplifier": 1.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/harvest_moon.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/harvest_moon.json
+index cdd3ed0..b7f98fa 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/harvest_moon.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/harvest_moon.json
+@@ -45,7 +45,7 @@
+       "force_surface_spawning": false,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -86,4 +86,4 @@
+     }
+   },
+   "xp_amplifier": 1.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blood_moon.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blood_moon.json
+index bba3c93..eecfc60 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blood_moon.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blood_moon.json
+@@ -33,7 +33,7 @@
+       "force_surface_spawning": true,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -77,4 +77,4 @@
+     }
+   },
+   "xp_amplifier": 1.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blue_moon.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blue_moon.json
+index 3b8dbf1..1c5c089 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blue_moon.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blue_moon.json
+@@ -36,7 +36,7 @@
+       "force_surface_spawning": false,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -91,4 +91,4 @@
+     }
+   },
+   "xp_amplifier": 4.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_harvest_moon.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_harvest_moon.json
+index 1017a82..24d16ab 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_harvest_moon.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_harvest_moon.json
+@@ -38,7 +38,7 @@
+       "force_surface_spawning": false,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -80,4 +80,4 @@
+     }
+   },
+   "xp_amplifier": 1.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_moon.json b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_moon.json
+index 338a1d6..067e939 100644
+--- a/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_moon.json
++++ b/Common/src/main/generated/resources/data/enhancedcelestials/enhancedcelestials/lunar/event/super_moon.json
+@@ -33,7 +33,7 @@
+       "force_surface_spawning": false,
+       "mob_spawn_settings": {
+         "spawn_costs": {},
+-        "spawners": {
++        "spawns_by_category": {
+           "ambient": [],
+           "axolotls": [],
+           "creature": [],
+@@ -68,4 +68,4 @@
+     }
+   },
+   "xp_amplifier": 1.0
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/EnhancedCelestials.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/EnhancedCelestials.java
+index 5696e1f..df963da 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/EnhancedCelestials.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/EnhancedCelestials.java
+@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
+ import dev.corgitaco.dataanchor.data.registry.TrackedDataKey;
+ import dev.corgitaco.dataanchor.data.registry.TrackedDataRegistries;
+ import dev.corgitaco.enhancedcelestials.lunarevent.EnhancedCelestialsLunarForecastWorldData;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.Level;
+ import org.slf4j.Logger;
+ 
+@@ -31,7 +31,7 @@ public class EnhancedCelestials {
+     }
+ 
+ 
+-    public static ResourceLocation createLocation(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier createLocation(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/ECItemTags.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/ECItemTags.java
+index a02b655..e0903e1 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/ECItemTags.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/ECItemTags.java
+@@ -1,7 +1,7 @@
+ package dev.corgitaco.enhancedcelestials.api;
+ 
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.Item;
+ 
+@@ -11,7 +11,7 @@ public class ECItemTags {
+ 
+ 
+     public static TagKey<Item> create(String id) {
+-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(EnhancedCelestialsRegistry.MOD_ID, id));
++        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(EnhancedCelestialsRegistry.MOD_ID, id));
+     }
+ 
+     public static void loadClass() {
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/DefaultLunarDimensionSettings.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/DefaultLunarDimensionSettings.java
+index 88514ce..2af0db7 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/DefaultLunarDimensionSettings.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/DefaultLunarDimensionSettings.java
+@@ -4,7 +4,7 @@ import dev.corgitaco.enhancedcelestials.api.EnhancedCelestialsRegistry;
+ import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+ import net.minecraft.data.worldgen.BootstrapContext;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.Map;
+ import java.util.function.Supplier;
+@@ -12,7 +12,7 @@ import java.util.function.Supplier;
+ public class DefaultLunarDimensionSettings {
+     public static final Map<ResourceKey<LunarDimensionSettings>, LunarDimensionSettingsFactory> LUNAR_DIMENSION_SETTINGS_FACTORIES = new Reference2ObjectOpenHashMap<>();
+ 
+-    public static final ResourceKey<LunarDimensionSettings> OVERWORLD_LUNAR_SETTINGS = createEvent(ResourceLocation.withDefaultNamespace("overworld"), () ->
++    public static final ResourceKey<LunarDimensionSettings> OVERWORLD_LUNAR_SETTINGS = createEvent(Identifier.withDefaultNamespace("overworld"), () ->
+             new LunarDimensionSettings(
+                     DefaultLunarEvents.DEFAULT,
+                     100,
+@@ -25,7 +25,7 @@ public class DefaultLunarDimensionSettings {
+     );
+ 
+ 
+-    public static ResourceKey<LunarDimensionSettings> createEvent(ResourceLocation location, Supplier<LunarDimensionSettings> event) {
++    public static ResourceKey<LunarDimensionSettings> createEvent(Identifier location, Supplier<LunarDimensionSettings> event) {
+         ResourceKey<LunarDimensionSettings> lunarEventResourceKey = ResourceKey.create(EnhancedCelestialsRegistry.LUNAR_DIMENSION_SETTINGS_KEY, location);
+         LUNAR_DIMENSION_SETTINGS_FACTORIES.put(lunarEventResourceKey, placedFeatureHolderGetter -> event.get());
+         return lunarEventResourceKey;
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/client/LunarEventClientSettings.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/client/LunarEventClientSettings.java
+index 45f9a70..79410cf 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/client/LunarEventClientSettings.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/api/lunarevent/client/LunarEventClientSettings.java
+@@ -3,19 +3,19 @@ package dev.corgitaco.enhancedcelestials.api.lunarevent.client;
+ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
+ import dev.corgitaco.enhancedcelestials.api.client.ColorSettings;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvent;
+ 
+ import org.jetbrains.annotations.Nullable;
+ import java.util.Optional;
+ 
+ public record LunarEventClientSettings(ColorSettings colorSettings, float moonSize,
+-                                       ResourceLocation moonTextureLocation, @Nullable SoundEvent soundTrack) {
++                                       Identifier moonTextureLocation, @Nullable SoundEvent soundTrack) {
+ 
+     public static final Codec<LunarEventClientSettings> CODEC = RecordCodecBuilder.create((builder) ->
+             builder.group(ColorSettings.CODEC.fieldOf("color_settings").forGetter(LunarEventClientSettings::colorSettings),
+                     Codec.FLOAT.fieldOf("moon_size").orElse(20.0F).forGetter(LunarEventClientSettings::moonSize),
+-                    ResourceLocation.CODEC.optionalFieldOf("moon_texture_location").orElse(Optional.of(ResourceLocation.withDefaultNamespace(("textures/environment/moon_phases.png")))).forGetter(clientSettings -> clientSettings.moonTextureLocation() == null ? Optional.of(ResourceLocation.withDefaultNamespace(("textures/environment/moon_phases.png"))) : Optional.of(clientSettings.moonTextureLocation())),
++                    Identifier.CODEC.optionalFieldOf("moon_texture_location").orElse(Optional.of(Identifier.withDefaultNamespace(("textures/environment/moon_phases.png")))).forGetter(clientSettings -> clientSettings.moonTextureLocation() == null ? Optional.of(Identifier.withDefaultNamespace(("textures/environment/moon_phases.png"))) : Optional.of(clientSettings.moonTextureLocation())),
+                     SoundEvent.DIRECT_CODEC.optionalFieldOf("sound_track").orElse(Optional.empty()).forGetter((clientSettings) -> clientSettings.soundTrack() == null ? Optional.empty() : Optional.of(clientSettings.soundTrack()))
+             ).apply(builder, ((colorSettings, moonSize, moonTextureLocation, soundEvent) ->
+                     new LunarEventClientSettings(colorSettings, moonSize, moonTextureLocation.orElse(null), soundEvent.orElse(null)))
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/EC2AnnouncementTrigger.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/EC2AnnouncementTrigger.java
+index 67baa03..360d74e 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/EC2AnnouncementTrigger.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/EC2AnnouncementTrigger.java
+@@ -21,9 +21,9 @@ public class EC2AnnouncementTrigger {
+         }
+ 
+         Minecraft minecraft = Minecraft.getInstance();
+-        if (minecraft.level != null && minecraft.screen == null) {
++        if (minecraft.level != null && minecraft.gui.screen() == null) {
+             pending = false;
+-            minecraft.setScreen(new EC2AnnouncementScreen());
++            minecraft.gui.setScreen(new EC2AnnouncementScreen());
+         }
+     }
+ }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/ECWorldRenderer.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/ECWorldRenderer.java
+index 11c16ef..3c62393 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/ECWorldRenderer.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/ECWorldRenderer.java
+@@ -1,37 +1,85 @@
+ package dev.corgitaco.enhancedcelestials.client;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.api.client.ColorSettings;
+ import dev.corgitaco.enhancedcelestials.api.lunarevent.LunarEvent;
++import dev.corgitaco.enhancedcelestials.lunarevent.EnhancedCelestialsLunarForecastWorldData;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
++import org.jetbrains.annotations.Nullable;
+ import org.joml.Vector3f;
++import org.joml.Vector4f;
++
++import java.util.Optional;
+ 
+ public class ECWorldRenderer {
+ 
+-    public static void changeMoonColor(float partialTicks) {
++    private static final Identifier DEFAULT_MOON_TEXTURE = Identifier.withDefaultNamespace("textures/environment/moon_phases.png");
++
++    public static Vector4f getMoonColor(Vector4f original) {
+         ClientLevel level = Minecraft.getInstance().level;
++        if (level == null) {
++            return original;
++        }
++        Optional<EnhancedCelestialsLunarForecastWorldData> opt = EnhancedCelestials.lunarForecastWorldData(level);
++        if (opt.isEmpty()) {
++            return original;
++        }
++        EnhancedCelestialsLunarForecastWorldData data = opt.orElseThrow();
++        ColorSettings lastColorSettings = data.lastLunarEventHolder().value().getClientSettings().colorSettings();
++        ColorSettings currentColorSettings = data.currentLunarEventHolder().value().getClientSettings().colorSettings();
+ 
+-        EnhancedCelestials.lunarForecastWorldData(level).ifPresent(data -> {
+-            ColorSettings lastColorSettings = data.lastLunarEventHolder().value().getClientSettings().colorSettings();
+-            ColorSettings currentColorSettings = data.currentLunarEventHolder().value().getClientSettings().colorSettings();
++        Vector3f lastColor = lastColorSettings.getGLMoonColor();
++        Vector3f currentColor = currentColorSettings.getGLMoonColor();
++        float blend = data.getBlend();
+ 
+-            Vector3f lastGLColor = lastColorSettings.getGLMoonColor();
+-            Vector3f currentGLColor = currentColorSettings.getGLMoonColor();
++        float r = Mth.clampedLerp(lastColor.x(), currentColor.x(), blend);
++        float g = Mth.clampedLerp(lastColor.y(), currentColor.y(), blend);
++        float b = Mth.clampedLerp(lastColor.z(), currentColor.z(), blend);
++        return new Vector4f(r, g, b, original.w());
++    }
+ 
+-            float blend = data.getBlend();
++    public static float getMoonSize(float original) {
++        ClientLevel level = Minecraft.getInstance().level;
++        if (level == null) {
++            return original;
++        }
++        Optional<EnhancedCelestialsLunarForecastWorldData> opt = EnhancedCelestials.lunarForecastWorldData(level);
++        if (opt.isEmpty()) {
++            return original;
++        }
++        EnhancedCelestialsLunarForecastWorldData data = opt.orElseThrow();
++        return Mth.clampedLerp(
++                data.lastLunarEvent().getClientSettings().moonSize(),
++                data.currentLunarEvent().getClientSettings().moonSize(),
++                data.getBlend()
++        );
++    }
+ 
+-            float r = Mth.clampedLerp(lastGLColor.x(), currentGLColor.x(), blend);
+-            float g = Mth.clampedLerp(lastGLColor.y(), currentGLColor.y(), blend);
+-            float b = Mth.clampedLerp(lastGLColor.z(), currentGLColor.z(), blend);
+-            RenderSystem.setShaderColor(r, g, b, 1.0F - level.getRainLevel(partialTicks));
+-        });
++    @Nullable
++    public static Identifier getCustomMoonTexture() {
++        ClientLevel level = Minecraft.getInstance().level;
++        if (level == null) {
++            return null;
++        }
++        Optional<EnhancedCelestialsLunarForecastWorldData> opt = EnhancedCelestials.lunarForecastWorldData(level);
++        if (opt.isEmpty()) {
++            return null;
++        }
++        Identifier loc = opt.orElseThrow().currentLunarEvent().getClientSettings().moonTextureLocation();
++        if (loc == null || DEFAULT_MOON_TEXTURE.equals(loc)) {
++            return null;
++        }
++        return loc;
+     }
+ 
+     public static void eventLightMap(Vector3f skyVector, float partialTicks) {
+         ClientLevel level = Minecraft.getInstance().level;
++        if (level == null) {
++            return;
++        }
+         EnhancedCelestials.lunarForecastWorldData(level).ifPresent(data -> {
+             LunarEvent lastEvent = data.lastLunarEvent();
+             LunarEvent currentEvent = data.currentLunarEvent();
+@@ -42,12 +90,12 @@ public class ECWorldRenderer {
+             Vector3f glSkyLightColor = lastColorSettings.getGLSkyLightColor();
+             Vector3f targetColor = new Vector3f(glSkyLightColor.x(), glSkyLightColor.y(), glSkyLightColor.z());
+ 
+-            float skyDarken = (level.getSkyDarken(1.0F) - 0.2F) / 0.8F;
++            float skyDarken = 1.0F - Math.clamp(level.getSkyDarken() / 11.0F, 0.0F, 1.0F);
+             float eventBlend = data.getBlend() - skyDarken;
+             targetColor.lerp(colorSettings.getGLSkyLightColor(), eventBlend);
+ 
+-            float skyBlend = (1 - skyDarken) - level.getRainLevel(partialTicks);
+-            skyVector.lerp(targetColor, skyBlend);
++            float skyBlend = (1.0F - skyDarken) - level.getRainLevel(partialTicks);
++            skyVector.lerp(targetColor, Math.clamp(skyBlend, 0.0F, 1.0F));
+         });
+     }
+ }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2AnnouncementScreen.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2AnnouncementScreen.java
+index 4442df1..09519b4 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2AnnouncementScreen.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2AnnouncementScreen.java
+@@ -1,6 +1,7 @@
+ package dev.corgitaco.enhancedcelestials.client.gui;
+ 
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.TextAlignment;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.MultiLineLabel;
+ import net.minecraft.client.gui.components.Tooltip;
+@@ -25,12 +26,12 @@ public class EC2AnnouncementScreen extends Screen {
+         int centerX = this.width / 2;
+         int y = this.height / 2;
+ 
+-        this.addRenderableWidget(Button.builder(Component.translatable("enhancedcelestials.ec2_announcement.modrinth"), button -> this.minecraft.setScreen(new EC2LinksScreen(this, EC2LinksScreen.Platform.MODRINTH)))
++        this.addRenderableWidget(Button.builder(Component.translatable("enhancedcelestials.ec2_announcement.modrinth"), button -> this.minecraft.gui.setScreen(new EC2LinksScreen(this, EC2LinksScreen.Platform.MODRINTH)))
+                 .tooltip(Tooltip.create(Component.translatable("enhancedcelestials.ec2_announcement.modrinth.tooltip")))
+                 .bounds(centerX - BUTTON_WIDTH / 2, y - 30, BUTTON_WIDTH, BUTTON_HEIGHT)
+                 .build());
+ 
+-        this.addRenderableWidget(Button.builder(Component.translatable("enhancedcelestials.ec2_announcement.curseforge"), button -> this.minecraft.setScreen(new EC2LinksScreen(this, EC2LinksScreen.Platform.CURSEFORGE)))
++        this.addRenderableWidget(Button.builder(Component.translatable("enhancedcelestials.ec2_announcement.curseforge"), button -> this.minecraft.gui.setScreen(new EC2LinksScreen(this, EC2LinksScreen.Platform.CURSEFORGE)))
+                 .tooltip(Tooltip.create(Component.translatable("enhancedcelestials.ec2_announcement.curseforge.tooltip")))
+                 .bounds(centerX - BUTTON_WIDTH / 2, y - 5, BUTTON_WIDTH, BUTTON_HEIGHT)
+                 .build());
+@@ -42,15 +43,15 @@ public class EC2AnnouncementScreen extends Screen {
+     }
+ 
+     @Override
+-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+-        this.renderBlurredBackground(partialTick);
+-        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 90, 0xFFFFFF);
+-        this.message.renderCentered(graphics, this.width / 2, this.height / 2 - 65, 10, 0xA0A0A0);
+-        super.render(graphics, mouseX, mouseY, partialTick);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        this.extractBlurredBackground(graphics);
++        graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 90, 0xFFFFFFFF);
++        this.message.visitLines(TextAlignment.CENTER, this.width / 2, this.height / 2 - 65, 10, graphics.textRenderer());
++        super.extractRenderState(graphics);
+     }
+ 
+     @Override
+-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
++    public void extractBackground(GuiGraphicsExtractor graphics) {
+     }
+ 
+     @Override
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2LinksScreen.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2LinksScreen.java
+index 4c8ec07..4f76af8 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2LinksScreen.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/client/gui/EC2LinksScreen.java
+@@ -1,7 +1,6 @@
+ package dev.corgitaco.enhancedcelestials.client.gui;
+ 
+-import net.minecraft.Util;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+@@ -9,6 +8,8 @@ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+ 
++import java.net.URI;
++
+ public class EC2LinksScreen extends Screen {
+ 
+     private static final int BUTTON_WIDTH = 220;
+@@ -38,32 +39,27 @@ public class EC2LinksScreen extends Screen {
+     }
+ 
+     private Button linkButton(Component label, Component tooltip, String url, int x, int y) {
+-        return Button.builder(label, button -> this.minecraft.setScreen(new ConfirmLinkScreen(status -> {
+-                    if (status) {
+-                        Util.getPlatform().openUri(url);
+-                    }
+-                    this.minecraft.setScreen(this);
+-                }, url, true)))
++        URI uri = URI.create(url);
++        return Button.builder(label, ConfirmLinkScreen.confirmLink(this, uri, true))
+                 .tooltip(Tooltip.create(tooltip))
+                 .bounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT)
+                 .build();
+     }
+ 
+     @Override
+-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+-        this.renderBlurredBackground(partialTick);
+-        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 70, 0xFFFFFF);
+-        super.render(graphics, mouseX, mouseY, partialTick);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        this.extractBlurredBackground(graphics);
++        graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 70, 0xFFFFFFFF);
++        super.extractRenderState(graphics);
+     }
+ 
+     @Override
+-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-
++    public void extractBackground(GuiGraphicsExtractor graphics) {
+     }
+ 
+     @Override
+     public void onClose() {
+-        this.minecraft.setScreen(this.previousScreen);
++        this.minecraft.gui.setScreen(this.previousScreen);
+     }
+ 
+     @Override
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/core/ECSounds.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/core/ECSounds.java
+index 327d081..0e07fdd 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/core/ECSounds.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/core/ECSounds.java
+@@ -3,7 +3,7 @@ package dev.corgitaco.enhancedcelestials.core;
+ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.platform.services.RegistrationService;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvent;
+ 
+ import java.util.function.Supplier;
+@@ -15,7 +15,7 @@ public class ECSounds {
+     public static final Supplier<SoundEvent> HARVEST_MOON = createSound("harvest_moon");
+ 
+     public static Supplier<SoundEvent> createSound(String location) {
+-        final ResourceLocation soundLocation = EnhancedCelestials.createLocation(location);
++        final Identifier soundLocation = EnhancedCelestials.createLocation(location);
+         return RegistrationService.INSTANCE.register(BuiltInRegistries.SOUND_EVENT, location, () -> SoundEvent.createVariableRangeEvent(soundLocation));
+     }
+ 
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/EnhancedCelestialsLunarForecastWorldData.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/EnhancedCelestialsLunarForecastWorldData.java
+index 0eae631..eec3666 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/EnhancedCelestialsLunarForecastWorldData.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/EnhancedCelestialsLunarForecastWorldData.java
+@@ -24,8 +24,9 @@ import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.network.chat.Style;
+ import net.minecraft.network.chat.TextColor;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.clock.WorldClocks;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.Level;
+ import org.jetbrains.annotations.Nullable;
+@@ -53,8 +54,8 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+         this.lunarEventSpawnRequirements = lunarEventSpawnRequirementsMap;
+         this.lastTickEvent = currentLunarEventHolder();
+         this.lastStoredEvent = currentLunarEventHolder();
+-        String lunarEventNames = Arrays.toString(lunarEventSpawnRequirements.keySet().stream().map(Holder::unwrapKey).map(Optional::orElseThrow).map(ResourceKey::location).map(ResourceLocation::toString).toArray());
+-        String dimension = level.dimension().location().toString();
++        String lunarEventNames = Arrays.toString(lunarEventSpawnRequirements.keySet().stream().map(Holder::unwrapKey).map(Optional::orElseThrow).map(ResourceKey::identifier).map(Identifier::toString).toArray());
++        String dimension = level.dimension().identifier().toString();
+         EnhancedCelestials.LOGGER.info("Possible lunar events for dimension \"%s\" are %s.".formatted(dimension, lunarEventNames));
+     }
+ 
+@@ -72,11 +73,15 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+     @Override
+     public void load(CompoundTag tag) {
+         this.forecast.clear();
+-        this.forecast.addAll(LunarEventInstance.LIST_CODEC.decode(NbtOps.INSTANCE, tag.get("forecast")).getOrThrow().getFirst());
++        if (tag.contains("forecast")) {
++            this.forecast.addAll(LunarEventInstance.LIST_CODEC.decode(NbtOps.INSTANCE, tag.get("forecast")).getOrThrow().getFirst());
++        }
+ 
+         this.pastEvents.clear();
+-        this.pastEvents.addAll(LunarEventInstance.LIST_CODEC.decode(NbtOps.INSTANCE, tag.get("pastEvents")).getOrThrow().getFirst());
+-        this.lastCheckedDay = tag.getLong("lastCheckedDay");
++        if (tag.contains("pastEvents")) {
++            this.pastEvents.addAll(LunarEventInstance.LIST_CODEC.decode(NbtOps.INSTANCE, tag.get("pastEvents")).getOrThrow().getFirst());
++        }
++        this.lastCheckedDay = tag.getLongOr("lastCheckedDay", -1L);
+     }
+ 
+     @Override
+@@ -90,7 +95,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+ 
+     @Override
+     public void tick() {
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             serverTick();
+         } else {
+             baseTick();
+@@ -133,7 +138,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+             eventSwitched(lastTickEvent, currentLunarEventHolder());
+         }
+ 
+-        if (level.isNight()) {
++        if (level.isDarkOutside()) {
+             if (level.isRaining() && this.dimensionSettingsHolder.value().requiresClearSkies()) {
+                 lastTickEvent = defaultLunarEvent();
+             } else {
+@@ -162,7 +167,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+     public void eventSwitched(Holder<LunarEvent> lastEvent, Holder<LunarEvent> nextEvent) {
+         blend = 0;
+         lastStoredEvent = lastEvent;
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             serverEventSwitched(lastEvent, nextEvent);
+         }
+     }
+@@ -170,8 +175,11 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+     public void setLunarEvent(ResourceKey<LunarEvent> lunarEvent) {
+         checkServer();
+ 
+-        if (!this.level.isNight()) {
+-            ((ServerLevel) this.level).setDayTime((getCurrentDay() * this.dimensionSettingsHolder.value().dayLength()) + 13000L);
++        if (!this.level.isDarkOutside()) {
++            long targetTicks = (getCurrentDay() * this.dimensionSettingsHolder.value().dayLength()) + 13000L;
++            ServerLevel serverLevel = (ServerLevel) this.level;
++            serverLevel.registryAccess().get(WorldClocks.OVERWORLD)
++                    .ifPresent(clock -> serverLevel.getServer().clockManager().setTotalTicks(clock, targetTicks));
+         }
+ 
+         LunarEventInstance first = this.forecast.get(0);
+@@ -189,13 +197,21 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+         for (Player player : level.players()) {
+             lastEvent.value().getTextComponents().setNotification().ifPresent(notification -> {
+                 if (notification.notificationType() != LunarTextComponents.NotificationType.NONE) {
+-                    player.displayClientMessage(notification.customTranslationTextComponent().getComponent(), notification.notificationType() == LunarTextComponents.NotificationType.HOT_BAR);
++                    if (notification.notificationType() == LunarTextComponents.NotificationType.HOT_BAR) {
++                        player.sendOverlayMessage(notification.customTranslationTextComponent().getComponent());
++                    } else {
++                        player.sendSystemMessage(notification.customTranslationTextComponent().getComponent());
++                    }
+                 }
+             });
+ 
+             nextEvent.value().getTextComponents().riseNotification().ifPresent(notification -> {
+                 if (notification.notificationType() != LunarTextComponents.NotificationType.NONE) {
+-                    player.displayClientMessage(notification.customTranslationTextComponent().getComponent(), notification.notificationType() == LunarTextComponents.NotificationType.HOT_BAR);
++                    if (notification.notificationType() == LunarTextComponents.NotificationType.HOT_BAR) {
++                        player.sendOverlayMessage(notification.customTranslationTextComponent().getComponent());
++                    } else {
++                        player.sendSystemMessage(notification.customTranslationTextComponent().getComponent());
++                    }
+                 }
+             });
+         }
+@@ -215,7 +231,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+     }
+ 
+     public Holder<LunarEvent> currentLunarEventHolder() {
+-        if (level.isDay()) {
++        if (level.isBrightOutside()) {
+             return defaultLunarEvent();
+         }
+ 
+@@ -313,7 +329,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+     }
+ 
+     private Holder.Reference<LunarEvent> lunarEventHolder(ResourceKey<LunarEvent> lunarEventKey) {
+-        return level.registryAccess().registry(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY).orElseThrow().getHolderOrThrow(lunarEventKey);
++        return level.registryAccess().lookupOrThrow(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY).getOrThrow(lunarEventKey);
+     }
+ 
+ 
+@@ -347,7 +363,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+ 
+ 
+     public long getCurrentDay() {
+-        return getDayFromDayTime(this.level.getDayTime());
++        return getDayFromDayTime(this.level.getOverworldClockTime());
+     }
+ 
+     public long getDayFromDayTime(long dayTime) {
+@@ -389,7 +405,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+                     LunarEvent.SpawnRequirements spawnRequirements = this.lunarEventSpawnRequirements.get(scrambledLunarEvent);
+                     boolean pastMinNumberOfNightsBetweenThisTypeOfEvent = (day - eventsByDay.getOrDefault(scrambledLunarEvent.unwrapKey().orElseThrow(), getCurrentDay())) > spawnRequirements.minNumberOfNights();
+                     boolean pastMinNumberOfNightsBetweenAllEvents = (day - lastScheduledEventDay) > this.dimensionSettingsHolder.value().minDaysBetweenEvents();
+-                    boolean isValidMoonPhase = spawnRequirements.validMoonPhases().contains(this.level.dimensionType().moonPhase(getDayTimeFromDay(day)));
++                    boolean isValidMoonPhase = spawnRequirements.validMoonPhases().contains((int) Math.floorMod(getDayTimeFromDay(day) / 24000L, 8L));
+                     boolean chance = spawnRequirements.chance() >= random.nextDouble();
+                     boolean checksPass = pastMinNumberOfNightsBetweenThisTypeOfEvent && pastMinNumberOfNightsBetweenAllEvents && isValidMoonPhase && chance;
+ 
+@@ -460,13 +476,13 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+ 
+     @Override
+     public void sync() {
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             shouldSync = true;
+         }
+     }
+ 
+     private void checkServer() {
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             throw new IllegalStateException("MUST BE CALLED FROM SERVER SIDE ONLY!");
+         }
+     }
+@@ -490,18 +506,18 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+     @Nullable
+     public static EnhancedCelestialsLunarForecastWorldData factory(TrackedDataKey<EnhancedCelestialsLunarForecastWorldData> key, Level level) {
+         ResourceKey<Level> dimension = level.dimension();
+-        ResourceLocation location = dimension.location();
++        Identifier location = dimension.identifier();
+ 
+-        Registry<LunarDimensionSettings> lunarDimensionSettingsRegistry = level.registryAccess().registryOrThrow(EnhancedCelestialsRegistry.LUNAR_DIMENSION_SETTINGS_KEY);
+-        Optional<Holder.Reference<LunarDimensionSettings>> possibleLunarDimensionSettings = lunarDimensionSettingsRegistry.getHolder(ResourceKey.create(EnhancedCelestialsRegistry.LUNAR_DIMENSION_SETTINGS_KEY, location));
++        Registry<LunarDimensionSettings> lunarDimensionSettingsRegistry = level.registryAccess().lookupOrThrow(EnhancedCelestialsRegistry.LUNAR_DIMENSION_SETTINGS_KEY);
++        Optional<Holder.Reference<LunarDimensionSettings>> possibleLunarDimensionSettings = lunarDimensionSettingsRegistry.get(ResourceKey.create(EnhancedCelestialsRegistry.LUNAR_DIMENSION_SETTINGS_KEY, location));
+ 
+         if (possibleLunarDimensionSettings.isEmpty()) {
+             return null;
+         }
+         Holder.Reference<LunarDimensionSettings> dimensionSettingsHolder = possibleLunarDimensionSettings.orElseThrow();
+ 
+-        Registry<LunarEvent> lunarEvents = level.registryAccess().registry(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY).orElseThrow();
+-        final Object2ObjectOpenHashMap<Holder<LunarEvent>, LunarEvent.SpawnRequirements> lunarEventSpawnRequirements = createLunarEventSpawnRequirements(dimension, level.registryAccess().registryOrThrow(EnhancedCelestialsRegistry.LUNAR_EVENT_PROBABILITIES_KEY), lunarEvents, dimensionSettingsHolder);
++        Registry<LunarEvent> lunarEvents = level.registryAccess().lookupOrThrow(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY);
++        final Object2ObjectOpenHashMap<Holder<LunarEvent>, LunarEvent.SpawnRequirements> lunarEventSpawnRequirements = createLunarEventSpawnRequirements(dimension, level.registryAccess().lookupOrThrow(EnhancedCelestialsRegistry.LUNAR_EVENT_PROBABILITIES_KEY), lunarEvents, dimensionSettingsHolder);
+ 
+         return lunarEventSpawnRequirements.isEmpty() ? null : new EnhancedCelestialsLunarForecastWorldData(key, level, dimensionSettingsHolder, lunarEventSpawnRequirements);
+     }
+@@ -510,8 +526,8 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+         final Object2ObjectOpenHashMap<Holder<LunarEvent>, LunarEvent.SpawnRequirements> lunarEventSpawnRequirements = new Object2ObjectOpenHashMap<>();
+ 
+         for (Map.Entry<ResourceKey<LunarEvent>, LunarEvent> resourceKeyLunarEventEntry : lunarEvents.entrySet()) {
+-            Holder<LunarEvent> lunarEventHolder = lunarEvents.getHolderOrThrow(resourceKeyLunarEventEntry.getKey());
+-            ResourceKey<Level> levelResourceKey = ResourceKey.create(Registries.DIMENSION, dimensionSettingsHolder.unwrapKey().orElseThrow().location());
++            Holder<LunarEvent> lunarEventHolder = lunarEvents.getOrThrow(resourceKeyLunarEventEntry.getKey());
++            ResourceKey<Level> levelResourceKey = ResourceKey.create(Registries.DIMENSION, dimensionSettingsHolder.unwrapKey().orElseThrow().identifier());
+             Map<ResourceKey<Level>, LunarEvent.SpawnRequirements> eventChancesByDimension = lunarEventHolder.value().getEventChancesByDimension();
+             if (eventChancesByDimension.containsKey(levelResourceKey)) {
+                 LunarEvent.SpawnRequirements spawnRequirements = eventChancesByDimension.get(levelResourceKey);
+@@ -526,7 +542,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+     }
+ 
+     private static void insertOverrides(Registry<LunarEventProbabilities> lunarEventProbabilitiesRegistry, ResourceKey<Level> dimension, Object2ObjectOpenHashMap<Holder<LunarEvent>, LunarEvent.SpawnRequirements> lunarEventSpawnRequirements, Registry<LunarEvent> lunarEvents) {
+-        Object2ObjectRBTreeMap<ResourceKey<LunarEvent>, StringBuilder> loggerData = new Object2ObjectRBTreeMap<>(Comparator.comparing(ResourceKey::location));
++        Object2ObjectRBTreeMap<ResourceKey<LunarEvent>, StringBuilder> loggerData = new Object2ObjectRBTreeMap<>(Comparator.comparing(ResourceKey::identifier));
+         lunarEventProbabilitiesRegistry.entrySet().stream().sorted(Comparator.comparingInt(value -> value.getValue().priority())).forEachOrdered(lunarEventProbabilitiesEntry -> {
+             ResourceKey<LunarEventProbabilities> lunarEventProbabilitiesKey = lunarEventProbabilitiesEntry.getKey();
+             LunarEventProbabilities lunarEventProbabilitiesEntryValue = lunarEventProbabilitiesEntry.getValue();
+@@ -537,18 +553,18 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+                 if (spawnRequirementsOverride != null) {
+                     if (!loggerData.containsKey(lunarEventResourceKey)) {
+                         String s = "set";
+-                        if (lunarEventSpawnRequirements.containsKey(lunarEvents.getHolderOrThrow(lunarEventResourceKey))) {
++                        if (lunarEventSpawnRequirements.containsKey(lunarEvents.getOrThrow(lunarEventResourceKey))) {
+                             s = "replaced";
+                         }
+                         loggerData.put(lunarEventResourceKey, new StringBuilder("[%s]: Lunar Event probability for \"%s\" was %s by highest priority lunar event probability \"%s\" with priority %d.".formatted(
+-                                dimension.location().toString(),
+-                                lunarEventResourceKey.location().toString(),
++                                dimension.identifier().toString(),
++                                lunarEventResourceKey.identifier().toString(),
+                                 s,
+-                                lunarEventProbabilitiesKey.location().toString(),
++                                lunarEventProbabilitiesKey.identifier().toString(),
+                                 lunarEventProbabilitiesEntryValue.priority()
+                         )));
+ 
+-                        lunarEventSpawnRequirements.put(lunarEvents.getHolderOrThrow(lunarEventResourceKey), spawnRequirementsOverride);
++                        lunarEventSpawnRequirements.put(lunarEvents.getOrThrow(lunarEventResourceKey), spawnRequirementsOverride);
+                     } else {
+                         StringBuilder builder = loggerData.get(lunarEventResourceKey);
+                         if (!builder.toString().contains("Ignored")) {
+@@ -560,7 +576,7 @@ public class EnhancedCelestialsLunarForecastWorldData extends SyncedLevelTracked
+                         }
+ 
+                         builder.append("[Probability=%s,Priority%d]".formatted(
+-                                lunarEventProbabilitiesKey.location().toString(),
++                                lunarEventProbabilitiesKey.identifier().toString(),
+                                 lunarEventProbabilitiesEntryValue.priority()
+                         ));
+                     }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/LunarEventInstance.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/LunarEventInstance.java
+index 7a783d2..e70f59e 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/LunarEventInstance.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/lunarevent/LunarEventInstance.java
+@@ -41,7 +41,7 @@ public class LunarEventInstance {
+     }
+ 
+     public Holder<LunarEvent> getEvent(Registry<LunarEvent> events) {
+-        return events.getHolderOrThrow(lunarEventKey);
++        return events.getOrThrow(lunarEventKey);
+     }
+ 
+     public long scheduledDay() {
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/AnvilMenuMixin.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/AnvilMenuMixin.java
+index 300151e..953f07f 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/AnvilMenuMixin.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/AnvilMenuMixin.java
+@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.inventory.AnvilMenu;
+ import net.minecraft.world.inventory.ContainerLevelAccess;
+ import net.minecraft.world.inventory.ItemCombinerMenu;
++import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.level.Level;
+ import org.jetbrains.annotations.Nullable;
+@@ -18,8 +19,8 @@ import java.util.Optional;
+ @Mixin(AnvilMenu.class)
+ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
+ 
+-    public AnvilMenuMixin(@Nullable MenuType<?> type, int containerId, Inventory playerInventory, ContainerLevelAccess access) {
+-        super(type, containerId, playerInventory, access);
++    public AnvilMenuMixin(@Nullable MenuType<?> type, int containerId, Inventory playerInventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition slotDefinition) {
++        super(type, containerId, playerInventory, access, slotDefinition);
+     }
+ 
+     @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;", ordinal = 0))
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/EnchantmentMenuMixin.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/EnchantmentMenuMixin.java
+index b61a2e6..098871c 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/EnchantmentMenuMixin.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/EnchantmentMenuMixin.java
+@@ -31,7 +31,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu {
+         super(menuType, containerId);
+     }
+ 
+-    @ModifyExpressionValue(method = "method_17411", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentCost(Lnet/minecraft/util/RandomSource;IILnet/minecraft/world/item/ItemStack;)I"))
++    @ModifyExpressionValue(method = "lambda$slotsChanged$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentCost(Lnet/minecraft/util/RandomSource;IILnet/minecraft/world/item/ItemStack;)I"))
+     private int modifyCost(int original, ItemStack stack, Level level, BlockPos pos) {
+ 
+         Optional<EnhancedCelestialsLunarForecastWorldData> enhancedCelestialsLunarForecastWorldData = EnhancedCelestials.lunarForecastWorldData(level);
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinBlock.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinBlock.java
+index 6d5c059..817d986 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinBlock.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinBlock.java
+@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ @Mixin(Block.class)
+ public class MixinBlock {
+ 
+-    @Inject(method = "popResource*", at = @At("HEAD"))
++    @Inject(method = "popResource(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"))
+     private static void modifyDrops(Level world, BlockPos pos, ItemStack stack, CallbackInfo ci) {
+-        if (!world.isClientSide) {
++        if (!world.isClientSide()) {
+             EnhancedCelestials.lunarForecastWorldData(world).ifPresent(data ->
+                     data.currentLunarEvent().onBlockItemDrop((ServerLevel) world, stack)
+             );
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinEntityDensityManager.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinEntityDensityManager.java
+index c677b2a..baddb92 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinEntityDensityManager.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinEntityDensityManager.java
+@@ -4,7 +4,6 @@ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.MobCategory;
+-import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.LocalMobCapCalculator;
+ import net.minecraft.world.level.NaturalSpawner;
+ import org.spongepowered.asm.mixin.Final;
+@@ -27,18 +26,13 @@ public class MixinEntityDensityManager {
+     @Final
+     private LocalMobCapCalculator localMobCapCalculator;
+ 
+-    @Inject(method = "canSpawnForCategory", at = @At("HEAD"), cancellable = true)
+-    private void modifySpawnCapByCategory(MobCategory entityClassification, ChunkPos chunkPos, CallbackInfoReturnable<Boolean> cir) {
++    @Inject(method = "canSpawnForCategoryGlobal", at = @At("HEAD"), cancellable = true)
++    private void modifyGlobalSpawnCapByCategory(MobCategory entityClassification, CallbackInfoReturnable<Boolean> cir) {
+         ServerLevel level = this.localMobCapCalculator.chunkMap.level;
+ 
+         EnhancedCelestials.lunarForecastWorldData(level).ifPresent(data -> {
+             int i = (int) (entityClassification.getMaxInstancesPerChunk() * (this.spawnableChunkCount * data.currentLunarEvent().getSpawnMultiplierForMonsterCategory(entityClassification)) / NaturalSpawner.MAGIC_NUMBER);
+-            // Global Calculation
+-            if (this.mobCategoryCounts.getInt(entityClassification) >= i) {
+-                cir.setReturnValue(false);
+-            } else {
+-                cir.setReturnValue(this.localMobCapCalculator.canSpawn(entityClassification, chunkPos));
+-            }
++            cir.setReturnValue(this.mobCategoryCounts.getInt(entityClassification) < i);
+         });
+     }
+ }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinLivingEntity.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinLivingEntity.java
+index 5ee921d..54f3078 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinLivingEntity.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinLivingEntity.java
+@@ -34,8 +34,8 @@ public abstract class MixinLivingEntity extends Entity {
+     private void blockSleeping(CallbackInfoReturnable<Boolean> cir) {
+         EnhancedCelestials.lunarForecastWorldData(level()).ifPresent(data -> {
+             if (data.currentLunarEvent().blockSleeping((LivingEntity) (Object) this)) {
+-                if (((LivingEntity) (Object) this) instanceof ServerPlayer) {
+-                    ((ServerPlayer) (Object) this).displayClientMessage(Component.translatable("enhancedcelestials.sleep.fail").withStyle(ChatFormatting.RED), true);
++                if (((LivingEntity) (Object) this) instanceof ServerPlayer serverPlayer) {
++                    serverPlayer.sendOverlayMessage(Component.translatable("enhancedcelestials.sleep.fail").withStyle(ChatFormatting.RED));
+                 }
+                 cir.setReturnValue(false);
+             }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinSlimeEntity.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinSlimeEntity.java
+index d3f8ae0..3336557 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinSlimeEntity.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinSlimeEntity.java
+@@ -4,9 +4,9 @@ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.util.RandomSource;
++import net.minecraft.world.entity.EntitySpawnReason;
+ import net.minecraft.world.entity.EntityType;
+-import net.minecraft.world.entity.MobSpawnType;
+-import net.minecraft.world.entity.monster.Slime;
++import net.minecraft.world.entity.monster.cubemob.Slime;
+ import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.levelgen.Heightmap;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -19,14 +19,13 @@ import static net.minecraft.world.entity.Mob.checkMobSpawnRules;
+ @Mixin(Slime.class)
+ public class MixinSlimeEntity {
+ 
+-
+     @Inject(method = "checkSlimeSpawnRules", at = @At("HEAD"), cancellable = true)
+-    private static void allowSlimeSpawnsAnywhere(EntityType<Slime> slimeEntityType, LevelAccessor accessor, MobSpawnType spawnType, BlockPos pos, RandomSource randomSource, CallbackInfoReturnable<Boolean> cir) {
++    private static void allowSlimeSpawnsAnywhere(EntityType<? extends Slime> slimeEntityType, LevelAccessor accessor, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource, CallbackInfoReturnable<Boolean> cir) {
+         if (accessor instanceof ServerLevel serverLevel) {
+             EnhancedCelestials.lunarForecastWorldData(serverLevel).ifPresent(data -> {
+                 boolean slimesSpawnEverywhere = data.currentLunarEvent().getLunarMobSettings().lunarMobSpawnInfo().slimesSpawnEverywhere();
+                 boolean aboveY = pos.getY() > 50 && pos.getY() >= accessor.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - 1;
+-                if (slimesSpawnEverywhere && aboveY && randomSource.nextFloat() < 0.5F && randomSource.nextFloat() < accessor.getMoonBrightness() && accessor.getMaxLocalRawBrightness(pos) <= randomSource.nextInt(8)) {
++                if (slimesSpawnEverywhere && aboveY && randomSource.nextFloat() < 0.5F && randomSource.nextFloat() < serverLevel.getMoonBrightness(pos) && accessor.getMaxLocalRawBrightness(pos) <= randomSource.nextInt(8)) {
+                     cir.setReturnValue(checkMobSpawnRules(slimeEntityType, accessor, spawnType, pos, randomSource));
+                 }
+             });
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinWorldEntitySpawner.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinWorldEntitySpawner.java
+index ab4f6d2..c0a9432 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinWorldEntitySpawner.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/MixinWorldEntitySpawner.java
+@@ -3,17 +3,15 @@ package dev.corgitaco.enhancedcelestials.mixin;
+ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.api.lunarevent.LunarMobSpawnInfo;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.Holder;
+ import net.minecraft.server.level.ServerLevel;
+-import net.minecraft.util.random.WeightedRandomList;
+-import net.minecraft.world.entity.EntityType;
++import net.minecraft.util.random.Weighted;
++import net.minecraft.util.random.WeightedList;
+ import net.minecraft.world.entity.MobCategory;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.NaturalSpawner;
+ import net.minecraft.world.level.StructureManager;
+-import net.minecraft.world.level.biome.*;
+-import net.minecraft.world.level.chunk.ChunkAccess;
++import net.minecraft.world.level.biome.MobSpawnSettings;
+ import net.minecraft.world.level.chunk.ChunkGenerator;
+ import net.minecraft.world.level.chunk.LevelChunk;
+ import net.minecraft.world.level.levelgen.Heightmap;
+@@ -23,76 +21,42 @@ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+ import java.util.ArrayList;
+-import java.util.EnumMap;
+-import java.util.IdentityHashMap;
+ import java.util.List;
+ 
+ @Mixin(NaturalSpawner.class)
+ public class MixinWorldEntitySpawner {
+ 
+     @Inject(method = "mobsAt", at = @At("RETURN"), cancellable = true)
+-    private static void useLunarSpawner(ServerLevel world, StructureManager $$1, ChunkGenerator $$2, MobCategory classification, BlockPos $$4, Holder<Biome> $$5, CallbackInfoReturnable<WeightedRandomList<MobSpawnSettings.SpawnerData>> cir) {
++    private static void useLunarSpawner(ServerLevel world, StructureManager structureManager, ChunkGenerator generator, MobCategory classification, BlockPos pos, CallbackInfoReturnable<WeightedList<MobSpawnSettings.SpawnerData>> cir) {
+         EnhancedCelestials.lunarForecastWorldData(world).ifPresent(data -> {
+             LunarMobSpawnInfo lunarSpawner = data.currentLunarEvent().getLunarSpawner();
+             if (lunarSpawner != null) {
+                 MobSpawnSettings mobSpawnInfo = lunarSpawner.spawnInfo();
+                 if (lunarSpawner.useBiomeSpawnSettings()) {
+-                    List<MobSpawnSettings.SpawnerData> unwrap = new ArrayList<>(mobSpawnInfo.getMobs(classification).unwrap());
++                    List<Weighted<MobSpawnSettings.SpawnerData>> unwrap = new ArrayList<>(mobSpawnInfo.getMobsToSpawn(classification).unwrap());
+                     unwrap.addAll(cir.getReturnValue().unwrap());
+-                    cir.setReturnValue(WeightedRandomList.create(unwrap));
++                    cir.setReturnValue(WeightedList.of(unwrap));
+                 } else {
+-                    cir.setReturnValue(mobSpawnInfo.getMobs(classification));
++                    cir.setReturnValue(mobSpawnInfo.getMobsToSpawn(classification));
+                 }
+             }
+         });
+     }
+ 
+-    @Inject(method = "getRoughBiome", at = @At("RETURN"), cancellable = true)
+-    private static void useLunarSpawner(BlockPos pos, ChunkAccess chunk, CallbackInfoReturnable<Biome> cir) {
+-        if (chunk instanceof LevelChunk levelChunk) {
+-            Level world = levelChunk.getLevel();
+-
+-            EnhancedCelestials.lunarForecastWorldData(world).ifPresent(data -> {
+-                LunarMobSpawnInfo lunarSpawner = data.currentLunarEvent().getLunarSpawner();
+-                if (lunarSpawner != null) {
+-                    MobSpawnSettings lunarMobSpawnInfo = lunarSpawner.spawnInfo();
+-                    Biome.BiomeBuilder fakeBiome = (new Biome.BiomeBuilder()).hasPrecipitation(false).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(1).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build());
+-                    if (lunarSpawner.useBiomeSpawnSettings()) {
+-                        MobSpawnSettings biomeMobSpawnInfo = cir.getReturnValue().getMobSettings();
+-                        EnumMap<MobCategory, WeightedRandomList<MobSpawnSettings.SpawnerData>> mergedSpawnersMap = new EnumMap<>(biomeMobSpawnInfo.spawners);
+-                        mergedSpawnersMap.putAll(lunarMobSpawnInfo.spawners);
+-
+-                        IdentityHashMap<EntityType<?>, MobSpawnSettings.MobSpawnCost> mergedSpawnCosts = new IdentityHashMap<>(biomeMobSpawnInfo.mobSpawnCosts);
+-                        mergedSpawnCosts.putAll(lunarMobSpawnInfo.mobSpawnCosts);
+-
+-                        MobSpawnSettings mobSpawnInfo = new MobSpawnSettings(Math.max(lunarMobSpawnInfo.getCreatureProbability(), biomeMobSpawnInfo.getCreatureProbability()), mergedSpawnersMap, mergedSpawnCosts);
+-                        fakeBiome.mobSpawnSettings(mobSpawnInfo);
+-                    } else {
+-                        fakeBiome.mobSpawnSettings(lunarMobSpawnInfo);
+-                    }
+-                    fakeBiome.generationSettings(BiomeGenerationSettings.EMPTY);
+-                    cir.setReturnValue(fakeBiome.build());
+-                }
+-            });
+-        }
+-    }
+-
+     @Inject(method = "getRandomPosWithin", at = @At("RETURN"), cancellable = true)
+     private static void forceSurface(Level world, LevelChunk chunk, CallbackInfoReturnable<BlockPos> cir) {
+         EnhancedCelestials.lunarForecastWorldData(world).ifPresent(data -> {
+             LunarMobSpawnInfo lunarSpawner = data.currentLunarEvent().getLunarSpawner();
+-            if (lunarSpawner != null) {
+-                if (lunarSpawner.forceSurfaceSpawning()) {
+-                    BlockPos returnValue = cir.getReturnValue();
+-                    Player closestPlayer = world.getNearestPlayer(returnValue.getX(), returnValue.getY(), returnValue.getZ(), -1.0, false);
+-                    if (closestPlayer != null) {
+-                        BlockPos closestPlayerPosition = closestPlayer.blockPosition();
+-                        if (closestPlayerPosition.getY() > world.getHeight(Heightmap.Types.WORLD_SURFACE, closestPlayerPosition.getX(), closestPlayerPosition.getZ())) {
+-                            cir.setReturnValue(new BlockPos(returnValue.getX(), world.getHeight(Heightmap.Types.WORLD_SURFACE, returnValue.getX(), returnValue.getZ()) + 1, returnValue.getZ()));
+-                        }
++            if (lunarSpawner != null && lunarSpawner.forceSurfaceSpawning()) {
++                BlockPos returnValue = cir.getReturnValue();
++                Player closestPlayer = world.getNearestPlayer(returnValue.getX(), returnValue.getY(), returnValue.getZ(), -1.0, false);
++                if (closestPlayer != null) {
++                    BlockPos closestPlayerPosition = closestPlayer.blockPosition();
++                    if (closestPlayerPosition.getY() > world.getHeight(Heightmap.Types.WORLD_SURFACE, closestPlayerPosition.getX(), closestPlayerPosition.getZ())) {
++                        cir.setReturnValue(new BlockPos(returnValue.getX(), world.getHeight(Heightmap.Types.WORLD_SURFACE, returnValue.getX(), returnValue.getZ()) + 1, returnValue.getZ()));
+                     }
+                 }
+             }
+         });
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientPlayer.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientPlayer.java
+index 1416db6..68564d1 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientPlayer.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientPlayer.java
+@@ -5,9 +5,12 @@ import net.minecraft.client.ClientRecipeBook;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.client.multiplayer.ClientPacketListener;
++import net.minecraft.client.multiplayer.chat.ChatAbilities;
++import net.minecraft.client.player.ItemActivation;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.client.resources.sounds.AmbientSoundHandler;
+ import net.minecraft.stats.StatsCounter;
++import net.minecraft.world.entity.player.Input;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -23,7 +26,7 @@ public class MixinClientPlayer {
+     @Shadow @Final private List<AmbientSoundHandler> ambientSoundHandlers;
+ 
+     @Inject(method = "<init>", at = @At("RETURN"))
+-    private void addLunarSoundHandler(Minecraft mc, ClientLevel world, ClientPacketListener connection, StatsCounter stats, ClientRecipeBook recipeBook, boolean clientSneakState, boolean clientSprintState, CallbackInfo ci) {
++    private void addLunarSoundHandler(Minecraft mc, ClientLevel world, ClientPacketListener connection, StatsCounter stats, ClientRecipeBook recipeBook, Input input, boolean clientSprintState, ChatAbilities chatAbilities, ItemActivation itemActivation, CallbackInfo ci) {
+         this.ambientSoundHandlers.add(new LunarSoundHandler(world));
+     }
+ }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientWorld.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientWorld.java
+index 37b98cb..ce98ecc 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientWorld.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinClientWorld.java
+@@ -1,30 +1,19 @@
+ package dev.corgitaco.enhancedcelestials.mixin.client;
+ 
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.core.Holder;
+-import net.minecraft.core.RegistryAccess;
+-import net.minecraft.resources.ResourceKey;
+-import net.minecraft.util.profiling.ProfilerFiller;
+ import net.minecraft.world.level.Level;
+-import net.minecraft.world.level.dimension.DimensionType;
+-import net.minecraft.world.level.storage.WritableLevelData;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ import java.util.function.BooleanSupplier;
+-import java.util.function.Supplier;
+ 
+ @Mixin(ClientLevel.class)
+-public abstract class MixinClientWorld extends Level {
+-
+-    protected MixinClientWorld(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, Supplier<ProfilerFiller> profiler, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
+-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, profiler, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
+-    }
++public abstract class MixinClientWorld {
+ 
+     @Inject(method = "tick", at = @At("HEAD"))
+     private void attachLunarTick(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
+-        this.updateSkyBrightness();
++        ((Level) (Object) this).updateSkyBrightness();
+     }
+ }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinLightMapTexture.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinLightMapTexture.java
+deleted file mode 100644
+index 3373493..0000000
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinLightMapTexture.java
++++ /dev/null
+@@ -1,19 +0,0 @@
+-package dev.corgitaco.enhancedcelestials.mixin.client;
+-
+-import dev.corgitaco.enhancedcelestials.client.ECWorldRenderer;
+-import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.LightTexture;
+-import org.joml.Vector3f;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
+-
+-@Mixin(LightTexture.class)
+-public abstract class MixinLightMapTexture {
+-    @Inject(method = "updateLightTexture", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/LightTexture;blockLightRedFlicker:F"), locals = LocalCapture.CAPTURE_FAILHARD)
+-    private void doOurLightMap(float partialTicks, CallbackInfo ci, ClientLevel $$1, float $$2, float $$4, float $$5, float $$6, float $$7, float $$11, float $$8, Vector3f skyVector) {
+-        ECWorldRenderer.eventLightMap(skyVector, partialTicks);
+-    }
+-}
+\ No newline at end of file
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinLightmapRenderStateExtractor.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinLightmapRenderStateExtractor.java
+new file mode 100644
+index 0000000..6951081
+--- /dev/null
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinLightmapRenderStateExtractor.java
+@@ -0,0 +1,23 @@
++package dev.corgitaco.enhancedcelestials.mixin.client;
++
++import dev.corgitaco.enhancedcelestials.client.ECWorldRenderer;
++import net.minecraft.client.renderer.LightmapRenderStateExtractor;
++import net.minecraft.client.renderer.state.LightmapRenderState;
++import org.joml.Vector3f;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++@Mixin(LightmapRenderStateExtractor.class)
++public abstract class MixinLightmapRenderStateExtractor {
++
++    @Inject(method = "extract", at = @At("RETURN"))
++    private void enhancedcelestials$tintSkyLight(LightmapRenderState state, float partialTicks, CallbackInfo ci) {
++        if (state.skyLightColor != null) {
++            Vector3f adjusted = new Vector3f(state.skyLightColor);
++            ECWorldRenderer.eventLightMap(adjusted, partialTicks);
++            state.skyLightColor = adjusted;
++        }
++    }
++}
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinSkyRenderer.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinSkyRenderer.java
+new file mode 100644
+index 0000000..f93461a
+--- /dev/null
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinSkyRenderer.java
+@@ -0,0 +1,134 @@
++package dev.corgitaco.enhancedcelestials.mixin.client;
++
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.vertex.BufferBuilder;
++import com.mojang.blaze3d.vertex.ByteBufferBuilder;
++import com.mojang.blaze3d.vertex.DefaultVertexFormat;
++import com.mojang.blaze3d.vertex.MeshData;
++import com.mojang.blaze3d.vertex.PoseStack;
++import com.mojang.blaze3d.vertex.VertexFormat;
++import com.mojang.renderpearl.api.buffers.GpuBuffer;
++import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
++import com.mojang.renderpearl.api.commands.RenderPass;
++import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
++import dev.corgitaco.enhancedcelestials.client.ECWorldRenderer;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.renderer.SkyRenderer;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
++import net.minecraft.client.renderer.texture.TextureHandle;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.level.MoonPhase;
++import org.joml.Matrix4f;
++import org.joml.Vector4f;
++import org.spongepowered.asm.mixin.Final;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.Unique;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++@Mixin(SkyRenderer.class)
++public abstract class MixinSkyRenderer {
++
++    @Shadow
++    @Final
++    private RenderSystem.AutoStorageIndexBuffer quadIndices;
++
++    @Shadow
++    private Matrix4f applyCelestialBodyTransform(PoseStack poseStack, float height, float size) {
++        throw new AssertionError();
++    }
++
++    @Unique
++    private GpuBuffer enhancedcelestials$customMoonBuffer;
++
++    @ModifyArg(
++            method = "renderMoon",
++            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;applyCelestialBodyTransform(Lcom/mojang/blaze3d/vertex/PoseStack;FF)Lorg/joml/Matrix4f;"),
++            index = 2
++    )
++    private float enhancedcelestials$scaleMoon(float originalSize) {
++        return ECWorldRenderer.getMoonSize(originalSize);
++    }
++
++    @ModifyArg(
++            method = "renderMoon",
++            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DynamicGpuData;writeTransform(Lorg/joml/Matrix4f;Lorg/joml/Vector4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;"),
++            index = 1
++    )
++    private Vector4f enhancedcelestials$tintMoon(Vector4f originalColor) {
++        return ECWorldRenderer.getMoonColor(originalColor);
++    }
++
++    @Inject(method = "renderMoon", at = @At("HEAD"), cancellable = true)
++    private void enhancedcelestials$customMoonTexture(RenderPass renderPass, MoonPhase phase, float rainAlpha, PoseStack poseStack, CallbackInfo ci) {
++        Identifier customTexture = ECWorldRenderer.getCustomMoonTexture();
++        if (customTexture == null) {
++            return;
++        }
++        GpuBuffer buffer = enhancedcelestials$getOrBuildMoonBuffer();
++        int firstVertex = phase.index() * 4;
++        float size = ECWorldRenderer.getMoonSize(20.0F);
++        Matrix4f modelView = this.applyCelestialBodyTransform(poseStack, 100.0F, size);
++        Vector4f color = ECWorldRenderer.getMoonColor(new Vector4f(1.0F, 1.0F, 1.0F, rainAlpha));
++        GpuBufferSlice slice = RenderSystem.getDynamicUniforms().writeTransform(modelView, color);
++        TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(customTexture);
++
++        renderPass.pushDebugGroup(() -> "EnhancedCelestials Moon");
++        renderPass.setPipeline(RenderSystem.getCompiledPipeline(
++                RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL)),
++                renderPass.activeSubpass()
++        ));
++        RenderSystem.bindDefaultUniforms(renderPass);
++        renderPass.setUniform("DynamicTransforms", slice);
++        renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
++        renderPass.setVertexBuffer(0, buffer.slice());
++        renderPass.setIndexBuffer(this.quadIndices.getBuffer(6), this.quadIndices.type());
++        renderPass.drawIndexed(6, 1, 0, firstVertex, 0);
++        renderPass.popDebugGroup();
++        ci.cancel();
++    }
++
++    @Inject(method = "close", at = @At("HEAD"))
++    private void enhancedcelestials$closeMoonBuffer(CallbackInfo ci) {
++        if (this.enhancedcelestials$customMoonBuffer != null) {
++            this.enhancedcelestials$customMoonBuffer.close();
++            this.enhancedcelestials$customMoonBuffer = null;
++        }
++    }
++
++    @Unique
++    private GpuBuffer enhancedcelestials$getOrBuildMoonBuffer() {
++        if (this.enhancedcelestials$customMoonBuffer != null) {
++            return this.enhancedcelestials$customMoonBuffer;
++        }
++        MoonPhase[] phases = MoonPhase.values();
++        VertexFormat format = DefaultVertexFormat.POSITION_TEX;
++        try (ByteBufferBuilder byteBuffer = ByteBufferBuilder.exactlySized(phases.length * 4 * format.getVertexSize())) {
++            BufferBuilder builder = new BufferBuilder(byteBuffer, PrimitiveTopology.QUADS, format);
++            for (MoonPhase phase : phases) {
++                int idx = phase.index();
++                int col = idx % 4;
++                int row = idx / 4;
++                float u0 = col / 4.0F;
++                float v0 = row / 2.0F;
++                float u1 = (col + 1) / 4.0F;
++                float v1 = (row + 1) / 2.0F;
++                builder.addVertex(-1.0F, 0.0F, -1.0F).setUv(u1, v1);
++                builder.addVertex(1.0F, 0.0F, -1.0F).setUv(u0, v1);
++                builder.addVertex(1.0F, 0.0F, 1.0F).setUv(u0, v0);
++                builder.addVertex(-1.0F, 0.0F, 1.0F).setUv(u1, v0);
++            }
++            try (MeshData mesh = builder.buildOrThrow()) {
++                this.enhancedcelestials$customMoonBuffer = RenderSystem.getDevice().createBuffer(
++                        () -> "EnhancedCelestials custom moon phases",
++                        GpuBuffer.USAGE_VERTEX,
++                        mesh.vertexBuffer()
++                );
++            }
++        }
++        return this.enhancedcelestials$customMoonBuffer;
++    }
++}
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinWorldRenderer.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinWorldRenderer.java
+deleted file mode 100644
+index 2c8b34a..0000000
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/client/MixinWorldRenderer.java
++++ /dev/null
+@@ -1,58 +0,0 @@
+-package dev.corgitaco.enhancedcelestials.mixin.client;
+-
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+-import dev.corgitaco.enhancedcelestials.client.ECWorldRenderer;
+-import dev.corgitaco.enhancedcelestials.lunarevent.EnhancedCelestialsLunarForecastWorldData;
+-import net.minecraft.client.Camera;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.LevelRenderer;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.util.Mth;
+-import org.joml.Matrix4f;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.*;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-import java.util.Optional;
+-
+-@Mixin(LevelRenderer.class)
+-public abstract class MixinWorldRenderer {
+-
+-    @Inject(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMoonPhase()I"))
+-    private void changeMoonColor(Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick, Camera camera, boolean isFoggy, Runnable skyFogSetup, CallbackInfo ci) {
+-        ECWorldRenderer.changeMoonColor(partialTick);
+-    }
+-
+-
+-    @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderTexture(ILnet/minecraft/resources/ResourceLocation;)V", ordinal = 1))
+-    private void bindCustomMoonTexture(int moonTextureId, ResourceLocation moonLocation, Operation<Void> original) {
+-        ClientLevel level = Minecraft.getInstance().level;
+-        Optional<EnhancedCelestialsLunarForecastWorldData> lunarForecastWorldData = EnhancedCelestials.lunarForecastWorldData(level);
+-        if (lunarForecastWorldData.isEmpty()) {
+-            original.call(moonTextureId, moonLocation);
+-        } else {
+-            EnhancedCelestialsLunarForecastWorldData data = lunarForecastWorldData.orElseThrow();
+-            RenderSystem.setShaderTexture(moonTextureId, data.currentLunarEvent().getClientSettings().moonTextureLocation());
+-        }
+-    }
+-
+-
+-    @ModifyExpressionValue(method = "renderSky", at = @At(value = "CONSTANT", args = "floatValue=20.0"))
+-    private float getSuperMoonSize(float original) {
+-
+-        ClientLevel level = Minecraft.getInstance().level;
+-        Optional<EnhancedCelestialsLunarForecastWorldData> lunarForecastWorldData = EnhancedCelestials.lunarForecastWorldData(level);
+-
+-        if (lunarForecastWorldData.isEmpty()) {
+-            return original;
+-        }
+-
+-        EnhancedCelestialsLunarForecastWorldData data = lunarForecastWorldData.orElseThrow();
+-        return Mth.clampedLerp(data.lastLunarEvent().getClientSettings().moonSize(), data.currentLunarEvent().getClientSettings().moonSize(), data.getBlend());
+-    }
+-}
+\ No newline at end of file
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/server/MixinCommands.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/server/MixinCommands.java
+deleted file mode 100644
+index b7be96f..0000000
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/mixin/server/MixinCommands.java
++++ /dev/null
+@@ -1,39 +0,0 @@
+-package dev.corgitaco.enhancedcelestials.mixin.server;
+-
+-
+-import com.mojang.brigadier.CommandDispatcher;
+-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+-import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+-import dev.corgitaco.enhancedcelestials.server.commands.LunarForecastCommand;
+-import dev.corgitaco.enhancedcelestials.server.commands.SetLunarEventCommand;
+-import net.minecraft.commands.CommandBuildContext;
+-import net.minecraft.commands.CommandSourceStack;
+-import net.minecraft.commands.Commands;
+-import org.spongepowered.asm.mixin.Final;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Shadow;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-@Mixin(Commands.class)
+-public abstract class MixinCommands {
+-
+-    @Shadow
+-    @Final
+-    private CommandDispatcher<CommandSourceStack> dispatcher;
+-
+-    @Inject(method = "<init>", at = @At("RETURN"))
+-    private void addEnhancedCelestialCommands(Commands.CommandSelection $$0, CommandBuildContext $$1, CallbackInfo ci) {
+-        LiteralArgumentBuilder<CommandSourceStack> requires = Commands.literal(EnhancedCelestials.MOD_ID).requires(commandSource -> commandSource.hasPermission(2));
+-        requires.then(SetLunarEventCommand.register(dispatcher));
+-        requires.then(LunarForecastCommand.register(dispatcher));
+-        dispatcher.register(requires);
+-
+-        LiteralArgumentBuilder<CommandSourceStack> ecAlias = Commands.literal("ec").requires(commandSource -> commandSource.hasPermission(2));
+-        ecAlias.then(SetLunarEventCommand.register(dispatcher));
+-        ecAlias.then(LunarForecastCommand.register(dispatcher));
+-        dispatcher.register(ecAlias);
+-        EnhancedCelestials.LOGGER.debug("Registered Enhanced Celestial Commands!");
+-    }
+-}
+\ No newline at end of file
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/server/commands/SetLunarEventCommand.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/server/commands/SetLunarEventCommand.java
+index b93b69d..f5658b4 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/server/commands/SetLunarEventCommand.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/server/commands/SetLunarEventCommand.java
+@@ -2,7 +2,6 @@ package dev.corgitaco.enhancedcelestials.server.commands;
+ 
+ import com.mojang.brigadier.CommandDispatcher;
+ import com.mojang.brigadier.builder.ArgumentBuilder;
+-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+ import com.mojang.datafixers.util.Either;
+ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.api.EnhancedCelestialsRegistry;
+@@ -10,28 +9,23 @@ import dev.corgitaco.enhancedcelestials.api.lunarevent.LunarEvent;
+ import dev.corgitaco.enhancedcelestials.lunarevent.EnhancedCelestialsLunarForecastWorldData;
+ import net.minecraft.commands.CommandSourceStack;
+ import net.minecraft.commands.Commands;
+-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
++import net.minecraft.commands.arguments.ResourceOrTagArgument;
+ import net.minecraft.core.Holder;
+ import net.minecraft.core.HolderSet;
+-import net.minecraft.core.Registry;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceKey;
+ import net.minecraft.server.level.ServerLevel;
+-import net.minecraft.tags.TagKey;
+ 
+ import java.util.Optional;
+ 
+ public class SetLunarEventCommand {
+ 
+-    private static final DynamicCommandExceptionType ERROR_LUNAR_EVENT_INVALID = new DynamicCommandExceptionType(obj -> Component.translatable("enhancedcelestials.commands.setlunarevent.invalid", obj));
+-
+     public static ArgumentBuilder<CommandSourceStack, ?> register(CommandDispatcher<CommandSourceStack> dispatcher) {
+         return Commands.literal("setLunarEvent")
+-                .then(Commands.argument("lunarEvent", ResourceOrTagKeyArgument.resourceOrTagKey(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY))
+-                        .executes(cs -> setLunarEvent(cs.getSource(), ResourceOrTagKeyArgument.getResourceOrTagKey(cs, "lunarEvent", EnhancedCelestialsRegistry.LUNAR_EVENT_KEY, ERROR_LUNAR_EVENT_INVALID))));
++                .then(Commands.argument("lunarEvent", ResourceOrTagArgument.resourceOrTag(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY))
++                        .executes(cs -> setLunarEvent(cs.getSource(), ResourceOrTagArgument.getResourceOrTag(cs, "lunarEvent", EnhancedCelestialsRegistry.LUNAR_EVENT_KEY))));
+     }
+ 
+-    public static int setLunarEvent(CommandSourceStack source, ResourceOrTagKeyArgument.Result<LunarEvent> lunarEventResult) {
++    public static int setLunarEvent(CommandSourceStack source, ResourceOrTagArgument.Result<LunarEvent> lunarEventResult) {
+         ServerLevel world = source.getLevel();
+ 
+         Optional<EnhancedCelestialsLunarForecastWorldData> lunarForecastWorldData = EnhancedCelestials.lunarForecastWorldData(world);
+@@ -47,36 +41,27 @@ public class SetLunarEventCommand {
+             return 0;
+         }
+ 
+-        Either<ResourceKey<LunarEvent>, TagKey<LunarEvent>> unwrap = lunarEventResult.unwrap();
++        Either<Holder.Reference<LunarEvent>, HolderSet.Named<LunarEvent>> unwrap = lunarEventResult.unwrap();
+         if (unwrap.left().isPresent()) {
+-            ResourceKey<LunarEvent> lunarEventResourceKey = unwrap.left().orElseThrow();
+-            Registry<LunarEvent> lunarEvents = world.registryAccess().registry(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY).orElseThrow();
+-            if (lunarEvents.containsKey(lunarEventResourceKey) && lunarEvents.getHolderOrThrow(lunarEventResourceKey).isBound()) {
+-                data.setLunarEvent(lunarEventResourceKey);
++            Holder.Reference<LunarEvent> holder = unwrap.left().orElseThrow();
++            if (holder.isBound()) {
++                data.setLunarEvent(holder.key());
+                 return 1;
+             } else {
+-                source.sendFailure(Component.literal("Invalid lunar event \"%s\"!".formatted(lunarEventResourceKey.location())));
++                source.sendFailure(Component.literal("Invalid lunar event \"%s\"!".formatted(holder.key().identifier())));
+                 return 0;
+             }
+         }
+ 
+         if (unwrap.right().isPresent()) {
+-            Optional<HolderSet.Named<LunarEvent>> possibleTag = world.registryAccess().registry(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY).orElseThrow().getTag(unwrap.right().orElseThrow());
+-
+-            if (possibleTag.isPresent()) {
+-                HolderSet.Named<LunarEvent> possibleLunarEvents = possibleTag.orElseThrow();
++            HolderSet.Named<LunarEvent> possibleLunarEvents = unwrap.right().orElseThrow();
++            Optional<Holder<LunarEvent>> randomLunarEvent = possibleLunarEvents.getRandomElement(world.getRandom());
+ 
+-                Optional<Holder<LunarEvent>> randomLunarEvent = possibleLunarEvents.getRandomElement(world.random);
+-
+-                if (randomLunarEvent.isPresent()) {
+-                    source.getServer().submit(() -> data.setLunarEvent(randomLunarEvent.orElseThrow().unwrapKey().orElseThrow()));
+-                    return 1;
+-                } else {
+-                    source.sendFailure(Component.literal("Invalid lunar event tag \"%s\"!".formatted(possibleLunarEvents.key().location())));
+-                    return 0;
+-                }
++            if (randomLunarEvent.isPresent()) {
++                source.getServer().submit(() -> data.setLunarEvent(randomLunarEvent.orElseThrow().unwrapKey().orElseThrow()));
++                return 1;
+             } else {
+-                source.sendFailure(Component.literal("Invalid lunar event tag."));
++                source.sendFailure(Component.literal("Invalid lunar event tag \"%s\"!".formatted(possibleLunarEvents.key().location())));
+                 return 0;
+             }
+         }
+diff --git a/Common/src/main/java/dev/corgitaco/enhancedcelestials/util/CodecUtil.java b/Common/src/main/java/dev/corgitaco/enhancedcelestials/util/CodecUtil.java
+index 35e04f2..cbe9d6c 100644
+--- a/Common/src/main/java/dev/corgitaco/enhancedcelestials/util/CodecUtil.java
++++ b/Common/src/main/java/dev/corgitaco/enhancedcelestials/util/CodecUtil.java
+@@ -4,13 +4,11 @@ import com.mojang.datafixers.util.Pair;
+ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.DataResult;
+ import com.mojang.serialization.DynamicOps;
+-import com.mojang.serialization.codecs.RecordCodecBuilder;
+-import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import net.minecraft.core.Registry;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.network.chat.ClickEvent;
+ import net.minecraft.network.chat.Style;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.effect.MobEffect;
+ import net.minecraft.world.entity.EntityType;
+ 
+@@ -22,28 +20,10 @@ public class CodecUtil {
+     public static final Codec<MobEffect> MOB_EFFECT = createLoggedExceptionRegistryCodec(BuiltInRegistries.MOB_EFFECT);
+     public static final Codec<EntityType<?>> ENTITY_TYPE = createLoggedExceptionRegistryCodec(BuiltInRegistries.ENTITY_TYPE);
+ 
+-
+-
+-    public static final Codec<ClickEvent.Action> CLICK_EVENT_ACTION_CODEC = Codec.STRING.comapFlatMap(s -> {
+-        try {
+-            return DataResult.success(ClickEvent.Action.valueOf(s));
+-        } catch (Exception e) {
+-            EnhancedCelestials.LOGGER.error(e.getMessage());
+-            return DataResult.error(e::getMessage);
+-        }
+-    }, ClickEvent.Action::name);
+-
+-
+-    public static final Codec<ClickEvent> CLICK_EVENT_CODEC = RecordCodecBuilder.create((builder) -> {
+-        return builder.group(
+-                CLICK_EVENT_ACTION_CODEC.fieldOf("action").forGetter(ClickEvent::getAction),
+-                Codec.STRING.fieldOf("value").forGetter((ClickEvent::getValue))
+-        ).apply(builder, ClickEvent::new);
+-    });
++    public static final Codec<ClickEvent> CLICK_EVENT_CODEC = ClickEvent.CODEC;
+ 
+     public static final Codec<Style> STYLE_CODEC = Style.Serializer.CODEC;
+ 
+-
+     public record LazyCodec<TYPE>(Supplier<Codec<TYPE>> delegate) implements Codec<TYPE> {
+ 
+         @Override
+@@ -58,17 +38,17 @@ public class CodecUtil {
+     }
+ 
+     public static <T> Codec<T> createLoggedExceptionRegistryCodec(Registry<T> registry) {
+-        return ResourceLocation.CODEC.comapFlatMap(location -> {
++        return Identifier.CODEC.comapFlatMap(location -> {
+             final Optional<T> result = registry.getOptional(location);
+ 
+             if (result.isEmpty()) {
+                 StringBuilder registryElements = new StringBuilder();
+                 for (int i = 0; i < registry.entrySet().size(); i++) {
+                     final T object = registry.byId(i);
+-                    registryElements.append(i).append(". \"").append(registry.getKey(object).toString()).append("\"\n");
++                    registryElements.append(i).append(". \"").append(registry.getKey(object)).append("\"\n");
+                 }
+ 
+-                return DataResult.error(() -> String.format("\"%s\" is not a valid entityType in registry: %s.\nCurrent Registry Values:\n\n%s\n", location.toString(), registry.toString(), registryElements.toString()));
++                return DataResult.error(() -> String.format("\"%s\" is not a valid entry in registry: %s.\nCurrent Registry Values:\n\n%s\n", location, registry, registryElements));
+             }
+             return DataResult.success(result.get());
+         }, registry::getKey);
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/abandoned_mineshaft.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/abandoned_mineshaft.json
+index 8496ac8..48fd632 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/abandoned_mineshaft.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/abandoned_mineshaft.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -62,4 +62,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/buried_treasure.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/buried_treasure.json
+index c9771ae..d3fa9c4 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/buried_treasure.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/buried_treasure.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -43,8 +43,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 8.0,
++                "min": 2,
++                "max": 8,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -58,8 +58,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 8.0,
++                "min": 2,
++                "max": 8,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -73,8 +73,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 8.0,
++                "min": 2,
++                "max": 8,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -105,8 +105,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 5.0,
+-                "max": 10.0,
++                "min": 5,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -119,4 +119,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/desert_pyramid.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/desert_pyramid.json
+index 0071d5f..b6f80b6 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/desert_pyramid.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/desert_pyramid.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -52,4 +52,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/igloo_chest.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/igloo_chest.json
+index 1c883a0..73bddf3 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/igloo_chest.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/igloo_chest.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 0.0,
+-                "max": 10.0,
++                "min": 0,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -45,8 +45,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -67,8 +67,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -89,8 +89,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -111,8 +111,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -125,4 +125,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/jungle_temple.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/jungle_temple.json
+index 5bd90e7..9af2048 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/jungle_temple.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/jungle_temple.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -60,8 +60,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -82,8 +82,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -104,8 +104,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -126,8 +126,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -140,4 +140,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/pillager_outpost.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/pillager_outpost.json
+index 821d962..521c883 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/pillager_outpost.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/pillager_outpost.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -35,8 +35,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -57,8 +57,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -79,8 +79,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -101,8 +101,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -123,8 +123,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -137,4 +137,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/ruined_portal.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/ruined_portal.json
+index 26732e5..fd0f070 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/ruined_portal.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/ruined_portal.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -43,8 +43,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 0.0,
+-                "max": 1.0,
++                "min": 0,
++                "max": 1,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -57,4 +57,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_supply.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_supply.json
+index 598dcf6..0ee5703 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_supply.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_supply.json
+@@ -20,8 +20,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 5.0,
+-                "max": 10.0,
++                "min": 5,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -42,8 +42,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 1.0,
+-                "max": 5.0,
++                "min": 1,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -64,8 +64,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 1.0,
+-                "max": 25.0,
++                "min": 1,
++                "max": 25,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -86,8 +86,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 1.0,
+-                "max": 25.0,
++                "min": 1,
++                "max": 25,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -108,8 +108,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -130,8 +130,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -152,8 +152,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -174,8 +174,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 10.0,
+-                "max": 30.0,
++                "min": 10,
++                "max": 30,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -188,4 +188,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_treasure.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_treasure.json
+index 7ce3fb5..d7f1ecf 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_treasure.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/shipwreck_treasure.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -43,8 +43,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 8.0,
++                "min": 2,
++                "max": 8,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -58,8 +58,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 8.0,
++                "min": 2,
++                "max": 8,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -72,4 +72,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/simple_dungeon.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/simple_dungeon.json
+index 287e2ea..1042b25 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/simple_dungeon.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/simple_dungeon.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -50,8 +50,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 1.0,
+-                "max": 14.0,
++                "min": 1,
++                "max": 14,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -74,4 +74,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_corridor.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_corridor.json
+index c862db5..cefffaa 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_corridor.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_corridor.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 1.0,
+-                "max": 5.0,
++                "min": 1,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -52,4 +52,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_crossing.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_crossing.json
+index 8cb1ecc..1aa375b 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_crossing.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/stronghold_crossing.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 1.0,
+-                "max": 5.0,
++                "min": 1,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -43,8 +43,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 1.0,
+-                "max": 4.0,
++                "min": 1,
++                "max": 4,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -57,4 +57,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_big.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_big.json
+index 30d818b..06bc024 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_big.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_big.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -52,4 +52,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_small.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_small.json
+index 30d818b..06bc024 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_small.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/underwater_ruin_small.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 4.0,
+-                "max": 10.0,
++                "min": 4,
++                "max": 10,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -52,4 +52,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/woodland_mansion.json b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/woodland_mansion.json
+index cca1021..4c634b7 100644
+--- a/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/woodland_mansion.json
++++ b/Common/src/main/resources/data/enhancedcelestials/append_loot_tables/minecraft/chests/woodland_mansion.json
+@@ -13,8 +13,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 2.0,
+-                "max": 5.0,
++                "min": 2,
++                "max": 5,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -28,8 +28,8 @@
+             {
+               "function": "minecraft:set_count",
+               "count": {
+-                "min": 1.0,
+-                "max": 1.0,
++                "min": 1,
++                "max": 1,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -50,8 +50,8 @@
+             {
+               "function": "minecraft:enchant_with_levels",
+               "levels": {
+-                "min": 1.0,
+-                "max": 35.0,
++                "min": 1,
++                "max": 35,
+                 "type": "minecraft:uniform"
+               }
+             }
+@@ -64,4 +64,4 @@
+       ]
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/Common/src/main/resources/enhancedcelestials.mixins.json b/Common/src/main/resources/enhancedcelestials.mixins.json
+index c9fe222..cd2f165 100644
+--- a/Common/src/main/resources/enhancedcelestials.mixins.json
++++ b/Common/src/main/resources/enhancedcelestials.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "dev.corgitaco.enhancedcelestials.mixin",
+-  "compatibilityLevel": "JAVA_17",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "AnvilMenuMixin",
+     "BeaconBlockEntityMixin",
+@@ -13,16 +13,15 @@
+     "MixinLocalMobCapCalculator",
+     "MixinSlimeEntity",
+     "MixinWorldEntitySpawner",
+-    "PlayerMixin",
+-    "server.MixinCommands"
++    "PlayerMixin"
+   ],
+   "client": [
+     "client.MixinClientPlayer",
+     "client.MixinClientWorld",
+-    "client.MixinLightMapTexture",
+-    "client.MixinWorldRenderer"
++    "client.MixinLightmapRenderStateExtractor",
++    "client.MixinSkyRenderer"
+   ],
+   "injectors": {
+     "defaultRequire": 1
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/NeoForge/build.gradle.kts b/NeoForge/build.gradle.kts
+index ecd92de..40a9796 100644
+--- a/NeoForge/build.gradle.kts
++++ b/NeoForge/build.gradle.kts
+@@ -1,55 +1,54 @@
+-import com.hypherionmc.modpublisher.properties.CurseEnvironment
+-import com.hypherionmc.modpublisher.properties.ModLoader
+-import com.hypherionmc.modpublisher.properties.ReleaseType
+-
+ plugins {
+-    id("com.gradleup.shadow")
+-    id("com.hypherionmc.modutils.modpublisher") version "2.+"
++    id("net.neoforged.moddev")
++    java
+ }
+ 
+-architectury {
+-    platformSetupLoomIde()
+-    neoForge()
++val minecraftVersion = project.properties["minecraft_version"] as String
++val neoforgeVersion = project.properties["neoforge_version"] as String
++val archivesBaseName = project.properties["archives_base_name"] as String
++
++base.archivesName.set("$archivesBaseName-neoforge-$minecraftVersion")
++
++java {
++    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+ }
+ 
+-val minecraftVersion = project.properties["minecraft_version"] as String
++repositories {
++    mavenCentral()
++    maven("https://maven.neoforged.net/releases/")
++}
+ 
+-configurations {
+-    create("common")
+-    "common" {
+-        isCanBeResolved = true
+-        isCanBeConsumed = false
+-    }
+-    create("shadowBundle")
+-    compileClasspath.get().extendsFrom(configurations["common"])
+-    runtimeClasspath.get().extendsFrom(configurations["common"])
+-    getByName("developmentNeoForge").extendsFrom(configurations["common"])
+-    "shadowBundle" {
+-        isCanBeResolved = true
+-        isCanBeConsumed = false
++sourceSets {
++    main {
++        java.srcDir(rootProject.file("Common/src/main/java"))
++        java.exclude("dev/corgitaco/enhancedcelestials/neoforge/datagen/**")
++        resources.srcDir(rootProject.file("Common/src/main/resources"))
++        resources.srcDir(rootProject.file("Common/src/main/generated/resources"))
++        resources.exclude("architectury.common.json", "enhancedcelestials.accesswidener")
+     }
+ }
+ 
+-loom {
+-    accessWidenerPath.set(project(":Common").loom.accessWidenerPath)
++neoForge {
++    version = neoforgeVersion
+ 
+-    // NeoForge Datagen Gradle config.  Remove if not using NeoForge datagen
+-    runs.create("datagen") {
+-        data()
+-        programArgs("--all", "--mod", "enhancedcelestials")
+-        programArgs("--output", project(":Common").file("src/main/generated/resources").absolutePath)
+-        programArgs("--existing", project(":Common").file("src/main/resources").absolutePath)
++    val at = file("src/main/resources/META-INF/accesstransformer.cfg")
++    if (at.exists()) {
++        accessTransformers.from(at)
++    }
++
++    mods {
++        create("enhancedcelestials") {
++            sourceSet(sourceSets.main.get())
++        }
+     }
+ }
+ 
+ dependencies {
+-    neoForge("net.neoforged:neoforge:${project.properties["neoforge_version"]}")
+-
+-    "common"(project(":Common", "namedElements")) { isTransitive = false }
+-    "shadowBundle"(project(":Common", "transformProductionNeoForge"))
+-
+-    modApi("dev.corgitaco:Corgilib-NeoForge:$minecraftVersion-${project.properties["corgilib_version"]}")
+-    modApi("dev.corgitaco:Data_Anchor-neoforge-$minecraftVersion:${project.properties["data_anchor_version"]}")
++    val portedLibsDir = (findProperty("portedLibsDir") as String?) ?: rootProject.file("libs").absolutePath
++    compileOnly(fileTree(portedLibsDir) {
++        include("*Corgilib*.jar", "*corgilib*.jar", "*dataanchor*.jar", "*Data_Anchor*.jar", "*data-anchor*.jar")
++    })
++    compileOnly("org.jetbrains:annotations:26.0.1")
+ }
+ 
+ tasks {
+@@ -61,45 +60,8 @@ tasks {
+         }
+     }
+ 
+-    shadowJar {
+-        exclude("architectury.common.json", "dev/corgitaco/enhancedcelestials/neoforge/datagen/**")
+-        configurations = listOf(project.configurations.getByName("shadowBundle"))
+-        archiveClassifier.set("dev-shadow")
+-    }
+-
+-    remapJar {
+-        inputFile.set(shadowJar.get().archiveFile)
+-        dependsOn(shadowJar)
+-        atAccessWideners.add("enhancedcelestials.accesswidener")
++    jar {
++        from(rootProject.file("LICENSE"))
++        exclude("dev/corgitaco/enhancedcelestials/neoforge/datagen/**")
+     }
+ }
+-
+-publisher {
+-    apiKeys {
+-        curseforge(getPublishingCredentials().first)
+-        modrinth(getPublishingCredentials().second)
+-        github(project.properties["github_token"].toString())
+-    }
+-
+-    curseID.set(project.properties["curseforge_id"].toString())
+-    modrinthID.set(project.properties["modrinth_id"].toString())
+-    githubRepo.set("https://github.com/CorgiTaco/Enhanced-Celestials")
+-    setReleaseType(ReleaseType.RELEASE)
+-    projectVersion.set("${project.version}-neoforge")
+-    displayName.set("${project.properties["mod_name"]}-neoforge-${project.version}")
+-    changelog.set(projectDir.toPath().parent.resolve("CHANGELOG.md").toFile().readText())
+-    artifact.set(tasks.remapJar)
+-    setGameVersions(minecraftVersion)
+-    setLoaders(ModLoader.NEOFORGE)
+-    setCurseEnvironment(CurseEnvironment.BOTH)
+-    setJavaVersions(JavaVersion.VERSION_21)
+-    val depends = mutableListOf("corgilib", "data-anchor")
+-    curseDepends.required.set(depends)
+-    modrinthDepends.required.set(depends)
+-}
+-
+-private fun getPublishingCredentials(): Pair<String?, String?> {
+-    val curseForgeToken = (project.findProperty("curseforge_key") ?: System.getenv("CURSEFORGE_KEY") ?: "") as String?
+-    val modrinthToken = (project.findProperty("modrinth_key") ?: System.getenv("MODRINTH_KEY") ?: "") as String?
+-    return Pair(curseForgeToken, modrinthToken)
+-}
+\ No newline at end of file
+diff --git a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/ECModBusEventsHandler.java b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/ECModBusEventsHandler.java
+index 7ce8cf2..58e81ef 100644
+--- a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/ECModBusEventsHandler.java
++++ b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/ECModBusEventsHandler.java
+@@ -1,21 +1,16 @@
+ package dev.corgitaco.enhancedcelestials.neoforge;
+ 
+-import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.api.EnhancedCelestialsRegistry;
+ import dev.corgitaco.enhancedcelestials.api.lunarevent.LunarDimensionSettings;
+ import dev.corgitaco.enhancedcelestials.api.lunarevent.LunarEvent;
+ import dev.corgitaco.enhancedcelestials.api.lunarevent.LunarEventProbabilities;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
++import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+ 
+-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, modid = EnhancedCelestials.MOD_ID)
+ public class ECModBusEventsHandler {
+ 
+-    @SubscribeEvent
+-    public static void registerDatapack(DataPackRegistryEvent.NewRegistry event) {
+-        event.dataPackRegistry(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY, LunarEvent.DIRECT_CODEC, LunarEvent.DIRECT_CODEC);
+-        event.dataPackRegistry(EnhancedCelestialsRegistry.LUNAR_DIMENSION_SETTINGS_KEY, LunarDimensionSettings.CODEC, LunarDimensionSettings.CODEC);
+-        event.dataPackRegistry(EnhancedCelestialsRegistry.LUNAR_EVENT_PROBABILITIES_KEY, LunarEventProbabilities.CODEC, LunarEventProbabilities.CODEC);
++    public static void registerDatapack(NewDatapackRegistryEvent event) {
++        event.worldRegistry(EnhancedCelestialsRegistry.LUNAR_EVENT_KEY, LunarEvent.DIRECT_CODEC, LunarEvent.DIRECT_CODEC);
++        event.worldRegistry(EnhancedCelestialsRegistry.LUNAR_DIMENSION_SETTINGS_KEY, LunarDimensionSettings.CODEC, LunarDimensionSettings.CODEC);
++        event.worldRegistry(EnhancedCelestialsRegistry.LUNAR_EVENT_PROBABILITIES_KEY, LunarEventProbabilities.CODEC, LunarEventProbabilities.CODEC);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/EnhancedCelestialsNeoForge.java b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/EnhancedCelestialsNeoForge.java
+index 78404e4..398b86c 100644
+--- a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/EnhancedCelestialsNeoForge.java
++++ b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/EnhancedCelestialsNeoForge.java
+@@ -1,12 +1,22 @@
+ package dev.corgitaco.enhancedcelestials.neoforge;
+ 
++import com.mojang.brigadier.CommandDispatcher;
++import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.core.ECRegistries;
+ import dev.corgitaco.enhancedcelestials.neoforge.platform.NeoForgeRegistrationService;
++import dev.corgitaco.enhancedcelestials.server.commands.LunarForecastCommand;
++import dev.corgitaco.enhancedcelestials.server.commands.SetLunarEventCommand;
++import net.minecraft.commands.CommandSourceStack;
++import net.minecraft.commands.Commands;
++import net.minecraft.server.permissions.PermissionCheck;
++import net.minecraft.server.permissions.Permissions;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
++import net.neoforged.neoforge.common.NeoForge;
++import net.neoforged.neoforge.event.RegisterCommandsEvent;
++import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+ 
+ /**
+  * Main class for the mod on the NeoForge platform.
+@@ -16,11 +26,32 @@ public class EnhancedCelestialsNeoForge {
+     public EnhancedCelestialsNeoForge(final IEventBus bus) {
+         ECRegistries.loadClasses();
+         bus.addListener(this::commonSetup);
+-        bus.<DataPackRegistryEvent.NewRegistry>addListener(event -> NeoForgeRegistrationService.DATAPACK_REGISTRIES.forEach(newRegistryConsumer -> newRegistryConsumer.accept(event)));
++        bus.addListener(ECModBusEventsHandler::registerDatapack);
++        bus.<NewDatapackRegistryEvent>addListener(event -> NeoForgeRegistrationService.DATAPACK_REGISTRIES.forEach(newRegistryConsumer -> newRegistryConsumer.accept(event)));
+         NeoForgeRegistrationService.CACHED.values().forEach(deferredRegister -> deferredRegister.register(bus));
++        NeoForge.EVENT_BUS.addListener(this::registerCommands);
+     }
+ 
+     private void commonSetup(FMLCommonSetupEvent event) {
+         EnhancedCelestials.commonSetup();
+     }
++
++    private void registerCommands(RegisterCommandsEvent event) {
++        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
++        PermissionCheck.Require gamemaster = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
++
++        LiteralArgumentBuilder<CommandSourceStack> main = Commands.literal(EnhancedCelestials.MOD_ID)
++                .requires(Commands.hasPermission(gamemaster));
++        main.then(SetLunarEventCommand.register(dispatcher));
++        main.then(LunarForecastCommand.register(dispatcher));
++        dispatcher.register(main);
++
++        LiteralArgumentBuilder<CommandSourceStack> ecAlias = Commands.literal("ec")
++                .requires(Commands.hasPermission(gamemaster));
++        ecAlias.then(SetLunarEventCommand.register(dispatcher));
++        ecAlias.then(LunarForecastCommand.register(dispatcher));
++        dispatcher.register(ecAlias);
++
++        EnhancedCelestials.LOGGER.debug("Registered Enhanced Celestial Commands!");
++    }
+ }
+diff --git a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/client/ECNeoForgeClientEvents.java b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/client/ECNeoForgeClientEvents.java
+index 5dc9e70..90f45ea 100644
+--- a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/client/ECNeoForgeClientEvents.java
++++ b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/client/ECNeoForgeClientEvents.java
+@@ -3,26 +3,29 @@ package dev.corgitaco.enhancedcelestials.neoforge.client;
+ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.client.EC2AnnouncementTrigger;
+ import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.fml.common.Mod;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+ import net.neoforged.neoforge.client.event.ClientTickEvent;
++import net.neoforged.neoforge.common.NeoForge;
+ 
+-@EventBusSubscriber(bus = EventBusSubscriber.Bus.GAME, modid = EnhancedCelestials.MOD_ID, value = Dist.CLIENT)
++@Mod(value = EnhancedCelestials.MOD_ID, dist = Dist.CLIENT)
+ public class ECNeoForgeClientEvents {
+ 
+-    @SubscribeEvent
+-    public static void onLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
++    public ECNeoForgeClientEvents() {
++        NeoForge.EVENT_BUS.addListener(this::onLoggedIn);
++        NeoForge.EVENT_BUS.addListener(this::onLoggedOut);
++        NeoForge.EVENT_BUS.addListener(this::onClientTick);
++    }
++
++    public void onLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+         EC2AnnouncementTrigger.onLogin();
+     }
+ 
+-    @SubscribeEvent
+-    public static void onLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
++    public void onLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+         EC2AnnouncementTrigger.onDisconnect();
+     }
+ 
+-    @SubscribeEvent
+-    public static void onClientTick(ClientTickEvent.Post event) {
++    public void onClientTick(ClientTickEvent.Post event) {
+         EC2AnnouncementTrigger.onClientTick();
+     }
+ }
+diff --git a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/ForgePlatformHelper.java b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/ForgePlatformHelper.java
+index 8bba0fd..cda85ce 100644
+--- a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/ForgePlatformHelper.java
++++ b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/ForgePlatformHelper.java
+@@ -1,6 +1,5 @@
+ package dev.corgitaco.enhancedcelestials.neoforge.platform;
+ 
+-import com.google.auto.service.AutoService;
+ import dev.corgitaco.enhancedcelestials.platform.services.IPlatformHelper;
+ import net.neoforged.fml.ModList;
+ import net.neoforged.fml.loading.FMLLoader;
+@@ -8,7 +7,6 @@ import net.neoforged.fml.loading.FMLPaths;
+ 
+ import java.nio.file.Path;
+ 
+-@AutoService(IPlatformHelper.class)
+ public class ForgePlatformHelper implements IPlatformHelper {
+ 
+     @Override
+@@ -23,7 +21,8 @@ public class ForgePlatformHelper implements IPlatformHelper {
+ 
+     @Override
+     public boolean isDevelopmentEnvironment() {
+-        return !FMLLoader.isProduction();
++        FMLLoader loader = FMLLoader.getCurrentOrNull();
++        return loader != null && !loader.isProduction();
+     }
+ 
+     @Override
+diff --git a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/NeoForgeRegistrationService.java b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/NeoForgeRegistrationService.java
+index 54aa5b6..d18c70d 100644
+--- a/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/NeoForgeRegistrationService.java
++++ b/NeoForge/src/main/java/dev/corgitaco/enhancedcelestials/neoforge/platform/NeoForgeRegistrationService.java
+@@ -1,14 +1,13 @@
+ package dev.corgitaco.enhancedcelestials.neoforge.platform;
+ 
+-import com.google.auto.service.AutoService;
+ import com.mojang.serialization.Codec;
+ import dev.corgitaco.enhancedcelestials.EnhancedCelestials;
+ import dev.corgitaco.enhancedcelestials.platform.services.RegistrationService;
+ import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+ import net.minecraft.core.Registry;
+ import net.minecraft.resources.ResourceKey;
+-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+ import net.neoforged.neoforge.registries.DeferredRegister;
++import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+ import net.neoforged.neoforge.registries.RegistryBuilder;
+ 
+ import java.util.ArrayList;
+@@ -17,26 +16,26 @@ import java.util.Map;
+ import java.util.function.Consumer;
+ import java.util.function.Supplier;
+ 
+-@AutoService(RegistrationService.class)
+ public class NeoForgeRegistrationService implements RegistrationService {
+ 
+-    public static final List<Consumer<DataPackRegistryEvent.NewRegistry>> DATAPACK_REGISTRIES = new ArrayList<>();
+-
+-    public static final Map<ResourceKey<?>, DeferredRegister> CACHED = new Reference2ObjectOpenHashMap<>();
++    public static final List<Consumer<NewDatapackRegistryEvent>> DATAPACK_REGISTRIES = new ArrayList<>();
+ 
++    public static final Map<ResourceKey<?>, DeferredRegister<?>> CACHED = new Reference2ObjectOpenHashMap<>();
+ 
+     @Override
+     public <T> Registry<T> createSimpleBuiltin(ResourceKey<Registry<T>> registryKey) {
+-       return new RegistryBuilder<>(registryKey).sync(true).create();
++        return new RegistryBuilder<>(registryKey).sync(true).create();
+     }
+ 
++    @SuppressWarnings({"rawtypes", "unchecked"})
+     @Override
+     public <T> Supplier<T> register(Registry<T> registry, String location, Supplier<T> value) {
+-        return CACHED.computeIfAbsent(registry.key(), key -> DeferredRegister.create(registry.key().location(), EnhancedCelestials.MOD_ID)).register(location, value);
++        DeferredRegister dr = CACHED.computeIfAbsent(registry.key(), key -> DeferredRegister.create(registry.key(), EnhancedCelestials.MOD_ID));
++        return dr.register(location, value);
+     }
+ 
+     @Override
+     public <T> void registerDatapackRegistry(ResourceKey<Registry<T>> key, Supplier<Codec<T>> codec) {
+-        DATAPACK_REGISTRIES.add(newRegistry -> newRegistry.dataPackRegistry(key, codec.get()));
++        DATAPACK_REGISTRIES.add(newRegistry -> newRegistry.worldRegistry(key, codec.get()));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/NeoForge/src/main/resources/META-INF/accesstransformer.cfg b/NeoForge/src/main/resources/META-INF/accesstransformer.cfg
+new file mode 100644
+index 0000000..338b067
+--- /dev/null
++++ b/NeoForge/src/main/resources/META-INF/accesstransformer.cfg
+@@ -0,0 +1,8 @@
++public net.minecraft.world.level.LocalMobCapCalculator$MobCounts
++public net.minecraft.world.level.biome.MobSpawnSettings <init>(Ljava/util/Map;Ljava/util/Map;)V
++public net.minecraft.world.level.LocalMobCapCalculator chunkMap
++public net.minecraft.server.level.ChunkMap level
++public net.minecraft.world.level.LocalMobCapCalculator$MobCounts counts
++public net.minecraft.world.level.biome.MobSpawnSettings spawnsByCategory
++public net.minecraft.world.level.NaturalSpawner MAGIC_NUMBER
++public net.minecraft.world.level.biome.MobSpawnSettings mobSpawnCosts
+diff --git a/NeoForge/src/main/resources/META-INF/neoforge.mods.toml b/NeoForge/src/main/resources/META-INF/neoforge.mods.toml
+index 250ed68..6287d9a 100644
+--- a/NeoForge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/NeoForge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,48 +1,46 @@
+ modLoader = "javafml"
+ loaderVersion = "[4,)"
+-license = "Source code and binaries fall under LGPLv3."
+-issueTrackerURL = "https://github.com/CorgiTaco/Enhanced-Celestials/issues"
++license = "LGPL-3.0-only"
++issueTrackerURL = "https://github.com/CorgiTaco-MC/Enhanced-Celestials/issues"
++
+ [[mods]]
+ modId = "enhancedcelestials"
+-version = "${version}" #mandatory
+-displayName = "Enhanced Celestials" #mandatory
+-displayURL = "https://github.com/CorgiTaco/Enhanced-Celestials" #optional
+-#logoFile = "assets/corgilib/corgilib.png" #optional
++version = "${version}"
++displayName = "Enhanced Celestials"
++displayURL = "https://github.com/CorgiTaco-MC/Enhanced-Celestials"
+ authors = "Corgi Taco"
+ credits = "Joseph T. McQuigg (JT122406), LudoCrypt - Ambient sounds"
+ description = '''
+ A minecraft mod adding new Lunar Events!
+ '''
+-# A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
+-[[dependencies.enhancedcelestials]] #optional
+-modId = "neoforge" #mandatory
+-type = "required"#mandatory
+-versionRange = "[21,)" #mandatory
++
++[[dependencies.enhancedcelestials]]
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.enhancedcelestials]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[1.21.0,)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.enhancedcelestials]]
+ modId = "corgilib"
+ type = "required"
+-versionRange = "[5.0.0.9,)"
++versionRange = "[9.0.0,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.enhancedcelestials]]
+ modId = "dataanchor"
+ type = "required"
+-versionRange = "[2.0.0.3,)"
++versionRange = "[6.0.0,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[mixins]]
+ config = "enhancedcelestials.mixins.json"
+-[[mixins]]
+-config = "enhancedcelestials.neoforge.mixins.json"
+\ No newline at end of file
+diff --git a/NeoForge/src/main/resources/META-INF/services/dev.corgitaco.enhancedcelestials.platform.services.IPlatformHelper b/NeoForge/src/main/resources/META-INF/services/dev.corgitaco.enhancedcelestials.platform.services.IPlatformHelper
+new file mode 100644
+index 0000000..43b14bf
+--- /dev/null
++++ b/NeoForge/src/main/resources/META-INF/services/dev.corgitaco.enhancedcelestials.platform.services.IPlatformHelper
+@@ -0,0 +1 @@
++dev.corgitaco.enhancedcelestials.neoforge.platform.ForgePlatformHelper
+diff --git a/NeoForge/src/main/resources/META-INF/services/dev.corgitaco.enhancedcelestials.platform.services.RegistrationService b/NeoForge/src/main/resources/META-INF/services/dev.corgitaco.enhancedcelestials.platform.services.RegistrationService
+new file mode 100644
+index 0000000..fb4651f
+--- /dev/null
++++ b/NeoForge/src/main/resources/META-INF/services/dev.corgitaco.enhancedcelestials.platform.services.RegistrationService
+@@ -0,0 +1 @@
++dev.corgitaco.enhancedcelestials.neoforge.platform.NeoForgeRegistrationService
+diff --git a/NeoForge/src/main/resources/pack.mcmeta b/NeoForge/src/main/resources/pack.mcmeta
+index dc8bf45..bac81a0 100644
+--- a/NeoForge/src/main/resources/pack.mcmeta
++++ b/NeoForge/src/main/resources/pack.mcmeta
+@@ -1,6 +1,6 @@
+ {
+   "pack": {
+     "description": "Enhanced Celestials",
+-    "pack_format": 34
++    "pack_format": 104
+   }
+ }
+diff --git a/build.gradle.kts b/build.gradle.kts
+index 6431c34..f84677a 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -1,87 +1,9 @@
+-import net.fabricmc.loom.api.LoomGradleExtensionAPI
+-
+ plugins {
+-    id("architectury-plugin") version "3.4-SNAPSHOT"
+-    id("dev.architectury.loom") version "1.10-SNAPSHOT" apply false
+-    id("com.gradleup.shadow") version "8.3.8" apply false
++    id("net.neoforged.moddev") version "2.0.150" apply false
+     java
+-    idea
+-    `maven-publish`
+ }
+ 
+-val minecraftVersion = project.properties["minecraft_version"] as String
+-architectury.minecraft = minecraftVersion
+-
+ allprojects {
+     version = project.properties["mod_version"] as String
+     group = project.properties["maven_group"] as String
+ }
+-
+-subprojects {
+-    apply(plugin = "dev.architectury.loom")
+-    apply(plugin = "architectury-plugin")
+-    apply(plugin = "maven-publish")
+-
+-    base.archivesName.set(project.properties["archives_base_name"] as String + "-${project.name}-$minecraftVersion")
+-
+-    val loom = project.extensions.getByName<LoomGradleExtensionAPI>("loom")
+-    loom.silentMojangMappingsLicense()
+-
+-    repositories {
+-        mavenCentral()
+-        mavenLocal()
+-        maven ("https://jitpack.io/")
+-        maven("https://maven.parchmentmc.org")
+-        maven("https://maven.fabricmc.net/")
+-        maven("https://maven.minecraftforge.net/")
+-        maven("https://maven.neoforged.net/releases/")
+-        maven("https://maven.jt-dev.tech/releases")
+-        maven("https://maven.jt-dev.tech/snapshots")
+-        maven("https://api.modrinth.com/maven")
+-    }
+-
+-    @Suppress("UnstableApiUsage")
+-    dependencies {
+-        "minecraft"("com.mojang:minecraft:$minecraftVersion")
+-        "mappings"(loom.layered{
+-            officialMojangMappings()
+-            parchment("org.parchmentmc.data:parchment-1.21:${project.properties["parchment"]}@zip")
+-        })
+-
+-        compileOnly("org.jetbrains:annotations:26.0.1")
+-        compileOnly("com.google.auto.service:auto-service:1.1.1")
+-        annotationProcessor("com.google.auto.service:auto-service:1.1.1")
+-    }
+-
+-    java {
+-        withSourcesJar()
+-
+-        sourceCompatibility = JavaVersion.VERSION_21
+-        targetCompatibility = JavaVersion.VERSION_21
+-    }
+-
+-    tasks.withType<JavaCompile>().configureEach {
+-        options.release.set(21)
+-    }
+-
+-    publishing {
+-        publications.create<MavenPublication>("mavenJava") {
+-            artifactId = base.archivesName.get()
+-            from(components["java"])
+-        }
+-
+-        repositories {
+-            mavenLocal()
+-            maven {
+-                val releasesRepoUrl = "https://maven.jt-dev.tech/releases"
+-                val snapshotsRepoUrl = "https://maven.jt-dev.tech/snapshots"
+-                url = uri(if (project.version.toString().endsWith("SNAPSHOT") || project.version.toString().startsWith("0")) snapshotsRepoUrl else releasesRepoUrl)
+-                name = "JTDev-Maven-Repository"
+-                credentials {
+-                    username = project.properties["repoLogin"]?.toString()
+-                    password = project.properties["repoPassword"]?.toString()
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/gradle.properties b/gradle.properties
+index faf217b..7fde0d8 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,19 +1,12 @@
+ org.gradle.jvmargs=-Xmx3G
+ 
+-minecraft_version=1.21.1
++minecraft_version=26.4
+ 
+ archives_base_name=Enhanced-Celestials
+-mod_version=6.0.2.6
++mod_version=6.0.2.6+26.4
+ maven_group=dev.corgitaco.enhancedcelestials
+ 
+-fabric_loader_version=0.17.0
+-fabric_api_version=0.116.4
+-
+-forge_version=52.1.3
+-
+-neoforge_version=21.1.197
+-
+-parchment=2024.07.28
++neoforge_version=26.4.0.32-beta
+ 
+ # Upload Settings
+ curseforge_id=438447
+@@ -24,15 +17,9 @@ mod_name=Enhanced_Celestials
+ mod_author=Corgi Taco
+ mod_id=enhancedcelestials
+ 
+-# CorgiLib
+-corgilib_version=5.0.0.9
+-data_anchor_version=2.0.0.13
+-
+-# Other Mods
+-sodium_version = mc1.21.1-0.6.1-fabric
+-iris_version = 1.8.1+1.21.1-fabric
+-
+-loom.ignoreDependencyLoomVersionValidation=true
++# CorgiLib / Data Anchor
++corgilib_version=9.0.0.1
++data_anchor_version=6.0.0.2
+ 
+ # Gradle
+ org.gradle.daemon=false
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index d4081da..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 97cd2c9..3d17452 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -1,21 +1,11 @@
+-pluginManagement.repositories {
+-    maven("https://maven.fabricmc.net/")
+-    maven("https://maven.architectury.dev/")
+-    maven("https://maven.minecraftforge.net/")
+-    maven("https://maven.neoforged.net/releases/")
+-    maven("https://maven.firstdarkdev.xyz/releases")
+-    gradlePluginPortal()
++pluginManagement {
++    repositories {
++        maven("https://maven.neoforged.net/releases/")
++        mavenCentral()
++        gradlePluginPortal()
++    }
+ }
+ 
+-plugins {
+-    id("com.gradle.develocity") version("3.18.1")
+-}
+-
+-develocity.buildScan {
+-    termsOfUseUrl = "https://gradle.com/terms-of-service"
+-    termsOfUseAgree = "yes"
+-}
+-
+-include("Common", "Fabric", "Forge", "NeoForge")
++include("NeoForge")
+ 
+ rootProject.name = "Enhanced Celestials"
