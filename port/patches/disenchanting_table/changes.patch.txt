@@ -1,0 +1,663 @@
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/client/gui/screens/inventory/DisEnchantingTableScreen.java b/common/src/main/java/com/cursee/disenchanting_table/client/gui/screens/inventory/DisEnchantingTableScreen.java
+index 083dc8b..41eb9ca 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/client/gui/screens/inventory/DisEnchantingTableScreen.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/client/gui/screens/inventory/DisEnchantingTableScreen.java
+@@ -7,13 +7,13 @@ import com.cursee.disenchanting_table.core.world.block.entity.function.DisEnchan
+ import com.cursee.disenchanting_table.core.world.inventory.DisEnchantingTableMenu;
+ import com.cursee.disenchanting_table.platform.Services;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.PlainTextButton;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Inventory;
+ 
+ public class DisEnchantingTableScreen extends AbstractContainerScreen<DisEnchantingTableMenu> {
+@@ -21,7 +21,7 @@ public class DisEnchantingTableScreen extends AbstractContainerScreen<DisEnchant
+     private static final Component MANUAL_MODE_TEXT = Component.translatable("text.disenchanting_table.manual_mode");
+     private static final Component AUTOMATIC_MODE_TEXT = Component.translatable("text.disenchanting_table.automatic_mode");
+ 
+-    public static final ResourceLocation BACKGROUND = DisEnchantingTable.identifier("textures/gui/container/disenchanting_table.png");
++    public static final Identifier BACKGROUND = DisEnchantingTable.identifier("textures/gui/container/disenchanting_table.png");
+ 
+     boolean automatic = false;
+     PlainTextButton toggleButton;
+@@ -29,8 +29,6 @@ public class DisEnchantingTableScreen extends AbstractContainerScreen<DisEnchant
+     public DisEnchantingTableScreen(DisEnchantingTableMenu menu, Inventory playerInventory, Component title) {
+         super(menu, playerInventory, title);
+ 
+-        this.font = Minecraft.getInstance().font;
+-
+         if (Services.PLATFORM.isDevelopmentEnvironment()) this.createToggleButton();
+     }
+ 
+@@ -69,28 +67,25 @@ public class DisEnchantingTableScreen extends AbstractContainerScreen<DisEnchant
+     }
+ 
+     @Override
+-    public void resize(Minecraft minecraft, int width, int height) {
+-        super.resize(minecraft, width, height);
++    public void resize(int width, int height) {
++        super.resize(width, height);
+         this.init(); // reposition labels
+     }
+ 
+     @Override
+-    protected void renderBg(GuiGraphics guiGraphics, float v, int mouseX, int mouseY) {
++    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++        super.extractBackground(guiGraphics);
+         int i = (this.width - this.imageWidth) / 2;
+         int j = (this.height - this.imageHeight) / 2;
+ 
+-
+-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
++        guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+ 
+         if (DisEnchantingTableClient.render_experience_cost && !DisEnchantingStrategy.hasEnoughExperience(Minecraft.getInstance().player)) {
+-            int textPadding = 4;
+             int xStart = this.leftPos + 45;
+             int yStart = this.topPos + 72;
+             Component text = Component.literal("Insufficient Experience!");
+             guiGraphics.fill(xStart, yStart, xStart + this.font.width(text) + 4, yStart + 11, -12242305);
+-            guiGraphics.drawString(this.font, text, xStart + 2, yStart + 2, -40864);
++            guiGraphics.text(this.font, text, xStart + 2, yStart + 2, -40864);
+         }
+-
+-        renderTooltip(guiGraphics, mouseX, mouseY);
+     }
+ }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/client/renderer/blockentity/DisEnchantingTableRenderer.java b/common/src/main/java/com/cursee/disenchanting_table/client/renderer/blockentity/DisEnchantingTableRenderer.java
+index 9ea5d5d..6857548 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/client/renderer/blockentity/DisEnchantingTableRenderer.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/client/renderer/blockentity/DisEnchantingTableRenderer.java
+@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+ import net.minecraft.client.renderer.item.ItemModelResolver;
+ import net.minecraft.client.renderer.item.ItemStackRenderState;
+-import net.minecraft.client.renderer.state.CameraRenderState;
++import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+ import net.minecraft.core.Direction;
+ import net.minecraft.world.entity.ItemOwner;
+@@ -99,8 +99,8 @@ public class DisEnchantingTableRenderer implements BlockEntityRenderer<DisEnchan
+             poseStack.scale(0.5F, 0.5F, 0.5F);
+             // Direction facing = (Direction)table.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+             Direction facing = Direction.from2DDataValue((direction.get2DDataValue()) % 4);
+-            poseStack.mulPose(Axis.YP.rotationDegrees(facing != Direction.EAST && facing != Direction.WEST ? facing.getOpposite().toYRot() : facing.toYRot()));
+-            poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
++            poseStack.rotateDegrees(Axis.YP, facing != Direction.EAST && facing != Direction.WEST ? facing.getOpposite().toYRot() : facing.toYRot());
++            poseStack.rotateDegrees(Axis.XP, 90.0F);
+ 
+             itemStackRenderState.submit(poseStack, submitNodeCollector, campfireRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+ 
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlockEntities.java b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlockEntities.java
+index 04e2aa5..fe4c782 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlockEntities.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlockEntities.java
+@@ -4,7 +4,7 @@ import com.cursee.disenchanting_table.Constants;
+ import com.cursee.disenchanting_table.DisEnchantingTable;
+ import com.cursee.disenchanting_table.core.world.block.entity.DisEnchantingTableBlockEntity;
+ import com.cursee.disenchanting_table.platform.Services;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ 
+ import java.util.function.BiConsumer;
+@@ -13,7 +13,7 @@ public class ModBlockEntities {
+ 
+     public static final BlockEntityType<DisEnchantingTableBlockEntity> DISENCHANTING_TABLE = Services.PLATFORM.blockEntityType(DisEnchantingTableBlockEntity::new, ModBlocks.DISENCHANTING_TABLE);
+ 
+-    public static void register(BiConsumer<BlockEntityType<?>, ResourceLocation> consumer) {
++    public static void register(BiConsumer<BlockEntityType<?>, Identifier> consumer) {
+         consumer.accept(DISENCHANTING_TABLE, DisEnchantingTable.identifier(Constants.MOD_ID));
+     }
+ }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlocks.java b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlocks.java
+index 5d9baad..bba29d5 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlocks.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModBlocks.java
+@@ -5,7 +5,7 @@ import com.cursee.disenchanting_table.DisEnchantingTable;
+ import com.cursee.disenchanting_table.core.world.block.DisEnchantingTableBlock;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+@@ -17,7 +17,7 @@ public class ModBlocks {
+ 
+     public static final Block DISENCHANTING_TABLE = new DisEnchantingTableBlock();
+ 
+-    public static void register(BiConsumer<Block, ResourceLocation> consumer) {
++    public static void register(BiConsumer<Block, Identifier> consumer) {
+         consumer.accept(DISENCHANTING_TABLE, DisEnchantingTable.identifier(Constants.MOD_ID));
+     }
+ }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModEntities.java b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModEntities.java
+index f48fd27..4de20af 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModEntities.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModEntities.java
+@@ -1,13 +1,13 @@
+ package com.cursee.disenchanting_table.core.registry;
+ 
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.EntityType;
+ 
+ import java.util.function.BiConsumer;
+ 
+ public class ModEntities {
+ 
+-    public static void register(BiConsumer<EntityType<?>, ResourceLocation> consumer) {
++    public static void register(BiConsumer<EntityType<?>, Identifier> consumer) {
+ 
+     }
+ }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModItems.java b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModItems.java
+index 0a98bbc..32c8439 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModItems.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModItems.java
+@@ -4,7 +4,7 @@ import com.cursee.disenchanting_table.Constants;
+ import com.cursee.disenchanting_table.DisEnchantingTable;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ 
+@@ -14,7 +14,7 @@ public class ModItems {
+ 
+     public static final Item DISENCHANTING_TABLE = new BlockItem(ModBlocks.DISENCHANTING_TABLE, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, DisEnchantingTable.identifier(Constants.MOD_ID))));
+ 
+-    public static void register(BiConsumer<Item, ResourceLocation> consumer) {
++    public static void register(BiConsumer<Item, Identifier> consumer) {
+         consumer.accept(DISENCHANTING_TABLE, DisEnchantingTable.identifier(Constants.MOD_ID));
+     }
+ }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModMenus.java b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModMenus.java
+index f273ea7..820ef05 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModMenus.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModMenus.java
+@@ -5,7 +5,7 @@ import com.cursee.disenchanting_table.DisEnchantingTable;
+ import com.cursee.disenchanting_table.core.world.inventory.DisEnchantingMenu;
+ import com.cursee.disenchanting_table.core.world.inventory.DisEnchantingTableMenu;
+ import com.cursee.disenchanting_table.platform.Services;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.flag.FeatureFlagSet;
+ import net.minecraft.world.flag.FeatureFlags;
+ import net.minecraft.world.inventory.MenuType;
+@@ -17,7 +17,7 @@ public class ModMenus {
+     public static final MenuType<DisEnchantingMenu> DISENCHANTING_MENU = Services.PLATFORM.menuType(DisEnchantingMenu::new, FeatureFlags.VANILLA_SET);
+     public static final MenuType<DisEnchantingTableMenu> DISENCHANTING_TABLE = Services.PLATFORM.menuType(DisEnchantingTableMenu::new, FeatureFlags.VANILLA_SET);
+ 
+-    public static void register(BiConsumer<MenuType<?>, ResourceLocation> consumer) {
++    public static void register(BiConsumer<MenuType<?>, Identifier> consumer) {
+         consumer.accept(DISENCHANTING_MENU, DisEnchantingTable.identifier("disenchanting_menu"));
+         consumer.accept(DISENCHANTING_TABLE, DisEnchantingTable.identifier(Constants.MOD_ID));
+     }
+diff --git a/neoforge/src/main/java/com/cursee/disenchanting_table/core/registry/ModRegistryNeoForge.java b/neoforge/src/main/java/com/cursee/disenchanting_table/core/registry/ModRegistryNeoForge.java
+index 5034b73..5fe3f3c 100644
+--- a/neoforge/src/main/java/com/cursee/disenchanting_table/core/registry/ModRegistryNeoForge.java
++++ b/neoforge/src/main/java/com/cursee/disenchanting_table/core/registry/ModRegistryNeoForge.java
+@@ -4,7 +4,7 @@ import com.cursee.disenchanting_table.DisEnchantingTableNeoForge;
+ import net.minecraft.core.Registry;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ import java.util.function.BiConsumer;
+@@ -21,7 +21,7 @@ public class ModRegistryNeoForge {
+         bind(Registries.CREATIVE_MODE_TAB, ModTabs::register);
+     }
+ 
+-    public static <T> void bind(ResourceKey<Registry<T>> registry, Consumer<BiConsumer<T, ResourceLocation>> source) {
++    public static <T> void bind(ResourceKey<Registry<T>> registry, Consumer<BiConsumer<T, Identifier>> source) {
+         DisEnchantingTableNeoForge.eventBus.addListener((Consumer<RegisterEvent>) event -> {
+             if (registry.equals(event.getRegistryKey())) {
+                 source.accept((t, rl) -> event.register(registry, rl, () -> t));
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModTabs.java b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModTabs.java
+index 4fad031..2b3d9b2 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModTabs.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/registry/ModTabs.java
+@@ -4,7 +4,7 @@ import com.cursee.disenchanting_table.Constants;
+ import com.cursee.disenchanting_table.DisEnchantingTable;
+ import com.cursee.disenchanting_table.platform.Services;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.ItemStack;
+ 
+@@ -18,7 +18,7 @@ public class ModTabs {
+             .displayItems((itemDisplayParameters, output) -> output.accept(ModItems.DISENCHANTING_TABLE))
+             .build();
+ 
+-    public static void register(BiConsumer<CreativeModeTab, ResourceLocation> consumer) {
++    public static void register(BiConsumer<CreativeModeTab, Identifier> consumer) {
+         consumer.accept(DISENCHANTING_TABLE, DisEnchantingTable.identifier(Constants.MOD_ID));
+     }
+ }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/util/S2CBlockEntityUpdatePacket.java b/common/src/main/java/com/cursee/disenchanting_table/core/util/S2CBlockEntityUpdatePacket.java
+index 28b1477..e035e81 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/util/S2CBlockEntityUpdatePacket.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/util/S2CBlockEntityUpdatePacket.java
+@@ -14,7 +14,7 @@ public final class S2CBlockEntityUpdatePacket {
+       Packet<?> packet = blockEntity.getUpdatePacket();
+       if (packet != null) {
+         BlockPos pos = blockEntity.getBlockPos();
+-        level.getChunkSource().chunkMap.getPlayers(new ChunkPos(pos), false).forEach((e) -> e.connection.send(packet));
++        level.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(pos), false).forEach((e) -> e.connection.send(packet));
+       }
+     }
+   }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/DisEnchantingTableBlockEntity.java b/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/DisEnchantingTableBlockEntity.java
+index 9be2bed..0c81dd6 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/DisEnchantingTableBlockEntity.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/DisEnchantingTableBlockEntity.java
+@@ -68,6 +68,12 @@ public class DisEnchantingTableBlockEntity extends ExposedSimpleInventoryBlockEn
+ 
+     protected SimpleContainer createItemHandlerInstance() {
+         return new SimpleContainer(this.inventorySize()) {
++            @Override
++            public void setChanged() {
++                super.setChanged();
++                DisEnchantingTableBlockEntity.this.setChanged();
++            }
++
+             public boolean canPlaceItem(int slot, ItemStack stack) {
+                 if (!DisEnchantingStrategy.automaticModeEnabled()) {
+                     return false;
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/ModBlockEntity.java b/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/ModBlockEntity.java
+index 851eab8..bcb91b2 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/ModBlockEntity.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/ModBlockEntity.java
+@@ -2,7 +2,7 @@ package com.cursee.disenchanting_table.core.world.block.entity.util;
+ 
+ import com.mojang.logging.LogUtils;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.protocol.Packet;
+ import net.minecraft.network.protocol.game.ClientGamePacketListener;
+@@ -48,7 +48,7 @@ public abstract class ModBlockEntity extends BlockEntity {
+     }
+ 
+     @Override
+-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
++    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+ 
+         CompoundTag tag;
+ 
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/SimpleInventoryBlockEntity.java b/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/SimpleInventoryBlockEntity.java
+index b346861..2b2144f 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/SimpleInventoryBlockEntity.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/world/block/entity/util/SimpleInventoryBlockEntity.java
+@@ -20,7 +20,6 @@ public abstract class SimpleInventoryBlockEntity extends ModBlockEntity implemen
+     public SimpleInventoryBlockEntity(BlockEntityType<? extends BlockEntity> type, BlockPos pos, BlockState state) {
+         super(type, pos, state);
+         this.itemHandler = createItemHandlerInstance();
+-        this.itemHandler.addListener(container -> setChanged());
+     }
+ 
+     public abstract int inventorySize();
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/core/world/inventory/DisEnchantingTableMenu.java b/common/src/main/java/com/cursee/disenchanting_table/core/world/inventory/DisEnchantingTableMenu.java
+index 227d1ef..7150e1e 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/core/world/inventory/DisEnchantingTableMenu.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/core/world/inventory/DisEnchantingTableMenu.java
+@@ -34,17 +34,17 @@ public class DisEnchantingTableMenu extends AbstractContainerMenu implements IDi
+     checkContainerDataCount(containerData, 1);
+     this.container = container;
+     this.containerData = containerData;
+-    this.addSlot(new Slot(this.container, 0, 27, 47) {
++    this.addSlot(new Slot(this.container, 0, 27, 47, Slot.Section.INPUT) {
+       public boolean mayPlace(ItemStack stack) {
+         return DisEnchantingHelper.canDisenchant(stack);
+       }
+     });
+-    this.addSlot(new Slot(this.container, 1, 76, 47) {
++    this.addSlot(new Slot(this.container, 1, 76, 47, Slot.Section.SECOND_INPUT) {
+       public boolean mayPlace(ItemStack stack) {
+         return stack.is(Items.BOOK);
+       }
+     });
+-    this.addSlot(new Slot(this.container, 2, 134, 47) {
++    this.addSlot(new Slot(this.container, 2, 134, 47, Slot.Section.RESULT) {
+       public boolean mayPlace(ItemStack stack) {
+         return false;
+       }
+@@ -52,12 +52,12 @@ public class DisEnchantingTableMenu extends AbstractContainerMenu implements IDi
+ 
+     for(int row = 0; row < 3; ++row) {
+       for(int column = 0; column < 9; ++column) {
+-        this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
++        this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18, Slot.Section.INVENTORY));
+       }
+     }
+ 
+     for(int column = 0; column < 9; ++column) {
+-      this.addSlot(new Slot(inventory, column, 8 + column * 18, 142));
++      this.addSlot(new Slot(inventory, column, 8 + column * 18, 142, Slot.Section.HOTBAR));
+     }
+ 
+   }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTable.java b/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTable.java
+index b206da8..6bc004c 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTable.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTable.java
+@@ -1,7 +1,7 @@
+ package com.cursee.disenchanting_table;
+ 
+ import com.cursee.monolib.api.common.sailing.SailingApi;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public class DisEnchantingTable {
+ 
+@@ -12,9 +12,9 @@ public class DisEnchantingTable {
+         DisEnchantingTableServer.createOrLoadConfiguration(); // pre-load configuration, so all config files exist
+     }
+ 
+-    public static ResourceLocation identifier(String path) {
++    public static Identifier identifier(String path) {
+ 
+-        return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path);
++        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, path);
+     }
+ 
+     public static void mkdirsFailed(String path) {
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClient.java b/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClient.java
+index 8951a85..3de27df 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClient.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClient.java
+@@ -1,9 +1,12 @@
+ package com.cursee.disenchanting_table;
+ 
+ import com.cursee.disenchanting_table.platform.Services;
+-import com.cursee.moandjiezana.toml.Toml;
+ 
+ import java.io.*;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.util.HashMap;
++import java.util.Map;
+ 
+ public class DisEnchantingTableClient {
+ 
+@@ -47,11 +50,48 @@ public class DisEnchantingTableClient {
+             }
+         }
+         else {
+-            Toml toml = new Toml().read(configFile);
++            Map<String, String> values = parseFlatToml(configFile);
++            render_block_particles = parseBool(values, "render_block_particles", render_block_particles);
++            render_experience_cost = parseBool(values, "render_experience_cost", render_experience_cost);
++            render_table_item = parseBool(values, "render_table_item", render_table_item);
++        }
++    }
++
++    static Map<String, String> parseFlatToml(File file) {
++        Map<String, String> map = new HashMap<>();
++        try {
++            for (String raw : Files.readAllLines(file.toPath(), StandardCharsets.UTF_8)) {
++                String line = raw.trim();
++                if (line.isEmpty() || line.startsWith("#") || line.startsWith("[")) continue;
++                int eq = line.indexOf('=');
++                if (eq <= 0) continue;
++                String key = line.substring(0, eq).trim();
++                String val = line.substring(eq + 1).trim();
++                int hash = val.indexOf('#');
++                if (hash >= 0) val = val.substring(0, hash).trim();
++                map.put(key, val);
++            }
++        } catch (IOException e) {
++            Constants.LOG.warn("Failed to read config file {}: {}", file, e.getMessage());
++        }
++        return map;
++    }
++
++    static boolean parseBool(Map<String, String> map, String key, boolean def) {
++        String v = map.get(key);
++        if (v == null) return def;
++        if ("true".equalsIgnoreCase(v)) return true;
++        if ("false".equalsIgnoreCase(v)) return false;
++        return def;
++    }
+ 
+-            render_block_particles = toml.getBoolean("render_block_particles");
+-            render_experience_cost = toml.getBoolean("render_experience_cost");
+-            render_table_item = toml.getBoolean("render_table_item");
++    static int parseInt(Map<String, String> map, String key, int def) {
++        String v = map.get(key);
++        if (v == null) return def;
++        try {
++            return Integer.parseInt(v.replace("_", ""));
++        } catch (NumberFormatException ignored) {
++            return def;
+         }
+     }
+ }
+diff --git a/neoforge/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClientNeoForge.java b/neoforge/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClientNeoForge.java
+index 17ee11a..66eb65b 100644
+--- a/neoforge/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClientNeoForge.java
++++ b/neoforge/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableClientNeoForge.java
+@@ -2,25 +2,28 @@ package com.cursee.disenchanting_table;
+ 
+ import com.cursee.disenchanting_table.client.gui.screens.inventory.DisEnchantingTableScreen;
+ import com.cursee.disenchanting_table.client.renderer.blockentity.DisEnchantingTableRenderer;
+-import com.cursee.disenchanting_table.core.registry.ModBlockEntities;
+-import com.cursee.disenchanting_table.core.registry.ModMenus;
+-import net.neoforged.bus.api.Event;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+-
+-import java.util.function.Consumer;
++import net.minecraft.core.registries.Registries;
++import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
++import net.neoforged.neoforge.registries.DeferredHolder;
+ 
+ public class DisEnchantingTableClientNeoForge {
+ 
+     public DisEnchantingTableClientNeoForge() {
++        DependentDeferredRegister.BlockEntityRenderers blockEntityRenderers =
++                DependentDeferredRegister.createBlockEntityRenderers(Constants.MOD_ID);
++        blockEntityRenderers.registerRenderer(
++                DeferredHolder.create(Registries.BLOCK_ENTITY_TYPE, DisEnchantingTable.identifier(Constants.MOD_ID)),
++                DisEnchantingTableRenderer::new
++        );
++        blockEntityRenderers.register(DisEnchantingTableNeoForge.eventBus);
+ 
+-        DisEnchantingTableNeoForge.eventBus.addListener((Consumer<EntityRenderersEvent.RegisterRenderers>) event -> {
+-            event.registerBlockEntityRenderer(ModBlockEntities.DISENCHANTING_TABLE, DisEnchantingTableRenderer::new);
+-        });
+-
+-        DisEnchantingTableNeoForge.eventBus.addListener((Consumer<RegisterMenuScreensEvent>) event -> {
+-            event.register(ModMenus.DISENCHANTING_TABLE, DisEnchantingTableScreen::new);
+-        });
++        DependentDeferredRegister.MenuScreen menuScreens =
++                DependentDeferredRegister.createMenuScreens(Constants.MOD_ID);
++        menuScreens.registerScreen(
++                DeferredHolder.create(Registries.MENU, DisEnchantingTable.identifier(Constants.MOD_ID)),
++                DisEnchantingTableScreen::new
++        );
++        menuScreens.register(DisEnchantingTableNeoForge.eventBus);
+ 
+         DisEnchantingTableClient.createOrLoadConfiguration();
+     }
+diff --git a/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableServer.java b/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableServer.java
+index e0ad6f4..07f8e88 100644
+--- a/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableServer.java
++++ b/common/src/main/java/com/cursee/disenchanting_table/DisEnchantingTableServer.java
+@@ -1,9 +1,9 @@
+ package com.cursee.disenchanting_table;
+ 
+ import com.cursee.disenchanting_table.platform.Services;
+-import com.cursee.moandjiezana.toml.Toml;
+ 
+ import java.io.*;
++import java.util.Map;
+ 
+ public class DisEnchantingTableServer {
+ 
+@@ -52,14 +52,13 @@ public class DisEnchantingTableServer {
+             }
+         }
+         else {
+-            Toml toml = new Toml().read(configFile);
+-
+-            automatic_disenchanting = toml.getBoolean("automatic_disenchanting");
+-            automatic_disenchanting_ticks = Math.toIntExact(toml.getLong("automatic_disenchanting_ticks", (long)automatic_disenchanting_ticks));
+-            resets_repair_cost = toml.getBoolean("resets_repair_cost");
+-            requires_experience = toml.getBoolean("requires_experience");
+-            uses_points = toml.getBoolean("uses_points");
+-            experience_cost = Math.toIntExact(toml.getLong("experience_cost"));
++            Map<String, String> values = DisEnchantingTableClient.parseFlatToml(configFile);
++            automatic_disenchanting = DisEnchantingTableClient.parseBool(values, "automatic_disenchanting", automatic_disenchanting);
++            automatic_disenchanting_ticks = DisEnchantingTableClient.parseInt(values, "automatic_disenchanting_ticks", automatic_disenchanting_ticks);
++            resets_repair_cost = DisEnchantingTableClient.parseBool(values, "resets_repair_cost", resets_repair_cost);
++            requires_experience = DisEnchantingTableClient.parseBool(values, "requires_experience", requires_experience);
++            uses_points = DisEnchantingTableClient.parseBool(values, "uses_points", uses_points);
++            experience_cost = DisEnchantingTableClient.parseInt(values, "experience_cost", experience_cost);
+         }
+     }
+ }
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 2eebf38..e11fa80 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,47 +1,34 @@
+-modLoader = "javafml" #mandatory
+-loaderVersion = "${neoforge_loader_version_range}" #mandatory
+-license = "${license}" # Review your options at https://choosealicense.com/.
+-#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
++modLoader = "javafml"
++loaderVersion = "${loader_version_range}"
++license = "${mod_license}"
+ 
+-[[mods]] #mandatory
+-modId = "${mod_id}" #mandatory
+-version = "${version}" #mandatory
+-displayName = "${mod_name}" #mandatory
+-#updateJSONURL="https://change.me.example.invalid/updates.json" #optional (see https://docs.neoforged.net/docs/misc/updatechecker/)
+-displayURL="https://github.com/Mods-For-Lupin" #optional (displayed in the mod UI)
+-logoFile="${mod_id}.png" #optional
+-credits="${credits}" #optional
+-authors = "${mod_author}" #optional
+-description = '''${description}''' #mandatory (Supports multiline text)
++[[mods]]
++modId = "${mod_id}"
++version = "${mod_version}"
++displayName = "${mod_name}"
++displayURL = "https://github.com/Mods-For-Lupin"
++logoFile = "${mod_id}.png"
++credits = "Thanks to Jaredlll08, Darkhax-Minecraft, Serilum, and PacifistMC."
++authors = "${mod_authors}"
++description = '''${mod_description}'''
+ 
+-[[mixins]]
+-config = "${mod_id}.mixins.json"
+-[[mixins]]
+-config = "${mod_id}.neoforge.mixins.json"
+-
+-[[dependencies.${mod_id}]] #optional
+-modId = "neoforge" #mandatory
+-type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+-versionRange = "[${neoforge_version},)" #mandatory
+-ordering = "NONE" # The order that this dependency should load in relation to your mod, required to be either 'BEFORE' or 'AFTER' if the dependency is not mandatory
+-side = "BOTH" # Side this dependency is applied on - 'BOTH', 'CLIENT' or 'SERVER'
++[[dependencies.${mod_id}]]
++modId = "neoforge"
++type = "required"
++versionRange = "${neo_version_range}"
++ordering = "NONE"
++side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+ modId = "minecraft"
+-type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
++type = "required"
+ versionRange = "${minecraft_version_range}"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+ modId = "monolib"
+-type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
++type = "required"
+ versionRange = "[3.1.0,)"
+ ordering = "BEFORE"
+ side = "BOTH"
+-
+-# Features are specific properties of the game environment, that you may want to declare you require. This example declares
+-# that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
+-# stop your mod loading on the server for example.
+-#[features.${mod_id}]
+-#openGLVersion="[3.2,)"
+\ No newline at end of file
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+new file mode 100644
+--- /dev/null
++++ b/common/src/main/resources/pack.mcmeta
+@@ -0,0 +1,7 @@
++{
++  "pack": {
++    "description": "Dis-Enchanting Table resources",
++    "min_format": 104,
++    "max_format": 129
++  }
++}
+diff --git a/common/src/main/resources/data/disenchanting_table/loot_table/blocks/disenchanting_table.json b/common/src/main/resources/data/disenchanting_table/loot_table/blocks/disenchanting_table.json
+index a3bcad8..832402d 100644
+--- a/common/src/main/resources/data/disenchanting_table/loot_table/blocks/disenchanting_table.json
++++ b/common/src/main/resources/data/disenchanting_table/loot_table/blocks/disenchanting_table.json
+@@ -2,26 +2,24 @@
+   "type": "minecraft:block",
+   "pools": [
+     {
+-      "bonus_rolls": 0.0,
+-      "conditions": [
+-        {
+-          "condition": "minecraft:survives_explosion"
+-        }
+-      ],
++      "condition": {
++        "type": "minecraft:survives_explosion"
++      },
+       "entries": [
+         {
+           "type": "minecraft:item",
+-          "functions": [
+-            {
+-              "function": "minecraft:copy_name",
+-              "source": "block_entity"
+-            }
+-          ],
++          "modifier": {
++            "type": "minecraft:copy_components",
++            "include": [
++              "minecraft:custom_name"
++            ],
++            "source": "block_entity"
++          },
+           "name": "disenchanting_table:disenchanting_table"
+         }
+       ],
+-      "rolls": 1.0
++      "rolls": 1
+     }
+   ],
+   "random_sequence": "disenchanting_table:blocks/disenchanting_table"
+-}
+\ No newline at end of file
++}
