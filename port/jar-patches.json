@@ -4919,6 +4919,12 @@
       "jars": ["Quark-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/Quark-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/Quark-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_bettercombat_null_animdata_26_4.py",
+      "jars": ["BetterCombat-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/BetterCombat-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/BetterCombat-Suite-26.4.jar"]
     }
   ],
   "old": [
