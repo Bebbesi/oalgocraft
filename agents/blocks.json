@@ -47,7 +47,7 @@
     },
     {
       "id": "core",
-      "goal": "Server-side Age progression mod (locks, JEI hiding, quest reconciliation).",
+      "goal": "Legacy 1.21.1 server-side Age progression mod (modsrc/oalgocraft-core; active MC 26.4 / Java 25 source is in port/mods-src/oalgocraft-core, owned by port-26).",
       "paths": [
         "modsrc/oalgocraft-core/"
       ],
@@ -55,7 +55,7 @@
         "ages"
       ],
       "done": [
-        "CI job 'Build oalgocraft-core and oalgocraft-client' is green",
+        "CI job 'Build oalgocraft-core and oalgocraft-client' is green (for modsrc/)",
         "behaviour changes have a unit test"
       ],
       "tests": {
@@ -70,7 +70,7 @@
     },
     {
       "id": "client",
-      "goal": "Client branding mod, title screen, UI resource pack and shader pack.",
+      "goal": "Client branding mod (legacy 1.21.1 modsrc/oalgocraft-client; active MC 26.4 / Java 25 source is in port/mods-src/oalgocraft-client, owned by port-26), title screen, UI resource pack and shader pack.",
       "paths": [
         "modsrc/oalgocraft-client/",
         "resourcepacks/",
@@ -79,7 +79,7 @@
       ],
       "depends_on": [],
       "done": [
-        "CI job 'Build oalgocraft-core and oalgocraft-client' is green",
+        "CI job 'Build oalgocraft-core and oalgocraft-client' is green (for modsrc/)",
         "UI changes checked in a running client"
       ],
       "tests": {
@@ -112,7 +112,9 @@
           "python scripts/ci_checks.py"
         ],
         "local": [
-          "python scripts/validate_ages.py"
+          "python scripts/validate_ages.py",
+          "python scripts/check_recipe_ages.py",
+          "python scripts/structure_ages.py"
         ]
       }
     },
@@ -170,6 +172,7 @@
           "python scripts/check_gear.py"
         ],
         "local": [
+          "python scripts/vanilla_reports.py",
           "python scripts/check_dimensions.py"
         ]
       }
@@ -188,8 +191,6 @@
         "scripts/fix_chemica_recipes.py",
         "scripts/patch_*",
         "scripts/scan_*",
-        "modsrc/mixin-strip/",
-        "modsrc/vulkanmod-patch/",
         "config/almostunified/"
       ],
       "depends_on": [],
@@ -236,14 +237,17 @@
       ],
       "depends_on": [],
       "done": [
-        "dotnet build succeeds"
+        "dotnet build succeeds",
+        "dotnet test succeeds"
       ],
       "tests": {
         "static": [
           "python scripts/ci_checks.py"
         ],
         "local": [
-          "dotnet build launcher/OalgoCraft.Launcher.csproj -c Release"
+          "dotnet build launcher/OalgoCraft.Launcher.csproj -c Release",
+          "dotnet test launcher/OalgoCraft.Launcher.Tests/OalgoCraft.Launcher.Tests.csproj -c Release",
+          "python -m py_compile whitelistserver/oalgo_access.py"
         ]
       }
     },
@@ -310,7 +314,8 @@
       ],
       "tests": {
         "static": [
-          "python scripts/ci_checks.py"
+          "python scripts/ci_checks.py",
+          "python -m unittest discover -s scripts -p test_jvm_flags.py"
         ],
         "local": []
       }
@@ -335,7 +340,7 @@
     },
     {
       "id": "port-26",
-      "goal": "Port of the pack to Minecraft 26.4 on its native Vulkan renderer.",
+      "goal": "Minecraft 26.4 / Java 25 port infrastructure: active mod sources in port/mods-src/ (oalgocraft-core, oalgocraft-client, fastworkbench, oalgomind, scalablelux, techoptimizer), port/patches/, port/tools/, and port/jar-patches.json on the native Vulkan renderer.",
       "paths": [
         "port/",
         "documentation/PORT_26_4.md",
@@ -345,15 +350,20 @@
         "mods"
       ],
       "done": [
-        "the 1.21.1 pack is unchanged",
+        "legacy 1.21.1 mod sources under modsrc/ remain unchanged unless explicitly requested",
         "what was tried and its result are written in documentation/PORT_26_4.md",
-        "every new or changed jar patch is in port/jar-patches.json"
+        "every new or changed jar patch is in port/jar-patches.json and python port/tools/jar_patches.py check passes",
+        "affected port/mods-src/ modules build and pass unit tests on Java 25"
       ],
       "tests": {
         "static": [
-          "python scripts/ci_checks.py"
+          "python scripts/ci_checks.py",
+          "python port/tools/jar_patches.py check"
         ],
-        "local": []
+        "local": [
+          "port\\mods-src\\oalgocraft-core\\gw.cmd jar test --no-daemon",
+          "port\\mods-src\\oalgocraft-client\\gw.cmd jar test --no-daemon"
+        ]
       }
     }
   ]
