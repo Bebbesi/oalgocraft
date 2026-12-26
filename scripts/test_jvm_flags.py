@@ -49,6 +49,13 @@ class JvmFlagsTests(unittest.TestCase):
         self.assertNotIn("-XX:AOTMode=off", jvm_flags.server_args("g1", 2, 8, major=21))
         self.assertNotIn("-XX:AOTMode=off", jvm_flags.client_args(major=21))
 
+    def test_defaults_follow_platform_java_major(self):
+        import json
+        platform = json.loads((Path(__file__).resolve().parent / "platform.json").read_text(encoding="utf-8"))
+        self.assertEqual(jvm_flags.DEFAULT_JAVA_MAJOR, int(platform["java"]))
+        self.assertIn("-XX:AOTMode=off", jvm_flags.server_args("g1", 2, 8))
+        self.assertIn("-XX:AOTMode=off", jvm_flags.client_args())
+
     def test_server_loader_refreshes_outdated_managed_jvm_args_preserving_heap(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)

@@ -25,7 +25,7 @@ JH = os.environ.get("JAVA_HOME", "")
 JAVA = os.path.join(JH, "bin", "java.exe") if JH and os.path.exists(os.path.join(JH, "bin", "java.exe")) else "java"
 JCMD = os.path.join(JH, "bin", "jcmd.exe") if JAVA != "java" else "jcmd"
 EXTRA = os.environ.get("OALGO_EXTRA_JVM", "").split()
-args_file = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", "win_args.txt"))[0]
+args_file = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", "win_args.txt" if os.name == "nt" else "unix_args.txt"))[0]
 t0 = time.time()
 p = subprocess.Popen([JAVA, "@user_jvm_args.txt", *EXTRA, "@" + os.path.relpath(args_file, S), "nogui"], cwd=S,
                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,

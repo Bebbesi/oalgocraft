@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from launch_client import real_java  # noqa: E402
 
 GAME = os.path.join(ROOT, "_client", "game")
-JCMD = os.path.join(os.path.dirname(real_java()), "jcmd.exe")
+JCMD = os.path.join(os.path.dirname(real_java()), "jcmd.exe" if os.name == "nt" else "jcmd")
 HOLD = os.path.join(ROOT, "_build", "au_off")
 
 
@@ -43,7 +43,7 @@ def add_teleport_pack(save, n, gap):
     fn = os.path.join(root, "data", "bench", "function")
     os.makedirs(fn, exist_ok=True)
     os.makedirs(os.path.join(root, "data", "minecraft", "tags", "function"), exist_ok=True)
-    json.dump({"pack": {"pack_format": 48, "description": "au_client_measure teleports"}},
+    json.dump({"pack": {"min_format": 129, "max_format": 129, "description": "au_client_measure teleports"}},
               open(os.path.join(root, "pack.mcmeta"), "w"))
     json.dump({"values": ["bench:load"]}, open(os.path.join(root, "data", "minecraft", "tags", "function", "load.json"), "w"))
     with open(os.path.join(fn, "load.mcfunction"), "w") as f:

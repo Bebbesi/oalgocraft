@@ -9,7 +9,6 @@ only refers to mods that are not in the pack, so nothing in the game can use it.
 """
 import argparse
 import collections
-import json
 import os
 import re
 import zipfile

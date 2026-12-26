@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_VERSION = 4671  # Minecraft 26.4
+DATA_VERSION = 5136  # Minecraft 26.4
 
 U = "key.keyboard.unknown"
 OVERRIDES = {
