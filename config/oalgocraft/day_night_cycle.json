@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "dayRate": 0.6666667,
+  "nightRate": 2.0,
+  "nightStartTick": 12000,
+  "nightEndTick": 24000
+}
