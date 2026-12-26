@@ -1,0 +1,11 @@
+{
+  "id": "port-26-w6-tech-heavy",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Wave-6 heavy-tech & crafting fixes (EnderIO JEI/IO, Oritech C2S/AIOOBE, FastWorkbench tick drain, volatile recipe maps)",
+  "description": "Fixes confirmed defects across 5 JARs (FramedBlocks-12.0.0.jar passed static and log audits cleanly and was left untouched): (1) EnderIO-Suite-26.4.jar: initialize EnderIOJEIRecipes.RECIPE_MAP = RecipeMap.EMPTY in <clinit>, mark RECIPE_MAP volatile and null-guard reads/writes and back KNOWN_TYPES with ConcurrentHashMap.newKeySet() in EnderIOJEIRecipes and MachineJEIRecipes; guard ServerboundCycleIOConfigPacket (playToServer) with level.isLoaded(pos) without restricting remote Enderface range. (2) oritech-2.0.0-exp18.jar: guard 10 verified playToServer BlockEntity packet handlers with level.isLoaded(pos) and bounds-check RedstoneAddonBlockEntity.receiveOnServer targetMode against RedstoneMode.values().length to prevent ArrayIndexOutOfBoundsException and unloaded chunk loads. (3) FastWorkbench-NeoForge-26.4.jar: snapshot and clear SlotUpdateManager.UPDATES before running callbacks to eliminate re-entrant ConcurrentModificationException and sticky crash-loops; skip removed players and resolve player.level() inside lambda$queueSlotUpdate$0. (4) ImmersiveEngineering-Suite-26.4.jar and pneumaticcraft-repressurized-8.2.25+mc26.4.jar: mark clientRecipeMap (and reloadCount in IE/IC) volatile for JEI-AsyncStart visibility.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified statically via W6Scanner + W6DeepAudit + VerifyJars (CheckClassAdapter + BasicVerifier fail=0), --check exit 1 -> --apply exit 0 -> --check exit 0, idempotent 2nd --apply, testzip() clean, ci_checks.py, ci_coverage.py, and agents.py validate. Not yet playtested in-world."
+}

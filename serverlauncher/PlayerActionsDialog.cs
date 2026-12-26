@@ -193,9 +193,17 @@ internal sealed class PlayerActionsDialog : Form
             {
                 var raw = SanitizeText(_customBox.Text, "");
                 if (string.IsNullOrEmpty(raw)) { SetFeedback("Enter a command to execute.", OalgoTheme.Warning); return Task.CompletedTask; }
-                var safeName = SafeName();
-                var expanded = raw.Replace("{player}", safeName, StringComparison.OrdinalIgnoreCase).TrimStart('/');
-                return ExecuteSingleAsync(expanded);
+                try
+                {
+                    var safeName = SafeName();
+                    var expanded = raw.Replace("{player}", safeName, StringComparison.OrdinalIgnoreCase).TrimStart('/');
+                    return ExecuteSingleAsync(expanded);
+                }
+                catch (Exception ex)
+                {
+                    SetFeedback(ex.Message, OalgoTheme.Danger);
+                    return Task.CompletedTask;
+                }
             }));
 
         // Footer feedback + Close button

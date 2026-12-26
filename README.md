@@ -9,15 +9,15 @@
 >
 > *Questo modpack **non è pubblico e non sarà pubblico**: è realizzato esclusivamente per un gruppo privato di amici per giocarci insieme in LAN e **non è né sarà distribuito**.*
 
-OalgoCraft **v1.0.22** is a Minecraft **26.4** (**NeoForge 26.4.0.32-beta**, **Java 25 LTS**) modpack built around sixteen Age chapters, survival and technology progression, exploration dimensions, and server-side item access rules. The port to Minecraft 26.4 is complete and live, packaging **539 mod IDs** into **30 fused suites** (**130** client JARs / **120** server JARs).
+OalgoCraft **v1.0.26** is a Minecraft **26.4** (**NeoForge 26.4.0.32-beta**, **Java 25 LTS**) modpack built around sixteen Age chapters, **16 bilingual (EN/IT) GuideME Age books**, an asymmetric **15-minute day / 5-minute night** Overworld cycle, exploration dimensions, and server-side item access rules. The port to Minecraft 26.4 is complete and live, distributing **132** client JARs in Cloudflare R2 (**122** server JARs incl. `FastWorkbench`, `ScalableLux`, and server-only `gpucraft-2.0.6.jar`; **133** unique JARs, **546** mod IDs across **30 fused suites**).
 
 ## Install the client
 
-1. **Recommended — OalgoCraft Launcher (`OalgoCraft-Setup.exe`):** installs Minecraft **26.4**, **NeoForge 26.4.0.32-beta**, **Java 25 LTS**, all **130** fused client JARs (synced automatically from Cloudflare R2), pack configs, Motschen's Better Leaves 9.6, and the `OalgoCraft-Bliss-Vulkan` shader pack. It configures the tuned G1GC flags (including `-XX:+UseCompactObjectHeaders` and `-XX:AOTMode=off`) and provides a memory slider (**8 GB** default for multiplayer, **10 GB** recommended for singleplayer).
-2. **Offline / third-party launchers (Prism, MultiMC, official launcher):** install Java 25 LTS, Minecraft **26.4**, and **NeoForge 26.4.0.32-beta** in a fresh instance, extract `OalgoCraft-v1.0.22-v5-all.zip` into the instance's game directory (`mods/`, `config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, `shaderpacks/`), and allocate **8 GB** RAM (**10 GB** for singleplayer, with at least 2 GB of extra system RAM). See [INSTALL.md](documentation/INSTALL.md).
-3. **Shaders:** `OalgoCraft-Bliss-Vulkan` ships pre-configured in `config/iris.properties` and is **OFF by default** for fast startup and 6 GB VRAM compatibility. Toggle shaders in-game with **`K`** (or Video Settings → Shader Packs).
+1. **Recommended — OalgoCraft Launcher (`OalgoCraft-Setup.exe`):** installs Minecraft **26.4**, **NeoForge 26.4.0.32-beta**, **Java 25 LTS**, all **132** client JARs (synced automatically from Cloudflare R2; `Iris` present, `Radiante` absent), pack configs, `OalgoCraft-UI`, Motschen's Better Leaves 9.6, and the `OalgoCraft-Bliss-Vulkan` shader pack. It configures the tuned G1GC flags (`-XX:InitiatingHeapOccupancyPercent=65`, `-XX:MaxHeapFreeRatio=60`, `-XX:AOTMode=off`; `-XX:+UseCompactObjectHeaders` is omitted on G1GC and enabled only for ZGC/Shenandoah) and provides a memory slider (**8 GB** default for multiplayer, **10 GB** recommended for singleplayer).
+2. **Offline / third-party launchers (Prism, MultiMC, official launcher):** install Java 25 LTS, Minecraft **26.4**, and **NeoForge 26.4.0.32-beta** in a fresh instance, extract `modpack.zip` (configs, `defaultconfigs/`, `kubejs/`, quests, 16 GuideME books, `resourcepacks/`, `shaderpacks/`) together with the matching `v1.0.26` client JARs into the instance's game directory, add `-XX:AOTMode=off`, and allocate **8 GB** RAM (**10 GB** for singleplayer, with at least 2 GB of extra system RAM). See [INSTALL.md](documentation/INSTALL.md).
+3. **Shaders:** `OalgoCraft-Bliss-Vulkan` ships pre-configured in `config/iris.properties` and is **OFF by default** for fast startup and 6 GB VRAM compatibility. Toggle shaders in-game with **`F8`** (or Video Settings → Shader Packs); Pufferfish's Skills keeps **`K`**.
 
-For a dedicated server, run **`OalgoCraft.Server.exe`** (`Start OalgoCraft Server.bat`, or `./start-server.sh` on Linux/headless): it installs NeoForge, syncs the **120** fused server JARs (16 client-only JARs stripped) and pack files into `_dedicated/`, and provides a Watchdog, RCON controls, and live Mod Search. See [SERVER.md](documentation/SERVER.md).
+For a dedicated server, run the **OalgoCraft Server UI** (**`OalgoCraft.Server.exe`**, `Start OalgoCraft Server.bat`, or `./start-server.sh` on Linux/headless): it installs NeoForge, pairs with **GPUCraft `v2.0.6`** (server-only CUDA worldgen acceleration & live TPS/MSPT telemetry), manages the **122** server JARs (11 client-only JARs stripped, `FastWorkbench`, `ScalableLux`, and `gpucraft-2.0.6.jar` included) and pack files, and provides a Watchdog, RCON controls, and live Mod Search. See [SERVER.md](documentation/SERVER.md).
 
 ## OalgoCraft Launcher
 
@@ -27,39 +27,49 @@ Run **`OalgoCraft-Setup.exe`** (or [Start OalgoCraft Launcher.bat](<Start OalgoC
 
 The player begins in Age 1, Primitive. Each Age has an FTB Quests chapter with mandatory and optional quests. The final quest depends on all mandatory quests for that chapter; completing it advances the player's server-side Age. FTB team progress advances online teammates, and the login check reconciles players who were offline when their team finished. Age 16's chapter unlocks the Singularity encounter, which requires the catalyst, all sixteen relics, and the Age 16 arena.
 
-The 16 Age chapters and the **Codex** (overhauled with full EN/IT localization, chapter groups per Age, crafting trees, bestiary, and biome/structure atlases) guide progression from Primitive survival to endgame technology. See [Quest authoring](documentation/QUESTS.md). Every Age ends with a mandatory boss quest (Ravager, Evoker, Elder Guardian, Yeti, Frostmaw, Wither, Wilden Chimera, Ferrous Wroughtnaut, Overgrown Colossus, Ender Dragon, Warden, Gatekeeper, Night Lich, Chaos Guardian, Ignis) and Age 16 ends with "The Singularity" (a 4,000 HP Ender Guardian) summoned by the catalyst. Six custom dimensions (`oalgocraft:age07`, `age09`, `age13`, `age14`, `age15`, and `age16`) pair with 29 modded/vanilla dimensions across the 16 Ages; see [DIMENSIONS.md](documentation/DIMENSIONS.md).
+The 16 Age chapters, **16 bilingual (EN/IT) chaptered GuideME Age books** (`age_01`–`age_16`, 232 pages, granted by each Age's starting quest), and the **Codex** (4 collapsible chapter groups covering mod highlights, resources, bestiary, and biome/structure atlases) guide progression from Primitive survival to endgame technology. See [Quest authoring](documentation/QUESTS.md). Every Age ends with a mandatory boss quest (Ravager, Evoker, Elder Guardian, Yeti, Frostmaw, Wither, Wilden Chimera, Ferrous Wroughtnaut, Overgrown Colossus, Ender Dragon, Warden, Gatekeeper, Night Lich, Chaos Guardian, Ignis) and Age 16 ends with "The Singularity" (a 4,000 HP Ender Guardian) summoned by the catalyst. Six custom dimensions (`oalgocraft:age07`, `age09`, `age13`, `age14`, `age15`, and `age16`) pair with 30 modded/vanilla dimensions across the 16 Ages; see [DIMENSIONS.md](documentation/DIMENSIONS.md).
 
 ## Progression, worldgen, and visual systems
 
-- `config/oalgocraft/ages.json` is the central progression map (**16 Ages**, **535** item rules, **60** patterns, **8** tags, **468** namespaces, **35** mapped dimensions, and **10** structures). Unmapped items fall back to Age 16.
+- `config/oalgocraft/ages.json` is the central progression map (**16 Ages**, **596** item rules, **181** patterns, **17** tags, **469** namespaces, **36** mapped dimensions, and **10** structures). Unmapped items fall back to Age 16.
+- **Asymmetric day/night cycle (`config/oalgocraft/day_night_cycle.json`):** `oalgocraft-core` keeps the 24,000-tick Overworld period while running daytime at `2/3x` (**15 real minutes**) and nighttime at `2.0x` (**5 real minutes**) — a 20-minute cycle (`DayNightCycleConfig` / `DayNightCycleController`, PR `#1054`).
 - The core mod stores player Age in the server scoreboard objective `oalgo_age`, syncs it to the client, gates pickup/use/attack/block breaking/dimension travel, checks crafting output, blocks direct container clicks on locked stacks, ejects locked inventory stacks, masks names and tooltips, and hides future-age items in JEI.
-- KubeJS adds 224 tools, weapons, and armor pieces, material items, Age relics, attunements, a guide, and the final catalyst with original pixel art textures.
+- KubeJS adds 224 tools, weapons, and armor pieces, material items, Age relics, attunements, a guide, the final catalyst with original pixel art textures, and the **16 bilingual GuideME Age books** (`kubejs/assets/oalgocraft/guides/`).
 - **Navigation & HUD:** **JourneyMap** (`Alt+J` fullscreen map, `Ctrl+N` waypoint) and **Antique Atlas** (bundled directly inside the fused suites), **Nourished** (nutrition HUD with five food groups; Tough As Nails removed in `#278`), Gravestone, ComputerCraft (Age 11), and Nyf's Spiders.
-- **Worldgen & Visuals:** **Terratonic + Biomes O' Plenty** Overworld worldgen, **Distant Horizons 3.4.1 + SeedGen 0.9.1** Vulkan LODs, **Motschen's Better Leaves 9.6** (bundled and enabled by default), **36 unified multi-tab Creative mod families** with left sub-tabs, and optional `OalgoCraft-Bliss-Vulkan` shaders.
-- **Classes:** Six classes (Warrior, Ranger, Mage, Rogue, Cleric, Artisan) with skill trees from Pufferfish's Skills; every finished Age grants 2 class points. See [CLASSES.md](documentation/CLASSES.md).
-- **Client branding:** `oalgocraft-client` renders the OalgoCraft title screen, plays the startup `PEGI18` Ogg audio once per launch, and releases its `38.26 MB` of title textures once leaving the menu.
+- **Worldgen & Visuals:** **Terratonic + Biomes O' Plenty** Overworld worldgen, **Distant Horizons 3.4.1 + SeedGen 0.9.1** Vulkan LODs, **OalgoCraft-UI** and **Motschen's Better Leaves 9.6** (bundled and enabled by default), **36 unified multi-tab Creative mod families** with left sub-tabs, and optional `OalgoCraft-Bliss-Vulkan` shaders (`F8`).
+- **Classes:** Six classes (Warrior, Ranger, Mage, Rogue, Cleric, Artisan) with skill trees from Pufferfish's Skills (`K`); every finished Age grants 2 class points. See [CLASSES.md](documentation/CLASSES.md).
+- **Client branding:** `oalgocraft-client` renders the OalgoCraft title screen, plays the startup `PEGI18` Ogg audio once per launch, preloads the `CubeMap` texture before opening the Vulkan `RenderPass` (`#1017`), and releases its `38.26 MB` of title textures once leaving the menu.
 
 ## Documentation and maintaining the pack
 
 - [PORT_26_4.md](documentation/PORT_26_4.md): Minecraft 26.4 / NeoForge 26.4.0.32-beta port status and suite architecture.
-- [PROGRESS.md](documentation/PROGRESS.md): Current v1.0.22 build status, completed milestones, and remaining open items.
+- [PROGRESS.md](documentation/PROGRESS.md): Current v1.0.26 build status, completed milestones, and remaining open items.
 - [PERFORMANCE.md](documentation/PERFORMANCE.md): JVM tuning, GC flags, VRAM/atlas budgets, and deep Java optimization benchmarks.
-- [SERVER.md](documentation/SERVER.md): Dedicated server setup, `OalgoCraft.Server.exe`, RCON, Watchdog, and Linux startup.
+- [SERVER.md](documentation/SERVER.md): Dedicated server setup, `OalgoCraft.Server.exe` UI, GPUCraft `v2.0.6`, RCON, Watchdog, and Linux startup.
 - [INSTALL.md](documentation/INSTALL.md): Detailed client installation, JVM arguments, shader toggle, and keybinds.
-- [DIMENSIONS.md](documentation/DIMENSIONS.md): All 35 Age-mapped dimensions and the 6 custom `oalgocraft` realms.
-- [CHANGELOG.md](documentation/CHANGELOG.md): Full release and engineering history through v1.0.22.
-- Authoring references: [ADDING_ITEMS.md](documentation/ADDING_ITEMS.md), [QUESTS.md](documentation/QUESTS.md), [CLASSES.md](documentation/CLASSES.md), [GEAR.md](documentation/GEAR.md), [UNIFICATION.md](documentation/UNIFICATION.md), and [ITEM_RESTRICTIONS.md](documentation/ITEM_RESTRICTIONS.md).
-- Static & CI validators: run `python scripts/ci_checks.py`, `python scripts/validate_ages.py`, `python scripts/check_gear.py`, `python scripts/check_quest_content.py`, `python scripts/check_dimensions.py`, and `python scripts/agents.py validate`.
-- Build the Java modules from `modsrc/oalgocraft-core` and `modsrc/oalgocraft-client`. `python scripts/package.py` assembles a fresh install archive without modifying source mod folders.
+- [DIMENSIONS.md](documentation/DIMENSIONS.md): All 36 Age-mapped dimensions and the 6 custom `oalgocraft` realms.
+- [CHANGELOG.md](documentation/CHANGELOG.md): Full release and engineering history through v1.0.26.
+- [MODLIST_26_4.md](documentation/MODLIST_26_4.md): MC 26.4 fused suite & `modId` catalog (snapshot + v1.0.26 notes).
+- Authoring references: [ADDING_ITEMS.md](documentation/ADDING_ITEMS.md), [QUESTS.md](documentation/QUESTS.md), [CLASSES.md](documentation/CLASSES.md), [GEAR.md](documentation/GEAR.md), [UNIFICATION.md](documentation/UNIFICATION.md), [ITEM_RESTRICTIONS.md](documentation/ITEM_RESTRICTIONS.md), [JAR_PATCHES.md](documentation/JAR_PATCHES.md), and [BRIDGE_RECIPES.md](documentation/BRIDGE_RECIPES.md).
+- Static & CI validators: run `python scripts/ci_checks.py`, `python scripts/ci_coverage.py`, `python scripts/validate_ages.py`, `python scripts/check_gear.py`, `python scripts/check_quest_content.py`, `python scripts/check_age_books.py`, `python scripts/check_dimensions.py`, and `python scripts/agents.py validate`.
+- Build the active MC 26.4 / Java 25 modules from `port/mods-src/oalgocraft-core` and `port/mods-src/oalgocraft-client` (`modsrc/` keeps legacy 1.21.1 sources). `python scripts/package.py` assembles a fresh install archive without modifying source mod folders.
 
 ## Testing status and limits
 
-### v1.0.22 Verification (2026-12-23 — 4-Rig NVIDIA NOCA QA & Live Dedicated Server)
+### v1.0.26 Verification (2026-12-26)
+
+- **GitHub Actions CI (`main @ c14cc7b0`):** **6/6 jobs green** (`ci_checks.py`: `0` problems, `ci_coverage.py`: `10719/10719` checked, `check_age_books.py`: `16 age(s), 0 problem(s)`).
+- **Asymmetric day/night cycle (`#1054`):** `DayNightCycleConfig` and `DayNightCycleController` added in `oalgocraft-core` (15 min day / 5 min night Overworld cycle via `config/oalgocraft/day_night_cycle.json`).
+- **Worldgen deadlock & Vulkan `CubeMap` fixes (`10464af3`, `#1017`):** Updated `oalgocraft-core` (`ServerLevelDifficultyDeadlockMixin`), `Quark-Suite` (`patch_quark_forgotten_worldgen_deadlock_26_4.py`, `CHECK_OK 1/1`), and `oalgocraft-client` (`CubeMapPreloadMixin`).
+- **Live dedicated server boot check:** `ServerLevelDifficultyDeadlockMixin` verified active in `debug.log`, `Done (5.417s)!`, `5 chapter groups, 32 chapters, 1385 quests`, `4/4` KubeJS server scripts (`0` errors, `0` warnings), `0` server ERRORs.
+- **16 bilingual GuideME Age books (`#1011`, `#1035`):** `16/16` guides (`232` EN/IT pages), `0` `PageCompiler` errors/warnings, `0` `UniqueIndex` key conflicts, `0` internal quest keys or raw IDs in visible prose.
+
+### v1.0.22 Baseline Verification (2026-12-23 — 4-Rig NVIDIA NOCA QA & Live Dedicated Server)
 
 Verified across four client rigs — **`kay`** (RTX 5090), **`asus-rog`**, **`flyinguwu`** (GTX 1060 6 GB), and **`nerv`** (RTX 3070) — connected to the live **`drake`** dedicated server:
 
 - **Dedicated server (`drake`):** Boots cleanly (`Done 9.876s`) with **120** fused server JARs and **36** loaded dimensions, holding **20.000 TPS** (`1.886 ms/t` Overworld tick time).
-- **Client & 30-Suite JAR Fusion:** **130** fused client JARs (**539** mod IDs across **30** fused suites) boot cleanly on Java 25 LTS + NeoForge `26.4.0.32-beta` Vulkan with shaders OFF by default (`OalgoCraft-Bliss-Vulkan` toggleable via `K`).
+- **Client & 30-Suite JAR Fusion:** **130** fused client JARs (**539** mod IDs across **30** fused suites) boot cleanly on Java 25 LTS + NeoForge `26.4.0.32-beta` Vulkan with shaders OFF by default (`OalgoCraft-Bliss-Vulkan` toggleable via `F8`).
 - **Deep Java, GC & VRAM Optimization (Wave 2, `#354`–`#382`):**
   - `oalgocraft-core` 6 mixins (BakedQuad/model dedup, Lazy/Soft DFU, `BlockStateBase$Cache` dedup, `Identifier`/`Climate.Parameter`/`AttributeSupplier` interning, `ClassInfo.cache` cleanup, auto-stream OGG `>=256 KiB`).
   - VS2 `OalgoCompactBlockStateMap` + `OalgoKrunchIdleSkip` (`-97%` allocation churn on ship-free dimensions) and lazy loading for GeckoLib, AzureLib, and TaCZ.

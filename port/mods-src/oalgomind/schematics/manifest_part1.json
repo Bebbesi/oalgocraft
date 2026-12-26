@@ -109,7 +109,7 @@
       "size": [
         25,
         2,
-        5
+        6
       ],
       "post_place_cmds": [
         "setblock {x+5} {y+0} {z+3} create:creative_motor[facing=south]{ScrollValue:128} replace"
@@ -378,11 +378,6 @@
         9
       ],
       "post_place_cmds": [
-        "setblock {x+2} {y+0} {z+6} refinedstorage:creative_controller replace",
-        "setblock {x+3} {y+0} {z+6} refinedstorage:64k_storage_block replace",
-        "setblock {x+4} {y+0} {z+4} refinedstorage:importer[direction=north] replace",
-        "setblock {x+8} {y+0} {z+4} refinedstorage:importer[direction=north] replace",
-        "setblock {x+12} {y+0} {z+4} refinedstorage:importer[direction=north] replace",
         "data merge block {x+4} {y+0} {z+6} {inv:[{slot:0,item:{id:\"refinedstorage:64k_storage_disk\",count:1}}]}"
       ],
       "machines_to_verify": [
@@ -760,7 +755,7 @@
       "post_place_cmds": [
         "setblock {x+0} {y+2} {z+1} create:creative_motor[facing=east]{ScrollValue:128} replace",
         "setblock {x+2} {y+2} {z+0} create:creative_motor[facing=south]{ScrollValue:128} replace",
-        "setblock {x+3} {y+6} {z+0} minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"minecraft:wheat\",count:64}]} replace"
+        "setblock {x+3} {y+6} {z+0} minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"minecraft:wheat\",count:64},{Slot:1b,id:\"minecraft:wheat\",count:64},{Slot:2b,id:\"minecraft:wheat\",count:64},{Slot:3b,id:\"minecraft:wheat\",count:64},{Slot:4b,id:\"minecraft:wheat\",count:64}]} replace"
       ],
       "machines_to_verify": [
         {
@@ -773,13 +768,14 @@
           "note": "Millstone spinning |Speed|>0.01"
         },
         {
-          "label": "Zwer Bread Factory Millstone/Chute Output",
+          "label": "Zwer Bread Factory Wheat Flour Output",
           "dx": 3,
-          "dy": 5,
+          "dy": 3,
           "dz": 0,
           "proof_type": "item_delta",
-          "nbt_path": "OutputInventory",
-          "note": "Wheat milled into wheat_flour"
+          "nbt_path": "Items",
+          "expected_item": "create:wheat_flour",
+          "note": "Millstone mills wheat into create:wheat_flour collected by chute in hopper (3,3,0) (requires PR #880)"
         }
       ],
       "gui_targets": []
@@ -796,8 +792,7 @@
         3
       ],
       "post_place_cmds": [
-        "setblock {x+0} {y+0} {z+1} create:creative_motor[facing=east]{ScrollValue:128} replace",
-        "setblock {x+0} {y+4} {z+1} create:creative_motor[facing=south]{ScrollValue:128} replace"
+        "setblock {x+1} {y+0} {z+2} create:creative_motor[facing=north]{ScrollValue:128} replace"
       ],
       "machines_to_verify": [
         {
@@ -833,7 +828,7 @@
         3
       ],
       "post_place_cmds": [
-        "setblock {x+6} {y+0} {z+0} create:creative_motor[facing=west]{ScrollValue:128} replace",
+        "setblock {x+5} {y+0} {z-1} create:creative_motor[facing=south]{ScrollValue:128} replace",
         "data merge block {x+1} {y+0} {z+0} {fuelLevel:2,burnTimeRemaining:120000}",
         "data merge block {x+2} {y+0} {z+0} {fuelLevel:2,burnTimeRemaining:120000}",
         "data merge block {x+3} {y+0} {z+0} {fuelLevel:2,burnTimeRemaining:120000}",
