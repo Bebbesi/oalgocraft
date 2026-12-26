@@ -783,7 +783,7 @@ screen.DISTANT_HORIZONS_SETTINGS = §2Distant Horizons §f配置
 	option.DISTANT_HORIZONS_SHADOWMAP = §c(如果不知道本选项作用, 请不要开启)§r DH 阴影图支持
 	option.TOGGLE_VL_FOG = 体积雾
 
-////////////////////////////////// COMMENT //////////////////////////////////
+# ////////////////////////////////// COMMENT //////////////////////////////////
 
 option.sunPathRotation.comment=配置太阳和月亮的角度, 用以投射出更长的阴影.
 option.sun_illuminance.comment=配置太阳的亮度.
@@ -1094,10 +1094,10 @@ option.DH_AMBIENT_OCCLUSION.comment=WIP选项. 开启此选项以在 LOD 区块�
 option.DH_SUBSURFACE_SCATTERING.comment=WIP选项. 开启此选项以在 LOD 区块内使用 SSS.
 option.DH_SCREENSPACE_REFLECTIONS.comment=WIP选项. 开启此选项以在 LOD 区块内使用 SSR.
 option.DH_TAA_JITTER.comment=开启此选项以在 DH 区块内使用特殊的噪声贴图.
-option.DH_NOISE_TEXTURE=开启此选项以在 DH 区块内使用特殊的噪声贴图. 用以使普通区块与 DH 区块之间的过渡更自然.
-option.NOISE_RESOLUTION=配置 DH 区块内的噪声分辨率.
-option.NOISE_INTENSITY=配置 DH 区块内的噪声强度.
-option.NOISE_DROPOFF=配置 DH 区块内的噪声衰减速度/容易程度.
+option.DH_NOISE_TEXTURE.comment=开启此选项以在 DH 区块内使用特殊的噪声贴图. 用以使普通区块与 DH 区块之间的过渡更自然.
+option.NOISE_RESOLUTION.comment=配置 DH 区块内的噪声分辨率.
+option.NOISE_INTENSITY.comment=配置 DH 区块内的噪声强度.
+option.NOISE_DROPOFF.comment=配置 DH 区块内的噪声衰减速度/容易程度.
 
 option.DH_KNOWN_ISSUES.comment=点击以循环已知问题.
 
