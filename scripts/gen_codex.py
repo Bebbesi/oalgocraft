@@ -989,10 +989,13 @@ def _codex_bonus_reward(q: dict[str, Any], idx: int, valid_items: set[str], ages
     )
     if not qualifies:
         return None
+    task_items = {t.get("item") for t in q.get("tasks", []) if t.get("type") == "item" and t.get("item")}
     pool = AGE_BONUS_REWARDS.get(age, AGE_BONUS_REWARDS[1])
     h = stable_id("bonus:" + q["key"])
     for offset in range(len(pool)):
         item, cnt = pool[(h + offset) % len(pool)]
+        if item in task_items:
+            continue
         if item in valid_items and ages_map.get(item, 99) <= age:
             if is_boss:
                 cnt = max(cnt, min(cnt * 2, 16))
@@ -1059,17 +1062,34 @@ CODEX_SPECS = [
 ]
 
 
-def _registry_sets() -> tuple[set[str], dict[str, int], set[str], set[str], set[str]]:
+def _read_item_ages_file(path: Path) -> dict[str, int]:
+    if path.suffix == ".xz":
+        with lzma.open(path, "rt", encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    else:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    ages_map: dict[str, int] = {}
+    for line in lines[1:]:
+        parts = line.split("\t")
+        if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
+            ages_map[parts[0]] = int(parts[1])
+    return ages_map
+
+
+def _registry_sets(item_ages_override: Path | None = None) -> tuple[set[str], dict[str, int], set[str], set[str], set[str]]:
     def rlines(name: str) -> set[str]:
         text = _read_reg_text(name)
         return {l.strip() for l in text.splitlines() if l.strip()} if text else set()
     ages_map: dict[str, int] = {}
-    ages_text = _read_reg_text("item_ages.tsv")
-    if ages_text:
-        for line in ages_text.splitlines()[1:]:
-            parts = line.split("\t")
-            if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
-                ages_map[parts[0]] = int(parts[1])
+    if item_ages_override is not None and item_ages_override.is_file():
+        ages_map = _read_item_ages_file(item_ages_override)
+    else:
+        ages_text = _read_reg_text("item_ages.tsv")
+        if ages_text:
+            for line in ages_text.splitlines()[1:]:
+                parts = line.split("\t")
+                if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
+                    ages_map[parts[0]] = int(parts[1])
     return rlines("items.txt"), ages_map, rlines("entities.txt"), rlines("biomes.txt"), rlines("structures.txt")
 
 
@@ -1329,17 +1349,18 @@ def load_codex():
             for f in files}
 
 
-def emit(main_ids: dict[str, int], chapter_dir: Path):
+def emit(main_ids: dict[str, int], chapter_dir: Path, item_ages_override: Path | None = None):
     """Write 16 consolidated Codex chapters across 4 Chapter Groups; return (group_ids, en, it, quest_count)."""
     codex = load_codex()
     for old in list(chapter_dir.glob("cx_*.snbt")) + list(chapter_dir.glob("cx_*.json5")):
         old.unlink()
     if not codex:
         return [], {}, {}, 0
-    valid_items, ages_map, valid_entities, valid_biomes, valid_structs = _registry_sets()
+    valid_items, ages_map, valid_entities, valid_biomes, valid_structs = _registry_sets(item_ages_override)
 
     # Flatten valid non-entry quests from codex_01..16.json.
     all_by_kind: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    skipped_reasons: collections.Counter[str] = collections.Counter()
     for age, chapters in codex.items():
         for ch in chapters:
             for q in ch["quests"]:
@@ -1348,16 +1369,23 @@ def emit(main_ids: dict[str, int], chapter_dir: Path):
                 t0 = q["tasks"][0]
                 tt = t0["type"]
                 if tt == "item" and t0["item"] not in valid_items:
+                    skipped_reasons["unknown_item"] += 1
                     continue
                 if tt == "item" and ages_map.get(t0["item"], 0) > q["age"]:
+                    skipped_reasons["over_age_item"] += 1
                     continue
                 if tt == "kill" and valid_entities and t0["entity"] not in valid_entities:
+                    skipped_reasons["unknown_entity"] += 1
                     continue
                 if tt == "biome" and valid_biomes and not t0["biome"].startswith("#") and t0["biome"] not in valid_biomes:
+                    skipped_reasons["unknown_biome"] += 1
                     continue
                 if tt == "structure" and valid_structs and t0["structure"] not in valid_structs:
+                    skipped_reasons["unknown_structure"] += 1
                     continue
                 all_by_kind[q["kind"]].append(q)
+    if skipped_reasons:
+        print(f"Codex emit filtered {sum(skipped_reasons.values())} source quest(s): {dict(skipped_reasons)}")
 
     hexid = lambda v: f"{v:016X}"
     group_ids: list[int] = []
@@ -1488,7 +1516,10 @@ def emit(main_ids: dict[str, int], chapter_dir: Path):
                 if bonus is not None:
                     b_item, b_cnt = bonus
                     brid = hexid(stable_id("reward:" + q["key"] + f":{len(rewards_out)}"))
-                    rewards_out.append({"id": brid, "type": "item", "item": {"id": b_item, "count": b_cnt}})
+                    ro: dict[str, Any] = {"id": brid, "type": "item", "item": {"id": b_item, "count": 1}}
+                    if b_cnt > 1:
+                        ro["count"] = b_cnt
+                    rewards_out.append(ro)
                 qo["rewards"] = rewards_out
                 quests_out.append(qo)
                 en[f"quest.{qhex}.title"] = _safe_text(q["title"])

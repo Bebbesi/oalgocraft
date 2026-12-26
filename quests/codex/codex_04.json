@@ -194,17 +194,15 @@
      "title": "Craft: Honeycomb (Productive Bees)",
      "title_it": "Crea: Favo (Productive Bees)",
      "description": [
-      "Make Honeycomb (crafting).",
-      "From: Comb Block"
+      "Obtain Honeycomb (Productive Bees) for your Bronze Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Favo (fabbricazione).",
-      "Ingredienti: Blocco di Favo"
+      "Ottieni Favo (Productive Bees) per la tua officina dell'Età del Bronzo.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "productivebees:configurable_comb"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -270,17 +268,15 @@
      "title": "Craft: Wax",
      "title_it": "Crea: Cera",
      "description": [
-      "Make Wax (crafting).",
-      "From: Wax Block"
+      "Obtain Wax for your Bronze Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Cera (fabbricazione).",
-      "Ingredienti: Nido di Cera"
+      "Ottieni Cera per la tua officina dell'Età del Bronzo.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "productivebees:wax_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -308,17 +304,15 @@
      "title": "Craft: Bee Bomb",
      "title_it": "Crea: Bomba d'api",
      "description": [
-      "Make Bee Bomb (crafting).",
-      "From: Aggravating Bee Bomb"
+      "Obtain Bee Bomb for your Bronze Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea BombApe (fabbricazione).",
-      "Ingredienti: BombApe Aggravante"
+      "Ottieni Bomba d'api per la tua officina dell'Età del Bronzo.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "productivebees:bee_bomb_angry"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -384,17 +378,15 @@
      "title": "Craft: Ghostly Comb",
      "title_it": "Crea: Favo Fantasma",
      "description": [
-      "Make Ghostly Comb (crafting).",
-      "From: Ghostly Comb Block"
+      "Obtain Ghostly Comb for your Bronze Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Favo Fantasma (fabbricazione).",
-      "Ingredienti: Blocco di Favo Fantasma"
+      "Ottieni Favo Fantasma per la tua officina dell'Età del Bronzo.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "productivebees:comb_ghostly"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -422,17 +414,15 @@
      "title": "Craft: Milky Comb",
      "title_it": "Crea: Favo al Latte",
      "description": [
-      "Make Milky Comb (crafting).",
-      "From: Milky Comb Block"
+      "Obtain Milky Comb for your Bronze Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Favo al Latte (fabbricazione).",
-      "Ingredienti: Blocco di Favo al Latte"
+      "Ottieni Favo al Latte per la tua officina dell'Età del Bronzo.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "productivebees:comb_milky"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -460,17 +450,15 @@
      "title": "Craft: Powdery Comb",
      "title_it": "Crea: Favo Polveroso",
      "description": [
-      "Make Powdery Comb (crafting).",
-      "From: Powdery Comb Block"
+      "Obtain Powdery Comb for your Bronze Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Favo Polveroso (fabbricazione).",
-      "Ingredienti: Blocco di Favo Polveroso"
+      "Ottieni Favo Polveroso per la tua officina dell'Età del Bronzo.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "productivebees:comb_powdery"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -683,84 +671,6 @@
       "cx_w_upgrade_aquatic_river_planks"
      ],
      "icon": "productivebees:expansion_box_upgrade_aquatic_river"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_productivebees_glowstone_nest",
-     "age": 4,
-     "ns": "productivebees",
-     "item": "productivebees:glowstone_nest",
-     "title": "Craft: Glowstone Nest",
-     "title_it": "Crea: Nido di Luminite",
-     "description": [
-      "Make Glowstone Nest (crafting).",
-      "From: Wooden Sword, Glowstone"
-     ],
-     "description_it": [
-      "Crea Nido di Luminite (fabbricazione).",
-      "Ingredienti: Spada di legno, Luminite"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:wooden_sword",
-      "minecraft:glowstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "productivebees:glowstone_nest",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_a04_w_productivebees_0_entry"
-     ],
-     "icon": "productivebees:glowstone_nest"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_productivebees_soul_sand_nest",
-     "age": 4,
-     "ns": "productivebees",
-     "item": "productivebees:soul_sand_nest",
-     "title": "Craft: Soul Sand Nest",
-     "title_it": "Crea: Nido della Sabbia delle Anime",
-     "description": [
-      "Make Soul Sand Nest (crafting).",
-      "From: Wooden Sword, Soul Sand"
-     ],
-     "description_it": [
-      "Crea Nido della Sabbia delle Anime (fabbricazione).",
-      "Ingredienti: Spada di legno, Sabbia delle anime"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:wooden_sword",
-      "minecraft:soul_sand"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "productivebees:soul_sand_nest",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_soul_sand"
-     ],
-     "icon": "productivebees:soul_sand_nest"
     },
     {
      "kind": "workshop",
@@ -1897,46 +1807,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_productivebees_centrifuge",
-     "age": 4,
-     "ns": "productivebees",
-     "item": "productivebees:centrifuge",
-     "title": "Craft: Centrifuge (Productive Bees)",
-     "title_it": "Crea: Centrifuga (Productive Bees)",
-     "description": [
-      "Make Centrifuge (crafting).",
-      "From: Grindstone, Cauldron"
-     ],
-     "description_it": [
-      "Crea Centrifuga (fabbricazione).",
-      "Ingredienti: Mola, Calderone"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:grindstone",
-      "minecraft:cauldron"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "productivebees:centrifuge",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_cauldron",
-      "cx_w_minecraft_grindstone"
-     ],
-     "icon": "productivebees:centrifuge"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_productivebees_advanced_acacia_canvas_beehive",
      "age": 4,
      "ns": "productivebees",
@@ -2174,7 +2044,7 @@
      ],
      "description_it": [
       "Crea Currant (fabbricazione).",
-      "Ingredienti: Crate of Currant"
+      "Ingredienti: Crate di Currant"
      ],
      "depth": 1,
      "ingredients": [
@@ -2207,11 +2077,11 @@
      "title": "Craft: Cut Ivory Travertine",
      "title_it": "Crea: Travertino avorio inciso",
      "description": [
-      "Make Cut Ivory Travertine (stonecutting).",
+      "Make Cut Ivory Travertine (crafting, or stonecutter in Age 5).",
       "From: Ivory Travertine"
      ],
      "description_it": [
-      "Crea Travertino avorio inciso (tagliapietre).",
+      "Crea Travertino avorio inciso (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Travertino avorio"
      ],
      "depth": 1,
@@ -2245,11 +2115,11 @@
      "title": "Craft: Cut Peach Travertine",
      "title_it": "Crea: Travertino pesca inciso",
      "description": [
-      "Make Cut Peach Travertine (stonecutting).",
+      "Make Cut Peach Travertine (crafting, or stonecutter in Age 5).",
       "From: Peach Travertine"
      ],
      "description_it": [
-      "Crea Travertino pesca inciso (tagliapietre).",
+      "Crea Travertino pesca inciso (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Travertino pesca"
      ],
      "depth": 1,
@@ -2283,11 +2153,11 @@
      "title": "Craft: Cut Persimmon Travertine",
      "title_it": "Crea: travertino arancione rosato inciso",
      "description": [
-      "Make Cut Persimmon Travertine (stonecutting).",
+      "Make Cut Persimmon Travertine (crafting, or stonecutter in Age 5).",
       "From: Persimmon Travertine"
      ],
      "description_it": [
-      "Crea travertino arancione rosato inciso (tagliapietre).",
+      "Crea travertino arancione rosato inciso (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Travertino arancione rosato"
      ],
      "depth": 1,
@@ -2321,11 +2191,11 @@
      "title": "Craft: Cut Saffron Travertine",
      "title_it": "Crea: Travertino vermiglio inciso",
      "description": [
-      "Make Cut Saffron Travertine (stonecutting).",
+      "Make Cut Saffron Travertine (crafting, or stonecutter in Age 5).",
       "From: Saffron Travertine"
      ],
      "description_it": [
-      "Crea Travertino vermiglio inciso (tagliapietre).",
+      "Crea Travertino vermiglio inciso (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Travertino vermiglio"
      ],
      "depth": 1,
@@ -2364,7 +2234,7 @@
      ],
      "description_it": [
       "Crea Dragon Fruit (fabbricazione).",
-      "Ingredienti: Crate of Dragon Fruit"
+      "Ingredienti: Crate di Dragon Fruit"
      ],
      "depth": 1,
      "ingredients": [
@@ -2387,45 +2257,6 @@
       "cx_a04_w_atmospheric_0_entry"
      ],
      "icon": "atmospheric:dragon_fruit"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_atmospheric_golden_dragon_fruit",
-     "age": 4,
-     "ns": "atmospheric",
-     "item": "atmospheric:golden_dragon_fruit",
-     "title": "Craft: Golden Dragon Fruit",
-     "title_it": "Crea: Dorato Drago Fruit",
-     "description": [
-      "Make Golden Dragon Fruit (crafting).",
-      "From: Crate of Golden Dragon Fruit"
-     ],
-     "description_it": [
-      "Crea Dorato Drago Fruit (fabbricazione).",
-      "Ingredienti: Crate of Golden Dragon Fruit"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "atmospheric:dragon_fruit"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "atmospheric:golden_dragon_fruit",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_a04_w_atmospheric_0_entry"
-     ],
-     "icon": "atmospheric:golden_dragon_fruit"
     },
     {
      "kind": "workshop",
@@ -2479,7 +2310,7 @@
      ],
      "description_it": [
       "Crea Orange (fabbricazione).",
-      "Ingredienti: Crate of Oranges"
+      "Ingredienti: Crate di Oranges"
      ],
      "depth": 1,
      "ingredients": [
@@ -2578,45 +2409,6 @@
       "cx_a04_w_atmospheric_0_entry"
      ],
      "icon": "atmospheric:rosewood_planks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_atmospheric_shimmering_passion_fruit",
-     "age": 4,
-     "ns": "atmospheric",
-     "item": "atmospheric:shimmering_passion_fruit",
-     "title": "Craft: Shimmering Passion Fruit",
-     "title_it": "Crea: Frutto della passione",
-     "description": [
-      "Make Shimmering Passion Fruit (crafting).",
-      "From: Crate of Shimmering Passion Fruit"
-     ],
-     "description_it": [
-      "Crea Frutto della passione (fabbricazione).",
-      "Ingredienti: Cassa di frutto della passione scintillante"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "minecraft:gold_nugget",
-      "atmospheric:passion_fruit"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "atmospheric:shimmering_passion_fruit",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_a04_w_atmospheric_0_entry"
-     ],
-     "icon": "atmospheric:shimmering_passion_fruit"
     },
     {
      "kind": "workshop",
@@ -2940,9 +2732,7 @@
       "Ingredienti: Frutto della passione"
      ],
      "depth": 2,
-     "ingredients": [
-      "atmospheric:shimmering_passion_fruit"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -2957,7 +2747,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_atmospheric_shimmering_passion_fruit"
+      "cx_a04_w_atmospheric_0_entry"
      ],
      "icon": "atmospheric:shimmering_passion_fruit_crate"
     },
@@ -3123,11 +2913,11 @@
      "title": "Craft: Carmine Pavement",
      "title_it": "Crea: Carmine Pavement",
      "description": [
-      "Make Carmine Pavement (stonecutting).",
+      "Make Carmine Pavement (crafting, or stonecutter in Age 5).",
       "From: Carmine Shingles"
      ],
      "description_it": [
-      "Crea Carmine Pavement (tagliapietre).",
+      "Crea Carmine Pavement (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Carmine Shingles"
      ],
      "depth": 3,
@@ -3442,11 +3232,11 @@
      "title": "Craft: Polished Dolerite",
      "title_it": "Crea: Polished Dolerite",
      "description": [
-      "Make Polished Dolerite (stonecutting).",
+      "Make Polished Dolerite (crafting, or stonecutter in Age 5).",
       "From: Dolerite"
      ],
      "description_it": [
-      "Crea Polished Dolerite (tagliapietre).",
+      "Crea Polished Dolerite (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Dolerite"
      ],
      "depth": 5,
@@ -3593,82 +3383,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_biomesoplenty_empyreal_planks",
-     "age": 4,
-     "ns": "biomesoplenty",
-     "item": "biomesoplenty:empyreal_planks",
-     "title": "Craft: Empyreal Planks",
-     "title_it": "Crea: Empyreal Assi",
-     "description": [
-      "Make Empyreal Planks (crafting).",
-      "From: Empyreal Log"
-     ],
-     "description_it": [
-      "Crea Empyreal Planks (fabbricazione).",
-      "Ingredienti: Empyreal Log"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "biomesoplenty:empyreal_log"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "biomesoplenty:empyreal_planks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_a04_w_biomesoplenty_0_entry"
-     ],
-     "icon": "biomesoplenty:empyreal_planks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_biomesoplenty_hellbark_planks",
-     "age": 4,
-     "ns": "biomesoplenty",
-     "item": "biomesoplenty:hellbark_planks",
-     "title": "Craft: Hellbark Planks",
-     "title_it": "Crea: Assi di corteccia infernale",
-     "description": [
-      "Make Hellbark Planks (crafting).",
-      "From: Hellbark Log"
-     ],
-     "description_it": [
-      "Crea Assi di corteccia infernale (fabbricazione).",
-      "Ingredienti: Tronco di corteccia infernale"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "biomesoplenty:hellbark_log"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "biomesoplenty:hellbark_planks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_a04_w_biomesoplenty_0_entry"
-     ],
-     "icon": "biomesoplenty:hellbark_planks"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_biomesoplenty_white_sandstone",
      "age": 4,
      "ns": "biomesoplenty",
@@ -3714,11 +3428,11 @@
      "title": "Craft: Cut White Sandstone (Biomes O' Plenty)",
      "title_it": "Crea: Arenaria bianca incisa (Biomes O' Plenty)",
      "description": [
-      "Make Cut White Sandstone (stonecutting).",
+      "Make Cut White Sandstone (crafting, or stonecutter in Age 5).",
       "From: White Sandstone"
      ],
      "description_it": [
-      "Crea Arenaria bianca incisa (tagliapietre).",
+      "Crea Arenaria bianca incisa (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Arenaria bianca"
      ],
      "depth": 2,
@@ -3742,158 +3456,6 @@
       "cx_w_biomesoplenty_white_sandstone"
      ],
      "icon": "biomesoplenty:cut_white_sandstone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_biomesoplenty_empyreal_boat",
-     "age": 4,
-     "ns": "biomesoplenty",
-     "item": "biomesoplenty:empyreal_boat",
-     "title": "Craft: Empyreal Boat",
-     "title_it": "Crea: Empyreal Boat",
-     "description": [
-      "Make Empyreal Boat (crafting).",
-      "From: Empyreal Planks"
-     ],
-     "description_it": [
-      "Crea Empyreal Boat (fabbricazione).",
-      "Ingredienti: Empyreal Planks"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "biomesoplenty:empyreal_planks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "biomesoplenty:empyreal_boat",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_biomesoplenty_empyreal_planks"
-     ],
-     "icon": "biomesoplenty:empyreal_boat"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_biomesoplenty_empyreal_door",
-     "age": 4,
-     "ns": "biomesoplenty",
-     "item": "biomesoplenty:empyreal_door",
-     "title": "Craft: Empyreal Door",
-     "title_it": "Crea: Empyreal Door",
-     "description": [
-      "Make Empyreal Door (crafting).",
-      "From: Empyreal Planks"
-     ],
-     "description_it": [
-      "Crea Empyreal Door (fabbricazione).",
-      "Ingredienti: Empyreal Planks"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "biomesoplenty:empyreal_planks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "biomesoplenty:empyreal_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_biomesoplenty_empyreal_planks"
-     ],
-     "icon": "biomesoplenty:empyreal_door"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_biomesoplenty_hellbark_boat",
-     "age": 4,
-     "ns": "biomesoplenty",
-     "item": "biomesoplenty:hellbark_boat",
-     "title": "Craft: Hellbark Boat",
-     "title_it": "Crea: Barca di corteccia infernale",
-     "description": [
-      "Make Hellbark Boat (crafting).",
-      "From: Hellbark Planks"
-     ],
-     "description_it": [
-      "Crea Barca di corteccia infernale (fabbricazione).",
-      "Ingredienti: Assi di corteccia infernale"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "biomesoplenty:hellbark_planks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "biomesoplenty:hellbark_boat",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_biomesoplenty_hellbark_planks"
-     ],
-     "icon": "biomesoplenty:hellbark_boat"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_biomesoplenty_hellbark_door",
-     "age": 4,
-     "ns": "biomesoplenty",
-     "item": "biomesoplenty:hellbark_door",
-     "title": "Craft: Hellbark Door",
-     "title_it": "Crea: Porta di corteccia infernale",
-     "description": [
-      "Make Hellbark Door (crafting).",
-      "From: Hellbark Planks"
-     ],
-     "description_it": [
-      "Crea Porta di corteccia infernale (fabbricazione).",
-      "Ingredienti: Assi di corteccia infernale"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "biomesoplenty:hellbark_planks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "biomesoplenty:hellbark_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_biomesoplenty_hellbark_planks"
-     ],
-     "icon": "biomesoplenty:hellbark_door"
     },
     {
      "kind": "workshop",
@@ -5033,47 +4595,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_alexsmobs_void_worm_effigy",
-     "age": 4,
-     "ns": "alexsmobs",
-     "item": "alexsmobs:void_worm_effigy",
-     "title": "Craft: Void Worm Effigy",
-     "title_it": "Crea: Statua di verme del void",
-     "description": [
-      "Make Void Worm Effigy (crafting).",
-      "From: Void Worm Beak, Purpur Block, Ender Pearl"
-     ],
-     "description_it": [
-      "Crea Statua di verme del void (fabbricazione).",
-      "Ingredienti: Becco di verme del void, Blocco di purpura, Perla di ender"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "alexsmobs:void_worm_beak",
-      "minecraft:purpur_block",
-      "minecraft:ender_pearl"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "alexsmobs:void_worm_effigy",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_alexsmobs_void_worm_beak",
-      "cx_w_minecraft_purpur_block"
-     ],
-     "icon": "alexsmobs:void_worm_effigy"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_alexsmobs_endolocator",
      "age": 4,
      "ns": "alexsmobs",
@@ -5552,11 +5073,11 @@
      "title": "Craft: Short Kousa Door",
      "title_it": "Crea: Short Kousa Door",
      "description": [
-      "Make Short Kousa Door (stonecutting).",
+      "Make Short Kousa Door (crafting, or stonecutter in Age 5).",
       "From: Kousa Door"
      ],
      "description_it": [
-      "Crea Short Kousa Door (tagliapietre).",
+      "Crea Short Kousa Door (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Porta di kousa"
      ],
      "depth": 3,
@@ -5628,11 +5149,11 @@
      "title": "Craft: Short Aspen Door",
      "title_it": "Crea: Short Aspen Door",
      "description": [
-      "Make Short Aspen Door (stonecutting).",
+      "Make Short Aspen Door (crafting, or stonecutter in Age 5).",
       "From: Aspen Door"
      ],
      "description_it": [
-      "Crea Short Aspen Door (tagliapietre).",
+      "Crea Short Aspen Door (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Porta di aspen"
      ],
      "depth": 4,
@@ -5704,11 +5225,11 @@
      "title": "Craft: Short Yucca Door",
      "title_it": "Crea: Short Yucca Door",
      "description": [
-      "Make Short Yucca Door (stonecutting).",
+      "Make Short Yucca Door (crafting, or stonecutter in Age 5).",
       "From: Yucca Door"
      ],
      "description_it": [
-      "Crea Short Yucca Door (tagliapietre).",
+      "Crea Short Yucca Door (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Porta di yucca"
      ],
      "depth": 5,
@@ -6185,7 +5706,6 @@
      ],
      "depth": 7,
      "ingredients": [
-      "quark:duskbound_block",
       "minecraft:ender_pearl"
      ],
      "tasks": [
@@ -6202,7 +5722,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_quark_duskbound_block"
+      "cx_a04_w_misc_1_entry"
      ],
      "icon": "quark:duskbound_lantern"
     },
@@ -6244,92 +5764,6 @@
       "cx_a04_w_misc_1_entry"
      ],
      "icon": "quark:gravisand"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_feeding_upgrade",
-     "age": 4,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:feeding_upgrade",
-     "title": "Craft: Feeding Upgrade",
-     "title_it": "Crea: Feeding Upgrade",
-     "description": [
-      "Make Feeding Upgrade (crafting).",
-      "From: Golden Carrot, Golden Apple, Upgrade Base, Glistering Melon Slice, Ender Pearl"
-     ],
-     "description_it": [
-      "Crea Feeding Upgrade (fabbricazione).",
-      "Ingredienti: Carota d'oro, Mela d'oro, Upgrade Base, Fetta di anguria luccicante, Perla di ender"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:golden_carrot",
-      "minecraft:golden_apple",
-      "sophisticatedbackpacks:upgrade_base",
-      "minecraft:glistering_melon_slice",
-      "minecraft:ender_pearl"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:feeding_upgrade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_glistering_melon_slice",
-      "cx_w_minecraft_golden_apple",
-      "cx_w_minecraft_golden_carrot"
-     ],
-     "icon": "sophisticatedbackpacks:feeding_upgrade"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_void_upgrade",
-     "age": 4,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:void_upgrade",
-     "title": "Craft: Void Upgrade (Sophisticated Backpacks)",
-     "title_it": "Crea: Vuoto Upgrade (Sophisticated Backpacks)",
-     "description": [
-      "Make Void Upgrade (crafting).",
-      "From: Ender Pearl, Obsidian, Upgrade Base, Redstone Dust"
-     ],
-     "description_it": [
-      "Crea Void Upgrade (fabbricazione).",
-      "Ingredienti: Perla di ender, Ossidiana, Upgrade Base, Polvere di redstone"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:ender_pearl",
-      "minecraft:obsidian",
-      "sophisticatedbackpacks:upgrade_base",
-      "minecraft:redstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:void_upgrade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "sophisticatedbackpacks:void_upgrade"
     },
     {
      "kind": "workshop",
@@ -6416,17 +5850,15 @@
      "title": "Craft: Luminescent Wax Channel Red",
      "title_it": "Crea: Luminescent Wax Channel Red",
      "description": [
-      "Make Luminescent Wax Channel Red (crafting).",
-      "From: Luminescent Wax Corner Red"
+      "Obtain Luminescent Wax Channel Red for your Bronze Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Luminescent Wax Channel Red (fabbricazione).",
-      "Ingredienti: Luminescent Wax Corner Red"
+      "Ottieni Luminescent Wax Channel Red per la tua officina dell'Età del Bronzo.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "the_bumblezone:luminescent_wax_corner_red"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -6640,45 +6072,6 @@
       "cx_w_the_bumblezone_bee_cannon"
      ],
      "icon": "the_bumblezone:crystal_cannon"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_the_bumblezone_royal_jelly_bottle",
-     "age": 4,
-     "ns": "the_bumblezone",
-     "item": "the_bumblezone:royal_jelly_bottle",
-     "title": "Craft: Royal Jelly Bottle",
-     "title_it": "Crea: Royal Jelly Bottle",
-     "description": [
-      "Make Royal Jelly Bottle (crafting).",
-      "From: Royal Jelly Bucket, Glass Bottle"
-     ],
-     "description_it": [
-      "Crea Royal Jelly Bottle (fabbricazione).",
-      "Ingredienti: Royal Jelly Bucket, Ampolla"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "the_bumblezone:royal_jelly_bucket",
-      "minecraft:glass_bottle"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "the_bumblezone:royal_jelly_bottle",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_glass_bottle"
-     ],
-     "icon": "the_bumblezone:royal_jelly_bottle"
     },
     {
      "kind": "workshop",
@@ -7021,6 +6414,43 @@
       "cx_a04_bestiary_0_entry"
      ],
      "icon": "minecraft:stone_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_minecraft_enderman",
+     "age": 4,
+     "ns": "minecraft",
+     "entity": "minecraft:enderman",
+     "boss": false,
+     "title": "Hunt: Enderman",
+     "title_it": "Caccia: Enderman",
+     "description": [
+      "Defeat 3 Enderman.",
+      "Hostile creatures guard the best resources."
+     ],
+     "description_it": [
+      "Sconfiggi 3 Enderman.",
+      "Le creature ostili sorvegliano le risorse migliori."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "minecraft:enderman",
+       "count": 3
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 11
+      }
+     ],
+     "depends_on": [
+      "cx_a04_bestiary_0_entry"
+     ],
+     "icon": "minecraft:wooden_sword"
     }
    ]
   },
@@ -7028,7 +6458,7 @@
    "slug": "atlas_0",
    "title": "Atlas",
    "title_it": "Atlante",
-   "icon": "minecraft:compass",
+   "icon": "minecraft:oak_boat",
    "quests": [
     {
      "kind": "entry",
@@ -7053,7 +6483,7 @@
      "depends_on": [
       "a04_start"
      ],
-     "icon": "minecraft:compass",
+     "icon": "minecraft:oak_boat",
      "depth": -1
     },
     {
@@ -7090,7 +6520,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7126,7 +6556,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7162,7 +6592,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7198,7 +6628,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7234,7 +6664,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7270,7 +6700,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7306,7 +6736,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7342,7 +6772,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     },
     {
      "kind": "atlas",
@@ -7378,7 +6808,7 @@
      "depends_on": [
       "cx_a04_atlas_0_entry"
      ],
-     "icon": "minecraft:compass"
+     "icon": "minecraft:oak_boat"
     }
    ]
   },
@@ -7386,7 +6816,7 @@
    "slug": "landmarks_0",
    "title": "Landmarks",
    "title_it": "Luoghi notevoli",
-   "icon": "minecraft:map",
+   "icon": "minecraft:paper",
    "quests": [
     {
      "kind": "entry",
@@ -7411,7 +6841,7 @@
      "depends_on": [
       "a04_start"
      ],
-     "icon": "minecraft:map",
+     "icon": "minecraft:paper",
      "depth": -1
     },
     {
@@ -7447,7 +6877,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7482,7 +6912,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7517,7 +6947,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7552,42 +6982,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_dungeons_arise_aviary",
-     "age": 4,
-     "ns": "dungeons_arise",
-     "structure": "dungeons_arise:aviary",
-     "title": "Locate: Aviary",
-     "title_it": "Trova: Aviary",
-     "description": [
-      "Find a Aviary (When Dungeons Arise).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Aviary (When Dungeons Arise).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "dungeons_arise:aviary"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a04_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7622,7 +7017,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7657,7 +7052,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7692,7 +7087,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7727,7 +7122,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7762,7 +7157,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7797,7 +7192,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7832,7 +7227,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7867,7 +7262,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7902,7 +7297,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -7937,77 +7332,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_dungeons_arise_scorched_mines",
-     "age": 4,
-     "ns": "dungeons_arise",
-     "structure": "dungeons_arise:scorched_mines",
-     "title": "Locate: Scorched Mines",
-     "title_it": "Trova: Bruciato Mines",
-     "description": [
-      "Find a Scorched Mines (When Dungeons Arise).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Scorched Mines (When Dungeons Arise).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "dungeons_arise:scorched_mines"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a04_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_mowziesmobs_umvuthana_grove",
-     "age": 4,
-     "ns": "mowziesmobs",
-     "structure": "mowziesmobs:umvuthana_grove",
-     "title": "Locate: Umvuthana",
-     "title_it": "Trova: Umvuthana",
-     "description": [
-      "Find a Umvuthana (Mowzie's Mobs).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Umvuthana (Mowzie's Mobs).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "mowziesmobs:umvuthana_grove"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a04_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8042,7 +7367,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8077,7 +7402,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8112,7 +7437,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8147,7 +7472,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8182,7 +7507,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8217,7 +7542,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8252,7 +7577,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8287,7 +7612,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8322,7 +7647,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8357,7 +7682,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8392,7 +7717,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8427,7 +7752,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8462,7 +7787,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8497,7 +7822,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8532,7 +7857,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8567,7 +7892,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8602,7 +7927,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8637,7 +7962,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8672,7 +7997,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8707,7 +8032,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8742,7 +8067,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8777,7 +8102,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8812,7 +8137,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8847,7 +8172,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8882,7 +8207,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8917,7 +8242,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8952,7 +8277,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8987,7 +8312,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9022,7 +8347,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9057,7 +8382,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9092,7 +8417,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9127,7 +8452,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9162,7 +8487,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9197,7 +8522,7 @@
      "depends_on": [
       "cx_a04_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     }
    ]
   }

@@ -122,7 +122,7 @@ PLANNED_PATTERNS: list[tuple[re.Pattern[str], int]] = [
     (re.compile(r"^minecraft:(diamond|enchanting_table|golden_apple|enchanted_golden_apple|obsidian)"), 5),
     (re.compile(r"^minecraft:(iron_|raw_iron|bucket|shears|anvil|shield|crossbow|milk_bucket|water_bucket|chain)"), 5),
     (re.compile(r"^minecraft:(copper_|raw_copper|lightning_rod|spyglass|cut_copper)"), 3),
-    (re.compile(r"^minecraft:(stone_|cobblestone|furnace|smoker|blast_furnace|brick|bricks|campfire|charcoal|coal)"), 2),
+    (re.compile(r"^minecraft:(stone_|cobblestone|furnace|smoker|blast_furnace|brick|bricks|charcoal|coal)"), 2),
     (re.compile(r"^mekanism:(raw_tin|ingot_tin|tin_ore|deepslate_tin_ore|ingot_bronze)$"), 4),
     (re.compile(r"^magistuarmory:(steel|knight|crusader|jousting|gothic|maximilian|armet|kettlehat)"), 6),
     (re.compile(r"^(immersiveengineering|mekanism):ingot_steel$"), 6),
@@ -151,18 +151,24 @@ def planned_age(item_id: str, contract: dict[str, int]) -> int:
 # Contract resolution against ages.json (or the core mod dump)
 # --------------------------------------------------------------------------------------------------
 class AgeResolver:
-    def __init__(self) -> None:
+    def __init__(self, ages_json: Path | None = None, item_ages: Path | None = None) -> None:
         self.cfg: dict[str, Any] = {}
         self.dump: dict[str, int] = {}
         self.dump_path: Path | None = None
-        if AGES_JSON.is_file():
+        cfg_path = ages_json if ages_json is not None else AGES_JSON
+        if cfg_path.is_file():
             try:
-                self.cfg = json.loads(AGES_JSON.read_text(encoding="utf-8"))
+                self.cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
             except Exception as exc:  # noqa: BLE001
-                print(f"WARNING: cannot parse {AGES_JSON}: {exc}")
-        for cand in (REG / "item_ages.tsv", ROOT / "_server" / "oalgocraft_dump" / "item_ages.tsv",
-                     ROOT / "oalgocraft_dump" / "item_ages.tsv", CI_REG / "item_ages.tsv.xz"):
-            if cand.is_file():
+                print(f"WARNING: cannot parse {cfg_path}: {exc}")
+        cands = (
+            (item_ages,)
+            if item_ages is not None
+            else (REG / "item_ages.tsv", ROOT / "_server" / "oalgocraft_dump" / "item_ages.tsv",
+                  ROOT / "oalgocraft_dump" / "item_ages.tsv", CI_REG / "item_ages.tsv.xz")
+        )
+        for cand in cands:
+            if cand is not None and cand.is_file():
                 if cand.suffix == ".xz":
                     with lzma.open(cand, "rt", encoding="utf-8", errors="replace") as fh:
                         lines = fh.read().splitlines()
@@ -331,23 +337,149 @@ def stable_quest_hex(key: str) -> str:
     return f"{(raw or 1):016X}"
 
 
+def _geom_seg_cross(p1: tuple[float, float], p2: tuple[float, float],
+                    p3: tuple[float, float], p4: tuple[float, float]) -> bool:
+    if p1 in (p3, p4) or p2 in (p3, p4):
+        return False
+    o1 = (p2[0] - p1[0]) * (p3[1] - p1[1]) - (p2[1] - p1[1]) * (p3[0] - p1[0])
+    o2 = (p2[0] - p1[0]) * (p4[1] - p1[1]) - (p2[1] - p1[1]) * (p4[0] - p1[0])
+    o3 = (p4[0] - p3[0]) * (p1[1] - p3[1]) - (p4[1] - p3[1]) * (p1[0] - p3[0])
+    o4 = (p4[0] - p3[0]) * (p2[1] - p3[1]) - (p4[1] - p3[1]) * (p2[0] - p3[0])
+    return (o1 * o2 < -1e-9) and (o3 * o4 < -1e-9)
+
+
+def _geom_point_seg_dist(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    l2 = dx * dx + dy * dy
+    if l2 < 1e-12:
+        return ((p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2) ** 0.5
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+    return ((p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2) ** 0.5
+
+
 def check_generated_chapters() -> list[str]:
-    """Verify generated Age chapter JSON5 files autofocus on aNN_start."""
+    """Verify generated Age and Codex chapter JSON5 files: autofocus, spacing/overlaps, deadlocks, and line clarity."""
     errs: list[str] = []
     if not GENERATED_CHAPTERS_DIR.is_dir():
         return errs
-    for n in range(1, 17):
-        gen_ch = GENERATED_CHAPTERS_DIR / f"{n:02d}_{AGE_KEYS[n - 1]}.json5"
-        if not gen_ch.is_file():
-            continue
+    all_q: dict[str, tuple[str, dict[str, Any]]] = {}
+    age_files = {f"{n:02d}_{AGE_KEYS[n - 1]}.json5": n for n in range(1, 17)}
+
+    for gen_ch in sorted(GENERATED_CHAPTERS_DIR.glob("*.json5")):
         try:
             gdoc = json.loads(gen_ch.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"{gen_ch.name}: could not parse generated chapter JSON5 ({exc})")
+            continue
+        qs = gdoc.get("quests", [])
+        by_id = {q["id"]: q for q in qs if isinstance(q.get("id"), str)}
+        if gen_ch.name in age_files:
+            n = age_files[gen_ch.name]
             exp_af = stable_quest_hex(f"quest:a{n:02d}_start")
             got_af = gdoc.get("autofocus_id")
             if got_af != exp_af:
                 errs.append(f"{gen_ch.name}: autofocus_id is {got_af!r}, expected a{n:02d}_start ({exp_af!r})")
-        except Exception as exc:  # noqa: BLE001
-            errs.append(f"{gen_ch.name}: could not parse generated chapter JSON5 ({exc})")
+        elif gdoc.get("autofocus_id") and gdoc["autofocus_id"] not in by_id:
+            errs.append(f"{gen_ch.name}: autofocus_id {gdoc['autofocus_id']!r} not in chapter")
+
+        for q in qs:
+            qid = q.get("id")
+            if not isinstance(qid, str):
+                errs.append(f"{gen_ch.name}: quest missing string id")
+                continue
+            if qid in all_q:
+                errs.append(f"{gen_ch.name}: duplicate quest id {qid} (also in {all_q[qid][0]})")
+            else:
+                all_q[qid] = (gen_ch.name, q)
+
+        # Pairwise node spacing / overlap check.
+        for i in range(len(qs)):
+            q1 = qs[i]
+            x1, y1 = float(q1.get("x", 0.0)), float(q1.get("y", 0.0))
+            for j in range(i + 1, len(qs)):
+                q2 = qs[j]
+                x2, y2 = float(q2.get("x", 0.0)), float(q2.get("y", 0.0))
+                d = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
+                if d < 0.01:
+                    errs.append(f"{gen_ch.name}: overlapping quests {q1.get('id')} and {q2.get('id')} at ({x1}, {y1})")
+                elif d < 1.8:
+                    errs.append(f"{gen_ch.name}: crowded quests {q1.get('id')} and {q2.get('id')} (distance {d:.2f} < 1.8)")
+
+        # Visible dependency edge geometry checks (crossings, node pass-throughs, backward lines).
+        default_hide = bool(gdoc.get("default_hide_dependency_lines", False))
+        edges: list[tuple[str, str, tuple[float, float], tuple[float, float]]] = []
+        for q in qs:
+            if bool(q.get("hide_dependency_lines", default_hide)):
+                continue
+            for dep in q.get("dependencies", []):
+                if dep in by_id:
+                    dq = by_id[dep]
+                    pa = (float(dq.get("x", 0.0)), float(dq.get("y", 0.0)))
+                    pb = (float(q.get("x", 0.0)), float(q.get("y", 0.0)))
+                    edges.append((dep, q["id"], pa, pb))
+        for a, b, pa, pb in edges:
+            if pb[0] <= pa[0] + 1e-6:
+                errs.append(f"{gen_ch.name}: non-forward visible edge {a} {pa} -> {b} {pb}")
+            for q in qs:
+                qid = q.get("id")
+                if qid in (a, b):
+                    continue
+                dist = _geom_point_seg_dist((float(q.get("x", 0.0)), float(q.get("y", 0.0))), pa, pb)
+                if dist < 0.70 * float(q.get("size", 1.0)):
+                    errs.append(f"{gen_ch.name}: visible edge {a}->{b} passes through node {qid} (dist {dist:.2f})")
+        crossings: list[tuple[str, str]] = []
+        for i in range(len(edges)):
+            for j in range(i + 1, len(edges)):
+                if _geom_seg_cross(edges[i][2], edges[i][3], edges[j][2], edges[j][3]):
+                    crossings.append((f"{edges[i][0]}->{edges[i][1]}", f"{edges[j][0]}->{edges[j][1]}"))
+        # Strictly x-monotone graphs with K_{2,m} (m >= 3) or converging multi-parent DAG subdivisions
+        # have unavoidable straight-line crossings; fail only if crossings exceed max(K2m_min, multi_dep_nodes).
+        kids_of: dict[str, set[str]] = {}
+        parents_of: dict[str, set[str]] = {}
+        for a, b, _, _ in edges:
+            kids_of.setdefault(a, set()).add(b)
+            parents_of.setdefault(b, set()).add(a)
+        min_k2m = 0
+        src_list = sorted(kids_of)
+        for i in range(len(src_list)):
+            for j in range(i + 1, len(src_list)):
+                m = len(kids_of[src_list[i]] & kids_of[src_list[j]])
+                if m >= 3:
+                    p = m // 2
+                    r = m - p
+                    min_k2m += (p * (p - 1)) // 2 + (r * (r - 1)) // 2
+        multi_dep_nodes = sum(1 for ps in parents_of.values() if len(ps) >= 2)
+        allowed_cross = max(min_k2m, multi_dep_nodes) if (min_k2m > 0 or multi_dep_nodes >= 3) else 0
+        if len(crossings) > allowed_cross:
+            errs.append(
+                f"{gen_ch.name}: {len(crossings)} crossing visible edge pair(s) exceeds DAG budget ({allowed_cross}): "
+                f"{crossings[:4]}"
+            )
+
+    # Global dependency existence + cycle/deadlock check across all generated chapters.
+    for qid, (fn, q) in all_q.items():
+        for dep in q.get("dependencies", []):
+            if dep not in all_q:
+                errs.append(f"{fn}:{qid}: dependency {dep} does not exist in generated chapters")
+    state: dict[str, int] = {}
+    sys.setrecursionlimit(10000)
+
+    def dfs_gen(k: str, trail: list[str]) -> None:
+        st = state.get(k, 0)
+        if st == 1:
+            errs.append("generated quest cycle: " + " -> ".join(trail + [k]))
+            return
+        if st == 2:
+            return
+        state[k] = 1
+        for dep in all_q[k][1].get("dependencies", []):
+            if dep in all_q:
+                dfs_gen(dep, trail + [k])
+        state[k] = 2
+
+    for qid in sorted(all_q):
+        if state.get(qid, 0) == 0:
+            dfs_gen(qid, [])
     return errs
 
 
@@ -613,7 +745,8 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
         gear_used = [item for item in gear_for_age if item in used]
         if len(gear_used) < 4:
             errors.append(f"{fn}: only {len(gear_used)} OalgoCraft Age {n} gear pieces appear in tasks (need >= 4)")
-        dims_cfg = [d for d, a in (resolver.cfg.get("dimensions") or {}).items() if a == n and d != "minecraft:overworld"]
+        dims_cfg = [d for d, a in (resolver.cfg.get("dimensions") or {}).items()
+                    if a == n and d not in ("minecraft:overworld", "wcwt:practice")]
         dims_used = {t.get("dimension") for q in quests for t in q.get("tasks", []) if t.get("type") == "dimension"}
         for d in dims_cfg:
             if d in idx.dimensions and d not in dims_used:
@@ -700,11 +833,12 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
 
 
 def validate_lang_files() -> list[str]:
-    """Reject FTB text-parser hazards (bare/whitespace '&', '{', '}') in generated FTB Quests lang files."""
+    """Reject FTB text-parser hazards and check EN/IT key parity in generated FTB Quests lang files."""
     lang_root = ROOT / "config" / "ftbquests" / "quests" / "lang"
     errs: list[str] = []
     if not lang_root.is_dir():
         return errs
+    by_locale: dict[str, set[str]] = {}
     for p in sorted(lang_root.rglob("*.json5")):
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
@@ -712,6 +846,8 @@ def validate_lang_files() -> list[str]:
             errs.append(f"{p.relative_to(ROOT)}: invalid JSON/JSON5 ({exc})")
             continue
         rel = p.relative_to(ROOT).as_posix()
+        loc = p.parent.name
+        by_locale.setdefault(loc, set()).update(data.keys())
         for k, v in data.items():
             vals = v if isinstance(v, list) else [v]
             for s in vals:
@@ -721,6 +857,13 @@ def validate_lang_files() -> list[str]:
                     errs.append(f"{rel}:{k}: {prob}: {s[:60]!r}")
                 if re.search(r"(?<!\\)&\s", s):
                     errs.append(f"{rel}:{k}: unescaped whitespace after '&': {s[:60]!r}")
+    if "en_us" in by_locale and "it_it" in by_locale:
+        en_only = sorted(by_locale["en_us"] - by_locale["it_it"])
+        it_only = sorted(by_locale["it_it"] - by_locale["en_us"])
+        if en_only:
+            errs.append(f"lang parity: {len(en_only)} key(s) missing in it_it (first: {en_only[:5]})")
+        if it_only:
+            errs.append(f"lang parity: {len(it_only)} key(s) missing in en_us (first: {it_only[:5]})")
     return errs
 
 
@@ -728,13 +871,15 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Validate OalgoCraft quest content JSON.")
     ap.add_argument("--strict-warnings", action="store_true", help="treat warnings as errors")
     ap.add_argument("--allow-missing-ages", action="store_true", help="do not fail on missing age files (development)")
+    ap.add_argument("--ages-json", type=Path, default=None, help="override config/oalgocraft/ages.json")
+    ap.add_argument("--item-ages", type=Path, default=None, help="override item_ages.tsv(.xz)")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
     chapters, errors = load_content()
     if a.allow_missing_ages:
         errors = [e for e in errors if not e.startswith("missing quest content file")]
     idx = Index()
-    resolver = AgeResolver()
+    resolver = AgeResolver(ages_json=a.ages_json, item_ages=a.item_ages)
     e2, warnings, stats = validate(chapters, idx, resolver, a.allow_missing_ages)
     errors += e2
     errors += check_generated_chapters()

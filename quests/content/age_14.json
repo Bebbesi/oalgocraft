@@ -15,11 +15,11 @@
       "subtitle_it": "Inizio Capitolo · Età Dimensionale",
       "description": [
         "Dimensional alloy stabilizes rifts and powers draconic fusion.",
-        "Mark the Dimensional Age as your active frontier to unlock its quests."
+        "Claim your Age 14 guidebook to navigate RFTools teleportation, Draconic Evolution, Arphex, and the Chaos Guardian."
       ],
       "description_it": [
         "La lega dimensionale stabilizza le fratture e alimenta la fusione draconica.",
-        "Conferma l'Età Dimensionale come frontiera attiva per sbloccare le missioni."
+        "Ritira la guida dell'Età 14 per orientarti tra teletrasporto RFTools, Draconic Evolution, Arphex e il Guardiano del Caos."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,64 +52,23 @@
       "shape": "hexagon"
     },
     {
-      "key": "a14_field_kit",
-      "title": "Charge a dimension porter",
-      "title_it": "Carica un portatore dimensionale",
-      "subtitle": "Field Prep · Dimensional Age",
-      "subtitle_it": "Preparazione · Età Dimensionale",
-      "description": [
-        "Every expedition in the Dimensional Age starts with reliable field gear.",
-        "Keep these supplies ready across draconic fusion cores and fractured rifts."
-      ],
-      "description_it": [
-        "Ogni spedizione nell'Età Dimensionale inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra nuclei di fusione draconica e fratture."
-      ],
-      "category": "Survival",
-      "mandatory": true,
-      "depends_on": [
-        "a14_start"
-      ],
-      "icon": "rftoolsutility:charged_porter",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Charge a dimension porter",
-          "title_it": "Carica un portatore dimensionale",
-          "item": "rftoolsutility:charged_porter",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "rftoolsbase:dimensionalshard",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 160
-        }
-      ]
-    },
-    {
       "key": "a14_signature_material",
       "title": "Secure dimensional alloy",
       "title_it": "Ottieni la lega dimensionale",
       "subtitle": "Key Material · Dimensional Age",
       "subtitle_it": "Materiale Chiave · Età Dimensionale",
       "description": [
-        "Dimensional alloy is the defining material of the Dimensional Age.",
-        "Stockpile dimensional alloy to outfit your workshops across draconic fusion cores and fractured rifts."
+        "Craft each Dimensional Alloy Ingot from 4 Netherite Scrap, 4 Ender Pearls, and 1 Amethyst Shard.",
+        "Forging a batch up front unlocks your tools, armor, Age 14 portal sigil, and chapter relic."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Dimensionale: la lega dimensionale.",
-        "Accumula la lega dimensionale per equipaggiare le officine tra nuclei di fusione draconica e fratture."
+        "Forgia ogni lingotto di Lega Dimensionale con 4 Frammenti di Netherite, 4 Perle di Ender e 1 Scheggia di Ametista.",
+        "Prepararne una buona scorta sblocca subito strumenti, armatura, sigillo del portale e reliquia dell'Età."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a14_field_kit"
+        "a14_start"
       ],
       "icon": "oalgocraft:dimensional_alloy_ingot",
       "tasks": [
@@ -134,18 +93,141 @@
       ]
     },
     {
+      "key": "a14_research",
+      "title": "Gather dimensional shards",
+      "title_it": "Raccogli frammenti dimensionali",
+      "subtitle": "RFTools 1/2 · Dimensional Age",
+      "subtitle_it": "RFTools 1/2 · Età Dimensionale",
+      "description": [
+        "Mine Dimensional Shard Ore in the Nether or End, or craft shards from diamond, emerald, gold, iron, redstone, and glowstone dust.",
+        "They infuse RFTools Machine Frames, teleporters, and Quarry cards across your rift bases."
+      ],
+      "description_it": [
+        "Estrai minerale di Frammenti Dimensionali nel Nether o nell'End, oppure creali con diamante, smeraldo, oro, ferro, redstone e luminite.",
+        "Potenziano telai RFTools, teletrasportatori e schede cava per le tue basi dimensionali."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a14_start"
+      ],
+      "icon": "rftoolsbase:dimensionalshard",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Mine dimensional shards",
+          "title_it": "Estrai frammenti dimensionali",
+          "item": "rftoolsbase:dimensionalshard",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "rftoolsbase:infused_diamond",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 245
+        }
+      ]
+    },
+    {
+      "key": "a14_field_kit",
+      "title": "Charge a dimension porter",
+      "title_it": "Carica un portatore dimensionale",
+      "subtitle": "RFTools 2/2 · Dimensional Age",
+      "subtitle_it": "RFTools 2/2 · Età Dimensionale",
+      "description": [
+        "Craft a Charged Porter from 4 Ender Pearls, 1 Redstone Block, and 2 Iron Ingots, then charge it with FE.",
+        "Sneak-right-click a powered Matter Receiver back at base for instant cross-dimension extraction during Chaos fights."
+      ],
+      "description_it": [
+        "Crea un Portatore Carico con 4 Perle di Ender, 1 Blocco di Redstone e 2 lingotti di Ferro, poi caricalo con FE.",
+        "Premi Maiusc e tasto destro su un Ricevitore di Materia alimentato alla base per un rientro istantaneo dallo scontro col Caos."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a14_research"
+      ],
+      "icon": "rftoolsutility:charged_porter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Charge a dimension porter",
+          "title_it": "Carica un portatore dimensionale",
+          "item": "rftoolsutility:charged_porter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "rftoolsbase:dimensionalshard",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
+      "key": "a14_storage",
+      "title": "Wire a tiered crafter",
+      "title_it": "Installa un crafter avanzato",
+      "subtitle": "Optional Automation · Dimensional Age",
+      "subtitle_it": "Automazione Opzionale · Età Dimensionale",
+      "description": [
+        "Build an RFTools Tier 1 Crafter using a Machine Frame, 2 Crafting Tables, and 2 Redstone Torches.",
+        "Upgrade it to Tier 3 to autocraft Mystical Agriculture essences or Draconic nuggets inside a single block."
+      ],
+      "description_it": [
+        "Costruisci un Crafter RFTools di grado 1 con un Telaio Macchina, 2 Banchi da Lavoro e 2 Torce di Redstone.",
+        "Potenzialo fino al grado 3 per comprimere essenze di Mystical Agriculture o pepite draconiche in un solo blocco."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a14_research"
+      ],
+      "icon": "rftoolsutility:crafter1",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Wire a tiered crafter",
+          "title_it": "Installa un crafter avanzato",
+          "item": "rftoolsutility:crafter1",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
       "key": "a14_pickaxe",
       "title": "Dimensional Alloy Pickaxe",
       "title_it": "Piccone in Lega Dimensionale",
       "subtitle": "Tools · Dimensional Age",
       "subtitle_it": "Utensili · Età Dimensionale",
       "description": [
-        "Forge the Dimensional Alloy pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for draconic fusion cores and fractured rifts."
+        "Craft the Dimensional Alloy Pickaxe with 3 Dimensional Alloy Ingots and 2 sticks.",
+        "Use it to clear Draconium veins, End stone ridges, and Obsidian pillars swiftly."
       ],
       "description_it": [
-        "Forgia il Piccone in Lega Dimensionale per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per nuclei di fusione draconica e fratture."
+        "Forgia il Piccone in Lega Dimensionale con 3 lingotti di Lega Dimensionale e 2 bastoni.",
+        "Scava con facilità vene di Draconio, creste dell'End e pilastri di Ossidiana."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -180,12 +262,12 @@
       "subtitle": "Tools · Dimensional Age",
       "subtitle_it": "Utensili · Età Dimensionale",
       "description": [
-        "The Dimensional Alloy axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Dimensional Alloy armor line and storage upgrades."
+        "Craft the Dimensional Alloy Axe for rapid timber clearing and heavy armor-splitting hits.",
+        "Finishing it opens the Dimensional Alloy armor line."
       ],
       "description_it": [
-        "L'Ascia in Lega Dimensionale abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura in Lega Dimensionale e il potenziamento dei depositi."
+        "Forgia l'Ascia in Lega Dimensionale per tagliare legname in fretta e sferrare colpi pesanti.",
+        "Completarla apre la linea dell'armatura in Lega Dimensionale."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -220,12 +302,12 @@
       "subtitle": "Tools · Dimensional Age",
       "subtitle_it": "Utensili · Età Dimensionale",
       "description": [
-        "Use the Dimensional Alloy shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around draconic fusion cores and fractured rifts."
+        "Craft the Dimensional Alloy Shovel to excavate flat arenas for Draconic Fusion Injectors and RFTools relays.",
+        "Open ground keeps high-voltage injector rings symmetrical and unobstructed."
       ],
       "description_it": [
-        "Usa la Pala in Lega Dimensionale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra nuclei di fusione draconica e fratture."
+        "Forgia la Pala in Lega Dimensionale per scavare piattaforme piane destinate agli Iniettori di Fusione Draconica e ai relè RFTools.",
+        "Uno spazio aperto mantiene gli anelli degli iniettori simmetrici e ben cablati."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -260,12 +342,12 @@
       "subtitle": "Farming · Dimensional Age",
       "subtitle_it": "Agricoltura · Età Dimensionale",
       "description": [
-        "Till productive farmland and clear leaves with the Dimensional Alloy hoe.",
-        "Steady harvests keep your Dimensional Age food reserves varied and healthy."
+        "Craft the Dimensional Alloy Hoe to tend high-tier mystical crop plots and clear dense foliage.",
+        "Automated farming keeps gold, netherite, and essence reserves stocked for fusion crafting."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa in Lega Dimensionale.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Dimensionale."
+        "Forgia la Zappa in Lega Dimensionale per curare campi mistici avanzati e liberare fitte chiome.",
+        "Colture costanti mantengono piene le scorte di oro, netherite ed essenze per la fusione draconica."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -300,12 +382,12 @@
       "subtitle": "Combat · Dimensional Age",
       "subtitle_it": "Combattimento · Età Dimensionale",
       "description": [
-        "A sharp Dimensional Alloy blade is essential before facing chaos guardians and unstable dimensions.",
-        "Pair it with Dimensional Alloy armor and potions before challenging the Age guardian."
+        "Forge the Dimensional Alloy Sword with 2 Dimensional Alloy Ingots and 1 stick.",
+        "Combine it with ranged crystal-breaking tools before challenging the Chaos Guardian or exploring Arphex."
       ],
       "description_it": [
-        "Una lama in Lega Dimensionale affilata è indispensabile contro guardiani del caos e dimensioni instabili.",
-        "Abbinala all'armatura in Lega Dimensionale e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada in Lega Dimensionale con 2 lingotti di Lega Dimensionale e 1 bastone.",
+        "Abbinala a un'arma a distanza per distruggere i cristalli scudo prima del Guardiano del Caos o delle incursioni in Arphex."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -340,12 +422,12 @@
       "subtitle": "Optional Weapon · Dimensional Age",
       "subtitle_it": "Arma Facoltativa · Età Dimensionale",
       "description": [
-        "The Dimensional Alloy spear trades sweeping cuts for safer reach against chaos guardians and unstable dimensions.",
-        "Use its extended range to control chokepoints across draconic fusion cores and fractured rifts."
+        "Craft an optional Dimensional Alloy Spear for safer reach against lunging Arphex swarms.",
+        "It controls tight Webroom corridors without sacrificing knockback safety."
       ],
       "description_it": [
-        "La Lancia in Lega Dimensionale offre portata superiore per tenere a distanza guardiani del caos e dimensioni instabili.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra nuclei di fusione draconica e fratture."
+        "Forgia una Lancia in Lega Dimensionale facoltativa per colpire a distanza gli sciami rapidi di Arphex.",
+        "È ideale nei corridoi stretti delle Stanze delle Ragnatele per evitare accerchiamenti."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -369,18 +451,59 @@
       ]
     },
     {
+      "key": "a14_farm",
+      "title": "Prepare chaos-fight reserves",
+      "title_it": "Prepara scorte contro il Caos",
+      "subtitle": "Optional Survival · Dimensional Age",
+      "subtitle_it": "Sopravvivenza Opzionale · Età Dimensionale",
+      "description": [
+        "Carry an Enchanted Golden Apple (looted from Ancient Cities, bastions, or dungeons) as an emergency buffer.",
+        "Its Absorption and Resistance help you survive sudden beam hits on Chaos Islands."
+      ],
+      "description_it": [
+        "Porta una Mela d'Oro Incantata (trovata in Città Antiche, bastioni o dungeon) come scorta d'emergenza.",
+        "Assorbimento e Resistenza aiutano a reggere i raggi improvvisi sulle Isole del Caos."
+      ],
+      "category": "Survival",
+      "mandatory": false,
+      "depends_on": [
+        "a14_sword"
+      ],
+      "icon": "minecraft:enchanted_golden_apple",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Secure an enchanted golden apple",
+          "title_it": "Procurati una mela d'oro incantata",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:supremium_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
       "key": "a14_helmet",
       "title": "Dimensional Alloy Helmet",
       "title_it": "Elmo in Lega Dimensionale",
       "subtitle": "Armor 1/4 · Dimensional Age",
       "subtitle_it": "Armatura 1/4 · Età Dimensionale",
       "description": [
-        "Start the Dimensional Alloy armor set by shielding your head against chaos guardians and unstable dimensions.",
-        "Completing all four Dimensional Alloy pieces prepares you for the chapter trial."
+        "Begin your Dimensional Alloy armor set by crafting the Helmet.",
+        "Completing all four pieces pairs smoothly with Wyvern or Draconic shield modules for Chaos Islands."
       ],
       "description_it": [
-        "Inizia il set d'armatura in Lega Dimensionale proteggendo la testa contro guardiani del caos e dimensioni instabili.",
-        "Completare tutti e quattro i pezzi in Lega Dimensionale prepara alla prova del capitolo."
+        "Inizia il set d'armatura in Lega Dimensionale forgiando l'Elmo.",
+        "Completare i quattro pezzi offre una base solida prima degli scudi Viverna o Draconici contro le Isole del Caos."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -410,12 +533,12 @@
       "subtitle": "Armor 2/4 · Dimensional Age",
       "subtitle_it": "Armatura 2/4 · Età Dimensionale",
       "description": [
-        "The Dimensional Alloy chestplate supplies the core defense of your Dimensional Age kit.",
-        "Consider enchanting it before pushing deep into draconic fusion cores and fractured rifts."
+        "Forge the Dimensional Alloy Chestplate for your core physical protection in Age 14.",
+        "If you push directly toward Chaos Islands, consider upgrading into a powered Wyvern or Draconic chestpiece too."
       ],
       "description_it": [
-        "La Corazza in Lega Dimensionale fornisce la difesa principale del tuo kit dell'Età Dimensionale.",
-        "Valuta di incantarla prima di spingerti a fondo tra nuclei di fusione draconica e fratture."
+        "Forgia la Corazza in Lega Dimensionale per il nucleo della difesa nell'Età 14.",
+        "Prima di affrontare le Isole del Caos, valuta anche un'armatura Viverna o Draconica con moduli scudo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -450,12 +573,12 @@
       "subtitle": "Armor 3/4 · Dimensional Age",
       "subtitle_it": "Armatura 3/4 · Età Dimensionale",
       "description": [
-        "Reinforce your stance with Dimensional Alloy leggings before confronting chaos guardians and unstable dimensions.",
-        "Only the Dimensional Alloy boots remain to finish the full defensive set."
+        "Craft the Dimensional Alloy Leggings to reinforce your defense against void skirmishes and Arphex poison.",
+        "Only the boots remain to complete the full set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali in Lega Dimensionale prima di affrontare guardiani del caos e dimensioni instabili.",
-        "Mancano solo gli Stivali in Lega Dimensionale per completare l'intera armatura."
+        "Forgia i Gambali in Lega Dimensionale per rinforzare la difesa contro schermaglie nel vuoto e veleni di Arphex.",
+        "Mancano solo gli stivali per completare il set."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -485,12 +608,12 @@
       "subtitle": "Armor 4/4 · Dimensional Age",
       "subtitle_it": "Armatura 4/4 · Età Dimensionale",
       "description": [
-        "Complete the Dimensional Alloy armor set to stand firm against chaos guardians and unstable dimensions.",
-        "Together with your Dimensional Alloy sword, this unlocks the Dimensional Age boss encounter."
+        "Finish the Dimensional Alloy armor set with the Boots.",
+        "Combined with your sword, Wyvern Core, and Charged Porter, this unlocks the Chaos Guardian trial."
       ],
       "description_it": [
-        "Completa il set d'armatura in Lega Dimensionale per resistere contro guardiani del caos e dimensioni instabili.",
-        "Insieme alla Spada in Lega Dimensionale, sblocca lo scontro col guardiano dell'Età Dimensionale."
+        "Completa il set d'armatura in Lega Dimensionale con gli Stivali.",
+        "Insieme a spada, Nucleo Viverna e Portatore Carico, sblocca lo scontro col Guardiano del Caos."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -519,229 +642,23 @@
       ]
     },
     {
-      "key": "a14_research",
-      "title": "Mine dimensional shards",
-      "title_it": "Estrai frammenti dimensionali",
-      "subtitle": "Research · Dimensional Age",
-      "subtitle_it": "Ricerca · Età Dimensionale",
-      "description": [
-        "Dimensional shards anchor RFTools porters and prepare your workshop for Draconic fusion.",
-        "This unlocks the core Dimensional Age mod progression line."
-      ],
-      "description_it": [
-        "I frammenti dimensionali alimentano i portatori RFTools e preparano la fusione draconica.",
-        "Sblocca il percorso principale delle mod dell'Età Dimensionale."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a14_signature_material"
-      ],
-      "icon": "rftoolsbase:dimensionalshard",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Mine dimensional shards",
-          "title_it": "Estrai frammenti dimensionali",
-          "item": "rftoolsbase:dimensionalshard",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "rftoolsbase:infused_diamond",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 245
-        }
-      ]
-    },
-    {
-      "key": "a14_farm",
-      "title": "Prepare rift-runner reserves",
-      "title_it": "Prepara riserve da frattura",
-      "subtitle": "Optional Supplies · Dimensional Age",
-      "subtitle_it": "Scorte Facoltative · Età Dimensionale",
-      "description": [
-        "Stock proper Dimensional Age rations to sustain long outings through draconic fusion cores and fractured rifts.",
-        "Balanced meals grant stronger Nourished buffs when facing chaos guardians and unstable dimensions."
-      ],
-      "description_it": [
-        "Prepara provviste dell'Età Dimensionale per sostenere lunghe uscite tra nuclei di fusione draconica e fratture.",
-        "Pasti variati potenziano i bonus di Nourished contro guardiani del caos e dimensioni instabili."
-      ],
-      "category": "Farming",
-      "mandatory": false,
-      "depends_on": [
-        "a14_hoe"
-      ],
-      "icon": "minecraft:enchanted_golden_apple",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Prepare rift-runner reserves",
-          "title_it": "Prepara riserve da frattura",
-          "item": "minecraft:enchanted_golden_apple",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "mysticalagriculture:supremium_essence",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 160
-        }
-      ]
-    },
-    {
-      "key": "a14_storage",
-      "title": "Wire a tiered crafter",
-      "title_it": "Installa un crafter avanzato",
-      "subtitle": "Optional Logistics · Dimensional Age",
-      "subtitle_it": "Logistica Facoltativa · Età Dimensionale",
-      "description": [
-        "Upgrade your workshop logistics with Dimensional Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across draconic fusion cores and fractured rifts."
-      ],
-      "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Dimensionale.",
-        "Un archivio ordinato mantiene fluide le risorse tra nuclei di fusione draconica e fratture."
-      ],
-      "category": "Storage",
-      "mandatory": false,
-      "depends_on": [
-        "a14_axe"
-      ],
-      "icon": "rftoolsutility:crafter1",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Wire a tiered crafter",
-          "title_it": "Installa un crafter avanzato",
-          "item": "rftoolsutility:crafter1",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:netherite_ingot",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 160
-        }
-      ]
-    },
-    {
-      "key": "a14_automation",
-      "title": "Stabilize a wyvern core",
-      "title_it": "Stabilizza un nucleo di viverna",
-      "subtitle": "Optional Automation · Dimensional Age",
-      "subtitle_it": "Automazione Facoltativa · Età Dimensionale",
-      "description": [
-        "Set up repeatable Dimensional Age production to cut manual grinding.",
-        "Automating dimensional alloy workflows pays off across draconic fusion cores and fractured rifts."
-      ],
-      "description_it": [
-        "Imposta produzione ripetibile nell'Età Dimensionale per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati alla lega dimensionale ripaga subito tra nuclei di fusione draconica e fratture."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a14_research"
-      ],
-      "icon": "draconicevolution:wyvern_energy_core",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Stabilize a wyvern core",
-          "title_it": "Stabilizza un nucleo di viverna",
-          "item": "draconicevolution:wyvern_energy_core",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "draconicevolution:wyvern_core",
-          "count": 1
-        },
-        {
-          "type": "xp",
-          "amount": 240
-        }
-      ]
-    },
-    {
-      "key": "a14_frontier",
-      "title": "Enter The Fractured Realm",
-      "title_it": "Esplora il Regno Fratturato",
-      "subtitle": "Dimension · Dimensional Age",
-      "subtitle_it": "Dimensione · Età Dimensionale",
-      "description": [
-        "Cross into The Fractured Realm once your gear is ready for chaos guardians and unstable dimensions.",
-        "Scout resources and landmarks unique to this Dimensional Age dimension."
-      ],
-      "description_it": [
-        "Attraversa il portale verso il Regno Fratturato quando sei pronto contro guardiani del caos e dimensioni instabili.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età Dimensionale."
-      ],
-      "category": "Exploration",
-      "mandatory": false,
-      "depends_on": [
-        "a14_sword",
-        "a14_research"
-      ],
-      "icon": "rftoolsbase:infused_diamond",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to The Fractured Realm",
-          "title_it": "Raggiungi il Regno Fratturato",
-          "dimension": "oalgocraft:age14"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:enchanted_golden_apple",
-          "count": 1
-        },
-        {
-          "type": "xp",
-          "amount": 330
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
       "key": "a14_step_draconium",
       "title": "Smelt draconium",
       "title_it": "Fondi il draconio",
-      "subtitle": "Step 1/5 · Dimensional Age",
-      "subtitle_it": "Passo 1/5 · Età Dimensionale",
+      "subtitle": "Draconic 1/4 · Dimensional Age",
+      "subtitle_it": "Draconico 1/4 · Età Dimensionale",
       "description": [
-        "Harvest Draconium Ore from End islands and comets, then smelt it into ingots.",
-        "Draconium is the core conductor for Wyvern energy storage and fusion injectors."
+        "Mine Draconium Ore on Outer End islands and drifting comets — Fortune yields extra Draconium Dust.",
+        "Smelt 16 ingots to begin crafting cores, fusion injectors, and Wyvern modules."
       ],
       "description_it": [
-        "Estrai il Draconio dalle isole e comete dell'End e fondilo in lingotti.",
-        "Il draconio è il conduttore base per nuclei Viverna e iniettori di fusione."
+        "Estrai il Minerale di Draconio sulle isole e sulle comete dell'End Esterno: Fortuna aumenta la polvere ottenuta.",
+        "Fondi 16 lingotti per avviare nuclei, iniettori di fusione e moduli Viverna."
       ],
-      "category": "Research",
+      "category": "Mining",
       "mandatory": true,
       "depends_on": [
-        "a14_research"
+        "a14_start"
       ],
       "icon": "draconicevolution:draconium_ingot",
       "tasks": [
@@ -764,17 +681,17 @@
       "key": "a14_step_draconium_core",
       "title": "Forge a draconium core",
       "title_it": "Forgia un nucleo di draconio",
-      "subtitle": "Step 2/5 · Dimensional Age",
-      "subtitle_it": "Passo 2/5 · Età Dimensionale",
+      "subtitle": "Draconic 2/4 · Dimensional Age",
+      "subtitle_it": "Draconico 2/4 · Età Dimensionale",
       "description": [
-        "Bind draconium ingots with gold and diamond to assemble versatile Draconium Cores.",
-        "Every fusion injector, dislocator, and energy relay begins with these cores."
+        "Combine 4 Draconium Ingots, 4 Gold Ingots, and 1 Diamond to craft each Draconium Core.",
+        "These cores feed the Fusion Crafting Core, Wyvern Core, Energy Core, and every crafting injector."
       ],
       "description_it": [
-        "Lega draconio, oro e diamante per assemblare i versatili Nuclei di Draconio.",
-        "Ogni iniettore di fusione, dislocatore e relè energetico parte da questi nuclei."
+        "Combina 4 lingotti di Draconio, 4 lingotti d'Oro e 1 Diamante per creare ogni Nucleo di Draconio.",
+        "Questi nuclei alimentano Nucleo di Fusione, Nucleo Viverna, Nucleo Energetico e tutti gli iniettori."
       ],
-      "category": "Research",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
         "a14_step_draconium"
@@ -805,17 +722,17 @@
       "key": "a14_step_fusion_core",
       "title": "Build a fusion crafting core",
       "title_it": "Costruisci un nucleo di fusione",
-      "subtitle": "Step 3/5 · Dimensional Age",
-      "subtitle_it": "Passo 3/5 · Età Dimensionale",
+      "subtitle": "Draconic 3/4 · Dimensional Age",
+      "subtitle_it": "Draconico 3/4 · Età Dimensionale",
       "description": [
-        "Place the Fusion Crafting Core at the center of powered Crafting Injectors.",
-        "High-voltage fusion transforms Draconium into Awakened and Wyvern-tier gear."
+        "Craft the Fusion Crafting Core from 4 Lapis Blocks, 4 Diamonds, and 1 Draconium Core.",
+        "Surround it with powered Crafting Injectors facing inward at least 2 blocks away to fuse Awakened and Wyvern upgrades."
       ],
       "description_it": [
-        "Posiziona il Nucleo di Fusione al centro degli iniettori alimentati a energia.",
-        "La fusione ad alta energia trasforma il draconio in equipaggiamento risvegliato."
+        "Forgia il Nucleo di Fusione con 4 Blocchi di Lapislazzuli, 4 Diamanti e 1 Nucleo di Draconio.",
+        "Circondalo di Iniettori alimentati rivolti verso il centro a almeno 2 blocchi per fondere potenziamenti Risvegliati e Viverna."
       ],
-      "category": "Research",
+      "category": "Technology",
       "mandatory": true,
       "depends_on": [
         "a14_step_draconium_core"
@@ -846,20 +763,20 @@
       "key": "a14_step_wyvern_core",
       "title": "Forge a wyvern core",
       "title_it": "Forgia un nucleo di viverna",
-      "subtitle": "Step 4/5 · Dimensional Age",
-      "subtitle_it": "Passo 4/5 · Età Dimensionale",
+      "subtitle": "Draconic 4/4 · Dimensional Age",
+      "subtitle_it": "Draconico 4/4 · Età Dimensionale",
       "description": [
-        "Condense Draconium Cores around a Nether Star to create a Wyvern Core.",
-        "Wyvern modules power shield capacitors, flight upgrades, and dimensional tools."
+        "Craft a Wyvern Core on a crafting table using 4 Draconium Ingots, 4 Draconium Cores, and 1 Nether Star.",
+        "Wyvern Cores unlock flight, shield capacity, and weapon modules recommended before the Chaos Guardian fight."
       ],
       "description_it": [
-        "Condensa i Nuclei di Draconio attorno a una Stella del Nether per creare un Nucleo Viverna.",
-        "I moduli Viverna alimentano scudi energetici, volo e strumenti dimensionali."
+        "Forgia un Nucleo Viverna al banco da lavoro con 4 lingotti di Draconio, 4 Nuclei di Draconio e 1 Stella del Nether.",
+        "Sblocca volo, scudi e moduli d'arma caldamente consigliati prima del Guardiano del Caos."
       ],
-      "category": "Research",
+      "category": "Technology",
       "mandatory": true,
       "depends_on": [
-        "a14_step_fusion_core"
+        "a14_step_draconium_core"
       ],
       "icon": "draconicevolution:wyvern_core",
       "tasks": [
@@ -884,23 +801,65 @@
       ]
     },
     {
+      "key": "a14_automation",
+      "title": "Stabilize a wyvern energy core",
+      "title_it": "Stabilizza un nucleo energetico viverna",
+      "subtitle": "Optional Draconic · Dimensional Age",
+      "subtitle_it": "Draconico Opzionale · Età Dimensionale",
+      "description": [
+        "Craft a Wyvern Energy Core from 4 Draconium Ingots, 4 Redstone Blocks, and 1 Draconium Core.",
+        "It upgrades shield recharge rates and high-capacity capacitors — and rewards a bonus Wyvern Core!"
+      ],
+      "description_it": [
+        "Forgia un Nucleo Energetico Viverna con 4 lingotti di Draconio, 4 Blocchi di Redstone e 1 Nucleo di Draconio.",
+        "Potenzia la ricarica degli scudi e gli accumulatori — e premia con un Nucleo Viverna extra!"
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a14_step_draconium_core"
+      ],
+      "icon": "draconicevolution:wyvern_energy_core",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Stabilize a wyvern energy core",
+          "title_it": "Stabilizza un nucleo energetico viverna",
+          "item": "draconicevolution:wyvern_energy_core",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "draconicevolution:wyvern_core",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
       "key": "a14_step_dimensional_alloy",
       "title": "Attune to the Fractured Realm",
       "title_it": "Sintonizzati col Regno Fratturato",
-      "subtitle": "Step 5/5 · Dimensional Age",
-      "subtitle_it": "Passo 5/5 · Età Dimensionale",
+      "subtitle": "Portal Sigil · Dimensional Age",
+      "subtitle_it": "Sigillo del Portale · Età Dimensionale",
       "description": [
-        "Craft the Age 14 Attunement to open safe passage into the Fractured Realm.",
-        "Stabilized rift access prepares you for Draconic endgame and the Chaos Guardian."
+        "Craft the Age 14 Attunement sigil from 4 Crying Obsidian, 3 Dimensional Alloy Ingots, 1 Ender Pearl, and 1 Eye of Ender.",
+        "Right-click it to enter or exit The Fractured Realm — bring a Respawn Anchor because beds explode inside."
       ],
       "description_it": [
-        "Forgia la Sintonizzazione dell'Età 14 per aprire un varco sicuro nel Regno Fratturato.",
-        "L'accesso stabile alle fratture ti prepara al livello draconico e al Guardiano del Caos."
+        "Forgia il sigillo dell'Età 14 con 4 Ossidiana Piangente, 3 lingotti di Lega Dimensionale, 1 Perla di Ender e 1 Occhio di Ender.",
+        "Usalo col tasto destro per entrare o uscire dal Regno Fratturato: porta un'Ancora di Rigenerazione perché i letti esplodono."
       ],
-      "category": "Research",
+      "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
-        "a14_step_wyvern_core"
+        "a14_field_kit",
+        "a14_signature_material"
       ],
       "icon": "oalgocraft:attunement_age14",
       "tasks": [
@@ -925,26 +884,70 @@
       ]
     },
     {
+      "key": "a14_frontier",
+      "title": "Enter The Fractured Realm",
+      "title_it": "Esplora il Regno Fratturato",
+      "subtitle": "Dimension · Dimensional Age",
+      "subtitle_it": "Dimensione · Età Dimensionale",
+      "description": [
+        "Use your Age 14 Attunement sigil to explore the dark rifts and crying-obsidian spires of The Fractured Realm.",
+        "Keep flight or blocks ready over void gaps while mining rich diamond and emerald shards inside blackstone."
+      ],
+      "description_it": [
+        "Usa il sigillo dell'Età 14 per esplorare le fratture oscure e le guglie di ossidiana piangente del Regno Fratturato.",
+        "Tieni pronti volo o blocchi sopra il vuoto mentre scavi ricche vene di diamanti e smeraldi nella pietra nera."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a14_step_dimensional_alloy",
+        "a14_sword"
+      ],
+      "icon": "rftoolsbase:infused_diamond",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to The Fractured Realm",
+          "title_it": "Raggiungi il Regno Fratturato",
+          "dimension": "oalgocraft:age14"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 330
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a14_age_boss",
       "title": "Defeat the Chaos Guardian",
       "title_it": "Sconfiggi il Guardiano del Caos",
       "subtitle": "Age Boss · Dimensional Age",
       "subtitle_it": "Boss dell'Età · Età Dimensionale",
       "description": [
-        "The Dimensional Age concludes with a trial of strength against the Chaos Guardian.",
-        "Bring your full armor set, weapon, and healing supplies.",
-        "Chaos Islands spawn in the Outer End every 10,000 blocks; shatter all shield crystals before striking the Guardian."
+        "Chaos Islands spawn in the Outer End every 10,000 blocks — fly with Wyvern or Draconic shields, totems, and a charged escape porter.",
+        "Shatter every shield crystal (including caged ones) before attacking the Guardian, and break line of sight during its beam phase.",
+        "Collect Chaos Shards and Dragon Hearts afterward to fuel Awakened Draconium and Chaotic upgrades."
       ],
       "description_it": [
-        "L'Età Dimensionale si chiude con una prova di forza contro il Guardiano del Caos.",
-        "Porta armatura completa, arma e scorte di cura.",
-        "Le Isole del Caos si generano nell'End Esterno ogni 10.000 blocchi; distruggi tutti i cristalli scudo prima di colpire il Guardiano."
+        "Le Isole del Caos compaiono nell'End Esterno ogni 10.000 blocchi: vola con scudi Viverna o Draconici, totem e un Portatore Carico di fuga.",
+        "Distruggi tutti i cristalli scudo (inclusi quelli in gabbia) prima di colpire il Guardiano e riparati dietro gli ostacoli durante i raggi.",
+        "Raccogli poi Frammenti del Caos e Cuori di Drago per alimentare Draconio Risvegliato e potenziamenti Caotici."
       ],
       "category": "Bosses",
       "mandatory": true,
       "depends_on": [
         "a14_sword",
-        "a14_boots"
+        "a14_boots",
+        "a14_step_wyvern_core",
+        "a14_field_kit"
       ],
       "icon": "draconicevolution:dragon_heart",
       "tasks": [
@@ -973,20 +976,20 @@
       "key": "a14_frontier_extra_arphex_the_crawling",
       "title": "Chart the Crawling",
       "title_it": "Esplora il Crawling",
-      "subtitle": "Dimension · Dimensional Age",
-      "subtitle_it": "Dimensione · Età Dimensionale",
+      "subtitle": "Optional Dimension · Dimensional Age",
+      "subtitle_it": "Dimensione Opzionale · Età Dimensionale",
       "description": [
-        "Chart a safe landing or portal route to the Crawling.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Enter Arphex's Crawling realm (craft a Crawling Compass from Antenna, Compass, and Netherite Ingot to track altars).",
+        "Mine Abyssal Crystal deposits while packing strong anti-swarm healing and a Charged Porter escape."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso il Crawling.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Entra nel Crawling di Arphex (crea una Bussola del Crawling con Antenna, Bussola e lingotto di Netherite per trovare gli altari).",
+        "Estrai depositi di Cristallo Abissale portando cure contro gli sciami e un Portatore Carico per rientrare."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a14_research"
+        "a14_sword"
       ],
       "icon": "arphex:abyssal_crystal",
       "tasks": [
@@ -1014,20 +1017,20 @@
       "key": "a14_frontier_extra_arphex_the_webrooms",
       "title": "Chart the Webrooms",
       "title_it": "Esplora le Stanze delle Ragnatele",
-      "subtitle": "Dimension · Dimensional Age",
-      "subtitle_it": "Dimensione · Età Dimensionale",
+      "subtitle": "Optional Dimension · Dimensional Age",
+      "subtitle_it": "Dimensione Opzionale · Età Dimensionale",
       "description": [
-        "Chart a safe landing or portal route to the Webrooms.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Push into Arphex's Webrooms armed with shears, fire, or cleaving weapons to cut through dense cobweb corridors.",
+        "Harvest chitin from swarming arachnids and mark safe return points before going deeper."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Esplora le Stanze delle Ragnatele di Arphex con cesoie, fuoco o armi ad ampio arco per aprire i fitti corridoi di ragnatele.",
+        "Raccogli chitina dagli sciami di aracnidi e segna un punto sicuro di rientro prima di addentrarti."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a14_research"
+        "a14_sword"
       ],
       "icon": "minecraft:cobweb",
       "tasks": [
@@ -1058,19 +1061,20 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Dimensional alloy stabilizes rifts and powers draconic fusion.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Dimensional Relic from 3 Dimensional Alloy Ingots, 1 Ender Pearl, and 1 Eye of Ender after clearing all 19 mandatory quests.",
+        "Present the relic (kept, not consumed) at the chapter seal to unlock the Oblivion Age and earn 2 class points."
       ],
       "description_it": [
-        "La lega dimensionale stabilizza le fratture e alimenta la fusione draconica.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Forgia la Reliquia Dimensionale con 3 lingotti di Lega Dimensionale, 1 Perla di Ender e 1 Occhio di Ender dopo le 19 missioni obbligatorie.",
+        "Mostra la reliquia (non viene consumata) al sigillo per sbloccare l'Età dell'Oblio e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a14_start",
-        "a14_field_kit",
         "a14_signature_material",
+        "a14_research",
+        "a14_field_kit",
         "a14_pickaxe",
         "a14_axe",
         "a14_shovel",
@@ -1080,7 +1084,6 @@
         "a14_chestplate",
         "a14_leggings",
         "a14_boots",
-        "a14_research",
         "a14_step_draconium",
         "a14_step_draconium_core",
         "a14_step_fusion_core",

@@ -3,8 +3,8 @@
   "key": "renaissance",
   "chapter_title": "Renaissance Age",
   "chapter_title_it": "Età del Rinascimento",
-  "chapter_subtitle": "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
-  "chapter_subtitle_it": "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
+  "chapter_subtitle": "Arcane steel unites Source magic, spellbooks, and sky alchemy.",
+  "chapter_subtitle_it": "L'acciaio arcano unisce magia della Fonte, grimori e alchimia dei cieli.",
   "icon": "ars_nouveau:source_gem",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Renaissance Age",
       "subtitle_it": "Inizio Capitolo · Età del Rinascimento",
       "description": [
-        "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
-        "Mark the Renaissance Age as your active frontier to unlock its quests."
+        "Medieval steel gives way to amethyst geodes, Source magic, and spellcasting.",
+        "Claim your Renaissance guide and open the twin tracks: Arcane Steel forging and Ars Nouveau magic."
       ],
       "description_it": [
-        "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
-        "Conferma l'Età del Rinascimento come frontiera attiva per sbloccare le missioni."
+        "L'acciaio medievale lascia spazio a geodi di ametista, magia della Fonte e incantesimi.",
+        "Ritira la guida del Rinascimento e avvia i due rami: forgiatura dell'Acciaio Arcano e magia di Ars Nouveau."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,71 +52,30 @@
       "shape": "hexagon"
     },
     {
-      "key": "a07_field_kit",
-      "title": "Bake source berry pies",
-      "title_it": "Prepara torte della Fonte",
-      "subtitle": "Field Prep · Renaissance Age",
-      "subtitle_it": "Preparazione · Età del Rinascimento",
-      "description": [
-        "Every expedition in the Renaissance Age starts with reliable field gear.",
-        "Keep these supplies ready across arcane libraries and source-lit sanctuaries."
-      ],
-      "description_it": [
-        "Ogni spedizione nell'Età del Rinascimento inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra biblioteche arcane e santuari della Fonte."
-      ],
-      "category": "Survival",
-      "mandatory": true,
-      "depends_on": [
-        "a07_start"
-      ],
-      "icon": "ars_nouveau:source_berry_pie",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Bake source berry pies",
-          "title_it": "Prepara torte della Fonte",
-          "item": "ars_nouveau:source_berry_pie",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:amethyst_shard",
-          "count": 12
-        },
-        {
-          "type": "xp",
-          "amount": 90
-        }
-      ]
-    },
-    {
       "key": "a07_signature_material",
-      "title": "Secure arcane steel",
-      "title_it": "Ottieni l'acciaio arcano",
+      "title": "Forge arcane steel",
+      "title_it": "Forgia l'acciaio arcano",
       "subtitle": "Key Material · Renaissance Age",
       "subtitle_it": "Materiale Chiave · Età del Rinascimento",
       "description": [
-        "Arcane steel is the defining material of the Renaissance Age.",
-        "Stockpile arcane steel to outfit your workshops across arcane libraries and source-lit sanctuaries."
+        "Craft 4 Arcane Steel ingots: 3 steel ingots, 1 amethyst shard, and 1 lapis lazuli per ingot.",
+        "Hunt underground amethyst geodes (or use your compass) and mine lapis veins to keep a steady supply."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età del Rinascimento: l'acciaio arcano.",
-        "Accumula l'acciaio arcano per equipaggiare le officine tra biblioteche arcane e santuari della Fonte."
+        "Forgia 4 lingotti d'Acciaio Arcano: 3 d'acciaio, 1 scheggia di ametista e 1 lapislazzulo per lingotto.",
+        "Cerca geodi di ametista nel sottosuolo e vene di lapislazzuli per mantenere una scorta costante."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a07_field_kit"
+        "a07_start"
       ],
       "icon": "oalgocraft:arcane_steel_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x arcane steel",
-          "title_it": "Raccogli 4 lingotti d'acciaio arcano",
+          "title": "Craft 4x Arcane Steel Ingot",
+          "title_it": "Forgia 4 lingotti d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_ingot",
           "count": 4
         }
@@ -134,18 +93,300 @@
       ]
     },
     {
+      "key": "a07_research",
+      "title": "Build an imbuement chamber",
+      "title_it": "Costruisci una camera d'infusione",
+      "subtitle": "Magic 1/4 · Renaissance Age",
+      "subtitle_it": "Magia 1/4 · Età del Rinascimento",
+      "description": [
+        "Craft an Ars Nouveau Imbuement Chamber from 6 archwood planks and 2 gold ingots.",
+        "Archwood forests provide both the purple, blue, red, and green logs and wild Sourceberry bushes."
+      ],
+      "description_it": [
+        "Crea una Camera d'Infusione di Ars Nouveau con 6 assi di legno arcano e 2 lingotti d'oro.",
+        "Le foreste arcane offrono tronchi di legno arcano e cespugli di bacche della Fonte."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a07_start"
+      ],
+      "icon": "ars_nouveau:imbuement_chamber",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Imbuement Chamber",
+          "title_it": "Costruisci una Camera d'Infusione",
+          "item": "ars_nouveau:imbuement_chamber",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:common_ink",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a07_step_imbuement",
+      "title": "Charge source gems",
+      "title_it": "Carica gemme della Fonte",
+      "subtitle": "Magic 2/4 · Renaissance Age",
+      "subtitle_it": "Magia 2/4 · Età del Rinascimento",
+      "description": [
+        "Insert lapis lazuli or amethyst shards into your Imbuement Chamber to crystallize 2 Source Gems.",
+        "It runs passively without fuel; placing a filled Source Jar beside it speeds up every infusion."
+      ],
+      "description_it": [
+        "Inserisci lapislazzuli o schegge di ametista nella Camera d'Infusione per ottenere 2 Gemme della Fonte.",
+        "Funziona passivamente senza combustibile; un Vaso della Fonte pieno accanto accelera ogni infusione."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "ars_nouveau:source_gem",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Imbue 2x Source Gem",
+          "title_it": "Infondi 2 Gemme della Fonte",
+          "item": "ars_nouveau:source_gem",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 11
+        },
+        {
+          "type": "xp",
+          "amount": 106
+        }
+      ]
+    },
+    {
+      "key": "a07_field_kit",
+      "title": "Bake source berry pies",
+      "title_it": "Prepara torte della Fonte",
+      "subtitle": "Field Supplies · Renaissance Age",
+      "subtitle_it": "Scorte da Campo · Età del Rinascimento",
+      "description": [
+        "Bake 4 Source Berry Pies using 3 Sourceberries, 1 Magebloom, 1 egg, and 1 sugar per pie.",
+        "Grow Magebloom by infusing beetroot seeds with 4 Source Gems on an Enchanting Apparatus above an Arcane Core."
+      ],
+      "description_it": [
+        "Cuoci 4 Torte della Fonte con 3 bacche della Fonte, 1 fiore Magebloom, 1 uovo e 1 zucchero ciascuna.",
+        "Coltiva il Magebloom infondendo semi di barbabietola con 4 Gemme della Fonte su un Apparato d'Incantamento."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a07_step_imbuement"
+      ],
+      "icon": "ars_nouveau:source_berry_pie",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Bake 4x Source Berry Pie",
+          "title_it": "Prepara 4 Torte della Fonte",
+          "item": "ars_nouveau:source_berry_pie",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:amethyst_shard",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
+    },
+    {
+      "key": "a07_step_spell_book",
+      "title": "Open a spell book",
+      "title_it": "Apri un libro degli incantesimi",
+      "subtitle": "Magic 3/4 · Renaissance Age",
+      "subtitle_it": "Magia 3/4 · Età del Rinascimento",
+      "description": [
+        "Craft an Ars Nouveau Novice Spell Book with a book (or Worn Notebook) plus iron shovel, pickaxe, axe, and sword.",
+        "Open its glyph wheel to pair Touch or Projectile with Break, Light, or Harm for custom utility and combat casts."
+      ],
+      "description_it": [
+        "Crea un Libro degli Incantesimi da Novizio con un libro e gli utensili base in ferro (pala, piccone, ascia, spada).",
+        "Apri la ruota dei glifi per combinare Tocco o Proiettile con Rompi, Luce o Danno in incantesimi su misura."
+      ],
+      "category": "Magic",
+      "mandatory": true,
+      "depends_on": [
+        "a07_step_imbuement"
+      ],
+      "icon": "ars_nouveau:novice_spell_book",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Novice Spell Book",
+          "title_it": "Crea un Libro da Novizio",
+          "item": "ars_nouveau:novice_spell_book",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ars_nouveau:source_gem",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 106
+        }
+      ]
+    },
+    {
+      "key": "a07_step_inscription",
+      "title": "Inscribe spell scrolls",
+      "title_it": "Iscrivi pergamene magiche",
+      "subtitle": "Magic 4/4 · Renaissance Age",
+      "subtitle_it": "Magia 4/4 · Età del Rinascimento",
+      "description": [
+        "Craft Iron's Spells Inscription Table from 1 book, 3 oak slabs, and 2 oak fences.",
+        "Use it to slot looted or forged spell scrolls into spellbooks, mixing healing, movement, and offensive schools."
+      ],
+      "description_it": [
+        "Costruisci il Tavolo d'Iscrizione di Iron's Spells con 1 libro, 3 lastre di quercia e 2 staccionate di quercia.",
+        "Inserisci pergamene trovate o forgiate nei grimori per unire incantesimi di cura, mobilità e attacco."
+      ],
+      "category": "Magic",
+      "mandatory": true,
+      "depends_on": [
+        "a07_step_spell_book"
+      ],
+      "icon": "irons_spellbooks:inscription_table",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Inscription Table",
+          "title_it": "Crea un Tavolo d'Iscrizione",
+          "item": "irons_spellbooks:inscription_table",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ars_nouveau:source_gem",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 106
+        }
+      ]
+    },
+    {
+      "key": "a07_step_enchanting_table",
+      "title": "Craft an enchanting table",
+      "title_it": "Costruisci un tavolo da incantamento",
+      "subtitle": "Enchanting 1/2 · Renaissance Age",
+      "subtitle_it": "Incantamento 1/2 · Età del Rinascimento",
+      "description": [
+        "Combine 2 diamonds, 4 obsidian, and 1 book to unlock vanilla enchantment progression.",
+        "Enchanting Arcane Steel tools and armor with Protection, Sharpness, or Efficiency pays off immediately."
+      ],
+      "description_it": [
+        "Unisci 2 diamanti, 4 ossidiana e 1 libro per sbloccare gli incantamenti classici.",
+        "Incantare utensili e armatura d'Acciaio Arcano con Protezione, Affilatezza o Efficienza ripaga subito."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a07_start"
+      ],
+      "icon": "minecraft:enchanting_table",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Enchanting Table",
+          "title_it": "Crea un Tavolo da Incantamento",
+          "item": "minecraft:enchanting_table",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 106
+        }
+      ]
+    },
+    {
+      "key": "a07_step_bookshelves",
+      "title": "Build a level-30 library",
+      "title_it": "Allestisci una biblioteca livello 30",
+      "subtitle": "Enchanting 2/2 · Renaissance Age",
+      "subtitle_it": "Incantamento 2/2 · Età del Rinascimento",
+      "description": [
+        "Craft 15 bookshelves (6 planks and 3 books each) from sugarcane paper and cattle leather.",
+        "Arrange them around your enchanting table with a one-block air gap so runes reach full level-30 power."
+      ],
+      "description_it": [
+        "Costruisci 15 librerie (6 assi e 3 libri ciascuna) usando carta da canna da zucchero e cuoio.",
+        "Disponile intorno al tavolo lasciando un blocco d'aria libero per raggiungere gli incantamenti di livello 30."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a07_step_enchanting_table"
+      ],
+      "icon": "minecraft:bookshelf",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 15x Bookshelf",
+          "title_it": "Costruisci 15 librerie",
+          "item": "minecraft:bookshelf",
+          "count": 15
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:book",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 109
+        }
+      ]
+    },
+    {
       "key": "a07_pickaxe",
       "title": "Arcane Steel Pickaxe",
       "title_it": "Piccone d'Acciaio Arcano",
       "subtitle": "Tools · Renaissance Age",
       "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
-        "Forge the Arcane Steel pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for arcane libraries and source-lit sanctuaries."
+        "Forge the Arcane Steel pickaxe with 3 Arcane Steel ingots and 2 sticks.",
+        "It clears amethyst geodes, obsidian, and deep ore veins far faster than medieval steel."
       ],
       "description_it": [
-        "Forgia il Piccone d'Acciaio Arcano per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per biblioteche arcane e santuari della Fonte."
+        "Forgia il Piccone d'Acciaio Arcano con 3 lingotti d'Acciaio Arcano e 2 bastoncini.",
+        "Rompe geodi di ametista, ossidiana e vene profonde molto più rapidamente dell'acciaio medievale."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -156,7 +397,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel pickaxe",
+          "title": "Craft the Arcane Steel Pickaxe",
           "title_it": "Forgia il Piccone d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_pickaxe"
         }
@@ -180,12 +421,12 @@
       "subtitle": "Tools · Renaissance Age",
       "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
-        "The Arcane Steel axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Arcane Steel armor line and storage upgrades."
+        "Forge the Arcane Steel axe to fell thick archwood groves and land heavy chopping strikes.",
+        "Completing it unlocks the Arcane Steel armor chain."
       ],
       "description_it": [
-        "L'Ascia d'Acciaio Arcano abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura d'Acciaio Arcano e il potenziamento dei depositi."
+        "Forgia l'Ascia d'Acciaio Arcano per abbattere i boschi arcani e infliggere colpi pesanti.",
+        "Forgiarla apre la catena dell'armatura d'Acciaio Arcano."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -196,7 +437,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel axe",
+          "title": "Craft the Arcane Steel Axe",
           "title_it": "Forgia l'Ascia d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_axe"
         }
@@ -220,12 +461,12 @@
       "subtitle": "Tools · Renaissance Age",
       "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
-        "Use the Arcane Steel shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around arcane libraries and source-lit sanctuaries."
+        "Forge the Arcane Steel shovel with 1 Arcane Steel ingot and 2 sticks.",
+        "Ideal for leveling ritual clearings, library courtyards, and geode access shafts."
       ],
       "description_it": [
-        "Usa la Pala d'Acciaio Arcano per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra biblioteche arcane e santuari della Fonte."
+        "Forgia la Pala d'Acciaio Arcano con 1 lingotto d'Acciaio Arcano e 2 bastoncini.",
+        "Perfetta per spianare radure rituali, cortili per biblioteche e accessi ai geodi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -236,7 +477,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel shovel",
+          "title": "Craft the Arcane Steel Shovel",
           "title_it": "Forgia la Pala d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_shovel"
         }
@@ -260,12 +501,12 @@
       "subtitle": "Farming · Renaissance Age",
       "subtitle_it": "Agricoltura · Età del Rinascimento",
       "description": [
-        "Till productive farmland and clear leaves with the Arcane Steel hoe.",
-        "Steady harvests keep your Renaissance Age food reserves varied and healthy."
+        "Forge the Arcane Steel hoe to cultivate Magebloom plots, carrots, and sugarcane banks.",
+        "Reliable harvests keep both your spellcraft and your pantry stocked."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Arcano.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età del Rinascimento."
+        "Forgia la Zappa d'Acciaio Arcano per coltivare Magebloom, carote e canne da zucchero.",
+        "Raccolti regolari riforniscono sia i tuoi incantesimi sia la dispensa."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -276,7 +517,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel hoe",
+          "title": "Craft the Arcane Steel Hoe",
           "title_it": "Forgia la Zappa d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_hoe"
         }
@@ -300,12 +541,12 @@
       "subtitle": "Combat · Renaissance Age",
       "subtitle_it": "Combattimento · Età del Rinascimento",
       "description": [
-        "A sharp Arcane Steel blade is essential before facing wilden hunters and spellbound constructs.",
-        "Pair it with Arcane Steel armor and potions before challenging the Age guardian."
+        "Forge the Arcane Steel sword (2 ingots and 1 stick) as your primary melee blade.",
+        "Enchant it with Sharpness or Looting before hunting Wilden dens and summoning the Chimera."
       ],
       "description_it": [
-        "Una lama d'Acciaio Arcano affilata è indispensabile contro cacciatori wilden e costrutti incantati.",
-        "Abbinala all'armatura d'Acciaio Arcano e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada d'Acciaio Arcano (2 lingotti e 1 bastoncino) come lama principale.",
+        "Incantala con Affilatezza o Saccheggio prima di cercare le tane Wilden ed evocare la Chimera."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -316,7 +557,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel sword",
+          "title": "Craft the Arcane Steel Sword",
           "title_it": "Forgia la Spada d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_sword"
         }
@@ -340,12 +581,12 @@
       "subtitle": "Optional Weapon · Renaissance Age",
       "subtitle_it": "Arma Facoltativa · Età del Rinascimento",
       "description": [
-        "The Arcane Steel spear trades sweeping cuts for safer reach against wilden hunters and spellbound constructs.",
-        "Use its extended range to control chokepoints across arcane libraries and source-lit sanctuaries."
+        "Craft the Arcane Steel spear for longer reach when keeping charging Wilden packs at bay.",
+        "Useful in narrow cave tunnels and floating sky bridges where knockback matters."
       ],
       "description_it": [
-        "La Lancia d'Acciaio Arcano offre portata superiore per tenere a distanza cacciatori wilden e costrutti incantati.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra biblioteche arcane e santuari della Fonte."
+        "Forgia la Lancia d'Acciaio Arcano per maggiore portata contro branchi di Wilden in carica.",
+        "Molto efficace nei cunicoli stretti e sui ponti sospesi dove il respingimento fa la differenza."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -356,7 +597,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel spear",
+          "title": "Craft the Arcane Steel Spear",
           "title_it": "Forgia la Lancia d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_spear"
         }
@@ -375,12 +616,12 @@
       "subtitle": "Armor 1/4 · Renaissance Age",
       "subtitle_it": "Armatura 1/4 · Età del Rinascimento",
       "description": [
-        "Start the Arcane Steel armor set by shielding your head against wilden hunters and spellbound constructs.",
-        "Completing all four Arcane Steel pieces prepares you for the chapter trial."
+        "Forge the Arcane Steel helmet (5 ingots) to start your Renaissance defensive set.",
+        "Enchant it with Protection or Respiration before diving into deep geodes and twilight islands."
       ],
       "description_it": [
-        "Inizia il set d'armatura d'Acciaio Arcano proteggendo la testa contro cacciatori wilden e costrutti incantati.",
-        "Completare tutti e quattro i pezzi d'Acciaio Arcano prepara alla prova del capitolo."
+        "Forgia l'Elmo d'Acciaio Arcano (5 lingotti) per iniziare il set difensivo del Rinascimento.",
+        "Incantalo con Protezione o Respirazione prima di esplorare geodi profondi e isole al crepuscolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -391,7 +632,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel helmet",
+          "title": "Craft the Arcane Steel Helmet",
           "title_it": "Forgia l'Elmo d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_helmet"
         }
@@ -410,12 +651,12 @@
       "subtitle": "Armor 2/4 · Renaissance Age",
       "subtitle_it": "Armatura 2/4 · Età del Rinascimento",
       "description": [
-        "The Arcane Steel chestplate supplies the core defense of your Renaissance Age kit.",
-        "Consider enchanting it before pushing deep into arcane libraries and source-lit sanctuaries."
+        "Forge the Arcane Steel chestplate (8 ingots) for the bulk of your armor protection.",
+        "Pair it with Protection enchantments to shrug off Wilden dive-attacks and spellfire."
       ],
       "description_it": [
-        "La Corazza d'Acciaio Arcano fornisce la difesa principale del tuo kit dell'Età del Rinascimento.",
-        "Valuta di incantarla prima di spingerti a fondo tra biblioteche arcane e santuari della Fonte."
+        "Forgia la Corazza d'Acciaio Arcano (8 lingotti) per il nucleo della tua difesa.",
+        "Abbinala a incantamenti di Protezione per assorbire cariche Wilden e magie ostili."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -426,7 +667,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel chestplate",
+          "title": "Craft the Arcane Steel Chestplate",
           "title_it": "Forgia la Corazza d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_chestplate"
         }
@@ -450,12 +691,12 @@
       "subtitle": "Armor 3/4 · Renaissance Age",
       "subtitle_it": "Armatura 3/4 · Età del Rinascimento",
       "description": [
-        "Reinforce your stance with Arcane Steel leggings before confronting wilden hunters and spellbound constructs.",
-        "Only the Arcane Steel boots remain to finish the full defensive set."
+        "Forge the Arcane Steel leggings (7 ingots) to round out your torso and leg armor.",
+        "Only the Arcane Steel boots remain before your full set is ready for the Wilden Chimera."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali d'Acciaio Arcano prima di affrontare cacciatori wilden e costrutti incantati.",
-        "Mancano solo gli Stivali d'Acciaio Arcano per completare l'intera armatura."
+        "Forgia i Gambali d'Acciaio Arcano (7 lingotti) per rinforzare la protezione delle gambe.",
+        "Mancano solo gli Stivali d'Acciaio Arcano per completare il set prima della Chimera Wilden."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -466,7 +707,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel leggings",
+          "title": "Craft the Arcane Steel Leggings",
           "title_it": "Forgia i Gambali d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_leggings"
         }
@@ -485,12 +726,12 @@
       "subtitle": "Armor 4/4 · Renaissance Age",
       "subtitle_it": "Armatura 4/4 · Età del Rinascimento",
       "description": [
-        "Complete the Arcane Steel armor set to stand firm against wilden hunters and spellbound constructs.",
-        "Together with your Arcane Steel sword, this unlocks the Renaissance Age boss encounter."
+        "Forge the Arcane Steel boots (4 ingots) to complete your full Renaissance armor set.",
+        "Feather Falling is a smart upgrade before stepping onto floating islands or into the Chimera arena."
       ],
       "description_it": [
-        "Completa il set d'armatura d'Acciaio Arcano per resistere contro cacciatori wilden e costrutti incantati.",
-        "Insieme alla Spada d'Acciaio Arcano, sblocca lo scontro col guardiano dell'Età del Rinascimento."
+        "Forgia gli Stivali d'Acciaio Arcano (4 lingotti) per completare l'intera armatura del Rinascimento.",
+        "Atterraggio Morbido è un ottimo incantamento prima delle isole sospese o dello scontro con la Chimera."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -501,7 +742,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Arcane Steel boots",
+          "title": "Craft the Arcane Steel Boots",
           "title_it": "Forgia gli Stivali d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_boots"
         }
@@ -519,59 +760,18 @@
       ]
     },
     {
-      "key": "a07_research",
-      "title": "Build an imbuement chamber",
-      "title_it": "Costruisci una camera d'infusione",
-      "subtitle": "Research · Renaissance Age",
-      "subtitle_it": "Ricerca · Età del Rinascimento",
-      "description": [
-        "Place lapis or amethyst inside an Imbuement Chamber to crystallize Source Gems.",
-        "This unlocks the core Renaissance Age mod progression line."
-      ],
-      "description_it": [
-        "Inserisci lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
-        "Sblocca il percorso principale delle mod dell'Età del Rinascimento."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a07_signature_material"
-      ],
-      "icon": "ars_nouveau:imbuement_chamber",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Build an imbuement chamber",
-          "title_it": "Costruisci una camera d'infusione",
-          "item": "ars_nouveau:imbuement_chamber",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "irons_spellbooks:common_ink",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 140
-        }
-      ]
-    },
-    {
       "key": "a07_farm",
-      "title": "Stock scholar rations",
-      "title_it": "Prepara razioni dello studioso",
+      "title": "Craft golden carrots",
+      "title_it": "Prepara carote d'oro",
       "subtitle": "Optional Supplies · Renaissance Age",
       "subtitle_it": "Scorte Facoltative · Età del Rinascimento",
       "description": [
-        "Stock proper Renaissance Age rations to sustain long outings through arcane libraries and source-lit sanctuaries.",
-        "Balanced meals grant stronger Nourished buffs when facing wilden hunters and spellbound constructs."
+        "Surround a carrot with 8 gold nuggets to craft 8 Golden Carrots for top-tier saturation.",
+        "Strong natural regeneration helps recover quickly between spell volleys in boss arenas."
       ],
       "description_it": [
-        "Prepara provviste dell'Età del Rinascimento per sostenere lunghe uscite tra biblioteche arcane e santuari della Fonte.",
-        "Pasti variati potenziano i bonus di Nourished contro cacciatori wilden e costrutti incantati."
+        "Circonda una carota con 8 pepite d'oro per creare 8 Carote d'Oro ad alta saturazione.",
+        "La rigenerazione rapida aiuta a riprendersi velocemente durante gli scontri con i boss."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -582,8 +782,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Stock scholar rations",
-          "title_it": "Prepara razioni dello studioso",
+          "title": "Craft 8x Golden Carrot",
+          "title_it": "Prepara 8 Carote d'Oro",
           "item": "minecraft:golden_carrot",
           "count": 8
         }
@@ -607,24 +807,24 @@
       "subtitle": "Optional Logistics · Renaissance Age",
       "subtitle_it": "Logistica Facoltativa · Età del Rinascimento",
       "description": [
-        "Upgrade your workshop logistics with Renaissance Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across arcane libraries and source-lit sanctuaries."
+        "Craft a Source Jar from 6 archwood slabs and 2 glass blocks to bottle and move liquid Source.",
+        "Set it within a few blocks of your Imbuement Chamber and Enchanting Apparatus to feed recipes automatically."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Rinascimento.",
-        "Un archivio ordinato mantiene fluide le risorse tra biblioteche arcane e santuari della Fonte."
+        "Crea un Vaso della Fonte con 6 lastre di legno arcano e 2 blocchi di vetro per conservare Fonte.",
+        "Posizionalo vicino a Camera d'Infusione e Apparato d'Incantamento per alimentare le ricette in automatico."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
-        "a07_axe"
+        "a07_research"
       ],
       "icon": "ars_nouveau:source_jar",
       "tasks": [
         {
           "type": "item",
-          "title": "Install a source jar",
-          "title_it": "Installa un vaso della Fonte",
+          "title": "Craft a Source Jar",
+          "title_it": "Crea un Vaso della Fonte",
           "item": "ars_nouveau:source_jar",
           "count": 1
         }
@@ -648,24 +848,24 @@
       "subtitle": "Optional Automation · Renaissance Age",
       "subtitle_it": "Automazione Facoltativa · Età del Rinascimento",
       "description": [
-        "Set up repeatable Renaissance Age production to cut manual grinding.",
-        "Automating arcane steel workflows pays off across arcane libraries and source-lit sanctuaries."
+        "Craft an Agronomic Sourcelink from 2 Source Gems, 2 gold ingots, and 1 wheat.",
+        "Place it beside growing crops and a Source Jar to convert every growth tick into free passive Source."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età del Rinascimento per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati all'acciaio arcano ripaga subito tra biblioteche arcane e santuari della Fonte."
+        "Crea un Nodo Agronomico con 2 Gemme della Fonte, 2 lingotti d'oro e 1 grano.",
+        "Posizionalo tra le coltivazioni e un Vaso della Fonte per generare Fonte passiva ad ogni crescita."
       ],
       "category": "Automation",
       "mandatory": false,
       "depends_on": [
-        "a07_research"
+        "a07_step_imbuement"
       ],
       "icon": "ars_nouveau:agronomic_sourcelink",
       "tasks": [
         {
           "type": "item",
-          "title": "Link an agronomic sourcelink",
-          "title_it": "Collega un nodo agronomico",
+          "title": "Craft an Agronomic Sourcelink",
+          "title_it": "Crea un Nodo Agronomico",
           "item": "ars_nouveau:agronomic_sourcelink",
           "count": 1
         }
@@ -689,18 +889,18 @@
       "subtitle": "Dimension · Renaissance Age",
       "subtitle_it": "Dimensione · Età del Rinascimento",
       "description": [
-        "Cross into The Alchemist's Reach once your gear is ready for wilden hunters and spellbound constructs.",
-        "Scout resources and landmarks unique to this Renaissance Age dimension."
+        "Craft a Renaissance Attunement (4 Arcane Steel and 1 Amethyst Shard) and right-click it to travel here.",
+        "Expect perpetual twilight floating islands rich in amethyst geodes, lapis, and prismarine; beds explode, so bring Respawn Anchors and bridging blocks."
       ],
       "description_it": [
-        "Attraversa il portale verso le Terre dell'Alchimista quando sei pronto contro cacciatori wilden e costrutti incantati.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età del Rinascimento."
+        "Crea la Sintonia del Rinascimento (4 Acciaio Arcano e 1 scheggia di ametista) e usala con tasto destro per viaggiare.",
+        "Troverai isole sospese al crepuscolo ricche di geodi, lapislazzuli e prismarino; i letti esplodono, porta ancore di rigenerazione e blocchi ponte."
       ],
-      "category": "Exploration",
+      "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a07_sword",
-        "a07_research"
+        "a07_step_imbuement"
       ],
       "icon": "ars_nouveau:source_gem_block",
       "tasks": [
@@ -725,266 +925,23 @@
       "shape": "diamond"
     },
     {
-      "key": "a07_step_enchanting_table",
-      "title": "Study enchantment",
-      "title_it": "Studia l'incantamento",
-      "subtitle": "Step 1/5 · Renaissance Age",
-      "subtitle_it": "Passo 1/5 · Età del Rinascimento",
-      "description": [
-        "Bind diamond, obsidian, and a book into an enchanting table for tier-30 spells.",
-        "Enchanted arcane steel tools dramatically accelerate Renaissance resource gathering."
-      ],
-      "description_it": [
-        "Unisci diamanti, ossidiana e un libro in un tavolo da incantamento di livello 30.",
-        "Gli utensili d'acciaio arcano incantati accelerano ogni raccolta del Rinascimento."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a07_research"
-      ],
-      "icon": "minecraft:enchanting_table",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Study enchantment",
-          "title_it": "Studia l'incantamento",
-          "item": "minecraft:enchanting_table",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 106
-        }
-      ]
-    },
-    {
-      "key": "a07_step_spell_book",
-      "title": "Open a spell book",
-      "title_it": "Apri un libro degli incantesimi",
-      "subtitle": "Step 2/5 · Renaissance Age",
-      "subtitle_it": "Passo 2/5 · Età del Rinascimento",
-      "description": [
-        "Craft an Ars Nouveau Novice Spell Book to compose custom glyph combinations.",
-        "Press its spell menu key to design utility, mining, and combat casts."
-      ],
-      "description_it": [
-        "Crea un Libro degli Incantesimi da Novizio di Ars Nouveau per combinare glifi.",
-        "Apri il menu dei glifi per progettare magie di utilità, scavo e combattimento."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a07_step_enchanting_table"
-      ],
-      "icon": "ars_nouveau:novice_spell_book",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Open a spell book",
-          "title_it": "Apri un libro degli incantesimi",
-          "item": "ars_nouveau:novice_spell_book",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ars_nouveau:source_gem",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 106
-        }
-      ]
-    },
-    {
-      "key": "a07_step_imbuement",
-      "title": "Charge source gems",
-      "title_it": "Carica gemme della Fonte",
-      "subtitle": "Step 3/5 · Renaissance Age",
-      "subtitle_it": "Passo 3/5 · Età del Rinascimento",
-      "description": [
-        "Imbue lapis or amethyst inside your Imbuement Chamber to crystallize Source Gems.",
-        "Link a nearby Source Jar to speed up crafting of elemental essences."
-      ],
-      "description_it": [
-        "Infondi lapislazzuli o ametista nella Camera d'Infusione per creare Gemme della Fonte.",
-        "Affiancale un Vaso della Fonte per accelerare la creazione di essenze elementali."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a07_step_spell_book"
-      ],
-      "icon": "ars_nouveau:source_gem",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Charge source gems",
-          "title_it": "Carica gemme della Fonte",
-          "item": "ars_nouveau:source_gem",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:experience_bottle",
-          "count": 11
-        },
-        {
-          "type": "xp",
-          "amount": 106
-        }
-      ]
-    },
-    {
-      "key": "a07_step_inscription",
-      "title": "Inscribe spells",
-      "title_it": "Iscrivi incantesimi",
-      "subtitle": "Step 4/5 · Renaissance Age",
-      "subtitle_it": "Passo 4/5 · Età del Rinascimento",
-      "description": [
-        "Use Iron's Spells Inscription Table to slot discovered scrolls into spellbooks.",
-        "Mix arcane schools so you always have mobility, wards, and burst damage ready."
-      ],
-      "description_it": [
-        "Usa il Tavolo d'Iscrizione di Iron's Spells per inserire pergamene nei tomi.",
-        "Combina diverse scuole arcane per avere sempre mobilità, difese e danni pronti."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a07_step_imbuement"
-      ],
-      "icon": "irons_spellbooks:inscription_table",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Inscribe spells",
-          "title_it": "Iscrivi incantesimi",
-          "item": "irons_spellbooks:inscription_table",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ars_nouveau:source_gem",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 106
-        }
-      ]
-    },
-    {
-      "key": "a07_step_bookshelves",
-      "title": "Fill a library",
-      "title_it": "Riempi una biblioteca",
-      "subtitle": "Step 5/5 · Renaissance Age",
-      "subtitle_it": "Passo 5/5 · Età del Rinascimento",
-      "description": [
-        "Surround your enchanting table with fifteen bookshelves to unlock maximum potency.",
-        "Leave a one-block air gap between shelves and table so arcane runes can flow."
-      ],
-      "description_it": [
-        "Circonda il tavolo da incantamento con quindici librerie per la potenza massima.",
-        "Lascia un blocco d'aria tra librerie e tavolo così le rune possano fluire."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a07_step_inscription"
-      ],
-      "icon": "minecraft:bookshelf",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Fill a library",
-          "title_it": "Riempi una biblioteca",
-          "item": "minecraft:bookshelf",
-          "count": 15
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:book",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 109
-        }
-      ]
-    },
-    {
-      "key": "a07_arcane_trial",
-      "title": "Defeat the Wilden Boss",
-      "title_it": "Sconfiggi il Guardiano Wilden",
-      "subtitle": "Age Boss · Renaissance Age",
-      "subtitle_it": "Boss dell'Età · Età del Rinascimento",
-      "description": [
-        "Combine spellcraft and steel against the apex hunter of Ars Nouveau.",
-        "Defeat this guardian to prove mastery of the Age."
-      ],
-      "description_it": [
-        "Unisci magia e acciaio contro il cacciatore supremo di Ars Nouveau.",
-        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
-      ],
-      "category": "Magic",
-      "mandatory": true,
-      "depends_on": [
-        "a07_sword",
-        "a07_boots"
-      ],
-      "icon": "ars_nouveau:wilden_tribute",
-      "tasks": [
-        {
-          "type": "kill",
-          "title": "Defeat a Wilden Boss",
-          "title_it": "Sconfiggi il Guardiano Wilden",
-          "entity": "ars_nouveau:wilden_boss",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "irons_spellbooks:rare_ink",
-          "count": 2
-        },
-        {
-          "type": "xp_levels",
-          "amount": 4
-        }
-      ],
-      "shape": "gear"
-    },
-    {
       "key": "a07_frontier_extra_crimson_curse_drill",
       "title": "Chart the Crimson Drill",
       "title_it": "Esplora la Trivella Cremisi",
-      "subtitle": "Dimension · Renaissance Age",
-      "subtitle_it": "Dimensione · Età del Rinascimento",
+      "subtitle": "Optional Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione Facoltativa · Età del Rinascimento",
       "description": [
-        "Chart a safe landing or portal route to the Crimson Drill.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "An optional Crimson Curse excursion separate from the main Arcane Steel progression.",
+        "Bring shields, healing food, and Waystone Return Scrolls before crossing into infected terrain."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso la Trivella Cremisi.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Una spedizione facoltativa di Crimson Curse, slegata dal percorso principale dell'Acciaio Arcano.",
+        "Porta scudi, cibo curativo e pergamene di ritorno prima di entrare nel territorio infetto."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a07_research"
+        "a07_step_imbuement"
       ],
       "icon": "minecraft:netherrack",
       "tasks": [
@@ -1010,29 +967,29 @@
     },
     {
       "key": "a07_frontier_extra_irons_spellbooks_pocket_dimension",
-      "title": "Chart the Pocket Dimension",
-      "title_it": "Esplora la Dimensione Tascabile",
-      "subtitle": "Dimension · Renaissance Age",
-      "subtitle_it": "Dimensione · Età del Rinascimento",
+      "title": "Visit the Pocket Dimension",
+      "title_it": "Visita la Dimensione Tascabile",
+      "subtitle": "Optional Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione Facoltativa · Età del Rinascimento",
       "description": [
-        "Chart a safe landing or portal route to the Pocket Dimension.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Iron's Spells creates this safe void pocket room temporarily through its pocket dimension spell.",
+        "No ores or bosses spawn here; feel free to skip this quest if you are not using that spell."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso la Dimensione Tascabile.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Iron's Spells crea temporaneamente questa stanza vuota sicura tramite l'incantesimo omonimo.",
+        "Qui non si generano minerali né boss; puoi saltare tranquillamente questa missione se non usi quell'incantesimo."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a07_research"
+        "a07_step_inscription"
       ],
       "icon": "irons_spellbooks:wayward_compass",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel to the Pocket Dimension",
-          "title_it": "Raggiungi la Dimensione Tascabile",
+          "title": "Enter the Pocket Dimension",
+          "title_it": "Entra nella Dimensione Tascabile",
           "dimension": "irons_spellbooks:pocket_dimension"
         }
       ],
@@ -1050,25 +1007,77 @@
       "shape": "diamond"
     },
     {
+      "key": "a07_arcane_trial",
+      "title": "Defeat the Wilden Chimera",
+      "title_it": "Sconfiggi la Chimera Wilden",
+      "subtitle": "Age Boss · Renaissance Age",
+      "subtitle_it": "Boss dell'Età · Età del Rinascimento",
+      "description": [
+        "Build a Ritual Brazier (Arcane Pedestal, Source Gem Block, 3 gold) and craft the Tablet of Summon Wilden (purple archwood log, lapis block, plus either 3 Wilden Horns or an emerald block, iron sword, and bow).",
+        "Drop a Wilden Horn, Spike, and Wing onto the brazier before lighting it so the Wilden Chimera spawns.",
+        "Summon far from your base: the ritual shatters blocks in an 11x11 area, and the Chimera drops a Wilden Tribute."
+      ],
+      "description_it": [
+        "Costruisci un Braciere Rituale (Piedistallo Arcano, Blocco di Gemma della Fonte, 3 oro) e crea la Tavoletta di Evocazione Wilden (tronco arcano viola, blocco di lapislazzuli, più 3 corni Wilden oppure blocco di smeraldo, spada di ferro e arco).",
+        "Getta sul braciere un Corno, uno Spuntone e un'Ala Wilden prima di attivarlo per evocare la Chimera Wilden.",
+        "Evocala lontano dalla base: il rituale distrugge i blocchi in un'area 11x11 e la Chimera rilascia il Tributo Wilden."
+      ],
+      "category": "Magic",
+      "mandatory": true,
+      "depends_on": [
+        "a07_sword",
+        "a07_boots",
+        "a07_step_imbuement"
+      ],
+      "icon": "ars_nouveau:wilden_tribute",
+      "tasks": [
+        {
+          "type": "kill",
+          "title": "Defeat the Wilden Chimera",
+          "title_it": "Sconfiggi la Chimera Wilden",
+          "entity": "ars_nouveau:wilden_boss",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:rare_ink",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 4
+        }
+      ],
+      "shape": "gear"
+    },
+    {
       "key": "a07_complete",
       "title": "Complete the Renaissance Age",
       "title_it": "Completa l'Età del Rinascimento",
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Renaissance Relic from 4 Arcane Steel ingots and 1 Source Gem.",
+        "Present the relic (kept, not consumed) at the chapter seal to unlock the Industrial Age and earn 2 class points."
       ],
       "description_it": [
-        "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Forgia la Reliquia del Rinascimento con 4 lingotti d'Acciaio Arcano e 1 Gemma della Fonte.",
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare l'Età Industriale e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a07_start",
-        "a07_field_kit",
         "a07_signature_material",
+        "a07_research",
+        "a07_step_imbuement",
+        "a07_field_kit",
+        "a07_step_spell_book",
+        "a07_step_inscription",
+        "a07_step_enchanting_table",
+        "a07_step_bookshelves",
         "a07_pickaxe",
         "a07_axe",
         "a07_shovel",
@@ -1078,20 +1087,14 @@
         "a07_chestplate",
         "a07_leggings",
         "a07_boots",
-        "a07_research",
-        "a07_step_enchanting_table",
-        "a07_step_spell_book",
-        "a07_step_imbuement",
-        "a07_step_inscription",
-        "a07_step_bookshelves",
         "a07_arcane_trial"
       ],
       "icon": "oalgocraft:relic_renaissance",
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Renaissance Age relic",
-          "title_it": "Consegna la reliquia dell'Età del Rinascimento",
+          "title": "Present the Renaissance Relic",
+          "title_it": "Mostra la Reliquia del Rinascimento",
           "item": "oalgocraft:relic_renaissance",
           "count": 1
         }

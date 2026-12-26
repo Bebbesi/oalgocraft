@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Futuristic Age",
       "subtitle_it": "Inizio Capitolo · Età Futuristica",
       "description": [
-        "Titanium, ME networks, and rockets launch the Futuristic Age.",
-        "Mark the Futuristic Age as your active frontier to unlock its quests."
+        "Titanium, digital ME storage, programmable computers, and orbital rockets open here.",
+        "Four parallel tracks branch from this hub: Titanium gear, AE2, ComputerCraft, and Moon flight."
       ],
       "description_it": [
-        "Titanio, reti ME e razzi inaugurano l'Età Futuristica.",
-        "Conferma l'Età Futuristica come frontiera attiva per sbloccare le missioni."
+        "Titanio, archivio digitale ME, computer programmabili e razzi orbitali si aprono qui.",
+        "Da questo nodo partono quattro rami: equipaggiamento in Titanio, AE2, ComputerCraft e volo lunare."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,71 +52,30 @@
       "shape": "hexagon"
     },
     {
-      "key": "a11_field_kit",
-      "title": "Seal a space helmet",
-      "title_it": "Sigilla un casco spaziale",
-      "subtitle": "Field Prep · Futuristic Age",
-      "subtitle_it": "Preparazione · Età Futuristica",
-      "description": [
-        "Every expedition in the Futuristic Age starts with reliable field gear.",
-        "Keep these supplies ready across ME terminals and lunar launchpads."
-      ],
-      "description_it": [
-        "Ogni spedizione nell'Età Futuristica inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra terminali ME e rampe di lancio lunari."
-      ],
-      "category": "Survival",
-      "mandatory": true,
-      "depends_on": [
-        "a11_start"
-      ],
-      "icon": "ad_astra:space_helmet",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Seal a space helmet",
-          "title_it": "Sigilla un casco spaziale",
-          "item": "ad_astra:space_helmet",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:cheese",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 130
-        }
-      ]
-    },
-    {
       "key": "a11_signature_material",
-      "title": "Secure titanium",
-      "title_it": "Ottieni il titanio",
+      "title": "Forge Titanium Ingots",
+      "title_it": "Forgia Lingotti di Titanio",
       "subtitle": "Key Material · Futuristic Age",
       "subtitle_it": "Materiale Chiave · Età Futuristica",
       "description": [
-        "Titanium is the defining material of the Futuristic Age.",
-        "Stockpile titanium to outfit your workshops across ME terminals and lunar launchpads."
+        "Craft Titanium Ingots from 4 Steel Ingots, 4 Diamonds, and 1 Redstone.",
+        "Stockpile them for your full Futuristic tool set, armor, and Age relic."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Futuristica: il titanio.",
-        "Accumula il titanio per equipaggiare le officine tra terminali ME e rampe di lancio lunari."
+        "Crea i Lingotti di Titanio con 4 lingotti d'Acciaio, 4 Diamanti e 1 Pietrarossa.",
+        "Accumulali per forgiare utensili, armatura completa e reliquia dell'Età."
       ],
       "category": "Mining",
       "mandatory": true,
       "depends_on": [
-        "a11_field_kit"
+        "a11_start"
       ],
       "icon": "oalgocraft:titanium_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x titanium",
-          "title_it": "Raccogli 4 lingotti di titanio",
+          "title": "Craft 4x Titanium Ingot",
+          "title_it": "Forgia 4 Lingotti di Titanio",
           "item": "oalgocraft:titanium_ingot",
           "count": 4
         }
@@ -140,12 +99,12 @@
       "subtitle": "Tools · Futuristic Age",
       "subtitle_it": "Utensili · Età Futuristica",
       "description": [
-        "Forge the Titanium pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for ME terminals and lunar launchpads."
+        "Craft the Titanium Pickaxe from Titanium Ingots and sticks.",
+        "It mines meteorite Sky Stone, Moon rock, and Ancient City sculk quickly."
       ],
       "description_it": [
-        "Forgia il Piccone di Titanio per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per terminali ME e rampe di lancio lunari."
+        "Forgia il Piccone di Titanio con Lingotti di Titanio e bastoni.",
+        "Scava rapidamente Pietra del Cielo dei meteoriti, roccia lunare e sculk delle Città Antiche."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -156,7 +115,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium pickaxe",
+          "title": "Craft the Titanium Pickaxe",
           "title_it": "Forgia il Piccone di Titanio",
           "item": "oalgocraft:titanium_pickaxe"
         }
@@ -164,8 +123,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ae2:certus_quartz_crystal",
-          "count": 12
+          "item": "ae2:sky_stone_block",
+          "count": 8
         },
         {
           "type": "xp",
@@ -180,12 +139,12 @@
       "subtitle": "Tools · Futuristic Age",
       "subtitle_it": "Utensili · Età Futuristica",
       "description": [
-        "The Titanium axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Titanium armor line and storage upgrades."
+        "Craft the Titanium Axe for fast timber clearing and heavy melee strikes.",
+        "Completing it opens the Titanium armor progression line."
       ],
       "description_it": [
-        "L'Ascia di Titanio abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura di Titanio e il potenziamento dei depositi."
+        "Forgia l'Ascia di Titanio per abbattere legname velocemente e colpire duro in mischia.",
+        "Completarla apre la linea dell'armatura di Titanio."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -196,7 +155,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium axe",
+          "title": "Craft the Titanium Axe",
           "title_it": "Forgia l'Ascia di Titanio",
           "item": "oalgocraft:titanium_axe"
         }
@@ -220,12 +179,12 @@
       "subtitle": "Tools · Futuristic Age",
       "subtitle_it": "Utensili · Età Futuristica",
       "description": [
-        "Use the Titanium shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around ME terminals and lunar launchpads."
+        "Craft the Titanium Shovel to clear dirt, gravel, and lunar regolith fast.",
+        "Use it to flatten space for launch pads and automated AE2 rooms."
       ],
       "description_it": [
-        "Usa la Pala di Titanio per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra terminali ME e rampe di lancio lunari."
+        "Forgia la Pala di Titanio per rimuovere terra, ghiaia e regolite lunare rapidamente.",
+        "Usala per spianare l'area delle rampe di lancio e delle sale AE2."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -236,7 +195,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium shovel",
+          "title": "Craft the Titanium Shovel",
           "title_it": "Forgia la Pala di Titanio",
           "item": "oalgocraft:titanium_shovel"
         }
@@ -260,12 +219,12 @@
       "subtitle": "Farming · Futuristic Age",
       "subtitle_it": "Agricoltura · Età Futuristica",
       "description": [
-        "Till productive farmland and clear leaves with the Titanium hoe.",
-        "Steady harvests keep your Futuristic Age food reserves varied and healthy."
+        "Craft the Titanium Hoe to till fields and clear leaves or sculk faster.",
+        "Reliable crop harvests keep your food buffs steady before Ancient City dives."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa di Titanio.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Futuristica."
+        "Forgia la Zappa di Titanio per arare campi e rompere foglie o sculk più in fretta.",
+        "Raccolti costanti mantengono attivi i bonus alimentari prima delle Città Antiche."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -276,7 +235,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium hoe",
+          "title": "Craft the Titanium Hoe",
           "title_it": "Forgia la Zappa di Titanio",
           "item": "oalgocraft:titanium_hoe"
         }
@@ -300,12 +259,12 @@
       "subtitle": "Combat · Futuristic Age",
       "subtitle_it": "Combattimento · Età Futuristica",
       "description": [
-        "A sharp Titanium blade is essential before facing deep dark wardens and vacuum crossings.",
-        "Pair it with Titanium armor and potions before challenging the Age guardian."
+        "Craft the Titanium Sword for your main weapon against lunar threats and the Warden.",
+        "Enchant it with Sharpness and Unbreaking before hunting inside Ancient Cities."
       ],
       "description_it": [
-        "Una lama di Titanio affilata è indispensabile contro Warden degli abissi e traversate nel vuoto.",
-        "Abbinala all'armatura di Titanio e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada di Titanio come arma principale contro i nemici lunari e il Warden.",
+        "Incantala con Affilatezza e Indistruttibilità prima di scendere nelle Città Antiche."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -316,7 +275,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium sword",
+          "title": "Craft the Titanium Sword",
           "title_it": "Forgia la Spada di Titanio",
           "item": "oalgocraft:titanium_sword"
         }
@@ -340,12 +299,12 @@
       "subtitle": "Optional Weapon · Futuristic Age",
       "subtitle_it": "Arma Facoltativa · Età Futuristica",
       "description": [
-        "The Titanium spear trades sweeping cuts for safer reach against deep dark wardens and vacuum crossings.",
-        "Use its extended range to control chokepoints across ME terminals and lunar launchpads."
+        "Craft the Titanium Spear for extra melee reach in tight corridors and moon dungeons.",
+        "Its range helps keep dangerous foes at bay while you reposition."
       ],
       "description_it": [
-        "La Lancia di Titanio offre portata superiore per tenere a distanza Warden degli abissi e traversate nel vuoto.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra terminali ME e rampe di lancio lunari."
+        "Forgia la Lancia di Titanio per maggiore portata in corridoi stretti e dungeon lunari.",
+        "L'allungo aiuta a tenere a distanza i nemici mentre cambi posizione."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -356,7 +315,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium spear",
+          "title": "Craft the Titanium Spear",
           "title_it": "Forgia la Lancia di Titanio",
           "item": "oalgocraft:titanium_spear"
         }
@@ -375,12 +334,12 @@
       "subtitle": "Armor 1/4 · Futuristic Age",
       "subtitle_it": "Armatura 1/4 · Età Futuristica",
       "description": [
-        "Start the Titanium armor set by shielding your head against deep dark wardens and vacuum crossings.",
-        "Completing all four Titanium pieces prepares you for the chapter trial."
+        "Forge the Titanium Helmet to begin your Futuristic armor set.",
+        "Add Protection or Respiration when exploring underground ruins."
       ],
       "description_it": [
-        "Inizia il set d'armatura di Titanio proteggendo la testa contro Warden degli abissi e traversate nel vuoto.",
-        "Completare tutti e quattro i pezzi di Titanio prepara alla prova del capitolo."
+        "Forgia l'Elmo di Titanio per iniziare l'armatura dell'Età Futuristica.",
+        "Valuta Protezione o Respirazione per esplorare le rovine sotterranee."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -391,7 +350,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium helmet",
+          "title": "Craft the Titanium Helmet",
           "title_it": "Forgia l'Elmo di Titanio",
           "item": "oalgocraft:titanium_helmet"
         }
@@ -410,12 +369,12 @@
       "subtitle": "Armor 2/4 · Futuristic Age",
       "subtitle_it": "Armatura 2/4 · Età Futuristica",
       "description": [
-        "The Titanium chestplate supplies the core defense of your Futuristic Age kit.",
-        "Consider enchanting it before pushing deep into ME terminals and lunar launchpads."
+        "Forge the Titanium Chestplate for the highest defense piece in this set.",
+        "Pair it with Protection enchantments before confronting the Warden."
       ],
       "description_it": [
-        "La Corazza di Titanio fornisce la difesa principale del tuo kit dell'Età Futuristica.",
-        "Valuta di incantarla prima di spingerti a fondo tra terminali ME e rampe di lancio lunari."
+        "Forgia la Corazza di Titanio, il pezzo con più difesa di questo set.",
+        "Abbinala a Protezione prima di affrontare il Warden."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -426,7 +385,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium chestplate",
+          "title": "Craft the Titanium Chestplate",
           "title_it": "Forgia la Corazza di Titanio",
           "item": "oalgocraft:titanium_chestplate"
         }
@@ -450,12 +409,12 @@
       "subtitle": "Armor 3/4 · Futuristic Age",
       "subtitle_it": "Armatura 3/4 · Età Futuristica",
       "description": [
-        "Reinforce your stance with Titanium leggings before confronting deep dark wardens and vacuum crossings.",
-        "Only the Titanium boots remain to finish the full defensive set."
+        "Forge the Titanium Leggings to reinforce your defense against heavy hits.",
+        "Swift Sneak on leggings also makes Ancient City scouting far safer."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali di Titanio prima di affrontare Warden degli abissi e traversate nel vuoto.",
-        "Mancano solo gli Stivali di Titanio per completare l'intera armatura."
+        "Forgia i Gambali di Titanio per reggere meglio i colpi pesanti.",
+        "Passo Furtivo sui gambali rende molto più sicura l'esplorazione delle Città Antiche."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -466,7 +425,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium leggings",
+          "title": "Craft the Titanium Leggings",
           "title_it": "Forgia i Gambali di Titanio",
           "item": "oalgocraft:titanium_leggings"
         }
@@ -485,12 +444,12 @@
       "subtitle": "Armor 4/4 · Futuristic Age",
       "subtitle_it": "Armatura 4/4 · Età Futuristica",
       "description": [
-        "Complete the Titanium armor set to stand firm against deep dark wardens and vacuum crossings.",
-        "Together with your Titanium sword, this unlocks the Futuristic Age boss encounter."
+        "Finish the full Titanium armor set with these boots.",
+        "Combined with the Titanium Sword, this unlocks the Warden boss quest."
       ],
       "description_it": [
-        "Completa il set d'armatura di Titanio per resistere contro Warden degli abissi e traversate nel vuoto.",
-        "Insieme alla Spada di Titanio, sblocca lo scontro col guardiano dell'Età Futuristica."
+        "Completa l'intera armatura di Titanio forgiando questi stivali.",
+        "Insieme alla Spada di Titanio, sblocca la missione del Warden."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -501,7 +460,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Titanium boots",
+          "title": "Craft the Titanium Boots",
           "title_it": "Forgia gli Stivali di Titanio",
           "item": "oalgocraft:titanium_boots"
         }
@@ -519,237 +478,30 @@
       ]
     },
     {
-      "key": "a11_research",
-      "title": "Boot a field computer",
-      "title_it": "Avvia un computer da campo",
-      "subtitle": "Research · Futuristic Age",
-      "subtitle_it": "Ricerca · Età Futuristica",
-      "description": [
-        "Programmable computers automate telemetry, doors, and orbital prep.",
-        "This unlocks the core Futuristic Age mod progression line."
-      ],
-      "description_it": [
-        "I computer programmabili automatizzano telemetria, porte e preparazione orbitale.",
-        "Sblocca il percorso principale delle mod dell'Età Futuristica."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a11_signature_material"
-      ],
-      "icon": "computercraft:computer_normal",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Boot a field computer",
-          "title_it": "Avvia un computer da campo",
-          "item": "computercraft:computer_normal",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "computercraft:disk",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 200
-        }
-      ]
-    },
-    {
-      "key": "a11_farm",
-      "title": "Store lunar cheese rations",
-      "title_it": "Conserva razioni di formaggio lunare",
-      "subtitle": "Optional Supplies · Futuristic Age",
-      "subtitle_it": "Scorte Facoltative · Età Futuristica",
-      "description": [
-        "Stock proper Futuristic Age rations to sustain long outings through ME terminals and lunar launchpads.",
-        "Balanced meals grant stronger Nourished buffs when facing deep dark wardens and vacuum crossings."
-      ],
-      "description_it": [
-        "Prepara provviste dell'Età Futuristica per sostenere lunghe uscite tra terminali ME e rampe di lancio lunari.",
-        "Pasti variati potenziano i bonus di Nourished contro Warden degli abissi e traversate nel vuoto."
-      ],
-      "category": "Farming",
-      "mandatory": false,
-      "depends_on": [
-        "a11_hoe"
-      ],
-      "icon": "ad_astra:cheese",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Store lunar cheese rations",
-          "title_it": "Conserva razioni di formaggio lunare",
-          "item": "ad_astra:cheese",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:golden_carrot",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 130
-        }
-      ]
-    },
-    {
-      "key": "a11_storage",
-      "title": "Format a 4k ME cell",
-      "title_it": "Formatta una cella ME 4k",
-      "subtitle": "Optional Logistics · Futuristic Age",
-      "subtitle_it": "Logistica Facoltativa · Età Futuristica",
-      "description": [
-        "Upgrade your workshop logistics with Futuristic Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across ME terminals and lunar launchpads."
-      ],
-      "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Futuristica.",
-        "Un archivio ordinato mantiene fluide le risorse tra terminali ME e rampe di lancio lunari."
-      ],
-      "category": "Storage",
-      "mandatory": false,
-      "depends_on": [
-        "a11_axe"
-      ],
-      "icon": "ae2:item_storage_cell_4k",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Format a 4k ME cell",
-          "title_it": "Formatta una cella ME 4k",
-          "item": "ae2:item_storage_cell_4k",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ae2:calculation_processor",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 130
-        }
-      ]
-    },
-    {
-      "key": "a11_automation",
-      "title": "Assemble a molecular crafter",
-      "title_it": "Installa un assemblatore molecolare",
-      "subtitle": "Optional Automation · Futuristic Age",
-      "subtitle_it": "Automazione Facoltativa · Età Futuristica",
-      "description": [
-        "Set up repeatable Futuristic Age production to cut manual grinding.",
-        "Automating titanium workflows pays off across ME terminals and lunar launchpads."
-      ],
-      "description_it": [
-        "Imposta produzione ripetibile nell'Età Futuristica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati al titanio ripaga subito tra terminali ME e rampe di lancio lunari."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a11_research"
-      ],
-      "icon": "ae2:molecular_assembler",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Assemble a molecular crafter",
-          "title_it": "Installa un assemblatore molecolare",
-          "item": "ae2:molecular_assembler",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ae2:engineering_processor",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 195
-        }
-      ]
-    },
-    {
-      "key": "a11_frontier",
-      "title": "Prepare orbital life support",
-      "title_it": "Prepara il supporto vitale orbitale",
-      "subtitle": "Exploration · Futuristic Age",
-      "subtitle_it": "Esplorazione · Età Futuristica",
-      "description": [
-        "Pressurized oxygen tanks keep you alive in Earth Orbit and across lunar craters.",
-        "Charge your space suit completely before lighting the Tier 1 rocket."
-      ],
-      "description_it": [
-        "Le bombole d'ossigeno pressurizzate ti tengono in vita in Orbita Terrestre e sui crateri lunari.",
-        "Ricarica completamente la tuta spaziale prima di accendere il razzo di livello 1."
-      ],
-      "category": "Exploration",
-      "mandatory": false,
-      "depends_on": [
-        "a11_sword",
-        "a11_research"
-      ],
-      "icon": "ad_astra:oxygen_loader",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Build an Oxygen Loader",
-          "title_it": "Costruisci un caricatore d'ossigeno",
-          "item": "ad_astra:oxygen_loader",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:desh_ingot",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 200
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
       "key": "a11_step_certus",
-      "title": "Grow certus quartz",
-      "title_it": "Coltiva quarzo certus",
-      "subtitle": "Step 1/5 · Futuristic Age",
-      "subtitle_it": "Passo 1/5 · Età Futuristica",
+      "title": "Harvest Certus Quartz",
+      "title_it": "Raccogli Quarzo Certus",
+      "subtitle": "AE2 1/3 · Futuristic Age",
+      "subtitle_it": "AE2 1/3 · Età Futuristica",
       "description": [
-        "Harvest budding certus quartz from meteorites to supply Applied Energistics 2.",
-        "Combine certus with redstone and nether quartz in water to grow Fluix crystals."
+        "Follow a Meteorite Compass to sky-stone meteorites and collect budding Certus Quartz.",
+        "Charge Certus Quartz, then drop it in water with Redstone and Nether Quartz to grow Fluix."
       ],
       "description_it": [
-        "Raccogli quarzo certus dai meteoriti per avviare Applied Energistics 2.",
-        "Unisci certus, pietrarossa e quarzo in acqua per far crescere cristalli Fluix."
+        "Segui una Bussola per Meteoriti fino ai meteoriti di sky stone per il Quarzo Certus.",
+        "Carica il Certus e gettalo in acqua con Pietrarossa e Quarzo del Nether per ottenere cristalli Fluix."
       ],
-      "category": "Research",
+      "category": "Technology",
       "mandatory": true,
       "depends_on": [
-        "a11_research"
+        "a11_start"
       ],
       "icon": "ae2:certus_quartz_crystal",
       "tasks": [
         {
           "type": "item",
-          "title": "Grow certus quartz",
-          "title_it": "Coltiva quarzo certus",
+          "title": "Gather 16x Certus Quartz Crystal",
+          "title_it": "Raccogli 16 Cristalli di Quarzo Certus",
           "item": "ae2:certus_quartz_crystal",
           "count": 16
         }
@@ -763,19 +515,19 @@
     },
     {
       "key": "a11_step_me_controller",
-      "title": "Power an ME network",
-      "title_it": "Alimenta una rete ME",
-      "subtitle": "Step 2/5 · Futuristic Age",
-      "subtitle_it": "Passo 2/5 · Età Futuristica",
+      "title": "Build an ME Controller",
+      "title_it": "Costruisci un Controller ME",
+      "subtitle": "AE2 2/3 · Futuristic Age",
+      "subtitle_it": "AE2 2/3 · Età Futuristica",
       "description": [
-        "An ME Controller expands your network to 32 channels per face for full automation.",
-        "Feed it steady FE through an Energy Acceptor before scaling autocrafting."
+        "Craft an ME Controller using Smooth Sky Stone, Fluix Crystals, and an Engineering Processor.",
+        "Feed it steady FE power to unlock 32 channels per face across your digital network."
       ],
       "description_it": [
-        "Il Controller ME espande la rete a 32 canali per faccia per l'automazione totale.",
-        "Alimentalo con energia FE costante prima di scalare l'autocrafting."
+        "Costruisci un Controller ME con Sky Stone levigata, cristalli Fluix e un Processore d'Ingegneria.",
+        "Alimentalo con energia FE costante per ottenere 32 canali per lato sulla tua rete digitale."
       ],
-      "category": "Research",
+      "category": "Technology",
       "mandatory": true,
       "depends_on": [
         "a11_step_certus"
@@ -784,8 +536,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Power an ME network",
-          "title_it": "Alimenta una rete ME",
+          "title": "Craft an ME Controller",
+          "title_it": "Costruisci un Controller ME",
           "item": "ae2:controller",
           "count": 1
         }
@@ -804,19 +556,19 @@
     },
     {
       "key": "a11_step_me_drive",
-      "title": "Install an ME drive",
-      "title_it": "Installa un'unità ME",
-      "subtitle": "Step 3/5 · Futuristic Age",
-      "subtitle_it": "Passo 3/5 · Età Futuristica",
+      "title": "Install an ME Drive",
+      "title_it": "Installa un'Unità ME",
+      "subtitle": "AE2 3/3 · Futuristic Age",
+      "subtitle_it": "AE2 3/3 · Età Futuristica",
       "description": [
-        "Slot formatted item and fluid cells into an ME Drive for high-density digital storage.",
-        "Label priority drives so bulk ores never crowd out crafted components."
+        "Craft an ME Drive with iron, Fluix Glass Cables, and two Engineering Processors.",
+        "Insert storage cells inside to centralize items and fluids from across your base."
       ],
       "description_it": [
-        "Inserisci celle formattate nell'Unità ME per un archivio digitale ad alta densità.",
-        "Imposta le priorità così i minerali grezzi non saturino i componenti lavorati."
+        "Costruisci un'Unità ME con ferro, cavi in vetro Fluix e due Processori d'Ingegneria.",
+        "Inserisci le celle di memoria per centralizzare oggetti e fluidi della tua base."
       ],
-      "category": "Research",
+      "category": "Technology",
       "mandatory": true,
       "depends_on": [
         "a11_step_me_controller"
@@ -825,8 +577,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Install an ME drive",
-          "title_it": "Installa un'unità ME",
+          "title": "Craft an ME Drive",
+          "title_it": "Costruisci un'Unità ME",
           "item": "ae2:drive",
           "count": 1
         }
@@ -844,30 +596,71 @@
       ]
     },
     {
-      "key": "a11_step_turtle",
-      "title": "Program a turtle",
-      "title_it": "Programma una tartaruga",
-      "subtitle": "Step 4/5 · Futuristic Age",
-      "subtitle_it": "Passo 4/5 · Età Futuristica",
+      "key": "a11_research",
+      "title": "Boot a Computer",
+      "title_it": "Avvia un Computer",
+      "subtitle": "Computers 1/2 · Futuristic Age",
+      "subtitle_it": "Computer 1/2 · Età Futuristica",
       "description": [
-        "Craft a ComputerCraft Turtle to run Lua scripts for mining, farming, or building.",
-        "Refuel it with coal or lava buckets before dispatching autonomous routines."
+        "Craft a Computer from 7 Stone, 1 Redstone, and 1 glass pane.",
+        "It runs Lua scripts for base control and is also required to craft the Futuristic Age relic."
       ],
       "description_it": [
-        "Costruisci una Tartaruga ComputerCraft per eseguire script Lua di scavo o costruzione.",
-        "Riforniscila di carbone o lava prima di avviare routine autonome."
+        "Costruisci un Computer con 7 Pietra, 1 Pietrarossa e 1 pannello di vetro.",
+        "Esegue script Lua per controllare la base e serve anche per creare la reliquia dell'Età Futuristica."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
-        "a11_step_me_drive"
+        "a11_start"
+      ],
+      "icon": "computercraft:computer_normal",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Computer",
+          "title_it": "Costruisci un Computer",
+          "item": "computercraft:computer_normal",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "computercraft:disk",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "key": "a11_step_turtle",
+      "title": "Program a Turtle",
+      "title_it": "Programma una Tartaruga",
+      "subtitle": "Computers 2/2 · Futuristic Age",
+      "subtitle_it": "Computer 2/2 · Età Futuristica",
+      "description": [
+        "Surround a Computer with 7 Iron Ingots and a Chest to build a programmable Turtle.",
+        "Refuel it with coal or lava buckets and attach tools or modems for automated mining."
+      ],
+      "description_it": [
+        "Circonda un Computer con 7 lingotti di Ferro e una Cassa per creare una Tartaruga programmabile.",
+        "Riforniscila con carbone o lava e aggiungi utensili o modem per lo scavo automatico."
+      ],
+      "category": "Automation",
+      "mandatory": true,
+      "depends_on": [
+        "a11_research"
       ],
       "icon": "computercraft:turtle_normal",
       "tasks": [
         {
           "type": "item",
-          "title": "Program a turtle",
-          "title_it": "Programma una tartaruga",
+          "title": "Craft a Turtle",
+          "title_it": "Costruisci una Tartaruga",
           "item": "computercraft:turtle_normal",
           "count": 1
         }
@@ -885,30 +678,71 @@
       ]
     },
     {
-      "key": "a11_step_rocket",
-      "title": "Build a tier 1 rocket",
-      "title_it": "Costruisci un razzo di livello 1",
-      "subtitle": "Step 5/5 · Futuristic Age",
-      "subtitle_it": "Passo 5/5 · Età Futuristica",
+      "key": "a11_field_kit",
+      "title": "Seal a Space Helmet",
+      "title_it": "Sigilla un Casco Spaziale",
+      "subtitle": "Spaceflight 1/2 · Futuristic Age",
+      "subtitle_it": "Volo Spaziale 1/2 · Età Futuristica",
       "description": [
-        "Assemble a Tier 1 Rocket in the NASA Workbench and fuel it on a Launch Pad.",
-        "Pack a spare launch pad, fuel buckets, and oxygen before lifting off for the Moon."
+        "Craft a Space Helmet from 5 Steel Plates and 1 glass pane.",
+        "Pair it with the full Space Suit and oxygen tanks before launching into orbit."
       ],
       "description_it": [
-        "Assembla un Razzo di Livello 1 nel Banco NASA e riforniscilo sulla rampa di lancio.",
-        "Porta una rampa di scorta, carburante e ossigeno prima del decollo per la Luna."
+        "Costruisci un Casco Spaziale con 5 piastre d'Acciaio e 1 pannello di vetro.",
+        "Abbinalo alla tuta spaziale completa e alle bombole d'ossigeno prima di lanciarti in orbita."
       ],
-      "category": "Research",
+      "category": "Survival",
       "mandatory": true,
       "depends_on": [
-        "a11_step_turtle"
+        "a11_start"
+      ],
+      "icon": "ad_astra:space_helmet",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Space Helmet",
+          "title_it": "Costruisci un Casco Spaziale",
+          "item": "ad_astra:space_helmet",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a11_step_rocket",
+      "title": "Build a Tier 1 Rocket",
+      "title_it": "Costruisci un Razzo di Livello 1",
+      "subtitle": "Spaceflight 2/2 · Futuristic Age",
+      "subtitle_it": "Volo Spaziale 2/2 · Età Futuristica",
+      "description": [
+        "Assemble a Tier 1 Rocket inside the Ad Astra NASA Workbench using Steel parts.",
+        "Place it on a Launch Pad, fuel it up, and pack a spare Launch Pad for your return from the Moon."
+      ],
+      "description_it": [
+        "Assembla un Razzo di Livello 1 nel Banco NASA di Ad Astra usando componenti in Acciaio.",
+        "Piazzalo su una Rampa di Lancio, fai rifornimento e porta una rampa di scorta per tornare dalla Luna."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a11_field_kit"
       ],
       "icon": "ad_astra:tier_1_rocket",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a tier 1 rocket",
-          "title_it": "Costruisci un razzo di livello 1",
+          "title": "Craft a Tier 1 Rocket",
+          "title_it": "Costruisci un Razzo di Livello 1",
           "item": "ad_astra:tier_1_rocket",
           "count": 1
         }
@@ -920,8 +754,178 @@
           "count": 4
         },
         {
+          "type": "item",
+          "item": "ad_astra:fuel_bucket",
+          "count": 1
+        },
+        {
           "type": "xp",
           "amount": 157
+        }
+      ]
+    },
+    {
+      "key": "a11_frontier",
+      "title": "Fill Your Oxygen Tanks",
+      "title_it": "Riempi le Bombole d'Ossigeno",
+      "subtitle": "Optional Prep · Futuristic Age",
+      "subtitle_it": "Preparazione Facoltativa · Età Futuristica",
+      "description": [
+        "Craft an Oxygen Loader from Steel Plates, a Fan, two Gas Tanks, a Lightning Rod, and a Redstone Block.",
+        "Feed it water and power to fill your space suit oxygen tanks before lifting off to the Moon."
+      ],
+      "description_it": [
+        "Costruisci un Caricatore d'Ossigeno con piastre d'Acciaio, Ventola, due Serbatoi, Parafulmine e Blocco di Pietrarossa.",
+        "Fornisci acqua ed energia per caricare la tuta spaziale prima del decollo verso la Luna."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a11_field_kit"
+      ],
+      "icon": "ad_astra:oxygen_loader",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Build an Oxygen Loader",
+          "title_it": "Costruisci un Caricatore d'Ossigeno",
+          "item": "ad_astra:oxygen_loader",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:desh_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a11_farm",
+      "title": "Store Lunar Cheese Rations",
+      "title_it": "Conserva Formaggio Lunare",
+      "subtitle": "Optional Supplies · Futuristic Age",
+      "subtitle_it": "Scorte Facoltative · Età Futuristica",
+      "description": [
+        "Mine Moon Cheese Ore on the lunar surface and smelt or crush it into Cheese.",
+        "Keep a stack handy as lightweight expedition food during planetary surveys."
+      ],
+      "description_it": [
+        "Estrai il Minerale di Formaggio sulla Luna e fondilo o tritalo per ottenere Formaggio.",
+        "Tienine una scorta leggera durante le missioni planetarie."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a11_hoe"
+      ],
+      "icon": "ad_astra:cheese",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 8x Moon Cheese",
+          "title_it": "Raccogli 8 pezzi di Formaggio Lunare",
+          "item": "ad_astra:cheese",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:golden_carrot",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a11_storage",
+      "title": "Format a 4k ME Cell",
+      "title_it": "Formatta una Cella ME 4k",
+      "subtitle": "Optional Logistics · Futuristic Age",
+      "subtitle_it": "Logistica Facoltativa · Età Futuristica",
+      "description": [
+        "Combine a 4k ME Storage Component with Quartz Glass, Redstone, Iron, and Copper (or a Cell Housing).",
+        "Slot it into your ME Drive to store thousands of items across up to 63 distinct types."
+      ],
+      "description_it": [
+        "Unisci un Componente ME 4k con Vetro di Quarzo, Pietrarossa, Ferro e Rame (o un Involucro).",
+        "Inseriscila nell'Unità ME per archiviare migliaia di oggetti fino a 63 tipi diversi."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a11_step_me_drive"
+      ],
+      "icon": "ae2:item_storage_cell_4k",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a 4k ME Item Storage Cell",
+          "title_it": "Costruisci una Cella ME 4k",
+          "item": "ae2:item_storage_cell_4k",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ae2:calculation_processor",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a11_automation",
+      "title": "Install a Molecular Assembler",
+      "title_it": "Installa un Assemblatore Molecolare",
+      "subtitle": "Optional Automation · Futuristic Age",
+      "subtitle_it": "Automazione Facoltativa · Età Futuristica",
+      "description": [
+        "Craft a Molecular Assembler with Iron, Quartz Glass, Annihilation and Formation Cores, and a Crafting Table.",
+        "Place it beside a Pattern Provider to autocraft recipes on demand from your ME Terminal."
+      ],
+      "description_it": [
+        "Costruisci un Assemblatore Molecolare con Ferro, Vetro di Quarzo, nuclei di Annichilazione e Formazione e un Banco da Lavoro.",
+        "Affiancalo a un Pattern Provider per automatizzare le ricette dal Terminale ME."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a11_step_me_controller"
+      ],
+      "icon": "ae2:molecular_assembler",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Molecular Assembler",
+          "title_it": "Costruisci un Assemblatore Molecolare",
+          "item": "ae2:molecular_assembler",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ae2:engineering_processor",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 195
         }
       ]
     },
@@ -932,12 +936,12 @@
       "subtitle": "Age Boss · Futuristic Age",
       "subtitle_it": "Boss dell'Età · Età Futuristica",
       "description": [
-        "The Futuristic Age concludes with a trial of strength against the Warden.",
-        "Bring your full armor set, weapon, and healing supplies."
+        "Track an Ancient City with an Explorer's Compass and trigger a sculk shrieker until the Warden emerges.",
+        "Keep moving behind wool-lined cover against sonic booms; its Heart of the Deep unlocks the Otherside."
       ],
       "description_it": [
-        "L'Età Futuristica si chiude con una prova di forza contro il Warden.",
-        "Porta armatura completa, arma e scorte di cura."
+        "Trova una Città Antica con la Bussola dell'Esploratore e attiva un urlatore di sculk per evocare il Warden.",
+        "Sfrutta coperture in lana contro i boati sonici; il suo Cuore degli Abissi apre l'Oltremondo."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -975,17 +979,17 @@
       "subtitle": "Dimension · Futuristic Age",
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
-        "Chart a safe landing or portal route to Earth Orbit.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Launch your Tier 1 Rocket and pick Earth Orbit to construct an orbital space station.",
+        "There is no oxygen or gravity here—keep your space suit charged before stepping outside."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso l'Orbita Terrestre.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Lancia il Razzo di Livello 1 e scegli l'Orbita Terrestre per costruire una stazione spaziale.",
+        "Non c'è ossigeno né gravità: controlla la carica della tuta prima di uscire."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a11_research"
+        "a11_step_rocket"
       ],
       "icon": "ad_astra:launch_pad",
       "tasks": [
@@ -1011,22 +1015,22 @@
     },
     {
       "key": "a11_frontier_extra_ad_astra_moon",
-      "title": "Chart the Moon",
-      "title_it": "Esplora la Luna",
+      "title": "Land on the Moon",
+      "title_it": "Atterra sulla Luna",
       "subtitle": "Dimension · Futuristic Age",
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
-        "Chart a safe landing or portal route to the Moon.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Fly your fueled Tier 1 Rocket to the Moon and land gently by holding Space during descent.",
+        "Mine lunar Desh ore beneath the craters—you will need it for the Tier 2 Rocket in Age 12."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso la Luna.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Vola sulla Luna col Razzo di Livello 1 e frena la discesa tenendo premuto Spazio.",
+        "Estrai il minerale di Desh sotto i crateri: ti servirà per il Razzo di Livello 2 nell'Età 12."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a11_research"
+        "a11_step_rocket"
       ],
       "icon": "ad_astra:moon_stone",
       "tasks": [
@@ -1057,17 +1061,17 @@
       "subtitle": "Dimension · Futuristic Age",
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
-        "Chart a safe landing or portal route to Moon Orbit.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Select Moon Orbit on your launch screen to survey the lunar satellite from space.",
+        "Build a pressurized platform here as a refueling stop or beacon point."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso l'Orbita Lunare.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Seleziona l'Orbita Lunare dalla mappa di lancio per sorvolare il satellite dallo spazio.",
+        "Realizza una piattaforma pressurizzata come scalo di rifornimento."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a11_research"
+        "a11_step_rocket"
       ],
       "icon": "ad_astra:moon_globe",
       "tasks": [
@@ -1093,22 +1097,22 @@
     },
     {
       "key": "a11_frontier_extra_ae2_spatial_storage",
-      "title": "Chart AE2 Spatial Storage",
-      "title_it": "Esplora l'Archivio Spaziale AE2",
+      "title": "Enter AE2 Spatial Storage",
+      "title_it": "Entra nell'Archivio Spaziale AE2",
       "subtitle": "Dimension · Futuristic Age",
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
-        "Chart a safe landing or portal route to AE2 Spatial Storage.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Use AE2 Spatial Pylons, a Spatial IO Port, and a Spatial Storage Cell to capture a pocket of blocks.",
+        "Step inside the frame before pulsing redstone to visit the stored spatial pocket."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso l'Archivio Spaziale AE2.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Usa Piloni Spaziali AE2, una Porta IO Spaziale e una Cella Spaziale per racchiudere un volume di blocchi.",
+        "Entra nell'area prima dell'impulso di pietrarossa per visitare la tasca dimensionale."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a11_research"
+        "a11_step_me_controller"
       ],
       "icon": "ae2:sky_stone_block",
       "tasks": [
@@ -1122,8 +1126,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:desh_ingot",
-          "count": 4
+          "item": "ae2:fluix_crystal",
+          "count": 8
         },
         {
           "type": "xp",
@@ -1134,17 +1138,17 @@
     },
     {
       "key": "a11_frontier_extra_compactmachines_compact_world",
-      "title": "Chart Compact World",
-      "title_it": "Esplora il Mondo Compatto",
+      "title": "Enter a Compact Machine",
+      "title_it": "Entra in una Macchina Compatta",
       "subtitle": "Dimension · Futuristic Age",
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
-        "Chart a safe landing or portal route to Compact World.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Right-click a placed Compact Machine with the Personal Shrinking Device to step inside.",
+        "Use Compact Worlds to tuck messy farms or noisy automation into a single chunk."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso il Mondo Compatto.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Fai clic destro su una Macchina Compatta con il Dispositivo di Riduzione Personale per entrarvi.",
+        "Sfrutta i Mondi Compatti per racchiudere impianti ingombranti o rumorosi in un solo blocco."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1163,7 +1167,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:desh_ingot",
+          "item": "ad_astra:steel_plate",
           "count": 4
         },
         {
@@ -1175,24 +1179,22 @@
     },
     {
       "key": "a11_frontier_extra_deeperdarker_otherside",
-      "title": "Chart the Otherside",
-      "title_it": "Esplora l'Oltremondo",
+      "title": "Enter the Otherside",
+      "title_it": "Entra nell'Oltremondo",
       "subtitle": "Dimension · Futuristic Age",
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
-        "Chart a safe landing or portal route to the Otherside.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing.",
-        "Open the ancient city portal frame with a Heart of the Deep dropped by the Warden."
+        "Clear the sculk veins from an Ancient City central frame and activate it with the Heart of the Deep.",
+        "The Warden drops the Heart; inside the Otherside you can harvest Echo materials and Resonarium."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso l'Oltremondo.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire.",
-        "Apri la cornice della città antica con un Cuore degli Abissi lasciato dal Warden."
+        "Ripulisci le vene di sculk dalla cornice centrale di una Città Antica e attivala col Cuore degli Abissi.",
+        "Il Warden lascia il Cuore; nell'Oltremondo potrai raccogliere materiali Eco e Resonarium."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a11_research"
+        "a11_age_boss"
       ],
       "icon": "deeperdarker:gloomslate",
       "tasks": [
@@ -1206,48 +1208,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:desh_ingot",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 210
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
-      "key": "a11_frontier_extra_wcwt_practice",
-      "title": "Chart the Wireless Practice Room",
-      "title_it": "Esplora la Stanza di Pratica Wireless",
-      "subtitle": "Dimension · Futuristic Age",
-      "subtitle_it": "Dimensione · Età Futuristica",
-      "description": [
-        "Chart a safe landing or portal route to the Wireless Practice Room.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso la Stanza di Pratica Wireless.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": false,
-      "depends_on": [
-        "a11_research"
-      ],
-      "icon": "wcwt:wireless_comprehensive_work_terminal",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to the Wireless Practice Room",
-          "title_it": "Raggiungi la Stanza di Pratica Wireless",
-          "dimension": "wcwt:practice"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:desh_ingot",
+          "item": "deeperdarker:reinforced_echo_shard",
           "count": 4
         },
         {
@@ -1264,18 +1225,17 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Titanium, ME networks, and rockets launch the Futuristic Age.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Futuristic Relic from 4 Titanium Ingots surrounding 1 Computer.",
+        "Present the relic (kept, not consumed) to unlock the Cosmic Age and earn 2 class points."
       ],
       "description_it": [
-        "Titanio, reti ME e razzi inaugurano l'Età Futuristica.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la Reliquia Futuristica con 4 Lingotti di Titanio attorno a 1 Computer.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età Cosmica e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a11_start",
-        "a11_field_kit",
         "a11_signature_material",
         "a11_pickaxe",
         "a11_axe",
@@ -1286,11 +1246,12 @@
         "a11_chestplate",
         "a11_leggings",
         "a11_boots",
-        "a11_research",
         "a11_step_certus",
         "a11_step_me_controller",
         "a11_step_me_drive",
+        "a11_research",
         "a11_step_turtle",
+        "a11_field_kit",
         "a11_step_rocket",
         "a11_age_boss"
       ],

@@ -54,12 +54,12 @@
       ]
     },
     {
-      "id": "0B63B7381B91273C",
-      "x": 2.2,
-      "y": 0.0,
+      "id": "692FC543194DE58E",
+      "x": 2.6,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
-        "id": "powah:energy_cable_basic",
+        "id": "minecraft:redstone_block",
         "count": 1
       },
       "dependencies": [
@@ -67,44 +67,44 @@
       ],
       "tasks": [
         {
-          "id": "239EA9DF4DAF178D",
+          "id": "4C68CA5D66FC1AB9",
           "type": "item",
           "item": {
-            "id": "powah:energy_cable_basic",
+            "id": "minecraft:redstone_block",
             "count": 1
           },
-          "count": 8,
+          "count": 4,
           "consume_items": false
         }
       ],
       "rewards": [
         {
-          "id": "4A0F3B86F1DB5BD4",
+          "id": "19F8CE9B9A288901",
           "type": "item",
           "item": {
-            "id": "powah:steel_energized",
+            "id": "powah:crystal_blazing",
             "count": 1
           },
-          "count": 4
+          "count": 2
         },
         {
-          "id": "389F1507C569BB56",
+          "id": "74C0C06D132BF0FA",
           "type": "xp",
-          "xp": 110
+          "xp": 130
         }
       ]
     },
     {
       "id": "7FDF6EC5F9CE2DAB",
-      "x": 4.4,
-      "y": 0.0,
+      "x": 5.0,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_alloy_ingot",
         "count": 1
       },
       "dependencies": [
-        "0B63B7381B91273C"
+        "692FC543194DE58E"
       ],
       "tasks": [
         {
@@ -136,9 +136,242 @@
       ]
     },
     {
+      "id": "4D89DD4EF75F6C60",
+      "x": 5.0,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powah:furnator_basic",
+        "count": 1
+      },
+      "dependencies": [
+        "692FC543194DE58E"
+      ],
+      "tasks": [
+        {
+          "id": "3A99A1B5D352766D",
+          "type": "item",
+          "item": {
+            "id": "powah:furnator_basic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "13CC00CC8526C684",
+          "type": "item",
+          "item": {
+            "id": "powah:crystal_blazing",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3053DBF012477812",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
+      "id": "368C89F511BD2028",
+      "x": 7.4,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powah:energy_cell_basic",
+        "count": 1
+      },
+      "dependencies": [
+        "4D89DD4EF75F6C60"
+      ],
+      "tasks": [
+        {
+          "id": "4F789405DF391840",
+          "type": "item",
+          "item": {
+            "id": "powah:energy_cell_basic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3D47FB7E7A654674",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
+      "id": "0B63B7381B91273C",
+      "x": 7.4,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powah:energy_cable_basic",
+        "count": 1
+      },
+      "dependencies": [
+        "4D89DD4EF75F6C60"
+      ],
+      "tasks": [
+        {
+          "id": "239EA9DF4DAF178D",
+          "type": "item",
+          "item": {
+            "id": "powah:energy_cable_basic",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4A0F3B86F1DB5BD4",
+          "type": "item",
+          "item": {
+            "id": "powah:steel_energized",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "389F1507C569BB56",
+          "type": "xp",
+          "xp": 110
+        }
+      ]
+    },
+    {
+      "id": "0BDA706A09F341DA",
+      "x": 9.8,
+      "y": 1.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "enderio:energetic_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "368C89F511BD2028"
+      ],
+      "tasks": [
+        {
+          "id": "7BC57EBF8CE25D9E",
+          "type": "item",
+          "item": {
+            "id": "enderio:energetic_alloy_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5F7CF6C0A6186F41",
+          "type": "item",
+          "item": {
+            "id": "enderio:basic_capacitor",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3CFB7FB184A20280",
+          "type": "xp",
+          "xp": 170
+        }
+      ]
+    },
+    {
+      "id": "0479452C68D64C7E",
+      "x": 9.8,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "refinedstorage:controller",
+        "count": 1
+      },
+      "dependencies": [
+        "368C89F511BD2028"
+      ],
+      "tasks": [
+        {
+          "id": "1F157762AE618358",
+          "type": "item",
+          "item": {
+            "id": "refinedstorage:controller",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "55B7AEE6BD68A5A0",
+          "type": "item",
+          "item": {
+            "id": "powah:crystal_blazing",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "38BD4954E2284EF8",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
+      "id": "01F95AC658504D8E",
+      "x": 9.8,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powah:solar_panel_basic",
+        "count": 1
+      },
+      "dependencies": [
+        "368C89F511BD2028"
+      ],
+      "tasks": [
+        {
+          "id": "485259E8060DDA58",
+          "type": "item",
+          "item": {
+            "id": "powah:solar_panel_basic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "04B4F96523823A8E",
+          "type": "item",
+          "item": {
+            "id": "powah:steel_energized",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "44B15AFEF928E576",
+          "type": "xp",
+          "xp": 133
+        }
+      ]
+    },
+    {
       "id": "2CBADA07395ADF10",
-      "x": 6.6,
-      "y": 2.0,
+      "x": 7.4,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_pickaxe",
@@ -177,8 +410,8 @@
     },
     {
       "id": "1118E2780CF8C016",
-      "x": 6.6,
-      "y": -3.0,
+      "x": 7.4,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_axe",
@@ -217,8 +450,8 @@
     },
     {
       "id": "23D1CB1D8A932929",
-      "x": 6.6,
-      "y": 0.0,
+      "x": 7.4,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_shovel",
@@ -257,8 +490,8 @@
     },
     {
       "id": "443A9D3CB0092C7E",
-      "x": 4.4,
-      "y": -6.0,
+      "x": 7.4,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_hoe",
@@ -297,8 +530,8 @@
     },
     {
       "id": "3DADC4EA3F7D19BD",
-      "x": 8.8,
-      "y": 2.0,
+      "x": 9.8,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_sword",
@@ -337,8 +570,8 @@
     },
     {
       "id": "7DD0A501C8A1987A",
-      "x": 11.0,
-      "y": 0.0,
+      "x": 13.0,
+      "y": -2.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:voltaic_spear",
@@ -369,8 +602,8 @@
     },
     {
       "id": "228E2151B1BC0F18",
-      "x": 8.8,
-      "y": -2.0,
+      "x": 9.8,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_helmet",
@@ -400,8 +633,8 @@
     },
     {
       "id": "149C743C54873784",
-      "x": 11.0,
-      "y": -2.0,
+      "x": 13.0,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_chestplate",
@@ -440,8 +673,8 @@
     },
     {
       "id": "003244207BF2D20D",
-      "x": 13.2,
-      "y": -2.0,
+      "x": 15.4,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_leggings",
@@ -471,8 +704,8 @@
     },
     {
       "id": "2D585B7D5C1DEF06",
-      "x": 15.4,
-      "y": -2.0,
+      "x": 17.8,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_boots",
@@ -510,50 +743,9 @@
       ]
     },
     {
-      "id": "0BDA706A09F341DA",
-      "x": 6.6,
-      "y": 5.5,
-      "shape": "rsquare",
-      "icon": {
-        "id": "enderio:energetic_alloy_ingot",
-        "count": 1
-      },
-      "dependencies": [
-        "7FDF6EC5F9CE2DAB"
-      ],
-      "tasks": [
-        {
-          "id": "7BC57EBF8CE25D9E",
-          "type": "item",
-          "item": {
-            "id": "enderio:energetic_alloy_ingot",
-            "count": 1
-          },
-          "count": 4,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "5F7CF6C0A6186F41",
-          "type": "item",
-          "item": {
-            "id": "enderio:basic_capacitor",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "3CFB7FB184A20280",
-          "type": "xp",
-          "xp": 170
-        }
-      ]
-    },
-    {
       "id": "378E42E414D1BF5E",
-      "x": 6.6,
-      "y": -6.0,
+      "x": 9.8,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_carrot",
@@ -594,8 +786,8 @@
     },
     {
       "id": "7626DC6A216DE0EF",
-      "x": 8.8,
-      "y": -4.0,
+      "x": 13.0,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "refinedstorage:crafting_grid",
@@ -603,7 +795,7 @@
       },
       "optional": true,
       "dependencies": [
-        "1118E2780CF8C016"
+        "0479452C68D64C7E"
       ],
       "tasks": [
         {
@@ -634,8 +826,8 @@
     },
     {
       "id": "3ED2A86A3EC9EB08",
-      "x": 8.8,
-      "y": 8.2,
+      "x": 9.8,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "powah:thermo_generator_basic",
@@ -643,7 +835,7 @@
       },
       "optional": true,
       "dependencies": [
-        "0BDA706A09F341DA"
+        "368C89F511BD2028"
       ],
       "tasks": [
         {
@@ -674,9 +866,50 @@
       ]
     },
     {
+      "id": "3F181B96635E7B31",
+      "x": 9.8,
+      "y": 5.0,
+      "shape": "circle",
+      "icon": {
+        "id": "powah:energizing_orb",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "368C89F511BD2028"
+      ],
+      "tasks": [
+        {
+          "id": "7C9E9278B9EEA116",
+          "type": "item",
+          "item": {
+            "id": "powah:energizing_orb",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1AFE15EFBA348AA9",
+          "type": "item",
+          "item": {
+            "id": "powah:energy_cable_basic",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "3ECB532DB6EF43C2",
+          "type": "xp",
+          "xp": 170
+        }
+      ]
+    },
+    {
       "id": "32E90731522185AF",
-      "x": 11.0,
-      "y": 3.2,
+      "x": 13.0,
+      "y": 0.0,
       "shape": "diamond",
       "icon": {
         "id": "powah:crystal_niotic",
@@ -713,241 +946,8 @@
       ]
     },
     {
-      "id": "368C89F511BD2028",
-      "x": 8.8,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "powah:energy_cell_basic",
-        "count": 1
-      },
-      "dependencies": [
-        "0BDA706A09F341DA"
-      ],
-      "tasks": [
-        {
-          "id": "4F789405DF391840",
-          "type": "item",
-          "item": {
-            "id": "powah:energy_cell_basic",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3D47FB7E7A654674",
-          "type": "xp",
-          "xp": 130
-        }
-      ]
-    },
-    {
-      "id": "4D89DD4EF75F6C60",
-      "x": 11.0,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "powah:furnator_basic",
-        "count": 1
-      },
-      "dependencies": [
-        "368C89F511BD2028"
-      ],
-      "tasks": [
-        {
-          "id": "3A99A1B5D352766D",
-          "type": "item",
-          "item": {
-            "id": "powah:furnator_basic",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "13CC00CC8526C684",
-          "type": "item",
-          "item": {
-            "id": "powah:crystal_blazing",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "3053DBF012477812",
-          "type": "xp",
-          "xp": 130
-        }
-      ]
-    },
-    {
-      "id": "0479452C68D64C7E",
-      "x": 13.2,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "refinedstorage:controller",
-        "count": 1
-      },
-      "dependencies": [
-        "4D89DD4EF75F6C60"
-      ],
-      "tasks": [
-        {
-          "id": "1F157762AE618358",
-          "type": "item",
-          "item": {
-            "id": "refinedstorage:controller",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "55B7AEE6BD68A5A0",
-          "type": "item",
-          "item": {
-            "id": "powah:crystal_blazing",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "38BD4954E2284EF8",
-          "type": "xp",
-          "xp": 130
-        }
-      ]
-    },
-    {
-      "id": "692FC543194DE58E",
-      "x": 15.4,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:redstone_block",
-        "count": 1
-      },
-      "dependencies": [
-        "0479452C68D64C7E"
-      ],
-      "tasks": [
-        {
-          "id": "4C68CA5D66FC1AB9",
-          "type": "item",
-          "item": {
-            "id": "minecraft:redstone_block",
-            "count": 1
-          },
-          "count": 4,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "19F8CE9B9A288901",
-          "type": "item",
-          "item": {
-            "id": "powah:crystal_blazing",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "74C0C06D132BF0FA",
-          "type": "xp",
-          "xp": 130
-        }
-      ]
-    },
-    {
-      "id": "01F95AC658504D8E",
-      "x": 17.6,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "powah:solar_panel_basic",
-        "count": 1
-      },
-      "dependencies": [
-        "692FC543194DE58E"
-      ],
-      "tasks": [
-        {
-          "id": "485259E8060DDA58",
-          "type": "item",
-          "item": {
-            "id": "powah:solar_panel_basic",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "04B4F96523823A8E",
-          "type": "item",
-          "item": {
-            "id": "powah:steel_energized",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "44B15AFEF928E576",
-          "type": "xp",
-          "xp": 133
-        }
-      ]
-    },
-    {
-      "id": "3F181B96635E7B31",
-      "x": 6.6,
-      "y": 8.2,
-      "shape": "circle",
-      "icon": {
-        "id": "powah:energizing_orb",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "0BDA706A09F341DA"
-      ],
-      "tasks": [
-        {
-          "id": "7C9E9278B9EEA116",
-          "type": "item",
-          "item": {
-            "id": "powah:energizing_orb",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1AFE15EFBA348AA9",
-          "type": "item",
-          "item": {
-            "id": "powah:energy_cable_basic",
-            "count": 1
-          },
-          "count": 8
-        },
-        {
-          "id": "3ECB532DB6EF43C2",
-          "type": "xp",
-          "xp": 170
-        }
-      ]
-    },
-    {
       "id": "72FA28AF0C49A48B",
-      "x": 17.6,
+      "x": 20.2,
       "y": 0.0,
       "shape": "gear",
       "icon": {
@@ -986,8 +986,8 @@
     },
     {
       "id": "1A605C0C5308B4EF",
-      "x": 20.2,
-      "y": 0.5,
+      "x": 22.8,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_electrical",
@@ -997,8 +997,14 @@
       "hide_dependency_lines": true,
       "dependencies": [
         "1E4EEB38F0CE5E25",
-        "0B63B7381B91273C",
+        "692FC543194DE58E",
         "7FDF6EC5F9CE2DAB",
+        "4D89DD4EF75F6C60",
+        "368C89F511BD2028",
+        "0B63B7381B91273C",
+        "0BDA706A09F341DA",
+        "0479452C68D64C7E",
+        "01F95AC658504D8E",
         "2CBADA07395ADF10",
         "1118E2780CF8C016",
         "23D1CB1D8A932929",
@@ -1008,12 +1014,6 @@
         "149C743C54873784",
         "003244207BF2D20D",
         "2D585B7D5C1DEF06",
-        "0BDA706A09F341DA",
-        "368C89F511BD2028",
-        "4D89DD4EF75F6C60",
-        "0479452C68D64C7E",
-        "692FC543194DE58E",
-        "01F95AC658504D8E",
         "72FA28AF0C49A48B"
       ],
       "tasks": [

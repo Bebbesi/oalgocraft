@@ -3,8 +3,8 @@
   "key": "iron",
   "chapter_title": "Iron Age",
   "chapter_title_it": "Età del Ferro",
-  "chapter_subtitle": "Wrought iron supports deep mines, anvils, and the floating Aether.",
-  "chapter_subtitle_it": "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
+  "chapter_subtitle": "Wrought iron unlocks deep mining, anvils, compasses, and the floating Aether.",
+  "chapter_subtitle_it": "Il ferro battuto sblocca miniere profonde, incudini, bussole e le isole dell'Aether.",
   "icon": "oalgocraft:wrought_iron_ingot",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Iron Age",
       "subtitle_it": "Inizio Capitolo · Età del Ferro",
       "description": [
-        "Wrought iron supports deep mines, anvils, and the floating Aether.",
-        "Mark the Iron Age as your active frontier to unlock its quests."
+        "Iron transforms survival into real engineering: blast furnaces, anvils, shields, buckets, and compasses all start here.",
+        "Confirm this chapter to begin forging wrought iron gear and opening the skyward Aether."
       ],
       "description_it": [
-        "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
-        "Conferma l'Età del Ferro come frontiera attiva per sbloccare le missioni."
+        "Il ferro trasforma la sopravvivenza in vera officina: altiforni, incudini, scudi, secchi e bussole nascono qui.",
+        "Conferma questo capitolo per forgiare il ferro battuto e aprire la strada verso l'Aether."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,71 +52,112 @@
       "shape": "hexagon"
     },
     {
-      "key": "a05_field_kit",
-      "title": "Pack golden apples",
-      "title_it": "Porta mele d'oro",
-      "subtitle": "Field Prep · Iron Age",
-      "subtitle_it": "Preparazione · Età del Ferro",
+      "key": "a05_research",
+      "title": "Refine iron stock",
+      "title_it": "Raffina barre di ferro",
+      "subtitle": "Core Ore · Iron Age",
+      "subtitle_it": "Minerale Base · Età del Ferro",
       "description": [
-        "Every expedition in the Iron Age starts with reliable field gear.",
-        "Keep these supplies ready across iron forges and floating Aether islands."
+        "Mine iron ore in caves or high mountain peaks using a Copper or Bronze pickaxe, then smelt 8 iron ingots.",
+        "Iron also crafts a Compass, unlocking both Nature's Compass and Explorer's Compass to track biomes and structures."
       ],
       "description_it": [
-        "Ogni spedizione nell'Età del Ferro inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra fucine di ferro e isole sospese dell'Aether."
+        "Estrai minerale di ferro in grotta o sulle vette montuose con un piccone di rame o bronzo, poi fondi 8 lingotti.",
+        "Il ferro permette anche di creare la Bussola, base della Bussola Naturale e della Bussola dell'Esploratore."
       ],
-      "category": "Survival",
+      "category": "Mining",
       "mandatory": true,
       "depends_on": [
         "a05_start"
       ],
-      "icon": "minecraft:golden_apple",
+      "icon": "minecraft:iron_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Pack golden apples",
-          "title_it": "Porta mele d'oro",
-          "item": "minecraft:golden_apple",
-          "count": 2
+          "title": "Smelt 8 iron ingots",
+          "title_it": "Fondi 8 lingotti di ferro",
+          "item": "minecraft:iron_ingot",
+          "count": 8
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "aether:ambrosium_shard",
-          "count": 8
+          "item": "minecraft:redstone",
+          "count": 16
         },
         {
           "type": "xp",
-          "amount": 70
+          "amount": 110
+        }
+      ]
+    },
+    {
+      "key": "a05_step_blast_furnace",
+      "title": "Build a blast furnace",
+      "title_it": "Costruisci un altoforno",
+      "subtitle": "Step 1/5 · Iron Age",
+      "subtitle_it": "Passo 1/5 · Età del Ferro",
+      "description": [
+        "Craft a blast furnace with 5 iron ingots, 1 furnace, and 3 smooth stone along the base.",
+        "It smelts raw ores and metal gear at double normal speed, saving huge amounts of coal."
+      ],
+      "description_it": [
+        "Crea un altoforno con 5 lingotti di ferro, 1 fornace e 3 blocchi di pietra liscia alla base.",
+        "Fonde minerali grezzi e scarti metallici a velocità doppia, risparmiando molto carbone."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "minecraft:blast_furnace",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a blast furnace",
+          "title_it": "Crea un altoforno",
+          "item": "minecraft:blast_furnace",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gold_ingot",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 85
         }
       ]
     },
     {
       "key": "a05_signature_material",
-      "title": "Secure wrought iron",
-      "title_it": "Ottieni il ferro battuto",
+      "title": "Forge wrought iron",
+      "title_it": "Forgia il ferro battuto",
       "subtitle": "Key Material · Iron Age",
       "subtitle_it": "Materiale Chiave · Età del Ferro",
       "description": [
-        "Wrought iron is the defining material of the Iron Age.",
-        "Stockpile wrought iron to outfit your workshops across iron forges and floating Aether islands."
+        "Craft Wrought Iron Ingots by placing 3 iron ingots and 1 coal in a 2x2 square inside your crafting grid.",
+        "Plan for 39 wrought iron ingots to finish mandatory tools, full armor, and the relic (40 with the optional spear)."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età del Ferro: il ferro battuto.",
-        "Accumula il ferro battuto per equipaggiare le officine tra fucine di ferro e isole sospese dell'Aether."
+        "Crea i lingotti di ferro battuto disponendo 3 lingotti di ferro e 1 carbone in un quadrato 2x2 nella griglia.",
+        "Prepara 39 lingotti di ferro battuto per utensili obbligatori, armatura e reliquia (40 con la lancia facoltativa)."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a05_field_kit"
+        "a05_research"
       ],
       "icon": "oalgocraft:wrought_iron_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x wrought iron",
-          "title_it": "Raccogli 4 lingotti di ferro battuto",
+          "title": "Craft 4 wrought iron ingots",
+          "title_it": "Crea 4 lingotti di ferro battuto",
           "item": "oalgocraft:wrought_iron_ingot",
           "count": 4
         }
@@ -134,18 +175,218 @@
       ]
     },
     {
+      "key": "a05_field_kit",
+      "title": "Pack golden apples",
+      "title_it": "Porta mele d'oro",
+      "subtitle": "Field Prep · Iron Age",
+      "subtitle_it": "Preparazione · Età del Ferro",
+      "description": [
+        "Surround an apple with 8 gold ingots (or loot dungeon chests and ruined portals) to prepare emergency healing.",
+        "Absorption and Regeneration can save your run during Frostmaw raids and sky-island fights."
+      ],
+      "description_it": [
+        "Circonda una mela con 8 lingotti d'oro (oppure saccheggia forzieri e portali in rovina) per cure d'emergenza.",
+        "Assorbimento e Rigenerazione salvano la spedizione negli scontri col Frostmaw e nell'Aether."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "minecraft:golden_apple",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 2 golden apples",
+          "title_it": "Raccogli 2 mele d'oro",
+          "item": "minecraft:golden_apple",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "aether:ambrosium_shard",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 70
+        }
+      ]
+    },
+    {
+      "key": "a05_step_iron_block",
+      "title": "Stockpile iron blocks",
+      "title_it": "Accumula blocchi di ferro",
+      "subtitle": "Step 2/5 · Iron Age",
+      "subtitle_it": "Passo 2/5 · Età del Ferro",
+      "description": [
+        "Compact 9 iron ingots into each Block of Iron to condense your mine output.",
+        "You will need three iron blocks and four extra ingots to assemble an anvil."
+      ],
+      "description_it": [
+        "Compatta 9 lingotti di ferro in ogni blocco di ferro per gestire meglio il bottino di miniera.",
+        "Ti serviranno tre blocchi di ferro e quattro lingotti extra per costruire l'incudine."
+      ],
+      "category": "Mining",
+      "mandatory": true,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "minecraft:iron_block",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 blocks of iron",
+          "title_it": "Crea 2 blocchi di ferro",
+          "item": "minecraft:iron_block",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 82
+        }
+      ]
+    },
+    {
+      "key": "a05_step_anvil",
+      "title": "Raise an anvil",
+      "title_it": "Costruisci un'incudine",
+      "subtitle": "Step 3/5 · Iron Age",
+      "subtitle_it": "Passo 3/5 · Età del Ferro",
+      "description": [
+        "Craft an anvil from 3 blocks of iron across the top and 4 iron ingots below (31 iron total).",
+        "Use it to repair worn gear with extra ingots and combine enchanted books onto weapons and armor."
+      ],
+      "description_it": [
+        "Crea un'incudine con 3 blocchi di ferro in alto e 4 lingotti sotto (31 ferro in totale).",
+        "Usala per riparare l'equipaggiamento con lingotti extra e applicare libri incantati a armi e armature."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a05_step_iron_block"
+      ],
+      "icon": "minecraft:anvil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an anvil",
+          "title_it": "Crea un'incudine",
+          "item": "minecraft:anvil",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lapis_lazuli",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 82
+        }
+      ]
+    },
+    {
+      "key": "a05_step_bucket",
+      "title": "Forge iron buckets",
+      "title_it": "Forgia secchi di ferro",
+      "subtitle": "Step 4/5 · Iron Age",
+      "subtitle_it": "Passo 4/5 · Età del Ferro",
+      "description": [
+        "Smelt 6 iron ingots to craft 2 buckets in a V shape.",
+        "Water buckets activate The Aether glowstone portal, break high falls, and cool lava into obsidian for Age 6."
+      ],
+      "description_it": [
+        "Fondi 6 lingotti di ferro per creare 2 secchi disponendoli a V.",
+        "I secchi d'acqua attivano il portale dell'Aether in pietra luminosa, attutiscono cadute e creano ossidiana per l'Età 6."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "minecraft:bucket",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 buckets",
+          "title_it": "Crea 2 secchi",
+          "item": "minecraft:bucket",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lapis_lazuli",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 82
+        }
+      ]
+    },
+    {
+      "key": "a05_step_shield",
+      "title": "Raise a shield",
+      "title_it": "Alza uno scudo",
+      "subtitle": "Step 5/5 · Iron Age",
+      "subtitle_it": "Passo 5/5 · Età del Ferro",
+      "description": [
+        "Craft a shield from 6 wooden planks and 1 iron ingot.",
+        "Hold right-click to block skeleton arrows and heavy Frostmaw swings; keep a spare shield for the Age 6 relic."
+      ],
+      "description_it": [
+        "Crea uno scudo con 6 assi di legno e 1 lingotto di ferro.",
+        "Tieni premuto il tasto destro per parare frecce e colpi pesanti del Frostmaw; fanne uno di scorta per la reliquia dell'Età 6."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": true,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "minecraft:shield",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a shield",
+          "title_it": "Crea uno scudo",
+          "item": "minecraft:shield",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lapis_lazuli",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 82
+        }
+      ]
+    },
+    {
       "key": "a05_pickaxe",
       "title": "Wrought Iron Pickaxe",
       "title_it": "Piccone di Ferro Battuto",
       "subtitle": "Tools · Iron Age",
       "subtitle_it": "Utensili · Età del Ferro",
       "description": [
-        "Forge the Wrought Iron pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for iron forges and floating Aether islands."
+        "Craft with 3 wrought iron ingots and 2 sticks for a fast, durable iron-tier pickaxe.",
+        "It mines diamond, redstone, emerald, and gold veins; bring a diamond pickaxe later when quarrying obsidian."
       ],
       "description_it": [
-        "Forgia il Piccone di Ferro Battuto per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per fucine di ferro e isole sospese dell'Aether."
+        "Forgialo con 3 lingotti di ferro battuto e 2 bastoni per ottenere un piccone rapido e resistente di grado ferro.",
+        "Estrae diamanti, pietrarossa, smeraldi e oro; usa poi un piccone di diamante per scavare ossidiana."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -180,12 +421,12 @@
       "subtitle": "Tools · Iron Age",
       "subtitle_it": "Utensili · Età del Ferro",
       "description": [
-        "The Wrought Iron axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Wrought Iron armor line and storage upgrades."
+        "Craft with 3 wrought iron ingots and 2 sticks to fell timber rapidly and disable enemy shields.",
+        "Completing it opens the Wrought Iron armor chain and the upgraded iron furnace branch."
       ],
       "description_it": [
-        "L'Ascia di Ferro Battuto abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura di Ferro Battuto e il potenziamento dei depositi."
+        "Forgiala con 3 lingotti di ferro battuto e 2 bastoni per tagliare legname rapidamente e spezzare scudi nemici.",
+        "Completarla apre il ramo dell'armatura di ferro battuto e la fornace di ferro potenziata."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -220,12 +461,12 @@
       "subtitle": "Tools · Iron Age",
       "subtitle_it": "Utensili · Età del Ferro",
       "description": [
-        "Use the Wrought Iron shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around iron forges and floating Aether islands."
+        "Craft with 1 wrought iron ingot and 2 sticks to clear gravel, dirt, snow, and sand fast.",
+        "Handy for carving flat arenas in snowy biomes before summoning or waking a Frostmaw."
       ],
       "description_it": [
-        "Usa la Pala di Ferro Battuto per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra fucine di ferro e isole sospese dell'Aether."
+        "Forgiala con 1 lingotto di ferro battuto e 2 bastoni per spianare ghiaia, terra, neve e sabbia rapidamente.",
+        "Utilissima per preparare terreni piatti nei biomi innevati prima di affrontare un Frostmaw."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -260,12 +501,12 @@
       "subtitle": "Farming · Iron Age",
       "subtitle_it": "Agricoltura · Età del Ferro",
       "description": [
-        "Till productive farmland and clear leaves with the Wrought Iron hoe.",
-        "Steady harvests keep your Iron Age food reserves varied and healthy."
+        "Craft with 2 wrought iron ingots and 2 sticks to till larger farms and clear leaves swiftly.",
+        "Keep vegetables and mushrooms stocked to cook rabbit stew and varied Nourished meals."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa di Ferro Battuto.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età del Ferro."
+        "Forgiala con 2 lingotti di ferro battuto e 2 bastoni per arare campi ampi e rimuovere foglie velocemente.",
+        "Mantieni ortaggi e funghi di scorta per cucinare stufato di coniglio e pasti variati."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -300,12 +541,12 @@
       "subtitle": "Combat · Iron Age",
       "subtitle_it": "Combattimento · Età del Ferro",
       "description": [
-        "A sharp Wrought Iron blade is essential before facing glacial beasts and sky dungeon sentinels.",
-        "Pair it with Wrought Iron armor and potions before challenging the Age guardian."
+        "Craft with 2 wrought iron ingots and 1 stick for reliable close-range damage.",
+        "Pair it with your shield and full wrought iron armor before hunting the Frostmaw or entering The Aether."
       ],
       "description_it": [
-        "Una lama di Ferro Battuto affilata è indispensabile contro bestie glaciali e sentinelle dei cieli.",
-        "Abbinala all'armatura di Ferro Battuto e alle provviste prima del guardiano dell'Età."
+        "Forgiala con 2 lingotti di ferro battuto e 1 bastone per infliggere danni solidi in mischia.",
+        "Abbinala allo scudo e all'armatura completa prima di cacciare il Frostmaw o entrare nell'Aether."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -340,12 +581,12 @@
       "subtitle": "Optional Weapon · Iron Age",
       "subtitle_it": "Arma Facoltativa · Età del Ferro",
       "description": [
-        "The Wrought Iron spear trades sweeping cuts for safer reach against glacial beasts and sky dungeon sentinels.",
-        "Use its extended range to control chokepoints across iron forges and floating Aether islands."
+        "Craft diagonally with 1 wrought iron ingot and 2 sticks for extra melee reach.",
+        "Helpful for poking enemies safely across narrow Aether bridges and twilight hedges."
       ],
       "description_it": [
-        "La Lancia di Ferro Battuto offre portata superiore per tenere a distanza bestie glaciali e sentinelle dei cieli.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra fucine di ferro e isole sospese dell'Aether."
+        "Forgiala in diagonale con 1 lingotto di ferro battuto e 2 bastoni per avere maggiore portata.",
+        "Comoda per tenere a distanza i nemici sui ponti stretti dell'Aether e nei dungeon del Crepuscolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -375,12 +616,12 @@
       "subtitle": "Armor 1/4 · Iron Age",
       "subtitle_it": "Armatura 1/4 · Età del Ferro",
       "description": [
-        "Start the Wrought Iron armor set by shielding your head against glacial beasts and sky dungeon sentinels.",
-        "Completing all four Wrought Iron pieces prepares you for the chapter trial."
+        "Craft with 5 wrought iron ingots in an arch to start your heavy defensive set.",
+        "Repair it cheaply on your anvil whenever durability drops below half."
       ],
       "description_it": [
-        "Inizia il set d'armatura di Ferro Battuto proteggendo la testa contro bestie glaciali e sentinelle dei cieli.",
-        "Completare tutti e quattro i pezzi di Ferro Battuto prepara alla prova del capitolo."
+        "Forgialo con 5 lingotti di ferro battuto ad arco per avviare il set difensivo pesante.",
+        "Riparalo sull'incudine con pochi lingotti quando la durabilità scende sotto metà."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -410,12 +651,12 @@
       "subtitle": "Armor 2/4 · Iron Age",
       "subtitle_it": "Armatura 2/4 · Età del Ferro",
       "description": [
-        "The Wrought Iron chestplate supplies the core defense of your Iron Age kit.",
-        "Consider enchanting it before pushing deep into iron forges and floating Aether islands."
+        "Craft with 8 wrought iron ingots for the centerpiece protection of the Iron Age.",
+        "It absorbs the brunt of melee hits while you circle Frostmaw attacks."
       ],
       "description_it": [
-        "La Corazza di Ferro Battuto fornisce la difesa principale del tuo kit dell'Età del Ferro.",
-        "Valuta di incantarla prima di spingerti a fondo tra fucine di ferro e isole sospese dell'Aether."
+        "Forgiala con 8 lingotti di ferro battuto per la protezione principale dell'Età del Ferro.",
+        "Assorbe gran parte dei colpi in mischia mentre aggiri gli attacchi del Frostmaw."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -450,12 +691,12 @@
       "subtitle": "Armor 3/4 · Iron Age",
       "subtitle_it": "Armatura 3/4 · Età del Ferro",
       "description": [
-        "Reinforce your stance with Wrought Iron leggings before confronting glacial beasts and sky dungeon sentinels.",
-        "Only the Wrought Iron boots remain to finish the full defensive set."
+        "Craft with 7 wrought iron ingots to shield your legs from dungeon traps and heavy slams.",
+        "Only the wrought iron boots remain to complete the full set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali di Ferro Battuto prima di affrontare bestie glaciali e sentinelle dei cieli.",
-        "Mancano solo gli Stivali di Ferro Battuto per completare l'intera armatura."
+        "Forgiali con 7 lingotti di ferro battuto per proteggere le gambe da trappole e colpi pesanti.",
+        "Mancano solo gli stivali di ferro battuto per completare l'intera armatura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -485,12 +726,12 @@
       "subtitle": "Armor 4/4 · Iron Age",
       "subtitle_it": "Armatura 4/4 · Età del Ferro",
       "description": [
-        "Complete the Wrought Iron armor set to stand firm against glacial beasts and sky dungeon sentinels.",
-        "Together with your Wrought Iron sword, this unlocks the Iron Age boss encounter."
+        "Craft with 4 wrought iron ingots to finish the full Wrought Iron armor set.",
+        "With your sword and shield ready, you are set to track and defeat the Frostmaw."
       ],
       "description_it": [
-        "Completa il set d'armatura di Ferro Battuto per resistere contro bestie glaciali e sentinelle dei cieli.",
-        "Insieme alla Spada di Ferro Battuto, sblocca lo scontro col guardiano dell'Età del Ferro."
+        "Forgiali con 4 lingotti di ferro battuto per completare il set d'armatura di ferro battuto.",
+        "Con spada e scudo pronti, puoi finalmente rintracciare e sconfiggere il Frostmaw."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -519,59 +760,18 @@
       ]
     },
     {
-      "key": "a05_research",
-      "title": "Refine iron stock",
-      "title_it": "Raffina barre di ferro",
-      "subtitle": "Research · Iron Age",
-      "subtitle_it": "Ricerca · Età del Ferro",
-      "description": [
-        "Steady iron reserves support deep mining, armor, and Aether expeditions.",
-        "This unlocks the core Iron Age mod progression line."
-      ],
-      "description_it": [
-        "Scorte costanti di ferro sostengono miniere profonde, armature e spedizioni nell'Aether.",
-        "Sblocca il percorso principale delle mod dell'Età del Ferro."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a05_signature_material"
-      ],
-      "icon": "minecraft:iron_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Refine iron stock",
-          "title_it": "Raffina barre di ferro",
-          "item": "minecraft:iron_ingot",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:redstone",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 110
-        }
-      ]
-    },
-    {
       "key": "a05_farm",
-      "title": "Cook hunter's stew",
-      "title_it": "Cucina stufato del cacciatore",
-      "subtitle": "Optional Supplies · Iron Age",
-      "subtitle_it": "Scorte Facoltative · Età del Ferro",
+      "title": "Cook rabbit stew",
+      "title_it": "Cucina stufato di coniglio",
+      "subtitle": "Optional Meal · Iron Age",
+      "subtitle_it": "Pasto Facoltativo · Età del Ferro",
       "description": [
-        "Stock proper Iron Age rations to sustain long outings through iron forges and floating Aether islands.",
-        "Balanced meals grant stronger Nourished buffs when facing glacial beasts and sky dungeon sentinels."
+        "Combine a bowl, cooked rabbit, carrot, baked potato, and brown or red mushroom for hearty stew.",
+        "Adding unique meals builds stronger Nourished bonuses for long cave and boss runs."
       ],
       "description_it": [
-        "Prepara provviste dell'Età del Ferro per sostenere lunghe uscite tra fucine di ferro e isole sospese dell'Aether.",
-        "Pasti variati potenziano i bonus di Nourished contro bestie glaciali e sentinelle dei cieli."
+        "Unisci una ciotola, coniglio cotto, carota, patata al forno e un fungo per uno stufato nutriente.",
+        "Variare la dieta potenzia i bonus di Nourished per lunghe discese in grotta e battaglie coi boss."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -582,8 +782,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Cook hunter's stew",
-          "title_it": "Cucina stufato del cacciatore",
+          "title": "Cook 2 bowls of rabbit stew",
+          "title_it": "Cucina 2 ciotole di stufato di coniglio",
           "item": "minecraft:rabbit_stew",
           "count": 2
         }
@@ -604,15 +804,15 @@
       "key": "a05_storage",
       "title": "Build an iron furnace",
       "title_it": "Costruisci una fornace di ferro",
-      "subtitle": "Optional Logistics · Iron Age",
-      "subtitle_it": "Logistica Facoltativa · Età del Ferro",
+      "subtitle": "Optional Upgrade · Iron Age",
+      "subtitle_it": "Miglioria Facoltativa · Età del Ferro",
       "description": [
-        "Upgrade your workshop logistics with Iron Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across iron forges and floating Aether islands."
+        "Surround a furnace with 8 iron ingots (or upgrade a copper furnace with 6 iron and 2 glass).",
+        "Iron furnaces cook faster than vanilla furnaces and handle food as well as ores."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Ferro.",
-        "Un archivio ordinato mantiene fluide le risorse tra fucine di ferro e isole sospese dell'Aether."
+        "Circonda una fornace con 8 lingotti di ferro (o potenzia una fornace di rame con 6 ferro e 2 vetro).",
+        "Fonde più velocemente della fornace base e cuoce sia minerali che cibo."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -623,8 +823,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Build an iron furnace",
-          "title_it": "Costruisci una fornace di ferro",
+          "title": "Craft an iron furnace",
+          "title_it": "Crea una fornace di ferro",
           "item": "ironfurnaces:iron_furnace",
           "count": 1
         }
@@ -648,12 +848,12 @@
       "subtitle": "Optional Automation · Iron Age",
       "subtitle_it": "Automazione Facoltativa · Età del Ferro",
       "description": [
-        "Set up repeatable Iron Age production to cut manual grinding.",
-        "Automating wrought iron workflows pays off across iron forges and floating Aether islands."
+        "Craft each hopper with 5 iron ingots and 1 chest to feed furnaces and unload outputs automatically.",
+        "Input raw ores from the top, fuel from the side, and pull smelted ingots out from underneath."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età del Ferro per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati al ferro battuto ripaga subito tra fucine di ferro e isole sospese dell'Aether."
+        "Crea ogni tramoggia con 5 lingotti di ferro e 1 cassa per alimentare fornaci e raccogliere i lingotti in automatico.",
+        "Inserisci i minerali grezzi dall'alto, il combustibile di lato e preleva il metallo fuso dal basso."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -664,8 +864,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Wire iron hoppers",
-          "title_it": "Collega tramogge di ferro",
+          "title": "Craft 4 hoppers",
+          "title_it": "Crea 4 tramogge",
           "item": "minecraft:hopper",
           "count": 4
         }
@@ -686,23 +886,21 @@
       "key": "a05_frontier",
       "title": "Enter The Aether",
       "title_it": "Entra nell'Aether",
-      "subtitle": "Dimension · Iron Age",
-      "subtitle_it": "Dimensione · Età del Ferro",
+      "subtitle": "Optional Dimension · Iron Age",
+      "subtitle_it": "Dimensione Facoltativa · Età del Ferro",
       "description": [
-        "Cross into The Aether once your gear is ready for glacial beasts and sky dungeon sentinels.",
-        "Scout resources and landmarks unique to this Iron Age dimension.",
-        "Build a glowstone frame like a Nether portal and pour water inside."
+        "Build a 4x5 Glowstone frame like a Nether portal and pour water inside from your bucket to light it.",
+        "Bring a parachute or water bucket when scouting floating islands, Zanite ore, and Bronze Dungeons."
       ],
       "description_it": [
-        "Attraversa il portale verso l'Aether quando sei pronto contro bestie glaciali e sentinelle dei cieli.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età del Ferro.",
-        "Costruisci una cornice di pietra luminosa come un portale del Nether e versaci dell'acqua."
+        "Costruisci una cornice 4x5 di pietra luminosa come un portale del Nether e versaci acqua con il secchio.",
+        "Porta un paracadute o un secchio d'acqua per esplorare isole sospese, Zanite e Dungeon di Bronzo."
       ],
-      "category": "Exploration",
+      "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a05_sword",
-        "a05_research"
+        "a05_step_bucket",
+        "a05_sword"
       ],
       "icon": "aether:aether_portal_frame",
       "tasks": [
@@ -727,218 +925,18 @@
       "shape": "diamond"
     },
     {
-      "key": "a05_step_iron_block",
-      "title": "Stockpile iron blocks",
-      "title_it": "Accumula blocchi di ferro",
-      "subtitle": "Step 1/5 · Iron Age",
-      "subtitle_it": "Passo 1/5 · Età del Ferro",
-      "description": [
-        "Compact wrought and smelted iron into blocks for anvils, golems, and heavy smithing.",
-        "Deep mines and Aether expeditions demand steady iron reserves."
-      ],
-      "description_it": [
-        "Compatta il ferro fuso in blocchi per incudini, golem e lavorazioni pesanti.",
-        "Miniere profonde e spedizioni nell'Aether richiedono riserve costanti di ferro."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a05_research"
-      ],
-      "icon": "minecraft:iron_block",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Stockpile iron blocks",
-          "title_it": "Accumula blocchi di ferro",
-          "item": "minecraft:iron_block",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 82
-        }
-      ]
-    },
-    {
-      "key": "a05_step_anvil",
-      "title": "Raise an anvil",
-      "title_it": "Costruisci un'incudine",
-      "subtitle": "Step 2/5 · Iron Age",
-      "subtitle_it": "Passo 2/5 · Età del Ferro",
-      "description": [
-        "An iron anvil repairs prized gear and merges enchanted books onto weapons.",
-        "Keep spare wrought iron ingots nearby before facing the Frostmaw or Slider."
-      ],
-      "description_it": [
-        "L'incudine ripara l'equipaggiamento migliore e applica libri incantati alle armi.",
-        "Tieni lingotti di scorta prima di affrontare il Frostmaw o lo Slider."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a05_step_iron_block"
-      ],
-      "icon": "minecraft:anvil",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Raise an anvil",
-          "title_it": "Costruisci un'incudine",
-          "item": "minecraft:anvil",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:lapis_lazuli",
-          "count": 12
-        },
-        {
-          "type": "xp",
-          "amount": 82
-        }
-      ]
-    },
-    {
-      "key": "a05_step_bucket",
-      "title": "Carry water and lava",
-      "title_it": "Trasporta acqua e lava",
-      "subtitle": "Step 3/5 · Iron Age",
-      "subtitle_it": "Passo 3/5 · Età del Ferro",
-      "description": [
-        "Carry water buckets to break falls, light Aether portals, and cast obsidian.",
-        "A second bucket lets you haul lava for long-burning smelters and traps."
-      ],
-      "description_it": [
-        "Porta secchi d'acqua per attutire cadute, accendere il portale dell'Aether e colare ossidiana.",
-        "Un secondo secchio trasporta lava per fornaci a lunga durata."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a05_step_anvil"
-      ],
-      "icon": "minecraft:bucket",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Carry water and lava",
-          "title_it": "Trasporta acqua e lava",
-          "item": "minecraft:bucket",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:lapis_lazuli",
-          "count": 12
-        },
-        {
-          "type": "xp",
-          "amount": 82
-        }
-      ]
-    },
-    {
-      "key": "a05_step_shield",
-      "title": "Raise a shield",
-      "title_it": "Alza uno scudo",
-      "subtitle": "Step 4/5 · Iron Age",
-      "subtitle_it": "Passo 4/5 · Età del Ferro",
-      "description": [
-        "Block heavy melee swings and skeleton volleys with an iron-rimmed shield.",
-        "Timed blocks create safe openings against tough Iron Age mini-bosses."
-      ],
-      "description_it": [
-        "Para i colpi pesanti e le frecce con uno scudo rinforzato in ferro.",
-        "Parare al momento giusto apre varchi sicuri contro i guardiani dell'Età del Ferro."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a05_step_bucket"
-      ],
-      "icon": "minecraft:shield",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Raise a shield",
-          "title_it": "Alza uno scudo",
-          "item": "minecraft:shield",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:lapis_lazuli",
-          "count": 12
-        },
-        {
-          "type": "xp",
-          "amount": 82
-        }
-      ]
-    },
-    {
-      "key": "a05_step_blast_furnace",
-      "title": "Build a blast furnace",
-      "title_it": "Costruisci un altoforno",
-      "subtitle": "Step 5/5 · Iron Age",
-      "subtitle_it": "Passo 5/5 · Età del Ferro",
-      "description": [
-        "A blast furnace smelts raw ores and armor scraps at double normal speed.",
-        "Centralize your smelting line here before stepping up to medieval steel."
-      ],
-      "description_it": [
-        "L'altoforno fonde minerali grezzi e scarti metallici a velocità doppia.",
-        "Centralizza qui la fonderia prima di passare all'acciaio medievale."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a05_step_shield"
-      ],
-      "icon": "minecraft:blast_furnace",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Build a blast furnace",
-          "title_it": "Costruisci un altoforno",
-          "item": "minecraft:blast_furnace",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:gold_ingot",
-          "count": 6
-        },
-        {
-          "type": "xp",
-          "amount": 85
-        }
-      ]
-    },
-    {
       "key": "a05_slider_trial",
       "title": "Defeat the Aether Slider",
       "title_it": "Sconfiggi lo Slider dell'Aether",
       "subtitle": "Optional Boss · Iron Age",
       "subtitle_it": "Boss Facoltativo · Età del Ferro",
       "description": [
-        "Break through the Bronze Dungeon stone boss using a pickaxe.",
-        "Optional highlight showcasing a signature mechanic of the Iron Age."
+        "Find a Bronze Dungeon carved into an Aether island and wake the stone Slider inside.",
+        "Only pickaxes damage it! Sidestep its straight-line charges and strike after it slams into a wall."
       ],
       "description_it": [
-        "Abbatti il guardiano di pietra del Dungeon di Bronzo usando un piccone.",
-        "Tappa facoltativa che introduce una meccanica chiave dell'Età del Ferro."
+        "Trova un Dungeon di Bronzo scavato in un'isola dell'Aether e risveglia lo Slider di pietra.",
+        "Solo i picconi lo danneggiano! Schiva le sue cariche rettilinee e colpisci dopo che sbatte contro il muro."
       ],
       "category": "Bosses",
       "mandatory": false,
@@ -949,7 +947,7 @@
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat a Slider in the Aether",
+          "title": "Defeat a Slider in The Aether",
           "title_it": "Sconfiggi uno Slider nell'Aether",
           "entity": "aether:slider",
           "count": 1
@@ -969,102 +967,18 @@
       "shape": "gear"
     },
     {
-      "key": "a05_age_boss",
-      "title": "Defeat the Frostmaw",
-      "title_it": "Sconfiggi il Frostmaw",
-      "subtitle": "Age Boss · Iron Age",
-      "subtitle_it": "Boss dell'Età · Età del Ferro",
-      "description": [
-        "The Iron Age concludes with a trial of strength against the Frostmaw.",
-        "Bring your full armor set, weapon, and healing supplies."
-      ],
-      "description_it": [
-        "L'Età del Ferro si chiude con una prova di forza contro il Frostmaw.",
-        "Porta armatura completa, arma e scorte di cura."
-      ],
-      "category": "Bosses",
-      "mandatory": true,
-      "depends_on": [
-        "a05_sword",
-        "a05_boots"
-      ],
-      "icon": "mowziesmobs:ice_crystal",
-      "tasks": [
-        {
-          "type": "kill",
-          "title": "Defeat the Frostmaw",
-          "title_it": "Sconfiggi il Frostmaw",
-          "entity": "mowziesmobs:frostmaw",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "aether:zanite_gemstone",
-          "count": 6
-        },
-        {
-          "type": "xp_levels",
-          "amount": 3
-        }
-      ],
-      "shape": "gear"
-    },
-    {
-      "key": "a05_frontier_extra_bloxysstructures_adventure_realm",
-      "title": "Chart the Adventure Realm",
-      "title_it": "Esplora il Regno dell'Avventura",
-      "subtitle": "Dimension · Iron Age",
-      "subtitle_it": "Dimensione · Età del Ferro",
-      "description": [
-        "Chart a safe landing or portal route to the Adventure Realm.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso il Regno dell'Avventura.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": false,
-      "depends_on": [
-        "a05_research"
-      ],
-      "icon": "minecraft:compass",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to the Adventure Realm",
-          "title_it": "Raggiungi il Regno dell'Avventura",
-          "dimension": "bloxysstructures:adventure_realm"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "aether:ambrosium_shard",
-          "count": 6
-        },
-        {
-          "type": "xp",
-          "amount": 120
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
       "key": "a05_frontier_extra_twilightforest_twilight_forest",
-      "title": "Chart the Twilight Forest",
-      "title_it": "Esplora la Foresta del Crepuscolo",
-      "subtitle": "Dimension · Iron Age",
-      "subtitle_it": "Dimensione · Età del Ferro",
+      "title": "Enter the Twilight Forest",
+      "title_it": "Entra nella Foresta del Crepuscolo",
+      "subtitle": "Optional Dimension · Iron Age",
+      "subtitle_it": "Dimensione Facoltativa · Età del Ferro",
       "description": [
-        "Chart a safe landing or portal route to the Twilight Forest.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Dig a 2x2 water pool in dirt or grass, surround its edges with flowers, tall grass, ferns, or mushrooms, and toss in 1 diamond.",
+        "Step back from the lightning strike, then leap into the portal to explore twilight biomes and towers."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso la Foresta del Crepuscolo.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Scava una pozza d'acqua 2x2 nella terra o nell'erba, circondala di fiori, erba alta, felci o funghi e gettaci 1 diamante.",
+        "Allontanati dal fulmine, poi tuffati nel portale per esplorare biomi e torri del Crepuscolo."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1094,25 +1008,116 @@
       "shape": "diamond"
     },
     {
+      "key": "a05_frontier_extra_bloxysstructures_adventure_realm",
+      "title": "Chart the Adventure Realm",
+      "title_it": "Esplora il Regno dell'Avventura",
+      "subtitle": "Optional Dimension · Iron Age",
+      "subtitle_it": "Dimensione Facoltativa · Età del Ferro",
+      "description": [
+        "Scout the Adventure Realm once your iron armor, sword, and healing food are ready.",
+        "Bring return scrolls and spare gear when investigating its plains and illager settlements."
+      ],
+      "description_it": [
+        "Esplora il Regno dell'Avventura quando armatura di ferro, spada e cibo curativo sono pronti.",
+        "Porta pergamene del ritorno ed equipaggiamento di scorta per affrontare pianure e villaggi illager."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "minecraft:compass",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Adventure Realm",
+          "title_it": "Raggiungi il Regno dell'Avventura",
+          "dimension": "bloxysstructures:adventure_realm"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "aether:ambrosium_shard",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a05_age_boss",
+      "title": "Defeat the Frostmaw",
+      "title_it": "Sconfiggi il Frostmaw",
+      "subtitle": "Age Boss · Iron Age",
+      "subtitle_it": "Boss dell'Età · Età del Ferro",
+      "description": [
+        "Craft an Explorer's Compass (iron compass, cobwebs, cracked stone bricks) or Nature's Compass to locate a Frostmaw Spawn in snowy biomes.",
+        "Raise your shield against its melee swipes, circle behind its frost breath, and claim its prized Ice Crystal."
+      ],
+      "description_it": [
+        "Crea una Bussola dell'Esploratore (bussola di ferro, ragnatele e mattoni di pietra crepati) o una Bussola Naturale per trovare il Frostmaw nei biomi innevati.",
+        "Alza lo scudo contro le artigliate, aggira il soffio di ghiaccio e conquista il suo Cristallo di Ghiaccio."
+      ],
+      "category": "Bosses",
+      "mandatory": true,
+      "depends_on": [
+        "a05_sword",
+        "a05_boots",
+        "a05_step_shield"
+      ],
+      "icon": "mowziesmobs:ice_crystal",
+      "tasks": [
+        {
+          "type": "kill",
+          "title": "Defeat the Frostmaw",
+          "title_it": "Sconfiggi il Frostmaw",
+          "entity": "mowziesmobs:frostmaw",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "aether:zanite_gemstone",
+          "count": 6
+        },
+        {
+          "type": "xp_levels",
+          "amount": 3
+        }
+      ],
+      "shape": "gear"
+    },
+    {
       "key": "a05_complete",
       "title": "Complete the Iron Age",
       "title_it": "Completa l'Età del Ferro",
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Wrought iron supports deep mines, anvils, and the floating Aether.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Iron Age Relic by arranging 4 wrought iron ingots in a plus shape around 1 redstone dust.",
+        "Present the relic (kept, not consumed) to unlock the Medieval Age and earn 2 class points."
       ],
       "description_it": [
-        "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la Reliquia dell'Età del Ferro disponendo 4 lingotti di ferro battuto a croce attorno a 1 polvere di pietrarossa.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età Medievale e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a05_start",
-        "a05_field_kit",
+        "a05_research",
+        "a05_step_blast_furnace",
         "a05_signature_material",
+        "a05_field_kit",
+        "a05_step_iron_block",
+        "a05_step_anvil",
+        "a05_step_bucket",
+        "a05_step_shield",
         "a05_pickaxe",
         "a05_axe",
         "a05_shovel",
@@ -1122,12 +1127,6 @@
         "a05_chestplate",
         "a05_leggings",
         "a05_boots",
-        "a05_research",
-        "a05_step_iron_block",
-        "a05_step_anvil",
-        "a05_step_bucket",
-        "a05_step_shield",
-        "a05_step_blast_furnace",
         "a05_age_boss"
       ],
       "icon": "oalgocraft:relic_iron",

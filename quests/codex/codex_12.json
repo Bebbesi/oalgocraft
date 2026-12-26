@@ -40,7 +40,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cooked_aurora_deer_steak",
      "title": "Craft: Cooked Aurora Deer Steak",
-     "title_it": "Crea: Cotto Aurora Deer Steak",
+     "title_it": "Crea: Bistecca di Cervo dell'Aurora Cotta",
      "description": [
       "Make Cooked Aurora Deer Steak (smelting).",
       "From: Aurora Deer Steak"
@@ -7193,17 +7193,15 @@
      "title": "Craft: ME Extended Interface (ExtendedAE)",
      "title_it": "Crea: ME Extended Interface (ExtendedAE)",
      "description": [
-      "Make ME Extended Interface (crafting).",
-      "From: ME Extended Interface"
+      "Make ME Extended Interface (crystal assembler).",
+      "Check the recipe viewer for the ExtendedAE Crystal Assembler recipe."
      ],
      "description_it": [
-      "Crea ME Extended Interface (fabbricazione).",
-      "Ingredienti: ME Extended Interface"
+      "Crea Interfaccia ME Estesa (assemblatore di cristalli).",
+      "Controlla la ricetta nel visualizzatore per l'Assemblatore di Cristalli di ExtendedAE."
      ],
      "depth": 2,
-     "ingredients": [
-      "extendedae:ex_interface_part"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -7231,17 +7229,15 @@
      "title": "Craft: ME Oversize Interface (ExtendedAE)",
      "title_it": "Crea: ME Oversize Interface (ExtendedAE)",
      "description": [
-      "Make ME Oversize Interface (crafting).",
-      "From: ME Oversize Interface"
+      "Make ME Oversize Interface (crystal assembler).",
+      "Check the recipe viewer for the ExtendedAE Crystal Assembler recipe."
      ],
      "description_it": [
-      "Crea ME Oversize Interface (fabbricazione).",
-      "Ingredienti: ME Oversize Interface"
+      "Crea Interfaccia ME Sovradimensionata (assemblatore di cristalli).",
+      "Controlla la ricetta nel visualizzatore per l'Assemblatore di Cristalli di ExtendedAE."
      ],
      "depth": 2,
-     "ingredients": [
-      "extendedae:oversize_interface_part"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -8113,6 +8109,1412 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:quantum_sword"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_glacio_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:glacio_stone",
+     "title": "Craft: Glacio Stone",
+     "title_it": "Crea: Glacio Pietra",
+     "description": [
+      "Make Glacio Stone (smelting).",
+      "From: Glacio Cobblestone"
+     ],
+     "description_it": [
+      "Crea Glacio Stone (fusione).",
+      "Ingredienti: Glacio Cobblestone"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "ad_astra:glacio_cobblestone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:glacio_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:glacio_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_mars_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:mars_stone",
+     "title": "Craft: Mars Stone",
+     "title_it": "Crea: Mars Pietra",
+     "description": [
+      "Make Mars Stone (smelting).",
+      "From: Mars Cobblestone"
+     ],
+     "description_it": [
+      "Crea Mars Stone (fusione).",
+      "Ingredienti: Mars Cobblestone"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "ad_astra:mars_cobblestone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:mars_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:mars_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_mercury_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:mercury_stone",
+     "title": "Craft: Mercury Stone",
+     "title_it": "Crea: Mercury Pietra",
+     "description": [
+      "Make Mercury Stone (smelting).",
+      "From: Mercury Cobblestone"
+     ],
+     "description_it": [
+      "Crea Mercury Stone (fusione).",
+      "Ingredienti: Mercury Cobblestone"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "ad_astra:mercury_cobblestone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:mercury_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:mercury_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_venus_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:venus_stone",
+     "title": "Craft: Venus Stone",
+     "title_it": "Crea: Venus Pietra",
+     "description": [
+      "Make Venus Stone (smelting).",
+      "From: Venus Cobblestone"
+     ],
+     "description_it": [
+      "Crea Venus Stone (fusione).",
+      "Ingredienti: Venus Cobblestone"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "ad_astra:venus_cobblestone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:venus_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:venus_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_calorite_block",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:calorite_block",
+     "title": "Craft: Calorite Block",
+     "title_it": "Crea: Calorite Blocco",
+     "description": [
+      "Make Calorite Block (crafting).",
+      "From: Calorite Ingot"
+     ],
+     "description_it": [
+      "Crea Calorite Block (fabbricazione).",
+      "Ingredienti: Calorite Ingot"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:calorite_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:calorite_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:calorite_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_calorite_plate",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:calorite_plate",
+     "title": "Craft: Calorite Plate",
+     "title_it": "Crea: Calorite Piastra",
+     "description": [
+      "Make Calorite Plate (pressing).",
+      "From: Calorite Ingot"
+     ],
+     "description_it": [
+      "Crea Calorite Plate (pressatura).",
+      "Ingredienti: Calorite Ingot"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:calorite_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:calorite_plate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:calorite_plate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_chiseled_mercury_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:chiseled_mercury_stone_bricks",
+     "title": "Craft: Chiseled Mercury Stone Bricks",
+     "title_it": "Crea: Chiseled Mercury Pietra Mattoni",
+     "description": [
+      "Make Chiseled Mercury Stone Bricks (stonecutting).",
+      "From: Mercury Stone"
+     ],
+     "description_it": [
+      "Crea Chiseled Mercury Stone Bricks (tagliapietre).",
+      "Ingredienti: Mercury Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:mercury_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:chiseled_mercury_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_mercury_stone"
+     ],
+     "icon": "ad_astra:chiseled_mercury_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_chiseled_venus_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:chiseled_venus_stone_bricks",
+     "title": "Craft: Chiseled Venus Stone Bricks",
+     "title_it": "Crea: Chiseled Venus Pietra Mattoni",
+     "description": [
+      "Make Chiseled Venus Stone Bricks (stonecutting).",
+      "From: Venus Stone"
+     ],
+     "description_it": [
+      "Crea Chiseled Venus Stone Bricks (tagliapietre).",
+      "Ingredienti: Venus Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:venus_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:chiseled_venus_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_venus_stone"
+     ],
+     "icon": "ad_astra:chiseled_venus_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_glacio_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:glacio_stone_bricks",
+     "title": "Craft: Glacio Stone Bricks",
+     "title_it": "Crea: Glacio Pietra Mattoni",
+     "description": [
+      "Make Glacio Stone Bricks (stonecutting).",
+      "From: Glacio Stone"
+     ],
+     "description_it": [
+      "Crea Glacio Stone Bricks (tagliapietre).",
+      "Ingredienti: Glacio Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:glacio_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:glacio_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_glacio_stone"
+     ],
+     "icon": "ad_astra:glacio_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_mars_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:mars_stone_bricks",
+     "title": "Craft: Mars Stone Bricks",
+     "title_it": "Crea: Mars Pietra Mattoni",
+     "description": [
+      "Make Mars Stone Bricks (stonecutting).",
+      "From: Mars Stone"
+     ],
+     "description_it": [
+      "Crea Mars Stone Bricks (tagliapietre).",
+      "Ingredienti: Mars Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:mars_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:mars_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_mars_stone"
+     ],
+     "icon": "ad_astra:mars_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_mercury_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:mercury_stone_bricks",
+     "title": "Craft: Mercury Stone Bricks",
+     "title_it": "Crea: Mercury Pietra Mattoni",
+     "description": [
+      "Make Mercury Stone Bricks (stonecutting).",
+      "From: Mercury Stone"
+     ],
+     "description_it": [
+      "Crea Mercury Stone Bricks (tagliapietre).",
+      "Ingredienti: Mercury Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:mercury_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:mercury_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_mercury_stone"
+     ],
+     "icon": "ad_astra:mercury_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_ostrum_plate",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:ostrum_plate",
+     "title": "Craft: Ostrum Plate",
+     "title_it": "Crea: Ostrum Piastra",
+     "description": [
+      "Make Ostrum Plate (pressing).",
+      "From: Ostrum Ingot"
+     ],
+     "description_it": [
+      "Crea Ostrum Plate (pressatura).",
+      "Ingredienti: Ostrum Ingot"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:ostrum_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:ostrum_plate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:ostrum_plate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_polished_glacio_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:polished_glacio_stone",
+     "title": "Craft: Polished Glacio Stone",
+     "title_it": "Crea: Polished Glacio Pietra",
+     "description": [
+      "Make Polished Glacio Stone (stonecutting).",
+      "From: Glacio Stone"
+     ],
+     "description_it": [
+      "Crea Polished Glacio Stone (tagliapietre).",
+      "Ingredienti: Glacio Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:glacio_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:polished_glacio_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_glacio_stone"
+     ],
+     "icon": "ad_astra:polished_glacio_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_polished_mars_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:polished_mars_stone",
+     "title": "Craft: Polished Mars Stone",
+     "title_it": "Crea: Polished Mars Pietra",
+     "description": [
+      "Make Polished Mars Stone (stonecutting).",
+      "From: Mars Stone"
+     ],
+     "description_it": [
+      "Crea Polished Mars Stone (tagliapietre).",
+      "Ingredienti: Mars Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:mars_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:polished_mars_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_mars_stone"
+     ],
+     "icon": "ad_astra:polished_mars_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_polished_venus_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:polished_venus_stone",
+     "title": "Craft: Polished Venus Stone",
+     "title_it": "Crea: Polished Venus Pietra",
+     "description": [
+      "Make Polished Venus Stone (stonecutting).",
+      "From: Venus Stone"
+     ],
+     "description_it": [
+      "Crea Polished Venus Stone (tagliapietre).",
+      "Ingredienti: Venus Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:venus_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:polished_venus_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_venus_stone"
+     ],
+     "icon": "ad_astra:polished_venus_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_venus_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:venus_stone_bricks",
+     "title": "Craft: Venus Stone Bricks",
+     "title_it": "Crea: Venus Pietra Mattoni",
+     "description": [
+      "Make Venus Stone Bricks (stonecutting).",
+      "From: Venus Stone"
+     ],
+     "description_it": [
+      "Crea Venus Stone Bricks (tagliapietre).",
+      "Ingredienti: Venus Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ad_astra:venus_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:venus_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_venus_stone"
+     ],
+     "icon": "ad_astra:venus_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_calorite_factory_block",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:calorite_factory_block",
+     "title": "Craft: Calorite Factory Block",
+     "title_it": "Crea: Calorite Fabbrica Blocco",
+     "description": [
+      "Make Calorite Factory Block (crafting).",
+      "From: Calorite Plate, Calorite Ingot"
+     ],
+     "description_it": [
+      "Crea Calorite Factory Block (fabbricazione).",
+      "Ingredienti: Calorite Plate, Calorite Ingot"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:calorite_plate",
+      "ad_astra:calorite_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:calorite_factory_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_plate"
+     ],
+     "icon": "ad_astra:calorite_factory_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_calorite_plating",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:calorite_plating",
+     "title": "Craft: Calorite Plating",
+     "title_it": "Crea: Calorite Plating",
+     "description": [
+      "Make Calorite Plating (crafting).",
+      "From: Calorite Plate"
+     ],
+     "description_it": [
+      "Crea Calorite Plating (fabbricazione).",
+      "Ingredienti: Calorite Plate"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:calorite_plate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:calorite_plating",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_plate"
+     ],
+     "icon": "ad_astra:calorite_plating"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_chiseled_glacio_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:chiseled_glacio_stone_bricks",
+     "title": "Craft: Chiseled Glacio Stone Bricks",
+     "title_it": "Crea: Chiseled Glacio Pietra Mattoni",
+     "description": [
+      "Make Chiseled Glacio Stone Bricks (stonecutting).",
+      "From: Glacio Stone Bricks"
+     ],
+     "description_it": [
+      "Crea Chiseled Glacio Stone Bricks (tagliapietre).",
+      "Ingredienti: Glacio Stone Bricks"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:glacio_stone_bricks"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:chiseled_glacio_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_glacio_stone_bricks"
+     ],
+     "icon": "ad_astra:chiseled_glacio_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_chiseled_mars_stone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:chiseled_mars_stone_bricks",
+     "title": "Craft: Chiseled Mars Stone Bricks",
+     "title_it": "Crea: Chiseled Mars Pietra Mattoni",
+     "description": [
+      "Make Chiseled Mars Stone Bricks (stonecutting).",
+      "From: Mars Stone Bricks"
+     ],
+     "description_it": [
+      "Crea Chiseled Mars Stone Bricks (tagliapietre).",
+      "Ingredienti: Mars Stone Bricks"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:mars_stone_bricks"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:chiseled_mars_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_mars_stone_bricks"
+     ],
+     "icon": "ad_astra:chiseled_mars_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_netherite_space_boots",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:netherite_space_boots",
+     "title": "Craft: Netherite Space Boots",
+     "title_it": "Crea: Netherite Space Stivali",
+     "description": [
+      "Make Netherite Space Boots (crafting).",
+      "From: Netherite Boots, Desh Plate, Ostrum Plate"
+     ],
+     "description_it": [
+      "Crea Netherite Space Boots (fabbricazione).",
+      "Ingredienti: Stivali di netherite, Desh Plate, Ostrum Plate"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:netherite_boots",
+      "ad_astra:desh_plate",
+      "ad_astra:ostrum_plate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:netherite_space_boots",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:netherite_space_boots"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_netherite_space_pants",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:netherite_space_pants",
+     "title": "Craft: Netherite Space Pants",
+     "title_it": "Crea: Netherite Space Pants",
+     "description": [
+      "Make Netherite Space Pants (crafting).",
+      "From: Ostrum Plate, Netherite Leggings, Desh Plate"
+     ],
+     "description_it": [
+      "Crea Netherite Space Pants (fabbricazione).",
+      "Ingredienti: Ostrum Plate, Gambiere di netherite, Desh Plate"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:ostrum_plate",
+      "minecraft:netherite_leggings",
+      "ad_astra:desh_plate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:netherite_space_pants",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:netherite_space_pants"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_ostrum_factory_block",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:ostrum_factory_block",
+     "title": "Craft: Ostrum Factory Block",
+     "title_it": "Crea: Ostrum Fabbrica Blocco",
+     "description": [
+      "Make Ostrum Factory Block (crafting).",
+      "From: Ostrum Plate, Ostrum Ingot"
+     ],
+     "description_it": [
+      "Crea Ostrum Factory Block (fabbricazione).",
+      "Ingredienti: Ostrum Plate, Ostrum Ingot"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:ostrum_plate",
+      "ad_astra:ostrum_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:ostrum_factory_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:ostrum_factory_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_ostrum_plating",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:ostrum_plating",
+     "title": "Craft: Ostrum Plating",
+     "title_it": "Crea: Ostrum Plating",
+     "description": [
+      "Make Ostrum Plating (crafting).",
+      "From: Ostrum Plate"
+     ],
+     "description_it": [
+      "Crea Ostrum Plating (fabbricazione).",
+      "Ingredienti: Ostrum Plate"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:ostrum_plate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:ostrum_plating",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:ostrum_plating"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_polished_mercury_stone",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:polished_mercury_stone",
+     "title": "Craft: Polished Mercury Stone",
+     "title_it": "Crea: Polished Mercury Pietra",
+     "description": [
+      "Make Polished Mercury Stone (stonecutting).",
+      "From: Mercury Stone Bricks"
+     ],
+     "description_it": [
+      "Crea Polished Mercury Stone (tagliapietre).",
+      "Ingredienti: Mercury Stone Bricks"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:mercury_stone_bricks"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:polished_mercury_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_mercury_stone_bricks"
+     ],
+     "icon": "ad_astra:polished_mercury_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_venus_sandstone_bricks",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:venus_sandstone_bricks",
+     "title": "Craft: Venus Sandstone Bricks",
+     "title_it": "Crea: Venus Sandstone Mattoni",
+     "description": [
+      "Make Venus Sandstone Bricks (stonecutting).",
+      "From: Venus Sandstone"
+     ],
+     "description_it": [
+      "Crea Venus Sandstone Bricks (tagliapietre).",
+      "Ingredienti: Venus Sandstone"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "ad_astra:venus_sandstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:venus_sandstone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "ad_astra:venus_sandstone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_jet_suit_boots",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:jet_suit_boots",
+     "title": "Craft: Jet Suit Boots",
+     "title_it": "Crea: Jet Suit Stivali",
+     "description": [
+      "Make Jet Suit Boots (crafting).",
+      "From: Netherite Space Boots, Calorite Plate, Calorite Block"
+     ],
+     "description_it": [
+      "Crea Jet Suit Boots (fabbricazione).",
+      "Ingredienti: Netherite Space Boots, Calorite Plate, Calorite Block"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "ad_astra:netherite_space_boots",
+      "ad_astra:calorite_plate",
+      "ad_astra:calorite_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:jet_suit_boots",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_block",
+      "cx_w_ad_astra_calorite_plate",
+      "cx_w_ad_astra_netherite_space_boots"
+     ],
+     "icon": "ad_astra:jet_suit_boots"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_jet_suit_pants",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:jet_suit_pants",
+     "title": "Craft: Jet Suit Pants",
+     "title_it": "Crea: Jet Suit Pants",
+     "description": [
+      "Make Jet Suit Pants (crafting).",
+      "From: Calorite Block, Netherite Space Pants, Calorite Plate"
+     ],
+     "description_it": [
+      "Crea Jet Suit Pants (fabbricazione).",
+      "Ingredienti: Calorite Block, Netherite Space Pants, Calorite Plate"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "ad_astra:calorite_block",
+      "ad_astra:netherite_space_pants",
+      "ad_astra:calorite_plate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:jet_suit_pants",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_block",
+      "cx_w_ad_astra_calorite_plate",
+      "cx_w_ad_astra_netherite_space_pants"
+     ],
+     "icon": "ad_astra:jet_suit_pants"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_netherite_space_helmet",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:netherite_space_helmet",
+     "title": "Craft: Netherite Space Helmet",
+     "title_it": "Crea: Netherite Space Elmo",
+     "description": [
+      "Make Netherite Space Helmet (crafting).",
+      "From: Ostrum Plate, Netherite Helmet, Glass"
+     ],
+     "description_it": [
+      "Crea Netherite Space Helmet (fabbricazione).",
+      "Ingredienti: Ostrum Plate, Elmo di netherite, Vetro"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "ad_astra:ostrum_plate",
+      "minecraft:netherite_helmet",
+      "minecraft:glass"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:netherite_space_helmet",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:netherite_space_helmet"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_jet_suit_helmet",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:jet_suit_helmet",
+     "title": "Craft: Jet Suit Helmet",
+     "title_it": "Crea: Jet Suit Elmo",
+     "description": [
+      "Make Jet Suit Helmet (crafting).",
+      "From: Calorite Plate, Netherite Space Helmet, Tinted Glass"
+     ],
+     "description_it": [
+      "Crea Jet Suit Helmet (fabbricazione).",
+      "Ingredienti: Calorite Plate, Netherite Space Helmet, Vetro oscurato"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "ad_astra:calorite_plate",
+      "ad_astra:netherite_space_helmet",
+      "minecraft:tinted_glass"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:jet_suit_helmet",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_plate",
+      "cx_w_ad_astra_netherite_space_helmet"
+     ],
+     "icon": "ad_astra:jet_suit_helmet"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_ostrum_engine",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:ostrum_engine",
+     "title": "Craft: Ostrum Engine",
+     "title_it": "Crea: Ostrum Motore",
+     "description": [
+      "Make Ostrum Engine (crafting).",
+      "From: Ostrum Plate, Desh Engine, Fan"
+     ],
+     "description_it": [
+      "Crea Ostrum Engine (fabbricazione).",
+      "Ingredienti: Ostrum Plate, Desh Engine, Fan"
+     ],
+     "depth": 16,
+     "ingredients": [
+      "ad_astra:ostrum_plate",
+      "ad_astra:desh_engine",
+      "ad_astra:fan"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:ostrum_engine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:ostrum_engine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_calorite_engine",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:calorite_engine",
+     "title": "Craft: Calorite Engine",
+     "title_it": "Crea: Calorite Motore",
+     "description": [
+      "Make Calorite Engine (crafting).",
+      "From: Calorite Plate, Ostrum Engine, Fan"
+     ],
+     "description_it": [
+      "Crea Calorite Engine (fabbricazione).",
+      "Ingredienti: Calorite Plate, Ostrum Engine, Fan"
+     ],
+     "depth": 17,
+     "ingredients": [
+      "ad_astra:calorite_plate",
+      "ad_astra:ostrum_engine",
+      "ad_astra:fan"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:calorite_engine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_plate",
+      "cx_w_ad_astra_ostrum_engine"
+     ],
+     "icon": "ad_astra:calorite_engine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_netherite_space_suit",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:netherite_space_suit",
+     "title": "Craft: Netherite Space Suit",
+     "title_it": "Crea: Netherite Space Suit",
+     "description": [
+      "Make Netherite Space Suit (crafting).",
+      "From: Ostrum Plate, Large Gas Tank, Oxygen Gear, Netherite Chestplate"
+     ],
+     "description_it": [
+      "Crea Netherite Space Suit (fabbricazione).",
+      "Ingredienti: Ostrum Plate, Large Gas Tank, Oxygen Gear, Corazza di netherite"
+     ],
+     "depth": 22,
+     "ingredients": [
+      "ad_astra:ostrum_plate",
+      "ad_astra:large_gas_tank",
+      "ad_astra:oxygen_gear",
+      "minecraft:netherite_chestplate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:netherite_space_suit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:netherite_space_suit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_ostrum_tank",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:ostrum_tank",
+     "title": "Craft: Ostrum Tank",
+     "title_it": "Crea: Ostrum Serbatoio",
+     "description": [
+      "Make Ostrum Tank (crafting).",
+      "From: Ostrum Plate, Desh Tank, Steel Rod"
+     ],
+     "description_it": [
+      "Crea Ostrum Tank (fabbricazione).",
+      "Ingredienti: Ostrum Plate, Desh Tank, Steel Rod"
+     ],
+     "depth": 23,
+     "ingredients": [
+      "ad_astra:ostrum_plate",
+      "ad_astra:desh_tank",
+      "immersiveengineering:stick_steel"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:ostrum_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_ostrum_plate"
+     ],
+     "icon": "ad_astra:ostrum_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_calorite_tank",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:calorite_tank",
+     "title": "Craft: Calorite Tank",
+     "title_it": "Crea: Calorite Serbatoio",
+     "description": [
+      "Make Calorite Tank (crafting).",
+      "From: Calorite Plate, Ostrum Tank, Steel Rod"
+     ],
+     "description_it": [
+      "Crea Calorite Tank (fabbricazione).",
+      "Ingredienti: Calorite Plate, Ostrum Tank, Steel Rod"
+     ],
+     "depth": 24,
+     "ingredients": [
+      "ad_astra:calorite_plate",
+      "ad_astra:ostrum_tank",
+      "immersiveengineering:stick_steel"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:calorite_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_plate",
+      "cx_w_ad_astra_ostrum_tank"
+     ],
+     "icon": "ad_astra:calorite_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ad_astra_jet_suit",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:jet_suit",
+     "title": "Craft: Jet Suit",
+     "title_it": "Crea: Jet Suit",
+     "description": [
+      "Make Jet Suit (crafting).",
+      "From: Calorite Plate, Calorite Tank, Netherite Space Suit, Etrionic Capacitor, Calorite Engine"
+     ],
+     "description_it": [
+      "Crea Jet Suit (fabbricazione).",
+      "Ingredienti: Calorite Plate, Calorite Tank, Netherite Space Suit, Etrionic Capacitor, Calorite Engine"
+     ],
+     "depth": 25,
+     "ingredients": [
+      "ad_astra:calorite_plate",
+      "ad_astra:calorite_tank",
+      "ad_astra:netherite_space_suit",
+      "ad_astra:etrionic_capacitor",
+      "ad_astra:calorite_engine"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:jet_suit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_w_ad_astra_calorite_engine",
+      "cx_w_ad_astra_calorite_plate",
+      "cx_w_ad_astra_calorite_tank"
+     ],
+     "icon": "ad_astra:jet_suit"
     }
    ]
   },
@@ -8155,7 +9557,7 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_alloy",
      "title": "Gather: Quantum Alloy",
-     "title_it": "Raccogli: Quantum Alloy",
+     "title_it": "Raccogli: Lega Quantistica",
      "description": [
       "Collect 8 Quantum Alloy.",
       "Raw materials feed every recipe of this Age."
@@ -9119,6 +10521,150 @@
       "cx_a12_resources_0_entry"
      ],
      "icon": "mekanism_extras:raw_naquadah"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_ad_astra_calorite_ingot",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:calorite_ingot",
+     "title": "Gather: Calorite Ingot",
+     "title_it": "Raccogli: Calorite Lingotto",
+     "description": [
+      "Collect 8 Calorite Ingot.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Calorite Ingot.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:calorite_ingot",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 27
+      }
+     ],
+     "depends_on": [
+      "cx_a12_resources_0_entry"
+     ],
+     "icon": "ad_astra:calorite_ingot"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_ad_astra_ostrum_ingot",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:ostrum_ingot",
+     "title": "Gather: Ostrum Ingot",
+     "title_it": "Raccogli: Ostrum Lingotto",
+     "description": [
+      "Collect 8 Ostrum Ingot.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Ostrum Ingot.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:ostrum_ingot",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 27
+      }
+     ],
+     "depends_on": [
+      "cx_a12_resources_0_entry"
+     ],
+     "icon": "ad_astra:ostrum_ingot"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_ad_astra_raw_calorite",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:raw_calorite",
+     "title": "Gather: Raw Calorite",
+     "title_it": "Raccogli: Grezzo Calorite",
+     "description": [
+      "Collect 8 Raw Calorite.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Raw Calorite.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:raw_calorite",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 27
+      }
+     ],
+     "depends_on": [
+      "cx_a12_resources_0_entry"
+     ],
+     "icon": "ad_astra:raw_calorite"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_ad_astra_raw_ostrum",
+     "age": 12,
+     "ns": "ad_astra",
+     "item": "ad_astra:raw_ostrum",
+     "title": "Gather: Raw Ostrum",
+     "title_it": "Raccogli: Grezzo Ostrum",
+     "description": [
+      "Collect 8 Raw Ostrum.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Raw Ostrum.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ad_astra:raw_ostrum",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 27
+      }
+     ],
+     "depends_on": [
+      "cx_a12_resources_0_entry"
+     ],
+     "icon": "ad_astra:raw_ostrum"
     }
    ]
   },
@@ -9162,14 +10708,14 @@
      "entity": "bosses_of_mass_destruction:gauntlet",
      "boss": true,
      "title": "Defeat Nether Gauntlet",
-     "title_it": "Sconfiggi Nether Gauntlet",
+     "title_it": "Sconfiggi il Guanto del Nether",
      "description": [
-      "Defeat Nether Gauntlet.",
-      "Prepare armor and food before you go."
+      "Defeat the Nether Gauntlet.",
+      "Found inside the Gauntlet Arena in the Nether; attack its open eye."
      ],
      "description_it": [
-      "Sconfiggi Nether Gauntlet.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Guanto del Nether.",
+      "Si trova nell'Arena del Guanto nel Nether; colpisci il suo occhio aperto."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9199,14 +10745,14 @@
      "entity": "bosses_of_mass_destruction:lich",
      "boss": true,
      "title": "Defeat Night Lich",
-     "title_it": "Sconfiggi Night Lich",
+     "title_it": "Sconfiggi il Lich della Notte",
      "description": [
-      "Defeat Night Lich.",
-      "Prepare armor and food before you go."
+      "Defeat the Night Lich.",
+      "Found in the Lich Tower; locate it with Soul Stars and fight off its phantom summons."
      ],
      "description_it": [
-      "Sconfiggi Night Lich.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Lich della Notte.",
+      "Si trova nella Torre del Lich; localizzala con le Stelle dell'Anima."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9236,14 +10782,14 @@
      "entity": "bosses_of_mass_destruction:obsidilith",
      "boss": true,
      "title": "Defeat Obsidilith",
-     "title_it": "Sconfiggi Obsidilith",
+     "title_it": "Sconfiggi l'Obsidilith",
      "description": [
-      "Defeat Obsidilith.",
-      "Prepare armor and food before you go."
+      "Defeat the Obsidilith.",
+      "Found in the Obsidilith Arena in the End; break the shielding pillars as they activate."
      ],
      "description_it": [
-      "Sconfiggi Obsidilith.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi l'Obsidilith.",
+      "Si trova nell'Arena dell'Obsidilith nell'End; distruggi i pilastri di protezione attivi."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9273,14 +10819,14 @@
      "entity": "bosses_of_mass_destruction:void_blossom",
      "boss": true,
      "title": "Defeat Void Blossom",
-     "title_it": "Sconfiggi Vuoto Blossom",
+     "title_it": "Sconfiggi il Bocciolo del Vuoto",
      "description": [
-      "Defeat Void Blossom.",
-      "Prepare armor and food before you go."
+      "Defeat the Void Blossom.",
+      "Found deep underground in the Overworld; follow Void Lilies downward."
      ],
      "description_it": [
-      "Sconfiggi Void Blossom.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Bocciolo del Vuoto.",
+      "Si trova nelle profondità dell'Overworld; segui i Gigli del Vuoto verso il basso."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9349,12 +10895,12 @@
      "title": "Hunt: Ectostone",
      "title_it": "Caccia: Ectostone",
      "description": [
-      "Defeat 5 Ectostone.",
-      "Hostile creatures guard the best resources."
+      "Defeat 3 Ectostones.",
+      "Spectral stone monsters encountered in the Eternal Starlight dimension."
      ],
      "description_it": [
-      "Sconfiggi 5 Ectostone.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi 3 Ectostone.",
+      "Mostri di pietra spettrale che infestano la dimensione Eternal Starlight."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9362,7 +10908,7 @@
       {
        "type": "kill",
        "entity": "eternal_starlight:ectostone",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -9495,14 +11041,14 @@
      "entity": "eternal_starlight:lunar_monstrosity",
      "boss": true,
      "title": "Defeat Lunar Monstrosity",
-     "title_it": "Sconfiggi Lunare Monstrosity",
+     "title_it": "Sconfiggi la Mostruosità Lunare",
      "description": [
-      "Defeat Lunar Monstrosity.",
-      "Prepare armor and food before you go."
+      "Defeat the Lunar Monstrosity.",
+      "Lurks inside the Cursed Garden in Eternal Starlight."
      ],
      "description_it": [
-      "Sconfiggi Lunar Monstrosity.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi la Mostruosità Lunare.",
+      "Si nasconde nel Giardino Maledetto di Eternal Starlight."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9643,14 +11189,14 @@
      "entity": "eternal_starlight:starlight_golem",
      "boss": true,
      "title": "Defeat Starlight Golem",
-     "title_it": "Sconfiggi Starlight Golem",
+     "title_it": "Sconfiggi il Golem di Luce Stellare",
      "description": [
-      "Defeat Starlight Golem.",
-      "Prepare armor and food before you go."
+      "Defeat the Starlight Golem.",
+      "In Eternal Starlight, hold Redstone in your off-hand with a Seeking Eye to find the Golem Forge."
      ],
      "description_it": [
-      "Sconfiggi Starlight Golem.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Golem di Luce Stellare.",
+      "In Eternal Starlight, tieni Redstone nella mano secondaria con un Occhio Cercatore per trovare la Fucina del Golem."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9791,14 +11337,14 @@
      "entity": "eternal_starlight:the_gatekeeper",
      "boss": true,
      "title": "Defeat The Gatekeeper",
-     "title_it": "Sconfiggi The Gatekeeper",
+     "title_it": "Sconfiggi il Guardiano del Portale",
      "description": [
       "Defeat The Gatekeeper.",
-      "Prepare armor and food before you go."
+      "Challenge The Gatekeeper at Overworld Starlight Portal Ruins to earn the Orb of Prophecy."
      ],
      "description_it": [
-      "Sconfiggi The Gatekeeper.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Guardiano del Portale.",
+      "Sfida il Guardiano alle Rovine del Portale nell'Overworld per ottenere la Sfera della Profezia."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9893,6 +11439,265 @@
       "cx_a12_bestiary_0_entry"
      ],
      "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_ad_astra_martian_raptor",
+     "age": 12,
+     "ns": "ad_astra",
+     "entity": "ad_astra:martian_raptor",
+     "boss": false,
+     "title": "Hunt: Martian Raptor",
+     "title_it": "Caccia: Martian Raptor",
+     "description": [
+      "Defeat 5 Martian Raptors.",
+      "Found roaming the cold plains of Mars (Tier 2 Rocket)."
+     ],
+     "description_it": [
+      "Sconfiggi 5 Raptor Marziani.",
+      "Vagano nelle fredde pianure di Marte (Razzo di Livello 2)."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "ad_astra:martian_raptor",
+       "count": 5
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a12_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_ad_astra_mogler",
+     "age": 12,
+     "ns": "ad_astra",
+     "entity": "ad_astra:mogler",
+     "boss": false,
+     "title": "Hunt: Mogler",
+     "title_it": "Caccia: Mogler",
+     "description": [
+      "Defeat 3 Moglers.",
+      "Found on Venus (Tier 3 Rocket); bring a Netherite Space Suit for extreme heat."
+     ],
+     "description_it": [
+      "Sconfiggi 3 Mogler.",
+      "Si trovano su Venere (Razzo di Livello 3); porta una Tuta Spaziale in Netherite."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "ad_astra:mogler",
+       "count": 3
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a12_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_ad_astra_pygro",
+     "age": 12,
+     "ns": "ad_astra",
+     "entity": "ad_astra:pygro",
+     "boss": false,
+     "title": "Hunt: Pygro",
+     "title_it": "Caccia: Pygro",
+     "description": [
+      "Defeat 5 Pygros.",
+      "Hostile inhabitants of Pygro Villages and Towers on Venus."
+     ],
+     "description_it": [
+      "Sconfiggi 5 Pygro.",
+      "Abitanti ostili dei Villaggi e delle Torri Pygro su Venere."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "ad_astra:pygro",
+       "count": 5
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a12_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_ad_astra_pygro_brute",
+     "age": 12,
+     "ns": "ad_astra",
+     "entity": "ad_astra:pygro_brute",
+     "boss": false,
+     "title": "Hunt: Pygro Brute",
+     "title_it": "Caccia: Pygro Bruto",
+     "description": [
+      "Defeat 3 Pygro Brutes.",
+      "Armored guards defending Pygro Towers on Venus."
+     ],
+     "description_it": [
+      "Sconfiggi 3 Pygro Bruti.",
+      "Guardie corazzate che difendono le Torri Pygro su Venere."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "ad_astra:pygro_brute",
+       "count": 3
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a12_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_ad_astra_sulfur_creeper",
+     "age": 12,
+     "ns": "ad_astra",
+     "entity": "ad_astra:sulfur_creeper",
+     "boss": false,
+     "title": "Hunt: Sulfur Creeper",
+     "title_it": "Caccia: Sulfur Creeper",
+     "description": [
+      "Defeat 3 Sulfur Creepers.",
+      "Native to Venus; their blasts drain oxygen from your space suit."
+     ],
+     "description_it": [
+      "Sconfiggi 3 Creeper di Zolfo.",
+      "Nativi di Venere; le loro esplosioni prosciugano l'ossigeno della tuta."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "ad_astra:sulfur_creeper",
+       "count": 3
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a12_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_ad_astra_zombified_mogler",
+     "age": 12,
+     "ns": "ad_astra",
+     "entity": "ad_astra:zombified_mogler",
+     "boss": false,
+     "title": "Hunt: Zombified Mogler",
+     "title_it": "Caccia: Zombified Mogler",
+     "description": [
+      "Defeat 3 Zombified Moglers.",
+      "Venusian beasts transformed outside Venus's atmosphere."
+     ],
+     "description_it": [
+      "Sconfiggi 3 Mogler Zombificati.",
+      "Bestie di Venere trasformate fuori dall'atmosfera del pianeta."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "ad_astra:zombified_mogler",
+       "count": 3
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a12_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_ad_astra_zombified_pygro",
+     "age": 12,
+     "ns": "ad_astra",
+     "entity": "ad_astra:zombified_pygro",
+     "boss": false,
+     "title": "Hunt: Zombified Pygro",
+     "title_it": "Caccia: Zombified Pygro",
+     "description": [
+      "Defeat 3 Zombified Pygros.",
+      "Pygros zombified outside Venus's atmosphere."
+     ],
+     "description_it": [
+      "Sconfiggi 3 Pygro Zombificati.",
+      "Pygro zombificati fuori dall'atmosfera di Venere."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "ad_astra:zombified_pygro",
+       "count": 3
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 41
+      }
+     ],
+     "depends_on": [
+      "cx_a12_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
     }
    ]
   },
@@ -9936,13 +11741,13 @@
      "biome": "ad_astra:glacio_ice_peaks",
      "dimension": "ad_astra:glacio",
      "title": "Discover: Glacio Ice Peaks",
-     "title_it": "Scopri: Glacio Ghiaccio Picchi",
+     "title_it": "Scopri: Picchi di Ghiaccio di Glacio",
      "description": [
       "Find the Glacio Ice Peaks biome (Glacio).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Glacio Ice Peaks (Glacio).",
+      "Trova il bioma Picchi di Ghiaccio di Glacio (Glacio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -9972,13 +11777,13 @@
      "biome": "ad_astra:glacio_snowy_barrens",
      "dimension": "ad_astra:glacio",
      "title": "Discover: Glacio Snowy Barrens",
-     "title_it": "Scopri: Glacio Innevato Barrens",
+     "title_it": "Scopri: Distese Innevate di Glacio",
      "description": [
       "Find the Glacio Snowy Barrens biome (Glacio).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Glacio Snowy Barrens (Glacio).",
+      "Trova il bioma Distese Innevate di Glacio (Glacio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10044,13 +11849,13 @@
      "biome": "ad_astra:martian_canyon_creek",
      "dimension": "ad_astra:mars",
      "title": "Discover: Martian Canyon Creek",
-     "title_it": "Scopri: Martian Canyon Creek",
+     "title_it": "Scopri: Canyon Marziano",
      "description": [
       "Find the Martian Canyon Creek biome (Mars).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Martian Canyon Creek (Marte).",
+      "Trova il bioma Canyon Marziano (Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10080,13 +11885,13 @@
      "biome": "ad_astra:martian_polar_caps",
      "dimension": "ad_astra:mars",
      "title": "Discover: Martian Polar Caps",
-     "title_it": "Scopri: Martian Polar Caps",
+     "title_it": "Scopri: Calotte Polari di Marte",
      "description": [
       "Find the Martian Polar Caps biome (Mars).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Martian Polar Caps (Marte).",
+      "Trova il bioma Calotte Polari di Marte (Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10116,13 +11921,13 @@
      "biome": "ad_astra:martian_wastelands",
      "dimension": "ad_astra:mars",
      "title": "Discover: Martian Wastelands",
-     "title_it": "Scopri: Martian Wastelands",
+     "title_it": "Scopri: Lande Marziane",
      "description": [
       "Find the Martian Wastelands biome (Mars).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Martian Wastelands (Marte).",
+      "Trova il bioma Lande Marziane (Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10188,13 +11993,13 @@
      "biome": "ad_astra:mercury_deltas",
      "dimension": "ad_astra:mercury",
      "title": "Discover: Mercury Deltas",
-     "title_it": "Scopri: Mercury Deltas",
+     "title_it": "Scopri: Delta di Mercurio",
      "description": [
       "Find the Mercury Deltas biome (Mercury).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Mercury Deltas (Mercurio).",
+      "Trova il bioma Delta di Mercurio (Mercurio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10260,13 +12065,13 @@
      "biome": "ad_astra:infernal_venus_barrens",
      "dimension": "ad_astra:venus",
      "title": "Discover: Infernal Venus Barrens",
-     "title_it": "Scopri: Infernal Venus Barrens",
+     "title_it": "Scopri: Lande Infernali di Venere",
      "description": [
       "Find the Infernal Venus Barrens biome (Venus).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Infernal Venus Barrens (Venere).",
+      "Trova il bioma Lande Infernali di Venere (Venere).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10296,13 +12101,13 @@
      "biome": "ad_astra:venus_wastelands",
      "dimension": "ad_astra:venus",
      "title": "Discover: Venus Wastelands",
-     "title_it": "Scopri: Venus Wastelands",
+     "title_it": "Scopri: Lande di Venere",
      "description": [
       "Find the Venus Wastelands biome (Venus).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Venus Wastelands (Venere).",
+      "Trova il bioma Lande di Venere (Venere).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10368,13 +12173,13 @@
      "biome": "eternal_starlight:crystallized_desert",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Crystallized Desert",
-     "title_it": "Scopri: Crystallized Deserto",
+     "title_it": "Scopri: Deserto Cristallizzato",
      "description": [
       "Find the Crystallized Desert biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Crystallized Desert (Starlight).",
+      "Trova il bioma Deserto Cristallizzato (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10404,13 +12209,13 @@
      "biome": "eternal_starlight:dark_swamp",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Dark Swamp",
-     "title_it": "Scopri: Oscuro Palude",
+     "title_it": "Scopri: Palude Oscura",
      "description": [
       "Find the Dark Swamp biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Dark Swamp (Starlight).",
+      "Trova il bioma Palude Oscura (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10440,13 +12245,13 @@
      "biome": "eternal_starlight:ether_river",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Ether River",
-     "title_it": "Scopri: Ether Fiume",
+     "title_it": "Scopri: Fiume d'Etere",
      "description": [
       "Find the Ether River biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Ether River (Starlight).",
+      "Trova il bioma Fiume d'Etere (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10476,13 +12281,13 @@
      "biome": "eternal_starlight:glimmer_scrubland",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Glimmer Scrubland",
-     "title_it": "Scopri: Glimmer Scrubland",
+     "title_it": "Scopri: Boscaglia Scintillante",
      "description": [
       "Find the Glimmer Scrubland biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Glimmer Scrubland (Starlight).",
+      "Trova il bioma Boscaglia Scintillante (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10512,13 +12317,13 @@
      "biome": "eternal_starlight:grim_shore",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Grim Shore",
-     "title_it": "Scopri: Grim Riva",
+     "title_it": "Scopri: Riva Cupa",
      "description": [
       "Find the Grim Shore biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Grim Shore (Starlight).",
+      "Trova il bioma Riva Cupa (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10548,13 +12353,13 @@
      "biome": "eternal_starlight:icy_sea",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Icy Sea (Eternal Starlight)",
-     "title_it": "Scopri: Ghiacciato Mare (Eternal Starlight)",
+     "title_it": "Scopri: Mare Ghiacciato (Eternal Starlight)",
      "description": [
       "Find the Icy Sea biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Icy Sea (Starlight).",
+      "Trova il bioma Mare Ghiacciato (Eternal Starlight) (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10584,13 +12389,13 @@
      "biome": "eternal_starlight:lucent_mycelium_isle",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Lucent Mycelium Isle",
-     "title_it": "Scopri: Lucent Mycelium Isle",
+     "title_it": "Scopri: Isola di Micelio Lucente",
      "description": [
       "Find the Lucent Mycelium Isle biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Lucent Mycelium Isle (Starlight).",
+      "Trova il bioma Isola di Micelio Lucente (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10620,13 +12425,13 @@
      "biome": "eternal_starlight:lush_shallow_sea",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Lush Shallow Sea",
-     "title_it": "Scopri: Rigoglioso Shallow Mare",
+     "title_it": "Scopri: Mare Basso Rigoglioso",
      "description": [
       "Find the Lush Shallow Sea biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Lush Shallow Sea (Starlight).",
+      "Trova il bioma Mare Basso Rigoglioso (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10656,13 +12461,13 @@
      "biome": "eternal_starlight:permafrost_peaks",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Permafrost Peaks",
-     "title_it": "Scopri: Permafrost Picchi",
+     "title_it": "Scopri: Picchi di Permafrost",
      "description": [
       "Find the Permafrost Peaks biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Permafrost Peaks (Starlight).",
+      "Trova il bioma Picchi di Permafrost (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10692,13 +12497,13 @@
      "biome": "eternal_starlight:scarlet_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Scarlet Forest",
-     "title_it": "Scopri: Scarlatto Foresta",
+     "title_it": "Scopri: Foresta Scarlatta",
      "description": [
       "Find the Scarlet Forest biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Scarlet Forest (Starlight).",
+      "Trova il bioma Foresta Scarlatta (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10728,13 +12533,13 @@
      "biome": "eternal_starlight:shimmer_river",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Shimmer River",
-     "title_it": "Scopri: Shimmer Fiume",
+     "title_it": "Scopri: Fiume Luccicante",
      "description": [
       "Find the Shimmer River biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Shimmer River (Starlight).",
+      "Trova il bioma Fiume Luccicante (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10764,13 +12569,13 @@
      "biome": "eternal_starlight:solaris_isles",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Solaris Isles",
-     "title_it": "Scopri: Solaris Isles",
+     "title_it": "Scopri: Isole Solaris",
      "description": [
       "Find the Solaris Isles biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Solaris Isles (Starlight).",
+      "Trova il bioma Isole Solaris (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10800,13 +12605,13 @@
      "biome": "eternal_starlight:spiral_kelp_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Spiral Kelp Forest",
-     "title_it": "Scopri: Spiral Kelp Foresta",
+     "title_it": "Scopri: Foresta di Alghe a Spirale",
      "description": [
       "Find the Spiral Kelp Forest biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Spiral Kelp Forest (Starlight).",
+      "Trova il bioma Foresta di Alghe a Spirale (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10836,13 +12641,13 @@
      "biome": "eternal_starlight:starlight_dense_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlight Dense Forest",
-     "title_it": "Scopri: Starlight Dense Foresta",
+     "title_it": "Scopri: Foresta Fitta di Luce Stellare",
      "description": [
       "Find the Starlight Dense Forest biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Starlight Dense Forest (Starlight).",
+      "Trova il bioma Foresta Fitta di Luce Stellare (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10872,13 +12677,13 @@
      "biome": "eternal_starlight:starlight_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlight Forest",
-     "title_it": "Scopri: Starlight Foresta",
+     "title_it": "Scopri: Foresta di Luce Stellare",
      "description": [
       "Find the Starlight Forest biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Starlight Forest (Starlight).",
+      "Trova il bioma Foresta di Luce Stellare (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10908,13 +12713,13 @@
      "biome": "eternal_starlight:starlight_permafrost_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlight Permafrost Forest",
-     "title_it": "Scopri: Starlight Permafrost Foresta",
+     "title_it": "Scopri: Foresta di Permafrost Stellare",
      "description": [
       "Find the Starlight Permafrost Forest biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Starlight Permafrost Forest (Starlight).",
+      "Trova il bioma Foresta di Permafrost Stellare (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10980,13 +12785,13 @@
      "biome": "eternal_starlight:starlit_sea",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlit Sea",
-     "title_it": "Scopri: Starlit Mare",
+     "title_it": "Scopri: Mare Stellato",
      "description": [
       "Find the Starlit Sea biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Starlit Sea (Starlight).",
+      "Trova il bioma Mare Stellato (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11016,13 +12821,13 @@
      "biome": "eternal_starlight:starlit_sky",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlit Sky",
-     "title_it": "Scopri: Starlit Celeste",
+     "title_it": "Scopri: Cielo Stellato",
      "description": [
       "Find the Starlit Sky biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Starlit Sky (Starlight).",
+      "Trova il bioma Cielo Stellato (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11052,13 +12857,13 @@
      "biome": "eternal_starlight:the_abyss",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: The Abyss",
-     "title_it": "Scopri: The Abyss",
+     "title_it": "Scopri: L'Abisso",
      "description": [
       "Find the The Abyss biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma The Abyss (Starlight).",
+      "Trova il bioma L'Abisso (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11088,13 +12893,13 @@
      "biome": "eternal_starlight:torreya_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Torreya Forest",
-     "title_it": "Scopri: Torreya Foresta",
+     "title_it": "Scopri: Foresta di Torreya",
      "description": [
       "Find the Torreya Forest biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Torreya Forest (Starlight).",
+      "Trova il bioma Foresta di Torreya (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11124,13 +12929,13 @@
      "biome": "eternal_starlight:umbral_plains",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Umbral Plains",
-     "title_it": "Scopri: Umbral Pianure",
+     "title_it": "Scopri: Pianure d'Ombra",
      "description": [
       "Find the Umbral Plains biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Umbral Plains (Starlight).",
+      "Trova il bioma Pianure d'Ombra (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11160,13 +12965,13 @@
      "biome": "eternal_starlight:warm_shore",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Warm Shore",
-     "title_it": "Scopri: Warm Riva",
+     "title_it": "Scopri: Riva Calda",
      "description": [
       "Find the Warm Shore biome (Starlight).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Warm Shore (Starlight).",
+      "Trova il bioma Riva Calda (Starlight).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11229,13 +13034,13 @@
      "ns": "ad_astra",
      "structure": "ad_astra:mars_temple",
      "title": "Locate: Mars Temple",
-     "title_it": "Trova: Mars Tempio",
+     "title_it": "Trova: Tempio di Marte",
      "description": [
       "Find a Mars Temple (Ad Astra).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mars Temple (Ad Astra).",
+      "Trova la struttura Tempio di Marte (Ad Astra).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11264,13 +13069,13 @@
      "ns": "ad_astra",
      "structure": "ad_astra:pygro_tower",
      "title": "Locate: Pygro Tower",
-     "title_it": "Trova: Pygro Torre",
+     "title_it": "Trova: Torre dei Pygro",
      "description": [
       "Find a Pygro Tower (Ad Astra).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pygro Tower (Ad Astra).",
+      "Trova la struttura Torre dei Pygro (Ad Astra).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11299,13 +13104,13 @@
      "ns": "ad_astra",
      "structure": "ad_astra:pygro_village",
      "title": "Locate: Pygro Village",
-     "title_it": "Trova: Pygro Villaggio",
+     "title_it": "Trova: Villaggio dei Pygro",
      "description": [
       "Find a Pygro Village (Ad Astra).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pygro Village (Ad Astra).",
+      "Trova la struttura Villaggio dei Pygro (Ad Astra).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11334,13 +13139,13 @@
      "ns": "ad_astra",
      "structure": "ad_astra:venus_bullet",
      "title": "Locate: Venus Bullet",
-     "title_it": "Trova: Venus Bullet",
+     "title_it": "Trova: Meteora di Venere",
      "description": [
       "Find a Venus Bullet (Ad Astra).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Venus Bullet (Ad Astra).",
+      "Trova la struttura Meteora di Venere (Ad Astra).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11406,7 +13211,7 @@
      "title": "Locate: Obsidilith Arena",
      "title_it": "Trova: Obsidilith Arena",
      "description": [
-      "Find a Obsidilith Arena (Bosses of Mass Destruction).",
+      "Find an Obsidilith Arena (Bosses of Mass Destruction).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11439,13 +13244,13 @@
      "ns": "bosses_of_mass_destruction",
      "structure": "bosses_of_mass_destruction:void_blossom",
      "title": "Locate: Void Blossom",
-     "title_it": "Trova: Vuoto Blossom",
+     "title_it": "Trova: Bocciolo del Vuoto",
      "description": [
       "Find a Void Blossom (Bosses of Mass Destruction).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Void Blossom (Bosses of Mass Destruction).",
+      "Trova la struttura Bocciolo del Vuoto (Bosses of Mass Destruction).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11474,13 +13279,13 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:cursed_garden",
      "title": "Locate: Cursed Garden",
-     "title_it": "Trova: Maledetto Giardino",
+     "title_it": "Trova: Giardino Maledetto",
      "description": [
       "Find a Cursed Garden (Eternal Starlight).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cursed Garden (Eternal Starlight).",
+      "Trova la struttura Giardino Maledetto (Eternal Starlight).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11509,13 +13314,13 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:golem_forge",
      "title": "Locate: Golem Forge",
-     "title_it": "Trova: Golem Fucina",
+     "title_it": "Trova: Fucina del Golem",
      "description": [
       "Find a Golem Forge (Eternal Starlight).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Golem Forge (Eternal Starlight).",
+      "Trova la struttura Fucina del Golem (Eternal Starlight).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11544,13 +13349,13 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:portal_ruins_cold",
      "title": "Locate: Portal Ruins",
-     "title_it": "Trova: Portale Rovine",
+     "title_it": "Trova: Rovine del Portale",
      "description": [
       "Find a Portal Ruins (Eternal Starlight).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Portal Ruins (Eternal Starlight).",
+      "Trova la struttura Rovine del Portale (Eternal Starlight).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11579,13 +13384,13 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:portal_ruins_common",
      "title": "Locate: Portal Ruins Common",
-     "title_it": "Trova: Portale Rovine Common",
+     "title_it": "Trova: Rovine del Portale Comuni",
      "description": [
       "Find a Portal Ruins Common (Eternal Starlight).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Portal Ruins Common (Eternal Starlight).",
+      "Trova la struttura Rovine del Portale Comuni (Eternal Starlight).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11614,13 +13419,13 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:stranghoul_den",
      "title": "Locate: Stranghoul Den",
-     "title_it": "Trova: Stranghoul Tana",
+     "title_it": "Trova: Tana degli Stranghoul",
      "description": [
       "Find a Stranghoul Den (Eternal Starlight).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Stranghoul Den (Eternal Starlight).",
+      "Trova la struttura Tana degli Stranghoul (Eternal Starlight).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

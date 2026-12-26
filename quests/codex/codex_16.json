@@ -40,7 +40,7 @@
      "ns": "avaritia",
      "item": "avaritia:blaze_cube_block",
      "title": "Craft: Blaze Cube Block",
-     "title_it": "Crea: Blaze Cube Blocco",
+     "title_it": "Crea: Blocco di Cubi di Blaze",
      "description": [
       "Make Blaze Cube Block (crafting).",
       "From: Blaze Cube"
@@ -966,7 +966,6 @@
      ],
      "depends_on": [
       "cx_g_avaritia_neutron_ingot",
-      "cx_w_minecraft_end_stone",
       "cx_w_minecraft_nether_star"
      ],
      "icon": "avaritia:endest_pearl"
@@ -2031,7 +2030,7 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_matrix",
      "title": "Gather: Crystal Matrix",
-     "title_it": "Raccogli: Cristallo Matrix",
+     "title_it": "Raccogli: Matrice di Cristallo",
      "description": [
       "Collect 4 Crystal Matrix.",
       "Raw materials feed every recipe of this Age."
@@ -2069,12 +2068,12 @@
      "title": "Gather: Crystal Matrix Ingot",
      "title_it": "Raccogli: Cristallo Matrix Lingotto",
      "description": [
-      "Collect 8 Crystal Matrix Ingot.",
-      "Raw materials feed every recipe of this Age."
+      "Craft Crystal Matrix Ingot in the Extreme Crafting Table or 3x3 recipe.",
+      "Used to build Neutron Collectors and endgame Avaritia gear."
      ],
      "description_it": [
-      "Raccogli 8 Crystal Matrix Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
+      "Crea il Lingotto di Matrice di Cristallo nel Banco Estremo o nella griglia 3x3.",
+      "Usato per costruire i Collettori di Neutroni e l'equipaggiamento di Avaritia."
      ],
      "depth": 0,
      "ingredients": [],
@@ -2105,12 +2104,12 @@
      "title": "Gather: Infinity Ingot",
      "title_it": "Raccogli: Infinity Lingotto",
      "description": [
-      "Collect 8 Infinity Ingot.",
-      "Raw materials feed every recipe of this Age."
+      "Forge Infinity Ingots in the Extreme Crafting Table using Neutronium and Infinity Catalysts.",
+      "The pinnacle alloy of the Age of Singularity."
      ],
      "description_it": [
-      "Raccogli 8 Infinity Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
+      "Forgia i Lingotti dell'Infinito nel Banco Estremo con Neutronio e Catalizzatori dell'Infinito.",
+      "La lega suprema dell'Età della Singolarità."
      ],
      "depth": 0,
      "ingredients": [],
@@ -2141,12 +2140,12 @@
      "title": "Gather: Neutronium Ingot",
      "title_it": "Raccogli: Neutronium Lingotto",
      "description": [
-      "Collect 8 Neutronium Ingot.",
-      "Raw materials feed every recipe of this Age."
+      "Gather Neutron Piles from Neutron Collectors, compress into Nuggets, then craft Neutron Ingots.",
+      "Core material for Infinity Catalysts and Singularity tools."
      ],
      "description_it": [
-      "Raccogli 8 Neutronium Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
+      "Raccogli Cumuli di Neutroni dai Collettori, comprimili in Pepite e poi in Lingotti di Neutroni.",
+      "Materiale chiave per il Catalizzatore dell'Infinito e gli strumenti della Singolarità."
      ],
      "depth": 0,
      "ingredients": [],

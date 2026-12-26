@@ -55,8 +55,8 @@
     },
     {
       "id": "0C4EA55FA8E485A6",
-      "x": 2.2,
-      "y": 0.0,
+      "x": 2.6,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "create:andesite_alloy",
@@ -96,15 +96,15 @@
     },
     {
       "id": "47E5D3AD1501DB6B",
-      "x": 4.4,
-      "y": 0.0,
+      "x": 2.6,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_ingot",
         "count": 1
       },
       "dependencies": [
-        "0C4EA55FA8E485A6"
+        "784DE22624552D0D"
       ],
       "tasks": [
         {
@@ -136,9 +136,242 @@
       ]
     },
     {
+      "id": "5399F26FC0B5C109",
+      "x": 6.6,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create:cogwheel",
+        "count": 1
+      },
+      "dependencies": [
+        "0C4EA55FA8E485A6"
+      ],
+      "tasks": [
+        {
+          "id": "577E1C738B28E6B2",
+          "type": "item",
+          "item": {
+            "id": "create:cogwheel",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "55ED4AC3DFA47641",
+          "type": "xp",
+          "xp": 118
+        }
+      ]
+    },
+    {
+      "id": "457D2E986669A90B",
+      "x": 9.0,
+      "y": 4.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create:water_wheel",
+        "count": 1
+      },
+      "dependencies": [
+        "5399F26FC0B5C109"
+      ],
+      "tasks": [
+        {
+          "id": "753E9FA5BBF6F36A",
+          "type": "item",
+          "item": {
+            "id": "create:water_wheel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7DAEDAC4DAB80FCB",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "52AA380E453AEDEA",
+          "type": "xp",
+          "xp": 118
+        }
+      ]
+    },
+    {
+      "id": "45F999C1DC62295E",
+      "x": 11.4,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create:mechanical_press",
+        "count": 1
+      },
+      "dependencies": [
+        "457D2E986669A90B"
+      ],
+      "tasks": [
+        {
+          "id": "0790813B1BFD3287",
+          "type": "item",
+          "item": {
+            "id": "create:mechanical_press",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "064042FC29144061",
+          "type": "item",
+          "item": {
+            "id": "create:brass_casing",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "7E51BB36419DF9A5",
+          "type": "xp",
+          "xp": 155
+        }
+      ]
+    },
+    {
+      "id": "1538EBED012DE2CB",
+      "x": 16.4,
+      "y": 7.25,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create:wrench",
+        "count": 1
+      },
+      "dependencies": [
+        "45F999C1DC62295E"
+      ],
+      "tasks": [
+        {
+          "id": "7CD5B926B4EB9232",
+          "type": "item",
+          "item": {
+            "id": "create:wrench",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "014EF3C1CE7B0C1B",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4395D6C6D90C282F",
+          "type": "xp",
+          "xp": 118
+        }
+      ]
+    },
+    {
+      "id": "35A9A060DE3A80B2",
+      "x": 16.4,
+      "y": 4.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create:blaze_burner",
+        "count": 1
+      },
+      "dependencies": [
+        "45F999C1DC62295E"
+      ],
+      "tasks": [
+        {
+          "id": "75348DCCB7D30BBE",
+          "type": "item",
+          "item": {
+            "id": "create:blaze_burner",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0D15F4599C3107D8",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5991266622713CC6",
+          "type": "xp",
+          "xp": 118
+        }
+      ]
+    },
+    {
+      "id": "328F8FFBDCCE538D",
+      "x": 18.8,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create:brass_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "35A9A060DE3A80B2"
+      ],
+      "tasks": [
+        {
+          "id": "1D288865CCC14795",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2AAB949B34E3AFE5",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:treated_wood_horizontal",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6632E45BE0603F68",
+          "type": "xp",
+          "xp": 121
+        }
+      ]
+    },
+    {
       "id": "2A0E8F5FC8B0C925",
       "x": 6.6,
-      "y": 2.0,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_pickaxe",
@@ -178,7 +411,7 @@
     {
       "id": "402FCD028D813537",
       "x": 6.6,
-      "y": -3.0,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_axe",
@@ -218,7 +451,7 @@
     {
       "id": "2432498A1BB01EEA",
       "x": 6.6,
-      "y": 0.0,
+      "y": -0.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_shovel",
@@ -257,8 +490,8 @@
     },
     {
       "id": "4479A544A0F6D37C",
-      "x": 4.4,
-      "y": -6.0,
+      "x": 6.6,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_hoe",
@@ -297,8 +530,8 @@
     },
     {
       "id": "4ED4455B93887C6E",
-      "x": 8.8,
-      "y": 2.0,
+      "x": 9.0,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_sword",
@@ -337,8 +570,8 @@
     },
     {
       "id": "417B8EF6835835EC",
-      "x": 11.0,
-      "y": 0.0,
+      "x": 11.4,
+      "y": -0.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:industrial_steel_spear",
@@ -369,8 +602,8 @@
     },
     {
       "id": "76F1E4B0E8C0ECF8",
-      "x": 8.8,
-      "y": -2.0,
+      "x": 9.0,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_helmet",
@@ -400,8 +633,8 @@
     },
     {
       "id": "13EF60F2BD40AAE3",
-      "x": 11.0,
-      "y": -2.0,
+      "x": 11.4,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_chestplate",
@@ -440,8 +673,8 @@
     },
     {
       "id": "0BED8A01DB6FC481",
-      "x": 13.2,
-      "y": -2.0,
+      "x": 16.4,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_leggings",
@@ -471,8 +704,8 @@
     },
     {
       "id": "7749550DB0215308",
-      "x": 15.4,
-      "y": -2.0,
+      "x": 18.8,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_boots",
@@ -510,49 +743,9 @@
       ]
     },
     {
-      "id": "45F999C1DC62295E",
-      "x": 6.6,
-      "y": 5.5,
-      "shape": "rsquare",
-      "icon": {
-        "id": "create:mechanical_press",
-        "count": 1
-      },
-      "dependencies": [
-        "47E5D3AD1501DB6B"
-      ],
-      "tasks": [
-        {
-          "id": "0790813B1BFD3287",
-          "type": "item",
-          "item": {
-            "id": "create:mechanical_press",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "064042FC29144061",
-          "type": "item",
-          "item": {
-            "id": "create:brass_casing",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "7E51BB36419DF9A5",
-          "type": "xp",
-          "xp": 155
-        }
-      ]
-    },
-    {
       "id": "5F7914D61751E7A1",
-      "x": 6.6,
-      "y": -6.0,
+      "x": 9.0,
+      "y": -5.0,
       "shape": "circle",
       "icon": {
         "id": "create:sweet_roll",
@@ -593,8 +786,8 @@
     },
     {
       "id": "6823C2F144D4BA09",
-      "x": 8.8,
-      "y": -4.0,
+      "x": 16.4,
+      "y": 9.5,
       "shape": "circle",
       "icon": {
         "id": "create:item_vault",
@@ -602,7 +795,7 @@
       },
       "optional": true,
       "dependencies": [
-        "402FCD028D813537"
+        "45F999C1DC62295E"
       ],
       "tasks": [
         {
@@ -635,8 +828,8 @@
     },
     {
       "id": "69DC6EED3F651866",
-      "x": 8.8,
-      "y": 8.2,
+      "x": 21.2,
+      "y": 6.0,
       "shape": "circle",
       "icon": {
         "id": "create:deployer",
@@ -644,7 +837,7 @@
       },
       "optional": true,
       "dependencies": [
-        "45F999C1DC62295E"
+        "328F8FFBDCCE538D"
       ],
       "tasks": [
         {
@@ -676,8 +869,8 @@
     },
     {
       "id": "1D516CB979D0614A",
-      "x": 11.0,
-      "y": 3.2,
+      "x": 16.4,
+      "y": 2.5,
       "shape": "diamond",
       "icon": {
         "id": "create:goggles",
@@ -718,202 +911,9 @@
       ]
     },
     {
-      "id": "5399F26FC0B5C109",
-      "x": 8.8,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "create:cogwheel",
-        "count": 1
-      },
-      "dependencies": [
-        "45F999C1DC62295E"
-      ],
-      "tasks": [
-        {
-          "id": "577E1C738B28E6B2",
-          "type": "item",
-          "item": {
-            "id": "create:cogwheel",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "55ED4AC3DFA47641",
-          "type": "xp",
-          "xp": 118
-        }
-      ]
-    },
-    {
-      "id": "457D2E986669A90B",
-      "x": 11.0,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "create:water_wheel",
-        "count": 1
-      },
-      "dependencies": [
-        "5399F26FC0B5C109"
-      ],
-      "tasks": [
-        {
-          "id": "753E9FA5BBF6F36A",
-          "type": "item",
-          "item": {
-            "id": "create:water_wheel",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7DAEDAC4DAB80FCB",
-          "type": "item",
-          "item": {
-            "id": "create:belt_connector",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "52AA380E453AEDEA",
-          "type": "xp",
-          "xp": 118
-        }
-      ]
-    },
-    {
-      "id": "1538EBED012DE2CB",
-      "x": 13.2,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "create:wrench",
-        "count": 1
-      },
-      "dependencies": [
-        "457D2E986669A90B"
-      ],
-      "tasks": [
-        {
-          "id": "7CD5B926B4EB9232",
-          "type": "item",
-          "item": {
-            "id": "create:wrench",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "014EF3C1CE7B0C1B",
-          "type": "item",
-          "item": {
-            "id": "create:belt_connector",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "4395D6C6D90C282F",
-          "type": "xp",
-          "xp": 118
-        }
-      ]
-    },
-    {
-      "id": "35A9A060DE3A80B2",
-      "x": 15.4,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "create:blaze_burner",
-        "count": 1
-      },
-      "dependencies": [
-        "1538EBED012DE2CB"
-      ],
-      "tasks": [
-        {
-          "id": "75348DCCB7D30BBE",
-          "type": "item",
-          "item": {
-            "id": "create:blaze_burner",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0D15F4599C3107D8",
-          "type": "item",
-          "item": {
-            "id": "create:belt_connector",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "5991266622713CC6",
-          "type": "xp",
-          "xp": 118
-        }
-      ]
-    },
-    {
-      "id": "328F8FFBDCCE538D",
-      "x": 17.6,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "create:brass_ingot",
-        "count": 1
-      },
-      "dependencies": [
-        "35A9A060DE3A80B2"
-      ],
-      "tasks": [
-        {
-          "id": "1D288865CCC14795",
-          "type": "item",
-          "item": {
-            "id": "create:brass_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "2AAB949B34E3AFE5",
-          "type": "item",
-          "item": {
-            "id": "immersiveengineering:treated_wood_horizontal",
-            "count": 1
-          },
-          "count": 8
-        },
-        {
-          "id": "6632E45BE0603F68",
-          "type": "xp",
-          "xp": 121
-        }
-      ]
-    },
-    {
       "id": "2CA1EFDB84EA7E08",
-      "x": 6.6,
-      "y": 8.2,
+      "x": 11.4,
+      "y": 6.0,
       "shape": "circle",
       "icon": {
         "id": "create:millstone",
@@ -921,7 +921,7 @@
       },
       "optional": true,
       "dependencies": [
-        "45F999C1DC62295E"
+        "457D2E986669A90B"
       ],
       "tasks": [
         {
@@ -953,7 +953,7 @@
     },
     {
       "id": "5A8F877BCFBA75B9",
-      "x": 17.6,
+      "x": 21.2,
       "y": 0.0,
       "shape": "gear",
       "icon": {
@@ -992,8 +992,8 @@
     },
     {
       "id": "431E9D15220F6974",
-      "x": 20.2,
-      "y": 0.5,
+      "x": 23.8,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_industrial",
@@ -1005,6 +1005,12 @@
         "784DE22624552D0D",
         "0C4EA55FA8E485A6",
         "47E5D3AD1501DB6B",
+        "5399F26FC0B5C109",
+        "457D2E986669A90B",
+        "45F999C1DC62295E",
+        "1538EBED012DE2CB",
+        "35A9A060DE3A80B2",
+        "328F8FFBDCCE538D",
         "2A0E8F5FC8B0C925",
         "402FCD028D813537",
         "2432498A1BB01EEA",
@@ -1014,12 +1020,6 @@
         "13EF60F2BD40AAE3",
         "0BED8A01DB6FC481",
         "7749550DB0215308",
-        "45F999C1DC62295E",
-        "5399F26FC0B5C109",
-        "457D2E986669A90B",
-        "1538EBED012DE2CB",
-        "35A9A060DE3A80B2",
-        "328F8FFBDCCE538D",
         "5A8F877BCFBA75B9"
       ],
       "tasks": [
