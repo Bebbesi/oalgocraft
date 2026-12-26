@@ -4799,6 +4799,12 @@
       "jars": ["Titanium-Suite-26.4.jar", "KubeJS-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Titanium-Suite-26.4.jar", "{mods}/KubeJS-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Titanium-Suite-26.4.jar", "{mods}/KubeJS-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_jei_core_26_4.py",
+      "jars": ["JEI-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/JEI-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/JEI-Suite-26.4.jar"]
     }
   ],
   "old": [
