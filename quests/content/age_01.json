@@ -36,6 +36,15 @@
         {
           "type": "xp",
           "amount": 35
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_01",
+            "minecraft:item_model": "oalgocraft:age_book_01"
+          }
         }
       ],
       "shape": "hexagon"
@@ -174,7 +183,7 @@
       ],
       "description_it": [
         "L'Ascia Primitiva abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura Primitivo e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura Primitiva e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -259,7 +268,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a01_field_kit"
+        "a01_signature_material"
       ],
       "icon": "oalgocraft:primitive_hoe",
       "tasks": [
@@ -294,7 +303,7 @@
       ],
       "description_it": [
         "Una lama Primitiva affilata è indispensabile contro predatori dei boschi e razziatori notturni.",
-        "Abbinala all'armatura Primitivo e alle provviste prima del guardiano dell'Età."
+        "Abbinala all'armatura Primitiva e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -369,7 +378,7 @@
       ],
       "description_it": [
         "Inizia il set d'armatura Primitivo proteggendo la testa contro predatori dei boschi e razziatori notturni.",
-        "Completare tutti e quattro i pezzi Primitivo prepara alla prova del capitolo."
+        "Completare tutti e quattro i pezzi Primitivi prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -556,11 +565,13 @@
       "subtitle_it": "Scorte Facoltative · Età Primitiva",
       "description": [
         "Stock proper Primitive Age rations to sustain long outings through primitive timber and flint camps.",
-        "Balanced meals grant stronger Nourished buffs when facing forest predators and nocturnal raiders."
+        "Balanced meals grant stronger Nourished buffs when facing forest predators and nocturnal raiders.",
+        "Cook potatoes over a campfire while stone furnaces remain sealed until the Stone Age."
       ],
       "description_it": [
         "Prepara provviste dell'Età Primitiva per sostenere lunghe uscite tra campi primitivi di selce e legname.",
-        "Pasti variati potenziano i bonus di Nourished contro predatori dei boschi e razziatori notturni."
+        "Pasti variati potenziano i bonus di Nourished contro predatori dei boschi e razziatori notturni.",
+        "Cuoci le patate su un falò finché le fornaci di pietra restano sigillate fino all'Età della Pietra."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -642,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Primitiva per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a la selce ripaga subito tra campi primitivi di selce e legname."
+        "Automatizzare i flussi legati alla selce ripaga subito tra campi primitivi di selce e legname."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -965,11 +976,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Learn to read the land, keep a fire, and shape flint with bone.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

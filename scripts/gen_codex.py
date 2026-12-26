@@ -549,7 +549,6 @@ def organise(quests, d: Data):
         for ch in chapters:
             wire(age, ch, by_item)
         out[age] = chapters
-    out.update(MOD_DISPLAY_OVERRIDES)
     return out
 
 
@@ -1137,7 +1136,7 @@ def _landmark_icon(struct_id: str, age: int) -> str:
         return "minecraft:bell"
     if "mine" in s or "rail" in s or "quarry" in s:
         return "minecraft:rail"
-    if "castle" in s or "keep" in s or "tower" in s or "fort" in s or "keep" in s:
+    if "castle" in s or "keep" in s or "tower" in s or "fort" in s:
         return "minecraft:stone_bricks" if age >= 2 else "minecraft:mossy_cobblestone"
     if "aether" in s:
         return "aether:holystone" if age >= 5 else "minecraft:mossy_cobblestone"
@@ -1157,7 +1156,11 @@ def _bestiary_icon(eid: str, boss: bool, age: int) -> str:
             return "minecraft:sculk"
         if "nether" in e or "ignis" in e or "flame" in e:
             return "minecraft:blaze_rod" if age >= 6 else "minecraft:wither_skeleton_skull"
-        return "minecraft:nether_star" if age >= 13 else "minecraft:wither_skeleton_skull"
+        if age >= 13:
+            return "minecraft:nether_star"
+        if age >= 6:
+            return "minecraft:wither_skeleton_skull"
+        return "minecraft:iron_sword" if age >= 5 else ("minecraft:stone_sword" if age >= 2 else "minecraft:wooden_sword")
     if "skeleton" in e or "bone" in e or "stray" in e:
         return "minecraft:bone"
     if "zombie" in e or "husk" in e or "drowned" in e or "ghoul" in e:
@@ -1345,6 +1348,8 @@ def emit(main_ids: dict[str, int], chapter_dir: Path):
                 t0 = q["tasks"][0]
                 tt = t0["type"]
                 if tt == "item" and t0["item"] not in valid_items:
+                    continue
+                if tt == "item" and ages_map.get(t0["item"], 0) > q["age"]:
                     continue
                 if tt == "kill" and valid_entities and t0["entity"] not in valid_entities:
                     continue
@@ -1603,7 +1608,7 @@ def reage_landmarks():
         q["age"] = new
         q["rewards"] = [{"type": "xp", "amount": 25 + 4 * new}]
     for age in range(1, 17):
-        chapters = kind_chapters("landmarks", [q for q in landmarks if q["age"] == age])
+        chapters = kind_chapters("landmarks", [q for q in landmarks if q["age"] == age], age=age)
         for ch in chapters:
             wire(age, ch, {})
         codex.setdefault(age, []).extend(chapters)

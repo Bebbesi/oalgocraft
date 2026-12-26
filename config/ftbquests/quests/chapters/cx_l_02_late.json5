@@ -1128,8 +1128,45 @@
       ]
     },
     {
-      "id": "45EF8E68A356852E",
+      "id": "7FDCADBE95A9FDAC",
       "x": 8.0,
+      "y": 11.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "4FF472765FBE0E20",
+          "type": "structure",
+          "structure": "medieval_end:castle"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0E41FF8A7CE885C8",
+          "type": "xp",
+          "xp": 65
+        },
+        {
+          "id": "4FE9A9AD468E578E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:shulker_shell",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "45EF8E68A356852E",
+      "x": 10.0,
       "y": 11.0,
       "shape": "diamond",
       "icon": {
@@ -1166,7 +1203,7 @@
     },
     {
       "id": "75EFB01CCFC171DC",
-      "x": 10.0,
+      "x": 12.0,
       "y": 11.0,
       "shape": "diamond",
       "icon": {
@@ -1203,7 +1240,7 @@
     },
     {
       "id": "0953117D31E8A90D",
-      "x": 12.0,
+      "x": 14.0,
       "y": 11.0,
       "shape": "diamond",
       "icon": {
@@ -1234,43 +1271,6 @@
           "item": {
             "id": "mekanism:alloy_reinforced",
             "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "42597627FF1BC65F",
-      "x": 14.0,
-      "y": 11.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:mossy_cobblestone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "221682E22C0F4805"
-      ],
-      "tasks": [
-        {
-          "id": "289CF29CE89BBB9F",
-          "type": "structure",
-          "structure": "nullscape:dragon_skeleton"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1BFAAB318219712B",
-          "type": "xp",
-          "xp": 65
-        },
-        {
-          "id": "4FE4C1951EC3E315",
-          "type": "item",
-          "item": {
-            "id": "minecraft:chorus_fruit",
-            "count": 8
           }
         }
       ]

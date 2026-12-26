@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 230
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_14",
+            "minecraft:item_model": "oalgocraft:age_book_14"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a14_field_kit"
+        "a14_signature_material"
       ],
       "icon": "oalgocraft:dimensional_hoe",
       "tasks": [
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Dimensionale per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a la lega dimensionale ripaga subito tra nuclei di fusione draconica e fratture."
+        "Automatizzare i flussi legati alla lega dimensionale ripaga subito tra nuclei di fusione draconica e fratture."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -968,11 +977,11 @@
       "subtitle_it": "Dimensione · Età Dimensionale",
       "description": [
         "Chart a safe landing or portal route to the Crawling.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso il Crawling.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1009,11 +1018,11 @@
       "subtitle_it": "Dimensione · Età Dimensionale",
       "description": [
         "Chart a safe landing or portal route to the Webrooms.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1050,11 +1059,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Dimensional alloy stabilizes rifts and powers draconic fusion.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "La lega dimensionale stabilizza le fratture e alimenta la fusione draconica.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

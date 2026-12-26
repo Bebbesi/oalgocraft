@@ -2,45 +2,46 @@
 
 ## Requirements
 
-- Minecraft Java Edition **26.4**, **NeoForge 26.4.0.32-beta**, and **Java 25 LTS** (required by Minecraft 26.4). The port is complete and live in **v1.0.22** ([PORT_26_4.md](PORT_26_4.md)).
-- **JVM flags:** Use `-XX:+UseCompactObjectHeaders` (saves ~0.5 GB heap on Java 25) and `-XX:AOTMode=off` alongside the tuned G1GC settings ([PERFORMANCE.md](PERFORMANCE.md)). The OalgoCraft Launcher applies all recommended JVM flags automatically; in third-party launchers, add at least `-XX:+UseCompactObjectHeaders -XX:AOTMode=off` manually.
+- Minecraft Java Edition **26.4**, **NeoForge 26.4.0.32-beta**, and **Java 25 LTS** (required by Minecraft 26.4). The port is complete and live in **v1.0.26** ([PORT_26_4.md](PORT_26_4.md)).
+- **JVM flags:** Always pass `-XX:AOTMode=off` alongside the tuned G1GC settings ([PERFORMANCE.md](PERFORMANCE.md)). Do **not** add `-XX:+UseCompactObjectHeaders` with G1GC (it is intentionally omitted on G1 to avoid a Temurin `25.0.5.1+2-LTS` concurrent-mark `nKlass` segfault; the launcher enables it only for ZGC/Shenandoah). The OalgoCraft Launcher applies all recommended JVM flags automatically.
 - **Memory:** **8 GB** (`-Xmx8G`) to join a multiplayer server, **10 GB** (`-Xmx10G`) for singleplayer (integrated server runs in the same process). The PC needs at least 2 GB of extra system RAM beyond the heap (10 GB total for `-Xmx8G`, 12 GB total for `-Xmx10G`).
 - **Disk space:** ~3 GB free for the client instance, fused mod suites, shader/resource packs, and Distant Horizons LOD cache.
 
 ## Client: OalgoCraft Launcher (recommended)
 
-1. Download and run **`OalgoCraft-Setup.exe`** (from the private GitHub release).
+1. Download and run **`OalgoCraft-Setup.exe`** (from the private GitHub `v1.0.26` release).
 2. Sign in with your Microsoft account (or offline account when configured for LAN) and choose your install folder.
-3. Click **Play**: on first run the launcher installs Minecraft **26.4**, **NeoForge 26.4.0.32-beta**, **Java 25 LTS**, all **130** fused client JARs (**539** mod IDs across **30** fused suites) from Cloudflare R2, plus `config/`, `kubejs/`, Motschen's Better Leaves 9.6, and `OalgoCraft-Bliss-Vulkan` shaders.
+3. Click **Play**: on first run the launcher installs Minecraft **26.4**, **NeoForge 26.4.0.32-beta**, **Java 25 LTS**, all **132** client JARs (**30** fused suites, **546** mod IDs; `Iris` present, `Radiante` absent) from Cloudflare R2, plus `config/`, `kubejs/` (including the 16 bilingual GuideME Age books), `OalgoCraft-UI`, Motschen's Better Leaves 9.6, and `OalgoCraft-Bliss-Vulkan` shaders.
 4. Memory defaults to **8 GB** on the launcher's slider (up to system RAM minus 2 GB); raise it to **10 GB** if playing singleplayer.
 
 See [../launcher/README.md](../launcher/README.md) for launcher troubleshooting, cache cleanup, and self-update details.
 
-## Client: Prism Launcher / MultiMC (offline archive)
+## Client: Prism Launcher / MultiMC (manual / offline)
 
 1. *Add Instance* → Minecraft **26.4** → loader **NeoForge 26.4.0.32-beta**.
-2. *Edit* → *Settings* → *Java*: set Maximum memory to `8192` MB (`10240` MB for singleplayer), select a **Java 25 LTS** installation, and add `-XX:+UseCompactObjectHeaders -XX:AOTMode=off` to the JVM arguments.
-3. *Open folder*. Extract **`OalgoCraft-v1.0.22-v5-all.zip`** into the instance's `minecraft/` (`.minecraft/`) directory so that `mods/`, `config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, and `shaderpacks/` sit directly inside it. All mods (including Antique Atlas and JourneyMap) are already bundled inside the 130 fused JARs — no manual mod downloads are required.
+2. *Edit* → *Settings* → *Java*: set Maximum memory to `8192` MB (`10240` MB for singleplayer), select a **Java 25 LTS** installation, and add `-XX:AOTMode=off` (plus the G1GC flags from [PERFORMANCE.md](PERFORMANCE.md)) to the JVM arguments.
+3. *Open folder*. Extract **`modpack.zip`** from the `v1.0.26` GitHub Release into the instance's `minecraft/` (`.minecraft/`) directory so that `config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, and `shaderpacks/` sit directly inside it, and copy the matching `v1.0.26` client JARs into `mods/` (`modpack.zip` contains no JARs).
 4. Start the instance.
 
-## Client: official Minecraft launcher (offline archive)
+## Client: official Minecraft launcher (manual / offline)
 
 1. Run the NeoForge `26.4.0.32-beta` installer (https://neoforged.net) → *Install client*.
-2. Create an *Installation* using version `neoforge-26.4.0.32-beta`, pick a dedicated *Game directory* (for example `%APPDATA%\.minecraft-oalgocraft`), point *Java executable* at **Java 25 LTS**, and set `-Xmx8G -XX:+UseCompactObjectHeaders -XX:AOTMode=off` (`-Xmx10G` for singleplayer) under *More options* → *JVM arguments*.
-3. Extract **`OalgoCraft-v1.0.22-v5-all.zip`** into that game directory and start.
+2. Create an *Installation* using version `neoforge-26.4.0.32-beta`, pick a dedicated *Game directory* (for example `%APPDATA%\.minecraft-oalgocraft`), point *Java executable* at **Java 25 LTS**, and set `-Xmx8G -XX:AOTMode=off` (`-Xmx10G` for singleplayer) under *More options* → *JVM arguments*.
+3. Extract **`modpack.zip`** into that game directory, copy the matching `v1.0.26` client JARs into `mods/`, and start.
 
 ## Shaders (`OalgoCraft-Bliss-Vulkan`)
 
-- Shaders ship **OFF by default** in `v1.0.22` (`config/iris.properties`: `enableShaders=false`, `shaderPack=OalgoCraft-Bliss-Vulkan`) for fast startup and smooth performance on 6 GB VRAM GPUs.
-- Press **`K`** in-game (or open *Options → Video Settings → Shader Packs*) to toggle `OalgoCraft-Bliss-Vulkan` on or off at any time.
+- Shaders ship **OFF by default** (`config/iris.properties`: `enableShaders=false`, `shaderPack=OalgoCraft-Bliss-Vulkan`) for fast startup and smooth performance on 6 GB VRAM GPUs.
+- Press **`F8`** in-game (or open *Options → Video Settings → Shader Packs*) to toggle `OalgoCraft-Bliss-Vulkan` on or off at any time (`K` is reserved for Pufferfish's Skills).
 
 ## What to expect on the first launch
 
 - On the title screen you will hear the OalgoCraft startup sound (`PEGI18`) once per launch, with the custom OalgoCraft logo, animated background, and menu layout. Once you leave the title screen, its `38.26 MB` of textures are automatically released from VRAM.
-- In a world: open the **FTB Quests** book (top-left inventory button or item) and begin the *Primitive Age* chapter (plus the optional *Codex*).
+- In a world: open the **FTB Quests** book (top-left inventory button or item) and begin the *Primitive Age* chapter (plus the optional *Codex*). Each Age's starting quest grants its **bilingual (EN/IT) GuideME Age book** (`age_01`–`age_16`).
+- **Day/night cycle:** The Overworld runs an asymmetric **15-minute day / 5-minute night** cycle (`config/oalgocraft/day_night_cycle.json`).
 - **Maps:** **JourneyMap** provides the minimap and fullscreen map (`Alt+J` toggles the fullscreen map, `Ctrl+N` creates a waypoint), alongside **Antique Atlas** for early exploration.
 - **Nutrition:** Open the **Nourished** Diet screen with **`J`** (or Command Center with **`Ctrl+M`**) to track Dairy, Fruit, Grain, Protein, and Vegetable balance.
-- **Visuals & LODs:** **Motschen's Better Leaves 9.6** is enabled by default, Overworld generation uses **Terratonic + Biomes O' Plenty**, and **Distant Horizons 3.4.1 + SeedGen 0.9.1** stream Vulkan LOD terrain.
+- **Visuals & LODs:** **`OalgoCraft-UI`** and **Motschen's Better Leaves 9.6** are enabled by default, Overworld generation uses **Terratonic + Biomes O' Plenty**, and **Distant Horizons 3.4.1 + SeedGen 0.9.1** stream Vulkan LOD terrain.
 - On the first join to a server or world load, JEI finishes indexing recipes asynchronously; brief stutter during the first seconds is normal.
 
 ## Keybinds
@@ -49,7 +50,7 @@ Many mods default to overlapping keys (`R`, `V`, `G`, `H`, `J`, `N`…), so the 
 
 | Action | Key |
 |---|---|
-| Iris toggle shaders | `K` |
+| Iris toggle shaders | `F8` (Pufferfish's Skills keeps `K`) |
 | JourneyMap fullscreen map / create waypoint | `Alt+J` / `Ctrl+N` |
 | Nourished Diet screen / Command Center | `J` / `Ctrl+M` |
 | Iron's Spellbooks spell wheel | `Alt+R` (Point Blank keeps `R` for reload) |
@@ -65,9 +66,9 @@ The full list is maintained in `scripts/keybinds.py`. Default Options does not o
 
 ## Multiplayer
 
-Players connect to the dedicated server using the same `v1.0.22` client build. Age rules, progression, and item restrictions are synced automatically from the server. For dedicated server setup (`OalgoCraft.Server.exe`, **120** server JARs, Linux headless script), see [SERVER.md](SERVER.md).
+Players connect to the dedicated server using the same `v1.0.26` client build. Age rules, progression, and item restrictions are synced automatically from the server. For dedicated server setup (`OalgoCraft.Server.exe` UI, **122** server JARs, GPUCraft `v2.0.6`, Linux headless script), see [SERVER.md](SERVER.md).
 
 ## Updating
 
 - **OalgoCraft Launcher:** Updates automatically from GitHub Releases and Cloudflare R2 before launch while keeping `saves/` and `options.txt`.
-- **Manual / offline installs:** Replace `mods/`, `kubejs/`, `config/`, and `resourcepacks/` from the new `OalgoCraft-v1.0.22-v5-all.zip`, keeping `saves/` and `options.txt`. Check [CHANGELOG.md](CHANGELOG.md) for progression or config changes.
+- **Manual / offline installs:** Replace `kubejs/`, `config/`, and `resourcepacks/` from the new `modpack.zip` (and sync any updated JARs in `mods/`), keeping `saves/` and `options.txt`. Check [CHANGELOG.md](CHANGELOG.md) for progression or config changes.
