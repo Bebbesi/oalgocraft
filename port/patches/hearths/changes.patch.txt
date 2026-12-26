@@ -1,0 +1,6005 @@
+diff --git a/META-INF/neoforge.mods.toml b/META-INF/neoforge.mods.toml
+index 30a6e11..9f64678 100644
+--- a/META-INF/neoforge.mods.toml
++++ b/META-INF/neoforge.mods.toml
+@@ -1,5 +1,3 @@
+-modLoader="lowcodefml"
+-loaderVersion="[1,)"
+ license="N/A"
+ showAsResourcePack=false
+ showAsDataPack=true
+@@ -15,7 +13,14 @@ showAsDataPack=true
+ 
+   [[dependencies.hearths]]
+     modId="minecraft"
+-    mandatory=true
+-    versionRange="[1.20,)"
++    type="required"
++    versionRange="[26.4,26.5)"
++    ordering="NONE"
++    side="BOTH"
++
++  [[dependencies.hearths]]
++    modId="neoforge"
++    type="required"
++    versionRange="[26.4,)"
+     ordering="NONE"
+     side="BOTH"
+diff --git a/data/hearths/worldgen/configured_feature/blackstone_disk.json a/data/hearths/worldgen/configured_feature/blackstone_disk.json
+deleted file mode 100644
+index 6de05e1..0000000
+--- a/data/hearths/worldgen/configured_feature/blackstone_disk.json
++++ /dev/null
+@@ -1,26 +0,0 @@
+-{
+-  "type": "minecraft:disk",
+-  "config": {
+-    "state_provider": {
+-      "fallback": {
+-        "type": "minecraft:simple_state_provider",
+-        "state": {
+-          "Name": "minecraft:blackstone"
+-        }
+-      },
+-      "rules": []
+-    },
+-    "target": {
+-      "type": "minecraft:matching_block_tag",
+-      "tag": "minecraft:base_stone_nether"
+-    },
+-    "radius": {
+-      "type": "minecraft:biased_to_bottom",
+-      "value": {
+-        "min_inclusive": 2,
+-        "max_inclusive": 7
+-      }
+-    },
+-    "half_height": 2
+-  }
+-}
+diff --git a/data/hearths/worldgen/configured_feature/enormous_netherrack_pillar.json a/data/hearths/worldgen/configured_feature/enormous_netherrack_pillar.json
+deleted file mode 100644
+index 549f976..0000000
+--- a/data/hearths/worldgen/configured_feature/enormous_netherrack_pillar.json
++++ /dev/null
+@@ -1,66 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 128,
+-    "xz_spread": 2,
+-    "y_spread": 32,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "value": {
+-              "min_inclusive": 0,
+-              "max_inclusive": 1
+-            }
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:netherrack"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "up",
+-                "allowed_placement": {
+-                  "type": "minecraft:true"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:uniform",
+-                      "value": {
+-                        "min_inclusive": 2,
+-                        "max_inclusive": 4
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:netherrack"
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/data/hearths/worldgen/configured_feature/large_ceiling_netherrack_pillar.json a/data/hearths/worldgen/configured_feature/large_ceiling_netherrack_pillar.json
+deleted file mode 100644
+index 1c7a769..0000000
+--- a/data/hearths/worldgen/configured_feature/large_ceiling_netherrack_pillar.json
++++ /dev/null
+@@ -1,50 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 64,
+-    "xz_spread": 1,
+-    "y_spread": 14,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "ceiling",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "value": {
+-              "min_inclusive": 0,
+-              "max_inclusive": 1
+-            }
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:netherrack"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:simple_block",
+-              "config": {
+-                "to_place": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:netherrack"
+-                  }
+-                }
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/data/hearths/worldgen/configured_feature/large_netherrack_pillar.json a/data/hearths/worldgen/configured_feature/large_netherrack_pillar.json
+deleted file mode 100644
+index 68ccf1f..0000000
+--- a/data/hearths/worldgen/configured_feature/large_netherrack_pillar.json
++++ /dev/null
+@@ -1,66 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 32,
+-    "xz_spread": 1,
+-    "y_spread": 12,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "value": {
+-              "min_inclusive": 0,
+-              "max_inclusive": 1
+-            }
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:netherrack"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "up",
+-                "allowed_placement": {
+-                  "type": "minecraft:true"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:uniform",
+-                      "value": {
+-                        "min_inclusive": 1,
+-                        "max_inclusive": 3
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:netherrack"
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/data/hearths/worldgen/configured_feature/large_netherrack_pillar_lava.json a/data/hearths/worldgen/configured_feature/large_netherrack_pillar_lava.json
+deleted file mode 100644
+index d92662d..0000000
+--- a/data/hearths/worldgen/configured_feature/large_netherrack_pillar_lava.json
++++ /dev/null
+@@ -1,50 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 64,
+-    "xz_spread": 1,
+-    "y_spread": 10,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "value": {
+-              "min_inclusive": 0,
+-              "max_inclusive": 1
+-            }
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:grass_block"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:simple_block",
+-              "config": {
+-                "to_place": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:netherrack"
+-                  }
+-                }
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/data/hearths/worldgen/configured_feature/medium_blackstone_pillar.json a/data/hearths/worldgen/configured_feature/medium_blackstone_pillar.json
+deleted file mode 100644
+index 2108535..0000000
+--- a/data/hearths/worldgen/configured_feature/medium_blackstone_pillar.json
++++ /dev/null
+@@ -1,66 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 8,
+-    "xz_spread": 0,
+-    "y_spread": 12,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "value": {
+-              "min_inclusive": 0,
+-              "max_inclusive": 1
+-            }
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:blackstone"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "up",
+-                "allowed_placement": {
+-                  "type": "minecraft:true"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "value": {
+-                        "min_inclusive": 2,
+-                        "max_inclusive": 4
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:blackstone"
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/data/hearths/worldgen/configured_feature/nether_rock.json a/data/hearths/worldgen/configured_feature/nether_rock.json
+deleted file mode 100644
+index 2ec5f62..0000000
+--- a/data/hearths/worldgen/configured_feature/nether_rock.json
++++ /dev/null
+@@ -1,44 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 2,
+-    "xz_spread": 0,
+-    "y_spread": 0,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 1,
+-          "vertical_range": 2,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 0,
+-          "vegetation_chance": 0.5,
+-          "xz_radius": 1,
+-          "replaceable": "#minecraft:nylium",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:blackstone"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:simple_block",
+-              "config": {
+-                "to_place": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:blackstone"
+-                  }
+-                }
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+diff --git a/data/hearths/worldgen/configured_feature/small_netherrack_pillar.json a/data/hearths/worldgen/configured_feature/small_netherrack_pillar.json
+deleted file mode 100644
+index 1c2fc31..0000000
+--- a/data/hearths/worldgen/configured_feature/small_netherrack_pillar.json
++++ /dev/null
+@@ -1,66 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 8,
+-    "xz_spread": 0,
+-    "y_spread": 6,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "value": {
+-              "min_inclusive": 0,
+-              "max_inclusive": 1
+-            }
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:netherrack"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "up",
+-                "allowed_placement": {
+-                  "type": "minecraft:true"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:uniform",
+-                      "value": {
+-                        "min_inclusive": 1,
+-                        "max_inclusive": 2
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:netherrack"
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/data/hearths/worldgen/configured_feature/tall_crimson_fungus.json a/data/hearths/worldgen/configured_feature/tall_crimson_fungus.json
+deleted file mode 100644
+index 3c086bf..0000000
+--- a/data/hearths/worldgen/configured_feature/tall_crimson_fungus.json
++++ /dev/null
+@@ -1,135 +0,0 @@
+-{
+-  "type": "minecraft:tree",
+-  "config": {
+-    "ignore_vines": true,
+-    "force_dirt": false,
+-    "minimum_size": {
+-      "type": "minecraft:two_layers_feature_size",
+-      "limit": 2,
+-      "lower_size": 0,
+-      "upper_size": 2
+-    },
+-    "dirt_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:crimson_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "trunk_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:crimson_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "foliage_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:nether_wart_block"
+-      }
+-    },
+-    "root_placer": {
+-      "type": "minecraft:mangrove_root_placer",
+-      "root_provider": {
+-        "type": "minecraft:simple_state_provider",
+-        "state": {
+-          "Name": "minecraft:crimson_stem",
+-          "Properties": {
+-            "axis": "y"
+-          }
+-        }
+-      },
+-      "trunk_offset_y": {
+-        "type": "minecraft:uniform",
+-        "value": {
+-          "min_inclusive": 2,
+-          "max_inclusive": 5
+-        }
+-      },
+-      "mangrove_root_placement": {
+-        "max_root_width": 9,
+-        "max_root_length": 17,
+-        "random_skew_chance": 0.2,
+-        "can_grow_through": "#minecraft:mangrove_roots_can_grow_through",
+-        "muddy_roots_in": [
+-          "minecraft:lava"
+-        ],
+-        "muddy_roots_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:crimson_stem",
+-            "Properties": {
+-              "axis": "y"
+-            }
+-          }
+-        }
+-      }
+-    },
+-    "trunk_placer": {
+-      "type": "minecraft:straight_trunk_placer",
+-      "base_height": 3,
+-      "height_rand_a": 2,
+-      "height_rand_b": 5
+-    },
+-    "foliage_placer": {
+-      "type": "minecraft:random_spread_foliage_placer",
+-      "radius": 3,
+-      "offset": 0,
+-      "foliage_height": 3,
+-      "leaf_placement_attempts": 75
+-    },
+-    "decorators": [
+-      {
+-        "type": "minecraft:attached_to_leaves",
+-        "probability": 0.14,
+-        "exclusion_radius_xz": 1,
+-        "exclusion_radius_y": 0,
+-        "required_empty_blocks": 2,
+-        "block_provider": {
+-          "type": "minecraft:randomized_int_state_provider",
+-          "property": "age",
+-          "values": {
+-            "type": "minecraft:uniform",
+-            "value": {
+-              "min_inclusive": 0,
+-              "max_inclusive": 4
+-            }
+-          },
+-          "source": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:weeping_vines",
+-              "Properties": {
+-                "age": "7"
+-              }
+-            }
+-          }
+-        },
+-        "directions": [
+-          "down"
+-        ]
+-      },
+-      {
+-        "type": "minecraft:attached_to_leaves",
+-        "probability": 0.1,
+-        "exclusion_radius_xz": 1,
+-        "exclusion_radius_y": 0,
+-        "required_empty_blocks": 1,
+-        "block_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:shroomlight"
+-          }
+-        },
+-        "directions": [
+-          "down"
+-        ]
+-      }
+-    ]
+-  }
+-}
+\ No newline at end of file
+diff --git a/data/hearths/worldgen/configured_feature/tall_warped_fungus.json a/data/hearths/worldgen/configured_feature/tall_warped_fungus.json
+deleted file mode 100644
+index 9e52618..0000000
+--- a/data/hearths/worldgen/configured_feature/tall_warped_fungus.json
++++ /dev/null
+@@ -1,105 +0,0 @@
+-{
+-  "type": "minecraft:tree",
+-  "config": {
+-    "ignore_vines": true,
+-    "force_dirt": false,
+-    "minimum_size": {
+-      "type": "minecraft:two_layers_feature_size",
+-      "limit": 2,
+-      "lower_size": 0,
+-      "upper_size": 2
+-    },
+-    "dirt_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:warped_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "trunk_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:warped_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "foliage_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:warped_wart_block"
+-      }
+-    },
+-    "root_placer": {
+-      "type": "minecraft:mangrove_root_placer",
+-      "root_provider": {
+-        "type": "minecraft:simple_state_provider",
+-        "state": {
+-          "Name": "minecraft:warped_stem",
+-          "Properties": {
+-            "axis": "y"
+-          }
+-        }
+-      },
+-      "trunk_offset_y": {
+-        "type": "minecraft:uniform",
+-        "value": {
+-          "min_inclusive": 2,
+-          "max_inclusive": 5
+-        }
+-      },
+-      "mangrove_root_placement": {
+-        "max_root_width": 9,
+-        "max_root_length": 17,
+-        "random_skew_chance": 0.2,
+-        "can_grow_through": "#minecraft:mangrove_roots_can_grow_through",
+-        "muddy_roots_in": [
+-          "minecraft:lava"
+-        ],
+-        "muddy_roots_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:warped_stem",
+-            "Properties": {
+-              "axis": "y"
+-            }
+-          }
+-        }
+-      }
+-    },
+-    "trunk_placer": {
+-      "type": "minecraft:straight_trunk_placer",
+-      "base_height": 3,
+-      "height_rand_a": 2,
+-      "height_rand_b": 5
+-    },
+-    "foliage_placer": {
+-      "type": "minecraft:random_spread_foliage_placer",
+-      "radius": 3,
+-      "offset": 0,
+-      "foliage_height": 3,
+-      "leaf_placement_attempts": 75
+-    },
+-    "decorators": [
+-      {
+-        "type": "minecraft:attached_to_leaves",
+-        "probability": 0.1,
+-        "exclusion_radius_xz": 1,
+-        "exclusion_radius_y": 0,
+-        "required_empty_blocks": 1,
+-        "block_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:shroomlight"
+-          }
+-        },
+-        "directions": [
+-          "down"
+-        ]
+-      }
+-    ]
+-  }
+-}
+\ No newline at end of file
+diff --git b/data/hearths/worldgen/feature/blackstone_disk.json b/data/hearths/worldgen/feature/blackstone_disk.json
+new file mode 100644
+index 0000000..a93f2b8
+--- /dev/null
++++ b/data/hearths/worldgen/feature/blackstone_disk.json
+@@ -0,0 +1,20 @@
++{
++  "type": "minecraft:disk",
++  "state_provider": {
++    "type": "minecraft:rule_based",
++    "fallback": {
++      "id": "minecraft:blackstone"
++    },
++    "rules": []
++  },
++  "target": {
++    "type": "minecraft:matching_block_tag",
++    "tag": "minecraft:base_stone_nether"
++  },
++  "radius": {
++    "type": "minecraft:biased_to_bottom",
++    "min_inclusive": 2,
++    "max_inclusive": 7
++  },
++  "half_height": 2
++}
+diff --git b/data/hearths/worldgen/feature/enormous_netherrack_pillar.json b/data/hearths/worldgen/feature/enormous_netherrack_pillar.json
+new file mode 100644
+index 0000000..3640911
+--- /dev/null
++++ b/data/hearths/worldgen/feature/enormous_netherrack_pillar.json
+@@ -0,0 +1,41 @@
++{
++  "type": "minecraft:vegetation_patch",
++  "surface": "floor",
++  "depth": 2,
++  "vertical_range": 3,
++  "extra_bottom_block_chance": 0,
++  "extra_edge_column_chance": 1,
++  "vegetation_chance": 1,
++  "xz_radius": {
++    "type": "minecraft:biased_to_bottom",
++    "min_inclusive": 0,
++    "max_inclusive": 1
++  },
++  "replaceable": "#minecraft:base_stone_nether",
++  "ground_state": {
++    "id": "minecraft:netherrack"
++  },
++  "vegetation_feature": {
++    "feature": {
++      "type": "minecraft:block_column",
++      "direction": "up",
++      "allowed_placement": {
++        "type": "minecraft:true"
++      },
++      "prioritize_tip": false,
++      "layers": [
++        {
++          "height": {
++            "type": "minecraft:uniform",
++            "min_inclusive": 2,
++            "max_inclusive": 4
++          },
++          "provider": {
++            "id": "minecraft:netherrack"
++          }
++        }
++      ]
++    },
++    "placement": []
++  }
++}
+diff --git b/data/hearths/worldgen/feature/large_ceiling_netherrack_pillar.json b/data/hearths/worldgen/feature/large_ceiling_netherrack_pillar.json
+new file mode 100644
+index 0000000..ae4c35f
+--- /dev/null
++++ b/data/hearths/worldgen/feature/large_ceiling_netherrack_pillar.json
+@@ -0,0 +1,27 @@
++{
++  "type": "minecraft:vegetation_patch",
++  "surface": "ceiling",
++  "depth": 2,
++  "vertical_range": 3,
++  "extra_bottom_block_chance": 0,
++  "extra_edge_column_chance": 1,
++  "vegetation_chance": 1,
++  "xz_radius": {
++    "type": "minecraft:biased_to_bottom",
++    "min_inclusive": 0,
++    "max_inclusive": 1
++  },
++  "replaceable": "#minecraft:base_stone_nether",
++  "ground_state": {
++    "id": "minecraft:netherrack"
++  },
++  "vegetation_feature": {
++    "feature": {
++      "type": "minecraft:simple_block",
++      "to_place": {
++        "id": "minecraft:netherrack"
++      }
++    },
++    "placement": []
++  }
++}
+diff --git b/data/hearths/worldgen/feature/large_netherrack_pillar.json b/data/hearths/worldgen/feature/large_netherrack_pillar.json
+new file mode 100644
+index 0000000..c1cbf00
+--- /dev/null
++++ b/data/hearths/worldgen/feature/large_netherrack_pillar.json
+@@ -0,0 +1,41 @@
++{
++  "type": "minecraft:vegetation_patch",
++  "surface": "floor",
++  "depth": 2,
++  "vertical_range": 3,
++  "extra_bottom_block_chance": 0,
++  "extra_edge_column_chance": 1,
++  "vegetation_chance": 1,
++  "xz_radius": {
++    "type": "minecraft:biased_to_bottom",
++    "min_inclusive": 0,
++    "max_inclusive": 1
++  },
++  "replaceable": "#minecraft:base_stone_nether",
++  "ground_state": {
++    "id": "minecraft:netherrack"
++  },
++  "vegetation_feature": {
++    "feature": {
++      "type": "minecraft:block_column",
++      "direction": "up",
++      "allowed_placement": {
++        "type": "minecraft:true"
++      },
++      "prioritize_tip": false,
++      "layers": [
++        {
++          "height": {
++            "type": "minecraft:uniform",
++            "min_inclusive": 1,
++            "max_inclusive": 3
++          },
++          "provider": {
++            "id": "minecraft:netherrack"
++          }
++        }
++      ]
++    },
++    "placement": []
++  }
++}
+diff --git b/data/hearths/worldgen/feature/large_netherrack_pillar_lava.json b/data/hearths/worldgen/feature/large_netherrack_pillar_lava.json
+new file mode 100644
+index 0000000..c0932f8
+--- /dev/null
++++ b/data/hearths/worldgen/feature/large_netherrack_pillar_lava.json
+@@ -0,0 +1,27 @@
++{
++  "type": "minecraft:vegetation_patch",
++  "surface": "floor",
++  "depth": 2,
++  "vertical_range": 3,
++  "extra_bottom_block_chance": 0,
++  "extra_edge_column_chance": 1,
++  "vegetation_chance": 1,
++  "xz_radius": {
++    "type": "minecraft:biased_to_bottom",
++    "min_inclusive": 0,
++    "max_inclusive": 1
++  },
++  "replaceable": "#minecraft:base_stone_nether",
++  "ground_state": {
++    "id": "minecraft:grass_block"
++  },
++  "vegetation_feature": {
++    "feature": {
++      "type": "minecraft:simple_block",
++      "to_place": {
++        "id": "minecraft:netherrack"
++      }
++    },
++    "placement": []
++  }
++}
+diff --git b/data/hearths/worldgen/feature/medium_blackstone_pillar.json b/data/hearths/worldgen/feature/medium_blackstone_pillar.json
+new file mode 100644
+index 0000000..d90539f
+--- /dev/null
++++ b/data/hearths/worldgen/feature/medium_blackstone_pillar.json
+@@ -0,0 +1,41 @@
++{
++  "type": "minecraft:vegetation_patch",
++  "surface": "floor",
++  "depth": 2,
++  "vertical_range": 3,
++  "extra_bottom_block_chance": 0,
++  "extra_edge_column_chance": 1,
++  "vegetation_chance": 1,
++  "xz_radius": {
++    "type": "minecraft:biased_to_bottom",
++    "min_inclusive": 0,
++    "max_inclusive": 1
++  },
++  "replaceable": "#minecraft:base_stone_nether",
++  "ground_state": {
++    "id": "minecraft:blackstone"
++  },
++  "vegetation_feature": {
++    "feature": {
++      "type": "minecraft:block_column",
++      "direction": "up",
++      "allowed_placement": {
++        "type": "minecraft:true"
++      },
++      "prioritize_tip": false,
++      "layers": [
++        {
++          "height": {
++            "type": "minecraft:biased_to_bottom",
++            "min_inclusive": 2,
++            "max_inclusive": 4
++          },
++          "provider": {
++            "id": "minecraft:blackstone"
++          }
++        }
++      ]
++    },
++    "placement": []
++  }
++}
+diff --git b/data/hearths/worldgen/feature/nether_rock.json b/data/hearths/worldgen/feature/nether_rock.json
+new file mode 100644
+index 0000000..b4315dc
+--- /dev/null
++++ b/data/hearths/worldgen/feature/nether_rock.json
+@@ -0,0 +1,23 @@
++{
++  "type": "minecraft:vegetation_patch",
++  "surface": "floor",
++  "depth": 1,
++  "vertical_range": 2,
++  "extra_bottom_block_chance": 0,
++  "extra_edge_column_chance": 0,
++  "vegetation_chance": 0.5,
++  "xz_radius": 1,
++  "replaceable": "#minecraft:nylium",
++  "ground_state": {
++    "id": "minecraft:blackstone"
++  },
++  "vegetation_feature": {
++    "feature": {
++      "type": "minecraft:simple_block",
++      "to_place": {
++        "id": "minecraft:blackstone"
++      }
++    },
++    "placement": []
++  }
++}
+diff --git b/data/hearths/worldgen/feature/small_netherrack_pillar.json b/data/hearths/worldgen/feature/small_netherrack_pillar.json
+new file mode 100644
+index 0000000..64c5ddb
+--- /dev/null
++++ b/data/hearths/worldgen/feature/small_netherrack_pillar.json
+@@ -0,0 +1,41 @@
++{
++  "type": "minecraft:vegetation_patch",
++  "surface": "floor",
++  "depth": 2,
++  "vertical_range": 3,
++  "extra_bottom_block_chance": 0,
++  "extra_edge_column_chance": 1,
++  "vegetation_chance": 1,
++  "xz_radius": {
++    "type": "minecraft:biased_to_bottom",
++    "min_inclusive": 1,
++    "max_inclusive": 2
++  },
++  "replaceable": "#minecraft:base_stone_nether",
++  "ground_state": {
++    "id": "minecraft:netherrack"
++  },
++  "vegetation_feature": {
++    "feature": {
++      "type": "minecraft:block_column",
++      "direction": "up",
++      "allowed_placement": {
++        "type": "minecraft:true"
++      },
++      "prioritize_tip": false,
++      "layers": [
++        {
++          "height": {
++            "type": "minecraft:uniform",
++            "min_inclusive": 1,
++            "max_inclusive": 2
++          },
++          "provider": {
++            "id": "minecraft:netherrack"
++          }
++        }
++      ]
++    },
++    "placement": []
++  }
++}
+diff --git b/data/hearths/worldgen/feature/tall_crimson_fungus.json b/data/hearths/worldgen/feature/tall_crimson_fungus.json
+new file mode 100644
+index 0000000..e2033ba
+--- /dev/null
++++ b/data/hearths/worldgen/feature/tall_crimson_fungus.json
+@@ -0,0 +1,107 @@
++{
++  "type": "minecraft:tree",
++  "ignore_vines": true,
++  "minimum_size": {
++    "type": "minecraft:two_layers_feature_size",
++    "limit": 2,
++    "lower_size": 0,
++    "upper_size": 2
++  },
++  "trunk_provider": {
++    "id": "minecraft:crimson_stem",
++    "properties": {
++      "axis": "y"
++    }
++  },
++  "foliage_provider": {
++    "id": "minecraft:nether_wart_block"
++  },
++  "root_placer": {
++    "type": "minecraft:mangrove_root_placer",
++    "root_provider": {
++      "id": "minecraft:crimson_stem",
++      "properties": {
++        "axis": "y"
++      }
++    },
++    "trunk_offset_y": {
++      "type": "minecraft:uniform",
++      "min_inclusive": 2,
++      "max_inclusive": 5
++    },
++    "mangrove_root_placement": {
++      "max_root_width": 9,
++      "max_root_length": 17,
++      "random_skew_chance": 0.2,
++      "can_grow_through": "#minecraft:mangrove_roots_can_grow_through",
++      "muddy_roots_in": [
++        "minecraft:lava"
++      ],
++      "muddy_roots_provider": {
++        "id": "minecraft:crimson_stem",
++        "properties": {
++          "axis": "y"
++        }
++      }
++    }
++  },
++  "trunk_placer": {
++    "type": "minecraft:straight_trunk_placer",
++    "base_height": 3,
++    "height_rand_a": 2,
++    "height_rand_b": 5
++  },
++  "foliage_placer": {
++    "type": "minecraft:random_spread_foliage_placer",
++    "radius": 3,
++    "offset": 0,
++    "foliage_height": 3,
++    "leaf_placement_attempts": 75
++  },
++  "decorators": [
++    {
++      "type": "minecraft:attached_to_leaves",
++      "probability": 0.14,
++      "exclusion_radius_xz": 1,
++      "exclusion_radius_y": 0,
++      "required_empty_blocks": 2,
++      "block_provider": {
++        "type": "minecraft:randomized_int",
++        "property": "age",
++        "source": {
++          "id": "minecraft:weeping_vines",
++          "properties": {
++            "age": "7"
++          }
++        },
++        "values": {
++          "type": "minecraft:uniform",
++          "min_inclusive": 0,
++          "max_inclusive": 4
++        }
++      },
++      "directions": [
++        "down"
++      ]
++    },
++    {
++      "type": "minecraft:attached_to_leaves",
++      "probability": 0.1,
++      "exclusion_radius_xz": 1,
++      "exclusion_radius_y": 0,
++      "required_empty_blocks": 1,
++      "block_provider": {
++        "id": "minecraft:shroomlight"
++      },
++      "directions": [
++        "down"
++      ]
++    }
++  ],
++  "below_trunk_provider": {
++    "id": "minecraft:crimson_stem",
++    "properties": {
++      "axis": "y"
++    }
++  }
++}
+diff --git b/data/hearths/worldgen/feature/tall_warped_fungus.json b/data/hearths/worldgen/feature/tall_warped_fungus.json
+new file mode 100644
+index 0000000..2fcc997
+--- /dev/null
++++ b/data/hearths/worldgen/feature/tall_warped_fungus.json
+@@ -0,0 +1,82 @@
++{
++  "type": "minecraft:tree",
++  "ignore_vines": true,
++  "minimum_size": {
++    "type": "minecraft:two_layers_feature_size",
++    "limit": 2,
++    "lower_size": 0,
++    "upper_size": 2
++  },
++  "trunk_provider": {
++    "id": "minecraft:warped_stem",
++    "properties": {
++      "axis": "y"
++    }
++  },
++  "foliage_provider": {
++    "id": "minecraft:warped_wart_block"
++  },
++  "root_placer": {
++    "type": "minecraft:mangrove_root_placer",
++    "root_provider": {
++      "id": "minecraft:warped_stem",
++      "properties": {
++        "axis": "y"
++      }
++    },
++    "trunk_offset_y": {
++      "type": "minecraft:uniform",
++      "min_inclusive": 2,
++      "max_inclusive": 5
++    },
++    "mangrove_root_placement": {
++      "max_root_width": 9,
++      "max_root_length": 17,
++      "random_skew_chance": 0.2,
++      "can_grow_through": "#minecraft:mangrove_roots_can_grow_through",
++      "muddy_roots_in": [
++        "minecraft:lava"
++      ],
++      "muddy_roots_provider": {
++        "id": "minecraft:warped_stem",
++        "properties": {
++          "axis": "y"
++        }
++      }
++    }
++  },
++  "trunk_placer": {
++    "type": "minecraft:straight_trunk_placer",
++    "base_height": 3,
++    "height_rand_a": 2,
++    "height_rand_b": 5
++  },
++  "foliage_placer": {
++    "type": "minecraft:random_spread_foliage_placer",
++    "radius": 3,
++    "offset": 0,
++    "foliage_height": 3,
++    "leaf_placement_attempts": 75
++  },
++  "decorators": [
++    {
++      "type": "minecraft:attached_to_leaves",
++      "probability": 0.1,
++      "exclusion_radius_xz": 1,
++      "exclusion_radius_y": 0,
++      "required_empty_blocks": 1,
++      "block_provider": {
++        "id": "minecraft:shroomlight"
++      },
++      "directions": [
++        "down"
++      ]
++    }
++  ],
++  "below_trunk_provider": {
++    "id": "minecraft:warped_stem",
++    "properties": {
++      "axis": "y"
++    }
++  }
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/rocks.json b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/rocks.json
+index 590eeea..d5be596 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/rocks.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/rocks.json
+@@ -1,28 +1,32 @@
+ {
+-	"feature": "hearths:nether_rock",
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 2
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					-1,
+-					0
+-				],
+-				"blocks": "#minecraft:nylium"
+-			}
+-		},
++  "feature": "hearths:nether_rock",
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 2
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_blocks",
++        "offset": [
++          0,
++          -1,
++          0
++        ],
++        "blocks": "#minecraft:nylium"
++      }
++    },
+     {
+       "type": "minecraft:rarity_filter",
+       "chance": 16
++    },
++    {
++      "type": "minecraft:count",
++      "count": 2
+     }
+-	]
+-}
+\ No newline at end of file
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/stems.json b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/stems.json
+index dd3ff5b..ac5de08 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/stems.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/stems.json
+@@ -1,88 +1,43 @@
+ {
+-	"feature": {
++  "feature": {
+     "type": "minecraft:random_selector",
+-    "config": {
+-      "features": [
+-        {
+-          "chance": 0.25,
++    "features": [
++      {
++        "chance": 0.25,
++        "feature": {
+           "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "north",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "value": {
+-                        "min_inclusive": 3,
+-                        "max_inclusive": 6
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:crimson_stem",
+-                        "Properties": {
+-                          "axis": "z"
+-                        }
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
++            "type": "minecraft:block_column",
++            "direction": "north",
++            "allowed_placement": {
++              "type": "minecraft:matching_blocks",
++              "blocks": "minecraft:air"
+             },
+-            "placement": []
+-          }
+-        },
+-        {
+-          "chance": 0.25,
+-          "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "west",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
++            "prioritize_tip": false,
++            "layers": [
++              {
++                "height": {
++                  "type": "minecraft:biased_to_bottom",
++                  "min_inclusive": 3,
++                  "max_inclusive": 6
+                 },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "value": {
+-                        "min_inclusive": 3,
+-                        "max_inclusive": 6
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:crimson_stem",
+-                        "Properties": {
+-                          "axis": "x"
+-                        }
+-                      }
+-                    }
++                "provider": {
++                  "id": "minecraft:crimson_stem",
++                  "properties": {
++                    "axis": "z"
+                   }
+-                ]
++                }
+               }
+-            },
+-            "placement": []
+-          }
++            ]
++          },
++          "placement": []
+         }
+-      ],
+-      "default": {
++      },
++      {
++        "chance": 0.25,
+         "feature": {
+-          "type": "minecraft:block_column",
+-          "config": {
+-            "direction": "up",
++          "feature": {
++            "type": "minecraft:block_column",
++            "direction": "west",
+             "allowed_placement": {
+               "type": "minecraft:matching_blocks",
+               "blocks": "minecraft:air"
+@@ -92,47 +47,69 @@
+               {
+                 "height": {
+                   "type": "minecraft:biased_to_bottom",
+-                  "value": {
+-                    "min_inclusive": 1,
+-                    "max_inclusive": 5
+-                  }
++                  "min_inclusive": 3,
++                  "max_inclusive": 6
+                 },
+                 "provider": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:crimson_stem",
+-                    "Properties": {
+-                      "axis": "y"
+-                    }
++                  "id": "minecraft:crimson_stem",
++                  "properties": {
++                    "axis": "x"
+                   }
+                 }
+               }
+             ]
+-          }
+-        },
+-        "placement": []
++          },
++          "placement": []
++        }
+       }
++    ],
++    "default": {
++      "feature": {
++        "type": "minecraft:block_column",
++        "direction": "up",
++        "allowed_placement": {
++          "type": "minecraft:matching_blocks",
++          "blocks": "minecraft:air"
++        },
++        "prioritize_tip": false,
++        "layers": [
++          {
++            "height": {
++              "type": "minecraft:biased_to_bottom",
++              "min_inclusive": 1,
++              "max_inclusive": 5
++            },
++            "provider": {
++              "id": "minecraft:crimson_stem",
++              "properties": {
++                "axis": "y"
++              }
++            }
++          }
++        ]
++      },
++      "placement": []
+     }
+   },
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 1
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					-1,
+-					0
+-				],
+-				"blocks": "#minecraft:nylium"
+-			}
+-		}
+-	]
+-}
+\ No newline at end of file
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 1
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_blocks",
++        "offset": [
++          0,
++          -1,
++          0
++        ],
++        "blocks": "#minecraft:nylium"
++      }
++    }
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/tall_fungi.json b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/tall_fungi.json
+index cf91ebb..29bcf10 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/tall_fungi.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/tall_fungi.json
+@@ -25,4 +25,4 @@
+       "chance": 8
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/vegetation.json b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/vegetation.json
+index ee9491f..6d83037 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/vegetation.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/vegetation.json
+@@ -1,47 +1,87 @@
+ {
+-	"feature": {
+-		"type": "minecraft:nether_forest_vegetation",
+-		"config": {
+-			"state_provider": {
+-				"type": "minecraft:weighted_state_provider",
+-				"entries": [
+-					{
+-						"weight": 87,
+-						"data": {
+-							"Name": "minecraft:crimson_roots"
+-						}
+-					},
+-					{
+-						"weight": 1,
+-						"data": {
+-							"Name": "minecraft:warped_roots"
+-						}
+-					},
+-					{
+-						"weight": 11,
+-						"data": {
+-							"Name": "minecraft:crimson_fungus"
+-						}
+-					},
+-					{
+-						"weight": 1,
+-						"data": {
+-							"Name": "minecraft:warped_fungus"
+-						}
+-					}
+-				]
+-			},
+-			"spread_width": 6,
+-			"spread_height": 3
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 7
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		}
+-	]
+-}
+\ No newline at end of file
++  "feature": {
++    "type": "minecraft:simple_block",
++    "to_place": {
++      "type": "minecraft:weighted",
++      "entries": [
++        {
++          "weight": 87,
++          "data": {
++            "id": "minecraft:crimson_roots"
++          }
++        },
++        {
++          "weight": 1,
++          "data": {
++            "id": "minecraft:warped_roots"
++          }
++        },
++        {
++          "weight": 11,
++          "data": {
++            "id": "minecraft:crimson_fungus"
++          }
++        },
++        {
++          "weight": 1,
++          "data": {
++            "id": "minecraft:warped_fungus"
++          }
++        }
++      ]
++    }
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 7
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_block_tag",
++        "offset": [
++          0,
++          -1,
++          0
++        ],
++        "tag": "minecraft:nylium"
++      }
++    },
++    {
++      "type": "minecraft:count",
++      "count": 36
++    },
++    {
++      "type": "minecraft:offset",
++      "x": {
++        "type": "minecraft:trapezoid",
++        "min": -5,
++        "max": 5,
++        "plateau": 0
++      },
++      "y": {
++        "type": "minecraft:trapezoid",
++        "min": -2,
++        "max": 2,
++        "plateau": 0
++      },
++      "z": {
++        "type": "minecraft:trapezoid",
++        "min": -5,
++        "max": 5,
++        "plateau": 0
++      }
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_block_tag",
++        "tag": "minecraft:air"
++      }
++    }
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/blackstone_lakes.json b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/blackstone_lakes.json
+index fdb2f1b..e3589f0 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/blackstone_lakes.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/blackstone_lakes.json
+@@ -1,64 +1,69 @@
+ {
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 12,
+-			"xz_spread": 8,
+-			"y_spread": 1,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:disk",
+-					"config": {
+-						"state_provider": {
+-							"fallback": {
+-								"type": "minecraft:simple_state_provider",
+-								"state": {
+-									"Name": "minecraft:blackstone"
+-								}
+-							},
+-							"rules": []
+-						},
+-						"target": {
+-							"type": "minecraft:matching_block_tag",
+-							"tag": "minecraft:base_stone_nether"
+-						},
+-						"radius": {
+-							"type": "minecraft:biased_to_bottom",
+-							"value": {
+-								"min_inclusive": 2,
+-								"max_inclusive": 5
+-							}
+-						},
+-						"half_height": 1
+-					}
+-				},
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 3
+-		},
+-		{
+-			"type": "minecraft:in_square"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					1,
+-					0
+-				],
+-				"blocks": "minecraft:air"
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 5
+-		}
+-	]
++  "feature": {
++    "type": "minecraft:disk",
++    "state_provider": {
++      "type": "minecraft:rule_based",
++      "fallback": {
++        "id": "minecraft:blackstone"
++      },
++      "rules": []
++    },
++    "target": {
++      "type": "minecraft:matching_block_tag",
++      "tag": "minecraft:base_stone_nether"
++    },
++    "radius": {
++      "type": "minecraft:biased_to_bottom",
++      "min_inclusive": 2,
++      "max_inclusive": 5
++    },
++    "half_height": 1
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 3
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_blocks",
++        "offset": [
++          0,
++          1,
++          0
++        ],
++        "blocks": "minecraft:air"
++      }
++    },
++    {
++      "type": "minecraft:rarity_filter",
++      "chance": 5
++    },
++    {
++      "type": "minecraft:count",
++      "count": 12
++    },
++    {
++      "type": "minecraft:offset",
++      "x": {
++        "type": "minecraft:trapezoid",
++        "min": -8,
++        "max": 8,
++        "plateau": 0
++      },
++      "y": {
++        "type": "minecraft:trapezoid",
++        "min": -1,
++        "max": 1,
++        "plateau": 0
++      },
++      "z": {
++        "type": "minecraft:trapezoid",
++        "min": -8,
++        "max": 8,
++        "plateau": 0
++      }
++    }
++  ]
+ }
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/ceiling_pillars.json b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/ceiling_pillars.json
+index 707e6e6..f2e8528 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/ceiling_pillars.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/ceiling_pillars.json
+@@ -1,51 +1,70 @@
+ {
+-	"feature": {
+-		"type": "minecraft:random_selector",
+-		"config": {
+-			"features": [],
+-			"default": {
+-				"feature": "hearths:large_ceiling_netherrack_pillar",
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": {
+-				"type": "minecraft:uniform",
+-				"value": {
+-					"min_inclusive": 3,
+-					"max_inclusive": 5
+-				}
+-			}
+-		},
+-		{
+-			"type": "minecraft:in_square"
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:all_of",
+-				"predicates": [
+-					{
+-						"type": "minecraft:matching_blocks",
+-						"offset": [
+-							0,
+-							0,
+-							0
+-						],
+-						"blocks": "minecraft:air"
+-					}
+-				]
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 3
+-		}
+-	]
+-}
+\ No newline at end of file
++  "feature": {
++    "type": "minecraft:random_selector",
++    "features": [],
++    "default": {
++      "feature": "hearths:large_ceiling_netherrack_pillar",
++      "placement": [
++        {
++          "type": "minecraft:count",
++          "count": 64
++        },
++        {
++          "type": "minecraft:offset",
++          "x": {
++            "type": "minecraft:trapezoid",
++            "min": -1,
++            "max": 1,
++            "plateau": 0
++          },
++          "y": {
++            "type": "minecraft:trapezoid",
++            "min": -14,
++            "max": 14,
++            "plateau": 0
++          },
++          "z": {
++            "type": "minecraft:trapezoid",
++            "min": -1,
++            "max": 1,
++            "plateau": 0
++          }
++        }
++      ]
++    }
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": {
++        "type": "minecraft:uniform",
++        "min_inclusive": 3,
++        "max_inclusive": 5
++      }
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:all_of",
++        "predicates": [
++          {
++            "type": "minecraft:matching_blocks",
++            "offset": [
++              0,
++              0,
++              0
++            ],
++            "blocks": "minecraft:air"
++          }
++        ]
++      }
++    },
++    {
++      "type": "minecraft:rarity_filter",
++      "chance": 3
++    }
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/fire.json b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/fire.json
+index d81723e..a9834dd 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/fire.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/fire.json
+@@ -1,84 +1,87 @@
+ {
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 32,
+-			"xz_spread": 6,
+-			"y_spread": 2,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:simple_block",
+-					"config": {
+-						"to_place": {
+-							"type": "minecraft:simple_state_provider",
+-							"state": {
+-								"Name": "minecraft:fire",
+-								"Properties": {
+-									"age": "0",
+-									"east": "false",
+-									"north": "false",
+-									"south": "false",
+-									"up": "false",
+-									"west": "false"
+-								}
+-							}
+-						}
+-					}
+-				},
+-				"placement": [
+-					{
+-						"type": "minecraft:block_predicate_filter",
+-						"predicate": {
+-							"type": "minecraft:all_of",
+-							"predicates": [
+-								{
+-									"type": "minecraft:matching_blocks",
+-									"blocks": "minecraft:air"
+-								},
+-								{
+-									"type": "minecraft:matching_blocks",
+-									"offset": [
+-										0,
+-										-1,
+-										0
+-									],
+-									"blocks": "minecraft:netherrack"
+-								}
+-							]
+-						}
+-					}
+-				]
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": {
+-				"type": "minecraft:uniform",
+-				"value": {
+-					"min_inclusive": 9,
+-					"max_inclusive": 12
+-				}
+-			}
+-		},
+-		{
+-			"type": "minecraft:in_square"
+-		},
+-		{
+-			"type": "minecraft:height_range",
+-			"height": {
+-				"type": "minecraft:uniform",
+-				"min_inclusive": {
+-					"above_bottom": 4
+-				},
+-				"max_inclusive": {
+-					"below_top": 4
+-				}
+-			}
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		}
+-	]
+-}
+\ No newline at end of file
++  "feature": {
++    "type": "minecraft:simple_block",
++    "to_place": {
++      "id": "minecraft:fire",
++      "properties": {
++        "age": "0",
++        "east": "false",
++        "north": "false",
++        "south": "false",
++        "up": "false",
++        "west": "false"
++      }
++    }
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": {
++        "type": "minecraft:uniform",
++        "min_inclusive": 9,
++        "max_inclusive": 12
++      }
++    },
++    {
++      "type": "minecraft:height_range",
++      "height": {
++        "type": "minecraft:uniform",
++        "min_inclusive": {
++          "above_bottom": 4
++        },
++        "max_inclusive": {
++          "below_top": 4
++        }
++      }
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:count",
++      "count": 32
++    },
++    {
++      "type": "minecraft:offset",
++      "x": {
++        "type": "minecraft:trapezoid",
++        "min": -6,
++        "max": 6,
++        "plateau": 0
++      },
++      "y": {
++        "type": "minecraft:trapezoid",
++        "min": -2,
++        "max": 2,
++        "plateau": 0
++      },
++      "z": {
++        "type": "minecraft:trapezoid",
++        "min": -6,
++        "max": 6,
++        "plateau": 0
++      }
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:all_of",
++        "predicates": [
++          {
++            "type": "minecraft:matching_blocks",
++            "blocks": "minecraft:air"
++          },
++          {
++            "type": "minecraft:matching_blocks",
++            "offset": [
++              0,
++              -1,
++              0
++            ],
++            "blocks": "minecraft:netherrack"
++          }
++        ]
++      }
++    }
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/magma_lakes.json b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/magma_lakes.json
+index 3cdf091..a6bc6ce 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/magma_lakes.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/magma_lakes.json
+@@ -1,64 +1,69 @@
+ {
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 8,
+-			"xz_spread": 3,
+-			"y_spread": 1,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:disk",
+-					"config": {
+-						"state_provider": {
+-							"fallback": {
+-								"type": "minecraft:simple_state_provider",
+-								"state": {
+-									"Name": "minecraft:magma_block"
+-								}
+-							},
+-							"rules": []
+-						},
+-						"target": {
+-							"type": "minecraft:matching_block_tag",
+-							"tag": "minecraft:base_stone_nether"
+-						},
+-						"radius": {
+-							"type": "minecraft:biased_to_bottom",
+-							"value": {
+-								"min_inclusive": 1,
+-								"max_inclusive": 3
+-							}
+-						},
+-						"half_height": 1
+-					}
+-				},
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 3
+-		},
+-		{
+-			"type": "minecraft:in_square"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					1,
+-					0
+-				],
+-				"blocks": "minecraft:air"
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 21
+-		}
+-	]
++  "feature": {
++    "type": "minecraft:disk",
++    "state_provider": {
++      "type": "minecraft:rule_based",
++      "fallback": {
++        "id": "minecraft:magma_block"
++      },
++      "rules": []
++    },
++    "target": {
++      "type": "minecraft:matching_block_tag",
++      "tag": "minecraft:base_stone_nether"
++    },
++    "radius": {
++      "type": "minecraft:biased_to_bottom",
++      "min_inclusive": 1,
++      "max_inclusive": 3
++    },
++    "half_height": 1
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 3
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_blocks",
++        "offset": [
++          0,
++          1,
++          0
++        ],
++        "blocks": "minecraft:air"
++      }
++    },
++    {
++      "type": "minecraft:rarity_filter",
++      "chance": 21
++    },
++    {
++      "type": "minecraft:count",
++      "count": 8
++    },
++    {
++      "type": "minecraft:offset",
++      "x": {
++        "type": "minecraft:trapezoid",
++        "min": -3,
++        "max": 3,
++        "plateau": 0
++      },
++      "y": {
++        "type": "minecraft:trapezoid",
++        "min": -1,
++        "max": 1,
++        "plateau": 0
++      },
++      "z": {
++        "type": "minecraft:trapezoid",
++        "min": -3,
++        "max": 3,
++        "plateau": 0
++      }
++    }
++  ]
+ }
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/netherrack_lakes.json b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/netherrack_lakes.json
+index 87443ee..c52478e 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/netherrack_lakes.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/netherrack_lakes.json
+@@ -1,64 +1,69 @@
+ {
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 12,
+-			"xz_spread": 8,
+-			"y_spread": 1,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:disk",
+-					"config": {
+-						"state_provider": {
+-							"fallback": {
+-								"type": "minecraft:simple_state_provider",
+-								"state": {
+-									"Name": "minecraft:netherrack"
+-								}
+-							},
+-							"rules": []
+-						},
+-						"target": {
+-							"type": "minecraft:matching_block_tag",
+-							"tag": "minecraft:base_stone_nether"
+-						},
+-						"radius": {
+-							"type": "minecraft:biased_to_bottom",
+-							"value": {
+-								"min_inclusive": 2,
+-								"max_inclusive": 5
+-							}
+-						},
+-						"half_height": 1
+-					}
+-				},
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 2
+-		},
+-		{
+-			"type": "minecraft:in_square"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					1,
+-					0
+-				],
+-				"blocks": "minecraft:air"
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 3
+-		}
+-	]
++  "feature": {
++    "type": "minecraft:disk",
++    "state_provider": {
++      "type": "minecraft:rule_based",
++      "fallback": {
++        "id": "minecraft:netherrack"
++      },
++      "rules": []
++    },
++    "target": {
++      "type": "minecraft:matching_block_tag",
++      "tag": "minecraft:base_stone_nether"
++    },
++    "radius": {
++      "type": "minecraft:biased_to_bottom",
++      "min_inclusive": 2,
++      "max_inclusive": 5
++    },
++    "half_height": 1
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 2
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_blocks",
++        "offset": [
++          0,
++          1,
++          0
++        ],
++        "blocks": "minecraft:air"
++      }
++    },
++    {
++      "type": "minecraft:rarity_filter",
++      "chance": 3
++    },
++    {
++      "type": "minecraft:count",
++      "count": 12
++    },
++    {
++      "type": "minecraft:offset",
++      "x": {
++        "type": "minecraft:trapezoid",
++        "min": -8,
++        "max": 8,
++        "plateau": 0
++      },
++      "y": {
++        "type": "minecraft:trapezoid",
++        "min": -1,
++        "max": 1,
++        "plateau": 0
++      },
++      "z": {
++        "type": "minecraft:trapezoid",
++        "min": -8,
++        "max": 8,
++        "plateau": 0
++      }
++    }
++  ]
+ }
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/surface_pillars.json b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/surface_pillars.json
+index 70a3480..358e796 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/surface_pillars.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/surface_pillars.json
+@@ -1,82 +1,168 @@
+ {
+-	"feature": {
+-		"type": "minecraft:random_selector",
+-		"config": {
+-			"features": [
+-				{
+-					"chance": 0.5,
+-					"feature": {
+-						"feature": "hearths:large_netherrack_pillar",
+-						"placement": []
+-					}
+-				},
+-				{
+-					"chance": 0.2,
+-					"feature": {
+-						"feature": "hearths:medium_blackstone_pillar",
+-						"placement": []
+-					}
+-				},
++  "feature": {
++    "type": "minecraft:random_selector",
++    "features": [
++      {
++        "chance": 0.5,
++        "feature": {
++          "feature": "hearths:large_netherrack_pillar",
++          "placement": [
++            {
++              "type": "minecraft:count",
++              "count": 32
++            },
++            {
++              "type": "minecraft:offset",
++              "x": {
++                "type": "minecraft:trapezoid",
++                "min": -1,
++                "max": 1,
++                "plateau": 0
++              },
++              "y": {
++                "type": "minecraft:trapezoid",
++                "min": -12,
++                "max": 12,
++                "plateau": 0
++              },
++              "z": {
++                "type": "minecraft:trapezoid",
++                "min": -1,
++                "max": 1,
++                "plateau": 0
++              }
++            }
++          ]
++        }
++      },
++      {
++        "chance": 0.2,
++        "feature": {
++          "feature": "hearths:medium_blackstone_pillar",
++          "placement": [
++            {
++              "type": "minecraft:count",
++              "count": 8
++            },
++            {
++              "type": "minecraft:offset",
++              "x": 0,
++              "y": {
++                "type": "minecraft:trapezoid",
++                "min": -12,
++                "max": 12,
++                "plateau": 0
++              },
++              "z": 0
++            }
++          ]
++        }
++      },
++      {
++        "chance": 0.2,
++        "feature": {
++          "feature": "hearths:enormous_netherrack_pillar",
++          "placement": [
++            {
++              "type": "minecraft:count",
++              "count": 128
++            },
++            {
++              "type": "minecraft:offset",
++              "x": {
++                "type": "minecraft:trapezoid",
++                "min": -2,
++                "max": 2,
++                "plateau": 0
++              },
++              "y": {
++                "type": "minecraft:uniform",
++                "min_inclusive": -16,
++                "max_inclusive": 16
++              },
++              "z": {
++                "type": "minecraft:trapezoid",
++                "min": -2,
++                "max": 2,
++                "plateau": 0
++              }
++            },
++            {
++              "type": "minecraft:offset",
++              "x": 0,
++              "y": {
++                "type": "minecraft:uniform",
++                "min_inclusive": -16,
++                "max_inclusive": 16
++              },
++              "z": 0
++            }
++          ]
++        }
++      }
++    ],
++    "default": {
++      "feature": "hearths:small_netherrack_pillar",
++      "placement": [
+         {
+-					"chance": 0.2,
+-					"feature": {
+-						"feature": "hearths:enormous_netherrack_pillar",
+-						"placement": []
+-					}
+-				}
+-			],
+-			"default": {
+-				"feature": "hearths:small_netherrack_pillar",
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": {
+-				"type": "minecraft:uniform",
+-				"value": {
+-					"min_inclusive": 1,
+-					"max_inclusive": 7
+-				}
+-			}
+-		},
+-		{
+-			"type": "minecraft:in_square"
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:all_of",
+-				"predicates": [
+-					{
+-						"type": "minecraft:matching_blocks",
+-						"offset": [
+-							0,
+-							0,
+-							0
+-						],
+-						"blocks": "minecraft:air"
+-					},
+-					{
+-						"type": "minecraft:matching_blocks",
+-						"offset": [
+-							0,
+-							-1,
+-							0
+-						],
+-						"blocks": "#minecraft:base_stone_nether"
+-					}
+-				]
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 3
+-		}
+-	]
+-}
+\ No newline at end of file
++          "type": "minecraft:count",
++          "count": 8
++        },
++        {
++          "type": "minecraft:offset",
++          "x": 0,
++          "y": {
++            "type": "minecraft:trapezoid",
++            "min": -6,
++            "max": 6,
++            "plateau": 0
++          },
++          "z": 0
++        }
++      ]
++    }
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": {
++        "type": "minecraft:uniform",
++        "min_inclusive": 1,
++        "max_inclusive": 7
++      }
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:all_of",
++        "predicates": [
++          {
++            "type": "minecraft:matching_blocks",
++            "offset": [
++              0,
++              0,
++              0
++            ],
++            "blocks": "minecraft:air"
++          },
++          {
++            "type": "minecraft:matching_blocks",
++            "offset": [
++              0,
++              -1,
++              0
++            ],
++            "blocks": "#minecraft:base_stone_nether"
++          }
++        ]
++      }
++    },
++    {
++      "type": "minecraft:rarity_filter",
++      "chance": 3
++    }
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/rocks.json b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/rocks.json
+index 590eeea..d5be596 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/rocks.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/rocks.json
+@@ -1,28 +1,32 @@
+ {
+-	"feature": "hearths:nether_rock",
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 2
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					-1,
+-					0
+-				],
+-				"blocks": "#minecraft:nylium"
+-			}
+-		},
++  "feature": "hearths:nether_rock",
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 2
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_blocks",
++        "offset": [
++          0,
++          -1,
++          0
++        ],
++        "blocks": "#minecraft:nylium"
++      }
++    },
+     {
+       "type": "minecraft:rarity_filter",
+       "chance": 16
++    },
++    {
++      "type": "minecraft:count",
++      "count": 2
+     }
+-	]
+-}
+\ No newline at end of file
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/stems.json b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/stems.json
+index 7f525c0..112f19b 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/stems.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/stems.json
+@@ -1,88 +1,43 @@
+ {
+-	"feature": {
++  "feature": {
+     "type": "minecraft:random_selector",
+-    "config": {
+-      "features": [
+-        {
+-          "chance": 0.25,
++    "features": [
++      {
++        "chance": 0.25,
++        "feature": {
+           "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "north",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "value": {
+-                        "min_inclusive": 3,
+-                        "max_inclusive": 6
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:warped_stem",
+-                        "Properties": {
+-                          "axis": "z"
+-                        }
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
++            "type": "minecraft:block_column",
++            "direction": "north",
++            "allowed_placement": {
++              "type": "minecraft:matching_blocks",
++              "blocks": "minecraft:air"
+             },
+-            "placement": []
+-          }
+-        },
+-        {
+-          "chance": 0.25,
+-          "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "west",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
++            "prioritize_tip": false,
++            "layers": [
++              {
++                "height": {
++                  "type": "minecraft:biased_to_bottom",
++                  "min_inclusive": 3,
++                  "max_inclusive": 6
+                 },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "value": {
+-                        "min_inclusive": 3,
+-                        "max_inclusive": 6
+-                      }
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:warped_stem",
+-                        "Properties": {
+-                          "axis": "x"
+-                        }
+-                      }
+-                    }
++                "provider": {
++                  "id": "minecraft:warped_stem",
++                  "properties": {
++                    "axis": "z"
+                   }
+-                ]
++                }
+               }
+-            },
+-            "placement": []
+-          }
++            ]
++          },
++          "placement": []
+         }
+-      ],
+-      "default": {
++      },
++      {
++        "chance": 0.25,
+         "feature": {
+-          "type": "minecraft:block_column",
+-          "config": {
+-            "direction": "up",
++          "feature": {
++            "type": "minecraft:block_column",
++            "direction": "west",
+             "allowed_placement": {
+               "type": "minecraft:matching_blocks",
+               "blocks": "minecraft:air"
+@@ -92,47 +47,69 @@
+               {
+                 "height": {
+                   "type": "minecraft:biased_to_bottom",
+-                  "value": {
+-                    "min_inclusive": 1,
+-                    "max_inclusive": 5
+-                  }
++                  "min_inclusive": 3,
++                  "max_inclusive": 6
+                 },
+                 "provider": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:warped_stem",
+-                    "Properties": {
+-                      "axis": "y"
+-                    }
++                  "id": "minecraft:warped_stem",
++                  "properties": {
++                    "axis": "x"
+                   }
+                 }
+               }
+             ]
+-          }
+-        },
+-        "placement": []
++          },
++          "placement": []
++        }
+       }
++    ],
++    "default": {
++      "feature": {
++        "type": "minecraft:block_column",
++        "direction": "up",
++        "allowed_placement": {
++          "type": "minecraft:matching_blocks",
++          "blocks": "minecraft:air"
++        },
++        "prioritize_tip": false,
++        "layers": [
++          {
++            "height": {
++              "type": "minecraft:biased_to_bottom",
++              "min_inclusive": 1,
++              "max_inclusive": 5
++            },
++            "provider": {
++              "id": "minecraft:warped_stem",
++              "properties": {
++                "axis": "y"
++              }
++            }
++          }
++        ]
++      },
++      "placement": []
+     }
+   },
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 1
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					-1,
+-					0
+-				],
+-				"blocks": "#minecraft:nylium"
+-			}
+-		}
+-	]
+-}
+\ No newline at end of file
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 1
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_blocks",
++        "offset": [
++          0,
++          -1,
++          0
++        ],
++        "blocks": "#minecraft:nylium"
++      }
++    }
++  ]
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/tall_fungi.json b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/tall_fungi.json
+index 654a956..dbbed7a 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/tall_fungi.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/tall_fungi.json
+@@ -25,4 +25,4 @@
+       "chance": 8
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/vegetation.json b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/vegetation.json
+index 290eba9..593924b 100644
+--- a/data/hearths/worldgen/placed_feature/minecraft/warped_forest/vegetation.json
++++ b/data/hearths/worldgen/placed_feature/minecraft/warped_forest/vegetation.json
+@@ -1,47 +1,87 @@
+ {
+-	"feature": {
+-		"type": "minecraft:nether_forest_vegetation",
+-		"config": {
+-			"state_provider": {
+-				"type": "minecraft:weighted_state_provider",
+-				"entries": [
+-					{
+-						"weight": 85,
+-						"data": {
+-							"Name": "minecraft:warped_roots"
+-						}
+-					},
+-					{
+-						"weight": 1,
+-						"data": {
+-							"Name": "minecraft:crimson_roots"
+-						}
+-					},
+-					{
+-						"weight": 13,
+-						"data": {
+-							"Name": "minecraft:warped_fungus"
+-						}
+-					},
+-					{
+-						"weight": 1,
+-						"data": {
+-							"Name": "minecraft:crimson_fungus"
+-						}
+-					}
+-				]
+-			},
+-			"spread_width": 6,
+-			"spread_height": 3
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 7
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		}
+-	]
+-}
+\ No newline at end of file
++  "feature": {
++    "type": "minecraft:simple_block",
++    "to_place": {
++      "type": "minecraft:weighted",
++      "entries": [
++        {
++          "weight": 85,
++          "data": {
++            "id": "minecraft:warped_roots"
++          }
++        },
++        {
++          "weight": 1,
++          "data": {
++            "id": "minecraft:crimson_roots"
++          }
++        },
++        {
++          "weight": 13,
++          "data": {
++            "id": "minecraft:warped_fungus"
++          }
++        },
++        {
++          "weight": 1,
++          "data": {
++            "id": "minecraft:crimson_fungus"
++          }
++        }
++      ]
++    }
++  },
++  "placement": [
++    {
++      "type": "minecraft:count_on_every_layer",
++      "count": 7
++    },
++    {
++      "type": "minecraft:biome"
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_block_tag",
++        "offset": [
++          0,
++          -1,
++          0
++        ],
++        "tag": "minecraft:nylium"
++      }
++    },
++    {
++      "type": "minecraft:count",
++      "count": 36
++    },
++    {
++      "type": "minecraft:offset",
++      "x": {
++        "type": "minecraft:trapezoid",
++        "min": -5,
++        "max": 5,
++        "plateau": 0
++      },
++      "y": {
++        "type": "minecraft:trapezoid",
++        "min": -2,
++        "max": 2,
++        "plateau": 0
++      },
++      "z": {
++        "type": "minecraft:trapezoid",
++        "min": -5,
++        "max": 5,
++        "plateau": 0
++      }
++    },
++    {
++      "type": "minecraft:block_predicate_filter",
++      "predicate": {
++        "type": "minecraft:matching_block_tag",
++        "tag": "minecraft:air"
++      }
++    }
++  ]
++}
+diff --git a/data/hearths/worldgen/structure/crimson_tower.json b/data/hearths/worldgen/structure/crimson_tower.json
+index 7eddd8c..db3d8f4 100644
+--- a/data/hearths/worldgen/structure/crimson_tower.json
++++ b/data/hearths/worldgen/structure/crimson_tower.json
+@@ -1,44 +1,49 @@
+ {
+-	"type": "minecraft:jigsaw",
+-	"biomes": "minecraft:crimson_forest",
+-	"step": "local_modifications",
+-	"spawn_overrides": {
+-		"monster": {
+-			"bounding_box": "piece",
+-			"spawns": [
+-				{
+-					"type": "minecraft:blaze",
+-					"weight": 3,
+-					"minCount": 1,
+-					"maxCount": 2
+-				},
+-				{
+-					"type": "minecraft:piglin",
+-					"weight": 10,
+-					"minCount": 3,
+-					"maxCount": 5
+-				},
+-				{
+-					"type": "minecraft:magma_cube",
+-					"weight": 3,
+-					"minCount": 4,
+-					"maxCount": 4
+-				}
+-			]
+-		}
+-	},
+-	"terrain_adaptation": "none",
+-	"start_pool": "hearths:crimson_tower/base/bottom",
+-	"size": 6,
+-	"start_height": {
+-		"type": "minecraft:uniform",
+-		"min_inclusive": {
+-			"absolute": 12
+-		},
+-		"max_inclusive": {
+-			"absolute": 24
+-		}
+-	},
+-	"max_distance_from_center": 128,
+-	"use_expansion_hack": false
++  "type": "minecraft:jigsaw",
++  "biomes": "minecraft:crimson_forest",
++  "step": "local_modifications",
++  "spawn_overrides": {
++    "monster": {
++      "bounding_box": "piece",
++      "spawns": [
++        {
++          "type": "minecraft:blaze",
++          "count": {
++            "type": "minecraft:uniform",
++            "min_inclusive": 1,
++            "max_inclusive": 2
++          },
++          "weight": 3
++        },
++        {
++          "type": "minecraft:piglin",
++          "count": {
++            "type": "minecraft:uniform",
++            "min_inclusive": 3,
++            "max_inclusive": 5
++          },
++          "weight": 10
++        },
++        {
++          "type": "minecraft:magma_cube",
++          "count": 4,
++          "weight": 3
++        }
++      ]
++    }
++  },
++  "terrain_adaptation": "none",
++  "start_pool": "hearths:crimson_tower/base/bottom",
++  "size": 6,
++  "start_height": {
++    "type": "minecraft:uniform",
++    "min_inclusive": {
++      "absolute": 12
++    },
++    "max_inclusive": {
++      "absolute": 24
++    }
++  },
++  "max_distance_from_center": 128,
++  "use_expansion_hack": false
+ }
+diff --git a/data/hearths/worldgen/structure/netherrack_spiral.json b/data/hearths/worldgen/structure/netherrack_spiral.json
+index 3ce8f5d..cccfdc1 100644
+--- a/data/hearths/worldgen/structure/netherrack_spiral.json
++++ b/data/hearths/worldgen/structure/netherrack_spiral.json
+@@ -1,20 +1,20 @@
+ {
+-	"type": "minecraft:jigsaw",
+-	"biomes": "minecraft:nether_wastes",
+-	"step": "local_modifications",
+-	"spawn_overrides": {},
+-	"terrain_adaptation": "none",
+-	"start_pool": "hearths:netherrack_spiral/base",
+-	"size": 6,
+-	"start_height": {
+-		"type": "minecraft:uniform",
+-		"min_inclusive": {
+-			"absolute": 18
+-		},
+-		"max_inclusive": {
+-			"absolute": 22
+-		}
+-	},
+-	"max_distance_from_center": 80,
+-	"use_expansion_hack": false
++  "type": "minecraft:jigsaw",
++  "biomes": "minecraft:nether_wastes",
++  "step": "local_modifications",
++  "spawn_overrides": {},
++  "terrain_adaptation": "none",
++  "start_pool": "hearths:netherrack_spiral/base",
++  "size": 6,
++  "start_height": {
++    "type": "minecraft:uniform",
++    "min_inclusive": {
++      "absolute": 18
++    },
++    "max_inclusive": {
++      "absolute": 22
++    }
++  },
++  "max_distance_from_center": 80,
++  "use_expansion_hack": false
+ }
+diff --git a/data/hearths/worldgen/structure/warped_tower.json b/data/hearths/worldgen/structure/warped_tower.json
+index cfda683..97942c8 100644
+--- a/data/hearths/worldgen/structure/warped_tower.json
++++ b/data/hearths/worldgen/structure/warped_tower.json
+@@ -1,44 +1,49 @@
+ {
+-	"type": "minecraft:jigsaw",
+-	"biomes": "minecraft:warped_forest",
+-	"step": "local_modifications",
+-	"spawn_overrides": {
+-		"monster": {
+-			"bounding_box": "piece",
+-			"spawns": [
+-				{
+-					"type": "minecraft:enderman",
+-					"weight": 3,
+-					"minCount": 1,
+-					"maxCount": 2
+-				},
+-				{
+-					"type": "minecraft:piglin",
+-					"weight": 10,
+-					"minCount": 3,
+-					"maxCount": 5
+-				},
+-				{
+-					"type": "minecraft:magma_cube",
+-					"weight": 3,
+-					"minCount": 4,
+-					"maxCount": 4
+-				}
+-			]
+-		}
+-	},
+-	"terrain_adaptation": "none",
+-	"start_pool": "hearths:warped_tower/base/bottom",
+-	"size": 6,
+-	"start_height": {
+-		"type": "minecraft:uniform",
+-		"min_inclusive": {
+-			"absolute": 8
+-		},
+-		"max_inclusive": {
+-			"absolute": 20
+-		}
+-	},
+-	"max_distance_from_center": 128,
+-	"use_expansion_hack": false
++  "type": "minecraft:jigsaw",
++  "biomes": "minecraft:warped_forest",
++  "step": "local_modifications",
++  "spawn_overrides": {
++    "monster": {
++      "bounding_box": "piece",
++      "spawns": [
++        {
++          "type": "minecraft:enderman",
++          "count": {
++            "type": "minecraft:uniform",
++            "min_inclusive": 1,
++            "max_inclusive": 2
++          },
++          "weight": 3
++        },
++        {
++          "type": "minecraft:piglin",
++          "count": {
++            "type": "minecraft:uniform",
++            "min_inclusive": 3,
++            "max_inclusive": 5
++          },
++          "weight": 10
++        },
++        {
++          "type": "minecraft:magma_cube",
++          "count": 4,
++          "weight": 3
++        }
++      ]
++    }
++  },
++  "terrain_adaptation": "none",
++  "start_pool": "hearths:warped_tower/base/bottom",
++  "size": 6,
++  "start_height": {
++    "type": "minecraft:uniform",
++    "min_inclusive": {
++      "absolute": 8
++    },
++    "max_inclusive": {
++      "absolute": 20
++    }
++  },
++  "max_distance_from_center": 128,
++  "use_expansion_hack": false
+ }
+diff --git a/data/minecraft/worldgen/biome/crimson_forest.json b/data/minecraft/worldgen/biome/crimson_forest.json
+index 79b8eac..7ce7b2f 100644
+--- a/data/minecraft/worldgen/biome/crimson_forest.json
++++ b/data/minecraft/worldgen/biome/crimson_forest.json
+@@ -1,109 +1,126 @@
+ {
+-	"temperature": 2,
+-	"downfall": 0,
+-	"has_precipitation": false,
+-	"effects": {
+-		"sky_color": 7254527,
+-		"fog_color": 3343107,
+-		"water_color": 4159204,
+-		"water_fog_color": 329011,
+-		"ambient_sound": "minecraft:ambient.crimson_forest.loop",
+-		"mood_sound": {
+-			"sound": "minecraft:ambient.crimson_forest.mood",
+-			"tick_delay": 6000,
+-			"block_search_extent": 8,
+-			"offset": 2
+-		},
+-		"additions_sound": {
+-			"sound": "minecraft:ambient.crimson_forest.additions",
+-			"tick_chance": 0.0111
+-		},
+-		"music": {
+-			"sound": "minecraft:music.nether.crimson_forest",
+-			"min_delay": 12000,
+-			"max_delay": 24000,
+-			"replace_current_music": false
+-		},
+-		"particle": {
+-			"options": {
+-				"type": "minecraft:crimson_spore"
+-			},
+-			"probability": 0.025
+-		}
+-	},
+-	"carvers": {
+-		"air": "minecraft:nether_cave"
+-	},
+-	"features": [
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[
+-			"minecraft:spring_open",
+-			"minecraft:patch_fire",
+-			"minecraft:glowstone_extra",
+-			"minecraft:glowstone",
+-			"minecraft:ore_magma",
+-			"minecraft:spring_closed",
+-			"minecraft:ore_gravel_nether",
+-			"minecraft:ore_blackstone",
+-			"minecraft:ore_gold_nether",
+-			"minecraft:ore_quartz_nether",
+-			"minecraft:ore_ancient_debris_large",
+-			"minecraft:ore_debris_small"
+-		],
+-		[],
+-		[
+-			"minecraft:spring_lava",
+-			"minecraft:brown_mushroom_normal",
+-			"minecraft:red_mushroom_normal",
+-			"minecraft:weeping_vines",
++  "attributes": {
++    "minecraft:audio/ambient_sounds": {
++      "additions": {
++        "sound": "minecraft:ambient.crimson_forest.additions",
++        "tick_chance": 0.0111
++      },
++      "loop": "minecraft:ambient.crimson_forest.loop",
++      "mood": {
++        "block_search_extent": 8,
++        "offset": 2.0,
++        "sound": "minecraft:ambient.crimson_forest.mood",
++        "tick_delay": 6000
++      }
++    },
++    "minecraft:audio/background_music": {
++      "default": {
++        "max_delay": 24000,
++        "min_delay": 12000,
++        "sound": "minecraft:music.nether.crimson_forest"
++      }
++    },
++    "minecraft:gameplay/natural_mob_spawns": {
++      "argument": {
++        "spawn_costs": {},
++        "spawns_by_category": {
++          "creature": [
++            {
++              "type": "minecraft:strider",
++              "count": {
++                "type": "minecraft:uniform",
++                "max_inclusive": 2,
++                "min_inclusive": 1
++              },
++              "weight": 60
++            }
++          ],
++          "monster": [
++            {
++              "type": "minecraft:zombified_piglin",
++              "count": {
++                "type": "minecraft:uniform",
++                "max_inclusive": 4,
++                "min_inclusive": 2
++              },
++              "weight": 1
++            },
++            {
++              "type": "minecraft:hoglin",
++              "count": {
++                "type": "minecraft:uniform",
++                "max_inclusive": 4,
++                "min_inclusive": 3
++              },
++              "weight": 9
++            },
++            {
++              "type": "minecraft:piglin",
++              "count": {
++                "type": "minecraft:uniform",
++                "max_inclusive": 4,
++                "min_inclusive": 3
++              },
++              "weight": 5
++            }
++          ]
++        }
++      },
++      "modifier": "overlay"
++    },
++    "minecraft:visual/ambient_particles": {
++      "argument": [
++        {
++          "particle": {
++            "type": "minecraft:crimson_spore"
++          },
++          "probability": 0.025
++        }
++      ],
++      "modifier": "append"
++    },
++    "minecraft:visual/fog_color": "#330303"
++  },
++  "carvers": "minecraft:nether_cave",
++  "downfall": 0.0,
++  "effects": {
++    "water_color": "#3f76e4"
++  },
++  "features": [
++    [],
++    [],
++    [],
++    [],
++    [],
++    [],
++    [],
++    [
++      "minecraft:spring_open",
++      "minecraft:patch_fire",
++      "minecraft:glowstone_extra",
++      "minecraft:glowstone",
++      "minecraft:ore_magma",
++      "minecraft:spring_closed",
++      "minecraft:ore_gravel_nether",
++      "minecraft:ore_blackstone",
++      "minecraft:ore_gold_nether",
++      "minecraft:ore_quartz_nether",
++      "minecraft:ore_ancient_debris_large",
++      "minecraft:ore_debris_small"
++    ],
++    [],
++    [
++      "minecraft:spring_lava",
++      "minecraft:brown_mushroom_normal",
++      "minecraft:red_mushroom_normal",
++      "minecraft:weeping_vines",
+       "hearths:minecraft/crimson_forest/tall_fungi",
+-			"minecraft:crimson_fungi",
++      "minecraft:crimson_fungi",
+       "hearths:minecraft/crimson_forest/rocks",
+-			"hearths:minecraft/crimson_forest/stems",
+-			"hearths:minecraft/crimson_forest/vegetation"
+-		]
+-	],
+-	"spawn_costs": {},
+-	"spawners": {
+-		"ambient": [],
+-		"axolotls": [],
+-		"creature": [
+-			{
+-				"type": "minecraft:strider",
+-				"weight": 60,
+-				"minCount": 1,
+-				"maxCount": 2
+-			}
+-		],
+-		"misc": [],
+-		"monster": [
+-			{
+-				"type": "minecraft:zombified_piglin",
+-				"weight": 1,
+-				"minCount": 2,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:hoglin",
+-				"weight": 9,
+-				"minCount": 3,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:piglin",
+-				"weight": 5,
+-				"minCount": 3,
+-				"maxCount": 4
+-			}
+-		],
+-		"underground_water_creature": [],
+-		"water_ambient": [],
+-		"water_creature": []
+-	}
+-}
+\ No newline at end of file
++      "hearths:minecraft/crimson_forest/stems",
++      "hearths:minecraft/crimson_forest/vegetation"
++    ]
++  ],
++  "has_precipitation": false,
++  "temperature": 2.0
++}
+diff --git a/data/minecraft/worldgen/biome/nether_wastes.json b/data/minecraft/worldgen/biome/nether_wastes.json
+index 232ced3..d898e63 100644
+--- a/data/minecraft/worldgen/biome/nether_wastes.json
++++ b/data/minecraft/worldgen/biome/nether_wastes.json
+@@ -1,119 +1,117 @@
+ {
+-	"temperature": 2,
+-	"downfall": 0,
+-	"has_precipitation": false,
+-	"effects": {
+-		"sky_color": 7254527,
+-		"fog_color": 3344392,
+-		"water_color": 4159204,
+-		"water_fog_color": 329011,
+-		"ambient_sound": "minecraft:ambient.nether_wastes.loop",
+-		"mood_sound": {
+-			"sound": "minecraft:ambient.nether_wastes.mood",
+-			"tick_delay": 6000,
+-			"block_search_extent": 8,
+-			"offset": 2
+-		},
+-		"additions_sound": {
+-			"sound": "minecraft:ambient.nether_wastes.additions",
+-			"tick_chance": 0.0111
+-		},
+-		"music": {
+-			"sound": "minecraft:music.nether.nether_wastes",
+-			"min_delay": 12000,
+-			"max_delay": 24000,
+-			"replace_current_music": false
+-		}
+-	},
+-	"carvers": {
+-		"air": "minecraft:nether_cave"
+-	},
+-	"features": [
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[
+-			"hearths:minecraft/nether_wastes/ceiling_pillars",
+-			"hearths:minecraft/nether_wastes/surface_pillars"
+-		],
+-		[
+-			"minecraft:spring_open",
+-			"minecraft:glowstone_extra",
+-			"minecraft:glowstone",
+-			"minecraft:brown_mushroom_nether",
+-			"minecraft:red_mushroom_nether",
+-			"minecraft:ore_magma",
+-			"minecraft:spring_closed",
+-			"minecraft:ore_gravel_nether",
+-			"minecraft:ore_blackstone",
+-			"minecraft:ore_gold_nether",
+-			"minecraft:ore_quartz_nether",
+-			"minecraft:ore_ancient_debris_large",
+-			"minecraft:ore_debris_small"
+-		],
+-		[
+-			"hearths:minecraft/nether_wastes/blackstone_lakes",
+-			"hearths:minecraft/nether_wastes/netherrack_lakes",
+-			"hearths:minecraft/nether_wastes/magma_lakes"
+-		],
+-		[
+-			"minecraft:spring_lava",
+-			"minecraft:brown_mushroom_normal",
+-			"minecraft:red_mushroom_normal",
+-			"hearths:minecraft/nether_wastes/fire"
+-		],
+-		[]
+-	],
+-	"spawn_costs": {},
+-	"spawners": {
+-		"ambient": [],
+-		"axolotls": [],
+-		"creature": [
+-			{
+-				"type": "minecraft:strider",
+-				"weight": 60,
+-				"minCount": 1,
+-				"maxCount": 2
+-			}
+-		],
+-		"misc": [],
+-		"monster": [
+-			{
+-				"type": "minecraft:ghast",
+-				"weight": 50,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:zombified_piglin",
+-				"weight": 100,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:magma_cube",
+-				"weight": 2,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:enderman",
+-				"weight": 1,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:piglin",
+-				"weight": 15,
+-				"minCount": 4,
+-				"maxCount": 4
+-			}
+-		],
+-		"underground_water_creature": [],
+-		"water_ambient": [],
+-		"water_creature": []
+-	}
+-}
+\ No newline at end of file
++  "attributes": {
++    "minecraft:audio/ambient_sounds": {
++      "additions": {
++        "sound": "minecraft:ambient.nether_wastes.additions",
++        "tick_chance": 0.0111
++      },
++      "loop": "minecraft:ambient.nether_wastes.loop",
++      "mood": {
++        "block_search_extent": 8,
++        "offset": 2.0,
++        "sound": "minecraft:ambient.nether_wastes.mood",
++        "tick_delay": 6000
++      }
++    },
++    "minecraft:audio/background_music": {
++      "default": {
++        "max_delay": 24000,
++        "min_delay": 12000,
++        "sound": "minecraft:music.nether.nether_wastes"
++      }
++    },
++    "minecraft:gameplay/natural_mob_spawns": {
++      "argument": {
++        "spawn_costs": {},
++        "spawns_by_category": {
++          "creature": [
++            {
++              "type": "minecraft:strider",
++              "count": {
++                "type": "minecraft:uniform",
++                "max_inclusive": 2,
++                "min_inclusive": 1
++              },
++              "weight": 60
++            }
++          ],
++          "monster": [
++            {
++              "type": "minecraft:ghast",
++              "count": 4,
++              "weight": 50
++            },
++            {
++              "type": "minecraft:zombified_piglin",
++              "count": 4,
++              "weight": 100
++            },
++            {
++              "type": "minecraft:magma_cube",
++              "count": 4,
++              "weight": 2
++            },
++            {
++              "type": "minecraft:enderman",
++              "count": 4,
++              "weight": 1
++            },
++            {
++              "type": "minecraft:piglin",
++              "count": 4,
++              "weight": 15
++            }
++          ]
++        }
++      },
++      "modifier": "overlay"
++    },
++    "minecraft:visual/fog_color": "#330808"
++  },
++  "carvers": "minecraft:nether_cave",
++  "downfall": 0.0,
++  "effects": {
++    "water_color": "#3f76e4"
++  },
++  "features": [
++    [],
++    [],
++    [],
++    [],
++    [],
++    [],
++    [
++      "hearths:minecraft/nether_wastes/ceiling_pillars",
++      "hearths:minecraft/nether_wastes/surface_pillars"
++    ],
++    [
++      "minecraft:spring_open",
++      "minecraft:glowstone_extra",
++      "minecraft:glowstone",
++      "minecraft:brown_mushroom_nether",
++      "minecraft:red_mushroom_nether",
++      "minecraft:ore_magma",
++      "minecraft:spring_closed",
++      "minecraft:ore_gravel_nether",
++      "minecraft:ore_blackstone",
++      "minecraft:ore_gold_nether",
++      "minecraft:ore_quartz_nether",
++      "minecraft:ore_ancient_debris_large",
++      "minecraft:ore_debris_small"
++    ],
++    [
++      "hearths:minecraft/nether_wastes/blackstone_lakes",
++      "hearths:minecraft/nether_wastes/netherrack_lakes",
++      "hearths:minecraft/nether_wastes/magma_lakes"
++    ],
++    [
++      "minecraft:spring_lava",
++      "minecraft:brown_mushroom_normal",
++      "minecraft:red_mushroom_normal",
++      "hearths:minecraft/nether_wastes/fire"
++    ],
++    []
++  ],
++  "has_precipitation": false,
++  "temperature": 2.0
++}
+diff --git a/data/minecraft/worldgen/biome/warped_forest.json b/data/minecraft/worldgen/biome/warped_forest.json
+index dc1b254..fefb0bb 100644
+--- a/data/minecraft/worldgen/biome/warped_forest.json
++++ b/data/minecraft/worldgen/biome/warped_forest.json
+@@ -1,104 +1,111 @@
+ {
+-	"temperature": 2,
+-	"downfall": 0,
+-	"has_precipitation": false,
+-	"effects": {
+-		"sky_color": 7254527,
+-		"fog_color": 1705242,
+-		"water_color": 4159204,
+-		"water_fog_color": 329011,
+-		"ambient_sound": "minecraft:ambient.warped_forest.loop",
+-		"mood_sound": {
+-			"sound": "minecraft:ambient.warped_forest.mood",
+-			"tick_delay": 6000,
+-			"block_search_extent": 8,
+-			"offset": 2
+-		},
+-		"additions_sound": {
+-			"sound": "minecraft:ambient.warped_forest.additions",
+-			"tick_chance": 0.0111
+-		},
+-		"music": {
+-			"sound": "minecraft:music.nether.warped_forest",
+-			"min_delay": 12000,
+-			"max_delay": 24000,
+-			"replace_current_music": false
+-		},
+-		"particle": {
+-			"options": {
+-				"type": "minecraft:warped_spore"
+-			},
+-			"probability": 0.01428
+-		}
+-	},
+-	"carvers": {
+-		"air": "minecraft:nether_cave"
+-	},
+-	"features": [
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[
+-			"minecraft:spring_open",
+-			"minecraft:patch_fire",
+-			"minecraft:patch_soul_fire",
+-			"minecraft:glowstone_extra",
+-			"minecraft:glowstone",
+-			"minecraft:ore_magma",
+-			"minecraft:spring_closed",
+-			"minecraft:ore_gravel_nether",
+-			"minecraft:ore_blackstone",
+-			"minecraft:ore_gold_nether",
+-			"minecraft:ore_quartz_nether",
+-			"minecraft:ore_ancient_debris_large",
+-			"minecraft:ore_debris_small"
+-		],
+-		[],
+-		[
+-			"minecraft:spring_lava",
+-			"minecraft:brown_mushroom_normal",
+-			"minecraft:red_mushroom_normal",
++  "attributes": {
++    "minecraft:audio/ambient_sounds": {
++      "additions": {
++        "sound": "minecraft:ambient.warped_forest.additions",
++        "tick_chance": 0.0111
++      },
++      "loop": "minecraft:ambient.warped_forest.loop",
++      "mood": {
++        "block_search_extent": 8,
++        "offset": 2.0,
++        "sound": "minecraft:ambient.warped_forest.mood",
++        "tick_delay": 6000
++      }
++    },
++    "minecraft:audio/background_music": {
++      "default": {
++        "max_delay": 24000,
++        "min_delay": 12000,
++        "sound": "minecraft:music.nether.warped_forest"
++      }
++    },
++    "minecraft:gameplay/natural_mob_spawns": {
++      "argument": {
++        "spawn_costs": {
++          "minecraft:enderman": {
++            "charge": 1.0,
++            "energy_budget": 0.12
++          }
++        },
++        "spawns_by_category": {
++          "creature": [
++            {
++              "type": "minecraft:strider",
++              "count": {
++                "type": "minecraft:uniform",
++                "max_inclusive": 2,
++                "min_inclusive": 1
++              },
++              "weight": 60
++            }
++          ],
++          "monster": [
++            {
++              "type": "minecraft:enderman",
++              "count": 4,
++              "weight": 1
++            }
++          ]
++        }
++      },
++      "modifier": "overlay"
++    },
++    "minecraft:visual/ambient_particles": {
++      "argument": [
++        {
++          "particle": {
++            "type": "minecraft:warped_spore"
++          },
++          "probability": 0.01428
++        }
++      ],
++      "modifier": "append"
++    },
++    "minecraft:visual/fog_color": "#1a051a"
++  },
++  "carvers": "minecraft:nether_cave",
++  "downfall": 0.0,
++  "effects": {
++    "water_color": "#3f76e4"
++  },
++  "features": [
++    [],
++    [],
++    [],
++    [],
++    [],
++    [],
++    [],
++    [
++      "minecraft:spring_open",
++      "minecraft:patch_fire",
++      "minecraft:patch_soul_fire",
++      "minecraft:glowstone_extra",
++      "minecraft:glowstone",
++      "minecraft:ore_magma",
++      "minecraft:spring_closed",
++      "minecraft:ore_gravel_nether",
++      "minecraft:ore_blackstone",
++      "minecraft:ore_gold_nether",
++      "minecraft:ore_quartz_nether",
++      "minecraft:ore_ancient_debris_large",
++      "minecraft:ore_debris_small"
++    ],
++    [],
++    [
++      "minecraft:spring_lava",
++      "minecraft:brown_mushroom_normal",
++      "minecraft:red_mushroom_normal",
+       "hearths:minecraft/warped_forest/tall_fungi",
+-			"minecraft:warped_fungi",
++      "minecraft:warped_fungi",
+       "hearths:minecraft/warped_forest/rocks",
+-			"hearths:minecraft/warped_forest/stems",
+-			"hearths:minecraft/warped_forest/vegetation",
+-			"minecraft:nether_sprouts",
+-			"minecraft:twisting_vines"
+-		]
+-	],
+-	"spawn_costs": {
+-		"minecraft:enderman": {
+-			"energy_budget": 0.12,
+-			"charge": 1
+-		}
+-	},
+-	"spawners": {
+-		"ambient": [],
+-		"axolotls": [],
+-		"creature": [
+-			{
+-				"type": "minecraft:strider",
+-				"weight": 60,
+-				"minCount": 1,
+-				"maxCount": 2
+-			}
+-		],
+-		"misc": [],
+-		"monster": [
+-			{
+-				"type": "minecraft:enderman",
+-				"weight": 1,
+-				"minCount": 4,
+-				"maxCount": 4
+-			}
+-		],
+-		"underground_water_creature": [],
+-		"water_ambient": [],
+-		"water_creature": []
+-	}
+-}
+\ No newline at end of file
++      "hearths:minecraft/warped_forest/stems",
++      "hearths:minecraft/warped_forest/vegetation",
++      "minecraft:nether_sprouts",
++      "minecraft:twisting_vines"
++    ]
++  ],
++  "has_precipitation": false,
++  "temperature": 2.0
++}
+diff --git a/f41/data/hearths/worldgen/configured_feature/blackstone_disk.json a/f41/data/hearths/worldgen/configured_feature/blackstone_disk.json
+deleted file mode 100644
+index 6d8b84c..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/blackstone_disk.json
++++ /dev/null
+@@ -1,24 +0,0 @@
+-{
+-  "type": "minecraft:disk",
+-  "config": {
+-    "state_provider": {
+-      "fallback": {
+-        "type": "minecraft:simple_state_provider",
+-        "state": {
+-          "Name": "minecraft:blackstone"
+-        }
+-      },
+-      "rules": []
+-    },
+-    "target": {
+-      "type": "minecraft:matching_block_tag",
+-      "tag": "minecraft:base_stone_nether"
+-    },
+-    "radius": {
+-      "type": "minecraft:biased_to_bottom",
+-      "min_inclusive": 2,
+-      "max_inclusive": 7
+-    },
+-    "half_height": 2
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/configured_feature/enormous_netherrack_pillar.json a/f41/data/hearths/worldgen/configured_feature/enormous_netherrack_pillar.json
+deleted file mode 100644
+index 382c6e1..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/enormous_netherrack_pillar.json
++++ /dev/null
+@@ -1,62 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 128,
+-    "xz_spread": 2,
+-    "y_spread": 32,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "min_inclusive": 0,
+-            "max_inclusive": 1
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:netherrack"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "up",
+-                "allowed_placement": {
+-                  "type": "minecraft:true"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:uniform",
+-                      "min_inclusive": 2,
+-                      "max_inclusive": 4
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:netherrack"
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/configured_feature/large_ceiling_netherrack_pillar.json a/f41/data/hearths/worldgen/configured_feature/large_ceiling_netherrack_pillar.json
+deleted file mode 100644
+index 621a394..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/large_ceiling_netherrack_pillar.json
++++ /dev/null
+@@ -1,48 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 64,
+-    "xz_spread": 1,
+-    "y_spread": 14,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "ceiling",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "min_inclusive": 0,
+-            "max_inclusive": 1
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:netherrack"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:simple_block",
+-              "config": {
+-                "to_place": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:netherrack"
+-                  }
+-                }
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/configured_feature/large_netherrack_pillar.json a/f41/data/hearths/worldgen/configured_feature/large_netherrack_pillar.json
+deleted file mode 100644
+index 9ca9d58..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/large_netherrack_pillar.json
++++ /dev/null
+@@ -1,62 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 32,
+-    "xz_spread": 1,
+-    "y_spread": 12,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "min_inclusive": 0,
+-            "max_inclusive": 1
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:netherrack"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "up",
+-                "allowed_placement": {
+-                  "type": "minecraft:true"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:uniform",
+-                      "min_inclusive": 1,
+-                      "max_inclusive": 3
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:netherrack"
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/configured_feature/large_netherrack_pillar_lava.json a/f41/data/hearths/worldgen/configured_feature/large_netherrack_pillar_lava.json
+deleted file mode 100644
+index 0e939e8..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/large_netherrack_pillar_lava.json
++++ /dev/null
+@@ -1,48 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 64,
+-    "xz_spread": 1,
+-    "y_spread": 10,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "min_inclusive": 0,
+-            "max_inclusive": 1
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:grass_block"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:simple_block",
+-              "config": {
+-                "to_place": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:netherrack"
+-                  }
+-                }
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/configured_feature/medium_blackstone_pillar.json a/f41/data/hearths/worldgen/configured_feature/medium_blackstone_pillar.json
+deleted file mode 100644
+index 9ffa995..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/medium_blackstone_pillar.json
++++ /dev/null
+@@ -1,62 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 8,
+-    "xz_spread": 0,
+-    "y_spread": 12,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 2,
+-          "vertical_range": 3,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 1,
+-          "vegetation_chance": 1,
+-          "xz_radius": {
+-            "type": "minecraft:biased_to_bottom",
+-            "min_inclusive": 0,
+-            "max_inclusive": 1
+-          },
+-          "replaceable": "#minecraft:base_stone_nether",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:blackstone"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "up",
+-                "allowed_placement": {
+-                  "type": "minecraft:true"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "min_inclusive": 2,
+-                      "max_inclusive": 4
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:blackstone"
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/configured_feature/nether_rock.json a/f41/data/hearths/worldgen/configured_feature/nether_rock.json
+deleted file mode 100644
+index 2ec5f62..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/nether_rock.json
++++ /dev/null
+@@ -1,44 +0,0 @@
+-{
+-  "type": "minecraft:random_patch",
+-  "config": {
+-    "tries": 2,
+-    "xz_spread": 0,
+-    "y_spread": 0,
+-    "feature": {
+-      "feature": {
+-        "type": "minecraft:vegetation_patch",
+-        "config": {
+-          "surface": "floor",
+-          "depth": 1,
+-          "vertical_range": 2,
+-          "extra_bottom_block_chance": 0,
+-          "extra_edge_column_chance": 0,
+-          "vegetation_chance": 0.5,
+-          "xz_radius": 1,
+-          "replaceable": "#minecraft:nylium",
+-          "ground_state": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:blackstone"
+-            }
+-          },
+-          "vegetation_feature": {
+-            "feature": {
+-              "type": "minecraft:simple_block",
+-              "config": {
+-                "to_place": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:blackstone"
+-                  }
+-                }
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      },
+-      "placement": []
+-    }
+-  }
+-}
+diff --git a/f41/data/hearths/worldgen/configured_feature/small_netherrack_pillar.json a/f41/data/hearths/worldgen/configured_feature/small_netherrack_pillar.json
+deleted file mode 100644
+index 265c74c..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/small_netherrack_pillar.json
++++ /dev/null
+@@ -1,62 +0,0 @@
+-{
+-	"type": "minecraft:random_patch",
+-	"config": {
+-		"tries": 8,
+-		"xz_spread": 0,
+-		"y_spread": 6,
+-		"feature": {
+-			"feature": {
+-				"type": "minecraft:vegetation_patch",
+-				"config": {
+-					"surface": "floor",
+-					"depth": 2,
+-					"vertical_range": 3,
+-					"extra_bottom_block_chance": 0,
+-					"extra_edge_column_chance": 1,
+-					"vegetation_chance": 1,
+-					"xz_radius": {
+-						"type": "minecraft:biased_to_bottom",
+-						"min_inclusive": 1,
+-						"max_inclusive": 2
+-					},
+-					"replaceable": "#minecraft:base_stone_nether",
+-					"ground_state": {
+-						"type": "minecraft:simple_state_provider",
+-						"state": {
+-							"Name": "minecraft:netherrack"
+-						}
+-					},
+-					"vegetation_feature": {
+-						"feature": {
+-							"type": "minecraft:block_column",
+-							"config": {
+-								"direction": "up",
+-								"allowed_placement": {
+-									"type": "minecraft:true"
+-								},
+-								"prioritize_tip": false,
+-								"layers": [
+-									{
+-										"height": {
+-											"type": "minecraft:uniform",
+-											"min_inclusive": 1,
+-											"max_inclusive": 2
+-										},
+-										"provider": {
+-											"type": "minecraft:simple_state_provider",
+-											"state": {
+-												"Name": "minecraft:netherrack"
+-											}
+-										}
+-									}
+-								]
+-							}
+-						},
+-						"placement": []
+-					}
+-				}
+-			},
+-			"placement": []
+-		}
+-	}
+-}
+diff --git a/f41/data/hearths/worldgen/configured_feature/tall_crimson_fungus.json a/f41/data/hearths/worldgen/configured_feature/tall_crimson_fungus.json
+deleted file mode 100644
+index 27dabf2..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/tall_crimson_fungus.json
++++ /dev/null
+@@ -1,131 +0,0 @@
+-{
+-  "type": "minecraft:tree",
+-  "config": {
+-    "ignore_vines": true,
+-    "force_dirt": false,
+-    "minimum_size": {
+-      "type": "minecraft:two_layers_feature_size",
+-      "limit": 2,
+-      "lower_size": 0,
+-      "upper_size": 2
+-    },
+-    "dirt_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:crimson_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "trunk_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:crimson_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "foliage_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:nether_wart_block"
+-      }
+-    },
+-    "root_placer": {
+-      "type": "minecraft:mangrove_root_placer",
+-      "root_provider": {
+-        "type": "minecraft:simple_state_provider",
+-        "state": {
+-          "Name": "minecraft:crimson_stem",
+-          "Properties": {
+-            "axis": "y"
+-          }
+-        }
+-      },
+-      "trunk_offset_y": {
+-        "type": "minecraft:uniform",
+-        "min_inclusive": 2,
+-        "max_inclusive": 5
+-      },
+-      "mangrove_root_placement": {
+-        "max_root_width": 9,
+-        "max_root_length": 17,
+-        "random_skew_chance": 0.2,
+-        "can_grow_through": "#minecraft:mangrove_roots_can_grow_through",
+-        "muddy_roots_in": [
+-          "minecraft:lava"
+-        ],
+-        "muddy_roots_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:crimson_stem",
+-            "Properties": {
+-              "axis": "y"
+-            }
+-          }
+-        }
+-      }
+-    },
+-    "trunk_placer": {
+-      "type": "minecraft:straight_trunk_placer",
+-      "base_height": 3,
+-      "height_rand_a": 2,
+-      "height_rand_b": 5
+-    },
+-    "foliage_placer": {
+-      "type": "minecraft:random_spread_foliage_placer",
+-      "radius": 3,
+-      "offset": 0,
+-      "foliage_height": 3,
+-      "leaf_placement_attempts": 75
+-    },
+-    "decorators": [
+-      {
+-        "type": "minecraft:attached_to_leaves",
+-        "probability": 0.14,
+-        "exclusion_radius_xz": 1,
+-        "exclusion_radius_y": 0,
+-        "required_empty_blocks": 2,
+-        "block_provider": {
+-          "type": "minecraft:randomized_int_state_provider",
+-          "property": "age",
+-          "values": {
+-            "type": "minecraft:uniform",
+-            "min_inclusive": 0,
+-            "max_inclusive": 4
+-          },
+-          "source": {
+-            "type": "minecraft:simple_state_provider",
+-            "state": {
+-              "Name": "minecraft:weeping_vines",
+-              "Properties": {
+-                "age": "7"
+-              }
+-            }
+-          }
+-        },
+-        "directions": [
+-          "down"
+-        ]
+-      },
+-      {
+-        "type": "minecraft:attached_to_leaves",
+-        "probability": 0.1,
+-        "exclusion_radius_xz": 1,
+-        "exclusion_radius_y": 0,
+-        "required_empty_blocks": 1,
+-        "block_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:shroomlight"
+-          }
+-        },
+-        "directions": [
+-          "down"
+-        ]
+-      }
+-    ]
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/configured_feature/tall_warped_fungus.json a/f41/data/hearths/worldgen/configured_feature/tall_warped_fungus.json
+deleted file mode 100644
+index 087ce2c..0000000
+--- a/f41/data/hearths/worldgen/configured_feature/tall_warped_fungus.json
++++ /dev/null
+@@ -1,103 +0,0 @@
+-{
+-  "type": "minecraft:tree",
+-  "config": {
+-    "ignore_vines": true,
+-    "force_dirt": false,
+-    "minimum_size": {
+-      "type": "minecraft:two_layers_feature_size",
+-      "limit": 2,
+-      "lower_size": 0,
+-      "upper_size": 2
+-    },
+-    "dirt_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:warped_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "trunk_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:warped_stem",
+-        "Properties": {
+-          "axis": "y"
+-        }
+-      }
+-    },
+-    "foliage_provider": {
+-      "type": "minecraft:simple_state_provider",
+-      "state": {
+-        "Name": "minecraft:warped_wart_block"
+-      }
+-    },
+-    "root_placer": {
+-      "type": "minecraft:mangrove_root_placer",
+-      "root_provider": {
+-        "type": "minecraft:simple_state_provider",
+-        "state": {
+-          "Name": "minecraft:warped_stem",
+-          "Properties": {
+-            "axis": "y"
+-          }
+-        }
+-      },
+-      "trunk_offset_y": {
+-        "type": "minecraft:uniform",
+-        "min_inclusive": 2,
+-        "max_inclusive": 5
+-      },
+-      "mangrove_root_placement": {
+-        "max_root_width": 9,
+-        "max_root_length": 17,
+-        "random_skew_chance": 0.2,
+-        "can_grow_through": "#minecraft:mangrove_roots_can_grow_through",
+-        "muddy_roots_in": [
+-          "minecraft:lava"
+-        ],
+-        "muddy_roots_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:warped_stem",
+-            "Properties": {
+-              "axis": "y"
+-            }
+-          }
+-        }
+-      }
+-    },
+-    "trunk_placer": {
+-      "type": "minecraft:straight_trunk_placer",
+-      "base_height": 3,
+-      "height_rand_a": 2,
+-      "height_rand_b": 5
+-    },
+-    "foliage_placer": {
+-      "type": "minecraft:random_spread_foliage_placer",
+-      "radius": 3,
+-      "offset": 0,
+-      "foliage_height": 3,
+-      "leaf_placement_attempts": 75
+-    },
+-    "decorators": [
+-      {
+-        "type": "minecraft:attached_to_leaves",
+-        "probability": 0.1,
+-        "exclusion_radius_xz": 1,
+-        "exclusion_radius_y": 0,
+-        "required_empty_blocks": 1,
+-        "block_provider": {
+-          "type": "minecraft:simple_state_provider",
+-          "state": {
+-            "Name": "minecraft:shroomlight"
+-          }
+-        },
+-        "directions": [
+-          "down"
+-        ]
+-      }
+-    ]
+-  }
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/stems.json a/f41/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/stems.json
+deleted file mode 100644
+index 9373154..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/crimson_forest/stems.json
++++ /dev/null
+@@ -1,132 +0,0 @@
+-{
+-  "feature": {
+-    "type": "minecraft:random_selector",
+-    "config": {
+-      "features": [
+-        {
+-          "chance": 0.25,
+-          "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "north",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "min_inclusive": 3,
+-                      "max_inclusive": 6
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:crimson_stem",
+-                        "Properties": {
+-                          "axis": "z"
+-                        }
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        },
+-        {
+-          "chance": 0.25,
+-          "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "west",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "min_inclusive": 3,
+-                      "max_inclusive": 6
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:crimson_stem",
+-                        "Properties": {
+-                          "axis": "x"
+-                        }
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      ],
+-      "default": {
+-        "feature": {
+-          "type": "minecraft:block_column",
+-          "config": {
+-            "direction": "up",
+-            "allowed_placement": {
+-              "type": "minecraft:matching_blocks",
+-              "blocks": "minecraft:air"
+-            },
+-            "prioritize_tip": false,
+-            "layers": [
+-              {
+-                "height": {
+-                  "type": "minecraft:biased_to_bottom",
+-                  "min_inclusive": 1,
+-                  "max_inclusive": 5
+-                },
+-                "provider": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:crimson_stem",
+-                    "Properties": {
+-                      "axis": "y"
+-                    }
+-                  }
+-                }
+-              }
+-            ]
+-          }
+-        },
+-        "placement": []
+-      }
+-    }
+-  },
+-  "placement": [
+-    {
+-      "type": "minecraft:count_on_every_layer",
+-      "count": 1
+-    },
+-    {
+-      "type": "minecraft:biome"
+-    },
+-    {
+-      "type": "minecraft:block_predicate_filter",
+-      "predicate": {
+-        "type": "minecraft:matching_blocks",
+-        "offset": [
+-          0,
+-          -1,
+-          0
+-        ],
+-        "blocks": "#minecraft:nylium"
+-      }
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/blackstone_lakes.json a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/blackstone_lakes.json
+deleted file mode 100644
+index 2ad6f3d..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/blackstone_lakes.json
++++ /dev/null
+@@ -1,59 +0,0 @@
+-{
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 12,
+-			"xz_spread": 8,
+-			"y_spread": 1,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:disk",
+-					"config": {
+-						"state_provider": {
+-							"fallback": {
+-								"type": "minecraft:simple_state_provider",
+-								"state": {
+-									"Name": "minecraft:blackstone"
+-								}
+-							},
+-							"rules": []
+-						},
+-						"target": {
+-							"type": "minecraft:matching_block_tag",
+-							"tag": "minecraft:base_stone_nether"
+-						},
+-						"radius": {
+-							"type": "minecraft:biased_to_bottom",
+-							"min_inclusive": 2,
+-							"max_inclusive": 5
+-						},
+-						"half_height": 1
+-					}
+-				},
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 3
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					1,
+-					0
+-				],
+-				"blocks": "minecraft:air"
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 5
+-		}
+-	]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/ceiling_pillars.json a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/ceiling_pillars.json
+deleted file mode 100644
+index 91d7e7a..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/ceiling_pillars.json
++++ /dev/null
+@@ -1,46 +0,0 @@
+-{
+-	"feature": {
+-		"type": "minecraft:random_selector",
+-		"config": {
+-			"features": [],
+-			"default": {
+-				"feature": "hearths:large_ceiling_netherrack_pillar",
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": {
+-				"type": "minecraft:uniform",
+-				"min_inclusive": 3,
+-				"max_inclusive": 5
+-			}
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:all_of",
+-				"predicates": [
+-					{
+-						"type": "minecraft:matching_blocks",
+-						"offset": [
+-							0,
+-							0,
+-							0
+-						],
+-						"blocks": "minecraft:air"
+-					}
+-				]
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 3
+-		}
+-	]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/fire.json a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/fire.json
+deleted file mode 100644
+index a33732f..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/fire.json
++++ /dev/null
+@@ -1,79 +0,0 @@
+-{
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 32,
+-			"xz_spread": 6,
+-			"y_spread": 2,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:simple_block",
+-					"config": {
+-						"to_place": {
+-							"type": "minecraft:simple_state_provider",
+-							"state": {
+-								"Name": "minecraft:fire",
+-								"Properties": {
+-									"age": "0",
+-									"east": "false",
+-									"north": "false",
+-									"south": "false",
+-									"up": "false",
+-									"west": "false"
+-								}
+-							}
+-						}
+-					}
+-				},
+-				"placement": [
+-					{
+-						"type": "minecraft:block_predicate_filter",
+-						"predicate": {
+-							"type": "minecraft:all_of",
+-							"predicates": [
+-								{
+-									"type": "minecraft:matching_blocks",
+-									"blocks": "minecraft:air"
+-								},
+-								{
+-									"type": "minecraft:matching_blocks",
+-									"offset": [
+-										0,
+-										-1,
+-										0
+-									],
+-									"blocks": "minecraft:netherrack"
+-								}
+-							]
+-						}
+-					}
+-				]
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": {
+-				"type": "minecraft:uniform",
+-				"min_inclusive": 9,
+-				"max_inclusive": 12
+-			}
+-		},
+-		{
+-			"type": "minecraft:height_range",
+-			"height": {
+-				"type": "minecraft:uniform",
+-				"min_inclusive": {
+-					"above_bottom": 4
+-				},
+-				"max_inclusive": {
+-					"below_top": 4
+-				}
+-			}
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		}
+-	]
+-}
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/magma_lakes.json a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/magma_lakes.json
+deleted file mode 100644
+index 59f181f..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/magma_lakes.json
++++ /dev/null
+@@ -1,59 +0,0 @@
+-{
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 8,
+-			"xz_spread": 3,
+-			"y_spread": 1,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:disk",
+-					"config": {
+-						"state_provider": {
+-							"fallback": {
+-								"type": "minecraft:simple_state_provider",
+-								"state": {
+-									"Name": "minecraft:magma_block"
+-								}
+-							},
+-							"rules": []
+-						},
+-						"target": {
+-							"type": "minecraft:matching_block_tag",
+-							"tag": "minecraft:base_stone_nether"
+-						},
+-						"radius": {
+-							"type": "minecraft:biased_to_bottom",
+-							"min_inclusive": 1,
+-							"max_inclusive": 3
+-						},
+-						"half_height": 1
+-					}
+-				},
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 3
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					1,
+-					0
+-				],
+-				"blocks": "minecraft:air"
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 21
+-		}
+-	]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/netherrack_lakes.json a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/netherrack_lakes.json
+deleted file mode 100644
+index 45103e8..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/netherrack_lakes.json
++++ /dev/null
+@@ -1,59 +0,0 @@
+-{
+-	"feature": {
+-		"type": "minecraft:random_patch",
+-		"config": {
+-			"tries": 12,
+-			"xz_spread": 8,
+-			"y_spread": 1,
+-			"feature": {
+-				"feature": {
+-					"type": "minecraft:disk",
+-					"config": {
+-						"state_provider": {
+-							"fallback": {
+-								"type": "minecraft:simple_state_provider",
+-								"state": {
+-									"Name": "minecraft:netherrack"
+-								}
+-							},
+-							"rules": []
+-						},
+-						"target": {
+-							"type": "minecraft:matching_block_tag",
+-							"tag": "minecraft:base_stone_nether"
+-						},
+-						"radius": {
+-							"type": "minecraft:biased_to_bottom",
+-							"min_inclusive": 2,
+-							"max_inclusive": 5
+-						},
+-						"half_height": 1
+-					}
+-				},
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 2
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					1,
+-					0
+-				],
+-				"blocks": "minecraft:air"
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 3
+-		}
+-	]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/surface_pillars.json a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/surface_pillars.json
+deleted file mode 100644
+index 9e511bb..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/nether_wastes/surface_pillars.json
++++ /dev/null
+@@ -1,77 +0,0 @@
+-{
+-	"feature": {
+-		"type": "minecraft:random_selector",
+-		"config": {
+-			"features": [
+-				{
+-					"chance": 0.5,
+-					"feature": {
+-						"feature": "hearths:large_netherrack_pillar",
+-						"placement": []
+-					}
+-				},
+-				{
+-					"chance": 0.2,
+-					"feature": {
+-						"feature": "hearths:medium_blackstone_pillar",
+-						"placement": []
+-					}
+-				},
+-				{
+-					"chance": 0.2,
+-					"feature": {
+-						"feature": "hearths:enormous_netherrack_pillar",
+-						"placement": []
+-					}
+-				}
+-			],
+-			"default": {
+-				"feature": "hearths:small_netherrack_pillar",
+-				"placement": []
+-			}
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": {
+-				"type": "minecraft:uniform",
+-				"min_inclusive": 1,
+-				"max_inclusive": 7
+-			}
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:all_of",
+-				"predicates": [
+-					{
+-						"type": "minecraft:matching_blocks",
+-						"offset": [
+-							0,
+-							0,
+-							0
+-						],
+-						"blocks": "minecraft:air"
+-					},
+-					{
+-						"type": "minecraft:matching_blocks",
+-						"offset": [
+-							0,
+-							-1,
+-							0
+-						],
+-						"blocks": "#minecraft:base_stone_nether"
+-					}
+-				]
+-			}
+-		},
+-		{
+-			"type": "minecraft:rarity_filter",
+-			"chance": 3
+-		}
+-	]
+-}
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/rocks.json a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/rocks.json
+deleted file mode 100644
+index 590eeea..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/rocks.json
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-	"feature": "hearths:nether_rock",
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 2
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		},
+-		{
+-			"type": "minecraft:block_predicate_filter",
+-			"predicate": {
+-				"type": "minecraft:matching_blocks",
+-				"offset": [
+-					0,
+-					-1,
+-					0
+-				],
+-				"blocks": "#minecraft:nylium"
+-			}
+-		},
+-    {
+-      "type": "minecraft:rarity_filter",
+-      "chance": 16
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/stems.json a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/stems.json
+deleted file mode 100644
+index b1bb021..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/stems.json
++++ /dev/null
+@@ -1,132 +0,0 @@
+-{
+-  "feature": {
+-    "type": "minecraft:random_selector",
+-    "config": {
+-      "features": [
+-        {
+-          "chance": 0.25,
+-          "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "north",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "min_inclusive": 3,
+-                      "max_inclusive": 6
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:warped_stem",
+-                        "Properties": {
+-                          "axis": "z"
+-                        }
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        },
+-        {
+-          "chance": 0.25,
+-          "feature": {
+-            "feature": {
+-              "type": "minecraft:block_column",
+-              "config": {
+-                "direction": "west",
+-                "allowed_placement": {
+-                  "type": "minecraft:matching_blocks",
+-                  "blocks": "minecraft:air"
+-                },
+-                "prioritize_tip": false,
+-                "layers": [
+-                  {
+-                    "height": {
+-                      "type": "minecraft:biased_to_bottom",
+-                      "min_inclusive": 3,
+-                      "max_inclusive": 6
+-                    },
+-                    "provider": {
+-                      "type": "minecraft:simple_state_provider",
+-                      "state": {
+-                        "Name": "minecraft:warped_stem",
+-                        "Properties": {
+-                          "axis": "x"
+-                        }
+-                      }
+-                    }
+-                  }
+-                ]
+-              }
+-            },
+-            "placement": []
+-          }
+-        }
+-      ],
+-      "default": {
+-        "feature": {
+-          "type": "minecraft:block_column",
+-          "config": {
+-            "direction": "up",
+-            "allowed_placement": {
+-              "type": "minecraft:matching_blocks",
+-              "blocks": "minecraft:air"
+-            },
+-            "prioritize_tip": false,
+-            "layers": [
+-              {
+-                "height": {
+-                  "type": "minecraft:biased_to_bottom",
+-                  "min_inclusive": 1,
+-                  "max_inclusive": 5
+-                },
+-                "provider": {
+-                  "type": "minecraft:simple_state_provider",
+-                  "state": {
+-                    "Name": "minecraft:warped_stem",
+-                    "Properties": {
+-                      "axis": "y"
+-                    }
+-                  }
+-                }
+-              }
+-            ]
+-          }
+-        },
+-        "placement": []
+-      }
+-    }
+-  },
+-  "placement": [
+-    {
+-      "type": "minecraft:count_on_every_layer",
+-      "count": 1
+-    },
+-    {
+-      "type": "minecraft:biome"
+-    },
+-    {
+-      "type": "minecraft:block_predicate_filter",
+-      "predicate": {
+-        "type": "minecraft:matching_blocks",
+-        "offset": [
+-          0,
+-          -1,
+-          0
+-        ],
+-        "blocks": "#minecraft:nylium"
+-      }
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/tall_fungi.json a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/tall_fungi.json
+deleted file mode 100644
+index 654a956..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/tall_fungi.json
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-  "feature": "hearths:tall_warped_fungus",
+-  "placement": [
+-    {
+-      "type": "minecraft:count_on_every_layer",
+-      "count": 4
+-    },
+-    {
+-      "type": "minecraft:biome"
+-    },
+-    {
+-      "type": "minecraft:block_predicate_filter",
+-      "predicate": {
+-        "type": "minecraft:matching_blocks",
+-        "offset": [
+-          0,
+-          -1,
+-          0
+-        ],
+-        "blocks": "#minecraft:nylium"
+-      }
+-    },
+-    {
+-      "type": "minecraft:rarity_filter",
+-      "chance": 8
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/vegetation.json a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/vegetation.json
+deleted file mode 100644
+index 290eba9..0000000
+--- a/f41/data/hearths/worldgen/placed_feature/minecraft/warped_forest/vegetation.json
++++ /dev/null
+@@ -1,47 +0,0 @@
+-{
+-	"feature": {
+-		"type": "minecraft:nether_forest_vegetation",
+-		"config": {
+-			"state_provider": {
+-				"type": "minecraft:weighted_state_provider",
+-				"entries": [
+-					{
+-						"weight": 85,
+-						"data": {
+-							"Name": "minecraft:warped_roots"
+-						}
+-					},
+-					{
+-						"weight": 1,
+-						"data": {
+-							"Name": "minecraft:crimson_roots"
+-						}
+-					},
+-					{
+-						"weight": 13,
+-						"data": {
+-							"Name": "minecraft:warped_fungus"
+-						}
+-					},
+-					{
+-						"weight": 1,
+-						"data": {
+-							"Name": "minecraft:crimson_fungus"
+-						}
+-					}
+-				]
+-			},
+-			"spread_width": 6,
+-			"spread_height": 3
+-		}
+-	},
+-	"placement": [
+-		{
+-			"type": "minecraft:count_on_every_layer",
+-			"count": 7
+-		},
+-		{
+-			"type": "minecraft:biome"
+-		}
+-	]
+-}
+\ No newline at end of file
+diff --git a/f61/data/minecraft/worldgen/biome/crimson_forest.json a/f61/data/minecraft/worldgen/biome/crimson_forest.json
+deleted file mode 100644
+index 36d5f4a..0000000
+--- a/f61/data/minecraft/worldgen/biome/crimson_forest.json
++++ /dev/null
+@@ -1,113 +0,0 @@
+-{
+-	"temperature": 2,
+-	"downfall": 0,
+-	"has_precipitation": false,
+-  "effects": {
+-    "additions_sound": {
+-      "sound": "minecraft:ambient.crimson_forest.additions",
+-      "tick_chance": 0.0111
+-    },
+-    "ambient_sound": "minecraft:ambient.crimson_forest.loop",
+-    "fog_color": 3343107,
+-    "mood_sound": {
+-      "block_search_extent": 8,
+-      "offset": 2,
+-      "sound": "minecraft:ambient.crimson_forest.mood",
+-      "tick_delay": 6000
+-    },
+-    "music": [
+-      {
+-        "data": {
+-          "max_delay": 24000,
+-          "min_delay": 12000,
+-          "replace_current_music": false,
+-          "sound": "minecraft:music.nether.crimson_forest"
+-        },
+-        "weight": 1
+-      }
+-    ],
+-    "music_volume": 1,
+-    "particle": {
+-      "options": {
+-        "type": "minecraft:crimson_spore"
+-      },
+-      "probability": 0.025
+-    },
+-    "sky_color": 7254527,
+-    "water_color": 4159204,
+-    "water_fog_color": 329011
+-  },
+-	"carvers": "minecraft:nether_cave",
+-	"features": [
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[
+-			"minecraft:spring_open",
+-			"minecraft:patch_fire",
+-			"minecraft:glowstone_extra",
+-			"minecraft:glowstone",
+-			"minecraft:ore_magma",
+-			"minecraft:spring_closed",
+-			"minecraft:ore_gravel_nether",
+-			"minecraft:ore_blackstone",
+-			"minecraft:ore_gold_nether",
+-			"minecraft:ore_quartz_nether",
+-			"minecraft:ore_ancient_debris_large",
+-			"minecraft:ore_debris_small"
+-		],
+-		[],
+-		[
+-			"minecraft:spring_lava",
+-			"minecraft:brown_mushroom_normal",
+-			"minecraft:red_mushroom_normal",
+-			"minecraft:weeping_vines",
+-      "hearths:minecraft/crimson_forest/tall_fungi",
+-			"minecraft:crimson_fungi",
+-      "hearths:minecraft/crimson_forest/rocks",
+-			"hearths:minecraft/crimson_forest/stems",
+-			"hearths:minecraft/crimson_forest/vegetation"
+-		]
+-	],
+-	"spawn_costs": {},
+-	"spawners": {
+-		"ambient": [],
+-		"axolotls": [],
+-		"creature": [
+-			{
+-				"type": "minecraft:strider",
+-				"weight": 60,
+-				"minCount": 1,
+-				"maxCount": 2
+-			}
+-		],
+-		"misc": [],
+-		"monster": [
+-			{
+-				"type": "minecraft:zombified_piglin",
+-				"weight": 1,
+-				"minCount": 2,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:hoglin",
+-				"weight": 9,
+-				"minCount": 3,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:piglin",
+-				"weight": 5,
+-				"minCount": 3,
+-				"maxCount": 4
+-			}
+-		],
+-		"underground_water_creature": [],
+-		"water_ambient": [],
+-		"water_creature": []
+-	}
+-}
+\ No newline at end of file
+diff --git a/f61/data/minecraft/worldgen/biome/nether_wastes.json a/f61/data/minecraft/worldgen/biome/nether_wastes.json
+deleted file mode 100644
+index 36afa93..0000000
+--- a/f61/data/minecraft/worldgen/biome/nether_wastes.json
++++ /dev/null
+@@ -1,123 +0,0 @@
+-{
+-	"temperature": 2,
+-	"downfall": 0,
+-	"has_precipitation": false,
+-  "effects": {
+-    "additions_sound": {
+-      "sound": "minecraft:ambient.nether_wastes.additions",
+-      "tick_chance": 0.0111
+-    },
+-    "ambient_sound": "minecraft:ambient.nether_wastes.loop",
+-    "fog_color": 3344392,
+-    "mood_sound": {
+-      "block_search_extent": 8,
+-      "offset": 2,
+-      "sound": "minecraft:ambient.nether_wastes.mood",
+-      "tick_delay": 6000
+-    },
+-    "music": [
+-      {
+-        "data": {
+-          "max_delay": 24000,
+-          "min_delay": 12000,
+-          "replace_current_music": false,
+-          "sound": "minecraft:music.nether.nether_wastes"
+-        },
+-        "weight": 1
+-      }
+-    ],
+-    "music_volume": 1,
+-    "sky_color": 7254527,
+-    "water_color": 4159204,
+-    "water_fog_color": 329011
+-  },
+-	"carvers": "minecraft:nether_cave",
+-	"features": [
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[
+-			"hearths:minecraft/nether_wastes/ceiling_pillars",
+-			"hearths:minecraft/nether_wastes/surface_pillars"
+-		],
+-		[
+-			"minecraft:spring_open",
+-			"minecraft:glowstone_extra",
+-			"minecraft:glowstone",
+-			"minecraft:brown_mushroom_nether",
+-			"minecraft:red_mushroom_nether",
+-			"minecraft:ore_magma",
+-			"minecraft:spring_closed",
+-			"minecraft:ore_gravel_nether",
+-			"minecraft:ore_blackstone",
+-			"minecraft:ore_gold_nether",
+-			"minecraft:ore_quartz_nether",
+-			"minecraft:ore_ancient_debris_large",
+-			"minecraft:ore_debris_small"
+-		],
+-		[
+-			"hearths:minecraft/nether_wastes/blackstone_lakes",
+-			"hearths:minecraft/nether_wastes/netherrack_lakes",
+-			"hearths:minecraft/nether_wastes/magma_lakes"
+-		],
+-		[
+-			"minecraft:spring_lava",
+-			"minecraft:brown_mushroom_normal",
+-			"minecraft:red_mushroom_normal",
+-			"hearths:minecraft/nether_wastes/fire"
+-		],
+-		[]
+-	],
+-	"spawn_costs": {},
+-	"spawners": {
+-		"ambient": [],
+-		"axolotls": [],
+-		"creature": [
+-			{
+-				"type": "minecraft:strider",
+-				"weight": 60,
+-				"minCount": 1,
+-				"maxCount": 2
+-			}
+-		],
+-		"misc": [],
+-		"monster": [
+-			{
+-				"type": "minecraft:ghast",
+-				"weight": 50,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:zombified_piglin",
+-				"weight": 100,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:magma_cube",
+-				"weight": 2,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:enderman",
+-				"weight": 1,
+-				"minCount": 4,
+-				"maxCount": 4
+-			},
+-			{
+-				"type": "minecraft:piglin",
+-				"weight": 15,
+-				"minCount": 4,
+-				"maxCount": 4
+-			}
+-		],
+-		"underground_water_creature": [],
+-		"water_ambient": [],
+-		"water_creature": []
+-	}
+-}
+\ No newline at end of file
+diff --git a/f61/data/minecraft/worldgen/biome/warped_forest.json a/f61/data/minecraft/worldgen/biome/warped_forest.json
+deleted file mode 100644
+index 8bebfea..0000000
+--- a/f61/data/minecraft/worldgen/biome/warped_forest.json
++++ /dev/null
+@@ -1,108 +0,0 @@
+-{
+-	"temperature": 2,
+-	"downfall": 0,
+-	"has_precipitation": false,
+-  "effects": {
+-    "additions_sound": {
+-      "sound": "minecraft:ambient.warped_forest.additions",
+-      "tick_chance": 0.0111
+-    },
+-    "ambient_sound": "minecraft:ambient.warped_forest.loop",
+-    "fog_color": 1705242,
+-    "mood_sound": {
+-      "block_search_extent": 8,
+-      "offset": 2,
+-      "sound": "minecraft:ambient.warped_forest.mood",
+-      "tick_delay": 6000
+-    },
+-    "music": [
+-      {
+-        "data": {
+-          "max_delay": 24000,
+-          "min_delay": 12000,
+-          "replace_current_music": false,
+-          "sound": "minecraft:music.nether.warped_forest"
+-        },
+-        "weight": 1
+-      }
+-    ],
+-    "music_volume": 1,
+-    "particle": {
+-      "options": {
+-        "type": "minecraft:warped_spore"
+-      },
+-      "probability": 0.01428
+-    },
+-    "sky_color": 7254527,
+-    "water_color": 4159204,
+-    "water_fog_color": 329011
+-  },
+-	"carvers": "minecraft:nether_cave",
+-	"features": [
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[],
+-		[
+-			"minecraft:spring_open",
+-			"minecraft:patch_fire",
+-			"minecraft:patch_soul_fire",
+-			"minecraft:glowstone_extra",
+-			"minecraft:glowstone",
+-			"minecraft:ore_magma",
+-			"minecraft:spring_closed",
+-			"minecraft:ore_gravel_nether",
+-			"minecraft:ore_blackstone",
+-			"minecraft:ore_gold_nether",
+-			"minecraft:ore_quartz_nether",
+-			"minecraft:ore_ancient_debris_large",
+-			"minecraft:ore_debris_small"
+-		],
+-		[],
+-		[
+-			"minecraft:spring_lava",
+-			"minecraft:brown_mushroom_normal",
+-			"minecraft:red_mushroom_normal",
+-      "hearths:minecraft/warped_forest/tall_fungi",
+-			"minecraft:warped_fungi",
+-      "hearths:minecraft/warped_forest/rocks",
+-			"hearths:minecraft/warped_forest/stems",
+-			"hearths:minecraft/warped_forest/vegetation",
+-			"minecraft:nether_sprouts",
+-			"minecraft:twisting_vines"
+-		]
+-	],
+-	"spawn_costs": {
+-		"minecraft:enderman": {
+-			"energy_budget": 0.12,
+-			"charge": 1
+-		}
+-	},
+-	"spawners": {
+-		"ambient": [],
+-		"axolotls": [],
+-		"creature": [
+-			{
+-				"type": "minecraft:strider",
+-				"weight": 60,
+-				"minCount": 1,
+-				"maxCount": 2
+-			}
+-		],
+-		"misc": [],
+-		"monster": [
+-			{
+-				"type": "minecraft:enderman",
+-				"weight": 1,
+-				"minCount": 4,
+-				"maxCount": 4
+-			}
+-		],
+-		"underground_water_creature": [],
+-		"water_ambient": [],
+-		"water_creature": []
+-	}
+-}
+\ No newline at end of file
+diff --git a/pack.mcmeta b/pack.mcmeta
+index d13c39f..d86b6dc 100644
+--- a/pack.mcmeta
++++ b/pack.mcmeta
+@@ -1,35 +1,8 @@
+ {
+-	"pack": {
+-		"description": "\u00A77Hearths\u00A7r\nNether additions",
+-		"version": "1.0.5",
+-		"pack_format": 15,
+-		"supported_formats": [
+-			15,
+-			512
+-		],
+-		"min_format": 15,
+-		"max_format": 512
+-	},
+-	"overlays": {
+-		"entries": [
+-			{
+-				"formats": [
+-					41,
+-					512
+-				],
+-				"min_format": 41,
+-				"max_format": 512,
+-				"directory": "f41"
+-			},
+-			{
+-				"formats": [
+-					61,
+-					512
+-				],
+-				"min_format": 61,
+-				"max_format": 512,
+-				"directory": "f61"
+-			}
+-		]
+-	}
+-}
+\ No newline at end of file
++  "pack": {
++    "description": "§7Hearths§r\nNether additions",
++    "version": "1.0.5",
++    "min_format": 129,
++    "max_format": 129
++  }
++}
