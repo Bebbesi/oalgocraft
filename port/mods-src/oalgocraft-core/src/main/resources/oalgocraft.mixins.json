@@ -46,6 +46,8 @@
     "ExplorersCompassListMixin",
     "ExplorersCompassSearchMixin",
     "FastBenchUtilConflictMixin",
+    "GraveStoneBlockMixin",
+    "GraveStoneDeathEventsMixin",
     "FilePackResourcesMixin",
     "GenerationChunkHolderAccessor",
     "GenericPacketSplitterMixin",
