@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   agents:
     name: Agent registry and scope
@@ -16,6 +20,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -44,6 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -63,6 +70,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -77,6 +86,7 @@ jobs:
       - run: python scripts/ci_registry.py unpack
       - run: python scripts/validate_ages.py
       - run: python scripts/check_quest_content.py
+      - run: python scripts/check_age_books.py
       - run: python scripts/check_recipe_ages.py
       - run: python scripts/structure_ages.py
       - run: python scripts/check_gear.py
@@ -93,6 +103,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -110,6 +122,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -134,11 +148,54 @@ jobs:
           name: oalgocraft-mods
           path: modsrc/*/build/libs/*.jar
 
+  mods-26-4:
+    name: Build and test MC 26.4 mods (Java 25)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      # gradle-wrapper.jar is not in git (*.jar is ignored) and scalablelux has no wrapper, so use Gradle 9.4.1.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.4.1"
+      - name: Build and test oalgocraft-core
+        working-directory: port/mods-src/oalgocraft-core
+        run: gradle :jar :test --no-daemon --console=plain
+      - name: Build and test oalgocraft-client
+        working-directory: port/mods-src/oalgocraft-client
+        run: gradle :jar :test --no-daemon --console=plain
+      - name: Build and test oalgomind
+        working-directory: port/mods-src/oalgomind
+        run: gradle :jar :test --no-daemon --console=plain
+      - name: Build and test scalablelux
+        working-directory: port/mods-src/scalablelux
+        run: gradle :jar :test --no-daemon --console=plain
+      - name: Build and test techoptimizer
+        working-directory: port/mods-src/techoptimizer
+        run: gradle :jar :test --no-daemon --console=plain
+      - uses: actions/upload-artifact@v7
+        with:
+          name: oalgocraft-mods-26-4
+          path: |
+            port/mods-src/oalgocraft-core/build/libs/*.jar
+            port/mods-src/oalgocraft-client/build/libs/*.jar
+            port/mods-src/oalgomind/build/libs/*.jar
+            port/mods-src/scalablelux/build/libs/*.jar
+            port/mods-src/techoptimizer/build/libs/*.jar
+
   launchers:
     name: Build the launchers
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"

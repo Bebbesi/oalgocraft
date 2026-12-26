@@ -6,10 +6,17 @@ _dedicated/
 serverlauncher/release-*/
 serverlauncher/*-win-x64.zip
 modsrc/**/build/
+modsrc/**/run/
 modsrc/**/run-full/
+modsrc/**/run-server/
 modsrc/**/.gradle/
 modsrc/**/.idea/
 modsrc/**/out/
+port/mods-src/**/run/
+port/mods-src/**/run-full/
+port/mods-src/**/run-server/
+port/mods-src/**/.idea/
+port/mods-src/**/out/
 
 # Third-party mod binaries (large; redistribute via their own sources)
 mods/

@@ -4,39 +4,56 @@
 Text is compared without line-ending differences, images by their pixels (Pillow versions encode the same image to
 different PNG bytes). Needs the registry snapshot (python scripts/ci_registry.py unpack) and Pillow.
 """
-import io, subprocess, sys
-from PIL import Image
+import io, os, subprocess, sys
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GENERATORS = ["gen_ages", "gen_unify", "gen_docs", "gen_ui_theme", "gen_classes", "gen_gear_textures"]
 
 
 def git(*args, binary=False):
-    return subprocess.run(["git", "-c", "core.quotepath=false", *args], capture_output=True, check=True,
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=ROOT, capture_output=True, check=True,
                           **({} if binary else {"encoding": "utf-8"})).stdout
 
 
 def pixels(data):
+    from PIL import Image
     img = Image.open(io.BytesIO(data)).convert("RGBA")
     return img.size, img.tobytes()
 
 
-def main():
-    for g in GENERATORS:
-        subprocess.run([sys.executable, f"scripts/{g}.py"], check=True)
-    changed = git("status", "--porcelain", "--untracked-files=all").splitlines()
+def find_stale(changed_lines, root=ROOT):
     stale = []
-    for line in changed:
+    for line in changed_lines:
+        if not line:
+            continue
+        status = line[:2]
         path = line[3:]
-        if line.startswith("??"):
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        if status == "??":
             stale.append(f"{path} (new file, not committed)")
             continue
-        old, new = git("show", f"HEAD:{path}", binary=True), open(path, "rb").read()
+        full = os.path.join(root, path)
+        if not os.path.exists(full):
+            stale.append(f"{path} (deleted)")
+            continue
+        old = git("show", f"HEAD:{path}", binary=True)
+        with open(full, "rb") as fh:
+            new = fh.read()
         if path.endswith(".png"):
             same = pixels(old) == pixels(new)
         else:
             same = old.replace(b"\r\n", b"\n") == new.replace(b"\r\n", b"\n")
         if not same:
             stale.append(path)
+    return stale
+
+
+def main():
+    for g in GENERATORS:
+        subprocess.run([sys.executable, f"scripts/{g}.py"], cwd=ROOT, check=True)
+    changed = git("status", "--porcelain", "--untracked-files=all").splitlines()
+    stale = find_stale(changed)
     for path in stale:
         print(f"stale: {path}")
     if stale:
