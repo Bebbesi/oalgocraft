@@ -529,8 +529,17 @@ public final class W6JeiCorePatcher {
         boolean hasListIdx = findField(cn, "oalgo$itemListIndex") != null;
         boolean hasBuild = findMethod(cn, "oalgo$buildIndex", "()V") != null;
         boolean hasListGet = findMethod(cn, "oalgo$getEnchantmentList", "(L" + ITEM_STACK + ";)L" + LIST + ";") != null;
-        if (hasSetIdx && hasListIdx && hasBuild && hasListGet) return false;
-        if (hasSetIdx || hasListIdx || hasBuild || hasListGet) {
+        MethodNode removeAllCheck = requireMethod(cn, "removeAll", "([L" + STR + ";)V");
+        int removeAllToLower = 0;
+        for (AbstractInsnNode n = removeAllCheck.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi && STR.equals(mi.owner) && "toLowerCase".equals(mi.name)) {
+                removeAllToLower++;
+            }
+        }
+        boolean removeAllUpToDate = removeAllToLower >= 2 && (removeAllCheck.access & Opcodes.ACC_SYNCHRONIZED) != 0;
+        if (hasSetIdx && hasListIdx && hasBuild && hasListGet && removeAllUpToDate) return false;
+        boolean upgradeRemoveAllOnly = hasSetIdx && hasListIdx && hasBuild && hasListGet && !removeAllUpToDate;
+        if (!upgradeRemoveAllOnly && (hasSetIdx || hasListIdx || hasBuild || hasListGet)) {
             throw new IllegalStateException("Partially patched JER EnchantmentRegistry");
         }
         // Preconditions: preserve v21_dh_jei_server_perf contract
@@ -545,10 +554,11 @@ public final class W6JeiCorePatcher {
         MethodNode getEnch = requireMethod(cn, "getEnchantments", "(L" + ITEM_STACK + ";)L" + SET + ";");
         MethodNode removeAll = requireMethod(cn, "removeAll", "([L" + STR + ";)V");
 
-        cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_VOLATILE, "oalgo$itemIndex", "L" + IHM + ";", null, null));
-        cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_VOLATILE, "oalgo$itemListIndex", "L" + IHM + ";", null, null));
+        if (!upgradeRemoveAllOnly) {
+            cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_VOLATILE, "oalgo$itemIndex", "L" + IHM + ";", null, null));
+            cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_VOLATILE, "oalgo$itemListIndex", "L" + IHM + ";", null, null));
 
-        // private synchronized void oalgo$buildIndex()
+            // private synchronized void oalgo$buildIndex()
         // locals: 0=this, 1=temp(IHM<Item,LHS>), 2=it, 3=entry, 4=hs, 5=hit, 6=h, 7=item, 8=set, 9=setMap, 10=listMap, 11=entryIt, 12=me
         MethodNode build = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNCHRONIZED, "oalgo$buildIndex", "()V", null, null);
         {
@@ -799,7 +809,11 @@ public final class W6JeiCorePatcher {
         }
         cn.methods.add(getList);
 
-        // Rewrite removeAll(String[]) — single getEnchants() scan, clears & invalidates index cleanly
+        }
+
+        // Rewrite removeAll(String[]) — single getEnchants() scan, clears & invalidates index cleanly,
+        // lowercases BOTH desc and excluded[i] to match baseline excludeFormRegistry(String) bci 49-56.
+        removeAll.access |= Opcodes.ACC_SYNCHRONIZED;
         resetMethod(removeAll);
         {
             // locals: 0=this, 1=excluded, 2=filtered, 3=n, 4=i, 5=it, 6=holder, 7=desc, 8=j
@@ -858,6 +872,7 @@ public final class W6JeiCorePatcher {
             il.add(new VarInsnNode(Opcodes.ALOAD, 1));
             il.add(new VarInsnNode(Opcodes.ILOAD, 4));
             il.add(new InsnNode(Opcodes.AALOAD));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, STR, "toLowerCase", "()L" + STR + ";", false));
             il.add(new InsnNode(Opcodes.AASTORE));
             il.add(new IincInsnNode(3, 1));
             il.add(lCopyNext);
