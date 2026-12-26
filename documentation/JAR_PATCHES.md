@@ -6,8 +6,9 @@ list of these scripts: which jars each one changes, how to start it, and in whic
 ## Why it matters
 
 The jars are not in git. When a mod is updated or a suite is fused again, every patch for that jar has to be applied
-again. Without the list, nobody can tell which of more than 460 scripts those are. A forgotten one brings an old bug
-or crash back without any error message.
+again. Without the list, nobody can tell which of the 772 scripts in `port/tools/` (`659` unique scripts listed across
+`794` entries in `patches`, plus `113` in `old` as of `v1.0.26`) those are. A forgotten one brings an old bug or crash
+back without any error message.
 
 ## Adding a patch
 
@@ -54,7 +55,7 @@ of a wrong stack frame. `BasicVerifier` of ASM does not find the second kind. Th
 
 The change comes in steps, so that work in progress can go on.
 
-1. **Now:** the list exists. A new script that is not in it gives a warning in `scripts/ci_checks.py`, never an error.
+1. **Now:** the list exists and `scripts/ci_checks.py` reports `0` warnings and `0` problems on `main`. Any new script that is not in it gives a warning in `scripts/ci_checks.py`, never an error.
 2. **Next:** the scripts under `old` in the list are sorted, a few at a time. Each one moves to `patches`, or is deleted
    if its fix is no longer needed. Whoever changes one of these scripts sorts it in the same pull request.
 3. **Later:** when open pull requests with new scripts are merged, the warning becomes an error.
