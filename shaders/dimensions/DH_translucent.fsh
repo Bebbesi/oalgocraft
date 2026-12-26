@@ -71,7 +71,7 @@ uniform float rainStrength;
 #endif
 
 float GGX(vec3 n, vec3 v, vec3 l, float r, float f0) {
-	r = max(pow(r,2.5), 0.0001);
+	r = max(pow(max(r, 1e-6), 2.5), 0.0001);
 
 	vec3 h = l + v;
 	float hn = inversesqrt(max(dot(h, h), 1e-8));
@@ -116,15 +116,18 @@ vec3 rayTrace(vec3 dir, vec3 position,float dither, float fresnel, bool inwater)
 	spos.xy += offsets[framemod8]*texelSize*0.5/RENDER_SCALE;
 
 	for (int i = 0; i <= int(quality); i++) {
+		if (any(lessThan(spos.xy, vec2(0.0))) || any(greaterThan(spos.xy, RENDER_SCALE))) break;
 
-		// float sp = DH_inv_ld(sqrt(texelFetch(colortex12,ivec2(spos.xy/texelSize/4),0).a/65000.0));
-		float sp = DH_inv_ld(sqrt(texelFetch(colortex12,ivec2(spos.xy/texelSize/4),0).a/64000.0));
-
-		if(sp < max(minZ,maxZ) && sp > min(minZ,maxZ)) return vec3(spos.xy/RENDER_SCALE,sp);
+		ivec2 depthCoord = clamp(ivec2(spos.xy / texelSize), ivec2(0), textureSize(colortex12, 0) - 1);
+		float rawDepth = texelFetch(colortex12, depthCoord, 0).a;
+		if (rawDepth > 0.0) {
+			float sp = DH_inv_ld(max(sqrt(rawDepth / 65000.0), 1e-6)) * 0.5 + 0.5;
+			if(sp < max(minZ,maxZ) && sp > min(minZ,maxZ)) return vec3(spos.xy/RENDER_SCALE,sp);
+		}
 		spos += stepv;
 
 		//small bias
-		minZ = maxZ-0.00005/DH_ld(spos.z);
+		minZ = maxZ-0.00005/max(DH_ld(clamp(spos.z, 0.0, 1.0) * 2.0 - 1.0), 1e-6);
 
 		maxZ += stepv.z;
 	}
@@ -257,7 +260,7 @@ void main() {
     			vec3 ambientcoefs = worldSpaceNormals.xyz / dot(abs(worldSpaceNormals.xyz), vec3(1.0));
     			float SkylightDir = ambientcoefs.y*1.5;
     
-    			float skylight = max(pow(worldSpaceNormals.y*0.5+0.5,0.1) + SkylightDir, 0.2);
+    			float skylight = max(pow(max(worldSpaceNormals.y*0.5+0.5, 1e-6), 0.1) + SkylightDir, 0.2);
     			AmbientLightColor *= skylight;
 		#endif
 
@@ -283,15 +286,15 @@ void main() {
 			vec3 reflectedVector = reflect(normalize(viewPos), normals);
 			float normalDotEye = dot(normals, normalize(viewPos));
 
-			float fresnel =  pow(clamp(1.0 + normalDotEye, 0.0, 1.0),5.0);
+			float fresnel =  pow(clamp(1.0 + normalDotEye, 1e-6, 1.0), 5.0);
 
 			fresnel = mix(f0, 1.0, fresnel);
 
 			#ifdef SNELLS_WINDOW
-				if(isEyeInWater == 1) fresnel = pow(clamp(1.5 + normalDotEye,0.0,1.0), 25.0);
+				if(isEyeInWater == 1) fresnel = pow(clamp(1.5 + normalDotEye, 1e-6, 1.0), 25.0);
 			#endif
 
-			#if defined FORWARD_ENVIORNMENT_REFLECTION && defined DH_SCREENSPACE_REFLECTIONS
+			#if defined FORWARD_ENVIORNMENT_REFLECTION && defined DH_SCREENSPACE_REFLECTIONS && defined DH_AMBIENT_OCCLUSION
 				vec3 rtPos = rayTrace(reflectedVector, viewPos, interleaved_gradientNoise_temporal(), fresnel, false);
 				if (rtPos.z < 1.){
 					vec3 previousPosition = toPreviousPos(DH_toScreenSpace(rtPos));
@@ -306,7 +309,7 @@ void main() {
 				BackgroundReflection = skyCloudsFromTex(mat3(gbufferModelViewInverse) * reflectedVector, colortex4).rgb / 1200.0; 
 			#endif
 
-			#ifdef WATER_SUN_SPECULAR
+			#if defined WATER_SUN_SPECULAR && defined OVERWORLD_SHADER
 				SunReflection = (DirectLightColor * Shadows) * GGX(normalize(normals), -normalize(viewPos), normalize(WsunVec2), roughness, f0) * (1.0-Reflections.a);
 			#endif
 

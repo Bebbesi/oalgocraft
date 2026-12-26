@@ -10,31 +10,29 @@ Read the terms of modification and sharing before changing something below pleas
 
 #define SHADOW_MAP_BIAS 0.5
 const float PI = 3.1415927;
-varying vec2 texcoord;
-
-flat varying int water;
-
-#include "/lib/projections.glsl"
+out vec2 texcoord;
+flat out int isWater;
 
 #include "/lib/Shadow_Params.glsl"
 
 // uniform float far;
 
+#include "/lib/projections.glsl"
 #include "/lib/DistantHorizons_projections.glsl"
 
-varying float overdrawCull;
+out float overdrawCull;
 // uniform int renderStage;
 
 void main() {
-    water = 0;
+	isWater = 0;
 
-    if(gl_Color.a < 1.0) water = 1;
+	if(gl_Color.a < 1.0) isWater = 1;
 
-	texcoord.xy = gl_MultiTexCoord0.xy;
+	texcoord = gl_MultiTexCoord0.xy;
 
 	vec3 position = mat3(gl_ModelViewMatrix) * vec3(gl_Vertex) + gl_ModelViewMatrix[3].xyz;
 	#ifdef DH_OVERDRAW_PREVENTION
-  		vec3 worldpos = toShadowSpace(position);
+		vec3 worldpos = toShadowSpace(position);
 		overdrawCull = 1.0 - clamp(1.0 - length(worldpos) / far,0.0,1.0);
 	#else
 		overdrawCull = 1.0;
@@ -46,5 +44,8 @@ void main() {
 		gl_Position = toClipSpace4(position);
 	#endif
 
-  	gl_Position.z /= 6.0;
+	gl_Position.z /= 6.0;
+	#ifdef LPV_SHADOWS
+		gl_Position.xy = gl_Position.xy * 0.8 - 0.2 * gl_Position.w;
+	#endif
 }
