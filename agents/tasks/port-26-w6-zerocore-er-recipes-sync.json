@@ -1,0 +1,11 @@
+{
+  "id": "port-26-w6-zerocore-er-recipes-sync",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Fix zerocore:recipes_sync IllegalStateException on multiplayer join and ModRecipeType race",
+  "description": "ZeroCore 2's CodeHelper.getRegistryAccess() only queried ServerLifecycleHooks.getCurrentServer(), which is null on multiplayer clients, causing ModRecipeTypeRegistry.onClientRecipesSync() to fail on every join with IllegalStateException: RegistryAccess not available and preventing ExtremeReactors Fluidizer/Reprocessor recipes from syncing. ModRecipeType also mutated non-volatile cache fields without synchronization and returned a live unmodifiable view over a mutable ObjectArrayList. Done: port/tools/patch_w6_zerocore_er_26_4.py falls back to WorldHelper.getClientWorld().map(Level::registryAccess) via IProxy, resolves RegistryAccess safely in onClientRecipesSync (dropping stale packets on closed connections and deferring up to 128 packets until RegistryAccess exists), clears deferred packets on onClientRecipesClear, flushes deferred syncs outside the cache lock on getRecipes(), synchronizes ModRecipeType cache operations, and publishes copy-on-write snapshots in addRecipe().",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified: --self-test passed (NEG=True, IDEM=True, DET=True, testzip=None, dups=0, bad_jij=[]); --check exits 1 unpatched and 0 patched; existing patch_swarm_v25_s04_er_26_4.py (27/27) and patch_swarm_w4_er_26_4.py (6/6) still exit 0; full VerifyJars (CheckClassAdapter + BasicVerifier across 1184 classes) reported fail=0; static linkage/abstract/BSM audit reported 0 missing references. Zero net.minecraft.client.* references added to common classes."
+}

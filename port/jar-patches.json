@@ -4705,6 +4705,12 @@
       "jars": ["ArsNouveau-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar", "hexerei-26.4.jar", "eidolon_repraised-26.4.jar", "goety-3.2.3.jar"],
       "check": ["--check", "{mods}/ArsNouveau-Suite-26.4.jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "{mods}/hexerei-26.4.jar", "{mods}/eidolon_repraised-26.4.jar", "{mods}/goety-3.2.3.jar"],
       "apply": ["--apply", "{mods}/ArsNouveau-Suite-26.4.jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "{mods}/hexerei-26.4.jar", "{mods}/eidolon_repraised-26.4.jar", "{mods}/goety-3.2.3.jar"]
+    },
+    {
+      "script": "patch_w6_zerocore_er_26_4.py",
+      "jars": ["ExtremeReactors-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/ExtremeReactors-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/ExtremeReactors-Suite-26.4.jar"]
     }
   ],
   "old": [
