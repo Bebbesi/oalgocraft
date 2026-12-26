@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 185
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_11",
+            "minecraft:item_model": "oalgocraft:age_book_11"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a11_field_kit"
+        "a11_signature_material"
       ],
       "icon": "oalgocraft:titanium_hoe",
       "tasks": [
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Futuristica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a il titanio ripaga subito tra terminali ME e rampe di lancio lunari."
+        "Automatizzare i flussi legati al titanio ripaga subito tra terminali ME e rampe di lancio lunari."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -764,7 +773,7 @@
       ],
       "description_it": [
         "Il Controller ME espande la rete a 32 canali per faccia per l'automazione totale.",
-        "Alimentalò con energia FE costante prima di scalare l'autocrafting."
+        "Alimentalo con energia FE costante prima di scalare l'autocrafting."
       ],
       "category": "Research",
       "mandatory": true,
@@ -1085,16 +1094,16 @@
     {
       "key": "a11_frontier_extra_ae2_spatial_storage",
       "title": "Chart AE2 Spatial Storage",
-      "title_it": "Esplora Archivio Spaziale AE2",
+      "title_it": "Esplora l'Archivio Spaziale AE2",
       "subtitle": "Dimension · Futuristic Age",
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
         "Chart a safe landing or portal route to AE2 Spatial Storage.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso Archivio Spaziale AE2.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Traccia una rotta sicura verso l'Archivio Spaziale AE2.",
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1106,7 +1115,7 @@
         {
           "type": "dimension",
           "title": "Travel to AE2 Spatial Storage",
-          "title_it": "Raggiungi Archivio Spaziale AE2",
+          "title_it": "Raggiungi l'Archivio Spaziale AE2",
           "dimension": "ae2:spatial_storage"
         }
       ],
@@ -1131,11 +1140,11 @@
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
         "Chart a safe landing or portal route to Compact World.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso il Mondo Compatto.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1172,12 +1181,12 @@
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
         "Chart a safe landing or portal route to the Otherside.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing.",
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing.",
         "Open the ancient city portal frame with a Heart of the Deep dropped by the Warden."
       ],
       "description_it": [
         "Traccia una rotta sicura verso l'Oltremondo.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire.",
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire.",
         "Apri la cornice della città antica con un Cuore degli Abissi lasciato dal Warden."
       ],
       "category": "Dimensions",
@@ -1215,11 +1224,11 @@
       "subtitle_it": "Dimensione · Età Futuristica",
       "description": [
         "Chart a safe landing or portal route to the Wireless Practice Room.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso la Stanza di Pratica Wireless.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1256,11 +1265,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Titanium, ME networks, and rockets launch the Futuristic Age.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Titanio, reti ME e razzi inaugurano l'Età Futuristica.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

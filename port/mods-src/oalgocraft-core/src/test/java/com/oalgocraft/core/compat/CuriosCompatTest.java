@@ -107,7 +107,65 @@ final class CuriosCompatTest {
         assertFalse(CuriosCompat.eject(null, s -> true, dropped::add));
     }
 
+    @Test
+    void antiEquipReturnsToInventoryFirstAndDropsOnlyWhenInventoryIsFull() throws Throwable {
+        FakeDynamicStackHandler handler = new FakeDynamicStackHandler(
+                false,
+                new ItemStack(Items.FLINT, 1),
+                new ItemStack(Items.NETHER_STAR, 2)
+        );
+        List<ItemStack> inventory = new ArrayList<>();
+        List<ItemStack> dropped = new ArrayList<>();
+
+        boolean found = invokeEjectWithCallback(
+                handler,
+                stack -> !stack.is(Items.FLINT),
+                stack -> com.oalgocraft.core.rules.ContainerAgeLock.returnToInventoryOrDrop(
+                        stack,
+                        st -> {
+                            inventory.add(st.copy());
+                            st.setCount(0);
+                            return true;
+                        },
+                        dropped::add
+                )
+        );
+        assertTrue(found);
+        assertTrue(handler.getStackInSlot(0).is(Items.FLINT));
+        assertTrue(handler.getStackInSlot(1).isEmpty());
+        assertEquals(1, inventory.size());
+        assertTrue(inventory.getFirst().is(Items.NETHER_STAR));
+        assertEquals(2, inventory.getFirst().getCount());
+        assertTrue(dropped.isEmpty());
+
+        // Now simulate a full inventory: item must drop safely instead of being lost.
+        handler.slots[1] = new ItemStack(Items.DIAMOND, 1);
+        inventory.clear();
+        found = invokeEjectWithCallback(
+                handler,
+                stack -> !stack.is(Items.FLINT),
+                stack -> com.oalgocraft.core.rules.ContainerAgeLock.returnToInventoryOrDrop(
+                        stack,
+                        st -> false,
+                        dropped::add
+                )
+        );
+        assertTrue(found);
+        assertTrue(handler.getStackInSlot(1).isEmpty());
+        assertTrue(inventory.isEmpty());
+        assertEquals(1, dropped.size());
+        assertTrue(dropped.getFirst().is(Items.DIAMOND));
+    }
+
     private static boolean invokeEject(FakeDynamicStackHandler handler, java.util.function.Predicate<ItemStack> locked, List<ItemStack> dropped)
+            throws Throwable {
+        return invokeEjectWithCallback(handler, locked, dropped::add);
+    }
+
+    private static boolean invokeEjectWithCallback(
+            FakeDynamicStackHandler handler,
+            java.util.function.Predicate<ItemStack> locked,
+            java.util.function.Consumer<ItemStack> onRemoved)
             throws Throwable {
         MethodHandles.Lookup lookup = MethodHandles.publicLookup();
         Class<?> cls = FakeDynamicStackHandler.class;
@@ -119,6 +177,6 @@ final class CuriosCompatTest {
                 .asType(MethodType.methodType(Object.class, Object.class, int.class, int.class, boolean.class));
         MethodHandle setStackInSlot = lookup.unreflect(cls.getMethod("setStackInSlot", int.class, ItemStack.class))
                 .asType(MethodType.methodType(void.class, Object.class, int.class, ItemStack.class));
-        return CuriosCompat.ejectDynamicHandler(handler, getSlots, getStackInSlot, extractItem, setStackInSlot, locked, dropped::add);
+        return CuriosCompat.ejectDynamicHandler(handler, getSlots, getStackInSlot, extractItem, setStackInSlot, locked, onRemoved);
     }
 }
