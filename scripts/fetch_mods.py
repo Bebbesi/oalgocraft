@@ -5,9 +5,9 @@
   python scripts/fetch_mods.py add slug[=role] ...   # add mods + missing deps to the list and lock; locked mods keep their versions
   python scripts/fetch_mods.py pin version_id[=role] ...   # lock an exact Modrinth version (new mod, upgrade or downgrade)
   python scripts/fetch_mods.py download    # download every jar in the lock (sha verified) into _build/cache and mods/
-Only hosts used: api.modrinth.com / cdn.modrinth.com (Modrinth) and maven.ftb.dev (FTB's official maven).
+Only hosts used: api.modrinth.com / cdn.modrinth.com (Modrinth) and maven.ftb.dev (FTB's official maven); manual jars (e.g. CurseForge-only) are kept in the lock with `"manual": true`.
 """
-import hashlib, json, os, sys, urllib.parse, urllib.request, shutil
+import datetime, hashlib, json, os, shutil, sys, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {"User-Agent": "oalgocraft-modpack-builder/0.1"}
@@ -32,12 +32,20 @@ def versions_for(slug, cfg):
 
 def pick(vs):
     order = {"release": 0, "beta": 1, "alpha": 2}
-    vs = sorted(vs, key=lambda v: (order.get(v["version_type"], 3), -int(v["date_published"].replace("-", "").replace(":", "").replace("T", "").split(".")[0].replace("Z", "") or 0)))
+    def published(v):
+        ts = v.get("date_published") or ""
+        return -datetime.datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() if ts else 0
+    vs = sorted(vs, key=lambda v: (order.get(v["version_type"], 3), published(v)))
     return vs[0]
 
 def resolve():
-    cfg = json.load(open(LIST, encoding="utf-8"))
-    out, errors, queue, seen = {}, [], [(m["slug"], m.get("role", ""), True) for m in cfg["mods"]], set()
+    with open(LIST, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    manual = {}
+    if os.path.exists(LOCK):
+        with open(LOCK, encoding="utf-8") as fh:
+            manual = {m["slug"]: m for m in json.load(fh).get("mods", []) if m.get("manual")}
+    out, errors, queue, seen = dict(manual), [], [(m["slug"], m.get("role", "").strip(), True) for m in cfg["mods"] if m["slug"] not in manual], set(manual)
     while queue:
         key, role, explicit = queue.pop(0)
         if key in seen: continue
@@ -45,6 +53,8 @@ def resolve():
         proj = http_json(f"https://api.modrinth.com/v2/project/{key}")
         if not proj:
             errors.append((key, "project not found", role)); continue
+        if proj["slug"] in out:
+            seen.add(proj["id"]); continue
         vs = versions_for(proj["id"], cfg)
         if not vs:
             errors.append((proj["slug"], "no 1.21.1 neoforge version", role)); continue
@@ -62,14 +72,14 @@ def resolve():
                 queue.append((d["project_id"], "dependency of " + proj["slug"], False))
         # dependency ids are project ids; map seen by slug after fetching
         seen.add(proj["id"])
-    for m in cfg["maven"]:
+    for m in cfg.get("maven", []):
         fn = m["url"].rsplit("/", 1)[1]
         sha1 = urllib.request.urlopen(urllib.request.Request(m["url"] + ".sha1", headers=UA), timeout=60).read().decode().strip().split()[0]
-        out[m["id"]] = {"slug": m["id"], "title": m["id"], "role": m["role"], "explicit": True, "version": fn, "channel": "release",
+        out[m["id"]] = {"slug": m["id"], "title": m["id"], "role": m["role"].strip(), "explicit": True, "version": fn, "channel": "release",
                         "client_side": "required", "server_side": "required", "license": "see FTB maven", "filename": fn,
                         "url": m["url"], "sha1": sha1, "size": 0}
-    json.dump({"mc": cfg["mc"], "loader": cfg["loader"], "neoforge": cfg["neoforge"], "mods": sorted(out.values(), key=lambda x: x["slug"])},
-              open(LOCK, "w", encoding="utf-8"), indent=1)
+    with open(LOCK, "w", encoding="utf-8") as fh:
+        json.dump({"mc": cfg["mc"], "loader": cfg["loader"], "neoforge": cfg["neoforge"], "mods": sorted(out.values(), key=lambda x: x["slug"])}, fh, indent=1)
     print(f"resolved {len(out)} mods ({sum(1 for m in out.values() if m['explicit'])} explicit)")
     for e in errors: print("  UNRESOLVED:", *e)
     nonrel = [m["slug"] for m in out.values() if m["channel"] != "release"]
@@ -78,11 +88,13 @@ def resolve():
 def add(slugs_roles):
     """Append new mods (and their missing required dependencies) to modlist.json and the lock without re-resolving
     the mods already locked, so tested versions never move. Each argument is slug or slug=role."""
-    cfg = json.load(open(LIST, encoding="utf-8"))
-    lock = json.load(open(LOCK, encoding="utf-8"))
+    with open(LIST, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    with open(LOCK, encoding="utf-8") as fh:
+        lock = json.load(fh)
     locked = {m["slug"] for m in lock["mods"]}
     listed = {m["slug"] for m in cfg["mods"]}
-    queue = [(s.split("=", 1)[0], s.split("=", 1)[1] if "=" in s else "", True) for s in slugs_roles]
+    queue = [(s.split("=", 1)[0].strip(), s.split("=", 1)[1].strip() if "=" in s else "", True) for s in slugs_roles]
     added, seen = [], set()
     while queue:
         key, role, explicit = queue.pop(0)
@@ -92,6 +104,8 @@ def add(slugs_roles):
         proj = http_json(f"https://api.modrinth.com/v2/project/{key}")
         if not proj:
             raise SystemExit(f"project not found: {key}")
+        seen.add(proj["id"])
+        seen.add(proj["slug"])
         if proj["slug"] in locked:
             continue
         vs = versions_for(proj["id"], cfg)
@@ -108,11 +122,13 @@ def add(slugs_roles):
         if explicit and proj["slug"] not in listed:
             cfg["mods"].append({"slug": proj["slug"], "role": role}); listed.add(proj["slug"])
         for d in v["dependencies"]:
-            if d["dependency_type"] == "required" and d.get("project_id"):
+            if d["dependency_type"] == "required" and d.get("project_id") and d["project_id"] not in seen:
                 queue.append((d["project_id"], "", False))
     lock["mods"].sort(key=lambda x: x["slug"])
-    json.dump(lock, open(LOCK, "w", encoding="utf-8"), indent=1)
-    json.dump(cfg, open(LIST, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    with open(LOCK, "w", encoding="utf-8") as fh:
+        json.dump(lock, fh, indent=1)
+    with open(LIST, "w", encoding="utf-8") as fh:
+        json.dump(cfg, fh, indent=1, ensure_ascii=False)
     for e in added:
         print(f"added {e['slug']} {e['version']} ({e['channel']}) {e['filename']} client={e['client_side']} server={e['server_side']}")
     if not added:
@@ -122,11 +138,14 @@ def pin(args):
     """Lock exact Modrinth versions: each argument is version_id or version_id=role. A mod already in the lock is
     switched to that version (its old jar leaves mods/; it stays in _build/cache). New explicit mods join modlist.json.
     Dependencies are not added: name them too, or check with `python scripts/check_deps.py`."""
-    cfg = json.load(open(LIST, encoding="utf-8"))
-    lock = json.load(open(LOCK, encoding="utf-8"))
+    with open(LIST, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    with open(LOCK, encoding="utf-8") as fh:
+        lock = json.load(fh)
     listed = {m["slug"] for m in cfg["mods"]}
     for a in args:
         vid, role = (a.split("=", 1) + [""])[:2]
+        vid, role = vid.strip(), role.strip()
         v = http_json(f"https://api.modrinth.com/v2/version/{vid}")
         if not v:
             raise SystemExit(f"version not found: {vid}")
@@ -151,11 +170,14 @@ def pin(args):
         if role and proj["slug"] not in listed:
             cfg["mods"].append({"slug": proj["slug"], "role": role}); listed.add(proj["slug"])
     lock["mods"].sort(key=lambda x: x["slug"])
-    json.dump(lock, open(LOCK, "w", encoding="utf-8"), indent=1)
-    json.dump(cfg, open(LIST, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    with open(LOCK, "w", encoding="utf-8") as fh:
+        json.dump(lock, fh, indent=1)
+    with open(LIST, "w", encoding="utf-8") as fh:
+        json.dump(cfg, fh, indent=1, ensure_ascii=False)
 
 def download():
-    lock = json.load(open(LOCK, encoding="utf-8"))
+    with open(LOCK, encoding="utf-8") as fh:
+        lock = json.load(fh)
     os.makedirs(CACHE, exist_ok=True); os.makedirs(os.path.join(ROOT, "mods"), exist_ok=True)
     for m in lock["mods"]:
         dst = os.path.join(CACHE, m["filename"])
@@ -177,13 +199,19 @@ def download():
             with urllib.request.urlopen(req, timeout=300) as r, open(dst, "wb") as w: shutil.copyfileobj(r, w)
             if not ok(dst): raise SystemExit("HASH MISMATCH " + m["filename"])
         tgt = os.path.join(ROOT, "mods", m["filename"])
+        if os.path.exists(tgt) and not os.path.samefile(dst, tgt) and not ok(tgt):
+            os.remove(tgt)
         if not os.path.exists(tgt): os.link(dst, tgt)   # hard link: no second copy on disk
     print("done")
 
 if __name__ == "__main__":
-    if sys.argv[1] == "add":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "add":
         add(sys.argv[2:])
-    elif sys.argv[1] == "pin":
+    elif cmd == "pin":
         pin(sys.argv[2:])
+    elif cmd in ("resolve", "download"):
+        {"resolve": resolve, "download": download}[cmd]()
     else:
-        {"resolve": resolve, "download": download}[sys.argv[1]]()
+        print(__doc__.strip(), file=sys.stderr)
+        sys.exit(2)

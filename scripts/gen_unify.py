@@ -98,7 +98,7 @@ def load(root: Path = REG):
 
 
 def preferred_items() -> set[str]:
-    """Item ids the hand-written content names: Age quests, KubeJS scripts and data."""
+    """Item ids the hand-written content names: Age quests and KubeJS scripts."""
     ids = set()
     files = glob.glob(str(ROOT / "quests" / "content" / "*.json")) + glob.glob(str(ROOT / "kubejs" / "**" / "*.js"),
                                                                                 recursive=True)

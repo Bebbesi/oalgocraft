@@ -47,11 +47,14 @@ def scan(jar, side, provided, needs):
                       for owner, dep in dependencies(toml, mod_ids) if is_required(dep, side)]
             break
     for path in jars_inside(jar):
-        scan(zipfile.ZipFile(io.BytesIO(jar.read(path))), side, provided, needs)
+        with zipfile.ZipFile(io.BytesIO(jar.read(path))) as nested:
+            scan(nested, side, provided, needs)
 
 
 def find_missing(mods_dir, side="CLIENT"):
     """(provided mod ids, {missing dependency: [who needs it]})."""
+    if not os.path.isdir(mods_dir):
+        raise FileNotFoundError(f"mods directory not found: {mods_dir}")
     provided, needs = set(BUILT_IN), []
     for f in sorted(os.listdir(mods_dir)):
         if f.endswith(".jar"):
@@ -71,7 +74,11 @@ def main(args):
     server = "--server" in args
     default = os.path.join("_server", "mods") if server else "mods"
     mods_dir = os.path.join(ROOT, next((a for a in args if not a.startswith("--")), default))
-    provided, missing = find_missing(mods_dir, "SERVER" if server else "CLIENT")
+    try:
+        provided, missing = find_missing(mods_dir, "SERVER" if server else "CLIENT")
+    except FileNotFoundError as e:
+        print(e, file=sys.stderr)
+        return 1
     print(f"{len(provided)} mod ids provided; missing mandatory deps: {len(missing)}")
     for dep, by in missing.items():
         print(f"  {dep:28s} needed by {', '.join(by)}")
