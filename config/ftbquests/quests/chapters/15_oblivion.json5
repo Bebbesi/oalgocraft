@@ -38,6 +38,18 @@
           "id": "37BD7564CD89C47D",
           "type": "xp",
           "xp": 245
+        },
+        {
+          "id": "15E03F7B64F9B75D",
+          "type": "item",
+          "item": {
+            "id": "guideme:guide",
+            "count": 1,
+            "components": {
+              "guideme:guide_id": "oalgocraft:age_15",
+              "minecraft:item_model": "oalgocraft:age_book_15"
+            }
+          }
         }
       ]
     },
@@ -252,7 +264,7 @@
         "count": 1
       },
       "dependencies": [
-        "55EC764CFCDA2797"
+        "3AD223F41AA97D38"
       ],
       "tasks": [
         {
@@ -790,7 +802,7 @@
             "id": "cataclysm:ignitium_ingot",
             "count": 1
           },
-          "count": 4,
+          "count": 3,
           "consume_items": false
         }
       ],

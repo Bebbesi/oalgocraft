@@ -160,7 +160,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "botanypotstiers:mega_bricks_hopper_botany_pot",
         "count": 1
       },
       "optional": true,
@@ -324,7 +324,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "dndesires:fluid_gauge",
         "count": 1
       },
       "optional": true,
@@ -693,7 +693,7 @@
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "naturescompass:naturescompass",
         "count": 1
       },
       "optional": true,
@@ -1943,7 +1943,7 @@
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "sophisticatedbackpacks:feeding_upgrade",
         "count": 1
       },
       "optional": true,
@@ -1984,7 +1984,7 @@
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "sophisticatedbackpacks:void_upgrade",
         "count": 1
       },
       "optional": true,

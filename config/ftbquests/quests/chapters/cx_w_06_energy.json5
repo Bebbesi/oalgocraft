@@ -647,12 +647,12 @@
       ]
     },
     {
-      "id": "3F3BEDD3F7EB9BF0",
+      "id": "235ED013F14137AA",
       "x": 12.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "oritech:reactor_quad_rod",
+        "id": "oritech:refinery_chamber_module",
         "count": 1
       },
       "optional": true,
@@ -662,10 +662,10 @@
       ],
       "tasks": [
         {
-          "id": "604741B3B37BBA8E",
+          "id": "1159670EFB456BF0",
           "type": "item",
           "item": {
-            "id": "oritech:reactor_quad_rod",
+            "id": "oritech:refinery_chamber_module",
             "count": 1
           },
           "consume_items": false
@@ -673,12 +673,12 @@
       ],
       "rewards": [
         {
-          "id": "0C08B94F417BC0B6",
+          "id": "1B69890C620942B6",
           "type": "xp",
           "xp": 22
         },
         {
-          "id": "71BA37C2F680A27E",
+          "id": "3C9BBCE66C5EF721",
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
@@ -1328,7 +1328,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "deeperdarker:echo_door",
         "count": 1
       },
       "optional": true,
@@ -1369,7 +1369,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "deeperdarker:sonorous_staff",
         "count": 1
       },
       "optional": true,
@@ -1451,7 +1451,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "immersiveengineering:resonanz_engineering",
         "count": 1
       },
       "optional": true,

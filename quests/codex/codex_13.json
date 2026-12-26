@@ -3249,7 +3249,7 @@
      ],
      "description_it": [
       "Crea Cristallo in sintonia con lo spirito (fabbricazione).",
-      "Ingredienti: Gemmma in sintonia con lo Spirito"
+      "Ingredienti: Gemma in sintonia con lo Spirito"
      ],
      "depth": 1,
      "ingredients": [
@@ -3581,44 +3581,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_occultism_polished_otherrock",
-     "age": 13,
-     "ns": "occultism",
-     "item": "occultism:polished_otherrock",
-     "title": "Craft: Polished Otherrock",
-     "title_it": "Crea: Polished Otherrock",
-     "description": [
-      "Make Polished Otherrock (smelting).",
-      "From: Otherrock"
-     ],
-     "description_it": [
-      "Crea Polished Otherrock (fusione).",
-      "Ingredienti: Otherrock"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "occultism:otherrock"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "occultism:polished_otherrock",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 30
-      }
-     ],
-     "depends_on": [
-      "cx_w_occultism_otherrock"
-     ],
-     "icon": "occultism:polished_otherrock"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_occultism_book_of_binding_bound_foliot",
      "age": 13,
      "ns": "occultism",
@@ -3697,45 +3659,6 @@
       "cx_w_minecraft_honeycomb"
      ],
      "icon": "occultism:cursed_honey"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_occultism_otherstone_pedestal_silver",
-     "age": 13,
-     "ns": "occultism",
-     "item": "occultism:otherstone_pedestal_silver",
-     "title": "Craft: Otherrock Pedestal",
-     "title_it": "Crea: Otherrock Pedestal",
-     "description": [
-      "Make Otherrock Pedestal (crafting).",
-      "From: Otherrock Slab, Otherrock"
-     ],
-     "description_it": [
-      "Crea Otherrock Pedestal (fabbricazione).",
-      "Ingredienti: Otherrock Slab, Otherrock"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "occultism:otherrock_slab",
-      "occultism:otherrock"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "occultism:otherstone_pedestal_silver",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 30
-      }
-     ],
-     "depends_on": [
-      "cx_w_occultism_otherrock"
-     ],
-     "icon": "occultism:otherstone_pedestal_silver"
     },
     {
      "kind": "workshop",
@@ -4450,17 +4373,18 @@
      "title_it": "Crea: Infused Piccone",
      "description": [
       "Make Infused Pickaxe (ritual).",
-      "From: Stick, Spirit Attuned Pickaxe Head, Silver Ingot"
+      "From: Silver Pickaxe, Soul Gem, Gold Ingot, Spirit Attuned Gem"
      ],
      "description_it": [
       "Crea Infused Pickaxe (rituale).",
-      "Ingredienti: Bastone, Testa di piccone in sintonia con lo spirito, Silver Ingot"
+      "Ingredienti: Silver Pickaxe, Soul Gem, Lingotto d'oro, Gemma in sintonia con lo Spirito"
      ],
      "depth": 19,
      "ingredients": [
-      "minecraft:stick",
-      "occultism:spirit_attuned_pickaxe_head",
-      "eidolon_repraised:silver_ingot"
+      "occultism:silver_pickaxe",
+      "occultism:soul_gem",
+      "minecraft:gold_ingot",
+      "occultism:spirit_attuned_gem"
      ],
      "tasks": [
       {
@@ -4476,8 +4400,8 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
-      "cx_w_minecraft_stick"
+      "cx_g_occultism_spirit_attuned_gem",
+      "cx_g_minecraft_gold_ingot"
      ],
      "icon": "occultism:infused_pickaxe"
     },
@@ -4639,86 +4563,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_occultism_otherstone_tablet",
-     "age": 13,
-     "ns": "occultism",
-     "item": "occultism:otherstone_tablet",
-     "title": "Craft: Otherworldly Tablet",
-     "title_it": "Crea: Otherworldly Tablet",
-     "description": [
-      "Make Otherworldly Tablet (crafting).",
-      "From: Otherworld Ashes, Gold Ingot, Otherstone"
-     ],
-     "description_it": [
-      "Crea Otherworldly Tablet (fabbricazione).",
-      "Ingredienti: Ceneri dell'altro Mondo, Lingotto d'oro, Pietra dell'altro mondo"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "occultism:otherworld_ashes",
-      "minecraft:gold_ingot",
-      "occultism:otherstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "occultism:otherstone_tablet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 30
-      }
-     ],
-     "depends_on": [
-      "cx_w_occultism_otherstone",
-      "cx_g_minecraft_gold_ingot",
-      "cx_g_occultism_otherworld_ashes"
-     ],
-     "icon": "occultism:otherstone_tablet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_occultism_polished_otherstone",
-     "age": 13,
-     "ns": "occultism",
-     "item": "occultism:polished_otherstone",
-     "title": "Craft: Polished Otherstone",
-     "title_it": "Crea: Polished Otherstone",
-     "description": [
-      "Make Polished Otherstone (smelting).",
-      "From: Otherstone"
-     ],
-     "description_it": [
-      "Crea Polished Otherstone (fusione).",
-      "Ingredienti: Pietra dell'altro mondo"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "occultism:otherstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "occultism:polished_otherstone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 30
-      }
-     ],
-     "depends_on": [
-      "cx_w_occultism_otherstone"
-     ],
-     "icon": "occultism:polished_otherstone"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_occultism_storage_controller_base_dark",
      "age": 13,
      "ns": "occultism",
@@ -4735,7 +4579,7 @@
      ],
      "depth": 21,
      "ingredients": [
-      "occultism:otherstone_pedestal_silver",
+      "occultism:otherrock_pedestal",
       "minecraft:copper_ingot",
       "minecraft:gold_ingot"
      ],
@@ -4753,7 +4597,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_occultism_otherstone_pedestal_silver",
+      "cx_w_occultism_otherrock",
       "cx_g_minecraft_copper_ingot",
       "cx_g_minecraft_gold_ingot"
      ],
@@ -4814,11 +4658,11 @@
      ],
      "description_it": [
       "Crea Knowledge Tablet (rituale).",
-      "Ingredienti: Otherworldly Tablet, Research Fragment Dust, Gemmma in sintonia con lo Spirito, Perla di ender"
+      "Ingredienti: Otherworldly Tablet, Research Fragment Dust, Gemma in sintonia con lo Spirito, Perla di ender"
      ],
      "depth": 22,
      "ingredients": [
-      "occultism:otherstone_tablet",
+      "occultism:otherworldly_tablet",
       "occultism:research_fragment_dust",
       "occultism:spirit_attuned_gem",
       "minecraft:ender_pearl"
@@ -4837,7 +4681,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_occultism_otherstone_tablet",
+      "cx_w_occultism_otherstone",
       "cx_g_occultism_research_fragment_dust",
       "cx_g_occultism_spirit_attuned_gem"
      ],
@@ -9653,13 +9497,13 @@
      "ns": "occultism",
      "item": "occultism:spirit_attuned_gem",
      "title": "Gather: Spirit Attuned Gem",
-     "title_it": "Raccogli: Gemmma in sintonia con lo Spirito",
+     "title_it": "Raccogli: Gemma in sintonia con lo Spirito",
      "description": [
       "Collect 4 Spirit Attuned Gem.",
       "Raw materials feed every recipe of this Age."
      ],
      "description_it": [
-      "Raccogli 4 Gemmma in sintonia con lo Spirito.",
+      "Raccogli 4 Gemma in sintonia con lo Spirito.",
       "Le materie prime alimentano le ricette di questa Età."
      ],
      "depth": 0,
@@ -10423,7 +10267,7 @@
      "key": "cx_k_occultism_possessed_zombie_piglin",
      "age": 13,
      "ns": "occultism",
-     "entity": "occultism:possessed_zombie_piglin",
+     "entity": "occultism:possessed_zombified_piglin",
      "boss": false,
      "title": "Hunt: Possessed Zombified Piglin",
      "title_it": "Caccia: Possessed Zombified Piglin",
@@ -10440,7 +10284,7 @@
      "tasks": [
       {
        "type": "kill",
-       "entity": "occultism:possessed_zombie_piglin",
+       "entity": "occultism:possessed_zombified_piglin",
        "count": 5
       }
      ],

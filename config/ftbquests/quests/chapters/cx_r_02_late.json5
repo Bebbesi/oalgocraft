@@ -1234,7 +1234,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -1253,7 +1253,7 @@
       "y": 8.0,
       "shape": "circle",
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "optional": true,
@@ -1337,7 +1337,7 @@
       "y": 8.0,
       "shape": "circle",
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:ostrum_ingot",
         "count": 1
       },
       "optional": true,
@@ -1379,7 +1379,7 @@
       "y": 8.0,
       "shape": "circle",
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:raw_calorite",
         "count": 1
       },
       "optional": true,
@@ -1463,7 +1463,7 @@
       "y": 8.0,
       "shape": "circle",
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:raw_ostrum",
         "count": 1
       },
       "optional": true,

@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 125
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_07",
+            "minecraft:item_model": "oalgocraft:age_book_07"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a07_field_kit"
+        "a07_signature_material"
       ],
       "icon": "oalgocraft:arcane_steel_hoe",
       "tasks": [
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età del Rinascimento per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a l'acciaio arcano ripaga subito tra biblioteche arcane e santuari della Fonte."
+        "Automatizzare i flussi legati all'acciaio arcano ripaga subito tra biblioteche arcane e santuari della Fonte."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -966,11 +975,11 @@
       "subtitle_it": "Dimensione · Età del Rinascimento",
       "description": [
         "Chart a safe landing or portal route to the Crimson Drill.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso la Trivella Cremisi.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1007,11 +1016,11 @@
       "subtitle_it": "Dimensione · Età del Rinascimento",
       "description": [
         "Chart a safe landing or portal route to the Pocket Dimension.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso la Dimensione Tascabile.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1048,11 +1057,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

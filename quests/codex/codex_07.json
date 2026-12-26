@@ -3297,7 +3297,7 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:shapers_focus",
      "title": "Craft: Focus of Block Shaping",
-     "title_it": "Crea: Focus di Block Shaping",
+     "title_it": "Crea: Focus di modellazione blocchi",
      "description": [
       "Make Focus of Block Shaping (enchanting apparatus).",
       "From: Manipulation Essence, Gold Ingot, Piston, Slime Block, Diamond"
@@ -3697,7 +3697,7 @@
      "ns": "malum",
      "item": "malum:cut_tainted_rock",
      "title": "Craft: Cut Tainted Rock",
-     "title_it": "Crea: Cut Tainted Rock",
+     "title_it": "Crea: Roccia corrotta intagliata",
      "description": [
       "Make Cut Tainted Rock (stonecutting).",
       "From: Tainted Rock"
@@ -3735,7 +3735,7 @@
      "ns": "malum",
      "item": "malum:polished_tainted_rock",
      "title": "Craft: Polished Tainted Rock",
-     "title_it": "Crea: Polished Tainted Rock",
+     "title_it": "Crea: Roccia corrotta levigata",
      "description": [
       "Make Polished Tainted Rock (stonecutting).",
       "From: Tainted Rock"
@@ -3773,7 +3773,7 @@
      "ns": "malum",
      "item": "malum:polished_twisted_rock",
      "title": "Craft: Polished Twisted Rock",
-     "title_it": "Crea: Polished Twisted Rock",
+     "title_it": "Crea: Roccia contorta levigata",
      "description": [
       "Make Polished Twisted Rock (stonecutting).",
       "From: Twisted Rock"
@@ -3849,7 +3849,7 @@
      "ns": "malum",
      "item": "malum:smooth_tainted_rock",
      "title": "Craft: Smooth Tainted Rock",
-     "title_it": "Crea: Smooth Tainted Rock",
+     "title_it": "Crea: Roccia corrotta liscia",
      "description": [
       "Make Smooth Tainted Rock (stonecutting).",
       "From: Tainted Rock"
@@ -3887,7 +3887,7 @@
      "ns": "malum",
      "item": "malum:smooth_twisted_rock",
      "title": "Craft: Smooth Twisted Rock",
-     "title_it": "Crea: Smooth Twisted Rock",
+     "title_it": "Crea: Roccia contorta liscia",
      "description": [
       "Make Smooth Twisted Rock (smelting).",
       "From: Twisted Rock"
@@ -4305,7 +4305,7 @@
      "ns": "malum",
      "item": "malum:cut_twisted_rock",
      "title": "Craft: Cut Twisted Rock",
-     "title_it": "Crea: Cut Twisted Rock",
+     "title_it": "Crea: Roccia contorta intagliata",
      "description": [
       "Make Cut Twisted Rock (stonecutting).",
       "From: Polished Twisted Rock"
@@ -4647,7 +4647,7 @@
      "ns": "malum",
      "item": "malum:small_twisted_rock_bricks",
      "title": "Craft: Small Twisted Rock Bricks",
-     "title_it": "Crea: Small Twisted Rock Mattoni",
+     "title_it": "Crea: Mattoncini di roccia contorta",
      "description": [
       "Make Small Twisted Rock Bricks (stonecutting).",
       "From: Twisted Rock Tiles"
@@ -5027,7 +5027,7 @@
      "ns": "malum",
      "item": "malum:small_tainted_rock_bricks",
      "title": "Craft: Small Tainted Rock Bricks",
-     "title_it": "Crea: Small Tainted Rock Mattoni",
+     "title_it": "Crea: Mattoncini di roccia corrotta",
      "description": [
       "Make Small Tainted Rock Bricks (stonecutting).",
       "From: Tainted Rock Tiles"
@@ -6521,15 +6521,15 @@
      "title_it": "Crea: Amuleto della concentrazione",
      "description": [
       "Make Amulet of Concentration (crafting).",
-      "From: Chain, Mithril Scrap, Mithril Ingot"
+      "From: Iron Chain, Mithril Scrap, Mithril Ingot"
      ],
      "description_it": [
       "Crea Amuleto della concentrazione (fabbricazione).",
-      "Ingredienti: Catena, Mithril Scrap, Mithril Ingot"
+      "Ingredienti: Catena di ferro, Mithril Scrap, Mithril Ingot"
      ],
      "depth": 3,
      "ingredients": [
-      "minecraft:chain",
+      "minecraft:iron_chain",
       "irons_spellbooks:mithril_scrap",
       "irons_spellbooks:mithril_ingot"
      ],
@@ -7198,16 +7198,16 @@
      "title_it": "Crea: Stocco di ametista",
      "description": [
       "Make Amethyst Rapier (crafting).",
-      "From: Amethyst Shard, Chain, Weapon Parts"
+      "From: Amethyst Shard, Iron Chain, Weapon Parts"
      ],
      "description_it": [
       "Crea Stocco di ametista (fabbricazione).",
-      "Ingredienti: Scheggia di ametista, Catena, Weapon Parts"
+      "Ingredienti: Scheggia di ametista, Catena di ferro, Weapon Parts"
      ],
      "depth": 5,
      "ingredients": [
       "minecraft:amethyst_shard",
-      "minecraft:chain",
+      "minecraft:iron_chain",
       "irons_spellbooks:weapon_parts"
      ],
      "tasks": [
@@ -7890,15 +7890,15 @@
      "title_it": "Crea: Tomo rilegato in ferro",
      "description": [
       "Make Ironbound Tome (crafting).",
-      "From: Chain, Leather, Paper"
+      "From: Iron Chain, Leather, Paper"
      ],
      "description_it": [
       "Crea Tomo rilegato in ferro (fabbricazione).",
-      "Ingredienti: Catena, Cuoio, Carta"
+      "Ingredienti: Catena di ferro, Cuoio, Carta"
      ],
      "depth": 6,
      "ingredients": [
-      "minecraft:chain",
+      "minecraft:iron_chain",
       "minecraft:leather",
       "minecraft:paper"
      ],
@@ -8972,7 +8972,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:raw_silver_block",
      "title": "Craft: Block of Raw Silver",
-     "title_it": "Crea: Blocco of Grezzo Argento",
+     "title_it": "Crea: Blocco d'argento grezzo",
      "description": [
       "Make Block of Raw Silver (crafting).",
       "From: Raw Silver"
@@ -9048,7 +9048,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:polished_planks",
      "title": "Craft: Polished Wood Planks",
-     "title_it": "Crea: Polished Wood Assi",
+     "title_it": "Crea: Assi di legno levigate",
      "description": [
       "Make Polished Wood Planks (crucible).",
       "From: Polished Wood Pillar"
@@ -10147,7 +10147,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:smooth_stone_bricks",
      "title": "Craft: Smooth Stone Bricks",
-     "title_it": "Crea: Smooth Pietra Mattoni",
+     "title_it": "Crea: Mattoni di pietra liscia",
      "description": [
       "Make Smooth Stone Bricks (stonecutting).",
       "From: Smooth Stone"
@@ -10185,7 +10185,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:smooth_stone_masonry",
      "title": "Craft: Smooth Stone Masonry",
-     "title_it": "Crea: Smooth Pietra Masonry",
+     "title_it": "Crea: Muratura di pietra liscia",
      "description": [
       "Make Smooth Stone Masonry (stonecutting).",
       "From: Smooth Stone"
@@ -10223,7 +10223,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:smooth_stone_tiles",
      "title": "Craft: Smooth Stone Tiles",
-     "title_it": "Crea: Smooth Pietra Tiles",
+     "title_it": "Crea: Piastrelle di pietra liscia",
      "description": [
       "Make Smooth Stone Tiles (stonecutting).",
       "From: Smooth Stone"
@@ -11467,7 +11467,7 @@
      "ns": "hexerei",
      "item": "hexerei:polished_willow_planks",
      "title": "Craft: Polished Willow Planks",
-     "title_it": "Crea: Polished Willow Assi",
+     "title_it": "Crea: Assi di salice levigate",
      "description": [
       "Obtain Polished Willow Planks for your Age 7 workshop.",
       "Explore the world or check the recipe viewer for available routes."
@@ -11931,7 +11931,7 @@
      "ns": "hexerei",
      "item": "hexerei:polished_mahogany_planks",
      "title": "Craft: Polished Mahogany Planks",
-     "title_it": "Crea: Polished Mahogany Assi",
+     "title_it": "Crea: Assi di mogano levigate",
      "description": [
       "Obtain Polished Mahogany Planks for your Age 7 workshop.",
       "Explore the world or check the recipe viewer for available routes."
@@ -11969,7 +11969,7 @@
      "ns": "hexerei",
      "item": "hexerei:polished_witch_hazel_planks",
      "title": "Craft: Polished Witch Hazel Planks",
-     "title_it": "Crea: Polished Witch Hazel Assi",
+     "title_it": "Crea: Assi di amamelide levigate",
      "description": [
       "Obtain Polished Witch Hazel Planks for your Age 7 workshop.",
       "Explore the world or check the recipe viewer for available routes."
@@ -12406,7 +12406,7 @@
      "ns": "hexerei",
      "item": "hexerei:small_satchel",
      "title": "Craft: Small Satchel",
-     "title_it": "Crea: Small Satchel",
+     "title_it": "Crea: Bisaccia piccola",
      "description": [
       "Make Small Satchel (mixingcauldron).",
       "From: String, Leather, Gold Nugget"
@@ -13273,7 +13273,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:polished_darkstone",
      "title": "Craft: Polished Darkstone",
-     "title_it": "Crea: Polished Darkstone",
+     "title_it": "Crea: Pietra oscura levigata",
      "description": [
       "Make Polished Darkstone (crafting).",
       "From: Darkstone"
@@ -13425,7 +13425,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:cut_soulless_sandstone",
      "title": "Craft: Cut Soulless Sandstone",
-     "title_it": "Crea: Cut Soulless Sandstone",
+     "title_it": "Crea: Arenaria senz'anima intagliata",
      "description": [
       "Make Cut Soulless Sandstone (stonecutting).",
       "From: Soulless Sandstone"
@@ -13577,7 +13577,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:polished_darkstone_bricks",
      "title": "Craft: Polished Darkstone Bricks",
-     "title_it": "Crea: Polished Darkstone Mattoni",
+     "title_it": "Crea: Mattoni di pietra oscura levigata",
      "description": [
       "Make Polished Darkstone Bricks (crafting).",
       "From: Polished Darkstone"
@@ -13615,7 +13615,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:polished_soulless_sandstone",
      "title": "Craft: Polished Soulless Sandstone",
-     "title_it": "Crea: Polished Soulless Sandstone",
+     "title_it": "Crea: Arenaria senz'anima levigata",
      "description": [
       "Make Polished Soulless Sandstone (stonecutting).",
       "From: Soulless Sandstone"
@@ -13693,7 +13693,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:arcane_polished_darkstone",
      "title": "Craft: Arcane Polished Darkstone",
-     "title_it": "Crea: Arcano Polished Darkstone",
+     "title_it": "Crea: Pietra oscura arcana levigata",
      "description": [
       "Make Arcane Polished Darkstone (crafting).",
       "From: Polished Darkstone, Deorum Ingot"
@@ -14150,47 +14150,6 @@
       "cx_a07_w_forbidden_arcanus_0_entry"
      ],
      "icon": "forbidden_arcanus:rune"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_forbidden_arcanus_magic_wand",
-     "age": 7,
-     "ns": "forbidden_arcanus",
-     "item": "forbidden_arcanus:magic_wand",
-     "title": "Craft: Magic Wand",
-     "title_it": "Crea: Magic Bacchetta",
-     "description": [
-      "Make Magic Wand (crafting).",
-      "From: Edelwood Stick, Deorum Ingot, Arcane Crystal"
-     ],
-     "description_it": [
-      "Crea Magic Wand (fabbricazione).",
-      "Ingredienti: Edelwood Stick, Deorum Ingot, Arcane Crystal"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "forbidden_arcanus:edelwood_stick",
-      "forbidden_arcanus:deorum_ingot",
-      "forbidden_arcanus:arcane_crystal"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "forbidden_arcanus:magic_wand",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_forbidden_arcanus_arcane_crystal",
-      "cx_g_forbidden_arcanus_deorum_ingot"
-     ],
-     "icon": "forbidden_arcanus:magic_wand"
     },
     {
      "kind": "workshop",
@@ -15211,7 +15170,7 @@
      "ns": "dramaticdoors",
      "item": "dramaticdoors:short_hexerei_willow_door",
      "title": "Craft: Short Willow Door",
-     "title_it": "Crea: Short Willow Door",
+     "title_it": "Crea: Porta bassa di salice",
      "description": [
       "Make Short Willow Door (stonecutting).",
       "From: Willow Door"
@@ -15287,7 +15246,7 @@
      "ns": "dramaticdoors",
      "item": "dramaticdoors:short_hexerei_mahogany_door",
      "title": "Craft: Short Mahogany Door",
-     "title_it": "Crea: Short Mahogany Door",
+     "title_it": "Crea: Porta bassa di mogano",
      "description": [
       "Make Short Mahogany Door (stonecutting).",
       "From: Mahogany Door"
@@ -15325,7 +15284,7 @@
      "ns": "dramaticdoors",
      "item": "dramaticdoors:short_hexerei_witch_hazel_door",
      "title": "Craft: Short Witch Hazel Door",
-     "title_it": "Crea: Short Witch Hazel Door",
+     "title_it": "Crea: Porta bassa di amamelide",
      "description": [
       "Make Short Witch Hazel Door (stonecutting).",
       "From: Witch Hazel Door"
@@ -15640,7 +15599,7 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_shortsword",
      "title": "Craft: Silver Short Sword",
-     "title_it": "Crea: Argento Short Spada",
+     "title_it": "Crea: Spada corta d'argento",
      "description": [
       "Make Silver Short Sword (crafting).",
       "From: Silver Ingot, Hilt"
@@ -16437,50 +16396,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_simplyswords_runic_forge",
-     "age": 7,
-     "ns": "simplyswords",
-     "item": "simplyswords:runic_forge",
-     "title": "Craft: Runic Forge",
-     "title_it": "Crea: Runic Fucina",
-     "description": [
-      "Make Runic Forge (crafting).",
-      "From: Gold Ingot, Obsidian, Amethyst Shard, Smithing Table, Runic Tablet"
-     ],
-     "description_it": [
-      "Crea Runic Forge (fabbricazione).",
-      "Ingredienti: Lingotto d'oro, Ossidiana, Scheggia di ametista, Banco da forgiatura, Runic Tablet"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "minecraft:obsidian",
-      "minecraft:amethyst_shard",
-      "minecraft:smithing_table",
-      "simplyswords:runic_tablet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "simplyswords:runic_forge",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_amethyst_shard",
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "simplyswords:runic_forge"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_sophisticatedbackpacks_stack_upgrade_tier_3_to_tier_4_conversion",
      "age": 7,
      "ns": "sophisticatedbackpacks",
@@ -16645,7 +16560,7 @@
      "ns": "wands",
      "item": "wands:wooden_wand",
      "title": "Craft: Wooden Wand",
-     "title_it": "Crea: Wooden Bacchetta",
+     "title_it": "Crea: Bacchetta di legno",
      "description": [
       "Make Wooden Wand (crafting).",
       "From: Dark Oak Log, Stick"
@@ -17039,45 +16954,6 @@
       "cx_w_minecraft_paper"
      ],
      "icon": "waystones:portal_scroll"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_waystones_warp_dust",
-     "age": 7,
-     "ns": "waystones",
-     "item": "waystones:warp_dust",
-     "title": "Craft: Warp Dust",
-     "title_it": "Crea: Polvere del teletrasporto",
-     "description": [
-      "Make Warp Dust (crafting).",
-      "From: Ender Pearl, Amethyst Shard"
-     ],
-     "description_it": [
-      "Crea Polvere del teletrasporto (fabbricazione).",
-      "Ingredienti: Perla di ender, Scheggia di ametista"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:ender_pearl",
-      "minecraft:amethyst_shard"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "waystones:warp_dust",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_amethyst_shard"
-     ],
-     "icon": "waystones:warp_dust"
     },
     {
      "kind": "workshop",
@@ -17704,42 +17580,6 @@
       "cx_a07_resources_0_entry"
      ],
      "icon": "forbidden_arcanus:mundabitur_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_forbidden_arcanus_obsidiansteel_ingot",
-     "age": 7,
-     "ns": "forbidden_arcanus",
-     "item": "forbidden_arcanus:obsidiansteel_ingot",
-     "title": "Gather: Obsidiansteel Ingot",
-     "title_it": "Raccogli: Obsidiansteel Lingotto",
-     "description": [
-      "Collect 8 Obsidiansteel Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Obsidiansteel Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "forbidden_arcanus:obsidiansteel_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 19
-      }
-     ],
-     "depends_on": [
-      "cx_a07_resources_0_entry"
-     ],
-     "icon": "forbidden_arcanus:obsidiansteel_ingot"
     },
     {
      "kind": "resources",
