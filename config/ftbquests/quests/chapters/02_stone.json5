@@ -38,6 +38,18 @@
           "id": "473D32D82E07A07E",
           "type": "xp",
           "xp": 50
+        },
+        {
+          "id": "7A3EF38DB292F7FA",
+          "type": "item",
+          "item": {
+            "id": "guideme:guide",
+            "count": 1,
+            "components": {
+              "guideme:guide_id": "oalgocraft:age_02",
+              "minecraft:item_model": "oalgocraft:age_book_02"
+            }
+          }
         }
       ]
     },
@@ -253,7 +265,7 @@
         "count": 1
       },
       "dependencies": [
-        "5A738162D838ADE5"
+        "70057E10C632F96A"
       ],
       "tasks": [
         {
@@ -544,7 +556,7 @@
       "y": -6.0,
       "shape": "circle",
       "icon": {
-        "id": "farmersdelight:beef_stew",
+        "id": "farmersdelight:beef_patty",
         "count": 1
       },
       "optional": true,
@@ -556,7 +568,7 @@
           "id": "0860839C064CF5FC",
           "type": "item",
           "item": {
-            "id": "farmersdelight:beef_stew",
+            "id": "farmersdelight:beef_patty",
             "count": 1
           },
           "count": 4,
