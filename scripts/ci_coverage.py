@@ -20,7 +20,8 @@ class Bad(Exception):
 
 
 def text(path):
-    data = open(path, "rb").read()
+    with open(path, "rb") as fh:
+        data = fh.read()
     if b"\0" in data:
         raise Bad("NUL byte in a text file")
     try:
@@ -191,9 +192,9 @@ def check_lang(path):
 
 
 def check_forge_cfg(path):
+    """Old Forge/Brandon configs: `S:key=value`, `name {` ... `}` and `key <` ... `>` lists. Brackets must balance."""
     if text(path).lstrip().startswith("{"):
         return check_json(path)  # some mods (Marie's Lib) write JSON into a .cfg
-    """Old Forge/Brandon configs: `S:key=value`, `name {` ... `}` and `key <` ... `>` lists. Brackets must balance."""
     depth = []
     for n, line in enumerate(text(path).splitlines(), 1):
         s = line.strip()
@@ -213,7 +214,7 @@ def check_xml(path):
 
 
 def check_yaml(path):
-    """No YAML parser in the standard library: tabs in indentation and unbalanced quotes are the common breakages.
+    """No YAML parser in the standard library: catch tabs in indentation.
     The workflow file is also parsed by GitHub on every push (a broken one fails the run)."""
     for n, line in enumerate(text(path).splitlines(), 1):
         indent = line[:len(line) - len(line.lstrip())]
@@ -310,7 +311,9 @@ def check_html(path):
 
 
 def check_batch(path):
-    if b"\n" in open(path, "rb").read().replace(b"\r\n", b""):
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    if b"\n" in raw.replace(b"\r\n", b""):
         raise Bad("batch file with LF line endings (cmd.exe misreads labels)")
     text(path)
 
@@ -352,7 +355,8 @@ def check_python(path):
 # --- binaries -----------------------------------------------------------------------------------------------------------
 
 def check_png(path):
-    data = open(path, "rb").read()
+    with open(path, "rb") as fh:
+        data = fh.read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise Bad("not a PNG")
     pos, idat, chunks = 8, b"", set()
@@ -374,24 +378,30 @@ def check_png(path):
 
 
 def check_ico(path):
-    if open(path, "rb").read(4) != b"\0\0\1\0":
+    with open(path, "rb") as fh:
+        head = fh.read(4)
+    if head != b"\0\0\1\0":
         raise Bad("not an ICO file")
 
 
 def check_ogg(path):
-    if open(path, "rb").read(4) != b"OggS":
+    with open(path, "rb") as fh:
+        head = fh.read(4)
+    if head != b"OggS":
         raise Bad("not an Ogg file")
 
 
 def check_xz(path):
     import lzma
-    lzma.decompress(open(path, "rb").read())
+    with open(path, "rb") as fh:
+        lzma.decompress(fh.read())
 
 
 def check_nbt(path):
     """Minecraft NBT structure/schematic: optional gzip wrapper around a TAG_Compound root."""
     import gzip
-    raw = open(path, "rb").read()
+    with open(path, "rb") as fh:
+        raw = fh.read()
     if raw[:2] == b"\x1f\x8b":
         try:
             data = gzip.decompress(raw)
@@ -409,10 +419,11 @@ def check_nbt(path):
 def pinned():
     out = {}
     if os.path.exists(PINNED):
-        for line in open(PINNED, encoding="utf-8"):
-            if line.strip() and not line.startswith("#"):
-                digest, name = line.rstrip("\n").split("  ", 1)
-                out[name] = digest
+        with open(PINNED, encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip() and not line.startswith("#"):
+                    digest, name = line.rstrip("\n").split("  ", 1)
+                    out[name] = digest
     return out
 
 
@@ -434,10 +445,18 @@ def check_pinned(path):
 
 def in_workflow(*needles):
     def check(path):
-        wf = open(WORKFLOW, encoding="utf-8").read()
+        with open(WORKFLOW, encoding="utf-8") as fh:
+            wf = fh.read()
         for n in needles:
             if n not in wf:
                 raise Bad(f"CI step '{n}' that checks this file is missing from ci.yml")
+    return check
+
+
+def both(*checks):
+    def check(path):
+        for c in checks:
+            c(path)
     return check
 
 
@@ -450,6 +469,14 @@ def excluded(reason):
     return check
 
 
+MODS_26_4_CI = (
+    "oalgocraft-core",
+    "oalgocraft-client",
+    "oalgomind",
+    "scalablelux",
+    "techoptimizer",
+)
+
 RULES = [
     # third-party binary data shipped in config (speech model, search index): pinned by hash
     ("config/voicespells/models/*", check_pinned),
@@ -459,6 +486,12 @@ RULES = [
     ("ci/registry/STAMP", check_text),
     ("ci/pinned.sha256", check_text),
     ("*.py", check_python),
+    # MC 26.4 standalone modules verified in the mods-26-4 CI job.
+    *[
+        (f"port/mods-src/{mod}/*.{ext}", in_workflow(f"port/mods-src/{mod}", "gradle :jar :test"))
+        for mod in MODS_26_4_CI
+        for ext in ("java", "gradle")
+    ],
     ("*.java", in_workflow("gradle build")),
     ("*.gradle", in_workflow("gradle build")),
     ("*/gradle-wrapper.properties", in_workflow("gradle build")),
@@ -466,12 +499,14 @@ RULES = [
     ("*.csproj", check_xml),
     ("*.xaml", check_xml),
     ("*.manifest", check_xml),
+    ("kubejs/server_scripts/oalgocraft_age_books.js", in_workflow("node --check", "check_age_books.py")),
     ("*.js", in_workflow("node --check")),
     ("*.sh", in_workflow("bash -n")),
     ("*/gradlew", in_workflow("bash -n")),
     ("*.ps1", in_workflow("ParseFile")),
     ("*.bat", check_batch),
     ("*.cmd", check_batch),
+    ("kubejs/assets/oalgocraft/guideme_guides/*.json", both(check_json, in_workflow("check_age_books.py"))),
     ("*.json", check_json),
     ("*.mcmeta", check_json),
     ("config/defaultoptions/extra/journeymap/config/6.0/*.config", check_json),  # JourneyMap JSON with // comments
@@ -487,6 +522,7 @@ RULES = [
     ("*.conf", check_text),
     ("*.yml", check_yaml),
     ("*.yaml", check_yaml),
+    ("kubejs/assets/oalgocraft/guides/oalgocraft/*.md", both(check_markdown, in_workflow("check_age_books.py"))),
     ("*.md", check_markdown),
     ("*.html", check_html),
     ("*.css", check_css),
@@ -521,7 +557,8 @@ def pin(paths):
     for p in paths:
         rel = os.path.relpath(os.path.abspath(p), ROOT).replace(os.sep, "/")
         table[rel] = hashlib.sha256(committed_bytes(rel)).hexdigest()
-    head = [l for l in open(PINNED, encoding="utf-8") if l.startswith("#")]
+    with open(PINNED, encoding="utf-8") as fh:
+        head = [l for l in fh if l.startswith("#")]
     with open(PINNED, "w", encoding="utf-8", newline="\n") as f:
         f.writelines(head)
         f.writelines(f"{d}  {n}\n" for n, d in sorted(table.items()))
