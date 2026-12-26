@@ -1,0 +1,1589 @@
+diff --git a/build.gradle b/build.gradle
+index a4f8463..31f909a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -31,7 +31,6 @@ subprojects {
+ }
+ 
+ def collectJars = tasks.register('collectJars', Sync) {
+-    dependsOn ':forge-1.20.1:reobfJar'
+     subprojects.each { from it.tasks.named('jar') }
+     into layout.buildDirectory.dir('dist')
+ }
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_bipod_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_bipod_display.json
+index 10d84d9..feef77a 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_bipod_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_bipod_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/grip_bipod",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/grip_bipod_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/grip_bipod",
+   "sounds": {
+     "install": "tacz:attachments/attachment_general_b",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_cqr_g2_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_cqr_g2_display.json
+index 6c515b4..5daaebc 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_cqr_g2_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_cqr_g2_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/grip_cqr_g2",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/grip_cqr_g2_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/grip_cqr_g2",
+   "sounds": {
+     "install": "tacz:attachments/attachment_general_b",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_minivert_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_minivert_display.json
+index e5bd5f5..9758049 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_minivert_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_minivert_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/grip_minivert",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/grip_minivert_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/grip_minivert",
+   "sounds": {
+     "install": "tacz:attachments/attachment_general_b",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_vg1_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_vg1_display.json
+index e893360..1252c68 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_vg1_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/grip_vg1_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/grip_vg1",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/grip_vg1_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/grip_vg1",
+   "sounds": {
+     "install": "tacz:attachments/attachment_general_b",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/laser_hs507c_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/laser_hs507c_display.json
+index 71b32be..94362e0 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/laser_hs507c_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/laser_hs507c_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/laser_hs507c",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/laser_hs507c_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/laser_hs507c",
+   "adapter": "laser_adapter",
+   "laser": {
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_191em_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_191em_display.json
+index 6ee90f7..5f42220 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_191em_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_191em_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/muzzle_191em",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/muzzle_191em_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/muzzle_191em",
+   "sounds": {
+     "install": "tacz:attachments/attachment_general_b",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_mk47_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_mk47_display.json
+index f9d501a..f0d7d91 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_mk47_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_mk47_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/muzzle_mk47",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/muzzle_mk47_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/muzzle_mk47",
+   "sounds": {
+     "install": "tacz:attachments/attachment_general_b",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_s_c784_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_s_c784_display.json
+index ce31c3b..11d66b2 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_s_c784_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/muzzle_s_c784_display.json
+@@ -1,8 +1,6 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/muzzle_s_c784",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/muzzle_s_c784_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/muzzle_s_c784",
+   "sounds": {
+     "install": "tacz:attachments/attachment_general_b",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/nsic_sight_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/nsic_sight_display.json
+index f567612..5a7d8a4 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/nsic_sight_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/nsic_sight_display.json
+@@ -1,20 +1,12 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/nsic_sight",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/nsic_sight_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/nsic_sight",
+-  // 只有 瞄具 配件需要设置这个属性，表示瞄具的放大倍率。
+-  // 玩家可以在数组设置的几个倍率之间切换
+   "zoom": [
+     1.33
+   ],
+-  // 如果配件是瞄具，且为筒状放大瞄具，此选项应为true
+   "scope": false,
+-  // 如果配件是瞄具，且为红点或全息瞄具，此选项应为true
+   "sight": true,
+-  // 只有 瞄具 配件需要设置这个属性，表示开镜后，枪身和瞄具渲染的fov。
+-  // 默认情况下，mc 渲染手部模型的 fov 为 70。
+   "fov": 70.0,
+   "sounds": {
+     "install": "tacz:attachments/scope_general_c",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_holosun_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_holosun_display.json
+index ed6197a..8615cef 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_holosun_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_holosun_display.json
+@@ -1,11 +1,7 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/scope_holosun",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/scope_holosun_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/scope_holosun",
+-  // 只有 瞄具 配件需要设置这个属性，表示瞄具的放大倍率。
+-  // 玩家可以在数组设置的几个倍率之间切换
+   "lod": {
+     "model": "gucci_attachments:attachment/lod/scope_holosun_lod",
+     "texture": "gucci_attachments:attachment/lod/scope_holosun_lod"
+@@ -14,12 +10,8 @@
+     1.33,
+     2.5
+   ],
+-  // 如果配件是瞄具，且为筒状放大瞄具，此选项应为true
+   "scope": true,
+-  // 如果配件是瞄具，且为红点或全息瞄具，此选项应为true
+   "sight": false,
+-  // 只有 瞄具 配件需要设置这个属性，表示开镜后，枪身和瞄具渲染的fov。
+-  // 默认情况下，mc 渲染手部模型的 fov 为 70。
+   "fov": 40,
+   "sounds": {
+     "install": "tacz:attachments/scope_general_c",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_re_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_re_display.json
+index 49e98c1..ab74c6a 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_re_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_re_display.json
+@@ -1,11 +1,7 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/scope_re",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/scope_re",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/scope_re",
+-  // 只有 瞄具 配件需要设置这个属性，表示瞄具的放大倍率。
+-  // 玩家可以在数组设置的几个倍率之间切换
+   "lod": {
+     "model": "gucci_attachments:attachment/lod/scope_re_lod",
+     "texture": "gucci_attachments:attachment/lod/scope_re_lod"
+@@ -15,12 +11,8 @@
+     4.0,
+     6.0
+   ],
+-  // 如果配件是瞄具，且为筒状放大瞄具，此选项应为true
+   "scope": true,
+-  // 如果配件是瞄具，且为红点或全息瞄具，此选项应为true
+   "sight": false,
+-  // 只有 瞄具 配件需要设置这个属性，表示开镜后，枪身和瞄具渲染的fov。
+-  // 默认情况下，mc 渲染手部模型的 fov 为 70。
+   "fov": 40,
+   "sounds": {
+     "install": "tacz:attachments/scope_general_c",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_strikefire2_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_strikefire2_display.json
+index de08da7..814844a 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_strikefire2_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/scope_strikefire2_display.json
+@@ -1,11 +1,7 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/scope_strikefire2",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/scope_strikefire2_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/scope_strikefire2",
+-  // 只有 瞄具 配件需要设置这个属性，表示瞄具的放大倍率。
+-  // 玩家可以在数组设置的几个倍率之间切换
+   "lod": {
+     "model": "gucci_attachments:attachment/lod/scope_strikefire2",
+     "texture": "gucci_attachments:attachment/lod/scope_strikefire2"
+@@ -13,12 +9,8 @@
+   "zoom": [
+     1.33
+   ],
+-  // 如果配件是瞄具，且为筒状放大瞄具，此选项应为true
+   "scope": true,
+-  // 如果配件是瞄具，且为红点或全息瞄具，此选项应为true
+   "sight": false,
+-  // 只有 瞄具 配件需要设置这个属性，表示开镜后，枪身和瞄具渲染的fov。
+-  // 默认情况下，mc 渲染手部模型的 fov 为 70。
+   "fov": 40,
+   "sounds": {
+     "install": "tacz:attachments/scope_general_c",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_holosun_reddot_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_holosun_reddot_display.json
+index 4f50158..81d085d 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_holosun_reddot_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_holosun_reddot_display.json
+@@ -1,20 +1,12 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/sight_holosun_reddot",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/sight_holosun_reddot_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/scope_holosun",
+-  // 只有 瞄具 配件需要设置这个属性，表示瞄具的放大倍率。
+-  // 玩家可以在数组设置的几个倍率之间切换
+   "zoom": [
+     1.33
+   ],
+-  // 如果配件是瞄具，且为筒状放大瞄具，此选项应为true
+   "scope": false,
+-  // 如果配件是瞄具，且为红点或全息瞄具，此选项应为true
+   "sight": true,
+-  // 只有 瞄具 配件需要设置这个属性，表示开镜后，枪身和瞄具渲染的fov。
+-  // 默认情况下，mc 渲染手部模型的 fov 为 70。
+   "fov": 70.0,
+   "sounds": {
+     "install": "tacz:attachments/scope_general_c",
+diff --git a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_romeo1_display.json b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_romeo1_display.json
+index 29a434a..aabbb80 100644
+--- a/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_romeo1_display.json
++++ b/common/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/assets/gucci_attachments/display/attachments/sight_romeo1_display.json
+@@ -1,20 +1,12 @@
+ {
+   "slot": "gucci_attachments:attachment/slot/sight_romeo1",
+-  // 配件的默认模型，不可为空
+   "model": "gucci_attachments:attachment/sight_romeo1_geo",
+-  // 配件默认模型使用的材质，不可为空
+   "texture": "gucci_attachments:attachment/uv/sight_romeo1",
+-  // 只有 瞄具 配件需要设置这个属性，表示瞄具的放大倍率。
+-  // 玩家可以在数组设置的几个倍率之间切换
+   "zoom": [
+     1.33
+   ],
+-  // 如果配件是瞄具，且为筒状放大瞄具，此选项应为true
+   "scope": false,
+-  // 如果配件是瞄具，且为红点或全息瞄具，此选项应为true
+   "sight": true,
+-  // 只有 瞄具 配件需要设置这个属性，表示开镜后，枪身和瞄具渲染的fov。
+-  // 默认情况下，mc 渲染手部模型的 fov 为 70。
+   "fov": 70.0,
+   "sounds": {
+     "install": "tacz:attachments/scope_general_c",
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index d6e308a..221c4f9 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,5 +1,5 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.12-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
+diff --git a/neoforge-1.21.1/build.gradle b/neoforge-1.21.1/build.gradle
+index 2b41f85..4a5bcd8 100644
+--- a/neoforge-1.21.1/build.gradle
++++ b/neoforge-1.21.1/build.gradle
+@@ -1,9 +1,14 @@
+ plugins {
+-    id 'net.neoforged.moddev' version '2.0.74'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ base.archivesName = "${mod_id}-neoforge-${minecraft_version}"
+-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
++
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++    options.release = 25
++}
+ 
+ neoForge {
+     version = neo_version
+@@ -16,13 +21,11 @@ neoForge {
+     }
+ }
+ 
+-repositories {
+-    maven {
+-        url = 'https://cursemaven.com'
+-        content { includeGroup 'curse.maven' }
+-    }
+-}
+-
+ dependencies {
+-    implementation 'curse.maven:timeless-and-classics-zero-1028108:9623169'
++    def taczJarPath = findProperty('taczJar') ?: System.getenv('TACZ_JAR')
++    if (taczJarPath) {
++        compileOnly files(taczJarPath)
++    } else {
++        compileOnly fileTree(dir: 'libs', include: ['tacz-*.jar'])
++    }
+ }
+diff --git a/neoforge-1.21.1/gradle.properties b/neoforge-1.21.1/gradle.properties
+index b1bafbb..affde7c 100644
+--- a/neoforge-1.21.1/gradle.properties
++++ b/neoforge-1.21.1/gradle.properties
+@@ -1,6 +1,6 @@
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1]
+-neo_version=21.1.233
+-platform_version_range=[21.1,)
+-loader_version_range=[4,)
+-tacz_version_range=[1.2.0-hotfix,)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neo_version=26.4.0.32-beta
++platform_version_range=[26.4,)
++loader_version_range=[1,)
++tacz_version_range=[1.2.0,)
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_anchorage.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_anchorage.json
+index 050536b..c16424a 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_anchorage.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_anchorage.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 5
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_anchorage"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_angled3.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_angled3.json
+index c96d369..0c36dd9 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_angled3.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_angled3.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 5
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_angled3"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bcm.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bcm.json
+index 670dd46..c1ac28f 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bcm.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bcm.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 4
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_bcm"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod1.json
+index ca22af6..bb25004 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 5
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_bipod1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod2.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod2.json
+index 9d6f78b..515f6b0 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod2.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod2.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 5
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_bipod2"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod_aio.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod_aio.json
+index a46e6b2..eef37e7 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod_aio.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bipod_aio.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_bipod_aio"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bojin1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bojin1.json
+index 766ddef..df8aeb8 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bojin1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_bojin1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 7
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_bojin1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_cqr.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_cqr.json
+index dd9dd26..01ec701 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_cqr.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_cqr.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_cqr"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_flat.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_flat.json
+index 033488d..bc75a0f 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_flat.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_flat.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_flat"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_phase.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_phase.json
+index 8bab6f2..2ebf36b 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_phase.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_phase.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_phase"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk1.json
+index ac52c46..3124c18 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 7
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_rk1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk2.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk2.json
+index 3dd57ce..701f525 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk2.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk2.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 8
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_rk2"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk6.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk6.json
+index e3c0252..481043e 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk6.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_rk6.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 4
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_rk6"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_td.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_td.json
+index f45cef3..cbb9b5e 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_td.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_td.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_td"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert1.json
+index b498af7..821e5e1 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 8
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_vert1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert2.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert2.json
+index 1ec2db6..6dd8153 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert2.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert2.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 7
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_vert2"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert3.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert3.json
+index 287efd7..6b4ecae 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert3.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert3.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 7
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_vert3"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert6.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert6.json
+index d7a37dd..981f47b 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert6.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/grip_vert6.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 9
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:grip_vert6"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_bojin1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_bojin1.json
+index c0239dd..74614de 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_bojin1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_bojin1.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 4
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:laser_bojin1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_hs507c.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_hs507c.json
+index 71ba49c..2eb8c46 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_hs507c.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/laser_hs507c.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 4
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:laser_hs507c"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_claun50.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_claun50.json
+index 8999692..78869d5 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_claun50.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_claun50.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 8
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_b_claun50"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_estein290.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_estein290.json
+index 6d762a3..d25b324 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_estein290.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_estein290.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 10
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_b_estein290"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_fjx.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_fjx.json
+index 3fd1e8d..23bdb54 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_fjx.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_fjx.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 5
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_b_fjx"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_komodo.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_komodo.json
+index b6c068f..98a8c6d 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_komodo.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_b_komodo.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_b_komodo"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_coors2.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_coors2.json
+index 070889f..3188859 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_coors2.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_coors2.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 8
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_fr_coors2"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_kx30.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_kx30.json
+index 8fa4f42..b887d24 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_kx30.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_kx30.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 9
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_fr_kx30"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_wolf.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_wolf.json
+index b47de04..98cdaef 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_wolf.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_fr_wolf.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 10
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_fr_wolf"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_kraken.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_kraken.json
+index 6cac168..ffc0dac 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_kraken.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_kraken.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 4
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_kraken"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_pws.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_pws.json
+index 00216b5..b484fbb 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_pws.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_pws.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 5
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:muzzle_pws"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fd197.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fd197.json
+index aed8983..b1f23f4 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fd197.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fd197.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 4
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:muzzle_s_fd197"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fss5.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fss5.json
+index c6c2d6c..db3d80d 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fss5.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_fss5.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 8
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 2
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:muzzle_s_fss5"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gogol9.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gogol9.json
+index 3a767a7..e77d461 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gogol9.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gogol9.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 10
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 2
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:muzzle_s_gogol9"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gsx.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gsx.json
+index 9d87cbd..dfe99fc 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gsx.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_gsx.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 7
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 3
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:muzzle_s_gsx"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_osprey.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_osprey.json
+index 65d7e34..f16c75e 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_osprey.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_osprey.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 9
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 2
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:muzzle_s_osprey"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_widemouth.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_widemouth.json
+index 9ce9111..97f0b9f 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_widemouth.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_widemouth.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 4
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:muzzle_s_widemouth"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_z60.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_z60.json
+index 599acd9..8b2aea4 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_z60.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/muzzle_s_z60.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 9
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 1
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:muzzle_s_z60"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_bojin1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_bojin1.json
+index 8d4d5d6..ad2e391 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_bojin1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_bojin1.json
+@@ -1,21 +1,15 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 8
+     },
+     {
+-      "item": {
+-        "tag": "c:gems/amethyst"
+-      },
++      "item": "#c:gems/amethyst",
+       "count": 4
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 6
+     }
+   ],
+@@ -24,4 +18,4 @@
+     "id": "gucci_attachments:scope_bojin1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_karrina.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_karrina.json
+index e182d44..47acf60 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_karrina.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/scope_karrina.json
+@@ -1,21 +1,15 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     },
+     {
+-      "item": {
+-        "tag": "c:gems/amethyst"
+-      },
++      "item": "#c:gems/amethyst",
+       "count": 4
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 8
+     }
+   ],
+@@ -24,4 +18,4 @@
+     "id": "gucci_attachments:scope_karrina"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_hco.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_hco.json
+index cb494c2..e204870 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_hco.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_hco.json
+@@ -1,27 +1,19 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 8
+     },
+     {
+-      "item": {
+-        "tag": "c:ingots/gold"
+-      },
++      "item": "#c:ingots/gold",
+       "count": 2
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 4
+     },
+     {
+-      "item": {
+-        "tag": "c:glass_blocks"
+-      },
++      "item": "#c:glass_blocks",
+       "count": 4
+     }
+   ],
+@@ -30,4 +22,4 @@
+     "id": "gucci_attachments:sight_hco"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_olight_red_dot.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_olight_red_dot.json
+index 0b0d724..78766b4 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_olight_red_dot.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/sight_olight_red_dot.json
+@@ -1,15 +1,11 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 4
+     },
+     {
+-      "item": {
+-        "tag": "c:dusts/redstone"
+-      },
++      "item": "#c:dusts/redstone",
+       "count": 1
+     }
+   ],
+@@ -18,4 +14,4 @@
+     "id": "gucci_attachments:sight_olight_red_dot"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar1.json
+index 6d36dad..b3243f6 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 9
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_ar1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar2.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar2.json
+index d078b9b..4e4e600 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar2.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar2.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 10
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_ar2"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar3.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar3.json
+index 4ec4e80..9ab6ef8 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar3.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_ar3.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 9
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_ar3"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_bojin1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_bojin1.json
+index 0a8f1e0..7a33900 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_bojin1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_bojin1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_bojin1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy1.json
+index 70f3755..9cf7978 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_heavy1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy2.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy2.json
+index 122424d..a317951 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy2.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_heavy2.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 12
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_heavy2"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light1.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light1.json
+index a4dfc98..1b67269 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light1.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light1.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_light1"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light2.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light2.json
+index bde7837..590e622 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light2.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light2.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_light2"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light3.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light3.json
+index d0c57b5..3b91e82 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light3.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_light3.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 6
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_light3"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_precise.json b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_precise.json
+index f54eeec..5c838db 100644
+--- a/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_precise.json
++++ b/neoforge-1.21.1/src/main/resources/assets/guccivuitton/custom/gucci_vuitton_attachment/data/gucci_attachments/recipe/attachments/stock_precise.json
+@@ -1,9 +1,7 @@
+ {
+   "materials": [
+     {
+-      "item": {
+-        "tag": "c:ingots/iron"
+-      },
++      "item": "#c:ingots/iron",
+       "count": 16
+     }
+   ],
+@@ -12,4 +10,4 @@
+     "id": "gucci_attachments:stock_precise"
+   },
+   "type": "tacz:gun_smith_table_crafting"
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge-1.21.1/src/main/resources/pack.mcmeta b/neoforge-1.21.1/src/main/resources/pack.mcmeta
+index 86f8c21..fc483b6 100644
+--- a/neoforge-1.21.1/src/main/resources/pack.mcmeta
++++ b/neoforge-1.21.1/src/main/resources/pack.mcmeta
+@@ -1,6 +1,7 @@
+ {
+   "pack": {
+     "description": "guccivuitton resources",
+-    "pack_format": 34
++    "min_format": 104,
++    "max_format": 129
+   }
+ }
+diff --git a/settings.gradle b/settings.gradle
+index c0fc357..b4cccb3 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -15,4 +15,4 @@ plugins {
+ }
+ 
+ rootProject.name = 'gucci_vuitton_attachments'
+-include 'forge-1.20.1', 'neoforge-1.21.1'
++include 'neoforge-1.21.1'
