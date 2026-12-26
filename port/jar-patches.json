@@ -157,6 +157,12 @@
       "apply": ["--apply", "{mods}"]
     },
     {
+      "script": "patch_w6_dh_shutdown_26_4.py",
+      "jars": ["DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
       "script": "patch_swarm_w4_jer_entities_26_4.py",
       "jars": ["Abnormals-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar"],
       "check": ["--check", "{mods}"],
