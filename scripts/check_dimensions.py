@@ -410,7 +410,55 @@ def check_age_completeness(
 CORE_DATA_DIR = ROOT / "port" / "mods-src" / "oalgocraft-core" / "src" / "main" / "resources" / "data" / "oalgocraft"
 
 
-def check_core_mc26_dimensions(errors: list[str]) -> None:
+def load_vanilla_feature_orders(gen_dir: Path) -> dict[int, dict[tuple[str, str], str]]:
+    """Build per-step pairwise feature order constraints from vanilla biome JSONs."""
+    orders: dict[int, dict[tuple[str, str], str]] = {}
+    vb_dir = gen_dir / "data" / "minecraft" / "worldgen" / "biome"
+    if not vb_dir.is_dir():
+        return orders
+    for biome_path in sorted(vb_dir.glob("*.json")):
+        data = json.loads(biome_path.read_text(encoding="utf-8"))
+        for step, feats in enumerate(data.get("features", [])):
+            if not isinstance(feats, list):
+                continue
+            step_orders = orders.setdefault(step, {})
+            for idx, first in enumerate(feats):
+                for second in feats[idx + 1:]:
+                    if isinstance(first, str) and isinstance(second, str) and first != second:
+                        step_orders.setdefault((first, second), biome_path.name)
+    return orders
+
+
+def check_feature_orders(
+    label: str,
+    parsed: list[tuple[Path, Any]],
+    base_dir: Path,
+    vanilla_orders: dict[int, dict[tuple[str, str], str]],
+    errors: list[str],
+) -> None:
+    """Reject biome feature lists whose order conflicts with vanilla FeatureSorter constraints."""
+    for json_path, content in parsed:
+        rel = json_path.relative_to(base_dir).as_posix()
+        if not rel.startswith("worldgen/biome/") or not isinstance(content, dict):
+            continue
+        for step, feats in enumerate(content.get("features", [])):
+            if not isinstance(feats, list):
+                continue
+            step_orders = vanilla_orders.get(step, {})
+            for idx, first in enumerate(feats):
+                for second in feats[idx + 1:]:
+                    if (second, first) in step_orders:
+                        ref = step_orders[(second, first)]
+                        errors.append(
+                            f"{label}{rel}: step {step} feature cycle: "
+                            f"{first} before {second} (vanilla {ref} orders {second} before {first})"
+                        )
+
+
+def check_core_mc26_dimensions(
+    errors: list[str],
+    vanilla_orders: dict[int, dict[tuple[str, str], str]] | None = None,
+) -> None:
     """Validate authoritative MC 26.4 oalgocraft-core dimension datapack JSONs."""
     if not CORE_DATA_DIR.is_dir():
         return
@@ -460,6 +508,9 @@ def check_core_mc26_dimensions(errors: list[str]) -> None:
             if isinstance(feat, str) and feat.startswith("oalgocraft:") and feat not in core_regs.get("worldgen/feature", set()):
                 errors.append(f"core:{rel}: missing worldgen/feature {feat}")
 
+    if vanilla_orders:
+        check_feature_orders("core:", core_parsed, CORE_DATA_DIR, vanilla_orders, errors)
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate OalgoCraft custom dimension datapack JSONs.")
@@ -473,6 +524,7 @@ def main() -> int:
         return 2
 
     static_regs, datapack_regs, blocks_props = load_vanilla_index(gen_dir)
+    vanilla_orders = load_vanilla_feature_orders(gen_dir)
     local_regs, parsed, errors = load_oalgocraft_index()
 
     stats = {"local_refs": 0, "mc_refs": 0}
@@ -483,7 +535,8 @@ def main() -> int:
         )
 
     check_age_completeness(local_regs, parsed, errors)
-    check_core_mc26_dimensions(errors)
+    check_feature_orders("", parsed, DATA_DIR, vanilla_orders, errors)
+    check_core_mc26_dimensions(errors, vanilla_orders)
 
     print(f"Vanilla reports: {gen_dir}")
     print(f"Parsed JSON files: {len(parsed)}")

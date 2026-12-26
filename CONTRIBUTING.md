@@ -34,15 +34,20 @@ Rules:
 - A task is done only when you have run what proves it. Say in the PR what you could not run.
 - A new behaviour or bug fix comes with a test or check that fails without it.
 - A worktree has no `mods/`, `_client/` or `_build/` (not in git). `python scripts/agents.py test --local` copies the
-  registry dump and Gradle wrappers from the main checkout and reads `{main}/mods`. Never write to the main checkout,
-  and never link its folders into a worktree. List in the PR any local test you could not run.
+  registry dump and available Gradle wrappers (from `modsrc/` and `port/mods-src/`) from the main checkout and reads
+  `{main}/mods`. Never write to the main checkout, and never link its folders into a worktree. List in the PR any local
+  test you could not run.
+- Active Minecraft 26.4 / Java 25 mod sources live under `port/mods-src/` (currently owned by `port-26`); `modsrc/`
+  holds the legacy 1.21.1 mod sources.
 
 ## CI
 
-`python scripts/ci_coverage.py` must pass: every tracked file needs a check. A new kind of file gets a rule there (a
-parser, or the CI step that checks it). The content validators run on the registry snapshot in `ci/registry`: after
-adding, removing or updating a server-side mod, run `/oalgocraft dump`, copy the dump to `_build/registry` and run
-`python scripts/ci_registry.py pack`. After changing a generator's input, run the generator and commit its output.
+`python scripts/ci_coverage.py` must pass: every tracked file needs a check (including syntax checks and local link
+checks). A new kind of file gets a rule there (a parser, or the CI step that checks it). The content validators run on
+the registry snapshot in `ci/registry`: after adding, removing or updating a server-side mod, run `/oalgocraft dump`,
+copy the dump to `_build/registry` and run `python scripts/ci_registry.py pack`. Run `python scripts/vanilla_reports.py`
+before running `python scripts/check_dimensions.py` locally. After changing a generator's input, run the generator and
+commit its output (`python scripts/ci_generated.py` checks drift).
 
 ## Tasks and status
 
@@ -61,8 +66,9 @@ Push early: `status` reads your task notes from your branch, so others see probl
 The mod jars are not in git, so a patch that nobody applies again after a mod update is lost, and its bug comes back
 without an error. `port/jar-patches.json` is the one list of all patches. If you add or change a
 `port/tools/patch_*.py`, add it to the list in the same pull request:
-[documentation/JAR_PATCHES.md](documentation/JAR_PATCHES.md) shows how. For now a missing script only gives a warning.
-It will become an error once the open work is merged.
+[documentation/JAR_PATCHES.md](documentation/JAR_PATCHES.md) shows how, and `python port/tools/jar_patches.py check`
+verifies the list offline. For now a missing script only gives a warning; it becomes an error once
+`tooling-require-listed-jar-patches` is approved and enabled.
 
 ## Needing another block
 
@@ -94,5 +100,6 @@ secrets, account files or third-party jars, and never put a token in a command, 
 
 ## Code standards
 
-Match the surrounding code. Python: standard library only, CI runs 3.12. Java 25 for the 26.4 mods. Files are
-UTF-8; `*.sh` uses LF and `*.bat` CRLF. Documentation is in English.
+Match the surrounding code. Python: standard library only, CI runs 3.12. Target pack is Minecraft 26.4, NeoForge
+26.4.0.32-beta, Java 25 (Gradle 9.x under `port/mods-src/`; legacy 1.21.1 sources under `modsrc/` remain on Java 21 /
+Gradle 8.14.3). Files are UTF-8; `*.sh` uses LF and `*.bat`/`*.cmd` CRLF. Documentation is in English.
