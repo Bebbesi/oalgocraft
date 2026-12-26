@@ -1,0 +1,2025 @@
+diff --git a/build.gradle b/build.gradle
+index af45c6a..2f5a3f1 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1 +1,44 @@
+-apply from: 'https://raw.githubusercontent.com/ldtteam/OperaPublicaCreator/ng7/gradle/mod.gradle'
++plugins {
++    id 'java-library'
++    id 'net.neoforged.moddev' version '2.0.150'
++}
++
++// Standalone build: the upstream script is fetched from the OperaPublicaCreator repository and targets older toolchains.
++group = project.modGroup
++version = "${project.exactMinecraftVersion}-${project.modVersion}"
++base.archivesName = "${project.modId}-neoforge"
++
++java.toolchain.languageVersion = JavaLanguageVersion.of(project.javaVersion as int)
++
++neoForge {
++    version = project.forgeVersion
++    accessTransformers.from('src/main/resources/META-INF/accesstransformer.cfg')
++    mods {
++        blockui { sourceSet sourceSets.main }
++    }
++    unitTest {
++        enable()
++        testedMod = mods.blockui
++    }
++}
++
++repositories { mavenCentral() }
++
++dependencies {
++    testImplementation 'junit:junit:4.13.2'
++    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.13.4'
++    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
++}
++
++test { useJUnitPlatform() }
++
++processResources {
++    def props = [version: project.version, fml_range: fml_range, forge_range: forge_range, minecraft_range: minecraft_range]
++    inputs.properties props
++    filesMatching('META-INF/neoforge.mods.toml') { expand props }
++}
++
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++    options.compilerArgs << '-Xmaxerrs' << '2000'
++}
+diff --git a/gradle.properties b/gradle.properties
+index 4bddcc8..b3715c5 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -2,7 +2,7 @@ org.gradle.jvmargs=-Xmx3G
+ org.gradle.daemon=true
+ org.gradle.parallel=true
+ org.gradle.caching=true
+-org.gradle.configuration-cache=true
++org.gradle.configuration-cache=false
+ 
+ modId=blockui
+ modGroup=com.ldtteam
+@@ -12,16 +12,16 @@ javaVersion=25
+ useJavaToolChains=true
+ 
+ #The currently running forge.
+-forgeVersion=26.1.2.68-beta
++forgeVersion=26.4.0.32-beta
+ 
+ fml_range=[4,)
+-forge_range=[26.1.2,)
+-minecraft_range=[26.1.2, 27)
++forge_range=[26.4,)
++minecraft_range=[26.4,26.5)
+ 
+ #The version for forge (dependency)
+-exactMinecraftVersion=26.1.2
++exactMinecraftVersion=26.4
+ #The main version on curseforge
+-minecraftVersion=26.1.2
++minecraftVersion=26.4
+ #Semicolon seperated list of mc versions, which are marked as compatible on curseforge
+ additionalMinecraftVersions=
+ 
+diff --git a/src/main/java/com/ldtteam/blockui/BOGuiGraphics.java b/src/main/java/com/ldtteam/blockui/BOGuiGraphics.java
+index b005268..b00c3fc 100644
+--- a/src/main/java/com/ldtteam/blockui/BOGuiGraphics.java
++++ b/src/main/java/com/ldtteam/blockui/BOGuiGraphics.java
+@@ -4,12 +4,10 @@ import com.ldtteam.blockui.util.cursor.Cursor;
+ import com.ldtteam.common.fakelevel.SingleBlockFakeLevel;
+ import com.mojang.blaze3d.platform.cursor.CursorType;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.Font;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.navigation.ScreenRectangle;
+ import net.minecraft.client.renderer.state.gui.GuiRenderState;
+ import net.minecraft.world.item.ItemStack;
+-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+ import org.jetbrains.annotations.Nullable;
+ import org.joml.Matrix3x2fStack;
+ 
+@@ -22,30 +20,19 @@ public class BOGuiGraphics extends GuiGraphicsExtractor
+ 
+     public BOGuiGraphics(final Minecraft mc, final CountingMatrix3x2fStack ps, final GuiRenderState renderState, final int mx, final int my)
+     {
+-        super(mc, ps, renderState, mx, my);
+-    }
+-
+-    private Font getFont(@Nullable final ItemStack itemStack)
+-    {
+-        if (itemStack != null)
+-        {
+-            final Font font = IClientItemExtensions.of(itemStack).getFont(itemStack, IClientItemExtensions.FontContext.ITEM_COUNT);
+-            if (font != null)
+-            {
+-                return font;
+-            }
+-        }
+-        return minecraft.font;
++        super(mc, renderState, mx, my);
++        // replace vanilla stack so depth can be counted
++        this.pose = ps;
+     }
+ 
+     public void renderItemDecorations(final ItemStack itemStack, final int x, final int y)
+     {
+-        super.itemDecorations(getFont(itemStack), itemStack, x, y);
++        super.itemDecorations(minecraft.font, itemStack, x, y);
+     }
+ 
+     public void renderItemDecorations(final ItemStack itemStack, final int x, final int y, @Nullable final String altStackSize)
+     {
+-        super.itemDecorations(getFont(itemStack), itemStack, x, y, altStackSize);
++        super.itemDecorations(minecraft.font, itemStack, x, y, altStackSize);
+     }
+ 
+     public int drawString(final String text, final int x, final int y, final int color)
+diff --git a/src/main/java/com/ldtteam/blockui/BOScreen.java b/src/main/java/com/ldtteam/blockui/BOScreen.java
+index 4731aa8..90114d3 100644
+--- a/src/main/java/com/ldtteam/blockui/BOScreen.java
++++ b/src/main/java/com/ldtteam/blockui/BOScreen.java
+@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
+ import org.joml.Matrix2f;
+ import org.joml.Matrix3x2f;
+ import org.joml.Matrix4f;
+-import org.lwjgl.glfw.GLFW;
++import com.mojang.blaze3d.platform.InputConstants;
+ 
+ import java.util.Objects;
+ 
+@@ -51,13 +51,15 @@ public class BOScreen extends Screen
+     }
+ 
+     @Override
+-    public void extractRenderState(final GuiGraphicsExtractor ms, final int mx, final int my, final float f)
++    public void extractRenderState(final GuiGraphicsExtractor ms)
+     {
++        final int mx = ms.mouseX();
++        final int my = ms.mouseY();
+         if (ms.minecraft == null || !isOpen) // should never happen though
+         {
+             return;
+         }
+-        final WindowRenderState windowState = ms.minecraft.gameRenderer.getGameRenderState().windowRenderState;
++        final WindowRenderState windowState = ms.minecraft.gameRenderer.gameRenderState().windowRenderState;
+ 
+         absoluteMouseX = mx;
+         absoluteMouseY = my;
+@@ -111,12 +113,12 @@ public class BOScreen extends Screen
+             final double newMx = calcRelativeX(mx), newMy = calcRelativeY(my);
+             final BOGuiGraphics target = new BOGuiGraphics(ms.minecraft, newMs, ms.guiRenderState, (int) newMx, (int) newMy);
+ 
+-            if (window.hasBlurredBackground() && ms.minecraft.screen == this && target.guiRenderState.firstStratumAfterBlur == Integer.MAX_VALUE)
++            if (window.hasBlurredBackground() && ms.minecraft.gui.screen() == this && target.guiRenderState.firstStratumAfterBlur == Integer.MAX_VALUE)
+             {
+                 target.blurBeforeThisStratum();
+             }
+ 
+-            if (window.hasLightbox() && ms.minecraft.screen == this)
++            if (window.hasLightbox() && ms.minecraft.gui.screen() == this)
+             {
+                 UiRenderMacros.fillGradient(target, 0, 0, framebufferWidth, framebufferHeight, -1072689136, -804253680);
+                 // super.extractTransparentBackground(target);
+@@ -127,7 +129,7 @@ public class BOScreen extends Screen
+ 
+             window.draw(target, newMx, newMy);
+ 
+-            if (ms.minecraft.screen == this)
++            if (ms.minecraft.gui.screen() == this)
+             {
+                 int debugX = (int) (-x / renderScale) + 3;
+                 if (Pane.debugging)
+@@ -159,8 +161,8 @@ public class BOScreen extends Screen
+     }
+ 
+     @Override // INLINE: partial inline - completely remove any extraction
+-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+-        this.minecraft.gui.extractDeferredSubtitles();
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        this.minecraft.gui.hud.extractDeferredSubtitles();
+     }
+ 
+     @Override
+@@ -168,7 +170,7 @@ public class BOScreen extends Screen
+     {
+         final int key = event.key();
+         // keys without printable representation
+-        if (key >= 0 && key <= GLFW.GLFW_KEY_LAST)
++        if (key != InputConstants.UNKNOWN.getValue())
+         {
+             try
+             {
+@@ -179,7 +181,7 @@ public class BOScreen extends Screen
+                 final CrashReport crashReport = CrashReport.forThrowable(e, "KeyPressed event for BO screen");
+                 final CrashReportCategory category = crashReport.addCategory("BO screen key event details");
+                 category.setDetail("XML res loc", () -> window.getXmlResourceLocation().toString());
+-                category.setDetail("GLFW key value", () -> Integer.toString(event.input()));
++                category.setDetail("Key value", () -> Integer.toString(event.input()));
+                 throw new ReportedException(crashReport);
+             }
+         }
+@@ -218,13 +220,13 @@ public class BOScreen extends Screen
+         final double my = calcRelativeY(event.y());
+         try
+         {
+-            if (keyCode == GLFW.GLFW_MOUSE_BUTTON_LEFT)
++            if (keyCode == InputConstants.MOUSE_BUTTON_LEFT)
+             {
+                 // Adjust coordinate to origin of window
+                 isMouseLeftDown = true;
+                 return window.click(mx, my);
+             }
+-            else if (keyCode == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
++            else if (keyCode == InputConstants.MOUSE_BUTTON_RIGHT)
+             {
+                 return window.rightClick(mx, my);
+             }
+@@ -234,7 +236,7 @@ public class BOScreen extends Screen
+             final CrashReport crashReport = CrashReport.forThrowable(e, "MousePressed event for BO screen");
+             final CrashReportCategory category = crashReport.addCategory("BO screen mouse event details");
+             category.setDetail("XML res loc", () -> Objects.toString(window.getXmlResourceLocation()));
+-            category.setDetail("GLFW mouse key value", () -> Integer.toString(keyCode));
++            category.setDetail("Mouse button value", () -> Integer.toString(keyCode));
+             throw new ReportedException(crashReport);
+         }
+         return false;
+@@ -281,7 +283,7 @@ public class BOScreen extends Screen
+     public boolean mouseReleased(final MouseButtonEvent event)
+     {
+         final int keyCode = event.button();
+-        if (keyCode == GLFW.GLFW_MOUSE_BUTTON_LEFT)
++        if (keyCode == InputConstants.MOUSE_BUTTON_LEFT)
+         {
+             // Adjust coordinate to origin of window
+             isMouseLeftDown = false;
+@@ -294,7 +296,7 @@ public class BOScreen extends Screen
+                 final CrashReport crashReport = CrashReport.forThrowable(e, "MouseReleased event for BO screen");
+                 final CrashReportCategory category = crashReport.addCategory("BO screen mouse event details");
+                 category.setDetail("XML res loc", () -> window.getXmlResourceLocation().toString());
+-                category.setDetail("GLFW mouse key value", () -> Integer.toString(keyCode));
++                category.setDetail("Mouse button value", () -> Integer.toString(keyCode));
+                 throw new ReportedException(crashReport);
+             }
+         }
+diff --git a/src/main/java/com/ldtteam/blockui/Color.java b/src/main/java/com/ldtteam/blockui/Color.java
+index b2a3fe4..5d26701 100644
+--- a/src/main/java/com/ldtteam/blockui/Color.java
++++ b/src/main/java/com/ldtteam/blockui/Color.java
+@@ -1,7 +1,6 @@
+ package com.ldtteam.blockui;
+ 
+ import net.minecraft.network.chat.TextColor;
+-import net.minecraft.util.Mth;
+ import org.jetbrains.annotations.Nullable;
+ import java.util.HashMap;
+ import java.util.Locale;
+@@ -104,10 +103,10 @@ public final class Color
+ 
+     public static int rgbaToInt(final Matcher m)
+     {
+-        final int r = Mth.clamp(Integer.parseInt(m.group(1)), 0, 255);
+-        final int g = Mth.clamp(Integer.parseInt(m.group(2)), 0, 255);
+-        final int b = Mth.clamp(Integer.parseInt(m.group(3)), 0, 255);
+-        final int a = m.groupCount() > 4 ? Mth.clamp((int) Double.parseDouble(m.group(4)) * 255, 0, 255) : 255;
++        final int r = Math.clamp(Integer.parseInt(m.group(1)), 0, 255);
++        final int g = Math.clamp(Integer.parseInt(m.group(2)), 0, 255);
++        final int b = Math.clamp(Integer.parseInt(m.group(3)), 0, 255);
++        final int a = m.groupCount() > 4 ? Math.clamp((int) Double.parseDouble(m.group(4)) * 255, 0, 255) : 255;
+ 
+         return (a << 24) | (r << 16) | (g << 8) | b;
+     }
+diff --git a/src/main/java/com/ldtteam/blockui/Parsers.java b/src/main/java/com/ldtteam/blockui/Parsers.java
+index 3a9b477..aa2644b 100644
+--- a/src/main/java/com/ldtteam/blockui/Parsers.java
++++ b/src/main/java/com/ldtteam/blockui/Parsers.java
+@@ -5,7 +5,6 @@ import net.minecraft.client.resources.language.I18n;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.util.Mth;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.List;
+@@ -102,7 +101,7 @@ public final class Parsers
+                     return null;
+ 
+                 final int value = Integer.parseInt(m.group(1));
+-                return m.group(2) != null && m.group(2).equals("%") ? total * Mth.clamp(value, 0, 100) / 100 : value;
++                return m.group(2) != null && m.group(2).equals("%") ? total * Math.clamp(value, 0, 100) / 100 : value;
+             }
+             catch (final NumberFormatException | IndexOutOfBoundsException | IllegalStateException ex)
+             {
+diff --git a/src/main/java/com/ldtteam/blockui/UiRenderMacros.java b/src/main/java/com/ldtteam/blockui/UiRenderMacros.java
+index 2417d0f..6d3b301 100644
+--- a/src/main/java/com/ldtteam/blockui/UiRenderMacros.java
++++ b/src/main/java/com/ldtteam/blockui/UiRenderMacros.java
+@@ -5,14 +5,19 @@ import com.ldtteam.blockui.util.color.IColour;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
++import com.mojang.blaze3d.vertex.VertexFormat;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.client.renderer.BindGroupLayouts;
++import com.mojang.renderpearl.api.pipeline.BlendFunction;
++import com.mojang.renderpearl.api.pipeline.ColorTargetState;
++import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.navigation.ScreenRectangle;
+ import net.minecraft.client.gui.render.TextureSetup;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+-import net.minecraft.client.renderer.texture.AbstractTexture;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
++import net.minecraft.client.renderer.texture.TextureHandle;
+ import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
+ import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling.NineSlice;
+ import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling.Tile;
+@@ -32,31 +37,55 @@ public class UiRenderMacros
+ {
+     public static final double HALF_BIAS = 0.5;
+     /** alpha/blending enabled by default */
+-    public static final RenderPipeline GUI_POS_COLOR_TRIANGLES = RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
+-        .withLocation(BlockUI.resLoc("gui_pos_color_triangles"))
+-        .withVertexShader("core/position_color")
+-        .withFragmentShader("core/position_color")
+-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.TRIANGLES)
+-        .build();
++    public static final GuiPipeline GUI_POS_COLOR_TRIANGLES = createPipeline("gui_pos_color_triangles",
++        "core/position_color",
++        false,
++        DefaultVertexFormat.POSITION_COLOR,
++        PrimitiveTopology.TRIANGLES);
+     /** alpha/blending enabled by default */
+-    public static final RenderPipeline GUI_POS_TEX_TRIANGLES = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+-        .withLocation(BlockUI.resLoc("gui_pos_tex_triangles"))
+-        .withVertexShader("core/position_tex")
+-        .withFragmentShader("core/position_tex")
+-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX, Mode.TRIANGLES)
+-        .build();
++    public static final GuiPipeline GUI_POS_TEX_TRIANGLES = createPipeline("gui_pos_tex_triangles",
++        "core/position_tex",
++        true,
++        DefaultVertexFormat.POSITION_TEX,
++        PrimitiveTopology.TRIANGLES);
+     /** alpha/blending enabled by default */
+-    public static final RenderPipeline GUI_POS_TEX_COLOR_TRIANGLES = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+-        .withLocation(BlockUI.resLoc("gui_pos_tex_color_triangles"))
+-        .withVertexShader("core/position_tex_color")
+-        .withFragmentShader("core/position_tex_color")
+-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, Mode.TRIANGLES)
+-        .build();
++    public static final GuiPipeline GUI_POS_TEX_COLOR_TRIANGLES = createPipeline("gui_pos_tex_color_triangles",
++        "core/position_tex_color",
++        true,
++        DefaultVertexFormat.POSITION_TEX_COLOR,
++        PrimitiveTopology.TRIANGLES);
+     /** alpha/blending enabled by default */
+-    public static final RenderPipeline GUI_POS_COLOR_LINES = RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
+-        .withLocation(BlockUI.resLoc("gui_pos_color_lines"))
+-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.DEBUG_LINES)
+-        .build();
++    public static final GuiPipeline GUI_POS_COLOR_LINES = createPipeline("gui_pos_color_lines",
++        "core/gui",
++        false,
++        DefaultVertexFormat.POSITION_COLOR,
++        PrimitiveTopology.DEBUG_LINES);
++
++    /**
++     * Same setup as {@link RenderPipelines#gui}, which allows neither other shaders nor other primitives
++     */
++    private static GuiPipeline createPipeline(final String name,
++        final String shader,
++        final boolean textured,
++        final VertexFormat vertexFormat,
++        final PrimitiveTopology primitiveTopology)
++    {
++        final RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
++            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
++            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
++            .withLocation(BlockUI.resLoc(name))
++            .withVertexShader(shader)
++            .withFragmentShader(shader)
++            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
++            .withVertexBinding(0, vertexFormat)
++            .withPrimitiveTopology(primitiveTopology);
++        if (textured)
++        {
++            builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0);
++        }
++        final RenderPipeline pipeline = builder.build();
++        return GuiPipeline.of(() -> pipeline);
++    }
+ 
+     public static void drawLineRectGradient(final GuiGraphicsExtractor ps,
+         final int x,
+@@ -791,7 +820,7 @@ public class UiRenderMacros
+     }
+ 
+     public static void submitNoTex(final GuiGraphicsExtractor target,
+-        final RenderPipeline pipeline,
++        final GuiPipeline pipeline,
+         final int x,
+         final int y,
+         final int w,
+@@ -808,7 +837,7 @@ public class UiRenderMacros
+     }
+ 
+     public static void submitBlit(final GuiGraphicsExtractor target,
+-        final RenderPipeline pipeline,
++        final GuiPipeline pipeline,
+         final int x,
+         final int y,
+         final int w,
+@@ -817,8 +846,8 @@ public class UiRenderMacros
+         final BiConsumer<Matrix3x2f, VertexConsumer> task)
+     {
+         innerSubmit(target, x, y, w, h, (pose, bounds, scissors) -> {
+-            final AbstractTexture texture = target.minecraft.getTextureManager().getTexture(texResLoc);
+-            final TextureSetup textureSetup = TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler());
++            final TextureHandle texture = target.minecraft.getTextureManager().getTexture(texResLoc);
++            final TextureSetup textureSetup = TextureSetup.singleTexture(texture.textureView(), texture.sampler());
+             target.submitGuiElementRenderState(
+                 new UiRenderMacrosGuiElementRenderState(pose, task, pipeline, textureSetup, bounds, scissors));
+         });
+@@ -852,7 +881,7 @@ public class UiRenderMacros
+ 
+     public record UiRenderMacrosGuiElementRenderState(Matrix3x2f pose,
+         BiConsumer<Matrix3x2f, VertexConsumer> task,
+-        RenderPipeline pipeline,
++        GuiPipeline pipeline,
+         TextureSetup textureSetup,
+         @Nullable ScreenRectangle bounds,
+         @Nullable ScreenRectangle scissorArea) implements GuiElementRenderState
+diff --git a/src/main/java/com/ldtteam/blockui/controls/AbstractTextBuilder.java b/src/main/java/com/ldtteam/blockui/controls/AbstractTextBuilder.java
+index 9cf9de5..ff33591 100644
+--- a/src/main/java/com/ldtteam/blockui/controls/AbstractTextBuilder.java
++++ b/src/main/java/com/ldtteam/blockui/controls/AbstractTextBuilder.java
+@@ -1,5 +1,8 @@
+ package com.ldtteam.blockui.controls;
+ 
++import org.jetbrains.annotations.Nullable;
++import java.util.Locale;
++import net.minecraft.network.chat.TextColor;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.function.Supplier;
+@@ -253,14 +256,50 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
+                 return underlined();
+ 
+             default:
+-                if (!textFormatting.isColor())
++                final Integer formattingColor = getFormattingColor(textFormatting);
++                if (formattingColor == null)
+                 {
+                     throw new IllegalArgumentException("Unknown non-color textformatting.");
+                 }
+-                return color(textFormatting.getColor() == null ? defaultColor : textFormatting.getColor());
++                return color(formattingColor);
+         }
+     }
+ 
++    /**
++     * @return rgb color, null if given formatting is not a color
++     */
++    @Nullable
++    private static Integer getFormattingColor(@Nullable final ChatFormatting formatting)
++    {
++        final TextColor textColor = formatting == null ? null : TextColor.fromLegacyFormat(formatting);
++        return textColor == null ? null : textColor.getValue();
++    }
++
++    /**
++     * @return formatting whose name has the same letters (case, spaces and underscores do not matter), null if there is none
++     */
++    @Nullable
++    private static ChatFormatting getFormattingByName(@Nullable final String name)
++    {
++        if (name != null)
++        {
++            final String cleanName = cleanFormattingName(name);
++            for (final ChatFormatting formatting : ChatFormatting.values())
++            {
++                if (cleanFormattingName(formatting.name()).equals(cleanName))
++                {
++                    return formatting;
++                }
++            }
++        }
++        return null;
++    }
++
++    private static String cleanFormattingName(final String name)
++    {
++        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
++    }
++
+     /**
+      * Sets color according to vanilla formatting system.
+      * Valid input is anything between 0-9 and a-f/A-F, anything else resets the color to default.
+@@ -269,8 +308,8 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
+      */
+     public R colorVanillaCode(final char code)
+     {
+-        final ChatFormatting tf = ChatFormatting.getByCode(code);
+-        return color(tf == null || tf.getColor() == null ? defaultColor : tf.getColor());
++        final Integer tfColor = getFormattingColor(ChatFormatting.getByCode(code));
++        return color(tfColor == null ? defaultColor : tfColor);
+     }
+ 
+     /**
+@@ -281,8 +320,8 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
+      */
+     public R colorName(final String name)
+     {
+-        final ChatFormatting tf = ChatFormatting.getByName(name);
+-        return color(Color.getByName(name, tf == null || tf.getColor() == null ? color : tf.getColor()));
++        final Integer tfColor = getFormattingColor(getFormattingByName(name));
++        return color(Color.getByName(name, tfColor == null ? color : tfColor));
+     }
+ 
+     /**
+@@ -309,8 +348,8 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
+      */
+     public R shadowColorVanillaCode(final char code)
+     {
+-        final ChatFormatting tf = ChatFormatting.getByCode(code);
+-        return shadowColor(tf == null || tf.getColor() == null ? null : tf.getColor());
++        final Integer tfColor = getFormattingColor(ChatFormatting.getByCode(code));
++        return shadowColor(tfColor == null ? null : tfColor);
+     }
+ 
+     /**
+@@ -321,8 +360,8 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
+      */
+     public R shadowColorName(final String name)
+     {
+-        final ChatFormatting tf = ChatFormatting.getByName(name);
+-        return shadowColor(Color.getByName(name, tf == null || tf.getColor() == null ? shadowColor : tf.getColor()));
++        final Integer tfColor = getFormattingColor(getFormattingByName(name));
++        return shadowColor(Color.getByName(name, tfColor == null ? shadowColor : tfColor));
+     }
+ 
+     /**
+diff --git a/src/main/java/com/ldtteam/blockui/controls/Button.java b/src/main/java/com/ldtteam/blockui/controls/Button.java
+index c044305..81099dc 100644
+--- a/src/main/java/com/ldtteam/blockui/controls/Button.java
++++ b/src/main/java/com/ldtteam/blockui/controls/Button.java
+@@ -93,7 +93,7 @@ public abstract class Button extends AbstractTextElement
+     @Override
+     public boolean handleClick(final double mx, final double my)
+     {
+-        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f));
++        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+ 
+         ButtonHandler delegatedHandler = handler;
+ 
+diff --git a/src/main/java/com/ldtteam/blockui/controls/ButtonImage.java b/src/main/java/com/ldtteam/blockui/controls/ButtonImage.java
+index 7cc1fd1..900eb68 100644
+--- a/src/main/java/com/ldtteam/blockui/controls/ButtonImage.java
++++ b/src/main/java/com/ldtteam/blockui/controls/ButtonImage.java
+@@ -9,7 +9,6 @@ import net.minecraft.client.gui.components.AbstractButton;
+ import net.minecraft.client.gui.components.WidgetSprites;
+ import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.util.Mth;
+ 
+ import java.util.Objects;
+ 
+@@ -269,8 +268,8 @@ public class ButtonImage extends Button
+      */
+     public void setTextOffset(final int textOffsetX, final int textOffsetY)
+     {
+-        this.textOffsetX = Mth.clamp(textOffsetX, 0, width);
+-        this.textOffsetY = Mth.clamp(textOffsetY, 0, height);
++        this.textOffsetX = Math.clamp(textOffsetX, 0, width);
++        this.textOffsetY = Math.clamp(textOffsetY, 0, height);
+     }
+ 
+     /**
+@@ -282,8 +281,8 @@ public class ButtonImage extends Button
+      */
+     public void setTextRenderBox(final int textWidth, final int textHeight)
+     {
+-        this.textWidth = Mth.clamp(textWidth, 0, width - textOffsetX);
+-        this.textHeight = Mth.clamp(textHeight, 0, height - textOffsetY);
++        this.textWidth = Math.clamp(textWidth, 0, width - textOffsetX);
++        this.textHeight = Math.clamp(textHeight, 0, height - textOffsetY);
+         recalcTextRendering();
+     }
+ }
+diff --git a/src/main/java/com/ldtteam/blockui/controls/EntityIcon.java b/src/main/java/com/ldtteam/blockui/controls/EntityIcon.java
+index cb56ab4..0078f5b 100644
+--- a/src/main/java/com/ldtteam/blockui/controls/EntityIcon.java
++++ b/src/main/java/com/ldtteam/blockui/controls/EntityIcon.java
+@@ -1,5 +1,6 @@
+ package com.ldtteam.blockui.controls;
+ 
++import net.minecraft.world.entity.EntityTypes;
+ import com.ldtteam.blockui.BOGuiGraphics;
+ import com.ldtteam.blockui.Pane;
+ import com.ldtteam.blockui.PaneParams;
+@@ -59,7 +60,7 @@ public class EntityIcon<STATE extends EntityIcon.EntityIconState> extends Pane
+         EntityRenderState ers = new EntityRenderState();
+         ers.entityType = BuiltInRegistries.ENTITY_TYPE.get(entityName).get().value();
+ 
+-        if (ers.entityType == EntityType.MANNEQUIN || ers.entityType == EntityType.PLAYER)
++        if (ers.entityType == EntityTypes.MANNEQUIN || ers.entityType == EntityTypes.PLAYER)
+         {
+             requireNonNull(null, "Cannot load avatar entityType");
+             ers = new AvatarRenderState();
+diff --git a/src/main/java/com/ldtteam/blockui/controls/Image.java b/src/main/java/com/ldtteam/blockui/controls/Image.java
+index 27ef158..f3d41e5 100644
+--- a/src/main/java/com/ldtteam/blockui/controls/Image.java
++++ b/src/main/java/com/ldtteam/blockui/controls/Image.java
+@@ -66,7 +66,7 @@ public class Image extends Pane
+      */
+     public static SizeI getImageDimensions(final Identifier resourceLocation)
+     {
+-        final var texture = Minecraft.getInstance().getTextureManager().getTexture(resourceLocation).getTexture();
++        final var texture = Minecraft.getInstance().getTextureManager().getTexture(resourceLocation).textureView().texture();
+         return new SizeI(texture.getWidth(0), texture.getHeight(0));
+     }
+ 
+diff --git a/src/main/java/com/ldtteam/blockui/controls/Scrollbar.java b/src/main/java/com/ldtteam/blockui/controls/Scrollbar.java
+index 2f8ca84..bce79a0 100644
+--- a/src/main/java/com/ldtteam/blockui/controls/Scrollbar.java
++++ b/src/main/java/com/ldtteam/blockui/controls/Scrollbar.java
+@@ -1,5 +1,6 @@
+ package com.ldtteam.blockui.controls;
+ 
++import org.lwjgl.sdl.SDLMouse;
+ import com.ldtteam.blockui.BOGuiGraphics;
+ import com.ldtteam.blockui.BOScreen;
+ import com.ldtteam.blockui.Pane;
+@@ -7,7 +8,6 @@ import com.ldtteam.blockui.PaneParams;
+ import com.ldtteam.blockui.Parsers;
+ import com.ldtteam.blockui.util.cursor.Cursor;
+ import com.ldtteam.blockui.views.ScrollingContainer;
+-import net.minecraft.util.Mth;
+ 
+ /**
+  * Class handling scrollbars in our GUIs.
+@@ -109,14 +109,14 @@ public class Scrollbar extends Pane
+ 
+         if (container.getScrollY() == 0 || container.getScrollY() == container.getMaxScrollY())
+         {
+-            barClickY = Mth.clamp(my - getScrollBarYPos(), 0, getBarHeight() - 1);
++            barClickY = Math.clamp(my - getScrollBarYPos(), 0, getBarHeight() - 1);
+         }
+     }
+ 
+     @Override
+     public void drawSelf(final BOGuiGraphics target, final double mx, final double my)
+     {
+-        barClicked = barClicked && (mc.mouseHandler.isLeftPressed() || BOScreen.isMouseLeftDown);
++        barClicked = barClicked && ((SDLMouse.SDL_GetMouseState(null, null) & SDLMouse.SDL_BUTTON_LMASK) != 0 || BOScreen.isMouseLeftDown);
+         // TODO: catch from screen
+         if (barClicked)
+         {
+diff --git a/src/main/java/com/ldtteam/blockui/controls/TextField.java b/src/main/java/com/ldtteam/blockui/controls/TextField.java
+index 18e4fb7..6af7791 100644
+--- a/src/main/java/com/ldtteam/blockui/controls/TextField.java
++++ b/src/main/java/com/ldtteam/blockui/controls/TextField.java
+@@ -7,9 +7,8 @@ import com.ldtteam.blockui.util.cursor.Cursor;
+ import com.ldtteam.blockui.views.View;
+ import net.minecraft.client.input.CharacterEvent;
+ import net.minecraft.client.input.KeyEvent;
+-import net.minecraft.util.Mth;
+ import org.jetbrains.annotations.Nullable;
+-import org.lwjgl.glfw.GLFW;
++import com.mojang.blaze3d.platform.InputConstants;
+ 
+ /**
+  * Class which can be used to add text fields to a pane.
+@@ -142,7 +141,7 @@ public class TextField extends Pane
+ 
+     public void setCursorPosition(final int pos)
+     {
+-        cursorPosition = Mth.clamp(pos, 0, text.length());
++        cursorPosition = Math.clamp(pos, 0, text.length());
+         setSelectionEnd(cursorPosition);
+     }
+ 
+@@ -163,7 +162,7 @@ public class TextField extends Pane
+ 
+     public void setSelectionEnd(final int pos)
+     {
+-        selectionEnd = Mth.clamp(pos, 0, text.length());
++        selectionEnd = Math.clamp(pos, 0, text.length());
+ 
+         final int internalWidth = getInternalWidth();
+         if (internalWidth > 0)
+@@ -190,7 +189,7 @@ public class TextField extends Pane
+                 scrollOffset -= scrollOffset - selectionEnd;
+             }
+ 
+-            scrollOffset = Mth.clamp(scrollOffset, 0, text.length());
++            scrollOffset = Math.clamp(scrollOffset, 0, text.length());
+         }
+     }
+ 
+@@ -210,22 +209,22 @@ public class TextField extends Pane
+     {
+         switch (event.key())
+         {
+-            case GLFW.GLFW_KEY_BACKSPACE:
+-            case GLFW.GLFW_KEY_DELETE:
++            case InputConstants.KEY_BACKSPACE:
++            case InputConstants.KEY_DELETE:
+                 return handleDelete(event);
+ 
+-            case GLFW.GLFW_KEY_HOME:
+-            case GLFW.GLFW_KEY_END:
++            case InputConstants.KEY_HOME:
++            case InputConstants.KEY_END:
+                 return handleHomeEnd(event);
+ 
+-            case GLFW.GLFW_KEY_RIGHT:
+-            case GLFW.GLFW_KEY_LEFT:
++            case InputConstants.KEY_RIGHT:
++            case InputConstants.KEY_LEFT:
+                 return handleArrowKeys(event);
+ 
+-            case GLFW.GLFW_KEY_TAB:
++            case InputConstants.KEY_TAB:
+                 return handleTab();
+ 
+-            case GLFW.GLFW_KEY_ESCAPE:
++            case InputConstants.KEY_ESCAPE:
+                 if (selectionEnd != cursorPosition)
+                 {
+                     setSelectionEnd(cursorPosition);
+@@ -257,7 +256,7 @@ public class TextField extends Pane
+ 
+     private boolean handleArrowKeys(final KeyEvent event)
+     {
+-        final int direction = (event.key() == GLFW.GLFW_KEY_LEFT) ? -1 : 1;
++        final int direction = (event.key() == InputConstants.KEY_LEFT) ? -1 : 1;
+ 
+ 
+         if (event.hasShiftDown())
+@@ -291,7 +290,7 @@ public class TextField extends Pane
+ 
+     private boolean handleHomeEnd(final KeyEvent event)
+     {
+-        final int position = (event.key() == GLFW.GLFW_KEY_HOME) ? 0 : text.length();
++        final int position = (event.key() == InputConstants.KEY_HOME) ? 0 : text.length();
+ 
+         if (event.hasControlDownWithQuirk())
+         {
+@@ -306,7 +305,7 @@ public class TextField extends Pane
+ 
+     private boolean handleDelete(final KeyEvent event)
+     {
+-        final int direction = (event.key() == GLFW.GLFW_KEY_BACKSPACE) ? -1 : 1;
++        final int direction = (event.key() == InputConstants.KEY_BACKSPACE) ? -1 : 1;
+ 
+         if (event.hasControlDownWithQuirk())
+         {
+@@ -325,6 +324,15 @@ public class TextField extends Pane
+     {
+         setCursorPosition(text.length());
+         cursorBlinkCounter = 0;
++        // SDL sends characters only while text input is active
++        mc.textInputManager().startTextInput(this);
++    }
++
++    @Override
++    public void onFocusLost()
++    {
++        super.onFocusLost();
++        mc.textInputManager().stopTextInput(this);
+     }
+ 
+     /**
+diff --git a/src/main/java/com/ldtteam/blockui/hooks/HookScreen.java b/src/main/java/com/ldtteam/blockui/hooks/HookScreen.java
+index dc3bdf3..f03a554 100644
+--- a/src/main/java/com/ldtteam/blockui/hooks/HookScreen.java
++++ b/src/main/java/com/ldtteam/blockui/hooks/HookScreen.java
+@@ -27,7 +27,7 @@ public class HookScreen extends BOScreen
+ 
+     @Override
+     @Deprecated
+-    public void extractRenderState(final GuiGraphicsExtractor target, final int mx, final int my, final float f)
++    public void extractRenderState(final GuiGraphicsExtractor target)
+     {
+         render(null);
+     }
+diff --git a/src/main/java/com/ldtteam/blockui/mod/ClientEventSubscriber.java b/src/main/java/com/ldtteam/blockui/mod/ClientEventSubscriber.java
+index eb12934..512398a 100644
+--- a/src/main/java/com/ldtteam/blockui/mod/ClientEventSubscriber.java
++++ b/src/main/java/com/ldtteam/blockui/mod/ClientEventSubscriber.java
+@@ -23,11 +23,10 @@ import net.neoforged.bus.api.EventPriority;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.ModList;
+ import net.neoforged.neoforge.client.event.ClientTickEvent;
+-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
++import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+ import net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent;
+-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import net.neoforged.neoforge.client.gui.VanillaHudLayers;
+ import net.neoforged.neoforge.event.TagsUpdatedEvent;
+-import org.lwjgl.glfw.GLFW;
+ 
+ import java.io.IOException;
+ import java.nio.file.Files;
+@@ -64,8 +63,8 @@ public class ClientEventSubscriber
+     {
+         if (Minecraft.getInstance().hasAltDown() && Minecraft.getInstance().hasControlDown() && Minecraft.getInstance().hasShiftDown())
+         {
+-            if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_X) &&
+-                !(Minecraft.getInstance().screen instanceof final BOScreen screen &&
++            if (InputConstants.isKeyDown(InputConstants.KEY_X) &&
++                !(Minecraft.getInstance().gui.screen() instanceof final BOScreen screen &&
+                     screen.getWindow().getXmlResourceLocation().getPath().equals("test_gui")))
+             {
+                 final BOWindow window = new BOWindow(BlockUI.resLoc("test_gui"), false)
+@@ -89,7 +88,8 @@ public class ClientEventSubscriber
+                         try
+                         {
+                             Files.createDirectories(dumpingFolder);
+-                            atlas.dumpContents(resLoc, dumpingFolder);
++                            atlas.dumpSpriteNames(resLoc, dumpingFolder);
++                            atlas.getTexture().dumpContents(resLoc, dumpingFolder);
+                         }
+                         catch (IOException e)
+                         {
+@@ -213,9 +213,9 @@ public class ClientEventSubscriber
+     }
+ 
+     @SubscribeEvent
+-    public static void renderOverlay(final RenderGuiLayerEvent.Pre event)
++    public static void renderOverlay(final RenderHudLayerEvent.Pre event)
+     {
+-        if (Minecraft.getInstance().screen instanceof BOScreen && event.getName().equals(VanillaGuiLayers.CROSSHAIR))
++        if (Minecraft.getInstance().gui.screen() instanceof BOScreen && event.getName().equals(VanillaHudLayers.CROSSHAIR))
+         {
+             event.setCanceled(true);
+         }
+diff --git a/src/main/java/com/ldtteam/blockui/mod/ClientLifecycleSubscriber.java b/src/main/java/com/ldtteam/blockui/mod/ClientLifecycleSubscriber.java
+index 1e1bb01..9bdfab2 100644
+--- a/src/main/java/com/ldtteam/blockui/mod/ClientLifecycleSubscriber.java
++++ b/src/main/java/com/ldtteam/blockui/mod/ClientLifecycleSubscriber.java
+@@ -6,6 +6,7 @@ import com.ldtteam.blockui.mod.item.BlockStatePipRenderer;
+ import com.ldtteam.blockui.mod.item.BlockStatePipRenderer.BlockStateRenderState;
+ import net.minecraft.client.resources.metadata.gui.GuiMetadataSection;
+ import net.minecraft.client.resources.model.sprite.AtlasManager.AtlasConfig;
++import net.minecraft.client.renderer.RenderPassLayouts;
+ import net.minecraft.data.AtlasIds;
+ import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.SubscribeEvent;
+@@ -47,10 +48,10 @@ public class ClientLifecycleSubscriber
+     @SubscribeEvent
+     public static void onRegisterRenderPipelines(final RegisterRenderPipelinesEvent event)
+     {
+-        event.registerPipeline(UiRenderMacros.GUI_POS_COLOR_LINES);
+-        event.registerPipeline(UiRenderMacros.GUI_POS_COLOR_TRIANGLES);
+-        event.registerPipeline(UiRenderMacros.GUI_POS_TEX_COLOR_TRIANGLES);
+-        event.registerPipeline(UiRenderMacros.GUI_POS_TEX_TRIANGLES);
++        event.registerStaticPipeline(UiRenderMacros.GUI_POS_COLOR_LINES.pipeline(), RenderPassLayouts.COLOR_ONLY);
++        event.registerStaticPipeline(UiRenderMacros.GUI_POS_COLOR_TRIANGLES.pipeline(), RenderPassLayouts.COLOR_ONLY);
++        event.registerStaticPipeline(UiRenderMacros.GUI_POS_TEX_COLOR_TRIANGLES.pipeline(), RenderPassLayouts.COLOR_ONLY);
++        event.registerStaticPipeline(UiRenderMacros.GUI_POS_TEX_TRIANGLES.pipeline(), RenderPassLayouts.COLOR_ONLY);
+     }
+ 
+     @SubscribeEvent
+diff --git a/src/main/java/com/ldtteam/blockui/mod/container/ContainerHook.java b/src/main/java/com/ldtteam/blockui/mod/container/ContainerHook.java
+index d530e97..af9acfa 100644
+--- a/src/main/java/com/ldtteam/blockui/mod/container/ContainerHook.java
++++ b/src/main/java/com/ldtteam/blockui/mod/container/ContainerHook.java
+@@ -1,5 +1,6 @@
+ package com.ldtteam.blockui.mod.container;
+ 
++import net.minecraft.world.level.block.entity.BlockEntityTypes;
+ import com.ldtteam.blockui.Pane;
+ import com.ldtteam.blockui.controls.InputHandler;
+ import com.ldtteam.blockui.controls.ItemIcon;
+@@ -69,7 +70,7 @@ public class ContainerHook
+                 .getBlockEntity(thing.getBlockPos());
+ 
+             final Container container = worldBlockEntity instanceof Container c ? c :
+-                (worldBlockEntity.getType() == BlockEntityType.ENDER_CHEST ? integratedServer.getPlayerList()
++                (worldBlockEntity.getType() == BlockEntityTypes.ENDER_CHEST ? integratedServer.getPlayerList()
+                     .getPlayer(integratedServer.getSingleplayerProfile().id())
+                     .getEnderChestInventory() : null);
+ 
+diff --git a/src/main/java/com/ldtteam/blockui/mod/item/BlockStatePipRenderer.java b/src/main/java/com/ldtteam/blockui/mod/item/BlockStatePipRenderer.java
+index 4e7ad6c..9936db7 100644
+--- a/src/main/java/com/ldtteam/blockui/mod/item/BlockStatePipRenderer.java
++++ b/src/main/java/com/ldtteam/blockui/mod/item/BlockStatePipRenderer.java
+@@ -1,5 +1,9 @@
+ package com.ldtteam.blockui.mod.item;
+ 
++import net.minecraft.client.model.geom.builders.UVPair;
++import net.minecraft.client.resources.model.geometry.BakedQuad;
++import net.minecraft.util.ARGB;
++import net.minecraft.world.phys.Vec3;
+ import com.ldtteam.blockui.BOGuiGraphics;
+ import com.ldtteam.blockui.UiRenderMacros;
+ import com.ldtteam.blockui.controls.ItemIcon;
+@@ -8,12 +12,11 @@ import com.ldtteam.blockui.mod.item.BlockStatePipRenderer.BlockStateRenderState;
+ import com.ldtteam.blockui.util.SingleBlockGetter.SingleBlockNeighborhood;
+ import com.mojang.blaze3d.platform.Lighting;
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.blaze3d.vertex.PoseStack.Pose;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.navigation.ScreenRectangle;
+ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.Sheets;
+ import net.minecraft.client.renderer.block.BlockModelRenderState;
+ import net.minecraft.client.renderer.block.FluidRenderer;
+@@ -21,7 +24,6 @@ import net.minecraft.client.renderer.block.FluidStateModelSet;
+ import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+ import net.minecraft.client.renderer.item.ItemStackRenderState;
+ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+@@ -34,11 +36,9 @@ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.RenderShape;
+ import net.minecraft.world.level.material.FluidState;
+ import net.neoforged.neoforge.client.fluid.CustomFluidRenderer;
+-import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
+ import org.jetbrains.annotations.Nullable;
+ import org.joml.Matrix3x2f;
+ import org.joml.Vector3f;
+-import org.joml.Vector4f;
+ import java.util.function.Predicate;
+ 
+ // TODO: port 21.6 this is super extra overkill perf-wise - lags when rendering more than 100 instances
+@@ -52,11 +52,6 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+     private static final SingleBlockNeighborhood NEIGHBORHOOD = new SingleBlockNeighborhood();
+     private @Nullable BlockStateRenderingData lastData = null;
+ 
+-    public BlockStatePipRenderer(final BufferSource bufferSource)
+-    {
+-        super(bufferSource);
+-    }
+-
+     @Override
+     public Class<BlockStateRenderState> getRenderStateClass()
+     {
+@@ -64,7 +59,9 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+     }
+ 
+     @Override
+-    protected void renderToTexture(final BlockStateRenderState renderState, final PoseStack poseStack)
++    protected void renderToTexture(final BlockStateRenderState renderState,
++        final PoseStack poseStack,
++        final SubmitNodeCollector submitNodeCollector)
+     {
+         final BlockStateRenderingData data = renderState.data;
+         lastData = data;
+@@ -81,11 +78,9 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+         poseStack.last().mulPose(renderState.itemModel().firstLayer().localTransform);
+ 
+         // render block and BE
+-        final FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
+-
+-        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
++        Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_FLAT);
+         final int light = LightCoordsUtil.pack(15, 15);
+-        renderState.blockModel.submit(poseStack, featureRenderDispatcher.getSubmitNodeStorage(), light, OverlayTexture.NO_OVERLAY, 0);
++        renderState.blockModel.submit(poseStack, submitNodeCollector, light, OverlayTexture.NO_OVERLAY, 0);
+ 
+         if (renderState.blockEntityModel() != null)
+         {
+@@ -93,7 +88,7 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+             {
+                 final var state = renderState.blockEntityModel();
+                 final var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(state);
+-                renderer.submit(state, poseStack, featureRenderDispatcher.getSubmitNodeStorage(), null);
++                renderer.submit(state, poseStack, submitNodeCollector, null);
+             }
+             catch (final Exception e)
+             {
+@@ -113,9 +108,9 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+ 
+             // losely based on block rendering, cuz ChunkSectionLayer stupid
+             // solid + cutout pass
+-            featureRenderDispatcher.getSubmitNodeStorage()
++            submitNodeCollector
+                 .submitCustomGeometry(poseStack,
+-                    Sheets.cutoutBlockSheet(),
++                    Sheets.cutoutBlockItemSheet(),
+                     (pose, buffer) -> renderFluid(data,
+                         fluidState,
+                         fluidRenderer,
+@@ -124,9 +119,9 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+                         buffer,
+                         pose));
+             // translucent pass
+-            featureRenderDispatcher.getSubmitNodeStorage()
++            submitNodeCollector
+                 .submitCustomGeometry(poseStack,
+-                    Sheets.translucentBlockSheet(),
++                    Sheets.translucentBlockItemSheet(),
+                     (pose, buffer) -> renderFluid(data,
+                         fluidState,
+                         fluidRenderer,
+@@ -137,7 +132,6 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+         }
+ 
+         poseStack.popPose();
+-        featureRenderDispatcher.renderAllFeatures();
+     }
+ 
+     private void renderFluid(final BlockStateRenderingData data,
+@@ -148,8 +142,12 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+         final VertexConsumer buffer,
+         final PoseStack.Pose pose)
+     {
+-        final FluidRenderer.Output output =
+-            layer -> targetLayer.test(layer) ? new PoseTransformingVertexConsumer(buffer, pose) : NoopVertexConsumer.INSTANCE;
++        final FluidRenderer.Output output = (layer, x, y, z, quad, color, brightness, lightCoords) -> {
++            if (targetLayer.test(layer))
++            {
++                putFluidQuad(buffer, pose, x, y, z, quad, ARGB.scaleRGB(color, brightness), lightCoords);
++            }
++        };
+         NEIGHBORHOOD.blockState = data.blockState();
+         NEIGHBORHOOD.blockEntity = data.blockEntity();
+         if (customRenderer == null ||
+@@ -161,6 +159,37 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+         NEIGHBORHOOD.blockEntity = null;
+     }
+ 
++    /**
++     * Fluid quads have no material info, so {@link VertexConsumer#putBakedQuad} cannot be used.
++     */
++    private static void putFluidQuad(final VertexConsumer buffer,
++        final PoseStack.Pose pose,
++        final float x,
++        final float y,
++        final float z,
++        final BakedQuad quad,
++        final int color,
++        final int lightCoords)
++    {
++        final Vector3f normal = pose.transformNormal(0.0F, 1.0F, 0.0F, new Vector3f()).normalize();
++        for (int vertex = 0; vertex < 4; vertex++)
++        {
++            final Vector3f pos = pose.pose().transformPosition(new Vector3f(quad.position(vertex)).add(x, y, z));
++            final long packedUv = quad.packedUV(vertex);
++            buffer.addVertex(pos.x(),
++                pos.y(),
++                pos.z(),
++                color,
++                UVPair.unpackU(packedUv),
++                UVPair.unpackV(packedUv),
++                OverlayTexture.NO_OVERLAY,
++                lightCoords,
++                normal.x(),
++                normal.y(),
++                normal.z());
++        }
++    }
++
+     @Override
+     protected String getTextureLabel()
+     {
+@@ -236,7 +265,7 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+                             .useFakeLevelContext(data.blockState(), data.blockEntity(), target.minecraft.level, fakeLevel -> {
+                                 final BlockEntityRenderState state = renderer.createRenderState();
+                                 renderer.extractRenderState(data
+-                                    .blockEntity(), state, 0, data.blockEntity().getBlockPos().getCenter(), null);
++                                    .blockEntity(), state, 0, Vec3.atCenterOf(data.blockEntity().getBlockPos()), null);
+                                 return state;
+                             });
+                     }
+@@ -256,86 +285,4 @@ public class BlockStatePipRenderer extends PictureInPictureRenderer<BlockStateRe
+             });
+         }
+     }
+-
+-    private static final class NoopVertexConsumer implements VertexConsumer
+-    {
+-        private static final NoopVertexConsumer INSTANCE = new NoopVertexConsumer();
+-
+-        @Override
+-        public VertexConsumer addVertex(final float x, final float y, final float z)
+-        {
+-            return this;
+-        }
+-
+-        @Override
+-        public VertexConsumer setColor(final int r, final int g, final int b, final int a)
+-        {
+-            return this;
+-        }
+-
+-        @Override
+-        public VertexConsumer setColor(final int color)
+-        {
+-            return this;
+-        }
+-
+-        @Override
+-        public VertexConsumer setUv(final float u, final float v)
+-        {
+-            return this;
+-        }
+-
+-        @Override
+-        public VertexConsumer setUv1(final int u, final int v)
+-        {
+-            return this;
+-        }
+-
+-        @Override
+-        public VertexConsumer setUv2(final int u, final int v)
+-        {
+-            return this;
+-        }
+-
+-        @Override
+-        public VertexConsumer setNormal(final float x, final float y, final float z)
+-        {
+-            return this;
+-        }
+-
+-        @Override
+-        public VertexConsumer setLineWidth(final float width)
+-        {
+-            return this;
+-        }
+-    }
+-
+-    private static final class PoseTransformingVertexConsumer extends VertexConsumerWrapper
+-    {
+-        private final Pose pose;
+-
+-        public PoseTransformingVertexConsumer(final VertexConsumer parent, final PoseStack.Pose pose)
+-        {
+-            super(parent);
+-            this.pose = pose;
+-        }
+-
+-        @Override
+-        public VertexConsumer addVertex(final float x, final float y, final float z)
+-        {
+-            final var vec = new Vector4f(x, y, z, 1);
+-            pose.pose().transform(vec);
+-            vec.div(vec.w);
+-            return super.addVertex(vec.x(), vec.y(), vec.z());
+-        }
+-
+-        @Override
+-        public VertexConsumer setNormal(final float x, final float y, final float z)
+-        {
+-            final var vec = new Vector3f(x, y, z);
+-            pose.transformNormal(x, y, z, vec);
+-            vec.normalize();
+-            return super.setNormal(vec.x(), vec.y(), vec.z());
+-        }
+-    }
+ }
+diff --git a/src/main/java/com/ldtteam/blockui/util/SafeError.java b/src/main/java/com/ldtteam/blockui/util/SafeError.java
+index 2d87579..4ad6d84 100644
+--- a/src/main/java/com/ldtteam/blockui/util/SafeError.java
++++ b/src/main/java/com/ldtteam/blockui/util/SafeError.java
+@@ -1,7 +1,7 @@
+ package com.ldtteam.blockui.util;
+ 
+ import com.ldtteam.blockui.mod.Log;
+-import net.minecraft.util.Util;
++import net.minecraft.util.DevUtil;
+ import net.neoforged.fml.loading.FMLEnvironment;
+ import java.util.Objects;
+ 
+@@ -23,7 +23,7 @@ public class SafeError
+         }
+         else
+         {
+-            throw Util.pauseInIde(exception);
++            throw DevUtil.pauseInIde(exception);
+         }
+     }
+ 
+diff --git a/src/main/java/com/ldtteam/blockui/util/cursor/Cursor.java b/src/main/java/com/ldtteam/blockui/util/cursor/Cursor.java
+index d83e886..c164456 100644
+--- a/src/main/java/com/ldtteam/blockui/util/cursor/Cursor.java
++++ b/src/main/java/com/ldtteam/blockui/util/cursor/Cursor.java
+@@ -4,14 +4,13 @@ import com.ldtteam.blockui.mod.BlockUI;
+ import com.ldtteam.blockui.util.SafeError;
+ import com.ldtteam.blockui.util.texture.CursorTexture;
+ import com.ldtteam.blockui.util.texture.IsOurTexture;
+-import com.mojang.blaze3d.platform.Window;
+ import com.mojang.blaze3d.platform.cursor.CursorType;
+ import com.mojang.blaze3d.platform.cursor.CursorTypes;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.client.renderer.texture.TextureHandle;
+ import net.minecraft.client.renderer.texture.TextureManager;
+ import net.minecraft.resources.Identifier;
+-import org.lwjgl.glfw.GLFW;
++import org.lwjgl.sdl.SDLMouse;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -32,8 +31,8 @@ public class Cursor
+     public static final CursorType HAND = CursorTypes.POINTING_HAND;
+     public static final CursorType HORIZONTAL_RESIZE = CursorTypes.RESIZE_EW;
+     public static final CursorType VERTICAL_RESIZE = CursorTypes.RESIZE_NS;
+-    public static final CursorType RESIZE_NWSE = CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NWSE_CURSOR, "resize_nwse", Cursor.DEFAULT);
+-    public static final CursorType RESIZE_NESW = CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NESW_CURSOR, "resize_nesw", Cursor.DEFAULT);
++    public static final CursorType RESIZE_NWSE = CursorType.createStandardCursor(SDLMouse.SDL_SYSTEM_CURSOR_NWSE_RESIZE, "resize_nwse", Cursor.DEFAULT);
++    public static final CursorType RESIZE_NESW = CursorType.createStandardCursor(SDLMouse.SDL_SYSTEM_CURSOR_NESW_RESIZE, "resize_nesw", Cursor.DEFAULT);
+     public static final CursorType RESIZE = CursorTypes.RESIZE_ALL;
+     public static final CursorType NOT_ALLOWED = CursorTypes.NOT_ALLOWED;
+ 
+@@ -59,15 +58,16 @@ public class Cursor
+         }
+ 
+         final TextureManager texManager = Minecraft.getInstance().getTextureManager();
+-        final AbstractTexture texture = texManager.getTexture(resLoc);
+-        if (!(texture instanceof CursorTexture))
++        final TextureHandle texture = texManager.getTexture(resLoc);
++        if (!(texture instanceof CursorTexture.Handle))
+         {
+             if (IsOurTexture.isOur(texture))
+             {
+                 LOGGER.warn("Trying to use special BlockUI texture as cursor? Things may not work well: " + resLoc.toString());
+             }
+ 
+-            texManager.registerAndLoad(resLoc, new CursorTexture(resLoc));
++            texManager.registerProvider(resLoc, new CursorTexture(resLoc));
++            texManager.getTexture(resLoc); // this causes texture to load
+         }
+ 
+         return new TexturedCursorType(resLoc);
+@@ -84,16 +84,17 @@ public class Cursor
+         }
+ 
+         @Override
+-        public void select(final Window window)
++        public void select()
+         {
+-            final AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(resLoc);
++            final TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(resLoc);
+ 
+-            if (!(texture instanceof final CursorTexture cursorTexture))
++            if (!(texture instanceof final CursorTexture.Handle cursorTexture))
+             {
+                 throw new IllegalArgumentException("Did you forget to load CursorTexture (or create CursorType) for: " + resLoc);
+             }
+ 
+-            GLFW.glfwSetCursor(window.handle(), cursorTexture.getGlfwCursorAddress());
++            final long cursorAddress = cursorTexture.getCursorAddress();
++            SDLMouse.SDL_SetCursor(cursorAddress == 0L ? SDLMouse.SDL_GetDefaultCursor() : cursorAddress);
+         }
+     }
+ }
+diff --git a/src/main/java/com/ldtteam/blockui/util/texture/CursorTexture.java b/src/main/java/com/ldtteam/blockui/util/texture/CursorTexture.java
+index 5875a00..289ff4e 100644
+--- a/src/main/java/com/ldtteam/blockui/util/texture/CursorTexture.java
++++ b/src/main/java/com/ldtteam/blockui/util/texture/CursorTexture.java
+@@ -9,42 +9,48 @@ import com.mojang.blaze3d.platform.cursor.CursorType;
+ import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
+-import net.minecraft.client.renderer.texture.ReloadableTexture;
++import com.mojang.renderpearl.api.textures.GpuSampler;
++import com.mojang.renderpearl.api.textures.GpuTextureView;
+ import net.minecraft.client.renderer.texture.TextureContents;
++import net.minecraft.client.renderer.texture.TextureHandle;
++import net.minecraft.client.renderer.texture.TextureProvider;
++import net.minecraft.client.renderer.texture.TextureProvider2d;
++import net.minecraft.client.renderer.texture.TextureResources;
+ import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.metadata.MetadataSectionType;
+ import net.minecraft.server.packs.resources.Resource;
+ import net.minecraft.server.packs.resources.ResourceManager;
+-import org.lwjgl.glfw.GLFW;
+-import org.lwjgl.glfw.GLFWImage;
+-import org.lwjgl.system.MemoryStack;
+-import org.lwjgl.system.MemoryUtil;
++import org.lwjgl.sdl.SDLError;
++import org.lwjgl.sdl.SDLMouse;
++import org.lwjgl.sdl.SDLPixels;
++import org.lwjgl.sdl.SDLSurface;
++import org.lwjgl.sdl.SDL_Surface;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import java.io.IOException;
++import java.nio.file.Path;
+ 
+ /**
+  * Used for textured cursors.
+  *
+  * @see Pane#setCursor(CursorType)
+  */
+-public class CursorTexture extends ReloadableTexture
++public class CursorTexture implements TextureProvider<CursorTexture.State, CursorTexture.Handle>
+ {
+     private static final Logger LOGGER = LoggerFactory.getLogger(CursorTexture.class);
+ 
+-    private CursorMetadataSection cursorMetadata = CursorMetadataSection.EMPTY;
+-    private long glfwCursorAddress = 0;
++    private final Identifier resLoc;
+ 
+     public CursorTexture(final Identifier resLoc)
+     {
+-        super(resLoc);
++        this.resLoc = resLoc;
+     }
+ 
+     @Override
+-    public TextureContents loadContents(final ResourceManager resourceManager) throws IOException
++    public State prepareState(final ResourceManager resourceManager, final Identifier identifier) throws IOException
+     {
+-        final Resource resource = OutOfJarResourceLocation.getResourceHandle(resourceId(), resourceManager);
++        final Resource resource = OutOfJarResourceLocation.getResourceHandle(resLoc, resourceManager);
+         final NativeImage nativeImage;
+         try (var is = resource.open())
+         {
+@@ -52,63 +58,125 @@ public class CursorTexture extends ReloadableTexture
+         }
+         if (nativeImage.format() != Format.RGBA)
+         {
+-            LOGGER.error("Cannot load texture for cursor as it is not in RGBA format, resource location: " + resourceId());
++            LOGGER.error("Cannot load texture for cursor as it is not in RGBA format, resource location: " + resLoc);
+ 
+             nativeImage.close();
+-            return TextureContents.createMissing();
++            return missingState();
+         }
+ 
+-        this.cursorMetadata = resource.metadata().getSection(CursorMetadataSection.TYPE).orElse(CursorMetadataSection.EMPTY);
++        return new State(
++            new TextureContents(nativeImage, resource.metadata().getSection(TextureMetadataSection.TYPE).orElse(null)),
++            resource.metadata().getSection(CursorMetadataSection.TYPE).orElse(CursorMetadataSection.EMPTY));
++    }
+ 
+-        return new TextureContents(nativeImage, resource.metadata().getSection(TextureMetadataSection.TYPE).orElse(null));
++    @Override
++    public State missingState()
++    {
++        return new State(TextureContents.createMissing(), CursorMetadataSection.EMPTY);
+     }
+ 
+     @Override
+-    public void apply(final TextureContents contents)
++    public Handle createTexture(final State state, final Identifier identifier)
+     {
+-        try (NativeImage nativeImage = contents.image())
++        RenderSystem.assertOnRenderThread();
++
++        final long cursorAddress = createCursor(state.contents().image(), state.cursorMetadata());
++        if (cursorAddress == 0L)
+         {
+-            RenderSystem.assertOnRenderThread();
++            LOGGER.error("Cannot create textured cursor for resource location: " + resLoc + ", " + SDLError.SDL_GetError());
++        }
+ 
+-            this.close();
++        return new Handle(TextureProvider2d.INSTANCE.createTexture(state.contents(), identifier), cursorAddress);
++    }
+ 
+-            try (var stack = MemoryStack.stackPush())
+-            {
+-                final GLFWImage image = GLFWImage.malloc(stack);
+-                image.width(nativeImage.getWidth());
+-                image.height(nativeImage.getHeight());
+-                MemoryUtil.memPutAddress(image.address() + GLFWImage.PIXELS, nativeImage.getPointer());
+-                glfwCursorAddress = GLFW.glfwCreateCursor(image, cursorMetadata.hotspotX, cursorMetadata.hotspotY);
+-            }
++    private static long createCursor(final NativeImage image, final CursorMetadataSection cursorMetadata)
++    {
++        final SDL_Surface surface = SDLSurface.SDL_CreateSurfaceFrom(image.getWidth(),
++            image.getHeight(),
++            SDLPixels.SDL_PIXELFORMAT_ABGR8888, // little endian, so bytes are in RGBA order
++            image.getPixelBytes(),
++            image.getWidth() * 4);
++        if (surface == null)
++        {
++            return 0L;
++        }
+ 
+-            if (glfwCursorAddress == 0)
+-            {
+-                LOGGER.error("Cannot create textured cursor for resource location: " + resourceId());
+-            }
++        try
++        {
++            // SDL copies the pixels, so neither surface nor image have to outlive this call
++            return SDLMouse.SDL_CreateColorCursor(surface, cursorMetadata.hotspotX, cursorMetadata.hotspotY);
++        }
++        finally
++        {
++            SDLSurface.SDL_DestroySurface(surface);
+         }
+     }
+ 
+     @Override
+-    protected void doLoad(final NativeImage image)
++    public void dumpContents(final Identifier identifier, final Path outputDirectory, final Handle texture)
+     {
+-        // Noop
++        TextureProvider2d.INSTANCE.dumpContents(identifier, outputDirectory, texture.resources);
+     }
+ 
+     @Override
+-    public void close()
++    public void releaseTexture(final Handle texture)
++    {
++        RenderSystem.assertOnRenderThread();
++        texture.close();
++    }
++
++    public record State(TextureContents contents, CursorMetadataSection cursorMetadata) implements TextureProvider.IntermediaryResources
+     {
+-        if (glfwCursorAddress != 0)
++        @Override
++        public void close()
+         {
+-            RenderSystem.assertOnRenderThread();
+-            GLFW.glfwDestroyCursor(glfwCursorAddress);
+-            glfwCursorAddress = 0;
++            contents.close();
+         }
+-        super.close();
+     }
+ 
+-    public long getGlfwCursorAddress()
++    /**
++     * Loaded cursor and its texture
++     */
++    public static class Handle implements TextureHandle
+     {
+-        return glfwCursorAddress;
++        private final TextureResources resources;
++        private long cursorAddress;
++
++        private Handle(final TextureResources resources, final long cursorAddress)
++        {
++            this.resources = resources;
++            this.cursorAddress = cursorAddress;
++        }
++
++        @Override
++        public GpuTextureView textureView()
++        {
++            return resources.textureView();
++        }
++
++        @Override
++        public GpuSampler sampler()
++        {
++            return resources.sampler();
++        }
++
++        /**
++         * @return SDL cursor, 0 if it could not be created
++         */
++        public long getCursorAddress()
++        {
++            return cursorAddress;
++        }
++
++        private void close()
++        {
++            if (cursorAddress != 0L)
++            {
++                SDLMouse.SDL_DestroyCursor(cursorAddress);
++                cursorAddress = 0L;
++            }
++            resources.close();
++        }
+     }
+ 
+     public static record CursorMetadataSection(int hotspotX, int hotspotY)
+diff --git a/src/main/java/com/ldtteam/blockui/util/texture/IsOurTexture.java b/src/main/java/com/ldtteam/blockui/util/texture/IsOurTexture.java
+index 33a3536..ca23682 100644
+--- a/src/main/java/com/ldtteam/blockui/util/texture/IsOurTexture.java
++++ b/src/main/java/com/ldtteam/blockui/util/texture/IsOurTexture.java
+@@ -1,6 +1,6 @@
+ package com.ldtteam.blockui.util.texture;
+ 
+-import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.client.renderer.texture.TextureHandle;
+ 
+ public final class IsOurTexture
+ {
+@@ -9,8 +9,8 @@ public final class IsOurTexture
+      *
+      * @return true if given texture is from BlockUI
+      */
+-    public static final boolean isOur(final AbstractTexture texture)
++    public static final boolean isOur(final TextureHandle texture)
+     {
+-        return texture instanceof OutOfJarTexture || texture instanceof CursorTexture;
++        return texture instanceof OutOfJarTexture.Handle || texture instanceof CursorTexture.Handle;
+     }
+ }
+diff --git a/src/main/java/com/ldtteam/blockui/util/texture/OutOfJarTexture.java b/src/main/java/com/ldtteam/blockui/util/texture/OutOfJarTexture.java
+index b450990..6b929a6 100644
+--- a/src/main/java/com/ldtteam/blockui/util/texture/OutOfJarTexture.java
++++ b/src/main/java/com/ldtteam/blockui/util/texture/OutOfJarTexture.java
+@@ -3,11 +3,14 @@ package com.ldtteam.blockui.util.texture;
+ import com.ldtteam.blockui.util.resloc.OutOfJarResourceLocation;
+ import com.mojang.blaze3d.platform.NativeImage;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.texture.AbstractTexture;
+-import net.minecraft.client.renderer.texture.ReloadableTexture;
+-import net.minecraft.client.renderer.texture.SimpleTexture;
++import com.mojang.renderpearl.api.textures.GpuSampler;
++import com.mojang.renderpearl.api.textures.GpuTextureView;
+ import net.minecraft.client.renderer.texture.TextureContents;
++import net.minecraft.client.renderer.texture.TextureHandle;
+ import net.minecraft.client.renderer.texture.TextureManager;
++import net.minecraft.client.renderer.texture.TextureProvider;
++import net.minecraft.client.renderer.texture.TextureProvider2d;
++import net.minecraft.client.renderer.texture.TextureResources;
+ import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
+ import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
+ import net.minecraft.resources.Identifier;
+@@ -17,22 +20,64 @@ import net.minecraft.server.packs.resources.ResourceManager;
+ import java.io.FileNotFoundException;
+ import java.io.IOException;
+ import java.nio.file.NoSuchFileException;
++import java.nio.file.Path;
+ 
+ /**
+- * Inspired by {@link SimpleTexture}
++ * Inspired by {@link TextureProvider2d}
+  */
+-public class OutOfJarTexture extends ReloadableTexture
++public class OutOfJarTexture implements TextureProvider<TextureContents, OutOfJarTexture.Handle>
+ {
+     protected final OutOfJarResourceLocation resourceLocation;
+ 
+     public OutOfJarTexture(final OutOfJarResourceLocation resourceLocation)
+     {
+-        super(resourceLocation);
+         this.resourceLocation = resourceLocation;
+     }
+ 
++    /**
++     * Loaded texture, the type marks textures which were loaded by BlockUI
++     */
++    public record Handle(TextureResources resources) implements TextureHandle
++    {
++        @Override
++        public GpuTextureView textureView()
++        {
++            return resources.textureView();
++        }
++
++        @Override
++        public GpuSampler sampler()
++        {
++            return resources.sampler();
++        }
++    }
++
++    @Override
++    public TextureContents missingState()
++    {
++        return TextureProvider2d.INSTANCE.missingState();
++    }
++
++    @Override
++    public Handle createTexture(final TextureContents state, final Identifier identifier)
++    {
++        return new Handle(TextureProvider2d.INSTANCE.createTexture(state, identifier));
++    }
++
++    @Override
++    public void dumpContents(final Identifier identifier, final Path outputDirectory, final Handle texture)
++    {
++        TextureProvider2d.INSTANCE.dumpContents(identifier, outputDirectory, texture.resources());
++    }
++
++    @Override
++    public void releaseTexture(final Handle texture)
++    {
++        TextureProvider2d.INSTANCE.releaseTexture(texture.resources());
++    }
++
+     @Override
+-    public TextureContents loadContents(final ResourceManager resourceManager) throws IOException
++    public TextureContents prepareState(final ResourceManager resourceManager, final Identifier identifier) throws IOException
+     {
+         final Resource resource = OutOfJarResourceLocation.getResourceHandle(resourceLocation, resourceManager);
+ 
+@@ -58,7 +103,7 @@ public class OutOfJarTexture extends ReloadableTexture
+         return new TextureContents(nativeImage, textureMeta);
+     }
+ 
+-    public static AbstractTexture assertLoadedDefaultManagers(final Identifier resLoc)
++    public static TextureHandle assertLoadedDefaultManagers(final Identifier resLoc)
+     {
+         return assertLoaded(resLoc, Minecraft.getInstance().getTextureManager(), Minecraft.getInstance().getResourceManager());
+     }
+@@ -68,7 +113,7 @@ public class OutOfJarTexture extends ReloadableTexture
+      *
+      * @return valid texture instance (including missing texture)
+      */
+-    public static AbstractTexture assertLoaded(final Identifier resLoc, final TextureManager textureManager, final ResourceManager resourceManager)
++    public static TextureHandle assertLoaded(final Identifier resLoc, final TextureManager textureManager, final ResourceManager resourceManager)
+     {
+         if (!(resLoc instanceof final OutOfJarResourceLocation outOfJarResLoc))
+         {
+@@ -76,15 +121,14 @@ public class OutOfJarTexture extends ReloadableTexture
+             return textureManager.getTexture(resLoc);
+         }
+ 
+-        final AbstractTexture current = textureManager.getTexture(resLoc);
++        final TextureHandle current = textureManager.getTexture(resLoc);
+         if (IsOurTexture.isOur(current))
+         {
+             return current;
+         }
+ 
+-        final OutOfJarTexture outOfJarTexture = new OutOfJarTexture(outOfJarResLoc);
+-        textureManager.registerAndLoad(outOfJarResLoc, outOfJarTexture); // this causes texture to load
++        textureManager.registerProvider(outOfJarResLoc, new OutOfJarTexture(outOfJarResLoc));
+ 
+-        return outOfJarTexture;
++        return textureManager.getTexture(outOfJarResLoc); // this causes texture to load
+     }
+ }
+diff --git a/src/main/java/com/ldtteam/blockui/views/BOWindow.java b/src/main/java/com/ldtteam/blockui/views/BOWindow.java
+index 24f9e97..d03e651 100644
+--- a/src/main/java/com/ldtteam/blockui/views/BOWindow.java
++++ b/src/main/java/com/ldtteam/blockui/views/BOWindow.java
+@@ -184,7 +184,7 @@ public class BOWindow extends View
+      */
+     public void open()
+     {
+-        mc.submit(() -> mc.setScreen(screen));
++        mc.submit(() -> mc.gui.setScreen(screen));
+     }
+ 
+     /**
+@@ -192,7 +192,7 @@ public class BOWindow extends View
+      */
+     public void openAsLayer()
+     {
+-        mc.submit(() -> mc.pushGuiLayer(screen));
++        mc.submit(() -> mc.gui.pushScreenLayer(screen));
+     }
+ 
+     /**
+@@ -284,7 +284,7 @@ public class BOWindow extends View
+      */
+     public void close()
+     {
+-        Minecraft.getInstance().popGuiLayer();
++        Minecraft.getInstance().gui.popScreenLayer();
+     }
+ 
+     /**
+diff --git a/src/main/java/com/ldtteam/blockui/views/SwitchView.java b/src/main/java/com/ldtteam/blockui/views/SwitchView.java
+index 07eed16..328b3ae 100644
+--- a/src/main/java/com/ldtteam/blockui/views/SwitchView.java
++++ b/src/main/java/com/ldtteam/blockui/views/SwitchView.java
+@@ -4,7 +4,6 @@ import com.ldtteam.blockui.Pane;
+ import com.ldtteam.blockui.PaneParams;
+ import org.jetbrains.annotations.Nullable;
+ 
+-import net.minecraft.util.Mth;
+ 
+ /**
+  * Tabbed view.
+@@ -177,7 +176,7 @@ public class SwitchView extends View
+ 
+         int newIndex = relative ? children.indexOf(currentView) + shift : shift;
+         newIndex = endlessScrolling ? Math.floorMod(newIndex, getChildrenSize()) : newIndex;
+-        newIndex = Mth.clamp(newIndex, 0, getChildrenSize() - 1);
++        newIndex = Math.clamp(newIndex, 0, getChildrenSize() - 1);
+ 
+         setCurrentView(children.get(newIndex));
+ 
+diff --git a/src/main/java/com/ldtteam/blockui/views/ZoomDragView.java b/src/main/java/com/ldtteam/blockui/views/ZoomDragView.java
+index 6016ea7..78100aa 100644
+--- a/src/main/java/com/ldtteam/blockui/views/ZoomDragView.java
++++ b/src/main/java/com/ldtteam/blockui/views/ZoomDragView.java
+@@ -8,7 +8,6 @@ import com.ldtteam.blockui.controls.AbstractTextElement;
+ import com.ldtteam.blockui.util.cursor.Cursor;
+ import com.mojang.blaze3d.platform.cursor.CursorType;
+ import org.joml.Matrix3x2fStack;
+-import net.minecraft.util.Mth;
+ 
+ /**
+  * Zoomable and scrollable "online map"-like view
+@@ -220,12 +219,12 @@ public class ZoomDragView extends View
+ 
+     public void setScrollY(final double offset)
+     {
+-        scrollY = Mth.clamp(offset, 0, getMaxScrollY());
++        scrollY = Math.clamp(offset, 0, getMaxScrollY());
+     }
+ 
+     public void setScrollX(final double offset)
+     {
+-        scrollX = Mth.clamp(offset, 0, getMaxScrollX());
++        scrollX = Math.clamp(offset, 0, getMaxScrollX());
+     }
+ 
+     @Override
+@@ -261,7 +260,7 @@ public class ZoomDragView extends View
+                 scale = rounded;
+             }
+ 
+-            scale = Mth.clamp(scale, minScale, maxScale);
++            scale = Math.clamp(scale, minScale, maxScale);
+             setScrollX(oldX * scale - childX);
+             setScrollY(oldY * scale - childY);
+             return true;
+@@ -403,7 +402,7 @@ public class ZoomDragView extends View
+      */
+     public void setScaleRaw(final double scale)
+     {
+-        this.scale = Mth.clamp(scale, minScale, maxScale);
++        this.scale = Math.clamp(scale, minScale, maxScale);
+     }
+ 
+     public double getScale()
+diff --git a/src/main/java/com/ldtteam/common/config/Configurations.java b/src/main/java/com/ldtteam/common/config/Configurations.java
+index 517b36d..cc94fc0 100644
+--- a/src/main/java/com/ldtteam/common/config/Configurations.java
++++ b/src/main/java/com/ldtteam/common/config/Configurations.java
+@@ -62,11 +62,11 @@ public class Configurations<CLIENT extends AbstractConfiguration,
+         client = cli.getRight();
+         clientConfig = cli.getLeft();
+ 
+-        final Pair<SERVER, ModConfig> ser = createConfig(serverFactory, Type.SERVER, modContainer, configs);
++        final Pair<SERVER, ModConfig> ser = createConfig(serverFactory, Type.SYNCED, modContainer, configs);
+         server = ser.getRight();
+         serverConfig = ser.getLeft();
+ 
+-        final Pair<COMMON, ModConfig> com = createConfig(commonFactory, Type.COMMON, modContainer, configs);
++        final Pair<COMMON, ModConfig> com = createConfig(commonFactory, Type.LOCAL, modContainer, configs);
+         common = com.getRight();
+         commonConfig = com.getLeft();
+ 
+diff --git a/src/main/java/com/ldtteam/common/fakelevel/FakeChunk.java b/src/main/java/com/ldtteam/common/fakelevel/FakeChunk.java
+index 2fec21a..b61edef 100644
+--- a/src/main/java/com/ldtteam/common/fakelevel/FakeChunk.java
++++ b/src/main/java/com/ldtteam/common/fakelevel/FakeChunk.java
+@@ -1,18 +1,17 @@
+ package com.ldtteam.common.fakelevel;
+ 
++import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
+ import it.unimi.dsi.fastutil.longs.LongSet;
+ import it.unimi.dsi.fastutil.shorts.ShortList;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Holder;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData.BlockEntityTagOutput;
+ import net.minecraft.server.level.FullChunkStatus;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.biome.Biome;
+ import net.minecraft.world.level.biome.BiomeResolver;
+-import net.minecraft.world.level.biome.Climate.Sampler;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -36,7 +35,6 @@ import java.util.Collections;
+ import java.util.Map;
+ import java.util.Map.Entry;
+ import java.util.Set;
+-import java.util.function.Consumer;
+ import java.util.function.Supplier;
+ 
+ /**
+@@ -110,9 +108,9 @@ public class FakeChunk extends LevelChunk
+     }
+ 
+     @Override
+-    public Holder<Biome> getNoiseBiome(int x, int y, int z)
++    public Holder<Biome> getBiome(int x, int y, int z)
+     {
+-        return fakeLevel.getNoiseBiome(x, y, z);
++        return fakeLevel.getBiome(x, y, z);
+     }
+ 
+     @Override
+@@ -256,7 +254,7 @@ public class FakeChunk extends LevelChunk
+     }
+ 
+     @Override
+-    public void replaceWithPacketData(FriendlyByteBuf p_187972_, Map<Types, long[]> p_187973_, Consumer<BlockEntityTagOutput> p_187974_)
++    public void replaceWithPacketData(int chunkX, int chunkZ, ClientboundLevelChunkPacketData chunkData)
+     {
+         // Noop
+     }
+@@ -294,7 +292,7 @@ public class FakeChunk extends LevelChunk
+     }
+ 
+     @Override
+-    public void fillBiomesFromNoise(BiomeResolver p_187638_, Sampler p_187639_)
++    public void fillBiomes(BiomeResolver biomeResolver)
+     {
+         // Noop
+     }
+diff --git a/src/main/java/com/ldtteam/common/fakelevel/FakeLevel.java b/src/main/java/com/ldtteam/common/fakelevel/FakeLevel.java
+index 5064654..c09a14d 100644
+--- a/src/main/java/com/ldtteam/common/fakelevel/FakeLevel.java
++++ b/src/main/java/com/ldtteam/common/fakelevel/FakeLevel.java
+@@ -13,7 +13,7 @@ import net.minecraft.core.particles.ParticleOptions;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.sounds.SoundEvent;
+ import net.minecraft.sounds.SoundSource;
+-import net.minecraft.util.AbortableIterationConsumer.Continuation;
++import net.minecraft.util.Continuation;
+ import net.minecraft.util.random.WeightedList;
+ import net.minecraft.world.TickRateManager;
+ import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+@@ -23,18 +23,15 @@ import net.minecraft.world.damagesource.DamageSources;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.flag.FeatureFlagSet;
+-import net.minecraft.world.item.alchemy.PotionBrewing;
+ import net.minecraft.world.item.crafting.RecipeAccess;
+ import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.ExplosionDamageCalculator;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LightLayer;
+ import net.minecraft.world.level.biome.Biome;
+-import net.minecraft.world.level.biome.BiomeManager;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+-import net.minecraft.world.level.block.entity.FuelValues;
+ import net.minecraft.world.level.block.entity.TickingBlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.border.WorldBorder;
+@@ -143,8 +140,6 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
+             realLevel.registryAccess(),
+             realLevel.dimensionTypeRegistration(),
+             realLevel.isClientSide(),
+-            false,
+-            0,
+             0);
+         this.levelSource = levelSource;
+         this.lightProvider = lightProvider;
+@@ -463,7 +458,9 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
+         return dragonParts;
+     }
+ 
+-    @Override
++    /**
++     * @return short debug description
++     */
+     public String gatherChunkSourceStats()
+     {
+         return "Fake level for: " + levelSource;
+@@ -475,12 +472,6 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
+         return realLevel().getBiome(worldPos.offset(pos));
+     }
+ 
+-    @Override
+-    public BiomeManager getBiomeManager()
+-    {
+-        return realLevel().getBiomeManager();
+-    }
+-
+     @Override
+     public RecipeAccess recipeAccess()
+     {
+@@ -494,15 +485,15 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
+     }
+ 
+     @Override
+-    public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z)
++    public Holder<Biome> getUncachedBiome(int x, int y, int z)
+     {
+-        return realLevel().getUncachedNoiseBiome(x, y, z);
++        return realLevel().getUncachedBiome(worldPos.getX() + x, worldPos.getY() + y, worldPos.getZ() + z);
+     }
+ 
+     @Override
+-    public Holder<Biome> getNoiseBiome(int x, int y, int z)
++    public Holder<Biome> getBiome(int x, int y, int z)
+     {
+-        return realLevel().getNoiseBiome(x, y, z);
++        return realLevel().getBiome(worldPos.getX() + x, worldPos.getY() + y, worldPos.getZ() + z);
+     }
+ 
+     @Override
+@@ -511,12 +502,6 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
+         return realLevel().tickRateManager();
+     }
+ 
+-    @Override
+-    public PotionBrewing potionBrewing()
+-    {
+-        return realLevel().potionBrewing();
+-    }
+-
+     @Override
+     public ClockManager clockManager()
+     {
+@@ -541,12 +526,6 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
+         return realLevel().environmentAttributes();
+     }
+ 
+-    @Override
+-    public FuelValues fuelValues()
+-    {
+-        return realLevel().fuelValues();
+-    }
+-
+     // ========================================
+     // ======= NOOP UNSAFE NULL METHODS =======
+     // ========================================
+diff --git a/src/main/java/com/ldtteam/common/fakelevel/FakeLevelChunkSection.java b/src/main/java/com/ldtteam/common/fakelevel/FakeLevelChunkSection.java
+index 12246d9..2cef3c2 100644
+--- a/src/main/java/com/ldtteam/common/fakelevel/FakeLevelChunkSection.java
++++ b/src/main/java/com/ldtteam/common/fakelevel/FakeLevelChunkSection.java
+@@ -1,12 +1,12 @@
+ package com.ldtteam.common.fakelevel;
+ 
++import net.minecraft.core.SectionPos;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Holder;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.biome.Biome;
+ import net.minecraft.world.level.biome.BiomeResolver;
+-import net.minecraft.world.level.biome.Climate.Sampler;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.chunk.LevelChunkSection;
+ import net.minecraft.world.level.chunk.PalettedContainer;
+@@ -37,7 +37,7 @@ public class FakeLevelChunkSection extends LevelChunkSection
+ 
+     private BlockPos formGlobalPos(int x, int y, int z)
+     {
+-        return new BlockPos(x + chunkPos.x() * SECTION_WIDTH, y + yIdx * SECTION_HEIGHT, z  + chunkPos.z() * SECTION_WIDTH);
++        return new BlockPos(x + chunkPos.x() * SectionPos.SECTION_SIZE, y + yIdx * SectionPos.SECTION_SIZE, z  + chunkPos.z() * SectionPos.SECTION_SIZE);
+     }
+ 
+     @Override
+@@ -60,9 +60,9 @@ public class FakeLevelChunkSection extends LevelChunkSection
+     }
+ 
+     @Override
+-    public Holder<Biome> getNoiseBiome(int x, int y, int z)
++    public Holder<Biome> getBiome(int x, int y, int z)
+     {
+-        return fakeLevel.getNoiseBiome(chunkPos.x(), yIdx * SECTION_HEIGHT, chunkPos.z());
++        return fakeLevel.getBiome(formGlobalPos(x, y, z));
+     }
+ 
+     @Override
+@@ -148,7 +148,7 @@ public class FakeLevelChunkSection extends LevelChunkSection
+     }
+ 
+     @Override
+-    public void fillBiomesFromNoise(BiomeResolver p_282075_, Sampler p_283084_, int p_282310_, int p_281510_, int p_283057_)
++    public void fillBiome(BiomeResolver biomeResolver, int minX, int minY, int minZ)
+     {
+         // Noop
+     }
+diff --git a/src/main/java/com/ldtteam/common/util/BlockToItemHelper.java b/src/main/java/com/ldtteam/common/util/BlockToItemHelper.java
+index 2c982e8..c71bf53 100644
+--- a/src/main/java/com/ldtteam/common/util/BlockToItemHelper.java
++++ b/src/main/java/com/ldtteam/common/util/BlockToItemHelper.java
+@@ -1,5 +1,6 @@
+ package com.ldtteam.common.util;
+ 
++import net.minecraft.core.registries.BuiltInRegistries;
+ import com.ldtteam.blockui.mod.item.BlockStateRenderingData;
+ import com.ldtteam.common.fakelevel.SingleBlockFakeLevel.SidedSingleBlockFakeLevel;
+ import net.minecraft.core.BlockPos;
+@@ -108,11 +109,11 @@ public class BlockToItemHelper
+         final Block block = blockState.getBlock();
+         if (block instanceof final LiquidBlock liquid)
+         {
+-            return liquid.fluid.getBucket();
++            return BuiltInRegistries.ITEM.getValueOrThrow(liquid.fluid.getBucket());
+         }
+         else if (block instanceof BubbleColumnBlock)
+         {
+-            return Fluids.WATER.getBucket();
++            return Items.WATER_BUCKET;
+         }
+         else if (block instanceof BaseFireBlock)
+         {
+diff --git a/src/main/resources/META-INF/accesstransformer.cfg b/src/main/resources/META-INF/accesstransformer.cfg
+index f797047..ca01615 100644
+--- a/src/main/resources/META-INF/accesstransformer.cfg
++++ b/src/main/resources/META-INF/accesstransformer.cfg
+@@ -5,7 +5,7 @@ public net.minecraft.world.entity.LivingEntity dead
+ public net.minecraft.network.chat.Style <init>(Lnet/minecraft/network/chat/TextColor;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/network/chat/HoverEvent;Ljava/lang/String;Lnet/minecraft/network/chat/FontDescription;)V
+ 
+ # gui graphics overload
+-public net.minecraft.client.gui.GuiGraphicsExtractor <init>(Lnet/minecraft/client/Minecraft;Lorg/joml/Matrix3x2fStack;Lnet/minecraft/client/renderer/state/gui/GuiRenderState;II)V
++public-f net.minecraft.client.gui.GuiGraphicsExtractor pose
+ public net.minecraft.client.gui.GuiGraphicsExtractor minecraft
+ public net.minecraft.client.gui.GuiGraphicsExtractor guiRenderState
+ public net.minecraft.client.renderer.state.gui.GuiRenderState firstStratumAfterBlur
