@@ -1,0 +1,42 @@
+---
+navigation:
+  title: Età Medievale
+  icon: mekanism:ingot_steel
+---
+
+# Età 06 — L'Età Medievale
+
+<ItemImage id="mekanism:ingot_steel" scale="3" />
+
+L'acciaio tempra la tua armeria, apre il **Nether** e l'**Undergarden**, introduce il teletrasporto delle **Waystones** e culmina nello scontro con il **Wither**. Questa guida raccoglie tutte le missioni obbligatorie dell'**Età 6**, le mod sbloccate, l'alchimia del Nether e la ricetta della **Reliquia dell'Età Medievale**.
+
+## Obiettivi dell'Età
+
+- Forgiare lingotti d'**acciaio unificato** (come <ItemLink id="mekanism:ingot_steel" /> o <ItemLink id="immersiveengineering:ingot_steel" />) e completare l'**intero set di utensili e armatura d'Acciaio Medievale**.
+- Estrarre **10** <ItemLink id="minecraft:obsidian" />, costruire una <ItemLink id="minecraft:crossbow" /> e aprire il **portale del Nether**.
+- Raccogliere <ItemLink id="minecraft:blaze_rod" /> e <ItemLink id="minecraft:nether_wart" />, poi allestire un <ItemLink id="minecraft:brewing_stand" />.
+- Creare una rete di **Waystones** ed esplorare (opzionalmente) l'**Undergarden**.
+- Sconfiggere il **Wither** e conservare la Stella del Nether.
+- Presentare la <ItemLink id="oalgocraft:relic_medieval" /> al sigillo del capitolo per sbloccare l'**Età 7 — Età del Rinascimento**.
+
+## Principali Mod Sbloccate
+
+<ItemGrid>
+  <ItemIcon id="waystones:andesite_waystone" />
+  <ItemIcon id="undergarden:catalyst" />
+  <ItemIcon id="magistuarmory:steel_ingot" />
+  <ItemIcon id="immersive_armors:heavy_chestplate" />
+  <ItemIcon id="sophisticatedbackpacks:gold_backpack" />
+  <ItemIcon id="ironfurnaces:obsidian_furnace" />
+  <ItemIcon id="mynethersdelight:burnt_roll" />
+  <ItemIcon id="iceandfire:dragonbone" />
+</ItemGrid>
+
+- **Waystones** — pilastri di teletrasporto permanenti, warp stone e pergamene di ritorno.
+- **The Undergarden** — dimensione sotterranea ricca di Cloggrum, Froststeel e Utherium.
+- **Epic Knights, Armor of the Ages, Immersive Armors** — armi storiche, scudi e armature pesanti.
+- **My Nether's Delight & End's Delight / Ender's Delight** — cucina del Nether e buff per spedizioni.
+- **Mutant Monsters, Guard Villagers, Ice and Fire, Legendary Monsters** — nuove minacce sul campo e guardie per villaggi.
+- **Nether Vanilla e Netherite** — fortezze, bastioni, pozioni, detriti antichi e potenziamenti.
+
+<SubPages icons={true} />

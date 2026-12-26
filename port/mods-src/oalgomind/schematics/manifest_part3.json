@@ -1,0 +1,1168 @@
+{
+  "part": 3,
+  "floor_y": -60,
+  "data_version": 5136,
+  "schematics": [
+    {
+      "name": "d15_create_saw_mill_fan_spout",
+      "district": "D15",
+      "mod": "create",
+      "grid_x": 0,
+      "grid_z": 540,
+      "size": [
+        18,
+        4,
+        5
+      ],
+      "post_place_cmds": [
+        "summon minecraft:item {x+7.5} {y+0.95} {z+3.5} {Item:{id:\"minecraft:gravel\",count:8}}",
+        "summon minecraft:item {x+12.5} {y+0.95} {z+3.5} {Item:{id:\"minecraft:raw_iron\",count:8}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Create Millstone -> Wheat Flour Barrel",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "create:wheat_flour",
+          "note": "Millstone grinds wheat into wheat_flour in output barrel"
+        },
+        {
+          "label": "Create Bulk Washing Fan Kinetic",
+          "dx": 7,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Washing Encased Fan spinning"
+        },
+        {
+          "label": "Create Bulk Blasting Fan Kinetic",
+          "dx": 12,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Blasting Encased Fan spinning"
+        },
+        {
+          "label": "Create Mechanical Saw Kinetic",
+          "dx": 17,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Mechanical Saw spinning"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d15_create_new_age_electric",
+      "district": "D15",
+      "mod": "create_new_age+createaddition+create_mechanical_extruder",
+      "grid_x": 48,
+      "grid_z": 540,
+      "size": [
+        15,
+        5,
+        5
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Create New Age Generator Coil -> FE Sink",
+          "dx": 2,
+          "dy": 2,
+          "dz": 4,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Generator Coil + 12x Radius-2 Fluxuated Magnetite + Carbon Brushes charges Nitro Cell"
+        },
+        {
+          "label": "C&A Electric Motor FE -> Rotational Shaft",
+          "dx": 7,
+          "dy": 1,
+          "dz": 3,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Electric Motor converts FE into rotational SU"
+        },
+        {
+          "label": "Mechanical Extruder -> Cobblestone Output",
+          "dx": 12,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "minecraft:cobblestone",
+          "note": "Water + Lava Mechanical Extruder outputs cobblestone into barrel"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d15_create_sifter_diesel_slice",
+      "district": "D15",
+      "mod": "createsifter+createdieselgenerators+create_enchantment_industry",
+      "grid_x": 96,
+      "grid_z": 540,
+      "size": [
+        14,
+        4,
+        3
+      ],
+      "post_place_cmds": [
+        "data merge block {x+7} {y+0} {z+0} {fluid_tanks:[{container:0b,stored:{type:{id:\"createdieselgenerators:biodiesel\"},amount:1000000}}]}",
+        "setblock {x+7} {y+0} {z+1} pipez:fluid_pipe[north=true,south=true,has_data=true]{ExtractingSides:[0b,0b,1b,0b,0b,0b]} replace"
+      ],
+      "post_place_right_clicks": [
+        {
+          "dx": 2,
+          "dy": 2,
+          "dz": 2,
+          "face": "+Z",
+          "clicks": 1,
+          "item": "createsifter:andesite_mesh",
+          "note": "Insert andesite mesh via useItemOn without data merge block on KineticBlockEntity"
+        }
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Create Brass Sifter Kinetic",
+          "dx": 2,
+          "dy": 2,
+          "dz": 2,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Brass Sifter spinning from bottom shaft with andesite mesh"
+        },
+        {
+          "label": "Create Diesel Engine Biodiesel -> Shaft",
+          "dx": 8,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Diesel Engine burning biodiesel drives shaft"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d16_mekanism_ore_chain_5x",
+      "district": "D16",
+      "mod": "mekanism",
+      "grid_x": 0,
+      "grid_z": 580,
+      "size": [
+        15,
+        3,
+        3
+      ],
+      "post_place_cmds": [
+        "data merge block {x+2} {y+1} {z+2} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;0,0,0,0,1,4]}},chemical_tanks:[{container:0b,stored:{type:\"mekanism:redstone\",amount:1000}}]}",
+        "data merge block {x+6} {y+1} {z+2} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;0,0,0,0,1,4]}},chemical_tanks:[{container:0b,stored:{type:\"mekanism:osmium\",amount:4000}}]}",
+        "data merge block {x+10} {y+1} {z+2} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;0,0,0,0,1,4]}},chemical_tanks:[{container:0b,stored:{type:\"mekanism:oxygen\",amount:4000}}]}",
+        "data merge block {x+14} {y+1} {z+2} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;0,0,0,0,1,4]}}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Mekanism Metallurgic Infuser -> Infused Alloy",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "mekanism:alloy_infused",
+          "note": "Copper + Redstone -> Infused Alloy in barrel"
+        },
+        {
+          "label": "Mekanism Osmium Compressor -> Refined Glowstone",
+          "dx": 6,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "mekanism:ingot_refined_glowstone",
+          "note": "Glowstone + Osmium -> Refined Glowstone Ingot"
+        },
+        {
+          "label": "Mekanism Purification Chamber -> Iron Clump",
+          "dx": 10,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "mekanism:clump_iron",
+          "note": "Raw Iron + Oxygen -> Iron Clumps"
+        },
+        {
+          "label": "Mekanism Energized Smelter -> Stone",
+          "dx": 14,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "minecraft:stone",
+          "note": "Cobblestone -> Stone"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Mekanism Osmium Compressor",
+          "dx": 6,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiAdvancedElectricMachine",
+            "GuiMekanism"
+          ]
+        },
+        {
+          "label": "Mekanism Purification Chamber",
+          "dx": 10,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiAdvancedElectricMachine",
+            "GuiMekanism"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d16_mekanism_chemicals_multiblocks",
+      "district": "D16",
+      "mod": "mekanism",
+      "grid_x": 48,
+      "grid_z": 580,
+      "size": [
+        19,
+        3,
+        4
+      ],
+      "post_place_cmds": [
+        "data merge block {x+0} {y+1} {z+1} {fluid_tanks:[{container:0b,stored:{type:{id:\"minecraft:water\"},amount:1000000}}]}",
+        "setblock {x+0} {y+1} {z+2} pipez:fluid_pipe[north=true,east=true,has_data=true]{ExtractingSides:[0b,0b,1b,0b,0b,0b]} replace",
+        "data merge block {x+12} {y+0} {z+2} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]}}}",
+        "data merge block {x+15} {y+0} {z+2} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]}}}",
+        "data merge block {x+18} {y+0} {z+2} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]}}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Mekanism Induction Matrix Port FE Charging",
+          "dx": 7,
+          "dy": 1,
+          "dz": 3,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "allow_equilibrated_min": 100000,
+          "note": "Formed 4x3x3 Induction Matrix stores FE from Creative Cell"
+        },
+        {
+          "label": "Mekanism Dynamic Tank Valve Water Filling",
+          "dx": 2,
+          "dy": 1,
+          "dz": 3,
+          "proof_type": "fluid_delta",
+          "nbt_path": "",
+          "note": "Formed 3x3x3 Dynamic Tank fills with water via Pipez"
+        },
+        {
+          "label": "Mekanism Chemical Infuser Powered FE",
+          "dx": 12,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "allow_equilibrated_min": 800,
+          "note": "Chemical Infuser at full 800 FE buffer (machine-usage chemicalInfuser=200 * max(1,4))"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Mekanism Dynamic Tank",
+          "dx": 2,
+          "dy": 1,
+          "dz": 3,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiDynamicTank"
+          ]
+        },
+        {
+          "label": "Mekanism Induction Matrix",
+          "dx": 7,
+          "dy": 1,
+          "dz": 3,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiInductionMatrix"
+          ]
+        },
+        {
+          "label": "Mekanism Chemical Infuser",
+          "dx": 12,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiChemicalInfuser"
+          ]
+        },
+        {
+          "label": "Mekanism PRC",
+          "dx": 15,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiPRC"
+          ]
+        },
+        {
+          "label": "Mekanism Rotary Condensentrator",
+          "dx": 18,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiRotaryCondensentrator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d17_ae2_autocrafting_addons",
+      "district": "D17",
+      "mod": "ae2+extendedae+advanced_ae",
+      "grid_x": 0,
+      "grid_z": 620,
+      "size": [
+        7,
+        2,
+        4
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "AE2 Controller Online",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "me_online",
+          "nbt_path": "",
+          "blockstate_check": "ae2:controller[state=online]",
+          "note": "ME Controller online"
+        },
+        {
+          "label": "AE2 Crafting CPU Formed",
+          "dx": 3,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "blockstate_check": "ae2:16k_crafting_storage[formed=true]",
+          "note": "2x2 Crafting CPU multiblock formed"
+        },
+        {
+          "label": "AE2 Growth Accelerator Powered",
+          "dx": 1,
+          "dy": 0,
+          "dz": 3,
+          "proof_type": "me_online",
+          "nbt_path": "",
+          "blockstate_check": "ae2:growth_accelerator[powered=true]",
+          "note": "Growth Accelerator powered by ME network"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "AE2 Pattern Provider",
+          "dx": 2,
+          "dy": 0,
+          "dz": 3,
+          "approach_faces": [
+            "+Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "appeng",
+            "PatternProviderScreen"
+          ]
+        },
+        {
+          "label": "AE2 Molecular Assembler",
+          "dx": 3,
+          "dy": 0,
+          "dz": 3,
+          "approach_faces": [
+            "+Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "appeng",
+            "MolecularAssemblerScreen"
+          ]
+        },
+        {
+          "label": "ExtendedAE Crystal Assembler",
+          "dx": 5,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "extendedae",
+            "GuiCrystalAssembler"
+          ]
+        },
+        {
+          "label": "AdvancedAE Reaction Chamber",
+          "dx": 6,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "advanced_ae",
+            "ReactionChamberScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d17_rs_full_network_io",
+      "district": "D17",
+      "mod": "refinedstorage",
+      "grid_x": 48,
+      "grid_z": 620,
+      "size": [
+        6,
+        1,
+        5
+      ],
+      "post_place_cmds": [
+        "setblock {x+2} {y+0} {z+4} refinedstorage:creative_controller replace",
+        "setblock {x+3} {y+0} {z+4} refinedstorage:64k_storage_block replace",
+        "setblock {x+2} {y+0} {z+3} refinedstorage:cable replace",
+        "setblock {x+3} {y+0} {z+3} refinedstorage:cable replace",
+        "setblock {x+4} {y+0} {z+3} refinedstorage:cable replace",
+        "setblock {x+5} {y+0} {z+3} refinedstorage:cable replace",
+        "setblock {x+2} {y+0} {z+2} refinedstorage:importer[direction=north] replace",
+        "setblock {x+3} {y+0} {z+2} refinedstorage:importer[direction=north] replace",
+        "setblock {x+5} {y+0} {z+2} refinedstorage:external_storage[direction=north] replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "RS Importer Ingests Iron + Cooked Beef (#861)",
+          "dx": 3,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "direction": "drain",
+          "nbt_path": "Items",
+          "note": "Importer drains both iron_ingot and food (cooked_beef) cleanly"
+        },
+        {
+          "label": "RS Importer #2 Drains Coal Chest",
+          "dx": 2,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "direction": "drain",
+          "nbt_path": "Items",
+          "note": "Second importer drains coal into RS 64k storage + External Storage (#862)"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "RS Crafting Grid",
+          "dx": 4,
+          "dy": 0,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "refinedstorage",
+            "CraftingGridScreen"
+          ]
+        },
+        {
+          "label": "RS External Storage (#862)",
+          "dx": 5,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "refinedstorage",
+            "ExternalStorageScreen"
+          ]
+        },
+        {
+          "label": "RS Interface",
+          "dx": 5,
+          "dy": 0,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "refinedstorage",
+            "InterfaceScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d18_ie_coke_blast_alloy_cloche",
+      "district": "D18",
+      "mod": "immersiveengineering",
+      "grid_x": 0,
+      "grid_z": 660,
+      "size": [
+        16,
+        3,
+        4
+      ],
+      "post_place_cmds": [
+        "data merge block {x+15} {y+0} {z+0} {fluid_tanks:[{container:0b,stored:{type:{id:\"minecraft:water\"},amount:1000000}}]}",
+        "setblock {x+15} {y+0} {z+1} pipez:fluid_pipe[north=true,south=true,has_data=true]{ExtractingSides:[0b,0b,1b,0b,0b,0b]} replace",
+        "data merge block {x+15} {y+0} {z+2} {ie_be:{Items:[{Slot:0b,id:\"minecraft:dirt\",count:1},{Slot:1b,id:\"minecraft:wheat_seeds\",count:1}]}}"
+      ],
+      "post_place_right_clicks": [
+        {
+          "dx": 2,
+          "dy": 1,
+          "dz": 3,
+          "face": "+Z",
+          "clicks": 1,
+          "item": "immersiveengineering:hammer",
+          "clear_hand": false,
+          "note": "Hammer-form IE Coke Oven"
+        },
+        {
+          "dx": 7,
+          "dy": 1,
+          "dz": 3,
+          "face": "+Z",
+          "clicks": 1,
+          "item": "immersiveengineering:hammer",
+          "clear_hand": false,
+          "note": "Hammer-form IE Blast Furnace"
+        },
+        {
+          "dx": 12,
+          "dy": 1,
+          "dz": 2,
+          "face": "+Z",
+          "clicks": 1,
+          "item": "immersiveengineering:hammer",
+          "clear_hand": false,
+          "note": "Hammer-form IE Alloy Kiln"
+        }
+      ],
+      "machines_to_verify": [
+        {
+          "label": "IE Hammer-Formed Coke Oven",
+          "dx": 2,
+          "dy": 1,
+          "dz": 3,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "blockstate_check": "immersiveengineering:coke_oven",
+          "note": "Coke Oven formed live by Engineer's Hammer"
+        },
+        {
+          "label": "IE Hammer-Formed Blast Furnace",
+          "dx": 7,
+          "dy": 1,
+          "dz": 3,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "blockstate_check": "immersiveengineering:blast_furnace",
+          "note": "Blast Furnace formed live by Engineer's Hammer"
+        },
+        {
+          "label": "IE Hammer-Formed Alloy Kiln",
+          "dx": 12,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "blockstate_check": "immersiveengineering:alloy_smelter",
+          "note": "Alloy Kiln formed live by Engineer's Hammer"
+        },
+        {
+          "label": "IE Garden Cloche FE Powered",
+          "dx": 15,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "allow_equilibrated_min": 8000,
+          "note": "Garden Cloche powered & watered"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "IE Coke Oven",
+          "dx": 2,
+          "dy": 1,
+          "dz": 3,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "immersiveengineering",
+            "CokeOvenScreen"
+          ]
+        },
+        {
+          "label": "IE Blast Furnace",
+          "dx": 7,
+          "dy": 1,
+          "dz": 3,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "immersiveengineering",
+            "BlastFurnaceScreen"
+          ]
+        },
+        {
+          "label": "IE Alloy Kiln",
+          "dx": 12,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "immersiveengineering",
+            "AlloySmelterScreen"
+          ]
+        },
+        {
+          "label": "IE Garden Cloche",
+          "dx": 15,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+X"
+          ],
+          "expected_screen": [
+            "immersiveengineering",
+            "ClocheScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d18_if_latex_plastic_mycelial",
+      "district": "D18",
+      "mod": "industrialforegoing",
+      "grid_x": 48,
+      "grid_z": 660,
+      "size": [
+        13,
+        2,
+        3
+      ],
+      "post_place_cmds": [
+        "data merge block {x+0} {y+1} {z+2} {fluid_tanks:[{container:0b,stored:{type:{id:\"minecraft:water\"},amount:1000000}}]}",
+        "setblock {x+1} {y+1} {z+2} pipez:fluid_pipe[east=true,west=true,has_data=true]{ExtractingSides:[0b,0b,0b,0b,1b,0b]} replace",
+        "data merge block {x+4} {y+1} {z+2} {fluid_tanks:[{container:0b,stored:{type:{id:\"industrialforegoing:latex\"},amount:1000000}}]}",
+        "setblock {x+3} {y+1} {z+2} pipez:fluid_pipe[east=true,west=true,has_data=true]{ExtractingSides:[0b,0b,0b,0b,0b,1b]} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "IF Latex Processing Unit -> Dry Rubber",
+          "dx": 2,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "",
+          "expected_item": "industrialforegoing:dryrubber",
+          "note": "Latex + Water + FE produces Dry Rubber"
+        },
+        {
+          "label": "IF Mycelial Furnace Generator FE",
+          "dx": 9,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Mycelial Furnace burns coal into Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "IF Latex Processing Unit",
+          "dx": 2,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "titanium",
+            "BasicAddonScreen"
+          ]
+        },
+        {
+          "label": "IF Mycelial Furnace",
+          "dx": 8,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X"
+          ],
+          "expected_screen": [
+            "titanium",
+            "BasicAddonScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d18_oritech_full_production",
+      "district": "D18",
+      "mod": "oritech",
+      "grid_x": 96,
+      "grid_z": 660,
+      "size": [
+        14,
+        2,
+        3
+      ],
+      "post_place_cmds": [
+        "data merge block {x+7} {y+0} {z+0} {fluid_tanks:[{container:0b,stored:{type:{id:\"minecraft:lava\"},amount:1000000}}]}",
+        "setblock {x+7} {y+0} {z+1} pipez:fluid_pipe[north=true,south=true,has_data=true]{ExtractingSides:[0b,0b,1b,0b,0b,0b]} replace"
+      ],
+      "post_place_right_clicks": [
+        {
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "face": "+Z",
+          "clicks": 1,
+          "note": "Assemble Oritech Bio Generator multiblock"
+        },
+        {
+          "dx": 7,
+          "dy": 0,
+          "dz": 2,
+          "face": "+Z",
+          "clicks": 1,
+          "note": "Assemble Oritech Lava Generator multiblock"
+        }
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Oritech Bio Generator FE",
+          "dx": 3,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Assembled Bio Generator burns wheat/seeds into Nitro Energy Cell"
+        },
+        {
+          "label": "Oritech Lava Generator FE",
+          "dx": 8,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Assembled Lava Generator burns lava into Nitro Energy Cell"
+        },
+        {
+          "label": "Oritech Basic Generator FE",
+          "dx": 13,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Basic Generator burns coal_block into Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Oritech Bio Generator",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Lava Generator",
+          "dx": 7,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-X"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        }
+      ]
+    },
+    {
+      "name": "d19_enderio_conduits_line",
+      "district": "D19",
+      "mod": "enderio",
+      "grid_x": 0,
+      "grid_z": 700,
+      "size": [
+        16,
+        3,
+        3
+      ],
+      "post_place_cmds": [
+        "data merge block {x+1} {y+0} {z+2} {fluid_tanks:[{container:0b,stored:{type:{id:\"minecraft:water\"},amount:1000000}}]}",
+        "setblock {x+2} {y+0} {z+2} pipez:fluid_pipe[east=true,west=true,has_data=true]{ExtractingSides:[0b,0b,0b,0b,1b,0b]} replace",
+        "data merge block {x+7} {y+2} {z+2} {IOConfig:{Modes:{down:\"push\"}},Items:{Contents:[{Stack:{id:\"minecraft:raw_copper\",count:64},Index:0},{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:4}]}}",
+        "data merge block {x+11} {y+0} {z+2} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:19}]}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "EnderIO Fluid Tank Water Filling",
+          "dx": 3,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "fluid_delta",
+          "nbt_path": "",
+          "note": "Fluid Tank receives water via Pipez"
+        },
+        {
+          "label": "EnderIO Alloy Smelter -> Copper Ingot",
+          "dx": 7,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "minecraft:copper_ingot",
+          "note": "Alloy Smelter smelts raw_copper -> copper_ingot"
+        },
+        {
+          "label": "EnderIO Vibrant Capacitor Bank FE",
+          "dx": 15,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "allow_equilibrated_min": 500000,
+          "note": "Vibrant Capacitor Bank stores FE"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "EnderIO Fluid Tank",
+          "dx": 3,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "enderio",
+            "FluidTankScreen"
+          ]
+        },
+        {
+          "label": "EnderIO Crafter",
+          "dx": 11,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "enderio",
+            "CrafterScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d19_pnc_active_production",
+      "district": "D19",
+      "mod": "pneumaticcraft",
+      "grid_x": 48,
+      "grid_z": 700,
+      "size": [
+        13,
+        4,
+        3
+      ],
+      "post_place_cmds": [
+        "data merge block {x+2} {y+0} {z+2} {UpgradeInventory:{Size:4,Items:[{Slot:0,id:\"pneumaticcraft:security_upgrade\",count:1}]}}",
+        "data merge block {x+7} {y+0} {z+0} {fluid_tanks:[{container:0b,stored:{type:{id:\"minecraft:lava\"},amount:1000000}}]}",
+        "setblock {x+7} {y+0} {z+1} pipez:fluid_pipe[north=true,south=true,has_data=true]{ExtractingSides:[0b,0b,1b,0b,0b,0b]} replace",
+        "data merge block {x+7} {y+0} {z+2} {UpgradeInventory:{Size:4,Items:[{Slot:0,id:\"pneumaticcraft:security_upgrade\",count:1}]}}",
+        "data merge block {x+12} {y+1} {z+0} {fluid_tanks:[{container:0b,stored:{type:{id:\"pneumaticcraft:oil\"},amount:1000000}}]}",
+        "setblock {x+12} {y+1} {z+1} pipez:fluid_pipe[north=true,south=true,has_data=true]{ExtractingSides:[0b,0b,1b,0b,0b,0b]} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "PNC Flux Compressor FE -> Pressure",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "pressure",
+          "nbt_path": "",
+          "allow_equilibrated_min": 2000,
+          "note": "Flux Compressor converts FE into air pressure"
+        },
+        {
+          "label": "PNC Liquid Compressor Lava -> Pressure",
+          "dx": 7,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "pressure",
+          "nbt_path": "",
+          "allow_equilibrated_min": 1000,
+          "note": "Liquid Compressor burns lava into air pressure"
+        },
+        {
+          "label": "PNC Refinery Output Diesel/LPG Distilled",
+          "dx": 12,
+          "dy": 2,
+          "dz": 2,
+          "proof_type": "fluid_delta",
+          "nbt_path": "",
+          "note": "Heated Refinery distills crude oil into Diesel/LPG"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "PNC Flux Compressor",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "pneumaticcraft",
+            "FluxCompressorScreen"
+          ]
+        },
+        {
+          "label": "PNC Liquid Compressor",
+          "dx": 7,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "pneumaticcraft",
+            "LiquidCompressorScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d20_storage_functional_showcase",
+      "district": "D20",
+      "mod": "functionalstorage+sophisticatedstorage",
+      "grid_x": 0,
+      "grid_z": 740,
+      "size": [
+        11,
+        2,
+        4
+      ],
+      "post_place_cmds": [
+        "data merge block {x+6} {y+0} {z+1} {fluid_tanks:[{container:0b,stored:{type:{id:\"minecraft:water\"},amount:1000000}}]}",
+        "setblock {x+6} {y+0} {z+2} pipez:fluid_pipe[north=true,south=true,has_data=true]{ExtractingSides:[0b,0b,1b,0b,0b,0b]} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Functional Storage Oak 2x2 Drawer Stores Items",
+          "dx": 4,
+          "dy": 1,
+          "dz": 3,
+          "proof_type": "item_delta",
+          "direction": "drain",
+          "nbt_path": "Items",
+          "note": "Hopper feeds diamonds+emeralds into Functional Storage Oak 2x2 Drawer"
+        },
+        {
+          "label": "Functional Storage Compacting Drawer Compacts Iron",
+          "dx": 5,
+          "dy": 1,
+          "dz": 3,
+          "proof_type": "item_delta",
+          "direction": "drain",
+          "nbt_path": "Items",
+          "note": "Hopper feeds iron_block into Functional Storage Compacting Drawer"
+        },
+        {
+          "label": "Functional Storage Fluid Drawer Stores Water",
+          "dx": 6,
+          "dy": 0,
+          "dz": 3,
+          "proof_type": "fluid_delta",
+          "nbt_path": "",
+          "note": "Pipez fills Functional Storage Fluid Drawer with water"
+        },
+        {
+          "label": "Sophisticated Netherite Barrel Receives Gold",
+          "dx": 10,
+          "dy": 0,
+          "dz": 3,
+          "proof_type": "item_delta",
+          "nbt_path": "",
+          "expected_item": "minecraft:gold_ingot",
+          "note": "Sophisticated Netherite Barrel receives gold_ingot"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Sophisticated Netherite Barrel",
+          "dx": 10,
+          "dy": 0,
+          "dz": 3,
+          "approach_faces": [
+            "+Z",
+            "+X"
+          ],
+          "expected_screen": [
+            "sophisticatedstorage",
+            "StorageScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d20_endgame_tinkers_flux_rftools",
+      "district": "D20",
+      "mod": "tconstruct+pipez",
+      "grid_x": 48,
+      "grid_z": 740,
+      "size": [
+        11,
+        3,
+        7
+      ],
+      "post_place_cmds": [
+        "data merge block {x+2} {y+1} {z+5} {tank:{FluidName:\"minecraft:lava\",Amount:4000}}",
+        "item replace block {x+3} {y+1} {z+5} container.0 with minecraft:iron_block 4",
+        "setblock {x+9} {y+0} {z+2} pipez:universal_pipe[east=true,west=true,has_data=true]{ExtractingSides:[0b,0b,0b,0b,1b,0b]} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Tinkers Smeltery Formed Multiblock",
+          "dx": 3,
+          "dy": 1,
+          "dz": 5,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "blockstate_check": "tconstruct:smeltery_controller[in_structure=true]",
+          "note": "Tinkers 5x3x5 Smeltery forms cleanly with fuel tank & drain"
+        },
+        {
+          "label": "Pipez Universal Pipe Transfer",
+          "dx": 10,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "minecraft:redstone",
+          "note": "Pipez Universal Pipe transfers redstone into barrel"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Tinkers Smeltery Controller",
+          "dx": 3,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "tconstruct",
+            "HeatingStructureScreen"
+          ]
+        }
+      ]
+    }
+  ]
+}
