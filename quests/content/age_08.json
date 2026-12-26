@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 140
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_08",
+            "minecraft:item_model": "oalgocraft:age_book_08"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a08_field_kit"
+        "a08_signature_material"
       ],
       "icon": "oalgocraft:industrial_steel_hoe",
       "tasks": [
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Industriale per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a l'acciaio industriale ripaga subito tra officine cinetiche e scali ferroviari."
+        "Automatizzare i flussi legati all'acciaio industriale ripaga subito tra officine cinetiche e scali ferroviari."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -1008,11 +1017,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Industrial steel drives moving shafts, rails, and repeatable factories.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
