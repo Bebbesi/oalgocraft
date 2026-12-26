@@ -4675,6 +4675,12 @@
       "jars": ["Supplementaries-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_ipn_qol_warns_26_4.py",
+      "jars": ["InventoryProfilesNext-neoforge-26.4-2.3.9.jar", "VisualsQoL-Shared-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
     }
   ],
   "old": [
