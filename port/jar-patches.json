@@ -4758,6 +4758,35 @@
       "jars": ["moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
       "check": ["--check", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
       "apply": ["--apply", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"]
+    },
+    {
+      "script": "patch_w6_storage_net_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar",
+        "CC-Suite-26.4.jar",
+        "Sophisticated-Suite-26.4.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "StorageNetwork-Suite-26.4.jar",
+        "Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar",
+        "{mods}/CC-Suite-26.4.jar",
+        "{mods}/Sophisticated-Suite-26.4.jar",
+        "{mods}/Storage-Addons-Suite-26.4.jar",
+        "{mods}/StorageNetwork-Suite-26.4.jar",
+        "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar",
+        "{mods}/CC-Suite-26.4.jar",
+        "{mods}/Sophisticated-Suite-26.4.jar",
+        "{mods}/Storage-Addons-Suite-26.4.jar",
+        "{mods}/StorageNetwork-Suite-26.4.jar",
+        "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
+      ]
     }
   ],
   "old": [
