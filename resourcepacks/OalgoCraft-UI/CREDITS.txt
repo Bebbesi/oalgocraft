@@ -1,4 +1,4 @@
-OalgoCraft-UI - the OalgoCraft modpack's interface resource pack (Minecraft 1.21.1, pack_format 34)
+OalgoCraft-UI - the OalgoCraft modpack's interface resource pack (Minecraft 26.4, pack_format 104)
 
 Generator: modsrc/oalgocraft-client/art/gen_ui_pack.py (re-run it to rebuild every PNG and .mcmeta below).
 
