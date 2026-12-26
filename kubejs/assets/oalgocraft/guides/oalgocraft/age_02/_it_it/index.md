@@ -26,7 +26,7 @@ Benvenuto nell'**Età della Pietra**. Frutti, colture e legni naturali dell'Over
 1. Conferma **Entra nell'Età della Pietra**, poi completa **Estrai pietrisco** e **Accendi una fornace**.
 2. Fondi il pietrisco in pietra (**Fondi la pietra**) e crea utensili e armatura **di Pietra** (da **Piccone di Pietra** a **Stivali di Pietra**).
 3. Completa **Cuoci la pietra liscia** insieme agli altri passi: **Posa fondamenta di pietra**, **Conserva le provviste**, **Avvia un compostaggio** e **Prepara un tagliere**.
-4. Completa **Spezza la Raffica d'Ossa** sconfiggendo 5 scheletri in pianure notturne o grotte buie.
+4. Completa **Spezza la Raffica d'Ossa** sconfiggendo 100 scheletri in pianure notturne o grotte buie.
 5. Mostra <ItemLink id="oalgocraft:relic_stone" /> in **Completa l'Età della Pietra** per sbloccare l'**Età del Rame (Età 3)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate

@@ -28,7 +28,7 @@ Welcome to the **Primitive Age** — your very first frontier in OalgoCraft. Sme
 1. Confirm **Enter the Primitive Age** and review your day-one survival toolkit.
 2. Follow the five preparation steps in order: **Stockpile timber**, **Set up a workbench**, **Sift gravel for flint**, **Collect bones**, and **Gather hides** — plus **Secure flint** and **Shape a bone block**.
 3. Craft your full **Primitive** toolset and armor (**Primitive Pickaxe** through **Primitive Boots**), then finish **Craft camp torches** and **Light a campfire**.
-4. Complete **Clear the Night Horde** by defeating 5 zombies after dusk.
+4. Complete **Clear the Night Horde** by defeating 100 zombies after dusk.
 5. Present <ItemLink id="oalgocraft:relic_primitive" /> in **Complete the Primitive Age** to unlock the **Stone Age (Age 2)** and earn **2 class points**.
 
 ## Key Unlocked Mods & Day-One Resources

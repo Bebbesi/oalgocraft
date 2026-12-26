@@ -35,7 +35,7 @@ Claim **Complete the Stone Age** while holding the relic in your inventory. Just
 - **Copper & Tin mining:** Smelt raw copper into ingots and gather **tin ore** underground to prepare for Age 4 bronze alloying.
 - **Spelunking & sea exploration:** **Spelunkery** (rope ladders, glowsticks, depth gauge, magnetic compass), **Upgrade Aquatic** prismarine gear *(driftwood and river woods opened in Age 1)*, **Awesome Dungeon Ocean**, and **Lios Seafaring Dungeons**.
 - **Smelting & utility upgrades:** **Iron Furnaces** (copper furnace), **Botany Pots**, **Trash Cans**, and the copper backpack upgrade *(Explorer's Compass unlocks in Age 3, Nature's Compass in Age 2 — both still need a compass center containing Age 5 iron to craft; XP Tome and Item Collectors unlock in Age 4; Torchmaster unlocks in Age 5).*
-- **Next combat trial:** **Clear the Coastal Drowned** — defeat 5 Drowned along rivers, beaches, or shallow coastlines.
+- **Next combat trial:** **Clear the Coastal Drowned** — defeat 30 Drowned along rivers, beaches, or shallow coastlines.
 
 Claiming **Complete the Stone Age** unlocks **Enter the Copper Age**, which awards your **Copper Age** codex.
 

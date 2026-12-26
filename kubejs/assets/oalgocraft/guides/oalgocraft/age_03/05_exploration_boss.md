@@ -39,12 +39,12 @@ Crack open the 2 reward <ItemLink id="aquaculture:box" /> crates for bonus coast
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:nautilus_shell" scale="1.5" />
   <Column>
-    **Target:** Defeat 5x **Drowned**<br />
+    **Target:** Defeat 30x **Drowned**<br />
     **Rewards:** 2x <ItemLink id="minecraft:nautilus_shell" /> + 3 XP levels
   </Column>
 </Row>
 
-After crafting both **Copper Sword** and **Copper Boots**, patrol rivers, beaches, and shallow coastlines at dusk or night to defeat **5 Drowned**.
+After crafting both **Copper Sword** and **Copper Boots**, patrol rivers, beaches, and shallow coastlines at dusk or night to defeat **30 Drowned**.
 
 ### Practical Coastal Tactics
 

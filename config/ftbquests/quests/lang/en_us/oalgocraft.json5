@@ -175,11 +175,11 @@
   "quest.3DEDF5AF63E2C163.title": "Clear the Night Horde",
   "quest.3DEDF5AF63E2C163.subtitle": "Combat Trial · Primitive Age",
   "quest.3DEDF5AF63E2C163.quest_desc": [
-    "Equip your full Primitive armor and sword, then defeat five zombies after dusk.",
+    "Equip your full Primitive armor and sword, then defeat 100 zombies after dusk.",
     "Zombies roam the surface at night and lurk inside unlit shallow caves.",
     "Keep torches placed behind you and step back between swings to avoid getting boxed in."
   ],
-  "task.02CB0A27BBEB7A32.title": "Defeat 5 zombies",
+  "task.02CB0A27BBEB7A32.title": "Defeat 100 zombies",
   "quest.0A6B4B78A4849343.title": "Complete the Primitive Age",
   "quest.0A6B4B78A4849343.subtitle": "Mandatory Age milestone",
   "quest.0A6B4B78A4849343.quest_desc": [
@@ -360,11 +360,11 @@
   "quest.529BAC81C570B164.title": "Break the Bone Volley",
   "quest.529BAC81C570B164.subtitle": "Combat Trial · Stone Age",
   "quest.529BAC81C570B164.quest_desc": [
-    "Defeat five skeletons across night plains or dark caves using your Stone Sword and armor.",
+    "Defeat 100 skeletons across night plains or dark caves using your Stone Sword and armor.",
     "Strafe sideways and hug rock corners to close the gap between arrows.",
     "Their dropped bones supply bone meal and arrows for future expeditions."
   ],
-  "task.5EA5B3430AAE7822.title": "Defeat 5 skeletons",
+  "task.5EA5B3430AAE7822.title": "Defeat 100 skeletons",
   "quest.7538E49A0E823B7B.title": "Complete the Stone Age",
   "quest.7538E49A0E823B7B.subtitle": "Mandatory Age milestone",
   "quest.7538E49A0E823B7B.quest_desc": [
@@ -539,11 +539,11 @@
   "quest.34A30A7CEE80CBFA.title": "Clear the Coastal Drowned",
   "quest.34A30A7CEE80CBFA.subtitle": "Combat Trial · Copper Age",
   "quest.34A30A7CEE80CBFA.quest_desc": [
-    "Patrol rivers, beaches, and shallow coastlines at dusk or night to defeat 5 Drowned.",
+    "Patrol rivers, beaches, and shallow coastlines at dusk or night to defeat 30 Drowned.",
     "Fight from dry ground or shallow steps to dodge thrown tridents and avoid drowning.",
     "Bring your full Copper armor and sword, plus food to recover between skirmishes."
   ],
-  "task.1D11C896D5EDED3B.title": "Defeat 5 Drowned",
+  "task.1D11C896D5EDED3B.title": "Defeat 30 Drowned",
   "quest.592957F72F957DA5.title": "Complete the Copper Age",
   "quest.592957F72F957DA5.subtitle": "Mandatory Age milestone",
   "quest.592957F72F957DA5.quest_desc": [
@@ -661,11 +661,11 @@
   "quest.09615A259B43290F.title": "Claim the Ender Pearls",
   "quest.09615A259B43290F.subtitle": "Combat Trial · Bronze Age",
   "quest.09615A259B43290F.quest_desc": [
-    "Hunt 3 Endermen across open plains or deserts at night while wearing full Bronze armor.",
+    "Hunt 10 Endermen across open plains or deserts at night while wearing full Bronze armor.",
     "Stand beneath a 2-block-high roof so tall Endermen cannot reach you as you strike their legs.",
     "Their Ender Pearls open the gateway to The Bumblezone for honeycomb and bee farming."
   ],
-  "task.309D745FA339EC80.title": "Defeat 3 Endermen",
+  "task.309D745FA339EC80.title": "Defeat 10 Endermen",
   "quest.2527DBB00D15D558.title": "Enter The Bumblezone",
   "quest.2527DBB00D15D558.subtitle": "Dimension · Bronze Age",
   "quest.2527DBB00D15D558.quest_desc": [

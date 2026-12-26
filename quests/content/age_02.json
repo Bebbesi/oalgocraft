@@ -972,12 +972,12 @@
       "subtitle": "Combat Trial · Stone Age",
       "subtitle_it": "Prova di Combattimento · Età della Pietra",
       "description": [
-        "Defeat five skeletons across night plains or dark caves using your Stone Sword and armor.",
+        "Defeat 100 skeletons across night plains or dark caves using your Stone Sword and armor.",
         "Strafe sideways and hug rock corners to close the gap between arrows.",
         "Their dropped bones supply bone meal and arrows for future expeditions."
       ],
       "description_it": [
-        "Sconfiggi cinque scheletri in pianure notturne o grotte buie con Spada e armatura di Pietra.",
+        "Sconfiggi 100 scheletri in pianure notturne o grotte buie con Spada e armatura di Pietra.",
         "Muoviti di lato e sfrutta gli angoli di roccia per accorciare le distanze tra una freccia e l'altra.",
         "Le ossa raccolte ti forniranno farina d'ossa e frecce per le spedizioni future."
       ],
@@ -991,10 +991,10 @@
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat 5 skeletons",
-          "title_it": "Sconfiggi 5 scheletri",
+          "title": "Defeat 100 skeletons",
+          "title_it": "Sconfiggi 100 scheletri",
           "entity": "minecraft:skeleton",
-          "count": 5
+          "count": 100
         }
       ],
       "rewards": [

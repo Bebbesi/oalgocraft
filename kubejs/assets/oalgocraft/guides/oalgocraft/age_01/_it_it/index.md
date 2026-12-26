@@ -28,7 +28,7 @@ Benvenuto nell'**Età Primitiva**, la tua prima frontiera in OalgoCraft. Pietra 
 1. Conferma **Entra nell'Età Primitiva** e prepara il kit base del primo giorno.
 2. Segui i cinque passi iniziali nell'ordine corretto: **Accumula legname**, **Allestisci un banco da lavoro**, **Setaccia la ghiaia per la selce**, **Raccogli ossa** e **Raccogli pelli** — oltre a **Ottieni la selce** e **Modella un blocco d'osso**.
 3. Realizza utensili e armatura **Primitivi** (da **Piccone Primitivo** a **Stivali Primitivi**), poi completa **Prepara torce da campo** e **Accendi un falò**.
-4. Completa **Respingi l'Orda Notturna** sconfiggendo 5 zombi dopo il tramonto.
+4. Completa **Respingi l'Orda Notturna** sconfiggendo 100 zombi dopo il tramonto.
 5. Mostra <ItemLink id="oalgocraft:relic_primitive" /> in **Completa l'Età Primitiva** per sbloccare l'**Età della Pietra (Età 2)** e ottenere **2 punti classe**.
 
 ## Mod Principali e Risorse del Primo Giorno

@@ -34,12 +34,12 @@ Crea un tavolo da cartografia con **2 fogli di carta** e **4 assi**. Usalo per a
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:arrow" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi **5 scheletri**<br />
+    **Obiettivo:** sconfiggi **100 scheletri**<br />
     **Ricompense:** 12x <ItemLink id="minecraft:emerald" /> + 2 livelli XP
   </Column>
 </Row>
 
-Completate **Spada di Pietra** e **Stivali di Pietra**, dai la caccia a **5 scheletri** nelle pianure notturne o nelle grotte buie.
+Completate **Spada di Pietra** e **Stivali di Pietra**, dai la caccia a **100 scheletri** nelle pianure notturne o nelle grotte buie.
 
 ### Strategia di Combattimento
 

@@ -37,7 +37,7 @@ Riscatta **Completa l'Età del Rame** tenendo la reliquia nell'inventario: viene
 - **Perle di ender e Bumblezone:** le **perle di ender** si sbloccano nell'Età 4 — lanciane una contro un alveare per entrare nel **Bumblezone**!
 - **Productive Bees:** alveari avanzati, moduli di espansione e centrifughe — ricorda la <ItemLink id="ecologics:crab_claw" /> raccolta sulle spiagge finché le cesoie di ferro restano sigillate (Età 5)!
 - **Grandi strutture e biomi:** si aprono strutture selezionate di **Dungeons Arise** *(ricorda: legni, flora e frutti naturali dell'Overworld di **Biomes O' Plenty**, **Atmospheric**, **Environmental** e **Upgrade Aquatic** sono già utilizzabili dall'Età 1; solo le varianti del Nether e dell'End restano bloccate alle Età successive)*.
-- **Prossima prova:** **Conquista le Perle di Ender** — caccia **3 Enderman** di notte con armatura di Bronzo completa per ottenere 4 Perle di Ender e aprire il **Bumblezone**!
+- **Prossima prova:** **Conquista le Perle di Ender** — caccia **10 Enderman** di notte con armatura di Bronzo completa per ottenere 4 Perle di Ender e aprire il **Bumblezone**!
 
 Riscattare **Completa l'Età del Rame** sblocca **Entra nell'Età del Bronzo** e ti consegna la guida dell'**Età del Bronzo**.
 

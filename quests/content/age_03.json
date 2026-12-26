@@ -933,12 +933,12 @@
       "subtitle": "Combat Trial · Copper Age",
       "subtitle_it": "Prova di Combattimento · Età del Rame",
       "description": [
-        "Patrol rivers, beaches, and shallow coastlines at dusk or night to defeat 5 Drowned.",
+        "Patrol rivers, beaches, and shallow coastlines at dusk or night to defeat 30 Drowned.",
         "Fight from dry ground or shallow steps to dodge thrown tridents and avoid drowning.",
         "Bring your full Copper armor and sword, plus food to recover between skirmishes."
       ],
       "description_it": [
-        "Pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere 5 Annegati.",
+        "Pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere 30 Annegati.",
         "Combatti da terra o in acque basse per schivare i tridenti lanciati ed evitare di annegare.",
         "Porta armatura e spada di Rame complete insieme a cibo per riprenderti tra uno scontro e l'altro."
       ],
@@ -952,10 +952,10 @@
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat 5 Drowned",
-          "title_it": "Sconfiggi 5 Annegati",
+          "title": "Defeat 30 Drowned",
+          "title_it": "Sconfiggi 30 Annegati",
           "entity": "minecraft:drowned",
-          "count": 5
+          "count": 30
         }
       ],
       "rewards": [

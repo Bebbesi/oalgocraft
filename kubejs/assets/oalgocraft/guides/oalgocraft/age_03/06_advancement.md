@@ -37,7 +37,7 @@ Claim **Complete the Copper Age** with the relic in your inventory. It is **insp
 - **Ender Pearls & The Bumblezone:** **Ender Pearls** unlock in Age 4 — throw one at a bee nest or beehive to cross into **The Bumblezone**!
 - **Productive Bees:** Specialty resource hives, expansion boxes, and centrifuges — pack an <ItemLink id="ecologics:crab_claw" /> from warm beaches because vanilla iron shears stay sealed until Age 5!
 - **Grand Landmarks & Biomes:** Selected **Dungeons Arise** structures open up *(remember: natural overworld woods, flora, and fruits from **Biomes O' Plenty**, **Atmospheric**, **Environmental**, and **Upgrade Aquatic** are already usable from Age 1 — only Nether/End variants stay locked for later Ages)*.
-- **Next combat trial:** **Claim the Ender Pearls** — hunt **3 Endermen** at night in full Bronze armor to win 4 Ender Pearls and unlock **The Bumblezone**!
+- **Next combat trial:** **Claim the Ender Pearls** — hunt **10 Endermen** at night in full Bronze armor to win 4 Ender Pearls and unlock **The Bumblezone**!
 
 Claiming **Complete the Copper Age** unlocks **Enter the Bronze Age**, awarding your **Bronze Age** codex.
 

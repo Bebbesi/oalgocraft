@@ -34,12 +34,12 @@ Craft a cartography table from **2 paper** and **4 planks**. Use it to expand, c
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:arrow" scale="1.5" />
   <Column>
-    **Target:** Defeat **5 skeletons**<br />
+    **Target:** Defeat **100 skeletons**<br />
     **Rewards:** 12x <ItemLink id="minecraft:emerald" /> + 2 XP levels
   </Column>
 </Row>
 
-Once **Stone Sword** and **Stone Boots** are complete, hunt **5 skeletons** across night plains or dark caves.
+Once **Stone Sword** and **Stone Boots** are complete, hunt **100 skeletons** across night plains or dark caves.
 
 ### Practical Combat Strategy
 
