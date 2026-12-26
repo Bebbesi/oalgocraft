@@ -1,0 +1,52 @@
+diff --git a/gradle.properties b/gradle.properties
+index 711c834..73035ce 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -14,14 +14,14 @@ project.type=MOD
+ project.owner=communi-suggestu
+ 
+ ### Minecraft
+-minecraft.version=26.4.1
++minecraft.version=26.4
+ minecraft.additionalVersions=
+ 
+ ### Common
+-common.neoform.version=26.4.1-1
++common.neoform.version=26.4-1
+ 
+ ### Neoforge
+-neoforge.version=[26.4.1.0-beta, 26.5)
++neoforge.version=26.4.0.32-beta
+ neoforge.data.runs=clientData
+ 
+ ### Fabric
+@@ -30,7 +30,7 @@ fabric.api.version=0.170.0
+ fabric.api.minecraft.version=26.4.1
+ 
+ ### Versioning
+-local.version=26.2-local
++local.version=26.4.0.1
+ 
+ ### Dependency versioning
+ jetbrains.annotations.version=+
+\ No newline at end of file
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 0537569..c47ce7b 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -14,13 +14,13 @@ Library mod that makes blocks properties world aware
+ [[dependencies.saeculariacaudices]]
+ modId="minecraft"
+ required=true
+-versionRange="${minecraft.range.neoforge.get()}"
++versionRange="[26.4,26.5)"
+ ordering="NONE"
+ side="BOTH"
+ [[dependencies.saeculariacaudices]]
+ modId="neoforge"
+ required=true
+-versionRange="$dependencies.net.neoforged.neoforge.maven"
++versionRange="[26.4,)"
+ ordering="NONE"
+ side="BOTH"
+ [[mixins]]
