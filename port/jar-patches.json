@@ -4787,6 +4787,12 @@
         "{mods}/StorageNetwork-Suite-26.4.jar",
         "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
       ]
+    },
+    {
+      "script": "patch_aether_titlescreen_modsbutton_26_4.py",
+      "jars": ["Aether-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Aether-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Aether-Suite-26.4.jar"]
     }
   ],
   "old": [
