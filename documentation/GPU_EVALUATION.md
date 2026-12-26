@@ -1,5 +1,8 @@
 # GPU, CUDA database and DeltaNet: evaluation for the OalgoCraft server
 
+> [!NOTE]
+> **Historical pre-port evaluation (2026-12-12, MC 1.21.1).** On **Minecraft 26.4 (`v1.0.26`)**, OalgoCraft ships **`GPUCraft v2.0.6`** (`gpucraft-2.0.6.jar`, server-only) alongside the **`OalgoCraft.Server.exe`** desktop manager; see [SERVER.md](SERVER.md) and [PERFORMANCE.md](PERFORMANCE.md) for current server tuning. The original 2026-12-12 DRAKE666 study is preserved below.
+
 Date: 2026-12-12. Test machine: "DRAKE666".
 - CPU: Ryzen 7 9700X, 8 cores / 16 threads, AVX-512.
 - RAM: 32 GB DDR5-6000.

@@ -1,14 +1,14 @@
-# OalgoCraft Performance Guide & Benchmarks (MC 26.4 / `v1.0.22`)
+# OalgoCraft Performance Guide & Benchmarks (MC 26.4 / `v1.0.26`)
 
-This document covers the active performance stack, JVM & Netty flag profiles, Wave 2 deep Java optimizations, 30-suite JAR fusion, and verified multi-hardware benchmarks for **OalgoCraft `v1.0.22`** on **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, and **Eclipse Temurin Java 25 LTS (`25.0.5.1+2-LTS`)** with Vulkan rendering (`Sodium` + `Iris` + `Distant Horizons 3.4.1` + `SeedGen 0.9.1`).
+This document covers the active performance stack, JVM & Netty flag profiles, Wave 2 & Wave 6 Java optimizations, 30-suite JAR fusion, and verified multi-hardware benchmarks for **OalgoCraft `v1.0.26`** on **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, and **Eclipse Temurin Java 25 LTS (`25.0.5.1+2-LTS`)** with Vulkan rendering (`Sodium` + `Iris` + `Distant Horizons 3.4.1` + `SeedGen 0.9.1`).
 
 Historical Minecraft `1.21.1` RAM/startup optimization passes are preserved at the bottom for reference.
 
 ---
 
-## 1. Active `v1.0.22` Performance Architecture
+## 1. Active Performance Architecture (`v1.0.26`, `v1.0.22` Multi-Rig Baseline)
 
-OalgoCraft `v1.0.22` runs **539 active client mod IDs** consolidated into **130 fused client JARs** (down from 207 standalone JARs) and **120 fused dedicated-server JARs** (down from 202, stripping **11 strictly client-only JARs / 33 client-only mod IDs**, leaving **506 server mod IDs** plus server-only `gpucraft-2.0.5.jar`).
+OalgoCraft `v1.0.26` distributes **`132` client JARs in R2** (`Iris` present, `Radiante` absent), **`122` dedicated-server JARs** (incl. `FastWorkbench`, `ScalableLux`, and server-only `gpucraft-2.0.6.jar`), **`133` union**, and **`546` mod IDs** built around **30 fused suites** (updating `oalgocraft-core`, `oalgocraft-client`, and `Quark-Suite` on top of the `v1.0.22` baseline of `130` client / `120` server JARs and `gpucraft-2.0.5.jar`).
 
 ### Verified Cross-Hardware Results (`v1.0.21` `207` JARs vs `v1.0.22` `130` Fused JARs)
 
@@ -24,20 +24,19 @@ All client runs below used **Shaders OFF** (default), **Java 25 LTS (`-XX:AOTMod
 
 ---
 
-## 2. Tuned G1GC, Netty & Memory Flags (`#361`)
+## 2. Tuned G1GC, Netty & Memory Flags (`#361`, `#674`)
 
 Both `launcher/Services/MinecraftLaunchService.cs`, `scripts/jvm_flags.py`, and the dedicated server `user_jvm_args.txt` template share the same tuned **Java 25 LTS** G1GC + Netty profile.
 
-### Why `MaxHeapFreeRatio=55` Replaced `MaxHeapFreeRatio=30` (Server & Client GC Thrash Fix)
+### Why `MaxHeapFreeRatio=60` and `IHOP=65` Replaced Earlier Ratios (GC Thrash Fix)
 
-Under earlier profiles, `-XX:MaxHeapFreeRatio=30` combined with `-XX:InitiatingHeapOccupancyPercent=45` (server) or `35` (client) caused a severe **G1GC feedback loop**:
-- At every G1 Remark pause, `MaxHeapFreeRatio=30` shrank committed heap to `live / (1 - 0.30)`, pushing live Old-Gen occupancy to **`69–70%`**.
-- Because `70%` is permanently above `IHOP=45`/`35`, G1 immediately scheduled another **Concurrent Mark Cycle + Mixed GC** on the very next young collection (`28` mark cycles + `26` `76.5 ms` mixed GCs every `42 s` = `10,673` GCs in 72 minutes on an idle server, rotating ~100 MB of `gc.log.*`).
-- Setting **`-XX:MaxHeapFreeRatio=55`** shrinks idle heap to **`45%` occupancy**, keeping a clean 5-point margin strictly below **`-XX:InitiatingHeapOccupancyPercent=50` + `-XX:+G1UseAdaptiveIHOP`**, eliminating thrashing while `-Xms2G` + `-XX:G1PeriodicGCInterval=60000` still uncommits idle heap back to the OS.
+Under earlier profiles, `-XX:MaxHeapFreeRatio=30` combined with `-XX:InitiatingHeapOccupancyPercent=45` (server) or `35` (client) forced Remark-shrunk Old-Gen occupancy to **`69–70%`**, triggering continuous Concurrent Mark cycles. Raising to `MaxHeapFreeRatio=55` / `IHOP=50` (`#361`) helped, but live server logs still sat near `53.6%` (`3,988M / 7,440M`), causing `229` wasted Concurrent Mark cycles out of `292` Young GCs. PR `#674` updated both launcher and `scripts/jvm_flags.py` to:
+- **`-XX:InitiatingHeapOccupancyPercent=65`** (`+ -XX:+G1UseAdaptiveIHOP`) and **`-XX:MaxHeapFreeRatio=60`**, shrinking idle heap to **`40%`** occupancy (a 25-point margin below IHOP=65) while `-Xms2G` + `-XX:G1PeriodicGCInterval=60000` still uncommits idle heap back to the OS.
+- **Unclamped `ParallelGCThreads`** on `<=8` logical CPUs (clamping STW GC workers to 4 regressed median pause `67.45 -> 105.02 ms` on 4C/8T HT CPUs), while keeping `-XX:ConcGCThreads=1`, `-XX:CICompilerCount=2`, and adding **`-Dmax.bg.threads=2`** (`5..8` logical CPUs) or **`1`** (`<=4` logical CPUs).
 
 ### Critical Java 25 Stability Rules
 
-| Flag / Setting | Status on `v1.0.22` | Reason |
+| Flag / Setting | Status on `v1.0.26` | Reason |
 |---|---|---|
 | **`-XX:AOTMode=off`** | **ALWAYS ON (Java 25+)** | Explicitly disables Project Leyden AOT on client and server. Prevents HotSpot JDK 25/26 `AOTMode=record` bootstrap hangs on oversized `META-INF/MANIFEST.MF` jars and `JDK-8397398` C2 `SIGSEGV` crashes under NeoForge 26.4 dynamic class unloading. Keep `.oalgo-aot/` empty unless explicitly opting in for tests (`OALGO_ENABLE_AOT=1`). See [port/JAVA26_REPORT.md](../port/JAVA26_REPORT.md). |
 | **`-XX:+UseCompactObjectHeaders`** | **DISABLED on G1; enabled on ZGC / Shenandoah only** | Disabled on G1GC to avoid a Temurin `25.0.5.1+2-LTS` G1 concurrent-mark `nKlass` segfault under heavy modded heap load. Still enabled automatically when selecting ZGC or Shenandoah in the launcher or `scripts/jvm_flags.py --profile zgc`. |
@@ -54,10 +53,10 @@ Under earlier profiles, `-XX:MaxHeapFreeRatio=30` combined with `-XX:InitiatingH
 -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:+UnlockExperimentalVMOptions
 -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=16M
 -XX:G1ReservePercent=12 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4
--XX:InitiatingHeapOccupancyPercent=50 -XX:+G1UseAdaptiveIHOP
+-XX:InitiatingHeapOccupancyPercent=65 -XX:+G1UseAdaptiveIHOP
 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5
 -XX:SurvivorRatio=16 -XX:MaxTenuringThreshold=4 -XX:MaxGCPauseMillis=50
--XX:+UseStringDeduplication -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=55
+-XX:+UseStringDeduplication -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=60
 -XX:G1PeriodicGCInterval=60000
 -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem
 -XX:ReservedCodeCacheSize=512m -XX:MetaspaceSize=512m -XX:MaxDirectMemorySize=4G
@@ -121,14 +120,26 @@ Every optimization below is built into `modsrc/oalgocraft-core`, `modsrc/oalgocr
 
 ---
 
+## 3a. Wave 6 JEI, Worldgen & Lifecycle Gains (`v1.0.24`, single-run GTX 1060 / 16 GB SP)
+
+PRs `#985`–`#1006` and `#1017` delivered further startup, JEI, disconnect, and shutdown gains on top of `v1.0.23`:
+
+- **World joined (warm OS cache):** `369.87s` -> **`278.88s`** (**`-90.99s`**).
+- **JEI `Starting JEI`:** `138.90s` -> **`119.16s`** (**`-14.2%`**); `Sending Runtime` Render-thread stall: `5,089.0 ms` -> **`568.9 ms`** (**`8.9x`**); `malum:main`: `2,876.0 ms` -> **`94.5 ms`** (**`30.4x`**).
+- **JEI plugins:** `create` `16.58s` -> **`8.55s`** (`1.94x`), `tconstruct` `6.30s` -> **`2.52s`** (`2.5x`), `jeresources` `3.71s` -> **`0.64s`** (`5.8x`), `create_dragons_plus` `2.12s` -> **`0.70s`** (`3.0x`), `jeed` -> **`<10 ms`** each.
+- **Disconnect / Shutdown:** Disconnect stall `5.30s` -> **`0.77s`** (**`6.9x`**); shutdown `7.74s` -> **`1.39s`** (**`5.6x`**).
+- **Clean logs:** `0` mod ERRORs (down from `1`), `12` WARNs (down from `15`).
+
+---
+
 ## 4. Active Performance Mod Stack (MC 26.4)
 
-| Category | Active Mods in `v1.0.22` | Role |
+| Category | Active Mods in `v1.0.26` | Role |
 |---|---|---|
 | **Rendering & Shaders (Client)** | `Sodium`, `Sodium Extra`, `Reese's Sodium Options`, `Iris` (Vulkan), `ImmediatelyFast`, `Entity Culling`, `More Culling`, `Dynamic FPS`, `Model Fix` | Vulkan chunk rendering, frustum/entity/block-face culling, menu FPS throttling, atlas/model fixes. Shaders (`OalgoCraft-Bliss-Vulkan`) default **OFF** and toggle live in-game. |
 | **LOD World Rendering** | `Distant Horizons 3.4.1`, `SeedGen 0.9.1` | Distant terrain LODs over Terratonic/Terralith/Biomes O' Plenty with Vulkan Iris integration. |
 | **Memory & Boot (Shared)** | `OalgoCraft Core`, `OalgoCraft Client`, `FerriteCore`, `BadOptimizations` (client), `Noisium` | BlockState cache dedup (`97.9%`), `BakedQuad` dedup, lazy DFU, Mixin cache pruning, lock-free Fusion cache, fast noise chunk generation. |
-| **Worldgen & Server (Server)** | `GPUCraft v2.0.5` (server-only), `Lithium`, `Chunky`, `Ksyxis`, `Structure Layout Optimizer`, `Spark` | CUDA GPU-accelerated worldgen, server tick/AI/physics optimizations, fast spawn chunk loading, live TPS/GC/heap profiling. |
+| **Worldgen & Server (Server)** | `GPUCraft v2.0.6` (server-only), `Lithium`, `Chunky`, `Ksyxis`, `Structure Layout Optimizer`, `Spark` | CUDA GPU-accelerated worldgen, server tick/AI/physics optimizations, fast spawn chunk loading, live TPS/GC/heap profiling. |
 
 ---
 
@@ -138,7 +149,7 @@ Every optimization below is built into `modsrc/oalgocraft-core`, `modsrc/oalgocr
 |---|---|---|
 | **Client RAM** | 16 GB system RAM (`-Xmx8G`) | 24–32 GB system RAM (`-Xmx10G`–`-Xmx12G`, auto-selected by launcher) |
 | **Client GPU** | 6 GB VRAM Vulkan-capable GPU (GTX 1060 6 GB verified at `2.1 GiB` VRAM) | 8 GB+ VRAM GPU (RTX 3070 / RTX 5080 / RTX 5090 for Bliss Vulkan shaders) |
-| **Dedicated Server** | `-Xms2G -Xmx8G`, 4+ CPU threads | `-Xms2G -Xmx12G`, 6+ CPU threads, NVMe SSD, optional NVIDIA CUDA GPU for GPUCraft `v2.0.5` |
+| **Dedicated Server** | `-Xms2G -Xmx8G`, 4+ CPU threads | `-Xms2G -Xmx12G`, 6+ CPU threads, NVMe SSD, optional NVIDIA CUDA GPU for GPUCraft `v2.0.6` |
 
 > **Client tip:** The launcher automatically allocates `12 GB` on hosts with `>=24 GB` RAM, `8 GB` on `>=16 GB`, and `6 GB` on smaller hosts, while reserving at least 4 GB for Windows and native Vulkan/Distant Horizons memory. Do not over-allocate `-Xmx` above `RAM - 4 GB` or Windows will page native Vulkan buffers to disk.
 
