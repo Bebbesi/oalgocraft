@@ -1,0 +1,260 @@
+diff --git a/BOP/26.3-Multi/build.gradle b/BOP/26.3-Multi/build.gradle
+index c5490e9a..fbaa83d4 100644
+--- a/BOP/26.3-Multi/build.gradle
++++ b/BOP/26.3-Multi/build.gradle
+@@ -2,7 +2,7 @@ plugins {
+     // see https://maven.fabricmc.net/fabric-loom/fabric-loom.gradle.plugin/maven-metadata.xml for new versions
+     id 'net.fabricmc.fabric-loom' version '1.18.1' apply false
+     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.147' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+     // see https://maven.minecraftforge.net/net/minecraftforge/gradle/ForgeGradle/ for new versions
+     id 'net.minecraftforge.gradle' version '[7.0.17,8)' apply false
+ }
+diff --git a/BOP/26.3-Multi/common/build.gradle b/BOP/26.3-Multi/common/build.gradle
+index b3d98212..d1f6c2ec 100644
+--- a/BOP/26.3-Multi/common/build.gradle
++++ b/BOP/26.3-Multi/common/build.gradle
+@@ -48,8 +48,8 @@ dependencies {
+     // Fabric and NeoForge both bundle MixinExtras, so it is safe to use it in common
+     compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.3'))
+ 
+-    implementation "curse.maven:biomes-o-plenty-220318:${bop_version_forge}"
+-    compileOnly "curse.maven:addonslib-1090999:${addonslib_version_}"
++    compileOnly files('../neoforge/libs/GlitchCore-Suite-26.4.jar')
++    compileOnly files('../neoforge/libs/addonslib-neoforge-26.4-1.0.jar')
+ }
+ 
+ configurations {
+diff --git a/BOP/26.3-Multi/common/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOP.java b/BOP/26.3-Multi/common/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOP.java
+index 8e82a259..cd6ee7bb 100644
+--- a/BOP/26.3-Multi/common/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOP.java
++++ b/BOP/26.3-Multi/common/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOP.java
+@@ -4,8 +4,10 @@ import fr.addonslib.api.data.ModType;
+ import fr.samlegamer.addonslib.registry.RegistryUtils;
+ import fr.samlegamer.addonslib.tab.IconRandom;
+ import fr.samlegamer.addonslib.util.IModList;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import java.util.List;
+ import java.util.Map;
+ import org.apache.logging.log4j.LogManager;
+@@ -20,16 +22,16 @@ public class McwBOP
+ 	public static final List<String> LEAVES = List.of("dead", "fir", "hellbark", "jacaranda", "magic", "mahogany", "palm", "redwood", "umbran", "willow", 
+ 	"empyreal", "pine", "pink_maple", "magenta_maple", "purple_maple", "cypress", "snowblossom", "flowering_oak", "origin");
+ 
+-	public static Map<String, SoundType> mapWoodSoundCrimson() {
+-		return RegistryUtils.makeDefaultFromList(List.of("hellbark", "umbran", "empyreal"), SoundType.NETHER_WOOD);
++	public static Map<String, ResourceKey<BlockSoundSet>> mapWoodSoundCrimson() {
++		return RegistryUtils.makeDefaultFromList(List.of("hellbark", "umbran", "empyreal"), BlockSoundSets.NETHER_WOOD);
+ 	}
+ 
+-	public static Map<String, SoundType> mapWoodSoundCherry() {
+-		return RegistryUtils.makeDefaultFromList(List.of("magic", "jacaranda", "maple"), SoundType.CHERRY_WOOD);
++	public static Map<String, ResourceKey<BlockSoundSet>> mapWoodSoundCherry() {
++		return RegistryUtils.makeDefaultFromList(List.of("magic", "jacaranda", "maple"), BlockSoundSets.CHERRY_WOOD);
+ 	}
+ 
+-	public static Map<String, SoundType> mapLeaveSoundCherry() {
+-		return RegistryUtils.makeDefaultFromList(List.of("snowblossom", "pink_maple", "magenta_maple", "purple_maple", "jacaranda", "magic"), SoundType.CHERRY_LEAVES);
++	public static Map<String, ResourceKey<BlockSoundSet>> mapLeaveSoundCherry() {
++		return RegistryUtils.makeDefaultFromList(List.of("snowblossom", "pink_maple", "magenta_maple", "purple_maple", "jacaranda", "magic"), BlockSoundSets.CHERRY_LEAVES);
+ 	}
+ 
+ 	public static List<String> woodClassic() {
+diff --git a/BOP/26.3-Multi/gradle.properties b/BOP/26.3-Multi/gradle.properties
+index 5386802a..d92ccf58 100644
+--- a/BOP/26.3-Multi/gradle.properties
++++ b/BOP/26.3-Multi/gradle.properties
+@@ -3,11 +3,11 @@
+ 
+ # Project
+ java_version=25
+-minecraft_version=26.3
+-minecraft_version_range=[26.3, 26.4)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
+ 
+ # Common
+-version=26.3-1.6
++version=26.4-1.6
+ 
+ bop_version_forge=9038751
+ glichcore_version_forge=8938273
+@@ -24,14 +24,14 @@ terrablender_version_neoforge=9033892
+ 
+ ## This is the version of minecraft that the 'common' project uses, you can find a list of all versions here
+ ## https://projects.neoforged.net/neoforged/neoform
+-neo_form_version=26.3-1
++neo_form_version=26.4-1
+ 
+ # Fabric, see https://fabricmc.net/develop/ for new versions
+ fabric_version=0.160.6+26.3
+ fabric_loader_version=0.19.5
+ 
+ # NeoForge, see https://projects.neoforged.net/neoforged/neoforge for new versions
+-neoforge_version=26.3.0.86
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Forge, see https://maven.minecraftforge.net/net/minecraftforge/forge/ for new versions
+diff --git a/BOP/26.3-Multi/neoforge/build.gradle b/BOP/26.3-Multi/neoforge/build.gradle
+index 1f43bc92..23dee3e7 100644
+--- a/BOP/26.3-Multi/neoforge/build.gradle
++++ b/BOP/26.3-Multi/neoforge/build.gradle
+@@ -96,25 +96,8 @@ repositories {
+ }
+ 
+ dependencies {
+-    implementation "curse.maven:addonslib-1090999:${addonslib_version}"
+-    implementation "curse.maven:jei-238222:${jei_version}"
+-
+-    implementation "curse.maven:macaws-roofs-352039:${roofs_version}"
+-    implementation "curse.maven:macaws-fences-and-walls-453925:${fences_version}"
+-    implementation "curse.maven:macaws-doors-378646:${doors_version}"
+-    implementation "curse.maven:macaws-bridges-351725:${bridges_version}"
+-    implementation "curse.maven:macaws-windows-363569:${windows_version}"
+-    implementation "curse.maven:macaws-paths-and-pavings-629153:${paths_version}"
+-    implementation "curse.maven:macaws-trapdoors-400933:${trapdoors_version}"
+-    implementation "curse.maven:macaws-stairs-1119394:${stairs_version}"
+-    implementation "curse.maven:macaws-furniture-359540:${furniture_version}"
+-
+-    //runtimeOnly "blank:mcwfurnitures-neoforge-26.3-1.0:${furniture_version}"
+-
+-    implementation "curse.maven:biomes-o-plenty-220318:${bop_version_neoforge}"
+-
+-    implementation "com.github.glitchfiend:GlitchCore-neoforge:26.3-26.3.0.0.5"
+-    implementation "com.github.glitchfiend:TerraBlender-neoforge:26.3-26.3.0.0.9"
+-    //implementation "curse.maven:glitchcore-955399:${glichcore_version_neoforge}"
+-    //implementation "curse.maven:terrablender-neoforge-940057:${terrablender_version_neoforge}"
++    implementation files('libs/addonslib-neoforge-26.4-1.0.jar')
++    compileOnly files('libs/JEI-Suite-26.4.jar')
++    implementation files('libs/Macaws-Suite-26.4.jar')
++    implementation files('libs/GlitchCore-Suite-26.4.jar')
+ }
+\ No newline at end of file
+diff --git a/BOP/26.3-Multi/neoforge/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOPNeoForge.java b/BOP/26.3-Multi/neoforge/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOPNeoForge.java
+index f9d1cd37..b71eb051 100644
+--- a/BOP/26.3-Multi/neoforge/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOPNeoForge.java
++++ b/BOP/26.3-Multi/neoforge/src/main/java/fr/samlegamer/mcwbiomesoplenty/McwBOPNeoForge.java
+@@ -11,23 +11,19 @@ import fr.samlegamer.addonslib.util.McwCommon;
+ import fr.samlegamer.addonslib.util.McwMod;
+ import fr.samlegamer.addonslib.util.ModListNeoForge;
+ import net.minecraft.core.HolderLookup;
+-import net.minecraft.core.RegistrySetBuilder;
+-import net.minecraft.data.DataGenerator;
+-import net.minecraft.data.PackOutput;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+-import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
+ import net.neoforged.neoforge.data.event.GatherDataEvent;
++import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
+ import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
+ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+-import java.util.Set;
+ import java.util.concurrent.CompletableFuture;
+ import org.jetbrains.annotations.NotNull;
+ 
+@@ -71,6 +67,7 @@ public class McwBOPNeoForge extends McwMod
+         bus.addListener(this::clientSetup);
+         bus.addListener(this::commonSetup);
+         bus.addListener(this::dataSetup);
++        bus.addListener(this::dataRegistries);
+         bus.addListener(this::tabSetup);
+         bus.addListener(this::addFurnitures);
+ 		McwBOP.finishLog();
+@@ -93,26 +90,21 @@ public class McwBOPNeoForge extends McwMod
+         });
+     }
+ 
++    public void dataRegistries(GatherDataRegistryEntriesEvent event) {
++        event.add(RecipesNeoForge.create());
++    }
++
+     public void dataSetup(GatherDataEvent.Client gatherDataEvent) {
+-        DataGenerator generator = gatherDataEvent.getGenerator();
+-        PackOutput output = generator.getPackOutput();
+-        CompletableFuture<HolderLookup.Provider> registries = gatherDataEvent.getReloadableLookupProvider();
+-        CompletableFuture<HolderLookup.Provider> worldProvider = gatherDataEvent.getWorldLookupProvider();
++        CompletableFuture<HolderLookup.Provider> registries = gatherDataEvent.registries();
+ 
+-        McwBlockTags mcwBlockTags = new McwBlockTags(output, registries, McwBOP.MODID) {
++        gatherDataEvent.addProvider(output -> new McwBlockTags(output, registries, McwBOP.MODID) {
+             @Override
+             protected void addTags(HolderLookup.@NotNull Provider provider) {
+ 				addAllMcwTagsWood(McwBOP.MODID, McwBOP.WOOD, ModType.getAllModTypeWood());
+ 				addAllMcwTagsLeave(McwBOP.MODID, McwBOP.LEAVES);
+             }
+-        };
+-        final RegistrySetBuilder RELOADABLE_BUILDER = new RegistrySetBuilder().add(RecipesNeoForge.create());
+-
+-        generator.addProvider(true, DatapackBuiltinEntriesProvider.forReloadableLayer(
+-                output, "McwBOP Reloadable Registries", worldProvider, registries,
+-                RELOADABLE_BUILDER, Set.of(McwBOP.MODID)));
+-        generator.addProvider(true, mcwBlockTags);
+-        generator.addProvider(true, new McwItemTags(output, registries, McwBOP.MODID) {
++        });
++        gatherDataEvent.addProvider(output -> new McwItemTags(output, registries, McwBOP.MODID) {
+             @Override
+             protected void addTags(HolderLookup.@NotNull Provider provider) {
+ 				addAllMcwTagsWood(McwBOP.MODID, McwBOP.WOOD, ModType.getAllModTypeWood());
+diff --git a/BOP/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/BOP/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 549ae8b4..3db29a62 100644
+--- a/BOP/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/BOP/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -15,28 +15,28 @@ description='''${mod_description}'''
+ [[dependencies.${mod_id}]] #optional
+ modId = "neoforge" #mandatory
+ type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+-versionRange = "[${neoforge_version},)" #mandatory
++versionRange = "[26.4,)" #mandatory
+ ordering = "NONE" # The order that this dependency should load in relation to your mod, required to be either 'BEFORE' or 'AFTER' if the dependency is not mandatory
+ side = "BOTH" # Side this dependency is applied on - 'BOTH', 'CLIENT' or 'SERVER'
+ 
+ [[dependencies.${mod_id}]]
+ modId = "minecraft"
+ type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+-versionRange = "${minecraft_version_range}"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+ modId="biomesoplenty"
+ type="required"
+-versionRange="NONE"
++versionRange="[0,)"
+ ordering="BEFORE"
+ side="BOTH"
+ 
+ [[dependencies.${mod_id}]]
+ modId="addonslib"
+ type="required"
+-versionRange="[${addonslib_last_version_neo},)"
++versionRange="[26.4-1.0,)"
+ ordering="BEFORE"
+ side="BOTH"
+ 
+diff --git a/BOP/26.3-Multi/settings.gradle b/BOP/26.3-Multi/settings.gradle
+index c8c8533b..fed19bc4 100644
+--- a/BOP/26.3-Multi/settings.gradle
++++ b/BOP/26.3-Multi/settings.gradle
+@@ -24,6 +24,6 @@ plugins {
+ rootProject.name = 'McwBOP-MultiLoader-26.3'
+ includeBuild('build-logic')
+ include('common')
+-include('fabric')
++// include('fabric')
+ include('neoforge')
+-include('forge')
++// include('forge')
