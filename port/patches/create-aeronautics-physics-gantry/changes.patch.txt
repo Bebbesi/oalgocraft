@@ -1,0 +1,19 @@
+Port create-aeronautics-physics-gantry 1.2.1 to MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Sable 2.0.7 / Aeronautics 1.3.2 / Simulated 1.3.2 / Java 25 / Vulkan + SDL3:
+
+- compat/simulated/SimulatedHelper.java: pos.getCenter() -> Vec3.atCenterOf(pos).
+- content/belt_wheel/BeltWheelBlock.java: ItemInteractionResult -> InteractionResult; level.isClientSide(); placeItemBackInInventory(..., Prediction.SERVER_ONLY); block.wood.place lookup; CompoundTag optional APIs + UUIDUtil.CODEC; player.sendOverlayMessage; onRemove -> affectNeighborsAfterRemoval.
+- content/belt_wheel/BeltWheelBlockEntity.java: level.isClientSide(); getUnitVec3i(); CompoundTag optional APIs + UUIDUtil.CODEC; block.wool.break lookup.
+- content/belt_wheel/BeltWheelLinkPreview.java: mc.gui.screen(); player.sendOverlayMessage.
+- content/belt_wheel/BeltWheelRenderer.java: Create MultiBufferSource + rendertype.RenderType + RenderTypes.entitySolidBlockMipped(); remove shouldRenderOffScreen; AnimationTickHolder.getRenderTime(); Math.clamp; player distance check; LightCoordsUtil.pack helper.
+- content/physics_gantry_carriage/PhysicsGantryCarriageBlock.java: level.isClientSide(); SUCCESS/SUCCESS_SERVER; MC 26.4 neighborChanged & updateShape signatures.
+- content/physics_gantry_carriage/PhysicsGantryCarriageBlockEntity.java: level.isClientSide(); getUnitVec3i(); Direction.getApproximateNearest / 4-arg getNearest; CompoundTag optional APIs + UUIDUtil.CODEC.
+- content/physics_gantry_carriage/PhysicsGantryCarriageRenderer.java: Create MultiBufferSource + CreateSuperByteBuffer + translate/rotate(Axis.*.rotationDegrees); RenderTypes.entitySolidBlockMipped(); AnimationTickHolder.getRenderTime().
+- content/physics_gantry_shaft/PhysicsGantryShaftBlock.java: PlacementHelpers.register returns IPlacementHelper; placeInLevel; ItemInteractionResult -> InteractionResult; RenderShape.INVISIBLE; MC 26.4 updateShape & neighborChanged.
+- content/physics_gantry_shaft/PhysicsGantryShaftBlockEntity.java: level.isClientSide(); 4-arg Direction.getNearest; Math.clamp.
+- data/CAPGDatagen.java: drop removed event.getMods() check.
+- mixin/compat/bitsnbobs/CogwheelChainPlacementInteractionMixin.java: mc.gui.screen().
+- ponder/CAPGPonderPlugin.java: DustParticleOptions uses Color.getRGB().
+- ponder/scenes/{BeltWheelScenes,PhysicsGantryScenes}.java: net.createmod.ponder.api.client.element.*.
+- registry/CAPGBlocks.java: drop legacy 1.21.1 Registrate blockstate/recipe/model datagen lambdas (generated JSONs extracted into src/main/resources).
+- util/SubLevelBlockEntityCollector.java: level.isClientSide().
+- resources/: extracted 31 generated assets/data from createaerophysicsgantry-1.2.1.jar; added 3 assets/createaerophysicsgantry/items/*.json; flattened 3 recipe ingredients; converted 3 recipe_unlocked advancements to "recipes": [...].

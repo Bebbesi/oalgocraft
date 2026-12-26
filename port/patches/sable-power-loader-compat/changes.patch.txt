@@ -1,0 +1,59 @@
+--- a/net/boxc4t/sableplcompat/mixin/AbstractChunkLoaderBlockEntityMixin.java
++++ b/net/boxc4t/sableplcompat/mixin/AbstractChunkLoaderBlockEntityMixin.java
+@@ -60,11 +60,11 @@
+ 
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void sablePowerLoaderCompat$trackOwners(CallbackInfo ci) {
+-      boolean isAndesiteLoader = this instanceof AndesiteChunkLoaderBlockEntity;
+-      boolean isBrassLoader = this instanceof BrassChunkLoaderBlockEntity;
++      boolean isAndesiteLoader = ((Object)this) instanceof AndesiteChunkLoaderBlockEntity;
++      boolean isBrassLoader = ((Object)this) instanceof BrassChunkLoaderBlockEntity;
+       if (isAndesiteLoader || isBrassLoader) {
+          boolean onSableSublevel = this.splc$isOnSableSublevel();
+-         if (this instanceof BrassChunkLoaderBlockEntity brassLoader) {
++         if (((Object)this) instanceof BrassChunkLoaderBlockEntity brassLoader) {
+             ((BrassLoaderModeAccess)brassLoader)
+                .splc$clampAndSetLabel(onSableSublevel, SABLE_POWER_LOADER_COMPAT_MODE_LABEL, SABLE_POWER_LOADER_COMPAT_RANGE_LABEL);
+          }
+@@ -107,8 +107,8 @@
+    @Inject(method = "canLoadChunks", at = @At("RETURN"), cancellable = true)
+    private void sablePowerLoaderCompat$applyLoadingMode(CallbackInfoReturnable<Boolean> cir) {
+       if ((Boolean)cir.getReturnValue() && this.splc$isOnSableSublevel()) {
+-         boolean requiresOnlineOwner = this instanceof AndesiteChunkLoaderBlockEntity;
+-         if (this instanceof BrassChunkLoaderBlockEntity brassLoader) {
++         boolean requiresOnlineOwner = ((Object)this) instanceof AndesiteChunkLoaderBlockEntity;
++         if (((Object)this) instanceof BrassChunkLoaderBlockEntity brassLoader) {
+             requiresOnlineOwner = ((BrassLoaderModeAccess)brassLoader).splc$getLoadingMode() == 0;
+          }
+ 
+@@ -138,9 +138,9 @@
+    private static void sablePowerLoaderCompat$readUuidSet(CompoundTag tag, String key, Set<UUID> destination) {
+       destination.clear();
+ 
+-      for (Tag entry : tag.getList(key, 8)) {
++      for (Tag entry : tag.getListOrEmpty(key)) {
+          try {
+-            destination.add(UUID.fromString(entry.getAsString()));
++            destination.add(UUID.fromString(entry.asString().orElse("")));
+          } catch (IllegalArgumentException var7) {
+          }
+       }
+@@ -161,6 +161,6 @@
+ 
+    @Unique
+    private AbstractChunkLoaderBlockEntity sablePowerLoaderCompat$self() {
+-      return (AbstractChunkLoaderBlockEntity)this;
++      return (AbstractChunkLoaderBlockEntity)(Object)this;
+    }
+ }
+--- a/net/boxc4t/sableplcompat/mixin/ScrollOptionBehaviourMixin.java
++++ b/net/boxc4t/sableplcompat/mixin/ScrollOptionBehaviourMixin.java
+@@ -19,7 +19,7 @@
+ public abstract class ScrollOptionBehaviourMixin {
+    @Inject(method = "createBoard", at = @At("HEAD"), cancellable = true)
+    private void sablePowerLoaderCompat$createModeBoard(Player player, BlockHitResult hitResult, CallbackInfoReturnable<ValueSettingsBoard> cir) {
+-      ScrollOptionBehaviour<?> behaviour = (ScrollOptionBehaviour<?>)this;
++      ScrollOptionBehaviour<?> behaviour = (ScrollOptionBehaviour<?>)(Object)this;
+       if (behaviour.blockEntity instanceof BrassChunkLoaderBlockEntity
+          && behaviour.blockEntity instanceof SableLoaderData data
+          && data.splc$isOnSableSublevel()) {

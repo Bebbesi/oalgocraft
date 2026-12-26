@@ -1,0 +1,11 @@
+Summary of key edits in work/w1-b7-create-new-age-accumulators/:
+- CreateNewAgeAccumulatorsMod.java: removed dead MCreator MESSAGES/registerNetworking boilerplate; added ItemTooltipEvent handler for creative_accumulator description.
+- init/CreateNewAgeAccumulatorsModBlocks.java: registerBlock(...) with Properties supplier (.setId guaranteed).
+- init/CreateNewAgeAccumulatorsModItems.java: registerItem(...) / registerSimpleBlockItem(...) (.setId guaranteed).
+- init/CreateNewAgeAccumulatorsModBlockEntities.java: @EventBusSubscriber(modid="create_new_age_accumulators"), new BlockEntityType<>(...), Capabilities.Item.BLOCK (VanillaContainerWrapper.of) + Capabilities.Energy.BLOCK.
+- init/CreateNewAgeAccumulatorsModSounds.java: ResourceLocation -> Identifier.
+- block/*.java: accept BlockBehaviour.Properties, BlockSoundSets.METAL, affectNeighborsAfterRemoval, 4-arg getAnalogOutputSignal, removed removed @OnlyIn / Block.appendHoverText.
+- block/entity/*.java: SimpleEnergyHandler (exact upstream capacities preserved), ValueInput/ValueOutput, HolderGetter.Provider.
+- item/*.java: accept Item.Properties.
+- procedures/*.java: EnergyHandler + Capabilities.Energy.BLOCK + Transaction.openRoot(); world.getRandom() + BuiltInRegistries.SOUND_EVENT.getValue(Identifier).
+- resources: pack.mcmeta [104,0]..[129,0], neoforge.mods.toml, tags/blocks -> tags/block, 17 flat recipes, 20 items/*.json, worldgen/configured_feature/lithium_ore.json -> worldgen/feature/lithium_ore.json.

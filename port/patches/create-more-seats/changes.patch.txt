@@ -1,0 +1,11 @@
+cms-1.2.0 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 summary diff
+- DirectionalSeatBlock: EnumProperty<Direction>
+- ModernSeatBlockBase: DataComponents.DYE, InteractionResult.TRY_WITH_EMPTY_HAND, bounceOn(Level,BlockState,BlockPos,Entity,double)
+- FlatModernSeatBlock / FloorModernSeatBlock: 8-arg updateShape
+- ModernSeatEntity: removed legacy ctor, EntityRenderState, 6-arg shouldRender(..., float)
+- CMSBuilderTransformer: BlockSoundSets.METAL, removed .addLayer
+- CMSEntities: clientTrackingRange/updateInterval
+- MainNeoForgeClient: removed bus = Bus.MOD
+- Utils: DataComponents.DYE
+- Resources: stripped 51 UTF-8 BOMs, flattened 32 recipe JSONs to flat string syntax, updated neoforge.mods.toml/pack.mcmeta/cms.mixins.json (JAVA_25, no refmap)
+- Verified with --release 25 (major 69), upgraded verify_jar.py 0/0/0, check_jar_links.py 0 new problems

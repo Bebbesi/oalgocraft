@@ -1,0 +1,12 @@
+# simplequarries (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25)
+- Source: `sources/simplequarries/decompiled` (`simplequarries-1.0.4-neoforge-1.21.1.jar`)
+- Output: `out/jars/simplequarries-1.0.4-mc26.4.jar` (53 classes, max_major=69, 0 errors, 0 warnings, 0 link problems)
+- Changes:
+  - `GUIQuarryScreen`: `GuiGraphicsExtractor`, `GuiPipeline.TEXTURED`, removed raw `RenderSystem` blend/shader calls, explicit `0xFF3C3C3C` ARGB alpha text, 1-arg `extractBackground`, `extractLabels`.
+  - `GUIQuarryMenu`: Container-based slots with `Slot.Section.{INPUT,CONTAINER,INVENTORY,HOTBAR}` + `ClientPacketDistributor`.
+  - `SimplequarriesModScreens`: Migrated to `DependentDeferredRegister.createMenuScreens`.
+  - `SimplequarriesModBlockEntities`: Migrated to Transfer API `Capabilities.Item.BLOCK` + `WorldlyContainerWrapper`.
+  - All 4 quarry blocks & BEs: `BlockSoundSets.METAL`, `EnumProperty<Direction>`, `PushReaction.IMMOVEABLE`, `ValueInput`/`ValueOutput`, `registerBlock`/`registerItem`, `affectNeighborsAfterRemoval`.
+  - `QuarryInvHelper`: Fast direct `Container` access replacing MCreator capability boilerplate.
+  - `SimplequarriesModVariables`: Migrated `SavedData` to `SavedDataType` + `Codec`.
+  - Generated MC 26.4 `assets/simplequarries/items/*.json`, updated `pack.mcmeta` and `neoforge.mods.toml`.

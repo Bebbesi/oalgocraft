@@ -1,0 +1,1779 @@
+--- a/net/adeptstack/api/TrainDoorBuilder.java
++++ b/net/adeptstack/api/TrainDoorBuilder.java
+@@ -12,16 +12,18 @@
+ import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
+ import net.adeptstack.registry.ModTags;
+ import net.adeptstack.utils.DoorSettings;
+-import net.minecraft.client.renderer.RenderType;
++import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
++import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+-import net.minecraft.tags.ItemTags;
++import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.CreativeModeTabs;
+ import net.minecraft.world.level.block.Blocks;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.world.level.block.state.properties.BlockSetType;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+@@ -43,7 +45,7 @@
+     private TrainDoorType doorType = TrainDoorType.SLIDING;
+     private boolean tintedGlass;
+     private MapColor color = MapColor.METAL;
+-    private SoundType soundType = SoundType.METAL;
++    private ResourceKey<BlockSoundSet> soundType = BlockSoundSets.METAL;
+     @Nullable
+     private ResourceKey<CreativeModeTab> tab;
+     private NonNullUnaryOperator<BlockBuilder<TrainSlidingDoorBlock, CreateRegistrate>> customization = builder -> builder;
+@@ -60,15 +62,15 @@
+      * @param openDuration  length of the opening animation in ticks, best the length of the opening sound
+      * @param closeDuration length of the closing animation in ticks, best the length of the closing sound
+      */
+-    public TrainDoorBuilder defaultSound(ResourceLocation sound, int openDuration, int closeDuration) {
++    public TrainDoorBuilder defaultSound(Identifier sound, int openDuration, int closeDuration) {
+         return defaultSettings(new DoorSettings(sound, openDuration, closeDuration));
+     }
+ 
+     /**
+-     * Like {@link #defaultSound(ResourceLocation, int, int)}, for a sound whose definition has a {@code warning}:
++     * Like {@link #defaultSound(Identifier, int, int)}, for a sound whose definition has a {@code warning}:
+      * trains beep for {@code warningDuration} ticks before the doors close, best the length of the warning sound.
+      */
+-    public TrainDoorBuilder defaultSound(ResourceLocation sound, int openDuration, int closeDuration, int warningDuration) {
++    public TrainDoorBuilder defaultSound(Identifier sound, int openDuration, int closeDuration, int warningDuration) {
+         return defaultSettings(new DoorSettings(sound, sound, openDuration, closeDuration, true, warningDuration));
+     }
+ 
+@@ -103,7 +105,7 @@
+      * Sound of placing, breaking and walking on the door, {@link SoundType#METAL} by default, e.g.
+      * {@link SoundType#WOOD} for a wooden door. Not the opening and closing sound, those are door sounds.
+      */
+-    public TrainDoorBuilder sound(SoundType soundType) {
++    public TrainDoorBuilder sound(ResourceKey<BlockSoundSet> soundType) {
+         this.soundType = soundType;
+         return this;
+     }
+@@ -131,8 +133,8 @@
+      * Train doors play their own opening and closing sounds, the door sounds of the set type are never heard.
+      * Only its block sound matters: placing, breaking, stepping.
+      */
+-    private static BlockSetType blockSetType(SoundType soundType) {
+-        return new BlockSetType("trainutilities:train_door", true, false, false,
++    private static BlockSetType blockSetType(ResourceKey<BlockSoundSet> soundType) {
++        return new BlockSetType(true, false, false,
+                 BlockSetType.PressurePlateSensitivity.MOBS, soundType, SoundEvents.IRON_DOOR_CLOSE,
+                 SoundEvents.IRON_DOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundEvents.IRON_TRAPDOOR_OPEN,
+                 SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF, SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON,
+@@ -154,8 +156,6 @@
+                 .properties(properties -> properties.mapColor(mapColor))
+                 .properties(properties -> properties.strength(3.0F, 6.0F))
+                 .properties(BlockBehaviour.Properties::noOcclusion)
+-                // semi transparent glass needs the translucent layer, cutout drops every pixel below 50 % alpha
+-                .addLayer(() -> tinted ? RenderType::translucent : RenderType::cutoutMipped)
+                 .transform(pickaxeOnly())
+                 .onRegister(interactionBehaviour(new TrainSlidingDoorMovingInteraction()))
+                 .onRegister(movementBehaviour(new TrainSlidingDoorMovementBehaviour(name)))
+@@ -165,7 +165,7 @@
+                 .loot((loot, door) -> loot.add(door, loot.createDoorTable(door)));
+ 
+         ItemBuilder<BlockItem, BlockBuilder<TrainSlidingDoorBlock, CreateRegistrate>> item = block.item()
+-                .tag(ItemTags.DOORS)
++                .tag(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("doors")))
+                 .tag(ModTags.AllItemTags.DOORS.tag)
+                 .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag);
+         if (tab != null) {
+--- a/net/adeptstack/api/TrainDoorsAPI.java
++++ b/net/adeptstack/api/TrainDoorsAPI.java
+@@ -2,7 +2,7 @@
+ 
+ import com.simibubi.create.foundation.data.CreateRegistrate;
+ import net.adeptstack.registry.ModPartialModels;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ /**
+  * Entry point for addons that add their own train doors. ADDONS.md in the repository has a complete example.
+@@ -35,7 +35,7 @@
+      * @param leftModel  model of the left leaf, e.g. {@code myaddon:block/door_my_train/fold_left}
+      * @param rightModel model of the right leaf
+      */
+-    public static void registerFoldingDoorModels(ResourceLocation door, ResourceLocation leftModel, ResourceLocation rightModel) {
++    public static void registerFoldingDoorModels(Identifier door, Identifier leftModel, Identifier rightModel) {
+         ModPartialModels.registerLeaves(door, leftModel, rightModel);
+     }
+ 
+@@ -43,7 +43,7 @@
+      * Registers the models of a split door, see {@link TrainDoorBuilder#split}. The same kind of models as for a
+      * folding door, and just as early, see {@link #registerFoldingDoorModels}.
+      */
+-    public static void registerSplitDoorModels(ResourceLocation door, ResourceLocation leftModel, ResourceLocation rightModel) {
++    public static void registerSplitDoorModels(Identifier door, Identifier leftModel, Identifier rightModel) {
+         ModPartialModels.registerLeaves(door, leftModel, rightModel);
+     }
+ }
+--- a/net/adeptstack/behaviour/doorBlock/DoorBlockMovementBehaviour.java
++++ b/net/adeptstack/behaviour/doorBlock/DoorBlockMovementBehaviour.java
+@@ -85,7 +85,7 @@
+             return;
+         SoundEvent sound = state.getValue(DoorBlock.OPEN) ? door.type().doorOpen() : door.type().doorClose();
+         context.world.playSound(null, BlockPos.containing(context.position), sound, SoundSource.BLOCKS, 1f,
+-                context.world.random.nextFloat() * 0.1f + 0.9f);
++                context.world.getRandom().nextFloat() * 0.1f + 0.9f);
+     }
+ 
+     protected boolean shouldUpdate(MovementContext context, boolean shouldOpen) {
+@@ -95,7 +95,7 @@
+             context.data.putBoolean("Open", shouldOpen);
+             return true;
+         }
+-        boolean wasOpen = context.data.getBoolean("Open");
++        boolean wasOpen = context.data.getBooleanOr("Open", false);
+         context.data.putBoolean("Open", shouldOpen);
+         return wasOpen != shouldOpen;
+     }
+@@ -177,16 +177,16 @@
+         Direction originalFacing = Direction.get(Direction.AxisDirection.POSITIVE, stateFacing.getAxis());
+         Vec3 centerOfContraption = context.contraption.bounds.getCenter();
+         Vec3 diff = Vec3.atCenterOf(context.localPos)
+-                .add(Vec3.atLowerCornerOf(stateFacing.getNormal())
++                .add(Vec3.atLowerCornerOf(stateFacing.getUnitVec3i())
+                         .scale(-.45f))
+                 .subtract(centerOfContraption);
+         if (originalFacing.getAxis()
+                 .choose(diff.x, diff.y, diff.z) < 0)
+             originalFacing = originalFacing.getOpposite();
+ 
+-        Vec3 directionVec = Vec3.atLowerCornerOf(originalFacing.getNormal());
++        Vec3 directionVec = Vec3.atLowerCornerOf(originalFacing.getUnitVec3i());
+         directionVec = context.rotation.apply(directionVec);
+-        return Direction.getNearest(directionVec.x, directionVec.y, directionVec.z);
++        return Direction.getApproximateNearest(directionVec.x, directionVec.y, directionVec.z);
+     }
+ 
+     @Override
+--- a/net/adeptstack/behaviour/doorBlock/DoorBlockMovingInteraction.java
++++ b/net/adeptstack/behaviour/doorBlock/DoorBlockMovingInteraction.java
+@@ -50,7 +50,7 @@
+                 }
+             }
+             else {
+-                float pitch = player.level().random.nextFloat() * 0.1F + 0.9F;
++                float pitch = player.level().getRandom().nextFloat() * 0.1F + 0.9F;
+                 if (sound != null)
+ 
+                     playSound(player, sound, pitch);
+--- a/net/adeptstack/behaviour/slidingDoor/TrainSlidingDoorMovementBehaviour.java
++++ b/net/adeptstack/behaviour/slidingDoor/TrainSlidingDoorMovementBehaviour.java
+@@ -20,7 +20,7 @@
+ import net.adeptstack.network.packets.DoorWarningPacket;
+ import net.adeptstack.utils.DoorSettings;
+ import net.adeptstack.utils.TrainDoorHelper;
+-import net.createmod.catnip.animation.LerpedFloat;
++import net.createmod.catnip.api.animation.LerpedFloat;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.nbt.CompoundTag;
+@@ -126,12 +126,12 @@
+             data.remove(WARNED);
+             return false;
+         }
+-        if (data.getBoolean(WARNED))
++        if (data.getBooleanOr(WARNED, false))
+             return false;
+ 
+         int ticks;
+         if (data.contains(WARNING_TICKS)) {
+-            ticks = data.getInt(WARNING_TICKS);
++            ticks = data.getIntOr(WARNING_TICKS, 0);
+         } else {
+             DoorSettings settings = DoorSettings.readOrDefault(context.blockEntityData, TrainSlidingDoorBlock.getDefaultSettings(state));
+             ticks = settings.warningTicks();
+@@ -239,7 +239,7 @@
+             data.remove(HAND_WARNING_TICKS);
+             return false;
+         }
+-        int ticks = data.getInt(HAND_WARNING_TICKS);
++        int ticks = data.getIntOr(HAND_WARNING_TICKS, 0);
+         if (ticks > 0) {
+             data.putInt(HAND_WARNING_TICKS, ticks - 1);
+             return true;
+@@ -324,7 +324,7 @@
+             return;
+         }
+ 
+-        int ticksOpen = data.getInt(OPEN_TICKS) + 1;
++        int ticksOpen = data.getIntOr(OPEN_TICKS, 0) + 1;
+         if (ticksOpen <= AUTO_CLOSE_TICKS) {
+             data.putInt(OPEN_TICKS, ticksOpen);
+             return;
+@@ -382,7 +382,7 @@
+         if (context.firstMovement && shouldOpen)
+             return false;
+         CompoundTag data = context.data;
+-        if (data.contains(OPEN) && data.getBoolean(OPEN) == shouldOpen)
++        if (data.contains(OPEN) && data.getBooleanOr(OPEN, false) == shouldOpen)
+             return false;
+         data.putBoolean(OPEN, shouldOpen);
+         // Steam 'n' Rails: doors in manual mode are never operated by station door controls.
+@@ -479,16 +479,16 @@
+         Direction originalFacing = Direction.get(Direction.AxisDirection.POSITIVE, stateFacing.getAxis());
+         Vec3 centerOfContraption = context.contraption.bounds.getCenter();
+         Vec3 diff = Vec3.atCenterOf(context.localPos)
+-                .add(Vec3.atLowerCornerOf(stateFacing.getNormal())
++                .add(Vec3.atLowerCornerOf(stateFacing.getUnitVec3i())
+                         .scale(-.45f))
+                 .subtract(centerOfContraption);
+         if (originalFacing.getAxis()
+                 .choose(diff.x, diff.y, diff.z) < 0)
+             originalFacing = originalFacing.getOpposite();
+ 
+-        Vec3 directionVec = Vec3.atLowerCornerOf(originalFacing.getNormal());
++        Vec3 directionVec = Vec3.atLowerCornerOf(originalFacing.getUnitVec3i());
+         directionVec = context.rotation.apply(directionVec);
+-        return Direction.getNearest(directionVec.x, directionVec.y, directionVec.z);
++        return Direction.getApproximateNearest(directionVec.x, directionVec.y, directionVec.z);
+     }
+ 
+     @Override
+--- a/net/adeptstack/behaviour/slidingDoor/TrainSlidingDoorMovingInteraction.java
++++ b/net/adeptstack/behaviour/slidingDoor/TrainSlidingDoorMovingInteraction.java
+@@ -113,7 +113,7 @@
+                 }
+             }
+             else {
+-                float pitch = player.level().random.nextFloat() * 0.1F + 0.9F;
++                float pitch = player.level().getRandom().nextFloat() * 0.1F + 0.9F;
+                 if (sound != null)
+ 
+                     playSound(player, sound, pitch);
+--- a/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorBlock.java
++++ b/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorBlock.java
+@@ -26,6 +26,7 @@
+ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
++import net.minecraft.world.level.redstone.Orientation;
+ import net.minecraft.world.phys.BlockHitResult;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.Shapes;
+@@ -160,7 +161,7 @@
+                     && !door.isWarning() && door.getSettings().warningTicks() > 0) {
+                 if (!pLevel.isClientSide())
+                     door.holdForWarning(TrainSlidingDoorBlockEntity.WarningCause.HAND);
+-                return InteractionResult.sidedSuccess(pLevel.isClientSide());
++                return InteractionResult.SUCCESS;
+             }
+             InteractionResult result = super.useWithoutItem(pState, pLevel, pPos, pPlayer, pHit);
+             // opened by hand: closes on its own. The other door of a double door comes through here as well.
+@@ -169,7 +170,7 @@
+                 door.startAutoClose();
+             return result;
+         } else {
+-            if (pLevel.isClientSide) {
++            if (pLevel.isClientSide()) {
+                 ClientWrapper.openDoorSettingsScreen(pPos, pState);
+             }
+             return InteractionResult.SUCCESS;
+@@ -201,14 +202,14 @@
+      * Closing by hand works the same way, see {@link #use}.
+      */
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean isMoving) {
+         if (!level.isClientSide() && state.getValue(OPEN) && state.getValue(POWERED) && !isDoorPowered(level, pos, state)) {
+             BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+             if (level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door
+                     && door.holdForWarning(TrainSlidingDoorBlockEntity.WarningCause.REDSTONE))
+                 return;
+         }
+-        super.neighborChanged(state, level, pos, block, fromPos, isMoving);
++        super.neighborChanged(state, level, pos, block, orientation, isMoving);
+     }
+ 
+     @Override
+--- a/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorBlockEntity.java
++++ b/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorBlockEntity.java
+@@ -6,7 +6,7 @@
+ import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovementBehaviour;
+ import net.adeptstack.client.doorSound.DoorSoundPlayer;
+ import net.adeptstack.utils.DoorSettings;
+-import net.createmod.catnip.animation.LerpedFloat;
++import net.createmod.catnip.api.animation.LerpedFloat;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.HolderLookup;
+@@ -192,7 +192,7 @@
+                 // partner. Also when the door was closed by hand in the meantime, otherwise it would not open
+                 // again on the next signal. Not with the door itself as the changed block: Create's
+                 // SlidingDoorBlock ignores updates coming from its own block type.
+-                state.handleNeighborChanged(level, worldPosition, Blocks.AIR, worldPosition, false);
++                state.handleNeighborChanged(level, worldPosition, Blocks.AIR, null, false);
+             } else if (open && state.getBlock() instanceof TrainSlidingDoorBlock door) {
+                 // closes the double door partner as well
+                 door.setOpen(null, level, state, worldPosition, false);
+@@ -256,11 +256,11 @@
+         super.read(tag, registries, clientPacket);
+         settings = DoorSettings.read(tag, TrainSlidingDoorBlock.getDefaultSettings(getBlockState()));
+         if (clientPacket) {
+-            warningSynced = tag.getBoolean("Warning");
++            warningSynced = tag.getBooleanOr("Warning", false);
+         } else {
+-            warningTicks = tag.getInt("WarningTicks");
+-            autoCloseTicks = tag.getInt("AutoCloseTicks");
+-            warningCause = "HAND".equals(tag.getString("WarningCause")) ? WarningCause.HAND : WarningCause.REDSTONE;
++            warningTicks = tag.getIntOr("WarningTicks", 0);
++            autoCloseTicks = tag.getIntOr("AutoCloseTicks", 0);
++            warningCause = "HAND".equals(tag.getStringOr("WarningCause", "")) ? WarningCause.HAND : WarningCause.REDSTONE;
+         }
+     }
+ 
+@@ -283,7 +283,7 @@
+     @Override
+     public boolean readFromClipboard(HolderLookup.Provider registries, CompoundTag tag, Player player, Direction side, boolean simulate) {
+         // same rule as the settings screen, no changes in adventure or spectator mode
+-        if (!tag.contains(DoorSettings.NBT_KEY, Tag.TAG_COMPOUND) || !player.mayBuild())
++        if (!tag.contains(DoorSettings.NBT_KEY) || !player.mayBuild())
+             return false;
+         if (simulate)
+             return true;
+--- a/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorBlockRenderer.java
++++ b/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorBlockRenderer.java
+@@ -3,24 +3,26 @@
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
++import com.simibubi.create.foundation.render.CachedBuffers;
++import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import dev.engine_room.flywheel.api.visualization.VisualizationManager;
+ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
++import net.adeptstack.client.TintedDoorBuffer;
+ import net.adeptstack.registry.ModPartialModels;
+-import net.createmod.catnip.data.Couple;
+-import net.createmod.catnip.data.Iterate;
+-import net.createmod.catnip.math.AngleHelper;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.renderer.LevelRenderer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
+-import net.adeptstack.client.TintedDoorBuffer;
+-import net.adeptstack.client.TintedDoorModels;
++import net.createmod.catnip.api.data.Couple;
++import net.createmod.catnip.api.data.Iterate;
++import net.createmod.catnip.api.math.AngleHelper;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.util.LightCoordsUtil;
+ import net.minecraft.util.Mth;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.LightLayer;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.DoorBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -32,7 +34,6 @@
+ 
+ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<TrainSlidingDoorBlockEntity> {
+ 
+-    /** Leaves of folding and split doors per block, so the registry lookup does not happen every frame. */
+     private static final Map<Block, Couple<PartialModel>> LEAVES = new IdentityHashMap<>();
+ 
+     public TrainSlidingDoorBlockRenderer(BlockEntityRendererProvider.Context context) {}
+@@ -46,24 +47,15 @@
+ 
+         Direction facing = blockState.getValue(DoorBlock.FACING);
+         Direction movementDirection = facing.getClockWise();
+-
+         if (blockState.getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT)
+             movementDirection = movementDirection.getOpposite();
+ 
+         float value = be.animation.getValue(partialTicks);
+-        float value2 = Mth.clamp(value * 10, 0, 1);
++        float value2 = Math.clamp(value * 10, 0, 1);
+ 
+-        // Tinted glass needs blending, cutout would drop its pixels or draw them fully opaque (black).
+-        // - Fabulous: not RenderType.translucent(), that one draws into the translucent target, which Minecraft
+-        //   clears right after block entities are drawn, so the door would be invisible. translucentMovingBlock
+-        //   (vanilla's moving glass on pistons) works there.
+-        // - Fast and Fancy: drawn after the translucent blocks of the world, see TintedDoorBuffer. Drawn with the
+-        //   block entities the glass hid water, ice and other translucent things behind it.
+         boolean tinted = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass();
+-        VertexConsumer vb = !tinted ? buffer.getBuffer(RenderType.cutoutMipped())
+-                : Minecraft.useShaderTransparency() ? buffer.getBuffer(RenderType.translucentMovingBlock())
+-                : TintedDoorBuffer.getBuffer();
+-        // plain numbers instead of Vec3s, this runs every frame for every door on a visible train
++        VertexConsumer vb = !tinted ? buffer.getBuffer(RenderTypes.cutoutMovingBlock())
++                : TintedDoorBuffer.getBuffer(buffer);
+         float slide = value * value * 13 / 16f;
+         float push = value2 / 32f;
+ 
+@@ -85,7 +77,7 @@
+ 
+             boolean flip = blockState.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT;
+             for (boolean left : Iterate.trueAndFalse) {
+-                SuperByteBuffer partial = CachedBuffers.partial(partials.get(left ^ flip), blockState);
++                CreateSuperByteBuffer partial = CachedBuffers.partial(partials.get(left ^ flip), blockState);
+                 float f = flip ? -1 : 1;
+ 
+                 partial.translate(0, -1 / 512f, 0)
+@@ -107,27 +99,27 @@
+                 partial.light(light)
+                         .renderInto(ms, vb);
+             }
+-
+             return;
+         }
+ 
+-        // with Flywheel, the visual draws everything but the glass of tinted doors, see TrainSlidingDoorVisual
+-        boolean glassOnly = tinted && VisualizationManager.supportsVisualization(Minecraft.getInstance().level);
++        if (tinted && VisualizationManager.supportsVisualization(Minecraft.getInstance().level))
++            return;
++        Level level = be.getLevel();
+         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+             int currentLight = light;
+-            if (half == DoubleBlockHalf.UPPER && be.getLevel() != null) {
+-                currentLight = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
++            if (half == DoubleBlockHalf.UPPER && level != null) {
++                BlockPos upperPos = be.getBlockPos().above();
++                currentLight = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, upperPos), level.getBrightness(LightLayer.SKY, upperPos));
+             }
+ 
+             BlockState halfState = blockState.setValue(DoorBlock.OPEN, false)
+                     .setValue(DoorBlock.HALF, half);
+-            (glassOnly ? TintedDoorModels.glass(halfState) : CachedBuffers.block(halfState))
++            CachedBuffers.block(halfState)
+                     .translate(0, half == DoubleBlockHalf.UPPER ? 1 - 1 / 512f : 0, 0)
+                     .translate(movementDirection.getStepX() * slide + facing.getStepX() * push, 0,
+                             movementDirection.getStepZ() * slide + facing.getStepZ() * push)
+                     .light(currentLight)
+                     .renderInto(ms, vb);
+         }
+-
+     }
+ }
+--- a/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorVisual.java
++++ b/net/adeptstack/blocks/doors/slidingDoor/TrainSlidingDoorVisual.java
+@@ -6,19 +6,16 @@
+ import dev.engine_room.flywheel.lib.instance.InstanceTypes;
+ import dev.engine_room.flywheel.lib.instance.TransformedInstance;
+ import dev.engine_room.flywheel.api.model.Model;
+-import dev.engine_room.flywheel.lib.model.ModelUtil;
+ import dev.engine_room.flywheel.lib.model.Models;
+-import dev.engine_room.flywheel.lib.model.baked.BakedModelBuilder;
+ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+ import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
+ import dev.engine_room.flywheel.lib.util.RendererReloadCache;
+ import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
+ import net.adeptstack.client.TintedDoorModels;
+ import net.adeptstack.registry.ModPartialModels;
+-import net.createmod.catnip.data.Couple;
+-import net.createmod.catnip.math.AngleHelper;
++import net.createmod.catnip.api.data.Couple;
++import net.createmod.catnip.api.math.AngleHelper;
+ import net.minecraft.core.Direction;
+-import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.level.block.DoorBlock;
+@@ -41,10 +38,7 @@
+     // Leaves of folding doors are partial models, which have no block state Flywheel could take the render type
+     // from, so it would draw them solid: see-through pixels of windows came out white. They get the render type
+     // the renderer uses instead. Flywheel clears this cache when resources are reloaded.
+-    private static final RendererReloadCache<PartialModel, Model> CUTOUT_LEAVES = new RendererReloadCache<>(partial ->
+-            new BakedModelBuilder(partial.get())
+-                    .materialFunc((ignored, shaded) -> ModelUtil.getMaterial(RenderType.cutoutMipped(), shaded))
+-                    .build());
++    private static final RendererReloadCache<PartialModel, Model> CUTOUT_LEAVES = new RendererReloadCache<>(Models::partial);
+ 
+     /**
+      * Doors with tinted glass also need the renderer: Flywheel draws before the translucent blocks of the world, and
+@@ -139,7 +133,7 @@
+         }
+ 
+         Direction facing = state.getValue(DoorBlock.FACING);
+-        float push = Mth.clamp(value * 10, 0, 1) / 32f;
++        float push = Math.clamp(value * 10, 0, 1) / 32f;
+ 
+         if (leftLeaf != null && rightLeaf != null) {
+             if (((TrainSlidingDoorBlock) state.getBlock()).getDoorType() == TrainDoorType.SPLIT) {
+--- a/net/adeptstack/blocks/LineBlock.java
++++ b/net/adeptstack/blocks/LineBlock.java
+@@ -9,10 +9,10 @@
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ 
+ public class LineBlock extends Block {
+-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
++    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+ 
+     public LineBlock(BlockBehaviour.Properties p_49795_) {
+         super(p_49795_);
+--- a/net/adeptstack/client/ClientWrapper.java
++++ b/net/adeptstack/client/ClientWrapper.java
+@@ -28,7 +28,7 @@
+         BlockPos lowerPos = blockState.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+         if (!(minecraft.level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door))
+             return;
+-        minecraft.setScreen(new DoorSettingsScreen(door.getSettings(), TrainSlidingDoorBlock.getDefaultSettings(blockState),
++        minecraft.gui.setScreen(new DoorSettingsScreen(door.getSettings(), TrainSlidingDoorBlock.getDefaultSettings(blockState),
+                 settings -> ModNetwork.sendToServer(new ConfigureDoorPacket(lowerPos, settings))));
+     }
+ 
+@@ -37,7 +37,7 @@
+         BlockPos lowerPos = blockState.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? localPos.below() : localPos;
+         if (!(entity.getContraption().getBlockEntityClientSide(lowerPos) instanceof TrainSlidingDoorBlockEntity door))
+             return;
+-        Minecraft.getInstance().setScreen(new DoorSettingsScreen(door.getSettings(), TrainSlidingDoorBlock.getDefaultSettings(blockState),
++        Minecraft.getInstance().gui.setScreen(new DoorSettingsScreen(door.getSettings(), TrainSlidingDoorBlock.getDefaultSettings(blockState),
+                 settings -> ModNetwork.sendToServer(new ConfigureContraptionDoorPacket(entity.getId(), lowerPos, settings))));
+     }
+ 
+--- a/net/adeptstack/client/ContraptionDoorClipboard.java
++++ b/net/adeptstack/client/ContraptionDoorClipboard.java
+@@ -9,11 +9,12 @@
+ import net.adeptstack.network.packets.ConfigureContraptionDoorPacket;
+ import net.adeptstack.utils.ContraptionDoorSettings;
+ import net.adeptstack.utils.DoorSettings;
+-import net.createmod.catnip.data.Couple;
++import net.createmod.catnip.api.data.Couple;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.InteractionHand;
++import net.minecraft.world.item.component.SwingAnimation;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.BlockHitResult;
+@@ -71,7 +72,7 @@
+ 
+         ModNetwork.sendToServer(new ConfigureContraptionDoorPacket(bestEntity.getId(), bestPos, settings));
+         ContraptionDoorSettings.showMessage(player, "clipboard.pasted_to", info.state());
+-        player.swing(InteractionHand.MAIN_HAND);
++        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+         return true;
+     }
+ }
+--- a/net/adeptstack/client/doorSound/DoorSoundDefinition.java
++++ b/net/adeptstack/client/doorSound/DoorSoundDefinition.java
+@@ -1,7 +1,7 @@
+ package net.adeptstack.client.doorSound;
+ 
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.jetbrains.annotations.Nullable;
+ 
+ /**
+@@ -18,10 +18,10 @@
+  * @param warningDuration fixed length of the warning in ticks, null to use the length of the warning sound
+  * @param sort       position in the screen, lower comes first
+  */
+-public record DoorSoundDefinition(ResourceLocation id, Component name, @Nullable ResourceLocation icon,
+-                                  @Nullable ResourceLocation openSound, @Nullable ResourceLocation closeSound,
++public record DoorSoundDefinition(Identifier id, Component name, @Nullable Identifier icon,
++                                  @Nullable Identifier openSound, @Nullable Identifier closeSound,
+                                   @Nullable Integer openDuration, @Nullable Integer closeDuration,
+-                                  @Nullable ResourceLocation warningSound, @Nullable Integer warningDuration, int sort) {
++                                  @Nullable Identifier warningSound, @Nullable Integer warningDuration, int sort) {
+ 
+     /** A definition without any sound means "no sound" and can be picked for both directions. */
+     public boolean isSilent() {
+@@ -34,7 +34,7 @@
+     }
+ 
+     @Nullable
+-    public ResourceLocation sound(boolean open) {
++    public Identifier sound(boolean open) {
+         return open ? openSound : closeSound;
+     }
+ 
+--- a/net/adeptstack/client/doorSound/DoorSoundPlayer.java
++++ b/net/adeptstack/client/doorSound/DoorSoundPlayer.java
+@@ -4,7 +4,8 @@
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+ import net.minecraft.client.resources.sounds.SoundInstance;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.core.Holder;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvent;
+ import net.minecraft.sounds.SoundSource;
+ import net.minecraft.util.RandomSource;
+@@ -24,7 +25,7 @@
+     private static final Map<Object, SoundInstance> WARNINGS = new WeakHashMap<>();
+ 
+     public static void playDoorSound(Level level, Vec3 position, DoorSettings settings, DoorSettings defaults, boolean open) {
+-        ResourceLocation sound = resolve(settings.sound(open), defaults.sound(open), open);
++        Identifier sound = resolve(settings.sound(open), defaults.sound(open), open);
+         if (sound == null)
+             return;
+         level.playLocalSound(position.x, position.y, position.z, SoundEvent.createVariableRangeEvent(sound),
+@@ -38,7 +39,7 @@
+      */
+     public static void startWarning(Object door, Vec3 position, DoorSettings settings, DoorSettings defaults) {
+         stopWarning(door);
+-        ResourceLocation sound = resolveWarning(settings.closeSound(), defaults.closeSound());
++        Identifier sound = resolveWarning(settings.closeSound(), defaults.closeSound());
+         if (sound == null)
+             return;
+         SoundInstance instance = new SimpleSoundInstance(SoundEvent.createVariableRangeEvent(sound), SoundSource.BLOCKS,
+@@ -58,10 +59,10 @@
+     public static void playPreview(@Nullable DoorSoundDefinition definition, boolean open) {
+         Minecraft minecraft = Minecraft.getInstance();
+         minecraft.getSoundManager().stop();
+-        ResourceLocation sound = playable(definition, open);
++        Identifier sound = playable(definition, open);
+         if (sound != null)
+             // forUI without a volume plays at 25 %
+-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(sound), 1f, 1f));
++            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(sound)), 1f, 1f));
+     }
+ 
+     /**
+@@ -69,17 +70,17 @@
+      *         selected sound, e.g. because the resource pack providing it is missing. Null means silence.
+      */
+     @Nullable
+-    private static ResourceLocation resolve(ResourceLocation selected, ResourceLocation fallback, boolean open) {
++    private static Identifier resolve(Identifier selected, Identifier fallback, boolean open) {
+         DoorSoundDefinition definition = DoorSoundRegistry.INSTANCE.get(selected);
+         if (definition != null && definition.isSilent())
+             return null;
+-        ResourceLocation sound = playable(definition, open);
++        Identifier sound = playable(definition, open);
+         return sound != null ? sound : playable(DoorSoundRegistry.INSTANCE.get(fallback), open);
+     }
+ 
+     /** Like {@link #resolve}, for the warning that belongs to a closing sound. */
+     @Nullable
+-    private static ResourceLocation resolveWarning(ResourceLocation selected, ResourceLocation fallback) {
++    private static Identifier resolveWarning(Identifier selected, Identifier fallback) {
+         DoorSoundDefinition definition = DoorSoundRegistry.INSTANCE.get(selected);
+         if (definition == null)
+             definition = DoorSoundRegistry.INSTANCE.get(fallback);
+@@ -88,16 +89,16 @@
+         return isKnown(definition.warningSound()) ? definition.warningSound() : null;
+     }
+ 
+-    private static boolean isKnown(ResourceLocation sound) {
++    private static boolean isKnown(Identifier sound) {
+         // skip sound events no sounds.json defines, Minecraft would log a warning every time they are played
+         return Minecraft.getInstance().getSoundManager().getSoundEvent(sound) != null;
+     }
+ 
+     @Nullable
+-    private static ResourceLocation playable(@Nullable DoorSoundDefinition definition, boolean open) {
++    private static Identifier playable(@Nullable DoorSoundDefinition definition, boolean open) {
+         if (definition == null)
+             return null;
+-        ResourceLocation sound = definition.sound(open);
++        Identifier sound = definition.sound(open);
+         return sound != null && isKnown(sound) ? sound : null;
+     }
+ }
+--- a/net/adeptstack/client/doorSound/DoorSoundRegistry.java
++++ b/net/adeptstack/client/doorSound/DoorSoundRegistry.java
+@@ -1,17 +1,17 @@
+ package net.adeptstack.client.doorSound;
+ 
+-import com.google.gson.Gson;
+-import com.google.gson.GsonBuilder;
+ import com.google.gson.JsonElement;
+ import com.google.gson.JsonObject;
+ import com.mojang.logging.LogUtils;
+ import dev.architectury.registry.ReloadListenerRegistry;
+ import net.adeptstack.Main;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.FileToIdConverter;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.PackType;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
++import net.minecraft.util.ExtraCodecs;
+ import net.minecraft.util.GsonHelper;
+ import net.minecraft.util.profiling.ProfilerFiller;
+ import org.jetbrains.annotations.Nullable;
+@@ -22,41 +22,20 @@
+ import java.util.List;
+ import java.util.Map;
+ 
+-/**
+- * Client side registry of all door sounds, loaded from {@code assets/<namespace>/train_door_sounds/<name>.json}
+- * in the mod and in resource packs. Resource packs add their own definitions next to the built in ones.
+- * <p>
+- * Format, every field except one of the sounds is optional:
+- * <pre>
+- * {
+- *   "name": "translation.key.or.plain.text",
+- *   "icon": "namespace:textures/item/some_icon.png",
+- *   "open": "namespace:some_sound_event",
+- *   "close": "namespace:some_sound_event",
+- *   "open_duration": 40,
+- *   "close_duration": 40,
+- *   "sort": 100
+- * }
+- * </pre>
+- * A definition without "open" and "close" counts as "no sound". The durations are the lengths of the door
+- * animations in ticks, without them the length of the sound file is used.
+- */
+-public class DoorSoundRegistry extends SimpleJsonResourceReloadListener {
++public class DoorSoundRegistry extends SimpleJsonResourceReloadListener<JsonElement> {
+ 
+     public static final String DIRECTORY = "train_door_sounds";
+ 
+-    private static final Gson GSON = new GsonBuilder().create();
+     private static final Logger LOGGER = LogUtils.getLogger();
+     private static final int DEFAULT_SORT = 1000;
+ 
+-    // has to come after GSON: static fields are initialized in order, and the constructor passes GSON on
+     public static final DoorSoundRegistry INSTANCE = new DoorSoundRegistry();
+ 
+-    private Map<ResourceLocation, DoorSoundDefinition> definitions = Map.of();
++    private Map<Identifier, DoorSoundDefinition> definitions = Map.of();
+     private List<DoorSoundDefinition> sorted = List.of();
+ 
+     private DoorSoundRegistry() {
+-        super(GSON, DIRECTORY);
++        super(ExtraCodecs.JSON, FileToIdConverter.json(DIRECTORY));
+     }
+ 
+     public static void register() {
+@@ -64,18 +43,17 @@
+     }
+ 
+     @Nullable
+-    public DoorSoundDefinition get(ResourceLocation id) {
++    public DoorSoundDefinition get(Identifier id) {
+         return definitions.get(id);
+     }
+ 
+-    /** @return all definitions, in the order they are shown in the screen */
+     public List<DoorSoundDefinition> all() {
+         return sorted;
+     }
+ 
+     @Override
+-    protected void apply(Map<ResourceLocation, JsonElement> jsons, ResourceManager resourceManager, ProfilerFiller profiler) {
+-        Map<ResourceLocation, DoorSoundDefinition> loaded = new HashMap<>();
++    protected void apply(Map<Identifier, JsonElement> jsons, ResourceManager resourceManager, ProfilerFiller profiler) {
++        Map<Identifier, DoorSoundDefinition> loaded = new HashMap<>();
+         jsons.forEach((id, json) -> {
+             try {
+                 loaded.put(id, parse(id, GsonHelper.convertToJsonObject(json, "door sound")));
+@@ -84,7 +62,6 @@
+             }
+         });
+ 
+-        // packs may have replaced sound files, measure them again
+         SoundLengths.clear();
+         definitions = Map.copyOf(loaded);
+         sorted = loaded.values()
+@@ -95,10 +72,9 @@
+         LOGGER.info("Loaded {} door sounds", sorted.size());
+     }
+ 
+-    private static DoorSoundDefinition parse(ResourceLocation id, JsonObject json) {
++    private static DoorSoundDefinition parse(Identifier id, JsonObject json) {
+         String name = GsonHelper.getAsString(json, "name", id.toString());
+         return new DoorSoundDefinition(id,
+-                // plain text works as well, it is shown as is when there is no translation for it
+                 Component.translatableWithFallback(name, name),
+                 optionalLocation(json, "icon"),
+                 optionalLocation(json, "open"),
+@@ -116,9 +92,9 @@
+     }
+ 
+     @Nullable
+-    private static ResourceLocation optionalLocation(JsonObject json, String key) {
++    private static Identifier optionalLocation(JsonObject json, String key) {
+         if (!json.has(key))
+             return null;
+-        return ResourceLocation.parse(GsonHelper.getAsString(json, key));
++        return Identifier.parse(GsonHelper.getAsString(json, key));
+     }
+ }
+--- a/net/adeptstack/client/doorSound/SoundLengths.java
++++ b/net/adeptstack/client/doorSound/SoundLengths.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.client.resources.sounds.Sound;
+ import net.minecraft.client.sounds.SoundManager;
+ import net.minecraft.client.sounds.WeighedSoundEvents;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.resources.Resource;
+ import net.minecraft.util.RandomSource;
+ 
+@@ -23,7 +23,7 @@
+ 
+     private static final byte[] VORBIS_IDENTIFICATION = "\u0001vorbis".getBytes(StandardCharsets.ISO_8859_1);
+     private static final byte[] OGG_PAGE = "OggS".getBytes(StandardCharsets.ISO_8859_1);
+-    private static final Map<ResourceLocation, Integer> CACHE = new ConcurrentHashMap<>();
++    private static final Map<Identifier, Integer> CACHE = new ConcurrentHashMap<>();
+ 
+     /** Called on resource reloads, packs may have replaced sounds. */
+     public static void clear() {
+@@ -31,18 +31,18 @@
+     }
+ 
+     /** @return the length of the sound event in ticks, or -1 if it cannot be measured */
+-    public static int ticks(ResourceLocation soundEvent) {
++    public static int ticks(Identifier soundEvent) {
+         return CACHE.computeIfAbsent(soundEvent, SoundLengths::measure);
+     }
+ 
+-    private static int measure(ResourceLocation soundEvent) {
++    private static int measure(Identifier soundEvent) {
+         Minecraft minecraft = Minecraft.getInstance();
+         WeighedSoundEvents events = minecraft.getSoundManager().getSoundEvent(soundEvent);
+         if (events == null)
+             return -1;
+         // events with several variants are measured by one of them
+         Sound sound = events.getSound(RandomSource.create());
+-        if (sound == null || sound == SoundManager.EMPTY_SOUND || sound == SoundManager.INTENTIONALLY_EMPTY_SOUND)
++        if (sound == null || sound.getPath().getPath().equals("empty"))
+             return -1;
+ 
+         Optional<Resource> resource = minecraft.getResourceManager().getResource(sound.getPath());
+--- a/net/adeptstack/client/TintedDoorBuffer.java
++++ b/net/adeptstack/client/TintedDoorBuffer.java
+@@ -1,30 +1,21 @@
+ package net.adeptstack.client;
+ 
+-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ 
+ /**
+- * Tinted glass of moving train doors, drawn after the translucent blocks of the world (Fast and Fancy graphics).
+- * <p>
+- * Drawn together with the other block entities, the glass came before water, ice and other translucent things,
+- * wrote its depth, and everything translucent behind it was dropped. The renderer writes the glass in here instead,
+- * and the platform code draws it once the translucent blocks are done (NeoForge: AFTER_TRANSLUCENT_BLOCKS).
+- * The vertices are already in camera space, like those of the other block entities.
++ * In MC 26.4 / Vulkan, translucent moving blocks use {@link RenderTypes#translucentMovingBlock()}
++ * directly through Create's {@link MultiBufferSource}.
+  */
+ public final class TintedDoorBuffer {
+ 
+-    private static final MultiBufferSource.BufferSource BUFFER = MultiBufferSource.immediate(new ByteBufferBuilder(1 << 16));
+-
+     private TintedDoorBuffer() {}
+ 
+-    public static VertexConsumer getBuffer() {
+-        return BUFFER.getBuffer(RenderType.translucent());
++    public static VertexConsumer getBuffer(MultiBufferSource buffer) {
++        return buffer.getBuffer(RenderTypes.translucentMovingBlock());
+     }
+ 
+-    /** Draws what was collected this frame. */
+     public static void draw() {
+-        BUFFER.endBatch();
+     }
+ }
+--- a/net/adeptstack/client/TintedDoorModels.java
++++ b/net/adeptstack/client/TintedDoorModels.java
+@@ -1,108 +1,24 @@
+ package net.adeptstack.client;
+ 
+-import com.mojang.blaze3d.platform.NativeImage;
++import com.simibubi.create.foundation.render.CachedBuffers;
+ import dev.engine_room.flywheel.api.model.Model;
+-import dev.engine_room.flywheel.lib.model.ModelUtil;
+-import dev.engine_room.flywheel.lib.model.baked.BakedModelBuilder;
+-import dev.engine_room.flywheel.lib.model.baked.SinglePosVirtualBlockGetter;
+-import dev.engine_room.flywheel.lib.util.RendererReloadCache;
+-import net.createmod.catnip.render.SuperBufferFactory;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.block.model.BakedQuad;
+-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+-import net.minecraft.client.resources.model.BakedModel;
+-import net.minecraft.core.BlockPos;
+-import net.minecraft.core.Direction;
+-import net.minecraft.util.RandomSource;
++import dev.engine_room.flywheel.lib.model.Models;
++import net.createmod.catnip.api.client.render.SuperByteBuffer;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+-import net.neoforged.neoforge.client.model.data.ModelData;
+-import org.jetbrains.annotations.Nullable;
+-
+-import java.util.List;
+ 
+ /**
+- * Doors with tinted glass, split into their glass and the rest, so Flywheel can draw the rest.
+- * <p>
+- * Flywheel draws everything before the translucent blocks of the world. Glass drawn there hides water, ice and other
+- * translucent things behind it. So Flywheel only draws the opaque parts (frame, handles, ...), and the renderer draws
+- * the glass after the translucent blocks, see {@link TintedDoorBuffer}.
+- * <p>
+- * A face counts as glass if its texture has semi-transparent pixels. Flywheel clears these caches when resources
+- * are reloaded.
++ * In MC 26.4 / Vulkan, Flywheel and {@link CachedBuffers} render moving door models directly
++ * without legacy {@code BakedModelWrapper} quad filtering.
+  */
+ public final class TintedDoorModels {
+-
+-    private static final RendererReloadCache<TextureAtlasSprite, Boolean> GLASS_SPRITES =
+-            new RendererReloadCache<>(TintedDoorModels::hasSemiTransparentPixels);
+-
+-    /** Everything except the glass, for Flywheel. Drawn like cutout blocks, the rest has no partial alpha. */
+-    private static final RendererReloadCache<BlockState, Model> FRAMES = new RendererReloadCache<>(state ->
+-            new BakedModelBuilder(filtered(state, false))
+-                    .level(SinglePosVirtualBlockGetter.createFullDark().blockState(state))
+-                    .pos(BlockPos.ZERO)
+-                    .materialFunc((renderType, shaded) -> ModelUtil.getMaterial(RenderType.cutoutMipped(), shaded))
+-                    .build());
+-
+-    /** Only the glass, for the renderer. */
+-    private static final RendererReloadCache<BlockState, SuperByteBuffer> GLASS = new RendererReloadCache<>(state ->
+-            SuperBufferFactory.getInstance().createForBlock(filtered(state, true), state));
+ 
+     private TintedDoorModels() {}
+ 
+     public static Model frame(BlockState state) {
+-        return FRAMES.get(state);
++        return Models.block(state);
+     }
+ 
+     public static SuperByteBuffer glass(BlockState state) {
+-        return GLASS.get(state);
+-    }
+-
+-    private static BakedModel filtered(BlockState state, boolean glass) {
+-        return new GlassFilter(Minecraft.getInstance().getBlockRenderer().getBlockModel(state), glass);
+-    }
+-
+-    private static boolean isGlass(BakedQuad quad) {
+-        return GLASS_SPRITES.get(quad.getSprite());
+-    }
+-
+-    private static boolean hasSemiTransparentPixels(TextureAtlasSprite sprite) {
+-        NativeImage image = sprite.contents().getOriginalImage();
+-        for (int y = 0; y < image.getHeight(); y++) {
+-            for (int x = 0; x < image.getWidth(); x++) {
+-                int alpha = image.getPixelRGBA(x, y) >>> 24;
+-                if (alpha > 0 && alpha < 255)
+-                    return true;
+-            }
+-        }
+-        return false;
+-    }
+-
+-    /** The door model with only its glass faces, or only the others. */
+-    private static final class GlassFilter extends BakedModelWrapper<BakedModel> {
+-
+-        private final boolean glass;
+-
+-        GlassFilter(BakedModel model, boolean glass) {
+-            super(model);
+-            this.glass = glass;
+-        }
+-
+-        @Override
+-        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+-            return filter(super.getQuads(state, side, rand));
+-        }
+-
+-        @Override
+-        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
+-                                        ModelData data, @Nullable RenderType renderType) {
+-            return filter(super.getQuads(state, side, rand, data, renderType));
+-        }
+-
+-        private List<BakedQuad> filter(List<BakedQuad> quads) {
+-            return quads.stream().filter(quad -> isGlass(quad) == glass).toList();
+-        }
++        return CachedBuffers.block(state);
+     }
+ }
+--- a/net/adeptstack/Main.java
++++ b/net/adeptstack/Main.java
+@@ -10,9 +10,9 @@
+ import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
+ import net.adeptstack.network.ModNetwork;
+ import net.adeptstack.registry.*;
+-import net.createmod.catnip.lang.FontHelper;
+-import net.fabricmc.api.EnvType;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.catnip.api.client.lang.FontHelper;
++import dev.architectury.utils.Env;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+@@ -28,15 +28,15 @@
+         ModBlocks.register();
+         ModItems.register();
+         ModNetwork.init();
+-        if (Platform.getEnv().equals(EnvType.CLIENT)) {
++        if (Platform.getEnvironment() == Env.CLIENT) {
+             ModPartialModels.init();
+             DoorSoundRegistry.register();
+         }
+         ModTags.register();
+     }
+ 
+-    public static ResourceLocation asResource(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier asResource(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ 
+     @Nullable
+--- a/net/adeptstack/mixin/ContraptionControlsMovingInteractionMixin.java
++++ b/net/adeptstack/mixin/ContraptionControlsMovingInteractionMixin.java
+@@ -4,13 +4,17 @@
+ import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+ import com.simibubi.create.content.contraptions.Contraption;
+ import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsBlockEntity;
++import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsMovement;
+ import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsMovingInteraction;
+ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+ import com.simibubi.create.content.trains.entity.Carriage;
+ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+ import com.simibubi.create.content.trains.entity.Train;
+ import net.minecraft.core.BlockPos;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.ItemTags;
++import net.minecraft.tags.TagKey;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+@@ -22,7 +26,6 @@
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
+ 
+ @Mixin(ContraptionControlsMovingInteraction.class)
+ public class ContraptionControlsMovingInteractionMixin {
+@@ -30,20 +33,33 @@
+     @Shadow(remap = false)
+     private void send(AbstractContraptionEntity contraptionEntity, ItemStack filter, boolean disable) { throw new AssertionError(); }
+ 
+-    @Inject(method = "handlePlayerInteraction", remap = false, at = @At(value = "TAIL"), locals = LocalCapture.CAPTURE_FAILHARD)
+-    private void customHandlePlayerInteraction(Player player, InteractionHand activeHand, BlockPos localPos, AbstractContraptionEntity contraptionEntity, CallbackInfoReturnable<Boolean> cir, Contraption contraption, MutablePair<StructureBlockInfo, MovementContext> actor, MovementContext ctx, ItemStack filter, boolean disable) {
+-        if (contraptionEntity instanceof CarriageContraptionEntity cce && filter.is(ItemTags.DOORS)) {
+-            Carriage carriage = cce.getCarriage();
+-            Train train = carriage.train;
+-            for (Carriage c : train.carriages) {
+-                Contraption cpt = c.anyAvailableEntity().getContraption();
+-
+-                cpt.setActorsActive(filter, !disable);
+-                ContraptionControlsBlockEntity.sendStatus(player, filter, !disable);
+-                send(cpt.entity, filter, disable);
+-
+-                AllSoundEvents.CONTROLLER_CLICK.play(player.level(), null, BlockPos.containing(contraptionEntity.toGlobalVector(Vec3.atCenterOf(localPos), 1)), 1, disable ? 0.8f : 1.5f);
+-            }
++    @Inject(method = "handlePlayerInteraction", remap = false, at = @At("RETURN"))
++    private void customHandlePlayerInteraction(Player player, InteractionHand activeHand, BlockPos localPos, AbstractContraptionEntity contraptionEntity, CallbackInfoReturnable<Boolean> cir) {
++        if (!cir.getReturnValueZ() || contraptionEntity.level().isClientSide())
++            return;
++        if (!(contraptionEntity instanceof CarriageContraptionEntity cce))
++            return;
++        Contraption contraption = contraptionEntity.getContraption();
++        MutablePair<StructureBlockInfo, MovementContext> actor = contraption.getActorAt(localPos);
++        if (actor == null || actor.right == null)
++            return;
++        ItemStack filter = ContraptionControlsMovement.getFilter(actor.right);
++        if (!filter.is(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("doors"))) || filter.is(ItemTags.WOODEN_DOORS))
++            return;
++        boolean disable = contraption.isActorTypeDisabled(filter);
++        Carriage carriage = cce.getCarriage();
++        if (carriage == null || carriage.train == null)
++            return;
++        Train train = carriage.train;
++        for (Carriage c : train.carriages) {
++            CarriageContraptionEntity entity = c.anyAvailableEntity();
++            if (entity == null)
++                continue;
++            Contraption cpt = entity.getContraption();
++            cpt.setActorsActive(filter, !disable);
++            send(cpt.entity, filter, disable);
+         }
++        ContraptionControlsBlockEntity.sendStatus(player, filter, !disable);
++        AllSoundEvents.CONTROLLER_CLICK.play(player.level(), null, BlockPos.containing(contraptionEntity.toGlobalVector(Vec3.atCenterOf(localPos), 1)), 1, disable ? 0.8f : 1.5f);
+     }
+-}+}
+--- a/net/adeptstack/neoforge/client/MainNeoForgeClient.java
++++ b/net/adeptstack/neoforge/client/MainNeoForgeClient.java
+@@ -1,33 +1,14 @@
+ package net.adeptstack.neoforge.client;
+ 
+-import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+-import net.adeptstack.client.TintedDoorBuffer;
+-import net.minecraft.client.renderer.RenderType;
+ import net.neoforged.api.distmarker.Dist;
+-
+-import static net.adeptstack.registry.ModBlocks.FRAMELESS_GLASS;
+-
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+-import net.neoforged.neoforge.common.NeoForge;
+ 
+-@SuppressWarnings("removal")
+-@EventBusSubscriber(modid = "trainutilities", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
++@EventBusSubscriber(modid = "trainutilities", value = Dist.CLIENT)
+ public class MainNeoForgeClient {
+ 
+     @SubscribeEvent
+     public static void onClientSetup(FMLClientSetupEvent event) {
+-        event.enqueueWork(() -> {
+-            RenderTypeRegistry.register(RenderType.cutout(), FRAMELESS_GLASS.get());
+-        });
+-        NeoForge.EVENT_BUS.addListener(MainNeoForgeClient::onRenderLevelStage);
+-    }
+-
+-    /** Tinted glass of moving doors comes after water and ice, see TintedDoorBuffer. */
+-    private static void onRenderLevelStage(RenderLevelStageEvent event) {
+-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)
+-            TintedDoorBuffer.draw();
+     }
+ }
+--- a/net/adeptstack/registry/ModPartialModels.java
++++ b/net/adeptstack/registry/ModPartialModels.java
+@@ -2,8 +2,8 @@
+ 
+ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+ import net.adeptstack.Main;
+-import net.createmod.catnip.data.Couple;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.catnip.api.data.Couple;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.Map;
+ import java.util.concurrent.ConcurrentHashMap;
+@@ -11,7 +11,7 @@
+ public class ModPartialModels {
+ 
+     /** Left and right leaf of every folding and split door, by registry name of the door. Concurrent: Forge loads mods in parallel. */
+-    public static final Map<ResourceLocation, Couple<PartialModel>> DOOR_LEAVES = new ConcurrentHashMap<>();
++    public static final Map<Identifier, Couple<PartialModel>> DOOR_LEAVES = new ConcurrentHashMap<>();
+ 
+     static {
+         putLeaves("door_industrial_iron");
+@@ -24,7 +24,7 @@
+     }
+ 
+     /** Also used by addons, see {@link net.adeptstack.api.TrainDoorsAPI#registerFoldingDoorModels}. */
+-    public static void registerLeaves(ResourceLocation door, ResourceLocation leftModel, ResourceLocation rightModel) {
++    public static void registerLeaves(Identifier door, Identifier leftModel, Identifier rightModel) {
+         DOOR_LEAVES.put(door, Couple.create(PartialModel.of(leftModel), PartialModel.of(rightModel)));
+     }
+ 
+--- a/net/adeptstack/registry/ModTabs.java
++++ b/net/adeptstack/registry/ModTabs.java
+@@ -5,7 +5,7 @@
+ import dev.architectury.registry.registries.RegistrySupplier;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.CreativeModeTabs;
+ import net.minecraft.world.item.ItemStack;
+@@ -16,7 +16,7 @@
+ 
+     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(MOD_ID, Registries.CREATIVE_MODE_TAB);
+ 
+-    public static final RegistrySupplier<CreativeModeTab> DOORS_TAB = CREATIVE_MODE_TABS.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "doors_tab"),
++    public static final RegistrySupplier<CreativeModeTab> DOORS_TAB = CREATIVE_MODE_TABS.register(Identifier.fromNamespaceAndPath(MOD_ID, "doors_tab"),
+             () -> CreativeTabRegistry.create(
+                     Component.translatable("itemGroup." + MOD_ID + ".doors_tab"), // Tab Name
+                     () -> new ItemStack(ModBlocks.DOOR_IC2.asItem()) // Icon
+--- a/net/adeptstack/registry/ModTags.java
++++ b/net/adeptstack/registry/ModTags.java
+@@ -1,11 +1,11 @@
+ package net.adeptstack.registry;
+ 
+ import net.adeptstack.Main;
+-import net.createmod.catnip.lang.Lang;
++import net.createmod.catnip.api.lang.Lang;
+ import net.minecraft.core.Registry;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+@@ -64,7 +64,7 @@
+         }
+ 
+         AllBlockTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
+-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
++            Identifier id = Identifier.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
+             if (optional) {
+                 tag = optionalTag(BuiltInRegistries.BLOCK, id);
+             } else {
+@@ -115,7 +115,7 @@
+         }
+ 
+         AllItemTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
+-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
++            Identifier id = Identifier.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
+             if (optional) {
+                 tag = optionalTag(BuiltInRegistries.ITEM, id);
+             } else {
+@@ -137,7 +137,7 @@
+         public static void register() { }
+     }
+ 
+-    public static <T> TagKey<T> optionalTag(Registry<T> registry, ResourceLocation id) {
++    public static <T> TagKey<T> optionalTag(Registry<T> registry, Identifier id) {
+         return TagKey.create(registry.key(), id);
+     }
+ 
+--- a/net/adeptstack/registry/TrainUtilitiesBuilderTransformers.java
++++ b/net/adeptstack/registry/TrainUtilitiesBuilderTransformers.java
+@@ -14,10 +14,13 @@
+ import net.adeptstack.utils.DoorSettings;
+ import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
+ import net.adeptstack.blocks.LineBlock;
+-import net.minecraft.client.renderer.RenderType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.sounds.SoundEvents;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+-import net.minecraft.tags.ItemTags;
++import net.minecraft.tags.TagKey;
++import net.minecraft.world.item.DyeColor;
+ import net.minecraft.world.level.block.*;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.properties.BlockSetType;
+@@ -35,7 +38,7 @@
+         return REGISTRATE
+                 .block(id, TransparentBlock::new)
+                 .initialProperties(() -> Blocks.GLASS)
+-                .properties(p -> p.sound(SoundType.GLASS).mapColor(color).noOcclusion().isViewBlocking((s, w, b) -> false))
++                .properties(p -> p.sound(BlockSoundSets.GLASS).mapColor(color).noOcclusion().isViewBlocking((s, w, b, a) -> false))
+                 ///.addLayer(() -> RenderType::translucent)
+                 .transform(pickaxeOnly())
+                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
+@@ -50,8 +53,7 @@
+         return REGISTRATE
+                 .block(id, GlassPaneBlock::new)
+                 .initialProperties(() -> Blocks.GLASS_PANE)
+-                .properties(p -> p.sound(SoundType.GLASS).mapColor(color))
+-                .addLayer(() -> RenderType::translucent)
++                .properties(p -> p.sound(BlockSoundSets.GLASS).mapColor(color))
+                 .transform(pickaxeOnly())
+                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+@@ -65,7 +67,7 @@
+         return REGISTRATE
+                 .block(id, Block::new)
+                 .initialProperties(() -> Blocks.GLASS)
+-                .properties(p -> p.sound(SoundType.STONE).mapColor(color))
++                .properties(p -> p.sound(BlockSoundSets.STONE).mapColor(color))
+                 .transform(pickaxeOnly())
+                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+@@ -78,7 +80,7 @@
+     public static BlockEntry<LineBlock> LineBlock(String id, MapColor color) {
+         return REGISTRATE
+                 .block(id, LineBlock::new)
+-                .initialProperties(() -> Blocks.WHITE_CONCRETE)
++                .initialProperties(() -> Blocks.CONCRETE.pick(DyeColor.WHITE))
+                 .properties(p -> p.mapColor(color))
+                 .transform(pickaxeOnly())
+                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
+@@ -94,7 +96,6 @@
+     public static <B extends DoorBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> defaultDoor(String type) {
+         return b -> b.initialProperties(() -> Blocks.OAK_DOOR) // for villager AI..
+                 .properties(p -> p.strength(3.0F, 6.0F))
+-                .addLayer(() -> RenderType::cutout)
+                 .transform(pickaxeOnly())
+                 .onRegister(interactionBehaviour(new DoorBlockMovingInteraction()))
+                 .onRegister(movementBehaviour(new DoorBlockMovementBehaviour()))
+@@ -103,7 +104,7 @@
+                 .tag(AllTags.AllBlockTags.NON_DOUBLE_DOOR.tag)
+                 .loot((lr, block) -> lr.add(block, lr.createDoorTable(block)))
+                 .item()
+-                .tag(ItemTags.DOORS)
++                .tag(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("doors")))
+                 .tag(ModTags.AllItemTags.DOORS.tag)
+                 .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+                 .tab(ModTabs.DOORS_TAB.getKey())
+@@ -114,8 +115,8 @@
+      * For the plain doors (CIS): metal block sounds (placing, breaking, stepping), but opened by hand and with the
+      * opening and closing sounds of the spruce door they had before. DoorBlock takes its block sound from the set type.
+      */
+-    private static final BlockSetType METAL_HAND_DOOR = new BlockSetType("trainutilities:metal_hand_door", true, true, true,
+-            BlockSetType.PressurePlateSensitivity.EVERYTHING, SoundType.METAL, SoundEvents.WOODEN_DOOR_CLOSE, SoundEvents.WOODEN_DOOR_OPEN,
++    private static final BlockSetType METAL_HAND_DOOR = new BlockSetType(true, true, true,
++            BlockSetType.PressurePlateSensitivity.EVERYTHING, BlockSoundSets.METAL, SoundEvents.WOODEN_DOOR_CLOSE, SoundEvents.WOODEN_DOOR_OPEN,
+             SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundEvents.WOODEN_TRAPDOOR_OPEN,
+             SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON,
+             SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundEvents.WOODEN_BUTTON_CLICK_ON);
+@@ -123,7 +124,7 @@
+     public static BlockEntry<DoorBlock> DefaultMinecraftDoor(String type, MapColor colour) {
+         return REGISTRATE.block("door_" + type, p -> new DoorBlock(METAL_HAND_DOOR, p))
+                 .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
+-                .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
++                .properties(p -> p.sound(BlockSoundSets.METAL).mapColor(colour))
+                 .transform(TrainUtilitiesBuilderTransformers.defaultDoor(type))
+                 .properties(BlockBehaviour.Properties::noOcclusion)
+                 .register();
+@@ -149,7 +150,7 @@
+                 .color(colour)
+                 .tab(ModTabs.DOORS_TAB.getKey());
+         if (type.equals("stripped_spruce"))
+-            builder.sound(SoundType.WOOD);
++            builder.sound(BlockSoundSets.WOOD);
+         return folds ? builder.folding() : builder;
+     }
+ 
+--- a/net/adeptstack/ui/controls/DoorSoundButton.java
++++ b/net/adeptstack/ui/controls/DoorSoundButton.java
+@@ -1,12 +1,12 @@
+ package net.adeptstack.ui.controls;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import java.util.function.BooleanSupplier;
+@@ -17,8 +17,7 @@
+ public class DoorSoundButton extends Button {
+ 
+     public static final int SIZE = 18;
+-    /** Shown for sound definitions without an icon, or with an icon texture that does not exist. */
+-    public static final ResourceLocation FALLBACK_ICON = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/bell.png");
++    public static final Identifier FALLBACK_ICON = Identifier.fromNamespaceAndPath("minecraft", "textures/item/bell.png");
+ 
+     private static final int SLOT_COLOR = 0xFF8B8B8B;
+     private static final int SLOT_SHADOW = 0xFF373737;
+@@ -26,12 +25,11 @@
+     private static final int HOVER_COLOR = 0x80FFFFFF;
+     private static final int SELECTED_COLOR = 0xFFFFDD55;
+ 
+-    /** Null for a sound this client does not know, a question mark is shown instead. */
+     @Nullable
+-    private final ResourceLocation icon;
++    private final Identifier icon;
+     private final BooleanSupplier selected;
+ 
+-    public DoorSoundButton(int x, int y, @Nullable ResourceLocation icon, Component tooltip, BooleanSupplier selected, OnPress onPress) {
++    public DoorSoundButton(int x, int y, @Nullable Identifier icon, Component tooltip, BooleanSupplier selected, OnPress onPress) {
+         super(x, y, SIZE, SIZE, Component.empty(), onPress, DEFAULT_NARRATION);
+         this.icon = icon;
+         this.selected = selected;
+@@ -39,10 +37,9 @@
+     }
+ 
+     @Override
+-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+         int x = getX();
+         int y = getY();
+-        // inventory slot: dark edge top and left, light edge bottom and right
+         guiGraphics.fill(x, y, x + SIZE, y + SIZE, SLOT_COLOR);
+         guiGraphics.fill(x, y, x + SIZE - 1, y + 1, SLOT_SHADOW);
+         guiGraphics.fill(x, y, x + 1, y + SIZE - 1, SLOT_SHADOW);
+@@ -50,20 +47,16 @@
+         guiGraphics.fill(x + SIZE - 1, y + 1, x + SIZE, y + SIZE, SLOT_LIGHT);
+ 
+         if (icon != null) {
+-            // without blending every pixel with any alpha is drawn fully opaque: semi transparent glass turns
+-            // into a solid color and nearly invisible stray pixels at the edges become visible
+-            RenderSystem.enableBlend();
+-            RenderSystem.defaultBlendFunc();
+-            guiGraphics.blit(icon, x + 1, y + 1, 16, 16, 0, 0, 16, 16, 16, 16);
+-            RenderSystem.disableBlend();
+-        } else
+-            guiGraphics.drawCenteredString(Minecraft.getInstance().font, "?", x + SIZE / 2, y + 5, 0xFFFFFF);
++            guiGraphics.blit(GuiPipeline.TEXTURED, icon, x + 1, y + 1, 0, 0, 16, 16, 16, 16, 16, 16);
++        } else {
++            guiGraphics.centeredText(Minecraft.getInstance().font, "?", x + SIZE / 2, y + 5, 0xFFFFFFFF);
++        }
+ 
+-        if (isHoveredOrFocused())
++        if (isHovered() || isFocused())
+             guiGraphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, HOVER_COLOR);
+         if (selected.getAsBoolean()) {
+-            guiGraphics.renderOutline(x, y, SIZE, SIZE, SELECTED_COLOR);
+-            guiGraphics.renderOutline(x + 1, y + 1, SIZE - 2, SIZE - 2, SELECTED_COLOR);
++            guiGraphics.outline(x, y, SIZE, SIZE, SELECTED_COLOR);
++            guiGraphics.outline(x + 1, y + 1, SIZE - 2, SIZE - 2, SELECTED_COLOR);
+         }
+     }
+ }
+--- a/net/adeptstack/ui/screens/DoorSettingsScreen.java
++++ b/net/adeptstack/ui/screens/DoorSettingsScreen.java
+@@ -6,16 +6,16 @@
+ import net.adeptstack.client.doorSound.SoundLengths;
+ import net.adeptstack.ui.controls.DoorSoundButton;
+ import net.adeptstack.utils.DoorSettings;
+-import net.createmod.catnip.data.Iterate;
++import net.createmod.catnip.api.data.Iterate;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.Checkbox;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
+ 
+ import java.util.ArrayList;
+@@ -51,9 +51,9 @@
+     private static final int PANEL_LIGHT = 0xFFFFFFFF;
+     private static final int PANEL_SHADOW = 0xFF555555;
+     private static final int PANEL_OUTLINE = 0xFF000000;
+-    private static final int TEXT_COLOR = 0x404040;
+-    private static final int INFO_COLOR = 0x707070;
+-    private static final int DISABLED_COLOR = 0x8B8B8B;
++    private static final int TEXT_COLOR = 0xFF404040;
++    private static final int INFO_COLOR = 0xFF707070;
++    private static final int DISABLED_COLOR = 0xFF8B8B8B;
+ 
+     /** Used when a warning sound cannot be measured and its definition fixes no duration. */
+     private static final int DEFAULT_WARNING_TICKS = 40;
+@@ -169,7 +169,7 @@
+     /** @return everything that can be picked for the given direction, in screen order */
+     private List<DoorSoundDefinition> options(boolean open) {
+         List<DoorSoundDefinition> options = new ArrayList<>();
+-        ResourceLocation selected = settings.sound(open);
++        Identifier selected = settings.sound(open);
+         // a sound this client does not know, e.g. from a resource pack it does not have, stays visible and selected
+         if (DoorSoundRegistry.INSTANCE.get(selected) == null)
+             options.add(new DoorSoundDefinition(selected,
+@@ -181,8 +181,8 @@
+         return options;
+     }
+ 
+-    private ResourceLocation iconOf(DoorSoundDefinition definition) {
+-        ResourceLocation icon = definition.icon();
++    private Identifier iconOf(DoorSoundDefinition definition) {
++        Identifier icon = definition.icon();
+         if (icon == null || Minecraft.getInstance().getResourceManager().getResource(icon).isEmpty())
+             return DoorSoundButton.FALLBACK_ICON;
+         return icon;
+@@ -211,7 +211,7 @@
+         // a sound this client does not know keeps whatever warning it had
+         if (DoorSoundRegistry.INSTANCE.get(option.id()) == null)
+             return settings.warningDuration();
+-        ResourceLocation sound = option.warningSound();
++        Identifier sound = option.warningSound();
+         if (sound == null)
+             return 0;
+         if (option.warningDuration() != null)
+@@ -236,7 +236,7 @@
+         Integer fixed = option.duration(open);
+         if (fixed != null)
+             return fixed;
+-        ResourceLocation sound = option.sound(open);
++        Identifier sound = option.sound(open);
+         int measured = sound == null ? -1 : SoundLengths.ticks(sound);
+         return measured > 0 ? measured : defaults.duration(open);
+     }
+@@ -284,35 +284,34 @@
+     }
+ 
+     @Override
+-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
++    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++        super.extractBackground(guiGraphics);
+         renderPanel(guiGraphics, guiLeft, guiTop, WINDOW_WIDTH, windowHeight);
+         renderScrollbar(guiGraphics, openSection);
+         renderScrollbar(guiGraphics, closeSection);
+     }
+ 
+     @Override
+-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        // draws the background first, see renderBackground
+-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+-
+-        guiGraphics.drawString(font, title, width / 2 - font.width(title) / 2, guiTop + 7, TEXT_COLOR, false);
++    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
++
++        guiGraphics.text(font, title, width / 2 - font.width(title) / 2, guiTop + 7, TEXT_COLOR, false);
+         renderHeader(guiGraphics, openSection);
+         renderHeader(guiGraphics, closeSection);
+-        guiGraphics.drawString(font, Component.translatable(LANG + "linked"), guiLeft + MARGIN + CHECKBOX_LABEL_X, linkedY + 4, TEXT_COLOR, false);
+-        guiGraphics.drawString(font, Component.translatable(LANG + "warning"), guiLeft + MARGIN + CHECKBOX_LABEL_X, warningY + 4,
++        guiGraphics.text(font, Component.translatable(LANG + "linked"), guiLeft + MARGIN + CHECKBOX_LABEL_X, linkedY + 4, TEXT_COLOR, false);
++        guiGraphics.text(font, Component.translatable(LANG + "warning"), guiLeft + MARGIN + CHECKBOX_LABEL_X, warningY + 4,
+                 warningBox != null && warningBox.active ? TEXT_COLOR : DISABLED_COLOR, false);
+-        guiGraphics.drawString(font, Component.translatable(LANG + "auto_close"), guiLeft + MARGIN + CHECKBOX_LABEL_X, autoCloseY + 4, TEXT_COLOR, false);
++        guiGraphics.text(font, Component.translatable(LANG + "auto_close"), guiLeft + MARGIN + CHECKBOX_LABEL_X, autoCloseY + 4, TEXT_COLOR, false);
+     }
+ 
+     /** Section name on the left, the selected sound and its duration on the right. */
+-    private void renderHeader(GuiGraphics guiGraphics, Section section) {
++    private void renderHeader(GuiGraphicsExtractor guiGraphics, Section section) {
+         Component label = Component.translatable(LANG + (section.open ? "open" : "close"));
+         int left = guiLeft + MARGIN;
+         int right = guiLeft + MARGIN + GRID_WIDTH;
+-        guiGraphics.drawString(font, label, left, section.headerY + 2, TEXT_COLOR, false);
+-
+-        ResourceLocation selected = settings.sound(section.open);
++        guiGraphics.text(font, label, left, section.headerY + 2, TEXT_COLOR, false);
++
++        Identifier selected = settings.sound(section.open);
+         DoorSoundDefinition definition = DoorSoundRegistry.INSTANCE.get(selected);
+         String name = definition != null ? definition.name().getString()
+                 : Component.translatable(LANG + "unknown_sound", selected.toString()).getString();
+@@ -322,10 +321,10 @@
+         if (font.width(name) > available)
+             name = font.plainSubstrByWidth(name, Math.max(0, available - font.width("…"))) + "…";
+         String info = name + duration;
+-        guiGraphics.drawString(font, info, right - font.width(info), section.headerY + 2, INFO_COLOR, false);
+-    }
+-
+-    private void renderScrollbar(GuiGraphics guiGraphics, Section section) {
++        guiGraphics.text(font, info, right - font.width(info), section.headerY + 2, INFO_COLOR, false);
++    }
++
++    private void renderScrollbar(GuiGraphicsExtractor guiGraphics, Section section) {
+         if (section.maxScroll() == 0)
+             return;
+         int x = guiLeft + MARGIN + GRID_WIDTH + 2;
+@@ -337,7 +336,7 @@
+     }
+ 
+     /** A plain window in the style of Minecraft's own: black outline, light top left edge, dark bottom right edge. */
+-    private static void renderPanel(GuiGraphics guiGraphics, int x, int y, int width, int height) {
++    private static void renderPanel(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+         int right = x + width;
+         int bottom = y + height;
+         guiGraphics.fill(x + 1, y, right - 1, bottom, PANEL_OUTLINE);
+@@ -370,7 +369,7 @@
+ 
+         private void setOptions(List<DoorSoundDefinition> options) {
+             this.options = options;
+-            scroll = Mth.clamp(scroll, 0, maxScroll());
++            scroll = Math.clamp(scroll, 0, maxScroll());
+         }
+ 
+         private int rows() {
+@@ -391,7 +390,7 @@
+ 
+         /** @return whether the visible rows changed */
+         private boolean scroll(double delta) {
+-            int next = Mth.clamp(scroll - (int) Math.signum(delta), 0, maxScroll());
++            int next = Math.clamp(scroll - (int) Math.signum(delta), 0, maxScroll());
+             boolean changed = next != scroll;
+             scroll = next;
+             return changed;
+--- a/net/adeptstack/utils/ContraptionDoorSettings.java
++++ b/net/adeptstack/utils/ContraptionDoorSettings.java
+@@ -78,16 +78,16 @@
+                 .copiedValues()
+                 .orElse(null);
+         return values == null ? null
+-                : DoorSettings.read(values.getCompound(TrainSlidingDoorBlockEntity.CLIPBOARD_KEY), TrainSlidingDoorBlock.getDefaultSettings(door));
++                : DoorSettings.read(values.getCompound(TrainSlidingDoorBlockEntity.CLIPBOARD_KEY).orElse(null), TrainSlidingDoorBlock.getDefaultSettings(door));
+     }
+ 
+     /** The messages Create shows for placed blocks. */
+     public static void showMessage(Player player, String key, BlockState door) {
+-        player.displayClientMessage(CreateLang.translate(key, door.getBlock()
++        player.sendOverlayMessage(CreateLang.translate(key, door.getBlock()
+                         .getName()
+                         .withStyle(ChatFormatting.WHITE))
+                 .style(ChatFormatting.GREEN)
+-                .component(), true);
++                .component());
+     }
+ 
+     private static void apply(AbstractContraptionEntity entity, BlockPos lowerPos, DoorSettings settings) {
+--- a/net/adeptstack/utils/DoorSettings.java
++++ b/net/adeptstack/utils/DoorSettings.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.nbt.Tag;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
+ import org.jetbrains.annotations.Nullable;
+ 
+@@ -23,7 +23,7 @@
+  * <p>
+  * {@code autoClose}: a door opened by hand closes on its own after a while, placed and on contraptions.
+  */
+-public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSound, int openDuration, int closeDuration,
++public record DoorSettings(Identifier openSound, Identifier closeSound, int openDuration, int closeDuration,
+                            boolean warning, int warningDuration, boolean autoClose) {
+ 
+     public static final String NBT_KEY = "DoorSettings";
+@@ -34,27 +34,27 @@
+     public static final DoorSettings FALLBACK = new DoorSettings(Main.asResource("standard"), 7, 7);
+ 
+     public DoorSettings {
+-        openDuration = Mth.clamp(openDuration, MIN_DURATION, MAX_DURATION);
+-        closeDuration = Mth.clamp(closeDuration, MIN_DURATION, MAX_DURATION);
+-        warningDuration = Mth.clamp(warningDuration, 0, MAX_DURATION);
++        openDuration = Math.clamp(openDuration, MIN_DURATION, MAX_DURATION);
++        closeDuration = Math.clamp(closeDuration, MIN_DURATION, MAX_DURATION);
++        warningDuration = Math.clamp(warningDuration, 0, MAX_DURATION);
+     }
+ 
+     /** Settings with automatic closing, the default. */
+-    public DoorSettings(ResourceLocation openSound, ResourceLocation closeSound, int openDuration, int closeDuration,
++    public DoorSettings(Identifier openSound, Identifier closeSound, int openDuration, int closeDuration,
+                         boolean warning, int warningDuration) {
+         this(openSound, closeSound, openDuration, closeDuration, warning, warningDuration, true);
+     }
+ 
+     /** Settings without a warning before closing. */
+-    public DoorSettings(ResourceLocation openSound, ResourceLocation closeSound, int openDuration, int closeDuration) {
++    public DoorSettings(Identifier openSound, Identifier closeSound, int openDuration, int closeDuration) {
+         this(openSound, closeSound, openDuration, closeDuration, true, 0);
+     }
+ 
+-    public DoorSettings(ResourceLocation sound, int openDuration, int closeDuration) {
++    public DoorSettings(Identifier sound, int openDuration, int closeDuration) {
+         this(sound, sound, openDuration, closeDuration);
+     }
+ 
+-    public ResourceLocation sound(boolean open) {
++    public Identifier sound(boolean open) {
+         return open ? openSound : closeSound;
+     }
+ 
+@@ -73,7 +73,7 @@
+     }
+ 
+     /** @return these settings with the sound and animation duration of one direction replaced */
+-    public DoorSettings with(boolean open, ResourceLocation sound, int duration) {
++    public DoorSettings with(boolean open, Identifier sound, int duration) {
+         return open ? new DoorSettings(sound, closeSound, duration, closeDuration, warning, warningDuration, autoClose)
+                 : new DoorSettings(openSound, sound, openDuration, duration, warning, warningDuration, autoClose);
+     }
+@@ -109,21 +109,22 @@
+      */
+     @Nullable
+     public static DoorSettings read(@Nullable CompoundTag blockEntityData, DoorSettings defaults) {
+-        if (blockEntityData == null || !blockEntityData.contains(NBT_KEY, Tag.TAG_COMPOUND))
++        if (blockEntityData == null)
++            return null;
++        CompoundTag tag = blockEntityData.getCompound(NBT_KEY).orElse(null);
++        if (tag == null)
+             return null;
+ 
+-        CompoundTag tag = blockEntityData.getCompound(NBT_KEY);
+-        ResourceLocation open = parse(tag.getString("OpenSound"));
+-        ResourceLocation close = parse(tag.getString("CloseSound"));
+-        // early v4 development builds stored a single duration for both directions
+-        int legacy = tag.contains("Duration", Tag.TAG_ANY_NUMERIC) ? tag.getInt("Duration") : -1;
++        Identifier open = parse(tag.getStringOr("OpenSound", ""));
++        Identifier close = parse(tag.getStringOr("CloseSound", ""));
++        int legacy = tag.contains("Duration") ? tag.getIntOr("Duration", -1) : -1;
+         return new DoorSettings(open != null ? open : defaults.openSound(),
+                 close != null ? close : defaults.closeSound(),
+                 readDuration(tag, "OpenDuration", legacy, defaults.openDuration()),
+                 readDuration(tag, "CloseDuration", legacy, defaults.closeDuration()),
+-                tag.contains("Warning", Tag.TAG_ANY_NUMERIC) ? tag.getBoolean("Warning") : defaults.warning(),
+-                tag.contains("WarningDuration", Tag.TAG_ANY_NUMERIC) ? tag.getInt("WarningDuration") : defaults.warningDuration(),
+-                tag.contains("AutoClose", Tag.TAG_ANY_NUMERIC) ? tag.getBoolean("AutoClose") : defaults.autoClose());
++                tag.contains("Warning") ? tag.getBooleanOr("Warning", defaults.warning()) : defaults.warning(),
++                tag.contains("WarningDuration") ? tag.getIntOr("WarningDuration", defaults.warningDuration()) : defaults.warningDuration(),
++                tag.contains("AutoClose") ? tag.getBooleanOr("AutoClose", defaults.autoClose()) : defaults.autoClose());
+     }
+ 
+     /** Like {@link #read}, but returns the defaults instead of null. */
+@@ -134,13 +135,13 @@
+ 
+     /** For packets. The durations are clamped when reading. */
+     public static DoorSettings read(FriendlyByteBuf buf) {
+-        return new DoorSettings(buf.readResourceLocation(), buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt(),
++        return new DoorSettings(buf.readIdentifier(), buf.readIdentifier(), buf.readVarInt(), buf.readVarInt(),
+                 buf.readBoolean(), buf.readVarInt(), buf.readBoolean());
+     }
+ 
+     public void write(FriendlyByteBuf buf) {
+-        buf.writeResourceLocation(openSound);
+-        buf.writeResourceLocation(closeSound);
++        buf.writeIdentifier(openSound);
++        buf.writeIdentifier(closeSound);
+         buf.writeVarInt(openDuration);
+         buf.writeVarInt(closeDuration);
+         buf.writeBoolean(warning);
+@@ -149,14 +150,14 @@
+     }
+ 
+     private static int readDuration(CompoundTag tag, String key, int legacy, int fallback) {
+-        if (tag.contains(key, Tag.TAG_ANY_NUMERIC))
+-            return tag.getInt(key);
++        if (tag.contains(key))
++            return tag.getIntOr(key, fallback);
+         return legacy > 0 ? legacy : fallback;
+     }
+ 
+     @Nullable
+-    private static ResourceLocation parse(String value) {
++    private static Identifier parse(String value) {
+         // tryParse would turn an empty string into "minecraft:"
+-        return value.isEmpty() ? null : ResourceLocation.tryParse(value);
++        return value.isEmpty() ? null : Identifier.tryParse(value);
+     }
+ }
+--- a/net/adeptstack/utils/TrainDoorHelper.java
++++ b/net/adeptstack/utils/TrainDoorHelper.java
+@@ -88,7 +88,7 @@
+ 
+             if (TrainSlidingDoorBlockEntity.isOpen(info.state()))
+                 return true;
+-            if (context.data.getInt(CLOSING_TICKS) > 0)
++            if (context.data.getIntOr(CLOSING_TICKS, 0) > 0)
+                 return true;
+         }
+ 
+@@ -115,13 +115,13 @@
+      * state, so a door that starts closing counts as closing in that very tick. Only for the lower half.
+      */
+     public static void trackClosingAnimation(MovementContext context, boolean open) {
+-        boolean wasOpen = context.data.getBoolean(WAS_OPEN);
++        boolean wasOpen = context.data.getBooleanOr(WAS_OPEN, false);
+         if (wasOpen != open) {
+             context.data.putBoolean(WAS_OPEN, open);
+             context.data.putInt(CLOSING_TICKS, open ? 0 : getCloseDuration(context));
+         }
+ 
+-        int closing = context.data.getInt(CLOSING_TICKS);
++        int closing = context.data.getIntOr(CLOSING_TICKS, 0);
+         if (closing > 0)
+             context.data.putInt(CLOSING_TICKS, closing - 1);
+     }

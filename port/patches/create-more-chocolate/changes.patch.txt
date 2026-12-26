@@ -1,0 +1,63 @@
+Summary of changes for create-more-chocolate (create_chocolate 3.6.0) -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 / Vulkan
+
+Java files modified (14):
+- src/main/java/net/drenough/create_chocolate/CreateChocolate.java
+  - Removed ItemBlockRenderTypes, RenderType, EventBusSubscriber.Bus, ModFluidTypes.register(modEventBus).
+  - Updated @EventBusSubscriber(modid = "create_chocolate", value = Dist.CLIENT).
+  - Wired RegisterClientExtensionsEvent and RegisterFluidModelsEvent to ModFluidTypes.
+- src/main/java/net/drenough/create_chocolate/fluid/ModFluids.java
+  - Unified 7 Source/Flowing pairs into 7 single ChocolateFlowingFluid extends BaseFlowingFluid instances using Fluid.Properties.of() and FluidPropertiesExtension.
+- src/main/java/net/drenough/create_chocolate/fluid/ModFluidTypes.java
+  - Removed FluidType, IClientFluidTypeExtensions, FogShape, FogMode, and all 7 RenderSystem.setShaderFog* calls.
+  - Added registerClientExtensions (IClientFluidExtensions with FogData + Vector4f) and registerFluidModels (RegisterFluidModelsEvent + FluidModel.Unbaked + Material + FluidTintSource).
+- src/main/java/net/drenough/create_chocolate/block/ModBlocks.java
+  - Converted all registrations to BLOCKS.registerBlock(...) and ModItems.ITEMS.registerSimpleBlockItem(...).
+  - Replaced SoundType.WOOD -> BlockSoundSets.WOOD, Blocks.BROWN_WOOL -> Blocks.WOOL.brown(), BlockSetType.OAK -> BlockSetType.DEFAULT_WOOD, noCollission() -> noCollision().
+  - Removed stale @Override on getFlammability / getFireSpreadSpeed.
+- src/main/java/net/drenough/create_chocolate/block/almond/AlmondLeavesBlock.java
+  - Updated LeavesBlock super(Optional.empty(), properties); adjusted randomTick/isRandomlyTicking visibility.
+- src/main/java/net/drenough/create_chocolate/block/almond/ModFlammableRotatedPillarBlock.java
+  - Replaced instanceof AxeItem with context.getItemInHand().is(ItemTags.AXES).
+  - Removed stale @Override on getFlammability / getFireSpreadSpeed.
+- src/main/java/net/drenough/create_chocolate/block/RoyalChocolateCakeBlock.java
+  - MobEffects.MOVEMENT_SPEED -> MobEffects.SPEED.
+- src/main/java/net/drenough/create_chocolate/item/DrinkItem.java
+  - UseAnim -> ItemUseAnimation.
+- src/main/java/net/drenough/create_chocolate/item/ModArmorMaterials.java
+  - Rewrote to MC 26.4 ArmorMaterial record + EquipmentAssets.ROOT_ID + repair TagKey<Item>.
+- src/main/java/net/drenough/create_chocolate/item/ModToolTiers.java
+  - Rewrote to MC 26.4 ToolMaterial record + BlockTags.INCORRECT_FOR_{IRON,DIAMOND}_TOOL + repair TagKey<Item>.
+- src/main/java/net/drenough/create_chocolate/item/ModFoods.java
+  - Split FoodProperties and Consumable (ApplyStatusEffectsConsumeEffect, consumeSeconds(0.8F), renamed MobEffects).
+- src/main/java/net/drenough/create_chocolate/item/ModItems.java
+  - Converted all registrations to ITEMS.registerItem / ITEMS.registerSimpleItem with .setId() guaranteed.
+  - Migrated ArmorItem -> props.humanoidArmor, tool classes -> props.{pickaxe,axe,shovel,hoe,sword}, ItemNameBlockItem -> BlockItem + useItemDescriptionPrefix(), cake BlockItems + useBlockDescriptionPrefix().
+  - Fixed HARD_CHOCOLATE_BOOTS durability (ArmorType.BOOTS).
+- src/main/java/net/drenough/create_chocolate/loot/AddItemModifier.java
+  - Updated to NF 26.4 LootModifier(Optional<Holder<LootItemCondition>>, int) and codecStart.
+- src/main/java/net/drenough/create_chocolate/worldgen/tree/ModTreeGrowers.java
+  - Migrated to MC 26.4 TreeGrower(WeightedList, WeightedList, WeightedList, ResourceKey<Feature>) with Registries.FEATURE.
+
+Java files removed (3 obsolete datagen-only):
+- src/main/java/net/drenough/create_chocolate/worldgen/ModBiomeModifiers.java
+- src/main/java/net/drenough/create_chocolate/worldgen/ModConfiguredFeatures.java
+- src/main/java/net/drenough/create_chocolate/worldgen/ModPlacedFeatures.java
+
+Resources added/migrated:
+- Renamed assets/create_chocolate/textures/fluid/white_chocolate_still.png .mcmeta -> white_chocolate_still.png.mcmeta
+- Added assets/create_chocolate/atlases/blocks.json (directory source for fluid/)
+- Added assets/create_chocolate/equipment/{hard_chocolate,royal_chocolate}.json
+- Copied armor textures to assets/create_chocolate/textures/entity/equipment/{humanoid,humanoid_leggings}/{hard_chocolate,royal_chocolate}.png
+- Added data/create_chocolate/tags/item/{repairs_hard_chocolate_armor,repairs_royal_chocolate_armor,hard_chocolate_tool_materials,royal_chocolate_tool_materials}.json
+- Migrated data/create_chocolate/worldgen/configured_feature/almond.json -> data/create_chocolate/worldgen/feature/almond.json (MC 26.4 flat schema)
+- Updated data/create_chocolate/worldgen/placed_feature/almond_placed.json (would_survive.state string)
+- Migrated 2 loot modifiers (vanilla_seed_to_{short,tall}_grass.json) to NF/MC 26.4 singular condition + minecraft:match_block + type
+- Migrated all 68 block loot tables to MC 26.4 schema (condition, modifier, type, match_block, tool/can_shear, tool/can_silk_touch, integer rolls/count)
+- Unwrapped 99 Create recipe results[].item wrappers to flat results[]: {"id": ...}
+
+Verification:
+- Gradle 9.9.4 + MDG 2.0.150 + Temurin JDK 25: BUILD SUCCESSFUL
+- python toolchain/verify_jar.py out/jars/create_chocolate-26.4-3.6.0.jar:
+  [PASS] create_chocolate-26.4-3.6.0.jar: 27 classes, max_major=69, errors=0, warnings=0
+  [LINK] check_jar_links.py rc=0: 27 changed classes, 0 new problems
+  SUMMARY: jars=1 errors=0 warnings=0

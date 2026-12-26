@@ -1,0 +1,25 @@
+Summary of changes relative to sources/aero-sable-26.4-bundle/:
+
+Veil (work/aero-core/Veil/):
+- Added common/src/main/java/foundry/veil/api/client/render/VeilGLConstants.java (109 exact GL enum ints)
+- Replaced org.lwjgl.opengl.* constant imports/refs with VeilGLConstants in:
+  - FramebufferAttachmentDefinition.java
+  - ShaderFeature.java
+  - ShaderSourceSet.java
+  - ShaderPreProcessor.java
+  - ProgramDefinition.java
+  - TextureFilter.java
+  - AbstractTextureExtension.java
+  - NativeShaderProcessor.java
+- Removed org.lwjgl.opengl.{GLCapabilities,GL11C} from VeilShaderLimits.java (0 callers)
+- Removed client.DebugGlDebugMixin from veil.debug.mixins.json and deleted DebugGlDebugMixin.java
+- Pointed buildSrc/src/main/groovy/multiloader-common.gradle local-maven URI to work/aero-core/local-maven
+
+Sable (work/aero-core/sable/):
+- Pointed local-maven URIs to work/aero-core/local-maven
+- Re-wired neoforge/build.gradle to compileOnly Create-Suite-26.4.jar + Registrate-MC26.4-1.6.0+nknown.jar
+- ToolboxHandlerMixin.java: WorldAttached -> LevelAttached
+- HarvesterRendererMixin.java: MultiBufferSource package + TransformStack.of(superBuffer.getTransforms()) + require = 0
+- BigOutlinesMixin.java: AnimationTickHolder.getPartialTicks(level) -> getPartialTicks() (3 calls)
+- TrackBlockOutlineMixin.java: AnimationTickHolder.getPartialTicks(level) -> getPartialTicks() (3 calls)
+- PointHolder.java: NBTHelper.writeEnum/readEnum -> CompoundTag putString/getStringOr + Mode.valueOf

@@ -1,0 +1,45 @@
+# Summary of changes for deployer-1.4.0-mc26.4
+
+## Build & Metadata
+- Rebased onto `port_template` (Gradle 9.9.4, ModDevGradle 2.0.150, `--release 25`, class major 69, `org.gradle.daemon=false`, `-Xmx3G`).
+- `compileOnly` against `Create-Suite-26.4.jar`, `JEI-Suite-26.4.jar`, `Jade-mc26.4-NeoForge-26.4.1.jar`, `SharedLibs-Suite-26.4.jar`, and `toolchain/nested_libs/Registrate-MC26.4-1.6.0+nknown.jar`.
+- `META-INF/neoforge.mods.toml`: `loaderVersion="[13,)"`, `neoforge="[26.4.0-beta,)"`, `minecraft="[26.4,26.5)"`, `create="[6.0.10,)"`, `deployer.mixins.json` + `deployer.overrides.mixins.json`.
+- `pack.mcmeta`: `min_format=[104,0]`, `max_format=[129,0]`.
+- Bundled ported MC 26.4 sources for `net.liukrast.compat.{Compat,CompatMixinPlugin,DefaultMixinPlugin}` and `net.liukrast.constants.{Constants,LanguageHelper}` (removing external 1.21.1 JiJ deps and `@Mod("compat_manager")`).
+
+## Assets & Data
+- Flattened `data/deployer/recipe/connection_brush.json` ingredients to string form (`"create:electron_tube"`, `"#c:ingots/brass"`, `"#c:strings"`).
+- Added MC 26.4 item definitions: `assets/deployer/items/{connection_brush,rare_liukrast_package,rare_swzo_package}.json`.
+
+## Common / Registry / API Migrations
+- Mechanical remaps across 40 + 62 files: `ResourceLocation` -> `Identifier`, `ResourceKey.location()` -> `identifier()`, `GuiGraphics` -> `GuiGraphicsExtractor`, `ModConfig.Type.SERVER` -> `SYNCED`, `Catnip`/`Ponder` moved to `net.createmod.catnip.api.*`, `net.createmod.ponder.{api,impl}.client.*`, and `com.simibubi.create.foundation.networking.*`.
+- `DeployerItems.java`: switched to `REGISTER.registerItem(...)` so `.setId(...)` is set on `connection_brush`, `rare_liukrast_package`, `rare_swzo_package`.
+- `Deployer.java` & `DeployerClient.java`: moved `DeployerPartialModels.init()` out of common `Deployer.<init>` into `DeployerClient.<init>`; `DataPackRegistryEvent.NewRegistry` -> `NewDatapackRegistryEvent.worldRegistry(...)`; `FMLEnvironment.production` -> `FMLEnvironment.isProduction()`; dropped `BaseConfigScreen` extension point.
+- `DeployerKeys.java`: `GLFW.GLFW_MOUSE_BUTTON_MIDDLE` -> `InputConstants.MOUSE_BUTTON_MIDDLE`, `KeyMapping.Category.register(...)` in nested `Holder` class.
+- `DeployerDataComponentTypes.java`, `LogisticalStockGenericResponsePacket.java`, `GenericOrderRequestPacket.java`, `RequesterExtraData{C2S,S2C}Packet.java`: `Registry.get` -> `getValue`, `read/writeResourceLocation` -> `read/writeIdentifier`, removed `org.lwjgl.system.NonnullDefault`, `minecraft.screen` -> `minecraft.gui.screen()`.
+- `AbstractInventorySummary.java`, `RequesterRequestDataPacket.java`, `OrderingPanelBehaviour.java`, `AbstractPanelBehaviour.java`: `CatnipServices.NETWORK` -> `NetworkHelper.INSTANCE` / `ClientNetworkHelper.INSTANCE`; `executeOnClientOnly` -> `FMLEnvironment.getDist() == Dist.CLIENT`; `OrderingPanelBehaviour.writeClientSideData(...)` for `sp.openMenu(this)`; `CreateNbtHelper.{putUUID,writeItemList}`.
+- `LogisticallyLinked.java`, `PanelBlockItem.java`, `LogisticallyLinkedPanelBlockItem.java`, `LinkSetupPacket.java`, `PanelSpecialSetupPacket.java`: `InteractionResultHolder` -> `InteractionResult`, `displayClientMessage(..., true)` -> `sendOverlayMessage(...)`, `isClientSide` -> `isClientSide()`, `SoundType` -> `BlockSoundSet`, 5-arg `appendHoverText`, removed obsolete `updateCustomBlockEntityTag` override and `getDescriptionId` override.
+- `LinkedPositions.java`, `SchematicLinks.java`, `AbstractPanelBehaviour.java`, `OrderingPanelBehaviour.java`, `ScrollPanelBehaviour.java`, `StockPanelBehaviour.java`: `Optional`-returning `CompoundTag` getters (`getCompoundOrEmpty`, `getIntOr`, `getStringOr`, `getBooleanOr`, `read`/`store` with `BlockPos.CODEC`).
+- `ConnectionPath.java`: `getNearest` -> `getApproximateNearest`, `getNormal` -> `getUnitVec3i`.
+- `FluidAssociations.java`: `RegistryAccess.registry` -> `lookup`.
+- `PonderSceneHelpers.java`, `DeployerExtraPanelConnections.java`: `ComponentSerialization.CODEC`, `SignTextSlot.FRONT`, `SignText(msgs, msgs, color, glowing)`, `getMessages(false).stream()`.
+- `PartialElementImpl.java`: updated `renderLast` to MC 26.4 `AnimatedSceneElementBase` (`SuperRenderTypeBuffer`, `SubmitNodeCollector`, `Camera`, `CameraRenderState`, `PoseStack`, `RenderTypes.cutoutMovingBlock()`, Create `CachedBuffers`).
+- `PackageProvidesCustomContent.java`: `ItemStackHandler` -> `CreateItemStackHandler`.
+- `WailaCompat.java`: Jade 26.4 `fakeBlock` -> `serversideRep`.
+- `MinecraftHelpers.java`: removed obsolete `ModelProvider` (`net.neoforged.neoforge.client.model.generators.*`).
+- `DeployerLanguageProviderImpl.java`: `super(output, modid)`.
+- `DeployerGuiTextures.java`: `getId()`, `GuiPipeline.TEXTURED` 256x256 `blit`.
+- Removed unavailable optional-mod impls: `SableSubLevels.java`, `FluidLogisticsGauges.java`, `compat/sable/SubLevelAssemblyHelperMixin.java`; stubbed `SableCompat` / `FluidLogisticsCompat`.
+
+## Client Screens / Renderers (20 files via helper `dep-screens`)
+- Zero OpenGL / GLFW / `GlStateManager` / `RenderSystem` / `CatnipServices`.
+- `Capes.java`: `DynamicTexture` -> `TextureResources.from2dImage` + `ExternalTextureProvider` + `TextureManager.registerProvider`.
+- `ConnectionDrawer.java`, `LinkConnectionRenderer.java`, `StockPanelRenderer.java`, `FluidValueBox.java`: `com.simibubi.create.foundation.render.{CachedBuffers,MultiBufferSource,RenderTypes}`, `AfterTranslucentParticles`, `level.getRandom()`.
+- `FluidGhostSlot.java`, `RadiusFluidStreamMesh.java`, `GuiRenderingHelpers.java`: `ClientFluidHelper.INSTANCE`, `Matrix3x2fStack`, `MouseHandlerAccessor`, `GuiPipeline.TEXTURED`, scissor-clipped `blitSprite`, `0xFF` alpha text colors.
+- `ValueEditBox.java`, `BasicPanelScreen.java`, `GaugeSlot.java`, `OutputSlot.java`, `PanelInputsScreen.java`, `{KeeperTab,RequesterTab,StockTab}Screen.java`, `{KeeperTab,RequesterTab,Tab,Tabs}Widget.java`: `GuiGraphicsExtractor` with `0xFF` alpha on all text colors, `GuiPipeline.TEXTURED` 256x256 blits, SDL3 1-based mouse buttons (`isLeftMouse()`/`isRightMouse()`), `MouseButtonEvent`/`KeyEvent`/`CharacterEvent`/`InputConstants`, `minecraft.gui.setScreen`, `BlockSoundSet` -> `Holder<SoundEvent>`.
+
+## Mixins (91 audited via helper `dep-mixins`)
+- Both `deployer.mixins.json` and `deployer.overrides.mixins.json` updated to `compatibilityLevel: "JAVA_25"`, zero refmaps, zero interface targets.
+- Moved all client-only mixins (including `ChainConveyorRendererMixin`, `ChainConveyorVisualMixin`, `ClientEventsMixin`, `FactoryPanelConnectionHandlerMixin`, `FactoryPanelModelMixin`, `FactoryPanelRendererMixin`, `FilteringRendererMixin`, `GoggleOverlayRendererMixin`, `LogisticallyLinkedClientHandlerMixin`, `PackagerRendererMixin`, `PackageVisualMixin`, `accessors.FluidMeshAccessor*`, `accessors.ValueBoxAccessor`, `compat.jei.GhostIngredientHandlerMixin`) under `"client"`.
+- Verified all 91 mixin targets, method descriptors, fields, and `@At` points via `javap -p -s/-c` against live `Create-Suite-26.4.jar`, `JEI-Suite-26.4.jar`, `minecraft-patched-26.4.0.32-beta.jar`, and `neoforge-26.4.0.32-beta-universal.jar`.
+- Key mixin ports: `ResourceHandler<FluidResource/ItemResource>`, `Capabilities.Fluid.BLOCK`, `CreateItemStackHandler`, `SafeBlockEntityRendererMixin` / `PackageRendererMixin` (`submit` + `CreateSubmitNodeBufferSource`), `CapeLayerMixin` (`AvatarRenderState` + `SubmitNodeCollector`), `ElytraLayerMixin` -> `WingsLayer`, `FactoryPanelModelMixin` (dropped obsolete `deployer$ponderShade`), `FactoryPanelScreenMixin`/`ValueSettingsScreenMixin` (`CreateAbstractSimiScreen`), `GoggleOverlayRendererMixin` (`mc.gui.hud.isHidden()`), `FactoryPanelBlockMixin` (5-arg `getCloneItemStack`), `AbstractContainerScreenMixin` (`SlotItemHandler.getResourceHandler()`, `ContainerInput.QUICK_MOVE`, `SlotWidget`), `EditBoxMixin` (`extractWidgetRenderState`, `TextCursorUtils`).

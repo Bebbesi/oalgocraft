@@ -1,0 +1,83 @@
+Create FluidLogistics (fluidlogistics 1.3.3-mc26.4) — Summary of MC 26.4 / NeoForge 26.4.0.32-beta Port Changes
+=============================================================================================================
+
+1. Build & Metadata
+- gradle.properties: restored mod_id=fluidlogistics, mod_name=Create FluidLogistics, mod_version=1.3.3-mc26.4, mod_group=com.yision.fluidlogistics (kept org.gradle.daemon=false, -Xmx3G).
+- build.gradle: added compileOnly Jade-mc26.4-NeoForge-26.4.1 and CC-Suite-26.4 alongside Create-Suite-26.4, JEI-Suite-26.4, and Registrate-MC26.4-1.6.0+nknown.jar; excluded com/yision/fluidlogistics/compat/emi/** (EMI absent in MC 26.4).
+- src/main/resources/META-INF/neoforge.mods.toml: fixed modId="fluidlogistics", license="BSD-3-Clause", logoFile="icon.png", authors="Yision", [[dependencies.fluidlogistics]] (required: neoforge, minecraft, create; optional: jei, jade, create_enchantment_industry, create_dragons_plus).
+- src/main/resources/pack.mcmeta: updated description ("Create FluidLogistics resources"); min_format [104,0], max_format [129,0].
+- Removed obsolete data/neoforge/loot_modifiers/global_loot_modifiers.json (MC/NeoForge 26.4 loads data/<ns>/loot_modifiers/*.json directly).
+- Deleted stale build/libs/helloworld-1.0.0-mc26.4.jar before clean rebuild.
+
+2. Bulk Catnip / Ponder / Util Remaps (198 occurrences / 117 files + 38 CatnipServices files)
+- Remapped 43 relocated Catnip/Ponder/Create packages (net.createmod.catnip.api.*, net.createmod.ponder.api.client.*, com.simibubi.create.foundation.networking.*, com.simibubi.create.foundation.render.CachedBuffers, net.minecraft.util.Util).
+- Replaced CatnipServices / NeoForgeCatnipServices:
+  - CatnipServices.NETWORK.sendToServer -> ClientNetworkHelper.INSTANCE.sendToServer
+  - CatnipServices.NETWORK.sendToClient/sendToClientsAround -> NetworkHelper.INSTANCE.*
+  - CatnipServices.PLATFORM -> PlatformHelper.INSTANCE
+  - NeoForgeCatnipServices.FLUID_RENDERER -> FluidRenderHelper
+
+3. Core, Registries & Infrastructure (fl-mixins + coordinator)
+- FluidLogistics.java: Capabilities.FluidHandler.* -> Capabilities.Fluid.*; ItemAccessFluidHandler for COPPER_BUCKET; ItemAccess ctors for FluidPackageFluidHandler and PowderSnowBucketFluidHandler; NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS; AllFluids.{HONEY,CHOCOLATE}.get().getSource().getType().
+- AllFluidLogisticsFluids.java: migrated to Registrate 26.4 virtualFluid(..., (props, block) -> PowderSnowFluid.createSource(props)), fluidProperties, ExtendedFluidProperties.Builder, SoundEvents.BUCKET_EMPTY_POWDER_SNOW.value().
+- AllFluidLogisticsParticleTypes.java: removed client imports and registerFactories (moved to FluidLogisticsClient).
+- AllFluidLogisticsRecipeTypes.java: Registries.RECIPE_SERIALIZER; generic toVanillaSerializer(...) calling StandardProcessingRecipe.Serializer.toVanilla().
+- AllBlocks.java: removed RenderType.cutoutMipped() addLayer and obsolete 1.21.1 model/blockstate datagen; BlockSoundSet -> BlockSoundSets; CopyComponentsFunction.copyComponentsFromBlockEntity; ConstantValue -> Holder.direct(new ints.ConstantValue(1)).
+- AllItems.java: removed obsolete 1.21.1 .model(...) datagen calls.
+- Config.java: removed EventBusSubscriber.Bus.MOD.
+- FluidLogisticsRegistrate.java: ResourceKey.identifier().
+- FluidLogisticsDatagen.java: GatherDataEvent.Server + addProvider.
+
+4. Mixin Audit & Fixes (53/53 audited via javap -c -p -s; 19 edited)
+- ChainConveyorBlockMixin: lambda$onSneakWrenched$1 -> lambda$onSneakWrenched$0, Items.CHAIN -> Items.IRON_CHAIN, ItemStack.is(Item) -> ItemStack.is(Object).
+- ChainConveyorConnectionPacketMixin: Items.CHAIN -> Items.IRON_CHAIN.
+- FactoryGaugeHostBlockMixin: lambda$setPlacedBy$1 -> lambda$setPlacedBy$0, removed duplicate import, updated 5-arg getCloneItemStack.
+- StockKeeperGuiContainerHandlerMixin: Lnet/createmod/catnip/data/Pair; -> Lnet/createmod/catnip/api/data/Pair;.
+- ChainConveyorRendererMixin: Create MultiBufferSource + CreateSuperByteBuffer.renderInto.
+- ClipboardScreenMixin: renderItem -> item.
+- FactoryGaugeFilteringRendererMixin: ValueBoxRenderer param -> Create MultiBufferSource.
+- FactoryGaugeHostModelMixin: PartialModel.get() return -> BlockStateModel.
+- FactoryGaugeHostRendererMixin: Create CachedBuffers / CreateSuperByteBuffer.
+- FactoryPanelScreenMixin: item / itemDecorations / setComponentTooltipForNextFrame / Math.clamp(JII)I.
+- BasinCategoryMixin: drawString -> text with 0xFF3F76C5 alpha; CATALYST -> RENDER_ONLY.
+- RedstoneRequesterScreenMixin: itemDecorations; hoveredSlot -> getRawHoveredSlot().
+- StockKeeperRequestScreenMixin: dropped 2 dead renderBg WrapOperations; itemDecorations / setComponentTooltipForNextFrame / setTooltipForNextFrame; SDL3 1-based mouse buttons (1/3); Minecraft.getInstance().hasShiftDown(); SoundEvents.{WOOL,BAMBOO_WOOD}.stepSound().
+- PackageRepackageHelperMixin: ItemStackHandler -> CreateItemStackHandler.
+- PackagerBlockEntityMixin: CompoundTag get*Or; SignTextSlot enum.
+- PackagerBlockMixin: neighborChanged Orientation.
+- ServerSchematicLoaderMixin: player.level(), getGameProfile().name().
+- GoggleOverlayRendererMixin: Direction.getApproximateNearest(Vec3).
+
+5. Fluids, Kinetics, Processing & Jade (fl-fluids + coordinator)
+- Migrated all fluid/item handlers to NeoForge 26.4 Transfer API (ResourceHandler<FluidResource/ItemResource>, CreateFluidTank, CreateItemStackHandler, TransactionContext, SnapshotJournal) across foundation/fluid/**, content/fluids/**, content/kinetics/**, content/processing/**, and compat/jade/**.
+- SmartMultiFluidTank: extends CreateFluidTank implements SharedCapacityFluidHandler with dedicated SnapshotJournal<FluidStack[]> and effectively-final lambda key in serialization.
+- PowderSnowFluid / PowderSnowFluidType / PowderSnowBucketFluidHandler: removed FluidType/IClientFluidTypeExtensions; unified BaseFlowingFluid + ItemAccessResourceHandler.
+- CopperBucketItem / CopperBucketColor / CopperBucketSpriteSource / CopperBucketModel: ItemAccess + Transaction + ItemTintSource + SpriteSource MapCodec + placeholder model.
+- AbstractMultiFluidTankBlock: dropped DeferredSoundType; uses FluidTankBlock.SILENCED_METAL + getSounds() -> CreateSoundHelper.SILENCED_METAL_TANK.
+- Block lifecycle: onRemove -> affectNeighborsAfterRemoval, 8-arg updateShape, 4-arg getCloneItemStack/getAnalogOutputSignal, Orientation neighborChanged, TRY_WITH_EMPTY_HAND, EnumProperty<Direction>, dropped removed Block.CODEC/codec().
+- SnowGolemFreezer*: EntityTypes.SNOW_GOLEM, MatchBlock, ints.ConstantValue, TagValueOutput/Input, Prediction.SERVER_ONLY, typeHolder(), ParticleStatus, LightCoordsUtil.FULL_BRIGHT, RenderTypes.*MovingBlock().
+- CoolingCompactingRecipe / CoolingMixingRecipe: updated getSerializer() signature.
+- BulkCoolingFanProcessingType / FillingRecipeTransfer: ServerLevel.recipeAccess(), int DustParticleOptions.
+- Jade 26.4.1 compat: FluidView.Data, LayoutElement/Element/JadeUI.smallItem, removed usePickedResult.
+- Verified compat/createdragonsplus and compat/createenchantmentindustry against Create-Suite-26.4.jar.
+
+6. Logistics & APIs (fl-logistics)
+- Migrated 33+ files across content/logistics/**, api/packager/**, api/factorygauge/**, datacomponent/** to Transfer API (CreateFluidTank, CreateItemStackHandler, ResourceHandler, SnapshotJournal), affectNeighborsAfterRemoval, CompoundTag get*Or, CreateSuperByteBuffer, ItemStackRenderState + SubmitNodeCollector, FluidPackageRenderState.
+- CopperFrogportScreen / ResourceFactoryGaugeScreen: CreateAbstractSimiScreen, Matrix3x2fStack, 0xFF alpha, SDL3 mouse, gui.setScreen(null), SoundEvents.UI_BUTTON_CLICK Holder.
+- FluidProxyModelPack: implements PackResources directly with getMetadataSection.
+- FluidPackageClientRendering: ResourceKey<EntityRendererProvider<?>> registration helper.
+- FluidProxyRegistry / FluidPackagePlacementHelper / FluidPackageResourceType: FluidTags.WATER/LAVA, FlowingFluid.getSource().getType() / getFlowing(8).getType(), EnvironmentAttributes.WATER_EVAPORATES.
+- PotatoServer*: dropped removed CODEC/codec(), getDoubleOr, CreateLang.builder().forGoggles, ChunkPos.pack(), getDefaultClockTime().
+- Verified CC:Tweaked 1.122.0 compat in CopperFrogport/FluidPackager/FluidRepackager BEs.
+
+7. Client, Equipment, Schematics, GUI, Render, JEI & Ponder (fl-equip-client + coordinator)
+- FluidLogisticsClient.java: RegisterHudLayersEvent, RegisterEvent on ClientRegistries.{PARTICLE_PROVIDER,SPRITE_SOURCE_TYPE,ITEM_TINT_SOURCE_TYPE,ENTITY_RENDERER} (with typed EntityRendererProvider<PackageEntity>), ModelEvent.RegisterStandalone, RenderLevelStageEvent.AfterTranslucentParticles, gameRenderer.mainCamera().position(), MultiBufferSource.wrap(buffer).
+- FluidLogisticsCreativeBanner.java: ScreenEvent.Render.Foreground, GuiPipeline.TEXTURED, getLeftPos()/getTopPos(), graphics.text.
+- FluidLogisticsGuiTextures.java & FluidSlotAmountRenderer.java: getId(), removed RenderSystem.enableBlend(), GuiPipeline.TEXTURED 10-arg blit.
+- LogisticsFluidUnitKey.java & HandPointerThresholdSwitchScreen.java: removed all GLFW imports; InputConstants.KEY_Q/KEY_RETURN/KEY_NUMPADENTER, InputConstants.Type.KEYBOARD, KeyEvent, MouseButtonEvent (SDL3), CreateAbstractSimiScreen.
+- Split MechanicalFluidGunStreamParticleData (server-safe) and MechanicalFluidGunStreamParticle (client SingleQuadParticle).
+- AddressEditFeedback.java & DepotSelectionHandler.java: int DustParticleOptions, getRandom(), 12-arg ServerLevel.sendParticles.
+- HandPointerFilterMenu / HandPointerFilterTarget / HandPointerOpenFilterMenuPacket: IMenuProviderExtension#writeClientSideData + 1-arg openMenu, Prediction.SERVER_ONLY, sendOverlayMessage.
+- Content schematics: FluidSchematicPlan/Printer/Placement/EditScreen/GuiGraphics/Renderer & CopperSchematicannonBE/Renderer/Screen updated to MC 26.4 / Transfer API / CreateSuperByteBuffer / FluidTags / UUIDUtil.CODEC.
+- compat/jei/**: JEI 32.4 IRecipeType/IRecipeHolderType, Matrix3x2fStack, .submit(graphics), dropped removed getResultItem fallback in StockKeeperRecipeTransfer.
+- ponder/** (12 scene files): Transfer API, ItemStack.OPTIONAL_CODEC, EntityTypes.SNOW_GOLEM + EntitySpawnReason.EVENT, net.createmod.ponder.api.client.element.EntityElement, Fluids.WATER/LAVA / .getSource().getType().

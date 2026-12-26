@@ -1,0 +1,24 @@
+CROWNS (crowns 2.2.5) -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Formic API 2.5.1-mc26.4 / Java 25 / Vulkan
+====================================================================================================================
+Deleted:
+- src/main/java/com/rae/crowns/content/nuclear/corium/CoriumFluidType.java (FluidType removed in NF 26.4)
+
+Major modified areas:
+- CROWNS.java, CROWNSLang.java: AddServerReloadListenersEvent with Identifier keys; CreateLangBuilder forGoggles helper.
+- Init classes (BlockInit, FluidInit, ItemInit, EntityInit, CreativeModeTabsInit, DamageSourceInit, CommandsInit,
+  TagsInit, PacketInit, ParticleTypeInit): stripped Registrate datagen calls; NF 26.4 Fluid/Bucket/Entity/Tab/Damage/
+  Permissions/Tag/Packet/ParticleProvider APIs.
+- CoriumFluid.java, SolidCoriumBlock.java, UraniumOreBlock.java: BaseFlowingFluid 2-arg ctor, 4-arg tick,
+  int RGB Dust*ParticleOptions, 0-arg isSolidRender, isClientSide().
+- StateFluidTank.java, CompressorBlock/BlockEntity/Renderer, HeatExchangerBlock/BlockEntity/Renderer,
+  SteamInputBlock/BlockEntity, SteamCollectorBlock/BlockEntity, SteamCurrent.java, SteamFlowData.java,
+  SteamFlowManager.java, TurbineStageBlock/BlockEntity/Renderer:
+  SmartFluidTank/CreateFluidTank (boolean simulate), Capabilities.Fluid.BLOCK, SavedDataType, PacketDistributor,
+  affectNeighborsAfterRemoval, 8-arg updateShape, RenderTypes.*MovingBlock(), CachedBuffers.
+- PhysicsWorldData.java, PhysicsSaveManager.java, UpdateSectionsPacket.java, AbstractMatrixPhysicsSolver.java,
+  FlowLine.java, FlowParticle.java, FlowParticleData.java, DebugRenderer.java, ClientEvents.java,
+  NuclearExplosion.java, AssemblyBlock/BlockEntity, BaseRodContainer.java, RodDriverBlockEntity.java,
+  RodRenderer.java, RodDriverRenderer.java, SoundScape.java, CrownsSoundScapes.java, ThermodynamicsScene.java.
+- Mixins (FluidTankMixin, FluidTransportBehaviourMixin, LangMixin, ServerLevelMixin):
+  Verified against Create-Suite-26.4.jar & MC 26.4.
+- Recipes: data/crowns/recipe/machines/fuel_assembly_{mid,military,natural}.json -> type "neoforge:components".

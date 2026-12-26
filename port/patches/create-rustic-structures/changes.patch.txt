@@ -1,0 +1,1 @@
+Java source unchanged; metadata updated to MC 26.4 / NeoForge 26.4.0.32-beta; 67 NBT generic.* attribute strings renamed.

@@ -1,0 +1,256 @@
+--- a/com/tom/createterminal/behaviour/ContraptionWorld.java
++++ b/com/tom/createterminal/behaviour/ContraptionWorld.java
+@@ -2,14 +2,18 @@
+ 
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.nbt.CompoundTag;
++import net.minecraft.util.ProblemReporter;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
++import net.minecraft.world.level.storage.TagValueInput;
++import net.minecraft.world.level.storage.TagValueOutput;
+ import net.minecraft.world.phys.Vec3;
+ 
+ import com.simibubi.create.content.contraptions.Contraption;
+ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
++import com.tom.createterminal.CreateTerminals;
+ 
+ public class ContraptionWorld {
+ 	private TerminalBehaviour bh;
+@@ -42,14 +46,21 @@
+ 
+ 	public void setBE(BlockEntity be) {
+ 		be.setLevel(context.world);
+-		if (context.blockEntityData != null)
+-			be.loadWithComponents(context.blockEntityData, context.world.registryAccess());
++		if (context.blockEntityData != null) {
++			try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(be.problemPath(), CreateTerminals.LOGGER)) {
++				be.loadWithComponents(TagValueInput.create(reporter, context.world.registryAccess(), context.blockEntityData));
++			}
++		}
+ 		this.be = be;
+ 	}
+ 
+ 	public void saveBE() {
+-		if (!context.world.isClientSide && be != null) {
+-			setNbt(be.saveWithoutMetadata(context.world.registryAccess()));
++		if (!context.world.isClientSide() && be != null) {
++			try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(be.problemPath(), CreateTerminals.LOGGER)) {
++				TagValueOutput output = TagValueOutput.createWithContext(reporter, context.world.registryAccess());
++				be.saveWithoutMetadata(output);
++				setNbt(output.buildResult());
++			}
+ 		}
+ 	}
+ 
+
+--- a/com/tom/createterminal/behaviour/TerminalInteraction.java
++++ b/com/tom/createterminal/behaviour/TerminalInteraction.java
+@@ -22,7 +22,7 @@
+ 
+ 	@Override
+ 	public boolean handlePlayerInteraction(Player player, InteractionHand activeHand, BlockPos localPos, AbstractContraptionEntity contraptionEntity) {
+-		if (player.level().isClientSide)return true;
++		if (player.level().isClientSide())return true;
+ 		MutablePair<StructureBlockInfo, MovementContext> actor = contraptionEntity.getContraption().getActorAt(localPos);
+ 		if (actor != null && actor.right != null) {
+ 			ITerminal term = behaviour.getInstanceFrom(actor.right);
+
+--- a/com/tom/createterminal/client/CCTPonderPlugin.java
++++ b/com/tom/createterminal/client/CCTPonderPlugin.java
+@@ -1,8 +1,8 @@
+ package com.tom.createterminal.client;
+ 
+-import net.createmod.ponder.api.registration.PonderPlugin;
+-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.ponder.api.client.registration.PonderPlugin;
++import net.createmod.ponder.api.client.registration.PonderSceneRegistrationHelper;
++import net.minecraft.resources.Identifier;
+ 
+ import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
+ 
+@@ -18,7 +18,7 @@
+ 	}
+ 
+ 	@Override
+-	public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
++	public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
+ 		PonderSceneRegistrationHelper<GameObject<?>> HELPER = helper.withKeyFunction(GameObject::getId);
+ 
+ 		HELPER.forComponents(Content.terminal, Content.craftingTerminal)
+
+--- a/com/tom/createterminal/client/ClientRegistration.java
++++ b/com/tom/createterminal/client/ClientRegistration.java
+@@ -1,6 +1,6 @@
+ package com.tom.createterminal.client;
+ 
+-import net.createmod.ponder.foundation.PonderIndex;
++import net.createmod.ponder.api.client.PonderIndex;
+ 
+ public class ClientRegistration {
+ 
+
+--- a/com/tom/createterminal/client/PonderScenes.java
++++ b/com/tom/createterminal/client/PonderScenes.java
+@@ -1,9 +1,9 @@
+ package com.tom.createterminal.client;
+ 
+-import net.createmod.ponder.api.element.ElementLink;
+-import net.createmod.ponder.api.element.WorldSectionElement;
+-import net.createmod.ponder.api.scene.SceneBuilder;
+-import net.createmod.ponder.api.scene.SceneBuildingUtil;
++import net.createmod.ponder.api.client.element.ElementLink;
++import net.createmod.ponder.api.client.element.WorldSectionElement;
++import net.createmod.ponder.api.client.scene.SceneBuilder;
++import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ 
+
+--- a/com/tom/createterminal/data/DataGenerators.java
++++ b/com/tom/createterminal/data/DataGenerators.java
+@@ -1,31 +0,0 @@
+-package com.tom.createterminal.data;
+-
+-import java.util.function.BiConsumer;
+-
+-import net.createmod.ponder.foundation.PonderIndex;
+-import net.minecraft.data.DataGenerator;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.data.event.GatherDataEvent;
+-
+-import com.simibubi.create.Create;
+-import com.tterrag.registrate.providers.ProviderType;
+-
+-import com.tom.createterminal.CreateTerminals;
+-import com.tom.createterminal.client.ClientRegistration;
+-
+-@EventBusSubscriber(modid = CreateTerminals.MODID, bus = EventBusSubscriber.Bus.MOD)
+-public class DataGenerators {
+-
+-	@SubscribeEvent
+-	public static void gatherData(GatherDataEvent event) {
+-		DataGenerator generator = event.getGenerator();
+-		if(event.includeClient()) {
+-			ClientRegistration.register();
+-			CreateTerminals.registrate().addDataGenerator(ProviderType.LANG, provider -> {
+-				BiConsumer<String, String> langConsumer = provider::add;
+-				PonderIndex.getLangAccess().provideLang(Create.ID, langConsumer);
+-			});
+-		}
+-	}
+-}
+
+--- a/com/tom/createterminal/menu/ITerminal.java
++++ b/com/tom/createterminal/menu/ITerminal.java
+@@ -5,13 +5,13 @@
+ import java.util.function.Function;
+ import java.util.stream.Collectors;
+ 
+-import net.minecraft.util.Mth;
+ import net.minecraft.world.MenuProvider;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.Level;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.ItemHandlerHelper;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
+ 
+ import com.tom.createterminal.behaviour.ContraptionWorld;
+ import com.tom.createterminal.mixin.CraftingTerminalBlockEntityAccessor;
+@@ -45,7 +45,7 @@
+ 		public default void updateServer() {
+ 			StorageTerminalBlockEntityAccessor ac = (StorageTerminalBlockEntityAccessor) this;
+ 			if(ac.isUpdateItems()) {
+-				IItemHandler itemHandler = getContraption().getContraption().getStorage().getAllItems();
++				ResourceHandler<ItemResource> itemHandler = getContraption().getContraption().getStorage().getAllItems();
+ 				IInventoryChangeTracker tr = WorldStates.getTracker(itemHandler);
+ 				long ct = tr.getChangeTracker(getLevel0());
+ 				if (ac.getChangeTracker() != ct) {
+@@ -61,12 +61,13 @@
+ 						items.replaceAll((k, v) -> new TerminalItemStack(v));
+ 					}
+ 					ac.setItems(items);
+-					ac.setSlotCount(Mth.clamp(itemHandler.getSlots(), 0, Short.MAX_VALUE));
++					int slots = itemHandler.size();
++					ac.setSlotCount(Math.clamp(slots, 0, Short.MAX_VALUE));
+ 					int empty = 0;
+-					for(int i = 0;i<itemHandler.getSlots();i++) {
+-						if(itemHandler.getStackInSlot(i).isEmpty())empty++;
++					for(int i = 0; i < slots; i++) {
++						if(itemHandler.getResource(i).isEmpty() || itemHandler.getAmountAsInt(i) <= 0) empty++;
+ 					}
+-					ac.setFreeCount(Mth.clamp(empty, 0, Short.MAX_VALUE));
++					ac.setFreeCount(Math.clamp(empty, 0, Short.MAX_VALUE));
+ 					ac.setChangeCount(getChangeCount() + 1);
+ 				}
+ 				ac.setUpdateItems(false);
+@@ -80,21 +81,27 @@
+ 
+ 		@Override
+ 		default StoredItemStack pullStack(StoredItemStack stack, long max) {
+-			IItemHandler itemHandler = getContraption().getContraption().getStorage().getAllItems();
++			ResourceHandler<ItemResource> itemHandler = getContraption().getContraption().getStorage().getAllItems();
+ 			if(stack != null && itemHandler != null && max > 0) {
+ 				ItemStack st = stack.getStack();
++				if (st.isEmpty()) return null;
++				ItemResource res = ItemResource.of(st);
+ 				StoredItemStack ret = null;
+-				for (int i = itemHandler.getSlots() - 1; i >= 0; i--) {
+-					ItemStack s = itemHandler.getStackInSlot(i);
+-					if(ItemStack.isSameItemSameComponents(s, st)) {
+-						ItemStack pulled = itemHandler.extractItem(i, (int) max, false);
+-						if(!pulled.isEmpty()) {
+-							if(ret == null)ret = new StoredItemStack(pulled);
+-							else ret.grow(pulled.getCount());
+-							max -= pulled.getCount();
+-							if(max < 1)break;
++				try (Transaction tx = Transaction.openRoot()) {
++					int slots = itemHandler.size();
++					for (int i = slots - 1; i >= 0; i--) {
++						ItemResource slotRes = itemHandler.getResource(i);
++						if (!slotRes.isEmpty() && slotRes.equals(res)) {
++							int extracted = itemHandler.extract(i, res, (int) Math.min(max, Integer.MAX_VALUE), tx);
++							if (extracted > 0) {
++								if (ret == null) ret = new StoredItemStack(res.toStack(extracted));
++								else ret.grow(extracted);
++								max -= extracted;
++								if (max < 1) break;
++							}
+ 						}
+ 					}
++					if (ret != null) tx.commit();
+ 				}
+ 				return ret;
+ 			}
+@@ -103,13 +110,19 @@
+ 
+ 		@Override
+ 		default StoredItemStack pushStack(StoredItemStack stack) {
+-			IItemHandler itemHandler = getContraption().getContraption().getStorage().getAllItems();
++			ResourceHandler<ItemResource> itemHandler = getContraption().getContraption().getStorage().getAllItems();
+ 			if(stack != null && itemHandler != null) {
+-				ItemStack is = ItemHandlerHelper.insertItemStacked(itemHandler, stack.getActualStack(), false);
+-				if(is.isEmpty())return null;
+-				else {
+-					return new StoredItemStack(is);
++				ItemStack actual = stack.getActualStack();
++				if (actual.isEmpty()) return null;
++				ItemResource res = ItemResource.of(actual);
++				int remaining = actual.getCount();
++				try (Transaction tx = Transaction.openRoot()) {
++					int inserted = itemHandler.insert(res, remaining, tx);
++					remaining -= inserted;
++					if (inserted > 0) tx.commit();
+ 				}
++				if (remaining <= 0) return null;
++				return new StoredItemStack(res.toStack(remaining));
+ 			}
+ 			return stack;
+ 		}

@@ -1,0 +1,14 @@
+=== create-structures-overhaul 1.3.1 -> 1.3.1-mc26.4 ===
+- META-INF/neoforge.mods.toml: loaderVersion [4,)->[13,), neoforge [21.1.176,)->[26.4.0-beta,), minecraft [1.21.1]->[26.4,26.5)
+- pack.mcmeta: pack_format 48 -> min_format 104, max_format 129
+- net.denmoth.createstructuresoverhaul.CreateStructuresOverhaulMod:
+  - Replaced removed net.minecraft.util.Tuple<Runnable, Integer> with private static final class WorkEntry (Runnable action; int ticksRemaining)
+  - Compiled with javac --release 25 (bytecode major 69)
+- data/create_structures_overhaul/structure/*.nbt (UTF-8 length-prefixed NBT TAG_String patching):
+  - minecraft:chain -> minecraft:iron_chain (dark_spooky_house 1x, greenhouse 1x, miner_hut 1x)
+  - minecraft:generic.movement_speed -> minecraft:movement_speed (miner_hut 1x, post 29x, spooky_house2 3x, storage 4x)
+  - minecraft:generic.knockback_resistance -> minecraft:knockback_resistance (spooky_house2 2x, storage 4x)
+  - minecraft:generic.follow_range -> minecraft:follow_range (spooky_house2 3x, storage 4x)
+  - minecraft:zombie.spawn_reinforcements -> minecraft:spawn_reinforcements (spooky_house2 2x, storage 4x)
+  - forge:entity_gravity -> minecraft:gravity (miner_hut 1x, post 29x, spooky_house2 3x, storage 4x)
+  - forge:step_height_addition -> minecraft:step_height (miner_hut 1x, post 29x, spooky_house2 3x, storage 4x)

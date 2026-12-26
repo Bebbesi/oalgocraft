@@ -1,0 +1,89 @@
+Create: Aeroworks 1.5.0 -> MC 26.4 / NeoForge 26.4.0.32-beta / Vulkan / Java 25
+Source: i:\Desktop\oalgo 25.12.2026\sources\create-aeroworks\decompiled\ (157 Java files)
+Work dir: i:\Desktop\oalgo 25.12.2026\work\aero-bb-create-aeroworks\
+Output JAR: i:\Desktop\oalgo 25.12.2026\out\jars\aeroworks-26.4-1.5.0.jar
+Size: 722834 bytes | 640 entries | 213 classes | major=69
+SHA-256: 76660044A238BE01CF187B9085C0EDD7D5A11CBE14DFDF5E3F8BB5EAC6942428
+
+Excluded from compilation/JAR:
+- com/mred231/aeroworks/compat/drivebysable/**
+- com/mred231/aeroworks/compat/drivebywire/**
+- com/mred231/aeroworks/compat/ChannelPublishDiff.java
+- com/mred231/aeroworks/foundation/mixin/compat/drivebysable/**
+- com/mred231/aeroworks/foundation/mixin/compat/drivebywire/**
+- com/mred231/aeroworks/foundation/data/**
+- com/mred231/aeroworks/AeroworksShaders.java
+- aeroworks-drivebysable.mixins.json
+- aeroworks-drivebywire.mixins.json
+- assets/aeroworks/shaders/**
+- .cache/**, .decompiled_ok
+
+Key source changes (bulk + targeted):
+1. Bulk remaps (76+ Java files):
+   - ResourceLocation -> Identifier
+   - GuiGraphics -> GuiGraphicsExtractor
+   - RenderType -> rendertype.RenderType + RenderTypes.{cutoutMovingBlock,translucentMovingBlock,lines}
+   - BakedQuad -> model.geometry.BakedQuad
+   - BlockAndTintGetter -> renderer.block.BlockAndTintGetter
+   - ModelData/ModelProperty -> neoforge.model.data.*
+   - DirectionProperty -> EnumProperty<Direction>
+   - ItemInteractionResult / InteractionResultHolder -> InteractionResult
+   - Level.isClientSide -> isClientSide()
+   - Mth.clamp -> Math.clamp
+   - Catnip/Ponder .api./.api.client./.impl.client. splits
+   - CompoundTag getInt/getFloat/getDouble/getByte/getBoolean/getString/getCompound/getList -> *Or / getCompoundOrEmpty / getListOrEmpty / keySet()
+   - BlockEntity.DataComponentInput -> core.component.DataComponentGetter
+   - PoseStack.mulPose(Quaternionf/Axis) -> PoseStack.rotate(...)
+   - PacketDistributor.sendToServer -> ClientPacketDistributor.sendToServer (1-arg)
+   - Player.displayClientMessage(msg, true) -> sendOverlayMessage(msg)
+   - Inventory.placeItemBackInInventory(s) -> placeItemBackInInventory(s, Prediction.SERVER_ONLY)
+   - ItemStackHandler -> com.simibubi.create.foundation.transfer.CreateItemStackHandler
+   - SoundType / getSoundType() -> BlockSoundSet / getSounds(level).placeSound()
+   - Minecraft.getInstance().screen / setScreen -> gui.screen() / gui.setScreen(...)
+   - Minecraft.getInstance().getTimer() -> getDeltaTracker()
+   - InputConstants.Type.KEYSYM -> Type.KEYBOARD
+
+2. Rewritten/targeted files:
+   - Aeroworks.java: removed AeroworksDatagen reg; Type.COMMON -> Type.LOCAL; FMLEnvironment.dist -> getDist()
+   - Config.java: fixed Vineflower-hoisted BUILDER.push/pop section ordering
+   - AeroworksClient.java: RegisterHudLayersEvent/VanillaHudLayers; ConfigurationScreen; typed SimpleBlockEntityVisualizer; dropped RegisterShadersEvent, RegisterColorHandlersEvent.Item, IClientItemExtensions.getCustomRenderer, ModifyBakingResult
+   - AeroworksBlockEntityTypes.java: typed validBlocks(...) varargs for Registrate 1.6.0
+   - AeroworksKeys.java: KeyMapping.Category + Type.KEYBOARD
+   - AeroworksRecipeSerializers.java, ResetModuleRecipe.java, TransformModuleRecipe.java: MC 26.4 RecipeSerializer/CustomRecipe/ShapelessRecipe.{MAP_CODEC,STREAM_CODEC,SERIALIZER}
+   - GamepadInput.java: zero-GLFW no-op stub (SDL3)
+   - AnalogCapture.java: InputConstants.grabMouse/releaseMouse
+   - AnalogCaptureOverlay.java, ConsoleHudOverlay.java: HudLayer, nextStratum, outline, centeredText, 0xFF alpha text colors
+   - AeroworksGuiTextures.java, AeroworksIcons.java: GuiPipeline.TEXTURED
+   - HoverTintIconButton.java: replaced graphics.setColor with tinted fill overlay
+   - MechanicalServoDialWidget.java: segmented GuiGraphicsExtractor ring (no GL shader), InputConstants.isKeyDown, MouseButtonEvent.isLeftMouse()
+   - MechanicalServoScreen.java: extends CreateAbstractSimiScreen, GuiPipeline.TEXTURED, g.text(0xFF), scaled g.item preview
+   - ConsoleScreen.java, ModuleConfigScreen.java, ModuleScreen.java: extractRenderState, g.text(0xFF), g.item, setTooltipForNextFrame, KeyEvent/MouseButtonEvent
+   - ConsoleRenderer.java, GyroscopeRenderer.java, JoystickRenderer.java, MechanicalServoRenderer.java, StepperServoRenderer.java: Create-Suite SafeBlockEntityRenderer + CachedBuffers + MultiBufferSource + TransformStack + RenderTypes.cutoutMovingBlock()
+   - ConsoleItemRenderer.java, ModuleItemRenderer.java: Create-Suite CachedBuffers + MultiBufferSource + TransformStack
+   - ModulePartRender.java: TransformStack + fixed Vineflower duplicate `value` local
+   - ModulePartials.java: BlockStateModel/BlockStateModelPart/BakedQuad.position(int)
+   - DeskSkin.java: ItemStack.CODEC + NbtOps.INSTANCE
+   - DeskSkinModel.java: DelegateBlockStateModel wrapper
+   - ConsoleDeskOutlineRenderer.java: ExtractBlockOutlineRenderStateEvent#addCustomRenderer + setLineWidth(1.0F)
+   - SocketPlacementClient.java: stubbed legacy BufferSource.endBatch ghost preview (Outliner retained)
+   - ConsoleControlClient.java: removed CableHubCompat, ClientInput/Input.EMPTY, RenderHudLayerEvent.Pre/VanillaHudLayers.CROSSHAIR
+   - ConsoleBlockEntity.java: UUID/BlockPos NBT via putString/putIntArray, DataComponentGetter, removeComponentsFromTag(ValueOutput)
+   - JoystickBlockEntity.java: DataComponentGetter, no-op legacy 1.21.1 NBT migration
+   - ConsoleBlock.java, CopycatConsoleDeskBlock.java: BlockSoundSet, affectNeighborsAfterRemoval, Direction.getApproximateNearest, getCloneItemStack(..., boolean)
+   - C2SOpenModuleMenu.java, C2SOpenHeldModuleMenu.java: IMenuProviderExtension#writeClientSideData
+   - ControlSummaryTooltip.java: InputConstants shift check, Language.getInstance().has, BuiltInRegistries.ITEM.getValue
+   - MechanicalServoBlock.java: replaced CatnipServices with level.isClientSide()
+   - Submodules.java: explicit LinkedHashMap lambda for StreamCodec.map
+   - SubLevelPoseClient.java: PoseStack.rotate(Quaternionf)
+   - AnimateConsoleChannelInstruction.java, AnimateServoInstruction.java: scene.getLevel()
+   - ConsoleScenes.java, ServoScenes.java: api.math.Pointing, RedstoneWireBlock
+   - GameRendererMixin.java: @Mixin(Minecraft.class) pick(F)V
+   - KeyboardHandlerMixin.java: keyPress(JILnet/minecraft/client/input/KeyEvent;)V
+   - MouseHandlerMixin.java: onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V
+
+3. Resource normalization:
+   - pack.mcmeta: min_format [104, 0], max_format [129, 0]
+   - META-INF/neoforge.mods.toml: loaderVersion [13,), neoforge [26.4.0-beta,), minecraft [26.4,26.5), sable [2.0.0,)
+   - aeroworks.mixins.json & aeroworks-simulated.mixins.json: JAVA_25, no refmap
+   - Generated 42 assets/aeroworks/items/*.json (incl. constant tint on stepper_servo.json)
+   - Flattened 51 data/aeroworks/recipe/*.json ingredients to string format

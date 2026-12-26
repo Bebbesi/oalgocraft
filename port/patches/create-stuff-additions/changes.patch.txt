@@ -1,0 +1,41 @@
+Create Stuff 'N Additions (create_sa) 2.1.5a-mc26.4 port summary patch log
+Target: MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Java 25 (--release 25, major 69) / Vulkan / SDL3
+Source work dir: work/create-L1-create-stuff-additions/
+Output JAR: out/jars/create_sa-2.1.5a-mc26.4.jar (205 classes, 987,999 bytes, SHA-256 8b5224acd9b6f37cf44bf502fda12b764c88410f10f498806167f8eb7d060345)
+
+Modified / Replaced Files:
+- gradle.properties: mod_version=2.1.5a-mc26.4, mod_group=net.furtitwo.createstuffadditions
+- src/main/resources/META-INF/neoforge.mods.toml: modId=create_sa, version=2.1.5a-mc26.4, displayName=Create Stuff 'N Additions, [[mixins]] mixins.create_sa.json, deps neoforge/minecraft/create/optional curios
+- src/main/resources/mixins.create_sa.json: compatibilityLevel=JAVA_25, AbstractClientPlayerMixin moved to "client"
+- src/main/resources/META-INF/jarjar/*: removed stale 1.21.1 sable-companion-common-1.21.1-1.6.0.jar
+- src/main/resources/assets/create_sa/equipment/{brass,copper,zinc,slime,invisible}.json: added MC 26.4 equipment defs + textures/entity/equipment/{humanoid,humanoid_leggings}/*.png
+- compat/sable/SubLevels.java: replaced with plain vanilla no-op stub (zero dev.ryanhcode.sable refs)
+- CreateSaMod.java: removed net.minecraft.util.Tuple, RegistryFriendlyByteBuf network registry
+- init/CreateSaModBlocks.java, block/BrassCubeBlock.java: registerBlock + BlockSoundSets.METAL + MC 26.4 Block overrides
+- init/CreateSaModItems.java: registerItem / registerSimpleItem / registerSimpleBlockItem for all 83 items (sets Item.Properties.setId)
+- init/CreateSaModEntities.java: ResourceKey<EntityType<?>> + Capabilities.Item.ENTITY
+- init/CreateSaModKeyMappings.java: removed org.lwjgl.glfw.GLFW -> InputConstants + KeyMapping.Category + gui.screen() + ClientPacketDistributor
+- init/CreateSaModTabs.java: EnchantmentHelper.createBook(...)
+- init/CreateSaModEntityRenderers.java, init/CreateSaModScreens.java, init/CreateSaModParticles.java, client/CreateSaClient.java: DependentDeferredRegister on client modEventBus
+- init/ModCapabilities.java: Capabilities.Fluid.ITEM + ItemAccess
+- item/CustomFluidHandlerItemStack.java, fuel/FuelStorage.java, fuel/FuelableItem.java, fuel/FuelRefuel.java: ItemAccessResourceHandler<FluidResource> + TankView + empty guards + burnTime fallback
+- item/armor/{CSAArmorMaterials,CSAArmorItem,FuelableChestplateItem,ExoskeletonItem,JetpackItem,AnimatedArmorTextures,ChestplateTooltip}.java: MC 26.4 ArmorMaterial/ArmorType + server-safe ChestplateTooltip
+- item/tool/{CSAToolTier,CSATools}.java: MC 26.4 ToolMaterial + Item.Properties tool methods
+- item/{Andesite,Brass,Copper,Netherite}{Jetpack,Exoskeleton}Item.java, CuriosJetpackItem.java: properties ctor + MC 26.4 APIs
+- item/{BlockPicker,BrassDroneItem,Chains,CopperMagnet,CreativeFillingTank,DroneController,Flamethrower,GrapplinWhisk,HeapOfExperience,PortableDrill}Item.java, item/tank/FluidTankItem.java, item/ShiftTooltip.java: properties ctor + server-safe ShiftTooltip + MC 26.4 Item overrides (removed client imports from common items)
+- entity/{Drill,Fan,Magnet,Vault}ModuleEntity.java: ItemStacksResourceHandler + ValueInput/ValueOutput + hurtServer + dropEquipment(ServerLevel) + spawnAtLocation(ServerLevel, ItemStack) + IMenuProviderExtension#writeClientSideData
+- entity/{BrassCubeR,BrassDrone,FlamethrowerPr,FlamethrowerPr2,LiftedBlock}Entity.java: hurtServer, canBeCollidedWith, getBreedOffspring, isInGround, ValueInput/ValueOutput, removed EntityDataSerializers.COMPOUND_TAG
+- world/inventory/{BrassDroneGUI,VaultModuleGUI}Menu.java: ResourceHandler<ItemResource> + ResourceHandlerSlot + Slot.Section + Prediction.SERVER_ONLY
+- client/gui/{BrassDroneGUI,VaultModuleGUI}Screen.java: GuiGraphicsExtractor + GuiPipeline.TEXTURED + 0xFF alpha colors + KeyEvent (no RenderSystem/GL)
+- client/model/Model*.java (17 classes): EntityModel<EntityRenderState> + super(root) + setupAnim(EntityRenderState)
+- client/renderer/entity/*.java (7 classes): render-state MobRenderer/HumanoidMobRenderer
+- client/renderer/item/*.java (4 classes): FuelStorage.handler + Math.clamp + PoseStack.rotate + no ItemRenderer
+- client/equipment/{ArmorModelCache,ChestplateVisual,ChestplateVisuals,FuelableChestplateLayer,PartialBuffers,SteamBarDecorator}.java: MC 26.4 SubmitNodeCollector/RenderLayer/HumanoidRenderState/IItemDecorator/GuiPipeline.DEFAULT
+- client/{BulkInsertClient,GrapplinArmPose,GrapplinChainRenderer}.java: ClientPacketDistributor, render-state IArmPoseTransformer, Vulkan-safe stub
+- client/particle/{SteamCloud,WaterCloud}Particle.java: SingleQuadParticle + Layer.TRANSLUCENT + RandomSource
+- events/ClientEvents.java: RenderArmEvent + SubmitNodeCollector + RenderTypes + IClientItemExtensions
+- compat/curios/{CuriosCompat,CuriosClientCompat}.java: Curios-Suite-26.4 API
+- logic/** (armor, control, drone, event, gadget, tank, tool): Optional<T> CompoundTag getters, SwingAnimation, Prediction, SoundEvents, ServerLevel.recipeAccess(), GameRules.MOB_GRIEFING, BubbleColumnUpParticleOptions.HALF_POP, ResourceHandler
+- network/CreateSaModVariables.java: SavedDataType + CompoundTag.CODEC
+- mixins/{NetheriteFireImune,AbstractClientPlayer}Mixin.java: Optional<Boolean>.orElse(false), PlayerSkin ClientAsset.ResourceTexture + GameProfile.name()
+- Mechanical sweep across 69 files: Nullable -> jspecify, removed @NotNull, catnip.api.client.render, EntitySpawnReason, ItemUseAnimation, arrow package move, @EventBusSubscriber(modid="create_sa"), BuiltInRegistries.*.getValue

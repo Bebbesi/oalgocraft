@@ -1,0 +1,11 @@
+# mifa (More Industrial Foregoing Addons) (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25)
+- Source: `sources/mifa/repo` + `mifa-neoforge-1.21.x-2.1.0.jar`
+- Output: `out/jars/mifa-2.1.0-mc26.4.jar` (26 classes, max_major=69, 0 errors, 0 warnings, 0 link problems)
+- Aligned with live `Titanium-Suite-26.4.jar` (`titanium 4.0.19`, `industrialforegoing 26.4-3.7`).
+- Changes:
+  - Rebuilt with Gradle 9.9.4 + MDG 2.0.150 + NeoForge 26.4.0.32-beta + `--release 25` (bytecode major 69).
+  - Updated `ResourceLocation` -> `Identifier` in `ItemRegistry` and `TagRegistry`.
+  - Removed 1.21 datagen provider hooks from runtime `MoreIndustrialForegoingAddons` and cleared `registerRecipe` overrides (all 22 generated recipes shipped as MC 26.4 JSON).
+  - Converted all 22 recipe JSONs: `neoforge:item_exists` -> `neoforge:registered`, `inputFluid.fluid` -> `inputFluid.ingredient`, object ingredients -> flat strings (`"item"` / `"#tag"`), smithing `addition`/`base`/`template` -> flat strings. Preserved `titanium:augments` component outputs.
+  - Added MC 26.4 `assets/mifa/items/*.json` item definitions for all 19 items.
+  - Updated `pack.mcmeta` (`pack_format: 104`, `min_format: 84`, `max_format: 129`) and `META-INF/neoforge.mods.toml`.

@@ -1,0 +1,602 @@
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\broadcast_connect_tool.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\broadcast_connect_tool.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:broadcast_connect_tool"
++        "recipes": [
++          "appliedsoul:broadcast_connect_tool"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:broadcast_connect_tool"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\range_card.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\range_card.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:range_card"
++        "recipes": [
++          "appliedsoul:range_card"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:range_card"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_broadcast.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_broadcast.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_broadcast"
++        "recipes": [
++          "appliedsoul:soul_broadcast"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_broadcast"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_cell_housing.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_cell_housing.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_cell_housing"
++        "recipes": [
++          "appliedsoul:soul_cell_housing"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_cell_housing"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_collector.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_collector.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_collector"
++        "recipes": [
++          "appliedsoul:soul_collector"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_collector"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_16k.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_16k.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_16k"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_16k"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_storage_cell_16k"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_16k_storage.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_16k_storage.json
+@@ -23,7 +23,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_16k_storage"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_16k_storage"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -40,4 +42,4 @@
+       "appliedsoul:soul_storage_cell_16k_storage"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_1k.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_1k.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_1k"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_1k"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_storage_cell_1k"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_1k_storage.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_1k_storage.json
+@@ -23,7 +23,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_1k_storage"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_1k_storage"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -40,4 +42,4 @@
+       "appliedsoul:soul_storage_cell_1k_storage"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_256k.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_256k.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_256k"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_256k"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_storage_cell_256k"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_256k_storage.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_256k_storage.json
+@@ -23,7 +23,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_256k_storage"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_256k_storage"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -40,4 +42,4 @@
+       "appliedsoul:soul_storage_cell_256k_storage"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_4k.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_4k.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_4k"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_4k"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_storage_cell_4k"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_4k_storage.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_4k_storage.json
+@@ -23,7 +23,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_4k_storage"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_4k_storage"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -40,4 +42,4 @@
+       "appliedsoul:soul_storage_cell_4k_storage"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_64k.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_64k.json
+@@ -13,7 +13,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_64k"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_64k"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +31,4 @@
+       "appliedsoul:soul_storage_cell_64k"
+     ]
+   }
+-}+}
+--- a/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_64k_storage.json
++++ b/generated\resources\data\appliedsoul\advancement\recipes\misc\soul_storage_cell_64k_storage.json
+@@ -23,7 +23,9 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "appliedsoul:soul_storage_cell_64k_storage"
++        "recipes": [
++          "appliedsoul:soul_storage_cell_64k_storage"
++        ]
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -40,4 +42,4 @@
+       "appliedsoul:soul_storage_cell_64k_storage"
+     ]
+   }
+-}+}
+--- a/main\java\net\yxiao233\appliedsoul\AppliedSoul.java
++++ b/main\java\net\yxiao233\appliedsoul\AppliedSoul.java
+@@ -21,9 +21,10 @@
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ import net.neoforged.neoforge.common.tooltip.TooltipLocation;
+-import net.neoforged.neoforge.data.event.GatherDataEvent;
+ import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
+ import net.yxiao233.appliedsoul.client.screen.SoulBroadcastScreen;
+ import net.yxiao233.appliedsoul.client.screen.SoulCollectorScreen;
+@@ -33,7 +34,6 @@
+ import net.yxiao233.appliedsoul.common.me.strategy.SoulStorageExportStrategy;
+ import net.yxiao233.appliedsoul.common.me.strategy.SoulStorageImportStrategy;
+ import net.yxiao233.appliedsoul.common.registry.*;
+-import net.yxiao233.appliedsoul.data.*;
+ 
+ @Mod(AppliedSoul.MODID)
+ public class AppliedSoul extends ModuleController {
+@@ -85,27 +85,20 @@
+     protected void initModules() {
+     }
+ 
+-    @Override
+-    public void addDataProvider(GatherDataEvent event) {
+-        super.addDataProvider(event);
+-        event.createProvider(ModRecipeProvider.Runner::new);
+-        if (event instanceof GatherDataEvent.Client) {
+-            event.createProvider(ModItemModelProvider::new);
+-        }
+-        event.createProvider(SoulLootTablesProvider::create);
+-        event.createProvider(SoulBlockTagProvider::new);
+-    }
+-
+     @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
+     public static class ClientModEvents {
+         @SubscribeEvent
+-        public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+-            registerMenu(event,SoulIds.SOUL_COLLECTOR,SoulMenus.SOUL_COLLECTOR.get(),SoulCollectorScreen::new);
+-            registerMenu(event,SoulIds.SOUL_BROADCAST,SoulMenus.SOUL_BROADCAST.get(), SoulBroadcastScreen::new);
++        public static void onRegisterMenuScreens(RegisterEvent event) {
++            event.register(ClientRegistries.MENU_SCREEN, helper -> {
++                InitScreens.ScreenRegistrar registrar = (menuType, constructor) ->
++                        helper.register(BuiltInRegistries.MENU.getKey(menuType), constructor);
++                registerMenu(registrar, SoulIds.SOUL_COLLECTOR, SoulMenus.SOUL_COLLECTOR.get(), SoulCollectorScreen::new);
++                registerMenu(registrar, SoulIds.SOUL_BROADCAST, SoulMenus.SOUL_BROADCAST.get(), SoulBroadcastScreen::new);
++            });
+         }
+ 
+-        private static <M extends AEBaseMenu, U extends AEBaseScreen<M>> void registerMenu(RegisterMenuScreensEvent event, EntryIds entry, MenuType<M> type, InitScreens.StyledScreenFactory<M, U> factory){
+-            InitScreens.register(event,type,factory,"/screens/" + entry.getShortId() + ".json");
++        private static <M extends AEBaseMenu, U extends AEBaseScreen<M>> void registerMenu(InitScreens.ScreenRegistrar registrar, EntryIds entry, MenuType<M> type, InitScreens.StyledScreenFactory<M, U> factory) {
++            InitScreens.register(registrar, type, factory, "/screens/" + entry.getShortId() + ".json");
+         }
+     }
+ 
+--- a/main\java\net\yxiao233\appliedsoul\client\event\HighlightRendererEvent.java
++++ b/main\java\net\yxiao233\appliedsoul\client\event\HighlightRendererEvent.java
+@@ -5,14 +5,11 @@
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.client.player.LocalPlayer;
+-import net.minecraft.client.renderer.ShapeRenderer;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.util.context.ContextKey;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.Vec3;
+-import net.minecraft.world.phys.shapes.Shapes;
+-import net.minecraft.world.phys.shapes.VoxelShape;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+@@ -31,7 +28,6 @@
+     private record Highlight(AABB box, int color) {}
+     private static final ContextKey<List<Highlight>> HIGHLIGHTS = new ContextKey<>(AppliedSoul.makeId("highlights"));
+     private static final double MARGIN = 0.012;
+-    private static final VoxelShape OUTLINE = Shapes.box(0, 0, 0, 1 + 2 * MARGIN, 1 + 2 * MARGIN, 1 + 2 * MARGIN);
+ 
+     @SubscribeEvent
+     public static void extract(ExtractLevelRenderStateEvent event) {
+@@ -69,11 +65,8 @@
+             }
+         });
+         collector.order(1).submitCustomGeometry(event.getPoseStack(), SoulRenderTypes.OUTLINE, (pose, buffer) -> {
+-            PoseStack stack = new PoseStack();
+-            stack.last().set(pose);
+             for (var highlight : boxes) {
+-                AABB box = highlight.box;
+-                ShapeRenderer.renderShape(stack, buffer, OUTLINE, box.minX, box.minY, box.minZ, highlight.color, 3);
++                outline(pose, buffer, highlight.box, highlight.color, 3.0f);
+             }
+         });
+     }
+@@ -85,6 +78,12 @@
+             0, 4, 6, 2,  1, 3, 7, 5
+     };
+ 
++    private static final int[][] EDGES = {
++            {0, 1}, {1, 3}, {3, 2}, {2, 0},
++            {4, 5}, {5, 7}, {7, 6}, {6, 4},
++            {0, 4}, {1, 5}, {2, 6}, {3, 7}
++    };
++
+     private static void fill(PoseStack.Pose pose, VertexConsumer buffer, AABB box, int color) {
+         for (int corner : FACES) {
+             float x = (float) ((corner & 1) == 0 ? box.minX : box.maxX);
+@@ -93,4 +92,23 @@
+             buffer.addVertex(pose, x, y, z).setColor(color);
+         }
+     }
++
++    private static void outline(PoseStack.Pose pose, VertexConsumer buffer, AABB box, int color, float lineWidth) {
++        for (int[] edge : EDGES) {
++            int a = edge[0], b = edge[1];
++            float x0 = (float) ((a & 1) == 0 ? box.minX : box.maxX);
++            float y0 = (float) ((a & 2) == 0 ? box.minY : box.maxY);
++            float z0 = (float) ((a & 4) == 0 ? box.minZ : box.maxZ);
++            float x1 = (float) ((b & 1) == 0 ? box.minX : box.maxX);
++            float y1 = (float) ((b & 2) == 0 ? box.minY : box.maxY);
++            float z1 = (float) ((b & 4) == 0 ? box.minZ : box.maxZ);
++            float dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
++            float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
++            float nx = len > 0 ? dx / len : 0f;
++            float ny = len > 0 ? dy / len : 1f;
++            float nz = len > 0 ? dz / len : 0f;
++            buffer.addVertex(pose, x0, y0, z0).setColor(color).setNormal(pose, nx, ny, nz).setLineWidth(lineWidth);
++            buffer.addVertex(pose, x1, y1, z1).setColor(color).setNormal(pose, nx, ny, nz).setLineWidth(lineWidth);
++        }
++    }
+ }
+--- a/main\java\net\yxiao233\appliedsoul\client\renderer\SoulRenderTypes.java
++++ b/main\java\net\yxiao233\appliedsoul\client\renderer\SoulRenderTypes.java
+@@ -1,36 +1,12 @@
+ package net.yxiao233.appliedsoul.client.renderer;
+ 
+-import com.mojang.blaze3d.pipeline.RenderPipeline;
+-import net.minecraft.client.renderer.RenderPipelines;
+-import net.minecraft.client.renderer.rendertype.RenderSetup;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+-import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+-import net.yxiao233.appliedsoul.AppliedSoul;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ 
+-import java.util.Optional;
++public final class SoulRenderTypes {
++    public static final RenderType WORK_AREA = RenderTypes.debugFilledBox();
++    public static final RenderType OUTLINE = RenderTypes.linesTranslucentNoDepthWrite();
+ 
+-@EventBusSubscriber(modid = AppliedSoul.MODID, value = Dist.CLIENT)
+-public final class SoulRenderTypes {
+-    private static final RenderPipeline FILL = pipeline("connection_fill", RenderPipelines.DEBUG_FILLED_SNIPPET);
+-    private static final RenderPipeline LINES = pipeline("connection_outline", RenderPipelines.LINES_SNIPPET);
+-    public static final RenderType WORK_AREA = RenderType.create("appliedsoul_connection_fill",
+-            RenderSetup.builder(FILL).sortOnUpload().createRenderSetup());
+-    public static final RenderType OUTLINE = RenderType.create("appliedsoul_connection_outline",
+-            RenderSetup.builder(LINES).createRenderSetup());
+-
+-    private static RenderPipeline pipeline(String name, RenderPipeline.Snippet snippet) {
+-        return RenderPipeline.builder(snippet)
+-                .withLocation(AppliedSoul.makeId("pipeline/" + name))
+-                .withDepthStencilState(Optional.empty())
+-                .build();
+-    }
+-
+-    @SubscribeEvent
+-    public static void register(RegisterRenderPipelinesEvent event) {
+-        event.registerPipeline(FILL);
+-        event.registerPipeline(LINES);
++    private SoulRenderTypes() {
+     }
+ }
+--- a/main\java\net\yxiao233\appliedsoul\common\block\entity\SoulBroadcastBlockEntity.java
++++ b/main\java\net\yxiao233\appliedsoul\common\block\entity\SoulBroadcastBlockEntity.java
+@@ -110,13 +110,22 @@
+     @Override
+     protected void writeToStream(RegistryFriendlyByteBuf data) {
+         super.writeToStream(data);
+-        data.writeCollection(getConnectMachines(), (buf, pos) -> buf.writeBlockPos(pos));
++        var machines = getConnectMachines();
++        data.writeVarInt(machines.size());
++        for (BlockPos pos : machines) {
++            data.writeBlockPos(pos);
++        }
+     }
+ 
+     @Override
+     protected boolean readFromStream(RegistryFriendlyByteBuf data) {
+         boolean changed = super.readFromStream(data);
+-        clientConnections = List.copyOf(data.readList(buf -> buf.readBlockPos()));
++        int count = data.readVarInt();
++        var list = new ArrayList<BlockPos>(Math.max(0, count));
++        for (int i = 0; i < count; i++) {
++            list.add(data.readBlockPos());
++        }
++        clientConnections = List.copyOf(list);
+         return changed;
+     }
+ 
+--- a/main\java\net\yxiao233\appliedsoul\common\compact\jei\AppSoulTypes.java
++++ b/main\java\net\yxiao233\appliedsoul\common\compact\jei\AppSoulTypes.java
+@@ -11,6 +11,8 @@
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.TooltipFlag;
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
+@@ -56,12 +58,11 @@
+         private final SoulKeyRenderHandler handler = new SoulKeyRenderHandler();
+         @Override
+         public void render(@NotNull GuiGraphicsExtractor guiGraphics, @NotNull SoulAEKeyType type) {
+-            handler.drawInGui(Minecraft.getInstance(),guiGraphics,0,0, SoulKey.INSTANCE);
++            handler.drawInGui(Minecraft.getInstance(), guiGraphics, 0, 0, SoulKey.INSTANCE);
+         }
+ 
+         @Override
+-        @SuppressWarnings("removal") // Required by JEI 29 IIngredientRenderer.
+-        public @NotNull List<Component> getTooltip(@NotNull SoulAEKeyType soulAEKeyType, @NotNull TooltipFlag tooltipFlag) {
++        public @NotNull List<Component> getTooltip(@NotNull SoulAEKeyType soulAEKeyType, Item.@NotNull TooltipContext tooltipContext, @Nullable Player player, @NotNull TooltipFlag tooltipFlag) {
+             return List.of(Component.translatable("aekey.soulkey.description"));
+         }
+     }
+--- a/main\java\net\yxiao233\appliedsoul\common\item\SoulCellItem.java
++++ b/main\java\net\yxiao233\appliedsoul\common\item\SoulCellItem.java
+@@ -8,6 +8,7 @@
+ import appeng.items.storage.StorageTier;
+ import appeng.recipes.game.StorageCellDisassemblyRecipe;
+ import net.minecraft.server.level.ServerLevel;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.player.Player;
+@@ -75,11 +76,11 @@
+                     playerInv.setItem(playerInv.getSelectedSlot(), ItemStack.EMPTY);
+ 
+                     for (var upgrade : getUpgrades(stack)) {
+-                        playerInv.placeItemBackInInventory(upgrade);
++                        playerInv.placeItemBackInInventory(upgrade, Prediction.SERVER_ONLY);
+                     }
+ 
+                     for (var disassembled : disassembledStacks) {
+-                        playerInv.placeItemBackInInventory(disassembled);
++                        playerInv.placeItemBackInInventory(disassembled, Prediction.SERVER_ONLY);
+                     }
+ 
+                     return true;
+--- a/main\resources\pack.mcmeta
++++ b/main\resources\pack.mcmeta
+@@ -0,0 +1,8 @@
++{
++  "pack": {
++    "description": "AppliedSoul resources",
++    "pack_format": 104,
++    "min_format": 84,
++    "max_format": 129
++  }
++}
+--- a/main\resources\META-INF\neoforge.mods.toml
++++ b/main\resources\META-INF\neoforge.mods.toml
+@@ -0,0 +1,62 @@
++modLoader = "javafml"
++loaderVersion = "[13,)"
++license = "MIT"
++
++[[mods]]
++modId = "appliedsoul"
++version = "${mod_version}"
++displayName = "AppliedSoul"
++authors = "Y_Xiao233"
++description = '''Added Soul Cell for ae2'''
++
++[[dependencies.appliedsoul]]
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4.0-beta,)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.appliedsoul]]
++modId = "minecraft"
++type = "required"
++versionRange = "[26.4,26.5)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.appliedsoul]]
++modId = "ae2"
++type = "required"
++versionRange = "[26.4,)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.appliedsoul]]
++modId = "soulplied_energistics"
++type = "required"
++versionRange = "[26.4-1.0.3,)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.appliedsoul]]
++modId = "industrialforegoingsouls"
++type = "required"
++versionRange = "[1.10.7,)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.appliedsoul]]
++modId = "industrialforegoing"
++type = "required"
++versionRange = "[26.4-3.7,)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.appliedsoul]]
++modId = "titanium"
++type = "required"
++versionRange = "[4.0.19,)"
++ordering = "NONE"
++side = "BOTH"
++
++[[mixins]]
++config = "appliedsoul.mixins.json"

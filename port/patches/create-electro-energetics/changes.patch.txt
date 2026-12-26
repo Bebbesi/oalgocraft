@@ -1,0 +1,61 @@
+Create Electro Energetics (electroenergetics 1.2.0-mc26.4) — Key Port Changes
+============================================================================
+
+1. Metadata & Build
+   - gradle.properties: restored real mod_id=electroenergetics, mod_name=Create Electro Energetics,
+     mod_version=1.2.0-mc26.4, mod_group=com.george_vi.electroenergetics (kept daemon=false, -Xmx3G).
+   - META-INF/neoforge.mods.toml: restored modId="electroenergetics", [[dependencies.electroenergetics]],
+     authors="George VI", logoFile="logo.png", issueTrackerURL.
+   - build.gradle: added compileOnly name: 'CC-Suite-26.4' for optional CC:Tweaked compat.
+   - pack.mcmeta: min_format [104, 0], max_format [129, 0].
+
+2. Mixin Audit & Fixes (electroenergetics.mixins.json — JAVA_25, no refmap, 11 common + 5 client)
+   - Removed absent-mod mixins: SubLevelAssemblyHelperMixin, compat.ElectricFanBlockEntityMixin (sable).
+   - Removed obsolete mixin: ComparatorBlockMixin (MC 26.4 ComparatorBlock already passes Direction).
+   - Disabled render-state-breaking client mixins: ItemInHandRendererMixin, HumanoidModelMixin.
+   - Fixed CEEMixinPlugin.java (removed broken SubLevelAssemblyHelper sable check typo).
+   - BlockStateBaseMixin: onRemove -> affectNeighborsAfterRemoval(ServerLevel, BlockPos, boolean).
+   - LevelChunkMixin: setBlockState(..., int), postProcessGeneration(ServerLevel), getMinY().
+   - CarriageContraptionMixin: return Pair -> org.apache.commons.lang3.tuple.Pair.
+   - SchematicRendererMixin: SuperRenderTypeBuffer package + MultiBufferSource.wrap(buffers).
+   - StructureTemplateMixin: fillFromWorld 5th param List<Block>, static load RETURN hook via WeakHashMap.
+   - LivingEntityMixin: injected AFTER DeathProtection.applyEffects instead of removed removeEffectsCuredBy.
+   - MouseHandlerMixin: @WrapOperation on LocalPlayer.turn(DD)V instead of brittle @Local indices.
+
+3. Dist-Safety Splits
+   - Split ModEvents.java -> common ModEvents.java + client ClientModEvents.java
+     (@EventBusSubscriber(value = Dist.CLIENT)): moved CEEPartialModels.register(), PonderIndex,
+     RadialWrenchMenu properties, RegisterClientExtensionsEvent, and RegisterHudLayersEvent
+     (VanillaHudLayers.CROSSHAIR -> ElectricPropertiesOverlay).
+   - Split GameEvents.java -> common GameEvents.java + client ClientGameEvents.java
+     (@EventBusSubscriber(value = Dist.CLIENT)): moved ClientTickEvent, MouseScrollingEvent,
+     ExtractBlockOutlineRenderStateEvent, ReloadLevelRendererEvent, ItemTooltipEvent.
+   - Removed CEEPartialModels.register() from common CreateElectroEnergetics constructor.
+
+4. MC 26.4 / NeoForge 26.4 / Create 6.0.11 API Migrations (500+ files)
+   - Bulk-remapped 37 Catnip & Ponder imports (net.createmod.catnip.api.*, ponder.api.client.*,
+     ponder.impl.client.*, Create networking payloads).
+   - CatnipServices -> NetworkHelper.INSTANCE / ClientNetworkHelper.INSTANCE / PlatformHelper.INSTANCE.
+   - CachedBuffers -> com.simibubi.create.foundation.render.CachedBuffers; SuperByteBuffer ->
+     CreateSuperByteBuffer; AbstractSimiScreen -> CreateAbstractSimiScreen.
+   - CEELang.builder() -> CreateLang.CreateLangBuilder; replaced Lang.builder(ID) -> CEELang.builder().
+   - Added foundation/CEEDyeColors.java for DyeColor palettes; DyeItem.getDyeColor() -> DyeColor.getColor(stack).
+   - Fluids: rewrote CEEFluids.java to Registrate 1.6.0 / BaseFlowingFluid (no Flowing/Source split);
+     fixed fluid comparisons to == CEEFluids.TRANSFORMER_OIL.getSource().
+   - Transfer API: migrated ConverterBlockEntity/ConverterDevice to Capabilities.Energy.BLOCK +
+     EnergyHandler + Transaction; migrated Link menus to CreateItemStackHandler + ResourceHandlerSlot.
+   - Commands: CEECommands.java uses Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER))
+     (zero raw .requires() lambdas — MC 26.4 Commands.<init> safe), 12-arg sendParticles.
+   - GUI/SDL3/Vulkan: removed all org.lwjgl.glfw.GLFW imports (replaced with 1-based SDL3 button == 1),
+     GuiGraphicsExtractor text/blit(GuiPipeline.TEXTURED)/setTooltipForNextFrame with 0xFF alpha colors
+     (including ElectricPropertiesOverlay 0 -> 0xFFFFFFFF, EnergyMeterScreen/PanelEnergyMeterScreen/TransformerScreen),
+     CEEClient uses NeoForge ConfigurationScreen instead of removed Catnip BaseConfigScreen.
+   - Advancements: replaced datagen-only CEEAdvancement/CEEAdvancements/SimpleCEETrigger with lean MC 26.4
+     SimpleCriterionTrigger<Instance(Optional<Holder<LootItemCondition>>)> registering all 7 builtin triggers.
+   - Blocks/Items/SavedData/World: EnumProperty<Direction>, LightCoordsUtil, Math.clamp, ChunkPos.pack,
+     Vec3.atCenterOf/atBottomCenterOf, Level.getRandom(), InteractionResult.TRY_WITH_EMPTY_HAND,
+     InteractionResult (no InteractionResultHolder), 8-arg updateShape(ScheduledTickAccess),
+     Orientation neighborChanged, 4-arg getAnalogOutputSignal, FluidState canPlaceLiquid,
+     Player.drop(..., Prediction.SERVER_ONLY), SavedDataType + CompoundTag.CODEC,
+     CompoundTag Optional getters (*Or/*OrEmpty/1-arg contains).
+   - Optional absent mods disabled cleanly: struts, sable, simulated, supplementaries bunting.

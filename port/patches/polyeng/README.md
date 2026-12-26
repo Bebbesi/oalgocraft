@@ -1,0 +1,14 @@
+# polyeng (Polymorphic Energistics) (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25)
+- Source: `sources/polyeng/repo` (`polyeng-0.4.1.jar`)
+- Output: `out/jars/polyeng-0.4.1-mc26.4.jar` (11 classes, max_major=69, 0 errors, 0 warnings, 0 link problems)
+- Aligned with live `AE2-Suite-26.4.jar` (`ae2 26.4.0-homebaked`, `ae2wtlib 260.0.0-SNAPSHOT`) and `QoL-Bundle-26.4.jar` (`polymorph 1.2.0+26.4`).
+- Changes:
+  - `PolymorphicEnergistics`: Added `ClientActionKey<Void> ACTION_KEY`, updated `FMLEnvironment.getDist() == Dist.CLIENT` with isolated `ClientInit` class (safe on dedicated server).
+  - `AEBaseMenuAccessor`: Updated invoker to `sendClientAction(ClientActionKey<Void>)`.
+  - `CraftingTermMenuMixin`: Updated `updateCurrentRecipeAndOutput(ServerLevel, boolean)` signature and `ClientActionKey` registration with `ServerLevel` guards.
+  - `PatternEncodingTermMenuMixin`: Redirected `appeng.crafting.RecipeAccess.getRecipeFor` (returning nullable `RecipeHolder`) and updated `ClientActionKey` registration.
+  - `BaseTerminalWidget`: `ResourceLocation` -> `Identifier`; removed client `Level.getRecipeManager()` call in favor of direct `AEBaseMenuAccessor.callSendClientAction`.
+  - `CraftingTerminalWidget`: Cached `HAS_AE2WTLIB` flag (avoids `ModList.get().isLoaded` on every frame).
+  - `PatternTerminalWidget`: Updated `render` (`GuiGraphicsExtractor`) and `mouseClicked` (`MouseButtonEvent`, `boolean`).
+  - `polyeng.mixins.json`: Added `"compatibilityLevel": "JAVA_25"`.
+  - Updated `pack.mcmeta` (`104`, `84..129`), `neoforge.mods.toml` (`loaderVersion "[13,)"`, `ae2`, `polymorph`), and test recipe JSONs.

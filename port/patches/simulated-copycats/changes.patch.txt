@@ -1,0 +1,666 @@
+--- a/net/multyfora/simcopycats/BCBlocks.java
++++ b/net/multyfora/simcopycats/BCBlocks.java
+@@ -2,10 +2,13 @@
+ 
+ import dev.eriksonn.aeronautics.content.components.Levitating;
+ import dev.eriksonn.aeronautics.index.AeroDataComponents;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.multyfora.simcopycats.compat.copycats.CopycatsCompat;
+ import net.neoforged.neoforge.registries.DeferredBlock;
+@@ -23,128 +26,128 @@
+     private static final List<DeferredBlock<? extends Block>> ALL_COPYCATS = new ArrayList<>();
+ 
+     public static final DeferredBlock<LevititeCopycat> LEVITITE_COPYCAT = REGISTER.register("levitite_copycat",
+-            () -> new LevititeCopycat(BlockBehaviour.Properties.of()
++            () -> new LevititeCopycat(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "levitite_copycat")))
+                     .strength(7.0f, 20.0f)
+-                    .sound(SoundType.AMETHYST)
++                    .sound(BlockSoundSets.AMETHYST_BLOCK)
+                     .noOcclusion()
+                     .requiresCorrectToolForDrops()
+                     .lightLevel(state -> 10)));
+ 
+     public static final DeferredItem<BlockItem> LEVITITE_COPYCAT_ITEM = ITEMS_REGISTER.register("levitite_copycat",
+-            () -> new BlockItem(LEVITITE_COPYCAT.get(), new Item.Properties()
++            () -> new BlockItem(LEVITITE_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "levitite_copycat")))
+                     .component(AeroDataComponents.LEVITATING, Levitating.LEVITITE)));
+ 
+     public static final DeferredBlock<BCCopycatBlock> FRAGILE_COPYCAT = REGISTER.register("fragile_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "fragile_copycat")))
+                     .strength(0.5f, 1.0f)
+-                    .sound(SoundType.CROP)
++                    .sound(BlockSoundSets.CROP)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> FRAGILE_COPYCAT_ITEM = ITEMS_REGISTER.register("fragile_copycat",
+-            () -> new BlockItem(FRAGILE_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(FRAGILE_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "fragile_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> SUPER_LIGHT_COPYCAT = REGISTER.register("super_light_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "super_light_copycat")))
+                     .strength(1.5f, 3.0f)
+-                    .sound(SoundType.WOOL)
++                    .sound(BlockSoundSets.WOOL)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> SUPER_LIGHT_COPYCAT_ITEM = ITEMS_REGISTER.register("super_light_copycat",
+-            () -> new BlockItem(SUPER_LIGHT_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(SUPER_LIGHT_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "super_light_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> LIGHT_COPYCAT = REGISTER.register("light_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "light_copycat")))
+                     .strength(1.5f, 3.0f)
+-                    .sound(SoundType.WOOD)
++                    .sound(BlockSoundSets.WOOD)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> LIGHT_COPYCAT_ITEM = ITEMS_REGISTER.register("light_copycat",
+-            () -> new BlockItem(LIGHT_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(LIGHT_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "light_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> NORMAL_COPYCAT = REGISTER.register("normal_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "normal_copycat")))
+                     .strength(2.0f, 4.0f)
+-                    .sound(SoundType.STONE)
++                    .sound(BlockSoundSets.STONE)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> NORMAL_COPYCAT_ITEM = ITEMS_REGISTER.register("normal_copycat",
+-            () -> new BlockItem(NORMAL_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(NORMAL_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "normal_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> HEAVY_COPYCAT = REGISTER.register("heavy_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "heavy_copycat")))
+                     .strength(3.0f, 6.0f)
+-                    .sound(SoundType.STONE)
++                    .sound(BlockSoundSets.STONE)
+                     .noOcclusion()
+                     .requiresCorrectToolForDrops()));
+ 
+     public static final DeferredItem<BlockItem> HEAVY_COPYCAT_ITEM = ITEMS_REGISTER.register("heavy_copycat",
+-            () -> new BlockItem(HEAVY_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(HEAVY_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "heavy_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> SUPER_HEAVY_COPYCAT = REGISTER.register("super_heavy_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "super_heavy_copycat")))
+                     .strength(4.0f, 8.0f)
+-                    .sound(SoundType.METAL)
++                    .sound(BlockSoundSets.METAL)
+                     .noOcclusion()
+                     .requiresCorrectToolForDrops()));
+ 
+     public static final DeferredItem<BlockItem> SUPER_HEAVY_COPYCAT_ITEM = ITEMS_REGISTER.register("super_heavy_copycat",
+-            () -> new BlockItem(SUPER_HEAVY_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(SUPER_HEAVY_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "super_heavy_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> ABSURDLY_HEAVY_COPYCAT = REGISTER.register("absurdly_heavy_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "absurdly_heavy_copycat")))
+                     .strength(5.0f, 10.0f)
+-                    .sound(SoundType.METAL)
++                    .sound(BlockSoundSets.METAL)
+                     .noOcclusion()
+                     .requiresCorrectToolForDrops()));
+ 
+     public static final DeferredItem<BlockItem> ABSURDLY_HEAVY_COPYCAT_ITEM = ITEMS_REGISTER.register("absurdly_heavy_copycat",
+-            () -> new BlockItem(ABSURDLY_HEAVY_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(ABSURDLY_HEAVY_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "absurdly_heavy_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> SLIPPERY_COPYCAT = REGISTER.register("slippery_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "slippery_copycat")))
+                     .strength(1.0f, 2.0f)
+-                    .sound(SoundType.GLASS)
++                    .sound(BlockSoundSets.GLASS)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> SLIPPERY_COPYCAT_ITEM = ITEMS_REGISTER.register("slippery_copycat",
+-            () -> new BlockItem(SLIPPERY_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(SLIPPERY_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "slippery_copycat")))));
+ 
+     public static final DeferredBlock<StickyCopycat> STICKY_COPYCAT = REGISTER.register("sticky_copycat",
+-            () -> new StickyCopycat(BlockBehaviour.Properties.of()
++            () -> new StickyCopycat(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "sticky_copycat")))
+                     .strength(1.0f, 2.0f)
+                     .friction(0.8F)
+-                    .sound(SoundType.HONEY_BLOCK)
++                    .sound(BlockSoundSets.HONEY_BLOCK)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> STICKY_COPYCAT_ITEM = ITEMS_REGISTER.register("sticky_copycat",
+-            () -> new BlockItem(STICKY_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(STICKY_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "sticky_copycat")))));
+ 
+     public static final DeferredBlock<BouncyCopycat> BOUNCY_COPYCAT = REGISTER.register("bouncy_copycat",
+-            () -> new BouncyCopycat(BlockBehaviour.Properties.of()
++            () -> new BouncyCopycat(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "bouncy_copycat")))
+                     .strength(1.0f, 2.0f)
+-                    .sound(SoundType.SLIME_BLOCK)
++                    .sound(BlockSoundSets.SLIME_BLOCK)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> BOUNCY_COPYCAT_ITEM = ITEMS_REGISTER.register("bouncy_copycat",
+-            () -> new BlockItem(BOUNCY_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(BOUNCY_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "bouncy_copycat")))));
+ 
+     public static final DeferredBlock<EnvelopeCopycat> ENVELOPE_COPYCAT = REGISTER.register("envelope_copycat",
+-            () -> new EnvelopeCopycat(BlockBehaviour.Properties.of()
++            () -> new EnvelopeCopycat(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "envelope_copycat")))
+                     .strength(1.0f, 2.0f)
+-                    .sound(SoundType.WOOL)
++                    .sound(BlockSoundSets.WOOL)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> ENVELOPE_COPYCAT_ITEM = ITEMS_REGISTER.register("envelope_copycat",
+-            () -> new BlockItem(ENVELOPE_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(ENVELOPE_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "envelope_copycat")))));
+ 
+     public static final DeferredBlock<BCCopycatBlock> WEIGHTLESS_COPYCAT = REGISTER.register("weightless_copycat",
+-            () -> new BCCopycatBlock(BlockBehaviour.Properties.of()
++            () -> new BCCopycatBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(simcopycats.MODID, "weightless_copycat")))
+                     .strength(1.0f, 2.0f)
+-                    .sound(SoundType.WOOL)
++                    .sound(BlockSoundSets.WOOL)
+                     .noOcclusion()));
+ 
+     public static final DeferredItem<BlockItem> WEIGHTLESS_COPYCAT_ITEM = ITEMS_REGISTER.register("weightless_copycat",
+-            () -> new BlockItem(WEIGHTLESS_COPYCAT.get(), new Item.Properties()));
++            () -> new BlockItem(WEIGHTLESS_COPYCAT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(simcopycats.MODID, "weightless_copycat")))));
+ 
+     public static void initClient() {
+         ALL_COPYCATS.add(LEVITITE_COPYCAT);
+--- a/net/multyfora/simcopycats/BCClientSetup.java
++++ b/net/multyfora/simcopycats/BCClientSetup.java
+@@ -2,13 +2,10 @@
+ 
+ import net.multyfora.simcopycats.compat.copycats.CopycatsCompat;
+ 
+-import net.minecraft.client.color.block.BlockColor;
+-import net.minecraft.client.resources.model.BakedModel;
+-import net.minecraft.client.resources.model.ModelResourceLocation;
+-import net.minecraft.client.renderer.block.BlockModelShaper;
+-import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.client.color.block.BlockTintSource;
++import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+ import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.state.BlockState;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+@@ -32,47 +29,28 @@
+ 
+     @SubscribeEvent
+     public static void onModelBake(ModelEvent.ModifyBakingResult event) {
+-        Map<ModelResourceLocation, BakedModel> modelRegistry = event.getModels();
++        Map<BlockState, BlockStateModel> modelRegistry = event.getBakingResult().blockStateModels();
+ 
+         for (DeferredBlock<? extends Block> deferred : COPYCAT_BLOCKS) {
+             Block block = deferred.get();
+-            Function<BakedModel, BakedModel> modelFunc = BCCopycatFullModel::new;
+-            Function<BakedModel, BakedModel> compatFunc = CopycatsCompat.getModelFunction(block);
++            Function<BlockStateModel, BlockStateModel> modelFunc = BCCopycatFullModel::new;
++            Function<BlockStateModel, BlockStateModel> compatFunc = CopycatsCompat.getModelFunction(block);
+             if (compatFunc != null) modelFunc = compatFunc;
+ 
+-            List<ModelResourceLocation> locations = new ArrayList<>();
+-            ResourceLocation blockRl = BuiltInRegistries.BLOCK.getKey(block);
+-            block.getStateDefinition().getPossibleStates().forEach(state -> {
+-                locations.add(BlockModelShaper.stateToModelLocation(blockRl, state));
+-            });
+-
+-            for (ModelResourceLocation location : locations) {
+-                BakedModel original = modelRegistry.get(location);
++            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
++                BlockStateModel original = modelRegistry.get(state);
+                 if (original != null) {
+-                    modelRegistry.put(location, modelFunc.apply(original));
++                    modelRegistry.put(state, modelFunc.apply(original));
+                 }
+             }
+         }
+     }
+ 
+     @SubscribeEvent
+-    public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+-        BlockColor colorHandler = new BCCopycatBlockColor();
++    public static void registerBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
++        List<BlockTintSource> sources = List.of(new BCCopycatBlockColor());
+         for (DeferredBlock<? extends Block> deferred : COPYCAT_BLOCKS) {
+-            event.register(colorHandler, deferred.get());
+-        }
+-    }
+-
+-    @SubscribeEvent
+-    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+-        BlockColor blockColor = new BCCopycatBlockColor();
+-        for (DeferredBlock<? extends Block> deferred : COPYCAT_BLOCKS) {
+-            Block block = deferred.get();
+-            event.register((stack, tintIndex) -> {
+-                if (net.minecraft.client.Minecraft.getInstance().level == null)
+-                    return -1;
+-                return blockColor.getColor(block.defaultBlockState(), null, null, tintIndex);
+-            }, block.asItem());
++            event.register(sources, deferred.get());
+         }
+     }
+ }
+--- a/net/multyfora/simcopycats/BCCopycatBlock.java
++++ b/net/multyfora/simcopycats/BCCopycatBlock.java
+@@ -3,7 +3,7 @@
+ import com.copycatsplus.copycats.content.copycat.block.CopycatBlockBlock;
+ 
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.world.level.BlockAndTintGetter;
++import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.block.state.BlockState;
+ 
+ public class BCCopycatBlock extends CopycatBlockBlock {
+@@ -13,7 +13,7 @@
+     }
+ 
+     @Override
+-    public boolean canConnectTexturesToward(BlockAndTintGetter reader, BlockPos fromPos, BlockPos toPos, BlockState state) {
++    public boolean canConnectTexturesToward(BlockGetter reader, BlockPos fromPos, BlockPos toPos, BlockState state) {
+         return true;
+     }
+ }
+--- a/net/multyfora/simcopycats/BCCopycatBlockColor.java
++++ b/net/multyfora/simcopycats/BCCopycatBlockColor.java
+@@ -3,20 +3,25 @@
+ import com.simibubi.create.content.decoration.copycat.CopycatBlock;
+ 
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.color.block.BlockColor;
++import net.minecraft.client.color.block.BlockTintSource;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.world.level.BlockAndTintGetter;
+ import net.minecraft.world.level.GrassColor;
+ import net.minecraft.world.level.block.state.BlockState;
+-import org.jetbrains.annotations.Nullable;
+ 
+-public class BCCopycatBlockColor implements BlockColor {
++public class BCCopycatBlockColor implements BlockTintSource {
+ 
+     @Override
+-    public int getColor(BlockState pState, @Nullable BlockAndTintGetter pLevel, @Nullable BlockPos pPos, int pTintIndex) {
+-        if (pLevel == null || pPos == null)
++    public int color(BlockState state) {
++        return GrassColor.get(0.5D, 1.0D);
++    }
++
++    @Override
++    public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
++        if (level == null || pos == null)
+             return GrassColor.get(0.5D, 1.0D);
+-        BlockState material = CopycatBlock.getMaterial(pLevel, pPos);
+-        return Minecraft.getInstance().getBlockColors().getColor(material, pLevel, pPos, pTintIndex);
++        BlockState material = CopycatBlock.getMaterial(level, pos);
++        BlockTintSource src = Minecraft.getInstance().getBlockColors().getTintSource(material, 0);
++        return src != null ? src.colorInWorld(material, level, pos) : -1;
+     }
+ }
+--- a/net/multyfora/simcopycats/BCCopycatFullModel.java
++++ b/net/multyfora/simcopycats/BCCopycatFullModel.java
+@@ -1,30 +1,43 @@
+ package net.multyfora.simcopycats;
+ 
++import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
+ import com.simibubi.create.content.decoration.copycat.CopycatModel;
+ 
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.block.model.BakedQuad;
+-import net.minecraft.client.resources.model.BakedModel;
++import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
++import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.resources.model.geometry.BakedQuad;
+ import net.minecraft.core.Direction;
+ import net.minecraft.util.RandomSource;
+ import net.minecraft.world.level.block.state.BlockState;
+ 
+-import net.neoforged.neoforge.client.model.data.ModelData;
++import net.neoforged.neoforge.model.data.ModelData;
+ 
+ public class BCCopycatFullModel extends CopycatModel {
+ 
+-    public BCCopycatFullModel(BakedModel originalModel) {
++    public BCCopycatFullModel(BlockStateModel originalModel) {
+         super(originalModel);
+     }
+ 
+     @Override
+     protected List<BakedQuad> getCroppedQuads(BlockState state, Direction side, RandomSource rand,
+                                                BlockState material, ModelData wrappedData, RenderType renderType) {
+-        BakedModel model = getModelOf(material);
+-        List<BakedQuad> quads = model.getQuads(material, side, rand, wrappedData, renderType);
+-        return quads != null ? quads : Collections.emptyList();
++        BlockStateModel model = getModelOf(material);
++        List<BlockStateModelPart> parts = new ArrayList<>();
++        model.collectParts(rand, parts);
++        if (parts.isEmpty()) {
++            return Collections.emptyList();
++        }
++        List<BakedQuad> quads = new ArrayList<>();
++        for (BlockStateModelPart part : parts) {
++            List<BakedQuad> partQuads = part.getQuads(side);
++            if (partQuads != null && !partQuads.isEmpty()) {
++                quads.addAll(partQuads);
++            }
++        }
++        return quads;
+     }
+ }
+--- a/net/multyfora/simcopycats/BouncyCopycat.java
++++ b/net/multyfora/simcopycats/BouncyCopycat.java
+@@ -14,19 +14,11 @@
+     }
+ 
+     @Override
+-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
++    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+         if (entity.isSuppressingBounce()) {
+             super.fallOn(level, state, pos, entity, fallDistance);
+         } else {
+             entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
+-        }
+-    }
+-
+-    @Override
+-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+-        if (entity.isSuppressingBounce()) {
+-            super.updateEntityAfterFallOn(level, entity);
+-        } else {
+             Vec3 vec3 = entity.getDeltaMovement();
+             if (vec3.y < 0.0) {
+                 double d0 = entity instanceof LivingEntity ? 1.0 : 0.8;
+--- a/net/multyfora/simcopycats/compat/copycats/CCBouncySlab.java
++++ b/net/multyfora/simcopycats/compat/copycats/CCBouncySlab.java
+@@ -16,19 +16,11 @@
+     }
+ 
+     @Override
+-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
++    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+         if (entity.isSuppressingBounce()) {
+             super.fallOn(level, state, pos, entity, fallDistance);
+         } else {
+             entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
+-        }
+-    }
+-
+-    @Override
+-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+-        if (entity.isSuppressingBounce()) {
+-            super.updateEntityAfterFallOn(level, entity);
+-        } else {
+             Vec3 vec3 = entity.getDeltaMovement();
+             if (vec3.y < 0.0) {
+                 double d0 = entity instanceof LivingEntity ? 1.0 : 0.8;
+--- a/net/multyfora/simcopycats/compat/copycats/CCBouncyStairs.java
++++ b/net/multyfora/simcopycats/compat/copycats/CCBouncyStairs.java
+@@ -16,19 +16,11 @@
+     }
+ 
+     @Override
+-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
++    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+         if (entity.isSuppressingBounce()) {
+             super.fallOn(level, state, pos, entity, fallDistance);
+         } else {
+             entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
+-        }
+-    }
+-
+-    @Override
+-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+-        if (entity.isSuppressingBounce()) {
+-            super.updateEntityAfterFallOn(level, entity);
+-        } else {
+             Vec3 vec3 = entity.getDeltaMovement();
+             if (vec3.y < 0.0) {
+                 double d0 = entity instanceof LivingEntity ? 1.0 : 0.8;
+--- a/net/multyfora/simcopycats/compat/copycats/CopycatsCompat.java
++++ b/net/multyfora/simcopycats/compat/copycats/CopycatsCompat.java
+@@ -9,11 +9,14 @@
+ import com.copycatsplus.copycats.content.copycat.stairs.CopycatStairsModelCore;
+ import com.copycatsplus.copycats.foundation.copycat.model.CopycatModelCore;
+ 
+-import net.minecraft.client.resources.model.BakedModel;
++import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
+ import net.neoforged.neoforge.registries.DeferredBlock;
+@@ -22,6 +25,7 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.function.Function;
++import java.util.function.Supplier;
+ 
+ public class CopycatsCompat {
+ 
+@@ -56,9 +60,9 @@
+     public static void registerBlocks(DeferredRegister.Blocks blockRegister, DeferredRegister.Items itemRegister) {
+         registerSlabStairPair(blockRegister, itemRegister, "levitite_copycat_slab", "levitite_copycat_stairs",
+                 CCLevititeSlab::new, CCLevititeStairs::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(7.0f, 20.0f)
+-                        .sound(SoundType.AMETHYST)
++                        .sound(BlockSoundSets.AMETHYST_BLOCK)
+                         .noOcclusion()
+                         .requiresCorrectToolForDrops()
+                         .lightLevel(state -> 10),
+@@ -66,93 +70,93 @@
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "fragile_copycat_slab", "fragile_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(0.5f, 1.0f)
+-                        .sound(SoundType.CROP)
++                        .sound(BlockSoundSets.CROP)
+                         .noOcclusion(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "super_light_copycat_slab", "super_light_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(1.5f, 3.0f)
+-                        .sound(SoundType.WOOL)
++                        .sound(BlockSoundSets.WOOL)
+                         .noOcclusion(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "light_copycat_slab", "light_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(1.5f, 3.0f)
+-                        .sound(SoundType.WOOD)
++                        .sound(BlockSoundSets.WOOD)
+                         .noOcclusion(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "normal_copycat_slab", "normal_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(2.0f, 4.0f)
+-                        .sound(SoundType.STONE)
++                        .sound(BlockSoundSets.STONE)
+                         .noOcclusion(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "heavy_copycat_slab", "heavy_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(3.0f, 6.0f)
+-                        .sound(SoundType.STONE)
++                        .sound(BlockSoundSets.STONE)
+                         .noOcclusion()
+                         .requiresCorrectToolForDrops(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "super_heavy_copycat_slab", "super_heavy_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(4.0f, 8.0f)
+-                        .sound(SoundType.METAL)
++                        .sound(BlockSoundSets.METAL)
+                         .noOcclusion()
+                         .requiresCorrectToolForDrops(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "absurdly_heavy_copycat_slab", "absurdly_heavy_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(5.0f, 10.0f)
+-                        .sound(SoundType.METAL)
++                        .sound(BlockSoundSets.METAL)
+                         .noOcclusion()
+                         .requiresCorrectToolForDrops(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "slippery_copycat_slab", "slippery_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
+-                        .strength(1.0f, 2.0f)
+-                        .sound(SoundType.GLASS)
++                () -> BlockBehaviour.Properties.of()
++                        .strength(1.0f, 2.0f)
++                        .sound(BlockSoundSets.GLASS)
+                         .noOcclusion(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "sticky_copycat_slab", "sticky_copycat_stairs",
+                 CCStickySlab::new, CCStickyStairs::new,
+-                BlockBehaviour.Properties.of()
++                () -> BlockBehaviour.Properties.of()
+                         .strength(1.0f, 2.0f)
+                         .friction(0.8F)
+-                        .sound(SoundType.HONEY_BLOCK)
++                        .sound(BlockSoundSets.HONEY_BLOCK)
+                         .noOcclusion(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "bouncy_copycat_slab", "bouncy_copycat_stairs",
+                 CCBouncySlab::new, CCBouncyStairs::new,
+-                BlockBehaviour.Properties.of()
+-                        .strength(1.0f, 2.0f)
+-                        .sound(SoundType.SLIME_BLOCK)
++                () -> BlockBehaviour.Properties.of()
++                        .strength(1.0f, 2.0f)
++                        .sound(BlockSoundSets.SLIME_BLOCK)
+                         .noOcclusion(),
+                 null);
+ 
+         registerSlabStairPair(blockRegister, itemRegister, "weightless_copycat_slab", "weightless_copycat_stairs",
+                 CopycatSlabBlock::new, CopycatStairsBlock::new,
+-                BlockBehaviour.Properties.of()
+-                        .strength(1.0f, 2.0f)
+-                        .sound(SoundType.WOOL)
++                () -> BlockBehaviour.Properties.of()
++                        .strength(1.0f, 2.0f)
++                        .sound(BlockSoundSets.WOOL)
+                         .noOcclusion(),
+                 null);
+     }
+@@ -161,23 +165,27 @@
+             DeferredRegister.Blocks blockRegister, DeferredRegister.Items itemRegister,
+             String slabName, String stairName,
+             SlabFactory slabFactory, StairFactory stairFactory,
+-            BlockBehaviour.Properties properties,
++            Supplier<BlockBehaviour.Properties> properties,
+             java.util.function.Consumer<Item.Properties> itemPropertyModifier) {
+ 
+-        DeferredBlock<? extends Block> slab = blockRegister.register(slabName, () -> slabFactory.create(properties));
+-        Item.Properties slabItemProps = new Item.Properties();
++        DeferredBlock<? extends Block> slab = blockRegister.register(slabName, () -> slabFactory.create(
++                properties.get().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("sim_copycats", slabName)))));
++        Item.Properties slabItemProps = new Item.Properties()
++                .setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("sim_copycats", slabName)));
+         if (itemPropertyModifier != null) itemPropertyModifier.accept(slabItemProps);
+         itemRegister.register(slabName, () -> new BlockItem(slab.get(), slabItemProps));
+         COPYCAT_SLABS.add(slab);
+ 
+-        DeferredBlock<? extends Block> stair = blockRegister.register(stairName, () -> stairFactory.create(properties));
+-        Item.Properties stairItemProps = new Item.Properties();
++        DeferredBlock<? extends Block> stair = blockRegister.register(stairName, () -> stairFactory.create(
++                properties.get().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("sim_copycats", stairName)))));
++        Item.Properties stairItemProps = new Item.Properties()
++                .setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("sim_copycats", stairName)));
+         if (itemPropertyModifier != null) itemPropertyModifier.accept(stairItemProps);
+         itemRegister.register(stairName, () -> new BlockItem(stair.get(), stairItemProps));
+         COPYCAT_STAIRS.add(stair);
+     }
+ 
+-    public static Function<BakedModel, BakedModel> getModelFunction(Block block) {
++    public static Function<BlockStateModel, BlockStateModel> getModelFunction(Block block) {
+         if (block instanceof CopycatBlockBlock)
+             return m -> CopycatModelCore.createModel(m, new CopycatBlockModelCore());
+         if (block instanceof CopycatSlabBlock)
+--- a/net/multyfora/simcopycats/EnvelopeCopycat.java
++++ b/net/multyfora/simcopycats/EnvelopeCopycat.java
+@@ -15,19 +15,11 @@
+     }
+ 
+     @Override
+-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
++    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+         if (entity.isSuppressingBounce()) {
+             super.fallOn(level, state, pos, entity, fallDistance);
+         } else {
+             entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
+-        }
+-    }
+-
+-    @Override
+-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+-        if (entity.isSuppressingBounce()) {
+-            super.updateEntityAfterFallOn(level, entity);
+-        } else {
+             Vec3 vec3 = entity.getDeltaMovement();
+             if (vec3.y < 0.0) {
+                 double scale = 0.65 * (entity instanceof LivingEntity ? 1.0 : 0.8);
+--- a/net/multyfora/simcopycats/simcopycats.java
++++ b/net/multyfora/simcopycats/simcopycats.java
+@@ -55,7 +55,7 @@
+         CREATIVE_TABS.register(modEventBus);
+         modEventBus.addListener(CopycatsCompat::onBlockEntityTypeAddBlocks);
+ 
+-        if (FMLEnvironment.dist.isClient()) {
++        if (FMLEnvironment.getDist().isClient()) {
+             BCBlocks.initClient();
+             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+         }

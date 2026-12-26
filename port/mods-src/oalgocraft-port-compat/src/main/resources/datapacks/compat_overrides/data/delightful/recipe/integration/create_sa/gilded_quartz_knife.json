@@ -1,0 +1,36 @@
+{
+  "type": "create:mechanical_crafting",
+  "pattern": [
+    " R ",
+    "CGC",
+    " Z "
+  ],
+  "key": {
+    "Z": "#create_sa:zinc_handle",
+    "R": "#create:polished_rose_quartz",
+    "C": "#c:plates/iron",
+    "G": "#c:ingots/gold"
+  },
+  "result": {
+    "count": 1,
+    "id": "delightful:gilded_quartz_knife"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "delightful:enabled",
+      "value": "gilded_quartz_knife"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create_sa"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "create:polished_rose_quartz"
+      }
+    }
+  ],
+  "accept_mirrored": true
+}

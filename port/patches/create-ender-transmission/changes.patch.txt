@@ -1,0 +1,1794 @@
+--- a/com/forsteri/createendertransmission/CreateEnderTransmission.java
++++ b/com/forsteri/createendertransmission/CreateEnderTransmission.java
+@@ -1,7 +1,9 @@
+ package com.forsteri.createendertransmission;
+ 
+ import com.forsteri.createendertransmission.blocks.AbstractMatterTransmitterBlockEntity;
++import com.forsteri.createendertransmission.blocks.MatterTransmitterNetwork;
+ import com.forsteri.createendertransmission.blocks.MatterWorldSavedData;
++import com.forsteri.createendertransmission.blocks.energyTransmitter.EnergyNetwork;
+ import com.forsteri.createendertransmission.entry.*;
+ import com.simibubi.create.foundation.data.CreateRegistrate;
+ import net.minecraft.resources.ResourceKey;
+@@ -10,90 +12,88 @@
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.level.LevelAccessor;
++import net.neoforged.bus.api.IEventBus;
++import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.fml.common.Mod;
++import net.neoforged.fml.config.ModConfig;
+ import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+ import net.neoforged.neoforge.event.level.LevelEvent;
+-import net.neoforged.bus.api.IEventBus;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.Mod;
+-import net.neoforged.fml.config.ModConfig;
++import net.neoforged.neoforge.event.server.ServerStoppedEvent;
++import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+ 
+-// The value here should match an entry in the META-INF/neoforge.mods.toml file
+ @Mod(CreateEnderTransmission.MOD_ID)
+ public class CreateEnderTransmission {
+ 
+     public static final String MOD_ID = "createendertransmission";
++    public static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MOD_ID);
++    public static MatterWorldSavedData savedData = null;
+ 
+     public CreateEnderTransmission(IEventBus modEventBus, ModContainer modContainer) {
+-//        NeoForge.EVENT_BUS.register(this);
+-
+         REGISTRATE.registerEventListeners(modEventBus);
+-
+         TransmissionTab.register(modEventBus);
+ 
+-        CreateEnderTransmission.registrate()
+-                .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
++        REGISTRATE.defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
+ 
+         TransmissionBlocks.register();
+         TransmissionBlockEntities.register();
+-        TransmissionPackets.register();
+         TransmissionLang.register();
+ 
+-        modContainer.registerConfig(ModConfig.Type.COMMON, TransmissionConfig.SPEC, "createendertransmission-server.toml");
++        modEventBus.addListener(TransmissionPackets::register);
++        modEventBus.addListener(CreateEnderTransmission::registerCapabilities);
++
++        modContainer.registerConfig(ModConfig.Type.LOCAL, TransmissionConfig.SPEC, "createendertransmission-server.toml");
+     }
+ 
+-    public static MatterWorldSavedData savedData = null;
++    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
++        AbstractMatterTransmitterBlockEntity.registerCapabilities(
++                Capabilities.Fluid.BLOCK,
++                TransmissionBlockEntities.FLUID_TRANSMITTER_TILE_ENTITY.get(),
++                event
++        );
+ 
+-    @EventBusSubscriber
++        AbstractMatterTransmitterBlockEntity.registerCapabilities(
++                Capabilities.Item.BLOCK,
++                TransmissionBlockEntities.ITEM_TRANSMITTER_TILE_ENTITY.get(),
++                event
++        );
++    }
++
++    @EventBusSubscriber(modid = MOD_ID)
+     public static class CommonEvents {
+         @SubscribeEvent
+         public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+             Player player = event.getEntity();
+             if (player instanceof ServerPlayer serverPlayer) {
+-                MinecraftServer server = serverPlayer.getServer();
++                MinecraftServer server = serverPlayer.level().getServer();
+                 if (server == null)
+                     return;
+-                CreateEnderTransmission.savedData = MatterWorldSavedData.load(server);
++                savedData = MatterWorldSavedData.load(server);
+             }
+         }
+ 
+         @SubscribeEvent
+         public static void onLoadWorld(LevelEvent.Load event) {
+             LevelAccessor level = event.getLevel();
+-            MinecraftServer server = event.getLevel().getServer();
++            MinecraftServer server = level.getServer();
+             if (server == null || server.overworld() != level)
+                 return;
+-            CreateEnderTransmission.savedData = MatterWorldSavedData.load(server);
++            savedData = MatterWorldSavedData.load(server);
+         }
+-    }
+ 
+-    @EventBusSubscriber(
+-            bus = EventBusSubscriber.Bus.MOD
+-    )
+-    public static class ModBusEvents {
+         @SubscribeEvent
+-        public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+-            AbstractMatterTransmitterBlockEntity.registerCapabilities(
+-                    Capabilities.FluidHandler.BLOCK,
+-                    TransmissionBlockEntities.FLUID_TRANSMITTER_TILE_ENTITY.get(),
+-                    event
+-            );
+-
+-            AbstractMatterTransmitterBlockEntity.registerCapabilities(
+-                    Capabilities.ItemHandler.BLOCK,
+-                    TransmissionBlockEntities.ITEM_TRANSMITTER_TILE_ENTITY.get(),
+-                    event
+-            );
++        public static void onServerStopped(ServerStoppedEvent event) {
++            savedData = null;
++            MatterWorldSavedData.clearServerRef();
++            MatterTransmitterNetwork.clearAll();
++            EnergyNetwork.clearAll();
+         }
+     }
+ 
+     public static CreateRegistrate registrate() {
+         return REGISTRATE;
+     }
+-
+-    public static final CreateRegistrate REGISTRATE = CreateRegistrate.create(CreateEnderTransmission.MOD_ID);
+-
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/AbstractMatterTransmitterBlockEntity.java
++++ b/com/forsteri/createendertransmission/blocks/AbstractMatterTransmitterBlockEntity.java
+@@ -1,29 +1,21 @@
+ package com.forsteri.createendertransmission.blocks;
+ 
+-import com.simibubi.create.AllBlockEntityTypes;
+-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+ import com.forsteri.createendertransmission.CreateEnderTransmission;
+ import com.forsteri.createendertransmission.transmitUtil.ITransmitter;
++import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.Direction;
+-import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.neoforge.capabilities.BaseCapability;
+ import net.neoforged.neoforge.capabilities.BlockCapability;
+-import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
+-import org.jetbrains.annotations.NotNull;
+ 
+ import java.util.Map;
+-import java.util.Optional;
+ import java.util.function.Function;
+-import java.util.function.Predicate;
+ import java.util.function.Supplier;
+ 
+ public abstract class AbstractMatterTransmitterBlockEntity<T> extends KineticBlockEntity implements ITransmitter {
+     public Supplier<T> capability;
++
+     public AbstractMatterTransmitterBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
+         super(typeIn, pos, state);
+         capability = () -> getCapability().apply(this::getInv);
+@@ -31,15 +23,15 @@
+ 
+     protected abstract MatterTransmitterNetwork getNetwork();
+ 
+-    protected abstract Function<Supplier<INBTSerializable<CompoundTag>>, T> getCapability();
++    protected abstract Function<Supplier<SerializableInv>, T> getCapability();
+ 
+-    public INBTSerializable<CompoundTag> getInv(){
+-        Map<String, INBTSerializable<CompoundTag>> channel = getNetwork().channels.get(getChannel());
++    public SerializableInv getInv() {
++        Map<String, SerializableInv> channel = getNetwork().channels.get(getChannel());
+ 
+         if (channel.containsKey(getPassword()))
+             return channel.get(getPassword());
+ 
+-        INBTSerializable<CompoundTag> inv = getNetwork().defaultInv.get();
++        SerializableInv inv = getNetwork().defaultInv.get();
+         channel.put(getPassword(), inv);
+ 
+         if (CreateEnderTransmission.savedData != null) {
+@@ -49,11 +41,8 @@
+         return inv;
+     }
+ 
+-
+     public static <T> void registerCapabilities(BlockCapability<T, ?> capability, BlockEntityType<? extends AbstractMatterTransmitterBlockEntity<T>> entityType, RegisterCapabilitiesEvent event) {
+-        event.registerBlockEntity(capability, entityType, (be, context) -> {
+-            return be.capability.get();
+-        });
++        event.registerBlockEntity(capability, entityType, (be, context) -> be.capability.get());
+     }
+ 
+     @Override
+
+--- a/com/forsteri/createendertransmission/blocks/MatterTransmitterNetwork.java
++++ b/com/forsteri/createendertransmission/blocks/MatterTransmitterNetwork.java
+@@ -1,11 +1,10 @@
+ package com.forsteri.createendertransmission.blocks;
+ 
+-//import com.forsteri.createendertransmission.blocks.fluidTrasmitter.SerializableSmartFluidTank;
+ import com.forsteri.createendertransmission.CreateEnderTransmission;
+ import com.forsteri.createendertransmission.blocks.fluidTrasmitter.SerializableSmartFluidTank;
++import com.simibubi.create.foundation.transfer.CreateItemStackHandler;
++import net.minecraft.core.HolderLookup;
+ import net.minecraft.nbt.CompoundTag;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
+-import net.neoforged.neoforge.items.ItemStackHandler;
+ 
+ import java.util.ArrayList;
+ import java.util.HashMap;
+@@ -14,26 +13,48 @@
+ import java.util.function.Supplier;
+ 
+ public enum MatterTransmitterNetwork {
+-    ITEM(() -> new ItemStackHandler() {
++    ITEM(SerializableItemHandler::new),
++    FLUID(() -> new SerializableSmartFluidTank(
++            1000, contents -> {
++                if (CreateEnderTransmission.savedData != null)
++                    CreateEnderTransmission.savedData.setDirty();
++            }));
++
++    public static class SerializableItemHandler extends CreateItemStackHandler implements SerializableInv {
+         @Override
+         protected void onContentsChanged(int slot) {
+             super.onContentsChanged(slot);
+-            CreateEnderTransmission.savedData.setDirty();
++            if (CreateEnderTransmission.savedData != null)
++                CreateEnderTransmission.savedData.setDirty();
+         }
+-    }),
+-    FLUID(() -> new SerializableSmartFluidTank(
+-            1000, contents -> CreateEnderTransmission.savedData.setDirty()))
+-    ;
+ 
+-    public final List<Map<String, INBTSerializable<CompoundTag>>> channels;
++        @Override
++        public CompoundTag saveNbt(HolderLookup.Provider provider) {
++            return serializeNBT(provider);
++        }
+ 
+-    public final Supplier<INBTSerializable<CompoundTag>> defaultInv;
++        @Override
++        public void loadNbt(HolderLookup.Provider provider, CompoundTag tag) {
++            deserializeNBT(provider, tag);
++        }
++    }
+ 
+-    MatterTransmitterNetwork(Supplier<INBTSerializable<CompoundTag>> defaultInv){
++    public final List<Map<String, SerializableInv>> channels;
++    public final Supplier<SerializableInv> defaultInv;
++
++    MatterTransmitterNetwork(Supplier<SerializableInv> defaultInv) {
+         this.channels = new ArrayList<>();
+         this.defaultInv = defaultInv;
+         for (int i = 0; i < 10; i++) {
+             channels.add(new HashMap<>());
+         }
+     }
++
++    public static void clearAll() {
++        for (MatterTransmitterNetwork n : values()) {
++            for (Map<String, SerializableInv> m : n.channels) {
++                m.clear();
++            }
++        }
++    }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/MatterWorldSavedData.java
++++ b/com/forsteri/createendertransmission/blocks/MatterWorldSavedData.java
+@@ -2,63 +2,91 @@
+ 
+ import net.minecraft.core.HolderLookup;
+ import net.minecraft.nbt.CompoundTag;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.world.level.saveddata.SavedData;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
++import net.minecraft.world.level.saveddata.SavedDataType;
+ import org.jetbrains.annotations.NotNull;
+ 
+-import java.util.*;
++import java.lang.ref.WeakReference;
++import java.util.List;
++import java.util.Map;
+ 
+ public class MatterWorldSavedData extends SavedData {
+-    @Override
++    private static WeakReference<MinecraftServer> activeServer = new WeakReference<>(null);
++    private CompoundTag deferredTag = null;
++
++    private static final SavedDataType<MatterWorldSavedData> TYPE = new SavedDataType<>(
++            Identifier.fromNamespaceAndPath("createendertransmission", "matter_transmission"),
++            MatterWorldSavedData::new,
++            CompoundTag.CODEC.xmap(MatterWorldSavedData::fromTag, MatterWorldSavedData::toTag)
++    );
++
++    private static MatterWorldSavedData fromTag(CompoundTag tag) {
++        MatterWorldSavedData data = new MatterWorldSavedData();
++        MinecraftServer server = activeServer.get();
++        if (server != null) {
++            data.applyTag(tag, server.registryAccess());
++        } else {
++            data.deferredTag = tag;
++        }
++        return data;
++    }
++
++    private CompoundTag toTag() {
++        MinecraftServer server = activeServer.get();
++        if (server != null) {
++            return save(new CompoundTag(), server.registryAccess());
++        }
++        return deferredTag != null ? deferredTag : new CompoundTag();
++    }
++
+     public @NotNull CompoundTag save(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider registries) {
+         for (MatterTransmitterNetwork network : MatterTransmitterNetwork.values()) {
+             CompoundTag networkTag = new CompoundTag();
+-            List<Map<String, INBTSerializable<CompoundTag>>> channels = network.channels;
++            List<Map<String, SerializableInv>> channels = network.channels;
+             pTag.put(network.name().toLowerCase(), networkTag);
+             for (int i = 0; i < 10; i++) {
+-                Map<String, INBTSerializable<CompoundTag>> channel = channels.get(i);
+-
++                Map<String, SerializableInv> channel = channels.get(i);
+                 CompoundTag channelTag = new CompoundTag();
+                 networkTag.put(String.valueOf(i), channelTag);
+-
+-                for (Map.Entry<String, INBTSerializable<CompoundTag>> entry : channel.entrySet())
+-                    channelTag.put(entry.getKey(), entry.getValue().serializeNBT(registries));
++                for (Map.Entry<String, SerializableInv> entry : channel.entrySet()) {
++                    channelTag.put(entry.getKey(), entry.getValue().saveNbt(registries));
++                }
+             }
+         }
+-
+         return pTag;
+     }
+ 
+-    private static MatterWorldSavedData load(CompoundTag tag, HolderLookup.Provider lookupProvider) {
++    private void applyTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+         for (MatterTransmitterNetwork network : MatterTransmitterNetwork.values()) {
+-            CompoundTag networkTag = tag.getCompound(network.name().toLowerCase());
+-            List<Map<String, INBTSerializable<CompoundTag>>> channels = network.channels;
++            CompoundTag networkTag = tag.getCompoundOrEmpty(network.name().toLowerCase());
++            List<Map<String, SerializableInv>> channels = network.channels;
+             for (int i = 0; i < 10; i++) {
+-                Map<String, INBTSerializable<CompoundTag>> channel = channels.get(i);
+-
+-                CompoundTag channelTag = networkTag.getCompound(String.valueOf(i));
+-
+-                channelTag.getAllKeys().forEach(
+-                        key -> {
+-                            if (!(channelTag.get(key) instanceof CompoundTag compoundTag))
+-                                return;
+-
+-                            if (!channel.containsKey(key)) {
+-                                channel.put(key, network.defaultInv.get());
+-                            }
+-                            channel.get(key).deserializeNBT(lookupProvider, compoundTag);
+-                        }
+-                );
++                Map<String, SerializableInv> channel = channels.get(i);
++                CompoundTag channelTag = networkTag.getCompoundOrEmpty(String.valueOf(i));
++                channelTag.keySet().forEach(key -> {
++                    CompoundTag compoundTag = channelTag.getCompoundOrEmpty(key);
++                    if (!channel.containsKey(key)) {
++                        channel.put(key, network.defaultInv.get());
++                    }
++                    channel.get(key).loadNbt(lookupProvider, compoundTag);
++                });
+             }
+         }
+-
+-        return new MatterWorldSavedData();
+     }
+ 
+     public static MatterWorldSavedData load(MinecraftServer server) {
+-        return server.overworld()
+-                .getDataStorage()
+-                .computeIfAbsent(new Factory<>(MatterWorldSavedData::new, MatterWorldSavedData::load), "ender_transmission_matter_transmission");
++        activeServer = new WeakReference<>(server);
++        MatterWorldSavedData data = server.overworld().getDataStorage().computeIfAbsent(TYPE);
++        if (data.deferredTag != null) {
++            data.applyTag(data.deferredTag, server.registryAccess());
++            data.deferredTag = null;
++        }
++        return data;
++    }
++
++    public static void clearServerRef() {
++        activeServer = new WeakReference<>(null);
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/SerializableInv.java
++++ b/com/forsteri/createendertransmission/blocks/SerializableInv.java
+@@ -0,0 +1,9 @@
++package com.forsteri.createendertransmission.blocks;
++
++import net.minecraft.core.HolderLookup;
++import net.minecraft.nbt.CompoundTag;
++
++public interface SerializableInv {
++    CompoundTag saveNbt(HolderLookup.Provider provider);
++    void loadNbt(HolderLookup.Provider provider, CompoundTag tag);
++}
+
+--- a/com/forsteri/createendertransmission/blocks/chunkLoader/LoaderBlock.java
++++ b/com/forsteri/createendertransmission/blocks/chunkLoader/LoaderBlock.java
+@@ -7,8 +7,6 @@
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerLevel;
+-import net.minecraft.world.level.ChunkPos;
+-import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelReader;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -17,6 +15,7 @@
+     public LoaderBlock(Properties properties) {
+         super(properties);
+     }
++
+     public SpeedLevel getMinimumRequiredSpeedLevel() {
+         return SpeedLevel.MEDIUM;
+     }
+@@ -32,25 +31,17 @@
+     }
+ 
+     @Override
+-    public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving){
+-        super.onRemove(state, worldIn, pos, newState, isMoving);
+-
+-        if (worldIn.isClientSide) {
+-            return;
+-        }
+-
+-        ServerLevel serverLevel = (ServerLevel) worldIn;
+-
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel serverLevel, BlockPos pos, boolean movedByPiston) {
++        super.affectNeighborsAfterRemoval(state, serverLevel, pos, movedByPiston);
++        int cx = pos.getX() >> 4;
++        int cz = pos.getZ() >> 4;
+         for (int i = -2; i <= 2; i++) {
+             for (int j = -2; j <= 2; j++) {
+-                serverLevel.setChunkForced(
+-                        new ChunkPos(pos).x + i,
+-                        new ChunkPos(pos).z + j,
+-                        false
+-                );
++                serverLevel.setChunkForced(cx + i, cz + j, false);
+             }
+         }
+     }
++
+     @Override
+     public Class<LoaderBlockEntity> getBlockEntityClass() {
+         return LoaderBlockEntity.class;
+
+--- a/com/forsteri/createendertransmission/blocks/chunkLoader/LoaderBlockEntity.java
++++ b/com/forsteri/createendertransmission/blocks/chunkLoader/LoaderBlockEntity.java
+@@ -1,19 +1,15 @@
+ package com.forsteri.createendertransmission.blocks.chunkLoader;
+ 
++import com.forsteri.createendertransmission.CreateEnderTransmission;
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+-import com.simibubi.create.foundation.utility.CreateLang;
+-import com.forsteri.createendertransmission.CreateEnderTransmission;
+-import net.createmod.catnip.lang.LangBuilder;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.server.level.ServerLevel;
+-import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+ 
+ import java.util.List;
+-
+ 
+ public class LoaderBlockEntity extends KineticBlockEntity {
+     public LoaderBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
+@@ -23,18 +19,19 @@
+     @Override
+     public void tick() {
+         super.tick();
+-        assert level != null;
+-        if (level.isClientSide) {
++        if (level == null || level.isClientSide()) {
+             return;
+         }
+ 
+         ServerLevel serverLevel = (ServerLevel) this.level;
++        int cx = getBlockPos().getX() >> 4;
++        int cz = getBlockPos().getZ() >> 4;
+ 
+         for (int i = -2; i <= 2; i++) {
+             for (int j = -2; j <= 2; j++) {
+                 serverLevel.setChunkForced(
+-                        new ChunkPos(getBlockPos()).x + i,
+-                        new ChunkPos(getBlockPos()).z + j,
++                        cx + i,
++                        cz + j,
+                         Math.abs(this.getSpeed()) >= 16 * 8 * Math.max(Math.abs(i), Math.abs(j))
+                 );
+             }
+@@ -44,19 +41,15 @@
+     @Override
+     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+         boolean superAdded = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+-
+         if (!superAdded) return false;
+-
+         if (!isSpeedRequirementFulfilled()) return true;
+ 
+         int radius = (int) Math.abs(getSpeed()) / 128 * 2 + 1;
+-
+-        CreateLang.builder().space().addTo(tooltip);
+-
+-        new LangBuilder(CreateEnderTransmission.MOD_ID).add(Component.translatable(
++        tooltip.add(Component.literal(" "));
++        tooltip.add(Component.literal("    ").append(Component.translatable(
+                 CreateEnderTransmission.MOD_ID + ".chunk_loader.loaded",
+                 radius * radius
+-                )).style(ChatFormatting.GREEN).forGoggles(tooltip);
++        ).withStyle(ChatFormatting.GREEN)));
+ 
+         return true;
+     }
+
+--- a/com/forsteri/createendertransmission/blocks/energyTransmitter/EnergyNetwork.java
++++ b/com/forsteri/createendertransmission/blocks/energyTransmitter/EnergyNetwork.java
+@@ -7,16 +7,21 @@
+ import java.util.List;
+ import java.util.Map;
+ 
+-// Just if you are confused by the name, it's just some "networks" for the transmitter
+ public enum EnergyNetwork {
+     ENERGY;
+ 
+     public final List<Map<String, List<KineticBlockEntity>>> channels;
+ 
+-    EnergyNetwork(){
++    EnergyNetwork() {
+         this.channels = new ArrayList<>();
+         for (int i = 0; i < 10; i++) {
+             channels.add(new HashMap<>());
+         }
+     }
++
++    public static void clearAll() {
++        for (Map<String, List<KineticBlockEntity>> m : ENERGY.channels) {
++            m.clear();
++        }
++    }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/energyTransmitter/EnergyTransmitterBlock.java
++++ b/com/forsteri/createendertransmission/blocks/energyTransmitter/EnergyTransmitterBlock.java
+@@ -2,18 +2,17 @@
+ 
+ import com.forsteri.createendertransmission.entry.TransmissionBlockEntities;
+ import com.forsteri.createendertransmission.entry.TransmissionBlocks;
++import com.forsteri.createendertransmission.transmitUtil.ClientScreenOpener;
+ import com.simibubi.create.AllItems;
+ import com.simibubi.create.content.equipment.wrench.IWrenchable;
+ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+ import com.simibubi.create.content.kinetics.base.KineticBlock;
+ import com.simibubi.create.foundation.block.IBE;
+-import com.forsteri.createendertransmission.transmitUtil.TransmitterScreen;
+-import net.createmod.catnip.gui.ScreenOpener;
+-import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.InteractionHand;
+-import net.minecraft.world.ItemInteractionResult;
++import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.ItemStack;
+@@ -22,13 +21,9 @@
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.phys.BlockHitResult;
+-import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.api.distmarker.OnlyIn;
+-import net.neoforged.fml.loading.FMLLoader;
+ import org.jetbrains.annotations.NotNull;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+-import java.util.Objects;
+ 
+ @ParametersAreNonnullByDefault
+ public class EnergyTransmitterBlock extends DirectionalKineticBlock implements IBE<EnergyTransmitterBlockEntity>, IWrenchable {
+@@ -38,8 +33,7 @@
+ 
+     @Override
+     public Direction.Axis getRotationAxis(BlockState state) {
+-        return state.getValue(FACING)
+-                .getAxis();
++        return state.getValue(FACING).getAxis();
+     }
+ 
+     @Override
+@@ -48,33 +42,27 @@
+     }
+ 
+     @Override
+-    public @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
++    public @NotNull InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+         if (AllItems.WRENCH.isIn(stack))
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+         if (stack.getItem() instanceof BlockItem blockItem) {
+             if (blockItem.getBlock() instanceof KineticBlock && hasShaftTowards(level, pos, state, hitResult.getDirection()))
+-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++                return InteractionResult.TRY_WITH_EMPTY_HAND;
+         }
+ 
+-        if (FMLLoader.getDist() == Dist.CLIENT) {
+-            withBlockEntityDo(level, pos, te -> this.displayScreen(te, player));
++        if (level.isClientSide()) {
++            withBlockEntityDo(level, pos, te -> ClientScreenOpener.openTransmitterScreen(te, TransmissionBlocks.ENERGY_TRANSMITTER_BLOCK.asStack()));
+         }
+ 
+-        return ItemInteractionResult.SUCCESS;
+-    }
+-
+-
+-    @OnlyIn(value = Dist.CLIENT)
+-    protected void displayScreen(EnergyTransmitterBlockEntity te, Player player) {
+-        if (player instanceof LocalPlayer)
+-            ScreenOpener.open(new TransmitterScreen(te, TransmissionBlocks.ENERGY_TRANSMITTER_BLOCK.asStack()));
++        return InteractionResult.SUCCESS;
+     }
+ 
+     @Override
+-    public void onRemove(BlockState pState, Level pLevel, BlockPos p_60517_, BlockState p_60518_, boolean p_60519_) {
+-        if (getBlockEntity(pLevel, p_60517_) != null)
+-            Objects.requireNonNull(getBlockEntity(pLevel, p_60517_)).getConnectedTransmitters().remove(getBlockEntity(pLevel, p_60517_));
+-        super.onRemove(pState, pLevel, p_60517_, p_60518_, p_60519_);
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
++        EnergyTransmitterBlockEntity be = getBlockEntity(level, pos);
++        if (be != null)
++            be.getConnectedTransmitters().remove(be);
++        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+     }
+ 
+     @Override
+
+--- a/com/forsteri/createendertransmission/blocks/energyTransmitter/EnergyTransmitterBlockEntity.java
++++ b/com/forsteri/createendertransmission/blocks/energyTransmitter/EnergyTransmitterBlockEntity.java
+@@ -94,8 +94,8 @@
+ 
+     @Override
+     public float propagateRotationTo(KineticBlockEntity target, BlockState stateFrom, BlockState stateTo, BlockPos diff, boolean connectedViaAxes, boolean connectedViaCogs) {
+-        return (target.getPersistentData().getInt("channel") == getChannel()
+-                && target.getPersistentData().getString("password").equals(getPassword())
++        return (target.getPersistentData().getIntOr("channel", 0) == getChannel()
++                && target.getPersistentData().getStringOr("password", "").equals(getPassword())
+                 && target.getBlockState().getBlock() instanceof EnergyTransmitterBlock) ? 1f : 0f;
+     }
+ 
+
+--- a/com/forsteri/createendertransmission/blocks/fluidTrasmitter/FluidTransmitterBlock.java
++++ b/com/forsteri/createendertransmission/blocks/fluidTrasmitter/FluidTransmitterBlock.java
+@@ -1,29 +1,21 @@
+ package com.forsteri.createendertransmission.blocks.fluidTrasmitter;
+ 
+-import com.forsteri.createendertransmission.blocks.energyTransmitter.EnergyTransmitterBlockEntity;
+ import com.forsteri.createendertransmission.entry.TransmissionBlockEntities;
+ import com.forsteri.createendertransmission.entry.TransmissionBlocks;
++import com.forsteri.createendertransmission.transmitUtil.ClientScreenOpener;
+ import com.simibubi.create.AllItems;
+ import com.simibubi.create.content.equipment.wrench.IWrenchable;
+-import com.simibubi.create.content.kinetics.base.KineticBlock;
+ import com.simibubi.create.foundation.block.IBE;
+-import com.forsteri.createendertransmission.transmitUtil.TransmitterScreen;
+-import net.createmod.catnip.gui.ScreenOpener;
+-import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.ItemInteractionResult;
+ import net.minecraft.world.entity.player.Player;
+-import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.phys.BlockHitResult;
+-import net.neoforged.api.distmarker.OnlyIn;
+-import net.neoforged.fml.loading.FMLLoader;
+ import org.jetbrains.annotations.NotNull;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+@@ -36,21 +28,15 @@
+     }
+ 
+     @Override
+-    public @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
++    public @NotNull InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+         if (AllItems.WRENCH.isIn(stack))
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+ 
+-        if (FMLLoader.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
+-            withBlockEntityDo(level, pos, te -> this.displayScreen(te, player));
++        if (level.isClientSide()) {
++            withBlockEntityDo(level, pos, te -> ClientScreenOpener.openTransmitterScreen(te, TransmissionBlocks.FLUID_TRANSMITTER_BLOCK.asStack()));
+         }
+ 
+-        return ItemInteractionResult.SUCCESS;
+-    }
+-
+-    @OnlyIn(value = net.neoforged.api.distmarker.Dist.CLIENT)
+-    protected void displayScreen(FluidTransmitterBlockEntity te, Player player) {
+-        if (player instanceof LocalPlayer)
+-            ScreenOpener.open(new TransmitterScreen(te, TransmissionBlocks.FLUID_TRANSMITTER_BLOCK.asStack()));
++        return InteractionResult.SUCCESS;
+     }
+ 
+     @Override
+
+--- a/com/forsteri/createendertransmission/blocks/fluidTrasmitter/FluidTransmitterBlockEntity.java
++++ b/com/forsteri/createendertransmission/blocks/fluidTrasmitter/FluidTransmitterBlockEntity.java
+@@ -2,22 +2,18 @@
+ 
+ import com.forsteri.createendertransmission.blocks.AbstractMatterTransmitterBlockEntity;
+ import com.forsteri.createendertransmission.blocks.MatterTransmitterNetwork;
++import com.forsteri.createendertransmission.blocks.SerializableInv;
+ import com.forsteri.createendertransmission.transmitUtil.ITransmitter;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.Direction;
+-import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+-import org.jetbrains.annotations.NotNull;
+-import org.jetbrains.annotations.Nullable;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
+ 
+ import java.util.function.Function;
+-import java.util.function.Predicate;
+ import java.util.function.Supplier;
+ 
+-public class FluidTransmitterBlockEntity extends AbstractMatterTransmitterBlockEntity<IFluidHandler> implements ITransmitter {
++public class FluidTransmitterBlockEntity extends AbstractMatterTransmitterBlockEntity<ResourceHandler<FluidResource>> implements ITransmitter {
+     public FluidTransmitterBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
+         super(typeIn, pos, state);
+     }
+@@ -28,7 +24,7 @@
+     }
+ 
+     @Override
+-    protected Function<Supplier<INBTSerializable<CompoundTag>>, IFluidHandler> getCapability() {
++    protected Function<Supplier<SerializableInv>, ResourceHandler<FluidResource>> getCapability() {
+         return FluidTransmitterInventoryHandler::new;
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/fluidTrasmitter/FluidTransmitterInventoryHandler.java
++++ b/com/forsteri/createendertransmission/blocks/fluidTrasmitter/FluidTransmitterInventoryHandler.java
+@@ -1,100 +1,66 @@
+ package com.forsteri.createendertransmission.blocks.fluidTrasmitter;
+ 
+-import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
+-import net.createmod.catnip.data.Iterate;
+-import net.minecraft.nbt.CompoundTag;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
+-import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+-import net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler;
++import com.forsteri.createendertransmission.blocks.SerializableInv;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ import org.jetbrains.annotations.NotNull;
+ 
+ import java.util.function.Supplier;
+ 
+-public class FluidTransmitterInventoryHandler extends CombinedTankWrapper {
++public class FluidTransmitterInventoryHandler implements ResourceHandler<FluidResource> {
++    protected final Supplier<SerializableInv> superWrapper;
+ 
+-    protected final Supplier<INBTSerializable<CompoundTag>> superWrapper;
+-
+-    public FluidTransmitterInventoryHandler(Supplier<INBTSerializable<CompoundTag>> handlers) {
+-        super((IFluidHandler) handlers.get());
+-        superWrapper = handlers;
++    public FluidTransmitterInventoryHandler(Supplier<SerializableInv> handlers) {
++        this.superWrapper = handlers;
+     }
+ 
+-    public IFluidHandler superWrapper() {
+-        return ((IFluidHandler) superWrapper.get());
+-    }
+-
+-    protected IFluidHandler getHandlerFromIndex(int index) {
+-        if (index != 0)
+-            return (IFluidHandler) EmptyFluidHandler.INSTANCE;
+-        return superWrapper();
++    public SerializableSmartFluidTank tank() {
++        return (SerializableSmartFluidTank) superWrapper.get();
+     }
+ 
+     @Override
+-    public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+-        if (resource.isEmpty())
+-            return resource;
+-
+-        FluidStack drained = FluidStack.EMPTY;
+-        resource = resource.copy();
+-
+-        IFluidHandler iFluidHandler = superWrapper();
+-        FluidStack drainedFromCurrent = iFluidHandler.drain(resource, action);
+-        int amount = drainedFromCurrent.getAmount();
+-        resource.shrink(amount);
+-
+-        if (!drainedFromCurrent.isEmpty() && (drained.isEmpty() || FluidStack.isSameFluidSameComponents(drainedFromCurrent, drained)))
+-            drained = new FluidStack(drainedFromCurrent.getFluid().builtInRegistryHolder(), amount + drained.getAmount(),
+-                    drainedFromCurrent.getComponents().asPatch());
+-
+-        return drained;
++    public int size() {
++        return tank().size();
+     }
+ 
+     @Override
+-    public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
+-        FluidStack drained = FluidStack.EMPTY;
+-
+-        IFluidHandler iFluidHandler = superWrapper();
+-        FluidStack drainedFromCurrent = iFluidHandler.drain(maxDrain, action);
+-        int amount = drainedFromCurrent.getAmount();
+-
+-        if (!drainedFromCurrent.isEmpty() && (drained.isEmpty() || FluidStack.isSameFluidSameComponents(drainedFromCurrent, drained)))
+-            drained = new FluidStack(drainedFromCurrent.getFluid().builtInRegistryHolder(), amount + drained.getAmount(),
+-                    drainedFromCurrent.getComponents().asPatch());
+-
+-        return drained;
++    public @NotNull FluidResource getResource(int index) {
++        return tank().getResource(index);
+     }
+ 
+     @Override
+-    public int fill(FluidStack resource, FluidAction action) {
+-        if (resource.isEmpty())
+-            return 0;
++    public long getAmountAsLong(int index) {
++        return tank().getAmountAsLong(index);
++    }
+ 
+-        int filled = 0;
+-        resource = resource.copy();
++    @Override
++    public long getCapacityAsLong(int index, @NotNull FluidResource resource) {
++        return tank().getCapacityAsLong(index, resource);
++    }
+ 
+-        boolean fittingHandlerFound = false;
+-        for (boolean searchPass : Iterate.trueAndFalse) {
+-            IFluidHandler iFluidHandler = superWrapper();
++    @Override
++    public boolean isValid(int index, @NotNull FluidResource resource) {
++        return tank().isValid(index, resource);
++    }
+ 
+-            for (int i = 0; i < iFluidHandler.getTanks(); i++)
+-                if (searchPass && iFluidHandler.getFluidInTank(i)
+-                        .isFluidEqual(resource))
+-                    fittingHandlerFound = true;
++    @Override
++    public int insert(int index, @NotNull FluidResource resource, int amount, @NotNull TransactionContext tx) {
++        return tank().insert(index, resource, amount, tx);
++    }
+ 
+-            if (searchPass && !fittingHandlerFound)
+-                continue;
++    @Override
++    public int insert(@NotNull FluidResource resource, int amount, @NotNull TransactionContext tx) {
++        return tank().insert(resource, amount, tx);
++    }
+ 
+-            int filledIntoCurrent = iFluidHandler.fill(resource, action);
+-            resource.shrink(filledIntoCurrent);
+-            filled += filledIntoCurrent;
++    @Override
++    public int extract(int index, @NotNull FluidResource resource, int amount, @NotNull TransactionContext tx) {
++        return tank().extract(index, resource, amount, tx);
++    }
+ 
+-            if (resource.isEmpty())
+-                break;
+-            if (fittingHandlerFound && (enforceVariety || filledIntoCurrent != 0))
+-                break;
+-        }
+-
+-        return filled;
++    @Override
++    public int extract(@NotNull FluidResource resource, int amount, @NotNull TransactionContext tx) {
++        return tank().extract(resource, amount, tx);
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/fluidTrasmitter/SerializableSmartFluidTank.java
++++ b/com/forsteri/createendertransmission/blocks/fluidTrasmitter/SerializableSmartFluidTank.java
+@@ -1,26 +1,25 @@
+ package com.forsteri.createendertransmission.blocks.fluidTrasmitter;
+ 
++import com.forsteri.createendertransmission.blocks.SerializableInv;
+ import com.simibubi.create.foundation.fluid.SmartFluidTank;
+ import net.minecraft.core.HolderLookup;
+ import net.minecraft.nbt.CompoundTag;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import org.jetbrains.annotations.UnknownNullability;
+ 
+ import java.util.function.Consumer;
+ 
+-public class SerializableSmartFluidTank extends SmartFluidTank implements INBTSerializable<CompoundTag> {
++public class SerializableSmartFluidTank extends SmartFluidTank implements SerializableInv {
+     public SerializableSmartFluidTank(int capacity, Consumer<FluidStack> updateCallback) {
+         super(capacity, updateCallback);
+     }
+ 
+     @Override
+-    public @UnknownNullability CompoundTag serializeNBT(HolderLookup.Provider provider) {
++    public CompoundTag saveNbt(HolderLookup.Provider provider) {
+         return writeToNBT(provider, new CompoundTag());
+     }
+ 
+     @Override
+-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag compoundTag) {
++    public void loadNbt(HolderLookup.Provider provider, CompoundTag compoundTag) {
+         readFromNBT(provider, compoundTag);
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/itemTransmitter/ItemTransmitterBlock.java
++++ b/com/forsteri/createendertransmission/blocks/itemTransmitter/ItemTransmitterBlock.java
+@@ -1,18 +1,14 @@
+ package com.forsteri.createendertransmission.blocks.itemTransmitter;
+ 
+-import com.forsteri.createendertransmission.blocks.fluidTrasmitter.FluidTransmitterBlock;
+ import com.forsteri.createendertransmission.entry.TransmissionBlockEntities;
+ import com.forsteri.createendertransmission.entry.TransmissionBlocks;
++import com.forsteri.createendertransmission.transmitUtil.ClientScreenOpener;
+ import com.simibubi.create.AllItems;
+ import com.simibubi.create.content.equipment.wrench.IWrenchable;
+ import com.simibubi.create.foundation.block.IBE;
+-import com.forsteri.createendertransmission.transmitUtil.TransmitterScreen;
+-import net.createmod.catnip.gui.ScreenOpener;
+-import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.ItemInteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.BlockGetter;
+@@ -23,7 +19,6 @@
+ import net.minecraft.world.phys.BlockHitResult;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+-import net.neoforged.fml.loading.FMLLoader;
+ import org.jetbrains.annotations.NotNull;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+@@ -45,26 +40,19 @@
+     }
+ 
+     @Override
+-    public @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
++    public @NotNull InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+         if (AllItems.WRENCH.isIn(stack))
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+ 
+-        if (FMLLoader.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
+-            withBlockEntityDo(level, pos, te -> this.displayScreen(te, player));
++        if (level.isClientSide()) {
++            withBlockEntityDo(level, pos, te -> ClientScreenOpener.openTransmitterScreen(te, TransmissionBlocks.ITEM_TRANSMITTER_BLOCK.asStack()));
+         }
+ 
+-        return ItemInteractionResult.SUCCESS;
++        return InteractionResult.SUCCESS;
+     }
+ 
+-    @net.neoforged.api.distmarker.OnlyIn(value = net.neoforged.api.distmarker.Dist.CLIENT)
+-    protected void displayScreen(ItemTransmitterBlockEntity te, Player player) {
+-        if (player instanceof LocalPlayer)
+-            ScreenOpener.open(new TransmitterScreen(te, TransmissionBlocks.ITEM_TRANSMITTER_BLOCK.asStack()));
+-    }
+-
+-    @SuppressWarnings("deprecation")
+     @Override
+-    public @NotNull VoxelShape getShape(BlockState p_60555_, BlockGetter p_60556_, BlockPos p_60557_, CollisionContext p_60558_) {
++    public @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+         return Block.box(1, 0, 1, 15, 14, 15);
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/itemTransmitter/ItemTransmitterBlockEntity.java
++++ b/com/forsteri/createendertransmission/blocks/itemTransmitter/ItemTransmitterBlockEntity.java
+@@ -2,17 +2,17 @@
+ 
+ import com.forsteri.createendertransmission.blocks.AbstractMatterTransmitterBlockEntity;
+ import com.forsteri.createendertransmission.blocks.MatterTransmitterNetwork;
++import com.forsteri.createendertransmission.blocks.SerializableInv;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
+-import net.neoforged.neoforge.items.IItemHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
+ 
+ import java.util.function.Function;
+ import java.util.function.Supplier;
+ 
+-public class ItemTransmitterBlockEntity extends AbstractMatterTransmitterBlockEntity<IItemHandler> {
++public class ItemTransmitterBlockEntity extends AbstractMatterTransmitterBlockEntity<ResourceHandler<ItemResource>> {
+ 
+     public ItemTransmitterBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
+         super(typeIn, pos, state);
+@@ -24,7 +24,7 @@
+     }
+ 
+     @Override
+-    protected Function<Supplier<INBTSerializable<CompoundTag>>, IItemHandler> getCapability() {
++    protected Function<Supplier<SerializableInv>, ResourceHandler<ItemResource>> getCapability() {
+         return ItemTransmitterInventoryHandler::new;
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/blocks/itemTransmitter/ItemTransmitterInventoryHandler.java
++++ b/com/forsteri/createendertransmission/blocks/itemTransmitter/ItemTransmitterInventoryHandler.java
+@@ -1,78 +1,67 @@
+ package com.forsteri.createendertransmission.blocks.itemTransmitter;
+ 
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.world.item.ItemStack;
+-import net.neoforged.neoforge.common.util.INBTSerializable;
+-import net.neoforged.neoforge.items.ItemStackHandler;
++import com.forsteri.createendertransmission.blocks.MatterTransmitterNetwork;
++import com.forsteri.createendertransmission.blocks.SerializableInv;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ import org.jetbrains.annotations.NotNull;
+ 
+-import javax.annotation.Nonnull;
+ import java.util.function.Supplier;
+ 
+-public class ItemTransmitterInventoryHandler extends ItemStackHandler {
+-    protected final Supplier<INBTSerializable<CompoundTag>> superWrapper;
++public class ItemTransmitterInventoryHandler implements ResourceHandler<ItemResource> {
++    protected final Supplier<SerializableInv> superWrapper;
+ 
+-    public ItemTransmitterInventoryHandler(Supplier<INBTSerializable<CompoundTag>> superWrapper) {
+-        super();
++    public ItemTransmitterInventoryHandler(Supplier<SerializableInv> superWrapper) {
+         this.superWrapper = superWrapper;
+     }
+ 
+-    public ItemStackHandler superWrapper() {
+-        return ((ItemStackHandler) superWrapper.get());
++    public MatterTransmitterNetwork.SerializableItemHandler handler() {
++        return (MatterTransmitterNetwork.SerializableItemHandler) superWrapper.get();
+     }
+ 
+     @Override
+-    public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+-        return superWrapper().insertItem(slot, stack, simulate);
++    public int size() {
++        return handler().size();
+     }
+ 
+     @Override
+-    public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+-        return superWrapper().extractItem(slot, amount, simulate);
++    public @NotNull ItemResource getResource(int index) {
++        return handler().getResource(index);
+     }
+ 
+     @Override
+-    public int getSlots() {
+-        return superWrapper().getSlots();
++    public long getAmountAsLong(int index) {
++        return handler().getAmountAsLong(index);
+     }
+ 
+     @Override
+-    @Nonnull
+-    public ItemStack getStackInSlot(int slot)
+-    {
+-        return superWrapper().getStackInSlot(slot);
++    public long getCapacityAsLong(int index, @NotNull ItemResource resource) {
++        return handler().getCapacityAsLong(index, resource);
+     }
+ 
+     @Override
+-    public void setStackInSlot(int slot, @NotNull ItemStack stack) {
+-        superWrapper().setStackInSlot(slot, stack);
++    public boolean isValid(int index, @NotNull ItemResource resource) {
++        return handler().isValid(index, resource);
+     }
+ 
+     @Override
+-    public void setSize(int size) {
+-        superWrapper().setSize(size);
++    public int insert(int index, @NotNull ItemResource resource, int amount, @NotNull TransactionContext tx) {
++        return handler().insert(index, resource, amount, tx);
+     }
+ 
+     @Override
+-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+-        return superWrapper().isItemValid(slot, stack);
++    public int insert(@NotNull ItemResource resource, int amount, @NotNull TransactionContext tx) {
++        return handler().insert(resource, amount, tx);
+     }
+ 
+     @Override
+-    public @NotNull CompoundTag serializeNBT(HolderLookup.Provider provider) {
+-        return superWrapper().serializeNBT(provider);
+-    }
+-
+-
+-    @Override
+-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+-        superWrapper().deserializeNBT(provider, nbt);
++    public int extract(int index, @NotNull ItemResource resource, int amount, @NotNull TransactionContext tx) {
++        return handler().extract(index, resource, amount, tx);
+     }
+ 
+     @Override
+-    protected void validateSlotIndex(int slot) {
+-        if (slot < 0 || slot >= superWrapper().getSlots())
+-            throw new RuntimeException("Slot " + slot + " not in valid range - [0," + stacks.size() + ")");
++    public int extract(@NotNull ItemResource resource, int amount, @NotNull TransactionContext tx) {
++        return handler().extract(resource, amount, tx);
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/entry/TransmissionBlocks.java
++++ b/com/forsteri/createendertransmission/entry/TransmissionBlocks.java
+@@ -3,53 +3,34 @@
+ import com.forsteri.createendertransmission.CreateEnderTransmission;
+ import com.forsteri.createendertransmission.blocks.chunkLoader.LoaderBlock;
+ import com.forsteri.createendertransmission.blocks.energyTransmitter.EnergyTransmitterBlock;
+-//import com.forsteri.createendertransmission.blocks.itemTransmitter.ItemTransmitterBlock;
+ import com.forsteri.createendertransmission.blocks.fluidTrasmitter.FluidTransmitterBlock;
+ import com.forsteri.createendertransmission.blocks.itemTransmitter.ItemTransmitterBlock;
+ import com.simibubi.create.api.stress.BlockStressValues;
++import com.simibubi.create.foundation.data.CreateRegistrate;
+ import com.simibubi.create.foundation.data.SharedProperties;
+-import com.simibubi.create.foundation.data.BlockStateGen;
+-import com.simibubi.create.foundation.data.CreateRegistrate;
+ import com.tterrag.registrate.util.entry.BlockEntry;
+-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+-import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.tags.BlockTags;
++import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+ 
+-import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
+ import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
+ 
+-@SuppressWarnings("removal")
+ public class TransmissionBlocks {
+ 
+     private static final CreateRegistrate REGISTRATE = CreateEnderTransmission.registrate()
+             .setCreativeTab(TransmissionTab.BASE_CREATIVE_TAB);
+ 
+-    static {
+-        assert REGISTRATE != null;
+-        REGISTRATE.setCreativeTab(TransmissionTab.BASE_CREATIVE_TAB);
+-    }
+-
+     public static final BlockEntry<LoaderBlock> CHUNK_LOADER_BLOCK =
+             REGISTRATE.block("chunk_loader", LoaderBlock::new)
+-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK)
++                    .initialProperties(() -> Blocks.DIAMOND_BLOCK)
+                     .properties(BlockBehaviour.Properties::noOcclusion)
+                     .properties(p -> p.strength(10.0F, 1200.0F))
+                     .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
+                     .transform(pickaxeOnly())
+-                    .blockstate((context, provider) -> provider.getVariantBuilder(context.getEntry()).forAllStates(state ->
+-                            ConfiguredModel.builder().modelFile(provider.models()
+-                                    .getExistingFile(provider.modLoc("block/" + context.getName() + "/block"))).build()))
+                     .item()
+-                    .model((context, provider) -> provider.withExistingParent(context.getName(), provider.modLoc("block/" + context.getName() + "/block")))
+                     .build()
+-                    .addLayer(() -> RenderType::cutoutMipped)
+-                    .onRegister((block) -> {
+-                        BlockStressValues.IMPACTS.register(block, () -> 16);
+-                    })
++                    .onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 16))
+                     .register();
+-
+ 
+     public static final BlockEntry<EnergyTransmitterBlock> ENERGY_TRANSMITTER_BLOCK =
+             REGISTRATE.block("energy_transmitter", EnergyTransmitterBlock::new)
+@@ -57,42 +38,30 @@
+                     .tag(BlockTags.NEEDS_IRON_TOOL)
+                     .transform(pickaxeOnly())
+                     .properties(BlockBehaviour.Properties::noOcclusion)
+-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                     .item()
+-                    .model(NonNullBiConsumer.noop())
+-                    .transform(customItemModel())
++                    .build()
+                     .register();
+ 
+     public static final BlockEntry<ItemTransmitterBlock> ITEM_TRANSMITTER_BLOCK =
+             REGISTRATE.block("item_transmitter", ItemTransmitterBlock::new)
+-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK)
++                    .initialProperties(() -> Blocks.DIAMOND_BLOCK)
+                     .properties(BlockBehaviour.Properties::noOcclusion)
+                     .properties(p -> p.strength(10.0F, 1200.0F))
+                     .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
+                     .transform(pickaxeOnly())
+-                    .blockstate((context, provider) -> provider.getVariantBuilder(context.getEntry()).forAllStates(state ->
+-                            ConfiguredModel.builder().modelFile(provider.models()
+-                                    .getExistingFile(provider.modLoc("block/" + context.getName() + "/block"))).build()))
+                     .item()
+-                    .model((context, provider) -> provider.withExistingParent(context.getName(), provider.modLoc("block/" + context.getName() + "/block")))
+                     .build()
+-                    .addLayer(() -> RenderType::cutoutMipped)
+                     .register();
+ 
+     public static final BlockEntry<FluidTransmitterBlock> FLUID_TRANSMITTER_BLOCK =
+             REGISTRATE.block("fluid_transmitter", FluidTransmitterBlock::new)
+-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK)
++                    .initialProperties(() -> Blocks.DIAMOND_BLOCK)
+                     .properties(BlockBehaviour.Properties::noOcclusion)
+                     .properties(p -> p.strength(10.0F, 1200.0F))
+                     .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
+                     .transform(pickaxeOnly())
+-                    .blockstate((context, provider) -> provider.getVariantBuilder(context.getEntry()).forAllStates(state ->
+-                            ConfiguredModel.builder().modelFile(provider.models()
+-                                    .getExistingFile(provider.modLoc("block/" + context.getName() + "/block"))).build()))
+                     .item()
+-                    .model((context, provider) -> provider.withExistingParent(context.getName(), provider.modLoc("block/" + context.getName() + "/block")))
+                     .build()
+-                    .addLayer(() -> RenderType::cutoutMipped)
+                     .register();
+ 
+     public static void register() {
+
+--- a/com/forsteri/createendertransmission/entry/TransmissionPackets.java
++++ b/com/forsteri/createendertransmission/entry/TransmissionPackets.java
+@@ -1,39 +1,16 @@
+ package com.forsteri.createendertransmission.entry;
+ 
+ import com.forsteri.createendertransmission.transmitUtil.ConfigureTransmitterPacket;
+-import net.createmod.catnip.net.base.BasePacketPayload;
+-import net.createmod.catnip.net.base.CatnipPacketRegistry;
+-import net.minecraft.network.RegistryFriendlyByteBuf;
+-import net.minecraft.network.codec.StreamCodec;
+-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
++import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+ 
+-import java.util.Locale;
+-
+-public enum TransmissionPackets implements BasePacketPayload.PacketTypeProvider {
+-    CONFIGURE_TRANSMITTER(ConfigureTransmitterPacket.class, ConfigureTransmitterPacket.STREAM_CODEC);
+-
+-    private final CatnipPacketRegistry.PacketType<?> type;
+-
+-    <T extends BasePacketPayload> TransmissionPackets(Class<T> clazz, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+-        String name = this.name().toLowerCase(Locale.ROOT);
+-        this.type = new CatnipPacketRegistry.PacketType<>(
+-                new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("createendertransmission", name)),
+-                clazz, codec
++public class TransmissionPackets {
++    public static void register(RegisterPayloadHandlersEvent event) {
++        PayloadRegistrar registrar = event.registrar("1");
++        registrar.playToServer(
++                ConfigureTransmitterPacket.TYPE,
++                ConfigureTransmitterPacket.STREAM_CODEC,
++                ConfigureTransmitterPacket::handle
+         );
+     }
+-
+-    @Override
+-    @SuppressWarnings("unchecked")
+-    public <T extends CustomPacketPayload> CustomPacketPayload.Type<T> getType() {
+-        return (CustomPacketPayload.Type<T>) this.type.type();
+-    }
+-
+-    public static void register() {
+-        CatnipPacketRegistry packetRegistry = new CatnipPacketRegistry("createendertransmission", 1);
+-        for (TransmissionPackets packet : TransmissionPackets.values()) {
+-            packetRegistry.registerPacket(packet.type);
+-        }
+-        packetRegistry.registerAllPackets();
+-    }
+-}+}
+
+--- a/com/forsteri/createendertransmission/entry/TransmissionTab.java
++++ b/com/forsteri/createendertransmission/entry/TransmissionTab.java
+@@ -2,196 +2,45 @@
+ 
+ import com.forsteri.createendertransmission.CreateEnderTransmission;
+ import com.tterrag.registrate.util.entry.RegistryEntry;
+-import it.unimi.dsi.fastutil.objects.*;
+-import net.createmod.catnip.platform.CatnipServices;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.entity.ItemRenderer;
+-import net.minecraft.client.resources.model.BakedModel;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.world.item.*;
++import net.minecraft.world.item.CreativeModeTab;
++import net.minecraft.world.item.CreativeModeTabs;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.Items;
+ import net.minecraft.world.level.block.Block;
++import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.minecraft.world.item.CreativeModeTab;
+-import net.neoforged.bus.api.IEventBus;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import org.apache.commons.lang3.mutable.MutableObject;
+ 
+-import java.util.LinkedList;
+-import java.util.List;
+-import java.util.Map;
++import java.util.LinkedHashSet;
+ import java.util.Set;
+-import java.util.function.Function;
+-import java.util.function.Predicate;
+ 
+ public class TransmissionTab {
+-    private static final DeferredRegister<CreativeModeTab> REGISTER
+-            = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateEnderTransmission.MOD_ID);
++    private static final DeferredRegister<CreativeModeTab> REGISTER =
++            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateEnderTransmission.MOD_ID);
+ 
+     public static void register(IEventBus modEventBus) {
+         REGISTER.register(modEventBus);
+     }
+ 
+-    private static class RegistrateDisplayItemsGenerator implements CreativeModeTab.DisplayItemsGenerator {
+-        private static final Predicate<Item> IS_ITEM_3D_PREDICATE;
+-
+-        static {
+-            MutableObject<Predicate<Item>> isItem3d = new MutableObject<>(item -> false);
+-            if (CatnipServices.PLATFORM.getEnv().isClient())
+-                isItem3d.setValue(item -> {
+-                    ItemRenderer itemRenderer = Minecraft.getInstance()
+-                            .getItemRenderer();
+-                    BakedModel model = itemRenderer.getModel(new ItemStack(item), null, null, 0);
+-                    return model.isGui3d();
+-                });
+-            IS_ITEM_3D_PREDICATE = isItem3d.getValue();
+-        }
+-
+-        private final boolean addItems;
+-        private final DeferredHolder<CreativeModeTab, CreativeModeTab> tabFilter;
+-
+-        public RegistrateDisplayItemsGenerator(boolean addItems, DeferredHolder<CreativeModeTab, CreativeModeTab> tabFilter) {
+-            this.addItems = addItems;
+-            this.tabFilter = tabFilter;
+-        }
+-
+-        @Override
+-        public void accept(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
+-            Predicate<Item> exclusionPredicate = makeExclusionPredicate();
+-            List<ItemOrdering> orderings = makeOrderings();
+-            Function<Item, ItemStack> stackFunc = makeStackFunc();
+-            Function<Item, CreativeModeTab.TabVisibility> visibilityFunc = makeVisibilityFunc();
+-
+-            List<Item> items = new LinkedList<>();
+-            if (addItems) {
+-                items.addAll(collectItems(exclusionPredicate.or(IS_ITEM_3D_PREDICATE.negate())));
+-            }
+-            items.addAll(collectBlocks(exclusionPredicate));
+-            if (addItems) {
+-                items.addAll(collectItems(exclusionPredicate.or(IS_ITEM_3D_PREDICATE)));
+-            }
+-
+-            applyOrderings(items, orderings);
+-            outputAll(output, items, stackFunc, visibilityFunc);
+-        }
+-
+-        private static Predicate<Item> makeExclusionPredicate() {
+-            Set<Item> exclusions = new ReferenceOpenHashSet<>();
+-
+-//            exclusions.add(RFDItems.UNPROCESSED_HOTCAKE_MEAL.get());
+-//            exclusions.add(RFDItems.UNPROCESSED_RAW_APPLE_PIE.get());
+-//            exclusions.add(RFDItems.UNPROCESSED_COLA.get());
+-//            exclusions.add(RFDItems.TARTAR_TOPPING.get());
+-//            exclusions.add(RFDItems.KETCHUP_TOPPING.get());
+-
+-            return ((Predicate<Item>) exclusions::contains);
+-        }
+-
+-        private static List<ItemOrdering> makeOrderings() {
+-            List<ItemOrdering> orderings = new ReferenceArrayList<>();
+-
+-            return orderings;
+-        }
+-
+-        private static Function<Item, ItemStack> makeStackFunc() {
+-            Map<Item, Function<Item, ItemStack>> factories = new Reference2ReferenceOpenHashMap<>();
+-
+-            return item -> {
+-                Function<Item, ItemStack> factory = factories.get(item);
+-                if (factory != null) {
+-                    return factory.apply(item);
+-                }
+-                return new ItemStack(item);
+-            };
+-        }
+-
+-        private static Function<Item, CreativeModeTab.TabVisibility> makeVisibilityFunc() {
+-            Map<Item, CreativeModeTab.TabVisibility> visibilities = new Reference2ObjectOpenHashMap<>();
+-
+-            return item -> {
+-                CreativeModeTab.TabVisibility visibility = visibilities.get(item);
+-                if (visibility != null) {
+-                    return visibility;
+-                }
+-                return CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS;
+-            };
+-        }
+-
+-        private List<Item> collectItems(Predicate<Item> exclusionPredicate) {
+-            List<Item> items = new ReferenceArrayList<>();
+-            for (RegistryEntry<Item, Item> entry : CreateEnderTransmission.registrate().getAll(Registries.ITEM)) {
+-                Item item = entry.get();
+-                if (item instanceof BlockItem)
+-                    continue;
+-                if (!exclusionPredicate.test(item))
+-                    items.add(item);
+-            }
+-            return items;
+-        }
+-
+-        private List<Item> collectBlocks(Predicate<Item> exclusionPredicate) {
+-            List<Item> items = new ReferenceArrayList<>();
+-            for (RegistryEntry<Block, Block> entry : CreateEnderTransmission.registrate().getAll(Registries.BLOCK)) {
+-                Item item = entry.get()
+-                        .asItem();
+-                if (item == Items.AIR)
+-                    continue;
+-                if (!exclusionPredicate.test(item))
+-                    items.add(item);
+-            }
+-            items = new ReferenceArrayList<>(new ReferenceLinkedOpenHashSet<>(items));
+-            return items;
+-        }
+-
+-        private static void applyOrderings(List<Item> items, List<ItemOrdering> orderings) {
+-            for (ItemOrdering ordering : orderings) {
+-                int anchorIndex = items.indexOf(ordering.anchor());
+-                if (anchorIndex != -1) {
+-                    Item item = ordering.item();
+-                    int itemIndex = items.indexOf(item);
+-                    if (itemIndex != -1) {
+-                        items.remove(itemIndex);
+-                        if (itemIndex < anchorIndex) {
+-                            anchorIndex--;
++    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BASE_CREATIVE_TAB = REGISTER.register("base", () ->
++            CreativeModeTab.builder()
++                    .title(Component.translatable("itemGroup.ender_transmission"))
++                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
++                    .icon(TransmissionBlocks.ITEM_TRANSMITTER_BLOCK::asStack)
++                    .displayItems((parameters, output) -> {
++                        Set<Item> items = new LinkedHashSet<>();
++                        for (RegistryEntry<Block, Block> entry : CreateEnderTransmission.registrate().getAll(Registries.BLOCK)) {
++                            Item item = entry.get().asItem();
++                            if (item != Items.AIR) items.add(item);
+                         }
+-                    }
+-                    if (ordering.type() == ItemOrdering.Type.AFTER) {
+-                        items.add(anchorIndex + 1, item);
+-                    } else {
+-                        items.add(anchorIndex, item);
+-                    }
+-                }
+-            }
+-        }
+-
+-        private static void outputAll(CreativeModeTab.Output output, List<Item> items, Function<Item, ItemStack> stackFunc, Function<Item, CreativeModeTab.TabVisibility> visibilityFunc) {
+-            for (Item item : items) {
+-                output.accept(stackFunc.apply(item), visibilityFunc.apply(item));
+-            }
+-        }
+-
+-        private record ItemOrdering(Item item, Item anchor, TransmissionTab.RegistrateDisplayItemsGenerator.ItemOrdering.Type type) {
+-            public static TransmissionTab.RegistrateDisplayItemsGenerator.ItemOrdering before(Item item, Item anchor) {
+-                return new TransmissionTab.RegistrateDisplayItemsGenerator.ItemOrdering(item, anchor, TransmissionTab.RegistrateDisplayItemsGenerator.ItemOrdering.Type.BEFORE);
+-            }
+-
+-            public static TransmissionTab.RegistrateDisplayItemsGenerator.ItemOrdering after(Item item, Item anchor) {
+-                return new TransmissionTab.RegistrateDisplayItemsGenerator.ItemOrdering(item, anchor, TransmissionTab.RegistrateDisplayItemsGenerator.ItemOrdering.Type.AFTER);
+-            }
+-
+-            public enum Type {
+-                BEFORE,
+-                AFTER;
+-            }
+-        }
+-    }
+-
+-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BASE_CREATIVE_TAB = REGISTER.register("base", () -> {
+-        return CreativeModeTab.builder().title(Component.translatable("itemGroup.ender_transmission"))
+-                .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+-                .icon(TransmissionBlocks.ITEM_TRANSMITTER_BLOCK::asStack)
+-                .displayItems(new RegistrateDisplayItemsGenerator(true, TransmissionTab.BASE_CREATIVE_TAB)).build();
+-    });
++                        for (RegistryEntry<Item, Item> entry : CreateEnderTransmission.registrate().getAll(Registries.ITEM)) {
++                            items.add(entry.get());
++                        }
++                        for (Item item : items) {
++                            output.accept(item, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
++                        }
++                    })
++                    .build());
+ }
+
+--- a/com/forsteri/createendertransmission/transmitUtil/ClientScreenOpener.java
++++ b/com/forsteri/createendertransmission/transmitUtil/ClientScreenOpener.java
+@@ -0,0 +1,13 @@
++package com.forsteri.createendertransmission.transmitUtil;
++
++import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
++import net.createmod.catnip.api.client.gui.ScreenOpener;
++import net.minecraft.world.item.ItemStack;
++
++public final class ClientScreenOpener {
++    private ClientScreenOpener() {}
++
++    public static void openTransmitterScreen(KineticBlockEntity be, ItemStack stack) {
++        ScreenOpener.open(new TransmitterScreen(be, stack));
++    }
++}
+
+--- a/com/forsteri/createendertransmission/transmitUtil/ConfigureTransmitterPacket.java
++++ b/com/forsteri/createendertransmission/transmitUtil/ConfigureTransmitterPacket.java
+@@ -1,51 +1,55 @@
+ package com.forsteri.createendertransmission.transmitUtil;
+ 
+-import com.forsteri.createendertransmission.entry.TransmissionPackets;
++import com.forsteri.createendertransmission.CreateEnderTransmission;
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+-import com.simibubi.create.foundation.networking.BlockEntityConfigurationPacket;
+ import io.netty.buffer.ByteBuf;
+ import net.minecraft.core.BlockPos;
+-
+ import net.minecraft.network.codec.ByteBufCodecs;
+ import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++import net.minecraft.resources.Identifier;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.level.block.entity.BlockEntity;
++import net.neoforged.neoforge.network.handling.IPayloadContext;
++import org.jetbrains.annotations.NotNull;
+ 
+-import net.minecraft.server.level.ServerPlayer;
++public record ConfigureTransmitterPacket(BlockPos pos, int channel, String password) implements CustomPacketPayload {
+ 
+-public class ConfigureTransmitterPacket extends BlockEntityConfigurationPacket<KineticBlockEntity> {
+-
+-    private int channel;
+-    private String password;
+-
+-    public ConfigureTransmitterPacket(BlockPos pos, int channel, String password) {
+-        super(pos);
+-        this.channel = channel;
+-        this.password = password;
+-    }
++    public static final Type<ConfigureTransmitterPacket> TYPE =
++            new Type<>(Identifier.fromNamespaceAndPath(CreateEnderTransmission.MOD_ID, "configure_transmitter"));
+ 
+     public static final StreamCodec<ByteBuf, ConfigureTransmitterPacket> STREAM_CODEC = StreamCodec.composite(
+-            BlockPos.STREAM_CODEC, packet -> packet.pos,
+-            ByteBufCodecs.VAR_INT, packet -> packet.channel,
+-            ByteBufCodecs.STRING_UTF8, packet -> packet.password,
++            BlockPos.STREAM_CODEC, ConfigureTransmitterPacket::pos,
++            ByteBufCodecs.VAR_INT, ConfigureTransmitterPacket::channel,
++            ByteBufCodecs.STRING_UTF8, ConfigureTransmitterPacket::password,
+             ConfigureTransmitterPacket::new
+     );
+ 
+     @Override
+-    protected void applySettings(ServerPlayer serverPlayer, KineticBlockEntity tileEntity) {
+-        if (
+-                tileEntity.getPersistentData().getInt("channel") != channel ||
+-                        !tileEntity.getPersistentData().getString("password").equals(password)
+-        ) {
+-            ((ITransmitter) tileEntity).reloadSettings();
+-            tileEntity.getPersistentData().putInt("channel", channel);
+-            tileEntity.getPersistentData().putString("password", password);
+-            tileEntity.detachKinetics();
+-            tileEntity.attachKinetics();
+-            ((ITransmitter) tileEntity).afterReload();
+-        }
++    public @NotNull Type<? extends CustomPacketPayload> type() {
++        return TYPE;
+     }
+ 
+-    @Override
+-    public PacketTypeProvider getTypeProvider() {
+-        return TransmissionPackets.CONFIGURE_TRANSMITTER;
++    public static void handle(ConfigureTransmitterPacket packet, IPayloadContext ctx) {
++        ctx.enqueueWork(() -> {
++            if (!(ctx.player() instanceof ServerPlayer player)) return;
++            if (!player.level().isLoaded(packet.pos)) return;
++            if (player.distanceToSqr(packet.pos.getX() + 0.5, packet.pos.getY() + 0.5, packet.pos.getZ() + 0.5) > 64 * 64) return;
++            BlockEntity be = player.level().getBlockEntity(packet.pos);
++            if (!(be instanceof KineticBlockEntity tileEntity) || !(be instanceof ITransmitter transmitter)) return;
++
++            int ch = Math.clamp(packet.channel, 0, 9);
++            String pw = packet.password == null ? "" : packet.password;
++            if (tileEntity.getPersistentData().getIntOr("channel", 0) != ch
++                    || !tileEntity.getPersistentData().getStringOr("password", "").equals(pw)) {
++                transmitter.reloadSettings();
++                tileEntity.getPersistentData().putInt("channel", ch);
++                tileEntity.getPersistentData().putString("password", pw);
++                tileEntity.detachKinetics();
++                tileEntity.attachKinetics();
++                transmitter.afterReload();
++                tileEntity.sendData();
++            }
++        });
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/transmitUtil/ITransmitter.java
++++ b/com/forsteri/createendertransmission/transmitUtil/ITransmitter.java
+@@ -10,10 +10,10 @@
+     }
+ 
+     default int getChannel() {
+-        return getPersistentData().getInt("channel");
++        return getPersistentData().getIntOr("channel", 0);
+     }
+ 
+     default String getPassword() {
+-        return getPersistentData().getString("password");
++        return getPersistentData().getStringOr("password", "");
+     }
+ }
+
+--- a/com/forsteri/createendertransmission/transmitUtil/TransmitterScreen.java
++++ b/com/forsteri/createendertransmission/transmitUtil/TransmitterScreen.java
+@@ -3,26 +3,24 @@
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+ import com.simibubi.create.foundation.gui.AllGuiTextures;
+ import com.simibubi.create.foundation.gui.AllIcons;
++import com.simibubi.create.foundation.gui.CreateAbstractSimiScreen;
+ import com.simibubi.create.foundation.gui.widget.IconButton;
+ import com.simibubi.create.foundation.gui.widget.Label;
+ import com.simibubi.create.foundation.gui.widget.ScrollInput;
+ import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
+ import com.simibubi.create.foundation.utility.CreateLang;
+-import net.createmod.catnip.gui.AbstractSimiScreen;
+-import net.createmod.catnip.gui.element.GuiGameElement;
+-import net.createmod.catnip.platform.CatnipServices;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.item.ItemStack;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ 
+ import java.util.List;
+ 
+ @SuppressWarnings("FieldCanBeLocal")
+-public class TransmitterScreen extends AbstractSimiScreen {
++public class TransmitterScreen extends CreateAbstractSimiScreen {
+ 
+     public KineticBlockEntity te;
+-
+     public ItemStack renderedItem;
+ 
+     public TransmitterScreen(KineticBlockEntity te, ItemStack renderedItem) {
+@@ -33,25 +31,18 @@
+ 
+     private final AllGuiTextures background = AllGuiTextures.WAND_OF_SYMMETRY;
+     private IconButton confirmButton;
+-
+     private Label labelChannel;
+-
+     private ScrollInput areaChannel;
+-
+     private EditBox areaTestInput;
+ 
+     @Override
+-    protected void renderWindow(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
++    protected void renderWindow(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+         int x = guiLeft;
+         int y = guiTop;
+ 
+         background.render(guiGraphics, x, y);
+-        guiGraphics.drawString(font, renderedItem.getHoverName(), x + 11, y + 4, 0x6B3802, false);
+-
+-        GuiGameElement.of(renderedItem)
+-                .<GuiGameElement.GuiRenderBuilder>at(x + background.getWidth() + 6, y + background.getHeight() - 56, -200)
+-                .scale(5)
+-                .render(guiGraphics);
++        guiGraphics.text(font, renderedItem.getHoverName(), x + 11, y + 4, 0xFF6B3802, false);
++        guiGraphics.item(renderedItem, x + background.getWidth() + 6, y + background.getHeight() - 32);
+     }
+ 
+     @Override
+@@ -67,38 +58,40 @@
+                 .withShadow();
+ 
+         areaChannel = new SelectionScrollInput(x + 45, y + 21, 109, 18).forOptions(
+-                        List.of(Component.translatable("transmitter.network.1"), Component.translatable("transmitter.network.2"), Component.translatable("transmitter.network.3"), Component.translatable("transmitter.network.4"), Component.translatable("transmitter.network.5"), Component.translatable("transmitter.network.6"), Component.translatable("transmitter.network.7"), Component.translatable("transmitter.network.8"), Component.translatable("transmitter.network.9"), Component.translatable("transmitter.network.10"))
++                        List.of(
++                                Component.translatable("transmitter.network.1"),
++                                Component.translatable("transmitter.network.2"),
++                                Component.translatable("transmitter.network.3"),
++                                Component.translatable("transmitter.network.4"),
++                                Component.translatable("transmitter.network.5"),
++                                Component.translatable("transmitter.network.6"),
++                                Component.translatable("transmitter.network.7"),
++                                Component.translatable("transmitter.network.8"),
++                                Component.translatable("transmitter.network.9"),
++                                Component.translatable("transmitter.network.10")
++                        )
+                 )
+                 .titled(CreateLang.translateDirect("gui.transmitter.channel_title").plainCopy())
+                 .writingTo(labelChannel)
+-                .setState(
+-                        ((ITransmitter) te).getChannel()
+-                );
++                .setState(((ITransmitter) te).getChannel());
+ 
+         areaTestInput = new EditBox(font, x + 49, y + 50, 109, 18, Component.empty());
+         areaTestInput.setBordered(false);
+         areaTestInput.setMaxLength(16);
+-        areaTestInput.setValue(
+-                ((ITransmitter) te).getPassword()
+-        );
++        areaTestInput.setValue(((ITransmitter) te).getPassword());
+ 
+-
+-        confirmButton =
+-                new IconButton(x + background.getWidth() - 33, y + background.getHeight() - 24, AllIcons.I_CONFIRM);
++        confirmButton = new IconButton(x + background.getWidth() - 33, y + background.getHeight() - 24, AllIcons.I_CONFIRM);
+         confirmButton.withCallback(this::onClose);
+ 
+         addRenderableWidget(labelChannel);
+         addRenderableWidget(areaChannel);
+-//        addRenderableWidget(labelTestInput);
+         addRenderableWidget(areaTestInput);
+-
+-
+         addRenderableWidget(confirmButton);
+     }
+ 
+     @Override
+     public void removed() {
+         super.removed();
+-        CatnipServices.NETWORK.sendToServer(new ConfigureTransmitterPacket(te.getBlockPos(), areaChannel.getState(), areaTestInput.getValue()));
++        ClientPacketDistributor.sendToServer(new ConfigureTransmitterPacket(te.getBlockPos(), areaChannel.getState(), areaTestInput.getValue()));
+     }
+ }

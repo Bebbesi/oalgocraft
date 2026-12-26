@@ -1,0 +1,17 @@
+create-more-package-couriers 2.3.1 -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Java 25
+- Metadata: gradle.properties & META-INF/neoforge.mods.toml set to cmpackagecouriers 2.3.1-mc26.4
+- Removed stale META-INF/jarjar/create_factory_abstractions-1.21.1-1.6.0.jar & metadata.json
+- Removed absent optional compat dirs: compat/{cmpackagepipebomb,create_factory_logistics,factory_abstractions,fluidlogistics}
+- PackageCouriers.java: catnip.api.client.lang.FontHelper, ResourceKey.create(CREATIVE_MODE_TAB, ...), ServerStoppedEvent leak cleanup, PortableStockTickerReg::registerPayloads
+- PackageCouriersKeys.java: SDL3 InputConstants.KEY_G / isKeyDown(key), KeyMapping.Category.register, minecraft.gui.screen(), ClientPacketDistributor
+- Utils.java: catnip.api.data.Iterate, ChunkPos.pack(blockPos), SignTextSlot.FRONT/BACK
+- compat/Mods.java: catnip.api.registry.RegisteredObjectsHelper, getValue(rl)
+- StockTickerIntegration.java: PlayerInteractEvent.EntityInteract
+- mixin/BeltBlockMixin.java: Transfer API Capabilities.Item.BLOCK / ResourceHandler<ItemResource> / Transaction.openRoot()
+- stock_ticker/*: pure Create 6.0.11 BigItemStack/InventorySummary/PackageOrderWithCrafts/LogisticsManager + CustomPacketPayload + GuiGraphicsExtractor PortableStockTickerScreen (0xFF alpha, SDL3 1-based mouse buttons)
+- plane/CardboardPlane*.java: CreateItemStackHandler, Prediction.SERVER_ONLY, Math.clamp, ItemParticleOption(Item), InteractionResult, ItemUseAnimation, TooltipDisplay, ItemContainerContents.copyOne(), ValueInput/ValueOutput, SavedDataType, EntityRenderState, DependentDeferredRegister.createEntityRenderers
+- transmitter/LocationTransmitter*.java: InteractionResult, TooltipDisplay, sendOverlayMessage, serverLevel inventoryTick, removed ItemProperties.register
+- compat/curios/*: Curios 18 ICurioRenderer.register + LivingEntityRenderState/SubmitNodeCollector
+- ponder/PonderScenes.java: api.client.*, zombie.Zombie, ItemStack.OPTIONAL_CODEC, Vec3.atCenterOf, ItemParticleOption(Item)
+- assets/cmpackagecouriers/lang/ru_ru.json: fixed missing comma on line 41
+- Stripped MethodsReturnNonnullByDefault annotations

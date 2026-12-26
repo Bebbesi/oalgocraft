@@ -1,0 +1,17 @@
+bquarry 1.0.1 (Forge 1.20.1) -> 1.0.1-mc26.4 (NeoForge 26.4.0.32-beta / Java 25 / Vulkan)
+========================================================================================
+- Removed legacy Forge SimpleChannel, SidedThreadGroups, LazyOptional, ForgeHooks.getBurnTime, empty JEI BquarryModBrewingRecipes.
+- BquarryMod.java: RegisterCapabilitiesEvent for Capabilities.Item.BLOCK & Capabilities.Energy.BLOCK.
+- BquarryModBlocks.java: DeferredRegister.Blocks.registerBlock + BlockSoundSets.METAL.
+- BquarryModItems.java: DeferredRegister.Items.registerItem / registerSimpleBlockItem.
+- BquarryModBlockEntities.java: new BlockEntityType<>(QuarryBlockEntity::new, BquarryModBlocks.QUARRY.get()).
+- BquarryModMenus.java: IMenuTypeExtension.create(QuarryGUIMenu::new).
+- BquarryModScreens.java: @Mod(value="bquarry", dist=Dist.CLIENT) + DependentDeferredRegister.createMenuScreens("bquarry").
+- BquarryModTabs.java / BquarryCustomCreativeTab.java: @EventBusSubscriber(modid="bquarry"), CreativeModeTabs.TOOLS_AND_UTILITIES, tabData.accept(...), tabData.getTabKey().identifier().equals(BQUARRY_TAB.getId()).
+- QuarryBlock.java: HorizontalDirectionalBlock, useItemOn/useWithoutItem (1-arg openMenu), affectNeighborsAfterRemoval, 4-arg getAnalogOutputSignal; removed dead CODEC/codec()/getLightBlock().
+- QuarryBlockEntity.java: IMenuProviderExtension#writeClientSideData, SimpleEnergyHandler, WorldlyContainerWrapper, ResourceHandlerUtil.insertStacking + Transaction.openRoot(), ValueInput/ValueOutput, getUpdateTag(HolderGetter.Provider), DataComponents.COOKING_FUEL + ResolvableInt.getFromItem, c:* + forge:* tags with Identifier, AdvancementHolder, SoundEvents.ANVIL_LAND.
+- QuarryGUIMenu.java: Slot.Section.{FUEL, INPUT, RESULT, INVENTORY, HOTBAR}, RegistryFriendlyByteBuf ctor, SimpleContainer fallback.
+- QuarryGUIScreen.java: GuiGraphicsExtractor, GuiPipeline.TEXTURED, 1-arg extractBackground/extractLabels, KeyEvent, Math.clamp, 0xFF alpha on all ARGB colors.
+- QuarryWrenchItem.java + 29 upgrade Item classes: Item.Properties ctor, sendOverlayMessage.
+- QuarryTooltipsProcedure.java: @EventBusSubscriber(modid="bquarry", value=Dist.CLIENT), ItemTooltipEvent.
+- Resources: advancement icon.item -> icon.id (10 files); removed cyclic parent="quarry_model" & format_version (4 block models); 31 items/*.json; 31 flat-string recipes; pack.mcmeta (104, [84..129]); neoforge.mods.toml ([13,), [26.4.0-beta,), [26.4,26.5)).

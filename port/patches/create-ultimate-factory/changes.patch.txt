@@ -1,0 +1,1397 @@
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/.decompiled_ok" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/.decompiled_ok"
+deleted file mode 100644
+index 7b19718..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/.decompiled_ok"	
++++ /dev/null
+@@ -1,2 +0,0 @@
+-source=create_ultimate_factory-2.2.4-neoforge-1.21.1.jar
+-java_files=1
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/MANIFEST.MF" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/MANIFEST.MF"
+deleted file mode 100644
+index 59499bc..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/MANIFEST.MF"	
++++ /dev/null
+@@ -1,2 +0,0 @@
+-Manifest-Version: 1.0
+-
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/mods.toml" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/mods.toml"
+deleted file mode 100644
+index 53e531c..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/mods.toml"	
++++ /dev/null
+@@ -1,29 +0,0 @@
+-modLoader="javafml"
+-loaderVersion="[47,)"
+-license="All Rights Reserved"
+-
+-[[mods]]
+-modId="create_ultimate_factory"
+-version="1.9.0"
+-displayName="Create: Ultimate Factory"
+-displayURL="https://www.curseforge.com/members/robinfrt/projects"
+-logoFile="logo.png"
+-credits="A mod by robinfrt"
+-authors="robinfrt"
+-description="An addon for the Create mod developed to increase the player automation possibilities, adding 20+ carefully balanced recipes to the game."
+-
+-# Start of user code block mod configuration
+-# End of user code block mod configuration
+-
+-[[dependencies.create_ultimate_factory]]
+-    modId="minecraft"
+-    mandatory=true
+-    versionRange="[1.20.1]"
+-    ordering="AFTER"
+-    side="BOTH"
+-
+-
+-
+-
+-# Start of user code block dependencies configuration
+-# End of user code block dependencies configuration
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/neoforge.mods.toml" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/neoforge.mods.toml"
+deleted file mode 100644
+index 3c30bf3..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/META-INF/neoforge.mods.toml"	
++++ /dev/null
+@@ -1,36 +0,0 @@
+-modLoader="javafml"
+-loaderVersion="[4,)"
+-license="All Rights Reserved"
+-
+-[[mods]]
+-modId="create_ultimate_factory"
+-version="2.2.4"
+-displayName="Create: Ultimate Factory"
+-displayURL="https://www.curseforge.com/members/robinfrt/projects"
+-logoFile="logo.png"
+-credits="A mod by robinfrt"
+-authors="robinfrt"
+-description="An addon for the Create mod developed to increase automation possibilities, adding 30 (reasonably) balanced recipes to the game. "
+-
+-# Start of user code block mod configuration
+-# End of user code block mod configuration
+-
+-[[dependencies.create_ultimate_factory]]
+-    modId="neoforge"
+-    type="required"
+-    versionRange="[21.1.65,)"
+-    ordering="AFTER"
+-    side="BOTH"
+-
+-[[dependencies.create_ultimate_factory]]
+-    modId="minecraft"
+-    type="required"
+-    versionRange="[1.21.1]"
+-    ordering="AFTER"
+-    side="BOTH"
+-
+-
+-
+-
+-# Start of user code block dependencies configuration
+-# End of user code block dependencies configuration
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/assets/create_ultimate_factory/lang/en_us.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/assets/create_ultimate_factory/lang/en_us.json"
+deleted file mode 100644
+index 9e26dfe..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/assets/create_ultimate_factory/lang/en_us.json"	
++++ /dev/null
+@@ -1 +0,0 @@
+-{}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/assets/create_ultimate_factory/textures/pack.png" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/assets/create_ultimate_factory/textures/pack.png"
+deleted file mode 100644
+index af78fb0..0000000
+Binary files "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/assets/create_ultimate_factory/textures/pack.png" and /dev/null differ
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/create_ultimate_factory/CreateUltimateFactoryMod.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-create-ultimate-factory\\src\\main\\java/create_ultimate_factory/CreateUltimateFactoryMod.java"
+index 48a6f04..a22ef53 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/create_ultimate_factory/CreateUltimateFactoryMod.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-create-ultimate-factory\\src\\main\\java/create_ultimate_factory/CreateUltimateFactoryMod.java"	
+@@ -6,11 +6,10 @@ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.concurrent.ConcurrentLinkedQueue;
+-import net.minecraft.network.FriendlyByteBuf;
++import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.util.Tuple;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.Mod;
+@@ -28,8 +27,8 @@ public class CreateUltimateFactoryMod {
+    public static final Logger LOGGER = LogManager.getLogger(CreateUltimateFactoryMod.class);
+    public static final String MODID = "create_ultimate_factory";
+    private static boolean networkingRegistered = false;
+-   private static final Map<Type<?>, CreateUltimateFactoryMod.NetworkMessage<?>> MESSAGES = new HashMap<>();
+-   private static final Collection<Tuple<Runnable, Integer>> workQueue = new ConcurrentLinkedQueue<>();
++   private static final Map<Type<?>, NetworkMessage<?>> MESSAGES = new HashMap<>();
++   private static final Collection<WorkItem> workQueue = new ConcurrentLinkedQueue<>();
+ 
+    public CreateUltimateFactoryMod(IEventBus modEventBus) {
+       NeoForge.EVENT_BUS.register(this);
+@@ -37,40 +36,65 @@ public class CreateUltimateFactoryMod {
+    }
+ 
+    public static <T extends CustomPacketPayload> void addNetworkMessage(
+-      Type<T> id, StreamCodec<? extends FriendlyByteBuf, T> reader, IPayloadHandler<T> handler
++      Type<T> id, StreamCodec<? super RegistryFriendlyByteBuf, T> reader, IPayloadHandler<T> handler
+    ) {
+       if (networkingRegistered) {
+          throw new IllegalStateException("Cannot register new network messages after networking has been registered");
+       }
+ 
+-      MESSAGES.put(id, new CreateUltimateFactoryMod.NetworkMessage(reader, handler));
++      MESSAGES.put(id, new NetworkMessage<>(reader, handler));
+    }
+ 
++   @SuppressWarnings({"unchecked", "rawtypes"})
+    private void registerNetworking(RegisterPayloadHandlersEvent event) {
+-      PayloadRegistrar registrar = event.registrar("create_ultimate_factory");
+-      MESSAGES.forEach((id, networkMessage) -> registrar.playBidirectional(id, networkMessage.reader(), networkMessage.handler()));
++      PayloadRegistrar registrar = event.registrar(MODID);
++      for (Map.Entry<Type<?>, NetworkMessage<?>> entry : MESSAGES.entrySet()) {
++         NetworkMessage msg = entry.getValue();
++         registrar.playBidirectional((Type)entry.getKey(), msg.reader(), msg.handler());
++      }
+       networkingRegistered = true;
+    }
+ 
+    public static void queueServerWork(int tick, Runnable action) {
+-      if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER) {
+-         workQueue.add(new Tuple(action, tick));
++      if (tick > 0 && Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER) {
++         workQueue.add(new WorkItem(action, tick));
+       }
+    }
+ 
+    @SubscribeEvent
+    public void tick(Post event) {
+-      List<Tuple<Runnable, Integer>> actions = new ArrayList<>();
+-      workQueue.forEach(work -> {
+-         work.setB((Integer)work.getB() - 1);
+-         if ((Integer)work.getB() == 0) {
+-            actions.add((Tuple<Runnable, Integer>)work);
++      if (workQueue.isEmpty()) {
++         return;
++      }
++      List<WorkItem> actions = null;
++      for (WorkItem work : workQueue) {
++         if (--work.remaining == 0) {
++            if (actions == null) {
++               actions = new ArrayList<>();
++            }
++            actions.add(work);
+          }
+-      });
+-      actions.forEach(e -> ((Runnable)e.getA()).run());
+-      workQueue.removeAll(actions);
++      }
++      if (actions != null) {
++         for (WorkItem action : actions) {
++            action.action.run();
++         }
++         workQueue.removeAll(actions);
++      }
+    }
+ 
+-   private record NetworkMessage<T extends CustomPacketPayload>(StreamCodec<? extends FriendlyByteBuf, T> reader, IPayloadHandler<T> handler) {
++   private static final class WorkItem {
++      final Runnable action;
++      int remaining;
++
++      WorkItem(Runnable action, int remaining) {
++         this.action = action;
++         this.remaining = remaining;
++      }
++   }
++
++   private record NetworkMessage<T extends CustomPacketPayload>(
++      StreamCodec<? super RegistryFriendlyByteBuf, T> reader, IPayloadHandler<T> handler
++   ) {
+    }
+ }
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_asurine.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_asurine.json"
+deleted file mode 100644
+index 5cfa5e9..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_asurine.json"	
++++ /dev/null
+@@ -1,34 +0,0 @@
+-{
+-	"type": "create:compacting",
+-	"ingredients": [
+-	  {
+-      "item": "create:zinc_nugget"
+-	  },
+-	  {
+-      "item": "create:zinc_nugget"
+-	  },
+-	  {
+-      "item": "create:zinc_nugget"
+-	  },
+-	  {
+-      "item": "create:zinc_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 100,
+-      "fluid": "minecraft:water"
+-		}
+-	],
+-	"results": [
+-    {
+-      "count": 2,
+-      "id": "create:asurine"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_blazepowder.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_blazepowder.json"
+deleted file mode 100644
+index 7a898a1..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_blazepowder.json"	
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-  "type": "create:compacting",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:blaze_powder"
+-    },
+-    {
+-      "item": "minecraft:blaze_powder"
+-    },
+-    {
+-      "item": "minecraft:blaze_powder"
+-    },
+-    {
+-      "item": "minecraft:blaze_powder"
+-    },
+-    {
+-      "item": "minecraft:blaze_powder"
+-    },
+-    {
+-      "item": "minecraft:blaze_powder"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "minecraft:blaze_rod"
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_calcite.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_calcite.json"
+deleted file mode 100644
+index 9a99138..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_calcite.json"	
++++ /dev/null
+@@ -1,22 +0,0 @@
+-{
+-  "type": "create:compacting",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:gravel"
+-    },
+-    {
+-      "item": "minecraft:bone_meal"
+-    },
+-    {
+-      "item": "minecraft:bone_meal"
+-    },
+-    {
+-      "item": "minecraft:bone_meal"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "minecraft:calcite"
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_coalblock.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_coalblock.json"
+deleted file mode 100644
+index c56d96c..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_coalblock.json"	
++++ /dev/null
+@@ -1,46 +0,0 @@
+-{
+-  "type": "create:compacting",
+-  "heat_requirement": "heated",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-    {
+-      "item": "minecraft:coal_block"
+-    },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 100,
+-      "fluid": "minecraft:lava"
+-		}
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.3,
+-      "item": {
+-        "id": "minecraft:diamond"
+-      }
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_crimsite.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_crimsite.json"
+deleted file mode 100644
+index 09f7619..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_crimsite.json"	
++++ /dev/null
+@@ -1,37 +0,0 @@
+-{
+-	"type": "create:compacting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:iron_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:iron_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:iron_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:iron_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:iron_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 100,
+-      "fluid": "minecraft:lava"
+-		}
+-	],
+-	"results": [
+-    {
+-      "count": 2,
+-      "id": "create:crimsite"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_deepslate.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_deepslate.json"
+deleted file mode 100644
+index 6c3e6d5..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_deepslate.json"	
++++ /dev/null
+@@ -1,18 +0,0 @@
+-{
+-	"type": "create:compacting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:stone"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 50,
+-      "fluid": "minecraft:lava"
+-		}
+-	],
+-	"results": [
+-    {
+-      "id": "minecraft:deepslate"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_ochrum.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_ochrum.json"
+deleted file mode 100644
+index 9e52986..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_ochrum.json"	
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-	"type": "create:compacting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:gold_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:gold_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 100,
+-      "fluid": "minecraft:lava"
+-		}
+-	],
+-	"results": [
+-    {
+-      "count": 2,
+-      "id": "create:ochrum"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_tuff.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_tuff.json"
+deleted file mode 100644
+index a1ff563..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_tuff.json"	
++++ /dev/null
+@@ -1,45 +0,0 @@
+-{
+-  "type": "create:compacting",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-    {
+-      "item": "minecraft:cobblestone"
+-    },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 50,
+-      "fluid": "minecraft:lava"
+-		}
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.8,
+-      "item": {
+-        "id": "minecraft:tuff"
+-      }
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_veridium.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_veridium.json"
+deleted file mode 100644
+index c6239d5..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compacting_veridium.json"	
++++ /dev/null
+@@ -1,43 +0,0 @@
+-{
+-	"type": "create:compacting",
+-	"ingredients": [
+-	  {
+-      "item": "create:copper_nugget"
+-	  },
+-	  {
+-      "item": "create:copper_nugget"
+-	  },
+-	  {
+-      "item": "create:copper_nugget"
+-	  },
+-	  {
+-      "item": "create:copper_nugget"
+-	  },
+-	  {
+-      "item": "create:copper_nugget"
+-	  },
+-	  {
+-      "item": "create:copper_nugget"
+-	  },
+-	  {
+-      "item": "create:copper_nugget"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-	  {
+-      "item": "minecraft:gravel"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 100,
+-      "fluid": "minecraft:lava"
+-		}
+-	],
+-	"results": [
+-    {
+-      "count": 2,
+-      "id": "create:veridium"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/aeronautics_crushing_endstone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/aeronautics_crushing_endstone.json"
+deleted file mode 100644
+index 4fe2013..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/aeronautics_crushing_endstone.json"	
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-  "neoforge:conditions": [
+-    {
+-      "type": "neoforge:mod_loaded",
+-      "modid": "aeronautics"
+-    }
+-  ],
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:end_stone"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "aeronautics:end_stone_powder"
+-    },
+-    {
+-      "chance": 0.5,
+-      "id": "aeronautics:end_stone_powder"
+-    },
+-    {
+-      "chance": 0.08,
+-      "id": "minecraft:ender_pearl"
+-    }
+-  ],
+-  "processing_time": 450
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/aeronautics_mixing_endstonepowder.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/aeronautics_mixing_endstonepowder.json"
+deleted file mode 100644
+index 807522e..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/aeronautics_mixing_endstonepowder.json"	
++++ /dev/null
+@@ -1,27 +0,0 @@
+-{
+-  "neoforge:conditions": [
+-    {
+-      "type": "neoforge:mod_loaded",
+-      "modid": "aeronautics"
+-    }
+-  ],
+-	"type": "create:mixing",
+-	"ingredients": [
+-	  {
+-      "tag": "c:cobblestones"
+-	  },
+-	  {
+-      "item": "aeronautics:end_stone_powder"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 25,
+-      "fluid": "minecraft:water"
+-		}
+-	],
+-	"results": [
+-	  {
+-      "id": "minecraft:end_stone"
+-	  }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/tfmg_crushing_limestone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/tfmg_crushing_limestone.json"
+deleted file mode 100644
+index cb0457b..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/tfmg_crushing_limestone.json"	
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-  "neoforge:conditions": [
+-    {
+-      "type": "neoforge:mod_loaded",
+-      "modid": "tfmg"
+-    }
+-  ],
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "create:limestone"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "tfmg:limesand"
+-    },
+-    {
+-      "chance": 0.125,
+-      "id": "minecraft:quartz"
+-    },
+-    {
+-      "chance": 0.08,
+-      "id": "minecraft:lapis_lazuli"
+-    }
+-  ],
+-  "processing_time": 250
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/wst_crushing_blackstone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/wst_crushing_blackstone.json"
+deleted file mode 100644
+index 6e74cf4..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/compat/wst_crushing_blackstone.json"	
++++ /dev/null
+@@ -1,25 +0,0 @@
+-{
+-  "neoforge:conditions": [
+-    {
+-      "type": "neoforge:mod_loaded",
+-      "modid": "wstweaks"
+-    }
+-  ],
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:blackstone"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.07,
+-      "id": "wstweaks:fragment"
+-    },
+-    {
+-      "chance": 0.25,
+-      "id": "minecraft:blackstone"
+-    }
+-  ],
+-  "processing_time": 350
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_blackstone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_blackstone.json"
+deleted file mode 100644
+index 91924d7..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_blackstone.json"	
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-  "neoforge:conditions": [
+-    {
+-      "type": "neoforge:not",
+-      "value": {
+-        "type": "neoforge:mod_loaded",
+-        "modid": "wstweaks"
+-      }
+-    }
+-  ],
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:blackstone"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.01,
+-      "id": "minecraft:wither_skeleton_skull"
+-    },
+-    {
+-      "chance": 0.25,
+-      "id": "minecraft:blackstone"
+-    }
+-  ],
+-  "processing_time": 350
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_brownmushroom.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_brownmushroom.json"
+deleted file mode 100644
+index 699af65..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_brownmushroom.json"	
++++ /dev/null
+@@ -1,23 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:brown_mushroom_block"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "count": 2,
+-      "id": "minecraft:brown_mushroom"
+-    },
+-    {
+-      "chance": 0.75,
+-      "id": "minecraft:brown_mushroom"
+-    },
+-    {
+-      "chance": 0.05,
+-      "id": "minecraft:red_mushroom"
+-    }
+-  ],
+-  "processing_time": 350
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_coral.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_coral.json"
+deleted file mode 100644
+index 833cb6c..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_coral.json"	
++++ /dev/null
+@@ -1,15 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "tag": "create_ultimate_factory:corals"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.01,
+-      "id": "minecraft:heart_of_the_sea"
+-    }
+-  ],
+-  "processing_time": 250
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_cryingobsidian.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_cryingobsidian.json"
+deleted file mode 100644
+index 2ff71c1..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_cryingobsidian.json"	
++++ /dev/null
+@@ -1,22 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:crying_obsidian"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "create:powdered_obsidian"
+-    },
+-    {
+-      "chance": 0.5,
+-      "id": "create:powdered_obsidian"
+-    },
+-    {
+-      "chance": 0.375,
+-      "id": "minecraft:amethyst_shard"
+-    }
+-  ],
+-  "processing_time": 500
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_deadcorals.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_deadcorals.json"
+deleted file mode 100644
+index 08c76d6..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_deadcorals.json"	
++++ /dev/null
+@@ -1,20 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "tag": "create_ultimate_factory:dead_corals"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "count": 3,
+-      "id": "minecraft:bone_meal"
+-    },
+-    {
+-      "chance": 0.25,
+-      "count": 3,
+-      "id": "minecraft:bone_meal"
+-    }
+-  ],
+-  "processing_time": 250
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_endstone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_endstone.json"
+deleted file mode 100644
+index 76398c9..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_endstone.json"	
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-  "neoforge:conditions": [
+-    {
+-      "type": "neoforge:not",
+-      "value": {
+-        "type": "neoforge:mod_loaded",
+-        "modid": "aeronautics"
+-      }
+-    }
+-  ],
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:end_stone"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.08,
+-      "id": "minecraft:ender_pearl"
+-    },
+-    {
+-      "chance": 0.2,
+-      "id": "minecraft:end_stone"
+-    }
+-  ],
+-  "processing_time": 450
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_limestone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_limestone.json"
+deleted file mode 100644
+index 3f15b08..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_limestone.json"	
++++ /dev/null
+@@ -1,28 +0,0 @@
+-{
+-  "neoforge:conditions": [
+-    {
+-      "type": "neoforge:not",
+-      "value": {
+-        "type": "neoforge:mod_loaded",
+-        "modid": "tfmg"
+-      }
+-    }
+-  ],
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "create:limestone"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.125,
+-      "id": "minecraft:quartz"
+-    },
+-    {
+-      "chance": 0.08,
+-      "id": "minecraft:lapis_lazuli"
+-    }
+-  ],
+-  "processing_time": 250
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_netherite.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_netherite.json"
+deleted file mode 100644
+index 801c3d1..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_netherite.json"	
++++ /dev/null
+@@ -1,22 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:nether_bricks"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "minecraft:nether_brick"
+-    },
+-    {
+-      "chance": 0.25,
+-      "id": "minecraft:nether_brick"
+-    },
+-    {
+-      "chance": 0.005,
+-      "id": "minecraft:netherite_scrap"
+-    }
+-  ],
+-  "processing_time": 350
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_redmushroom.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_redmushroom.json"
+deleted file mode 100644
+index 72061b4..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_redmushroom.json"	
++++ /dev/null
+@@ -1,23 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:red_mushroom_block"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "count": 2,
+-      "id": "minecraft:red_mushroom"
+-    },
+-    {
+-      "chance": 0.75,
+-      "id": "minecraft:red_mushroom"
+-    },
+-    {
+-      "chance": 0.05,
+-      "id": "minecraft:brown_mushroom"
+-    }
+-  ],
+-  "processing_time": 350
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_redsandstone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_redsandstone.json"
+deleted file mode 100644
+index 8b5e399..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_redsandstone.json"	
++++ /dev/null
+@@ -1,18 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:red_sandstone"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "minecraft:red_sand"
+-    },
+-    {
+-      "chance": 0.01,
+-      "id": "minecraft:nautilus_shell"
+-    }
+-  ],
+-  "processing_time": 150
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_scoria.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_scoria.json"
+deleted file mode 100644
+index 19c2d75..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_scoria.json"	
++++ /dev/null
+@@ -1,15 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "create:scoria"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.125,
+-      "id": "minecraft:blaze_powder"
+-    }
+-  ],
+-  "processing_time": 125
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_soulsand.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_soulsand.json"
+deleted file mode 100644
+index 7a6ebbf..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/crushing_soulsand.json"	
++++ /dev/null
+@@ -1,15 +0,0 @@
+-{
+-  "type": "create:crushing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:soul_sand"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.125,
+-      "id": "minecraft:glowstone_dust"
+-    }
+-  ],
+-  "processingTime": 125
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_apple.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_apple.json"
+deleted file mode 100644
+index 9a1dc1c..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_apple.json"	
++++ /dev/null
+@@ -1,14 +0,0 @@
+-{
+-	"type": "create:haunting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:apple"
+-	  }
+-	],
+-	"results": [
+-	  {
+-      "chance": 0.3,
+-      "id": "minecraft:chorus_fruit"
+-	  }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_charcoal.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_charcoal.json"
+deleted file mode 100644
+index 6c8c237..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_charcoal.json"	
++++ /dev/null
+@@ -1,13 +0,0 @@
+-{
+-	"type": "create:haunting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:charcoal"
+-	  }
+-	],
+-	"results": [
+-    {
+-      "id": "minecraft:coal"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_netherrack.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_netherrack.json"
+deleted file mode 100644
+index 25870ce..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_netherrack.json"	
++++ /dev/null
+@@ -1,13 +0,0 @@
+-{
+-	"type": "create:haunting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:basalt"
+-	  }
+-	],
+-	"results": [
+-    {
+-      "id": "minecraft:netherrack"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_obsidian.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_obsidian.json"
+deleted file mode 100644
+index e80428b..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_obsidian.json"	
++++ /dev/null
+@@ -1,14 +0,0 @@
+-{
+-	"type": "create:haunting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:obsidian"
+-	  }
+-	],
+-	"results": [
+-	  {
+-      "chance": 0.125,
+-      "id": "minecraft:crying_obsidian"
+-	  }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_spidereye.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_spidereye.json"
+deleted file mode 100644
+index 087f6a8..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_spidereye.json"	
++++ /dev/null
+@@ -1,13 +0,0 @@
+-{
+-	"type": "create:haunting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:spider_eye"
+-	  }
+-	],
+-	"results": [
+-	  {
+-      "id": "minecraft:fermented_spider_eye"
+-	  }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_witherrose.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_witherrose.json"
+deleted file mode 100644
+index 645d8c7..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/haunting_witherrose.json"	
++++ /dev/null
+@@ -1,13 +0,0 @@
+-{
+-	"type": "create:haunting",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:poppy"
+-	  }
+-	],
+-	"results": [
+-    {
+-      "id": "minecraft:wither_rose"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_dripstone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_dripstone.json"
+deleted file mode 100644
+index b9cb629..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_dripstone.json"	
++++ /dev/null
+@@ -1,18 +0,0 @@
+-{
+-	"type": "create:mixing",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:calcite"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 200,
+-      "fluid": "minecraft:water"
+-		}
+-	],
+-	"results": [
+-    {
+-      "id": "minecraft:dripstone_block"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_gunpowder.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_gunpowder.json"
+deleted file mode 100644
+index 208034d..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_gunpowder.json"	
++++ /dev/null
+@@ -1,20 +0,0 @@
+-{
+-	"type": "create:mixing",
+-	"ingredients": [
+-	  {
+-      "tag": "minecraft:coals"
+-	  },
+-	  {
+-      "tag": "minecraft:coals"
+-	  },
+-		{
+-      "item": "minecraft:blaze_powder"
+-		}
+-	],
+-	"results": [
+-    {
+-      "count": 3,
+-      "id": "minecraft:gunpowder"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_redstone.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_redstone.json"
+deleted file mode 100644
+index 2b21c8f..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/mixing_redstone.json"	
++++ /dev/null
+@@ -1,21 +0,0 @@
+-{
+-	"type": "create:mixing",
+-	"ingredients": [
+-	  {
+-      "item": "minecraft:netherrack"
+-	  },
+-	  {
+-      "item": "minecraft:flint"
+-	  },
+-		{
+-      "type": "fluid_stack",
+-      "amount": 50,
+-      "fluid": "minecraft:lava"
+-		}
+-	],
+-	"results": [
+-    {
+-      "id": "minecraft:redstone"
+-    }
+-	]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_magma_cream.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_magma_cream.json"
+deleted file mode 100644
+index 4de9c06..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_magma_cream.json"	
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "type": "create:splashing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:magma_cream"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "chance": 0.4,
+-      "item": {
+-        "id": "minecraft:slime_ball"
+-      }
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_packed_ice.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_packed_ice.json"
+deleted file mode 100644
+index b22acb5..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_packed_ice.json"	
++++ /dev/null
+@@ -1,13 +0,0 @@
+-{
+-  "type": "create:splashing",
+-  "ingredients": [
+-    {
+-      "item": "minecraft:packed_ice"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "minecraft:blue_ice"
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_terracotta.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_terracotta.json"
+deleted file mode 100644
+index 70b3c43..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/recipe/splashing_terracotta.json"	
++++ /dev/null
+@@ -1,13 +0,0 @@
+-{
+-  "type": "create:splashing",
+-  "ingredients": [
+-    {
+-      "tag": "minecraft:terracotta"
+-    }
+-  ],
+-  "results": [
+-    {
+-      "id": "minecraft:terracotta"
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/tags/item/corals.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/tags/item/corals.json"
+deleted file mode 100644
+index b230b42..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/tags/item/corals.json"	
++++ /dev/null
+@@ -1,20 +0,0 @@
+-{
+-  "replace": false,
+-  "values": [
+-    "minecraft:tube_coral_block",
+-    "minecraft:tube_coral",
+-    "minecraft:tube_coral_fan",
+-    "minecraft:brain_coral_block",
+-    "minecraft:brain_coral",
+-    "minecraft:brain_coral_fan",
+-    "minecraft:bubble_coral_block",
+-    "minecraft:bubble_coral",
+-    "minecraft:bubble_coral_fan",
+-    "minecraft:fire_coral_block",
+-    "minecraft:fire_coral",
+-    "minecraft:fire_coral_fan",
+-    "minecraft:horn_coral_block",
+-    "minecraft:horn_coral",
+-    "minecraft:horn_coral_fan"
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/tags/item/dead_corals.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/tags/item/dead_corals.json"
+deleted file mode 100644
+index 55a125c..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/data/create_ultimate_factory/tags/item/dead_corals.json"	
++++ /dev/null
+@@ -1,20 +0,0 @@
+-{
+-  "replace": false,
+-  "values": [
+-    "minecraft:dead_tube_coral_block",
+-    "minecraft:dead_tube_coral",
+-    "minecraft:dead_tube_coral_fan",
+-    "minecraft:dead_brain_coral_block",
+-    "minecraft:dead_brain_coral",
+-    "minecraft:dead_brain_coral_fan",
+-    "minecraft:dead_bubble_coral_block",
+-    "minecraft:dead_bubble_coral",
+-    "minecraft:dead_bubble_coral_fan",
+-    "minecraft:dead_fire_coral_block",
+-    "minecraft:dead_fire_coral",
+-    "minecraft:dead_fire_coral_fan",
+-    "minecraft:dead_horn_coral_block",
+-    "minecraft:dead_horn_coral",
+-    "minecraft:dead_horn_coral_fan"
+-  ]
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/logo.png" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/logo.png"
+deleted file mode 100644
+index af78fb0..0000000
+Binary files "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/logo.png" and /dev/null differ
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/pack.mcmeta" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/pack.mcmeta"
+deleted file mode 100644
+index 80f61ce..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/pack.mcmeta"	
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "pack": {
+-    "pack_format": 48,
+-    "description": "An addon for the Create mod developed to increase automation possibilities, adding 30 (reasonably) balanced recipes to the game. "
+-  }
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/pack.png" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/pack.png"
+deleted file mode 100644
+index af78fb0..0000000
+Binary files "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\create-ultimate-factory\\decompiled/pack.png" and /dev/null differ

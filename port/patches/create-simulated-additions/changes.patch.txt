@@ -1,0 +1,2259 @@
+--- a/net/mcreator/createsimulatedadditions/AdditionsIcons.java
++++ b/net/mcreator/createsimulatedadditions/AdditionsIcons.java
+@@ -1,20 +1,19 @@
+ package net.mcreator.createsimulatedadditions;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+ import com.simibubi.create.foundation.gui.AllIcons;
+-import net.createmod.catnip.gui.element.DelegatedStencilElement;
+-import net.createmod.catnip.theme.Color;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.createmod.catnip.api.client.gui.element.DelegatedStencilElement;
++import net.createmod.catnip.api.theme.Color;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ import org.joml.Matrix4f;
+ 
+ public class AdditionsIcons extends AllIcons {
+-   public static final ResourceLocation ICON_ATLAS = ResourceLocation.fromNamespaceAndPath("create_simulated_additions", "textures/gui/icons.png");
++   public static final Identifier ICON_ATLAS = Identifier.fromNamespaceAndPath("create_simulated_additions", "textures/gui/icons.png");
+    public static final int ICON_ATLAS_SIZE = 64;
+    private static int x = 0;
+    private static int y = -1;
+@@ -43,16 +42,19 @@
+       return new AdditionsIcons(0, ++y);
+    }
+ 
+-   public void bind() {
+-      RenderSystem.setShaderTexture(0, ICON_ATLAS);
++   @Override
++   public Identifier getId() {
++      return ICON_ATLAS;
+    }
+ 
+-   public void render(GuiGraphics graphics, int x, int y) {
+-      graphics.blit(ICON_ATLAS, x, y, 0, this.iconX, this.iconY, 16, 16, 64, 64);
++   @Override
++   public void render(GuiGraphicsExtractor graphics, int x, int y) {
++      graphics.blit(ICON_ATLAS, x, y, x + 16, y + 16, this.iconX / 64.0F, (this.iconX + 16) / 64.0F, this.iconY / 64.0F, (this.iconY + 16) / 64.0F);
+    }
+ 
++   @Override
+    public void render(PoseStack ms, MultiBufferSource buffer, int color) {
+-      VertexConsumer builder = buffer.getBuffer(RenderType.text(ICON_ATLAS));
++      VertexConsumer builder = buffer.getBuffer(RenderTypes.text(ICON_ATLAS));
+       Matrix4f matrix = ms.last().pose();
+       Color rgb = new Color(color);
+       int light = 15728880;
+@@ -77,7 +79,8 @@
+          .setLight(light);
+    }
+ 
++   @Override
+    public DelegatedStencilElement asStencil() {
+-      return (DelegatedStencilElement)new DelegatedStencilElement().withStencilRenderer((ms, w, h, alpha) -> this.render(ms, 0, 0)).withBounds(16, 16);
++      return new DelegatedStencilElement().withStencilRenderer((ms, w, h, alpha) -> this.render(ms, 0, 0)).withBounds(16, 16);
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/block/CKBGI2EngineBlock.java
++++ b/net/mcreator/createsimulatedadditions/block/CKBGI2EngineBlock.java
+@@ -1,6 +1,6 @@
+ package net.mcreator.createsimulatedadditions.block;
+ 
+-import com.google.common.collect.ImmutableMap;
++import java.util.function.Function;
+ import com.simibubi.create.foundation.block.IBE;
+ import net.mcreator.createsimulatedadditions.block.entity.CKBGI2EngineBlockEntity;
+ import net.mcreator.createsimulatedadditions.init.CreateSimulatedAdditionsModBlockEntities;
+@@ -14,28 +14,28 @@
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.DirectionalBlock;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.Shapes;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+ public class CKBGI2EngineBlock extends CustomDirectionalKineticBlock implements IBE<CKBGI2EngineBlockEntity> {
+-   public static final DirectionProperty FACING = DirectionalBlock.FACING;
+-   private final ImmutableMap<BlockState, VoxelShape> shapes = this.makeShapes();
++   public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
++   private final Function<BlockState, VoxelShape> shapes = this.makeShapes();
+ 
+    public CKBGI2EngineBlock() {
+-      super(Properties.of().sound(SoundType.COPPER).strength(5.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
++      super(Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("create_simulated_additions", "ckbgi_2_engine"))).sound(BlockSoundSets.COPPER).strength(5.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
+       this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
+    }
+ 
+-   private ImmutableMap<BlockState, VoxelShape> makeShapes() {
++   private Function<BlockState, VoxelShape> makeShapes() {
+       return this.getShapeForEachState(
+          state -> {
+             return switch ((Direction)state.getValue(FACING)) {
+@@ -129,7 +129,7 @@
+    }
+ 
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+-      return (VoxelShape)this.shapes.get(state);
++      return (VoxelShape)this.shapes.apply(state);
+    }
+ 
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+@@ -173,14 +173,9 @@
+       return blockEntity != null && blockEntity.triggerEvent(eventID, eventParam);
+    }
+ 
+-   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+-      if (state.getBlock() != newState.getBlock()) {
+-         if (world.getBlockEntity(pos) instanceof CKBGI2EngineBlockEntity be) {
+-            Containers.dropContents(world, pos, be);
+-            world.updateNeighbourForOutputSignal(pos, this);
+-         }
+-
+-         super.onRemove(state, world, pos, newState, isMoving);
+-      }
++   @Override
++   protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean isMoving) {
++      Containers.updateNeighboursAfterDestroy(state, world, pos);
++      super.affectNeighborsAfterRemoval(state, world, pos, isMoving);
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/block/CKBGMidDriveEngineBlock.java
++++ b/net/mcreator/createsimulatedadditions/block/CKBGMidDriveEngineBlock.java
+@@ -1,6 +1,6 @@
+ package net.mcreator.createsimulatedadditions.block;
+ 
+-import com.google.common.collect.ImmutableMap;
++import java.util.function.Function;
+ import com.simibubi.create.foundation.block.IBE;
+ import net.mcreator.createsimulatedadditions.block.entity.CKBGMidDriveEngineBlockEntity;
+ import net.mcreator.createsimulatedadditions.init.CreateSimulatedAdditionsModBlockEntities;
+@@ -14,28 +14,28 @@
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.DirectionalBlock;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.Shapes;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+ public class CKBGMidDriveEngineBlock extends CustomDirectionalKineticBlock implements IBE<CKBGMidDriveEngineBlockEntity> {
+-   public static final DirectionProperty FACING = DirectionalBlock.FACING;
+-   private final ImmutableMap<BlockState, VoxelShape> shapes = this.makeShapes();
++   public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
++   private final Function<BlockState, VoxelShape> shapes = this.makeShapes();
+ 
+    public CKBGMidDriveEngineBlock() {
+-      super(Properties.of().sound(SoundType.COPPER).strength(5.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
++      super(Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("create_simulated_additions", "ckbg_mid_drive_engine"))).sound(BlockSoundSets.COPPER).strength(5.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
+       this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
+    }
+ 
+-   private ImmutableMap<BlockState, VoxelShape> makeShapes() {
++   private Function<BlockState, VoxelShape> makeShapes() {
+       return this.getShapeForEachState(
+          state -> {
+             return switch ((Direction)state.getValue(FACING)) {
+@@ -171,7 +171,7 @@
+    }
+ 
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+-      return (VoxelShape)this.shapes.get(state);
++      return (VoxelShape)this.shapes.apply(state);
+    }
+ 
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+@@ -215,14 +215,9 @@
+       return blockEntity != null && blockEntity.triggerEvent(eventID, eventParam);
+    }
+ 
+-   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+-      if (state.getBlock() != newState.getBlock()) {
+-         if (world.getBlockEntity(pos) instanceof CKBGMidDriveEngineBlockEntity be) {
+-            Containers.dropContents(world, pos, be);
+-            world.updateNeighbourForOutputSignal(pos, this);
+-         }
+-
+-         super.onRemove(state, world, pos, newState, isMoving);
+-      }
++   @Override
++   protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean isMoving) {
++      Containers.updateNeighboursAfterDestroy(state, world, pos);
++      super.affectNeighborsAfterRemoval(state, world, pos, isMoving);
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/block/CKBGV4EngineBlock.java
++++ b/net/mcreator/createsimulatedadditions/block/CKBGV4EngineBlock.java
+@@ -1,6 +1,6 @@
+ package net.mcreator.createsimulatedadditions.block;
+ 
+-import com.google.common.collect.ImmutableMap;
++import java.util.function.Function;
+ import com.simibubi.create.foundation.block.IBE;
+ import net.mcreator.createsimulatedadditions.block.entity.CKBGV4EngineBlockEntity;
+ import net.mcreator.createsimulatedadditions.init.CreateSimulatedAdditionsModBlockEntities;
+@@ -14,28 +14,28 @@
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.DirectionalBlock;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.Shapes;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+ public class CKBGV4EngineBlock extends CustomDirectionalKineticBlock implements IBE<CKBGV4EngineBlockEntity> {
+-   public static final DirectionProperty FACING = DirectionalBlock.FACING;
+-   private final ImmutableMap<BlockState, VoxelShape> shapes = this.makeShapes();
++   public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
++   private final Function<BlockState, VoxelShape> shapes = this.makeShapes();
+ 
+    public CKBGV4EngineBlock() {
+-      super(Properties.of().sound(SoundType.COPPER).strength(5.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
++      super(Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("create_simulated_additions", "ckbgv_4_engine"))).sound(BlockSoundSets.COPPER).strength(5.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
+       this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
+    }
+ 
+-   private ImmutableMap<BlockState, VoxelShape> makeShapes() {
++   private Function<BlockState, VoxelShape> makeShapes() {
+       return this.getShapeForEachState(
+          state -> {
+             return switch ((Direction)state.getValue(FACING)) {
+@@ -141,7 +141,7 @@
+    }
+ 
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+-      return (VoxelShape)this.shapes.get(state);
++      return (VoxelShape)this.shapes.apply(state);
+    }
+ 
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+@@ -185,14 +185,9 @@
+       return blockEntity != null && blockEntity.triggerEvent(eventID, eventParam);
+    }
+ 
+-   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+-      if (state.getBlock() != newState.getBlock()) {
+-         if (world.getBlockEntity(pos) instanceof CKBGV4EngineBlockEntity be) {
+-            Containers.dropContents(world, pos, be);
+-            world.updateNeighbourForOutputSignal(pos, this);
+-         }
+-
+-         super.onRemove(state, world, pos, newState, isMoving);
+-      }
++   @Override
++   protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean isMoving) {
++      Containers.updateNeighboursAfterDestroy(state, world, pos);
++      super.affectNeighborsAfterRemoval(state, world, pos, isMoving);
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/block/CKBRedstoneComputatorBlock.java
++++ b/net/mcreator/createsimulatedadditions/block/CKBRedstoneComputatorBlock.java
+@@ -1,6 +1,6 @@
+ package net.mcreator.createsimulatedadditions.block;
+ 
+-import com.google.common.collect.ImmutableMap;
++import java.util.function.Function;
+ import com.simibubi.create.foundation.block.IBE;
+ import net.mcreator.createsimulatedadditions.block.entity.CKBRedstoneComputatorBlockEntity;
+ import net.mcreator.createsimulatedadditions.init.CreateSimulatedAdditionsModBlockEntities;
+@@ -20,7 +20,7 @@
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+@@ -28,21 +28,21 @@
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+ public class CKBRedstoneComputatorBlock extends CustomDirectionalKineticBlock implements IBE<CKBRedstoneComputatorBlockEntity> {
+-   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
++   public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<CKBRedstoneComputatorBlock.OutputProperty> OUTPUT = EnumProperty.create(
+       "output", CKBRedstoneComputatorBlock.OutputProperty.class
+    );
+-   private final ImmutableMap<BlockState, VoxelShape> shapes = this.makeShapes();
++   private final Function<BlockState, VoxelShape> shapes = this.makeShapes();
+ 
+    public CKBRedstoneComputatorBlock() {
+-      super(Properties.of().instabreak().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
++      super(Properties.of().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("create_simulated_additions", "ckb_redstone_computator"))).instabreak().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
+       this.registerDefaultState(
+          (BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH))
+             .setValue(OUTPUT, CKBRedstoneComputatorBlock.OutputProperty.NONE)
+       );
+    }
+ 
+-   private ImmutableMap<BlockState, VoxelShape> makeShapes() {
++   private Function<BlockState, VoxelShape> makeShapes() {
+       return this.getShapeForEachState(state -> {
+          return switch ((Direction)state.getValue(FACING)) {
+             case NORTH -> Shapes.or(box(5.0, 2.1, 5.0, 11.0, 3.1, 11.0), box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0));
+@@ -54,7 +54,7 @@
+    }
+ 
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+-      return (VoxelShape)this.shapes.get(state);
++      return (VoxelShape)this.shapes.apply(state);
+    }
+ 
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+--- a/net/mcreator/createsimulatedadditions/block/entity/CKBGI2EngineBlockEntity.java
++++ b/net/mcreator/createsimulatedadditions/block/entity/CKBGI2EngineBlockEntity.java
+@@ -28,14 +28,17 @@
+    @Override
+    public void write(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.write(tag, registries, clientPacket);
+-      ContainerHelper.saveAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.TagValueOutput _vo = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries);
++      ContainerHelper.saveAllItems(_vo, this.stacks);
++      tag.merge(_vo.buildResult());
+    }
+ 
+    @Override
+    protected void read(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.read(tag, registries, clientPacket);
+       this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+-      ContainerHelper.loadAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.ValueInput _vi = net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, tag);
++      ContainerHelper.loadAllItems(_vi, this.stacks);
+    }
+ 
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+--- a/net/mcreator/createsimulatedadditions/block/entity/CKBGMidDriveEngineBlockEntity.java
++++ b/net/mcreator/createsimulatedadditions/block/entity/CKBGMidDriveEngineBlockEntity.java
+@@ -28,14 +28,17 @@
+    @Override
+    public void write(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.write(tag, registries, clientPacket);
+-      ContainerHelper.saveAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.TagValueOutput _vo = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries);
++      ContainerHelper.saveAllItems(_vo, this.stacks);
++      tag.merge(_vo.buildResult());
+    }
+ 
+    @Override
+    protected void read(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.read(tag, registries, clientPacket);
+       this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+-      ContainerHelper.loadAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.ValueInput _vi = net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, tag);
++      ContainerHelper.loadAllItems(_vi, this.stacks);
+    }
+ 
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+--- a/net/mcreator/createsimulatedadditions/block/entity/CKBGV4EngineBlockEntity.java
++++ b/net/mcreator/createsimulatedadditions/block/entity/CKBGV4EngineBlockEntity.java
+@@ -28,14 +28,17 @@
+    @Override
+    public void write(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.write(tag, registries, clientPacket);
+-      ContainerHelper.saveAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.TagValueOutput _vo = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries);
++      ContainerHelper.saveAllItems(_vo, this.stacks);
++      tag.merge(_vo.buildResult());
+    }
+ 
+    @Override
+    protected void read(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.read(tag, registries, clientPacket);
+       this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+-      ContainerHelper.loadAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.ValueInput _vi = net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, tag);
++      ContainerHelper.loadAllItems(_vi, this.stacks);
+    }
+ 
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+--- a/net/mcreator/createsimulatedadditions/block/entity/CKBRedstoneComputatorBlockEntity.java
++++ b/net/mcreator/createsimulatedadditions/block/entity/CKBRedstoneComputatorBlockEntity.java
+@@ -28,14 +28,17 @@
+    @Override
+    public void write(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.write(tag, registries, clientPacket);
+-      ContainerHelper.saveAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.TagValueOutput _vo = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries);
++      ContainerHelper.saveAllItems(_vo, this.stacks);
++      tag.merge(_vo.buildResult());
+    }
+ 
+    @Override
+    protected void read(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.read(tag, registries, clientPacket);
+       this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+-      ContainerHelper.loadAllItems(tag, this.stacks, registries);
++      net.minecraft.world.level.storage.ValueInput _vi = net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, tag);
++      ContainerHelper.loadAllItems(_vi, this.stacks);
+    }
+ 
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+--- a/net/mcreator/createsimulatedadditions/CreateSimulatedAdditionsMod.java
++++ b/net/mcreator/createsimulatedadditions/CreateSimulatedAdditionsMod.java
+@@ -47,6 +47,24 @@
+       CreateSimulatedAdditionsModBlockEntities.REGISTRY.register(modEventBus);
+       CreateSimulatedAdditionsModItems.REGISTRY.register(modEventBus);
+       CreateSimulatedAdditionsModTabs.REGISTRY.register(modEventBus);
++      if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
++         net.mcreator.createsimulatedadditions.mcreate.client.McreateClientHandler.register(modEventBus);
++      }
++   }
++
++   public static int getFuelBurnTime(net.minecraft.world.level.LevelAccessor world, net.minecraft.world.item.ItemStack stack) {
++      if (stack == null || stack.isEmpty()) return 0;
++      net.minecraft.world.item.component.CookingFuel fuel = stack.get(net.minecraft.core.component.DataComponents.COOKING_FUEL);
++      if (fuel == null) return 0;
++      net.minecraft.world.item.Item item = stack.getItem();
++      if (item == net.minecraft.world.item.Items.LAVA_BUCKET) return 20000;
++      if (item == net.minecraft.world.item.Items.COAL_BLOCK) return 16000;
++      if (item == net.minecraft.world.item.Items.DRIED_KELP_BLOCK) return 4001;
++      if (item == net.minecraft.world.item.Items.BLAZE_ROD) return 2400;
++      if (item == net.minecraft.world.item.Items.COAL || item == net.minecraft.world.item.Items.CHARCOAL) return 1600;
++      if (stack.is(net.minecraft.tags.ItemTags.LOGS) || stack.is(net.minecraft.tags.ItemTags.PLANKS)) return 300;
++      if (item == net.minecraft.world.item.Items.STICK) return 100;
++      return 200;
+    }
+ 
+    public static <T extends CustomPacketPayload> void addNetworkMessage(
+@@ -61,7 +79,7 @@
+ 
+    private void registerNetworking(RegisterPayloadHandlersEvent event) {
+       PayloadRegistrar registrar = event.registrar("create_simulated_additions");
+-      MESSAGES.forEach((id, networkMessage) -> registrar.playBidirectional(id, networkMessage.reader(), networkMessage.handler()));
++      MESSAGES.forEach((id, networkMessage) -> registerMsg(registrar, id, networkMessage));
+       networkingRegistered = true;
+    }
+ 
+@@ -85,6 +103,11 @@
+       }
+    }
+ 
++   @SuppressWarnings({"unchecked", "rawtypes"})
++   private static void registerMsg(PayloadRegistrar registrar, Type id, NetworkMessage msg) {
++      registrar.playBidirectional(id, (StreamCodec)msg.reader(), msg.handler());
++   }
++
+    private record NetworkMessage<T extends CustomPacketPayload>(StreamCodec<? extends FriendlyByteBuf, T> reader, IPayloadHandler<T> handler) {
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModBlockEntities.java
++++ b/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModBlockEntities.java
+@@ -4,24 +4,23 @@
+ import net.mcreator.createsimulatedadditions.block.entity.CKBGMidDriveEngineBlockEntity;
+ import net.mcreator.createsimulatedadditions.block.entity.CKBGV4EngineBlockEntity;
+ import net.mcreator.createsimulatedadditions.block.entity.CKBRedstoneComputatorBlockEntity;
+-import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
+-import net.minecraft.world.level.block.entity.BlockEntityType.Builder;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
++import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class CreateSimulatedAdditionsModBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> REGISTRY = DeferredRegister.create(
+-      BuiltInRegistries.BLOCK_ENTITY_TYPE, "create_simulated_additions"
++      Registries.BLOCK_ENTITY_TYPE, "create_simulated_additions"
+    );
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CKBGMidDriveEngineBlockEntity>> CKBG_MID_DRIVE_ENGINE = register(
+       "ckbg_mid_drive_engine", CreateSimulatedAdditionsModBlocks.CKBG_MID_DRIVE_ENGINE, (pos, state) -> new CKBGMidDriveEngineBlockEntity(null, pos, state)
+@@ -41,14 +40,14 @@
+    private static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> register(
+       String registryname, DeferredHolder<Block, Block> block, BlockEntitySupplier<T> supplier
+    ) {
+-      return REGISTRY.register(registryname, () -> Builder.of(supplier, new Block[]{(Block)block.get()}).build(null));
++      return REGISTRY.register(registryname, () -> new BlockEntityType<>(supplier, (Block)block.get()));
+    }
+ 
+    @SubscribeEvent
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+-      event.registerBlockEntity(ItemHandler.BLOCK, (BlockEntityType)CKBG_MID_DRIVE_ENGINE.get(), SidedInvWrapper::new);
+-      event.registerBlockEntity(ItemHandler.BLOCK, (BlockEntityType)CKBGV_4_ENGINE.get(), SidedInvWrapper::new);
+-      event.registerBlockEntity(ItemHandler.BLOCK, (BlockEntityType)CKBGI_2_ENGINE.get(), SidedInvWrapper::new);
+-      event.registerBlockEntity(ItemHandler.BLOCK, (BlockEntityType)CKB_REDSTONE_COMPUTATOR.get(), SidedInvWrapper::new);
++      event.registerBlockEntity(Capabilities.Item.BLOCK, CKBG_MID_DRIVE_ENGINE.get(), WorldlyContainerWrapper::new);
++      event.registerBlockEntity(Capabilities.Item.BLOCK, CKBGV_4_ENGINE.get(), WorldlyContainerWrapper::new);
++      event.registerBlockEntity(Capabilities.Item.BLOCK, CKBGI_2_ENGINE.get(), WorldlyContainerWrapper::new);
++      event.registerBlockEntity(Capabilities.Item.BLOCK, CKB_REDSTONE_COMPUTATOR.get(), WorldlyContainerWrapper::new);
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModBlocks.java
++++ b/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModBlocks.java
+@@ -4,15 +4,23 @@
+ import net.mcreator.createsimulatedadditions.block.CKBGMidDriveEngineBlock;
+ import net.mcreator.createsimulatedadditions.block.CKBGV4EngineBlock;
+ import net.mcreator.createsimulatedadditions.block.CKBRedstoneComputatorBlock;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.neoforged.neoforge.registries.DeferredBlock;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ import net.neoforged.neoforge.registries.DeferredRegister.Blocks;
+ 
+ public class CreateSimulatedAdditionsModBlocks {
+    public static final Blocks REGISTRY = DeferredRegister.createBlocks("create_simulated_additions");
+-   public static final DeferredBlock<Block> CKBG_MID_DRIVE_ENGINE = REGISTRY.register("ckbg_mid_drive_engine", CKBGMidDriveEngineBlock::new);
+-   public static final DeferredBlock<Block> CKBGV_4_ENGINE = REGISTRY.register("ckbgv_4_engine", CKBGV4EngineBlock::new);
+-   public static final DeferredBlock<Block> CKBGI_2_ENGINE = REGISTRY.register("ckbgi_2_engine", CKBGI2EngineBlock::new);
+-   public static final DeferredBlock<Block> CKB_REDSTONE_COMPUTATOR = REGISTRY.register("ckb_redstone_computator", CKBRedstoneComputatorBlock::new);
++   public static final DeferredBlock<Block> CKBG_MID_DRIVE_ENGINE = REGISTRY.register("ckbg_mid_drive_engine", () -> new CKBGMidDriveEngineBlock());
++   public static final DeferredBlock<Block> CKBGV_4_ENGINE = REGISTRY.register("ckbgv_4_engine", () -> new CKBGV4EngineBlock());
++   public static final DeferredBlock<Block> CKBGI_2_ENGINE = REGISTRY.register("ckbgi_2_engine", () -> new CKBGI2EngineBlock());
++   public static final DeferredBlock<Block> CKB_REDSTONE_COMPUTATOR = REGISTRY.register("ckb_redstone_computator", () -> new CKBRedstoneComputatorBlock());
++
++   public static BlockBehaviour.Properties props(String name, BlockBehaviour.Properties base) {
++      return base.setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("create_simulated_additions", name)));
++   }
+ }
+--- a/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModItems.java
++++ b/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModItems.java
+@@ -1,5 +1,7 @@
+ package net.mcreator.createsimulatedadditions.init;
+ 
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.Item.Properties;
+@@ -21,6 +23,7 @@
+    }
+ 
+    private static DeferredItem<Item> block(DeferredHolder<Block, Block> block, Properties properties) {
+-      return REGISTRY.register(block.getId().getPath(), () -> new BlockItem((Block)block.get(), properties));
++      return REGISTRY.register(block.getId().getPath(), () -> new BlockItem((Block)block.get(),
++         properties.setId(ResourceKey.create(Registries.ITEM, block.getId()))));
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModSounds.java
++++ b/net/mcreator/createsimulatedadditions/init/CreateSimulatedAdditionsModSounds.java
+@@ -1,7 +1,7 @@
+ package net.mcreator.createsimulatedadditions.init;
+ 
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvent;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+@@ -9,6 +9,6 @@
+ public class CreateSimulatedAdditionsModSounds {
+    public static final DeferredRegister<SoundEvent> REGISTRY = DeferredRegister.create(Registries.SOUND_EVENT, "create_simulated_additions");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_RUN = REGISTRY.register(
+-      "engine_run", () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("create_simulated_additions", "engine_run"))
++      "engine_run", () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("create_simulated_additions", "engine_run"))
+    );
+ }
+--- a/net/mcreator/createsimulatedadditions/mcreate/client/McreateClientHandler.java
++++ b/net/mcreator/createsimulatedadditions/mcreate/client/McreateClientHandler.java
+@@ -8,23 +8,19 @@
+ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
+ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+ import com.simibubi.create.foundation.gui.AllIcons;
+-import java.util.ArrayList;
+-import java.util.List;
+-import net.createmod.catnip.outliner.Outliner;
++import net.createmod.catnip.api.client.outliner.Outliner;
++import net.mcreator.createsimulatedadditions.init.CreateSimulatedAdditionsModBlockEntities;
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomGeneratorKineticBlockEntity;
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomKineticBlockEntity;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.EntityBlock;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+-import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.BlockHitResult;
+ import net.minecraft.world.phys.HitResult;
+@@ -34,50 +30,33 @@
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
++import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+ 
+ @EventBusSubscriber(modid = "create_simulated_additions", value = Dist.CLIENT)
+ public class McreateClientHandler {
+-   private static final List<BlockEntityType<? extends CustomKineticBlockEntity>> TO_REGISTER = new ArrayList<>();
+-   private static final List<BlockEntityType<? extends CustomGeneratorKineticBlockEntity>> TO_REGISTER_GENERATOR = new ArrayList<>();
++   private static final DependentDeferredRegister.BlockEntityRenderers RENDERERS =
++      DependentDeferredRegister.createBlockEntityRenderers("create_simulated_additions");
++   private static boolean registered = false;
+ 
+    public static void addRenderer(Block block) {
+-      if (block instanceof EntityBlock entityBlock) {
+-         BlockEntity be = entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+-         if (be instanceof CustomGeneratorKineticBlockEntity) {
+-            BlockEntityType<? extends CustomGeneratorKineticBlockEntity> type = be.getType();
+-            TO_REGISTER_GENERATOR.add(type);
+-         } else if (be instanceof CustomKineticBlockEntity) {
+-            BlockEntityType<? extends CustomKineticBlockEntity> type = be.getType();
+-            TO_REGISTER.add(type);
+-         }
+-      }
++      // Renderers are registered directly via DependentDeferredRegister.BlockEntityRenderers in register(IEventBus).
+    }
+ 
++   @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void register(IEventBus modEventBus) {
+-      modEventBus.addListener(McreateClientHandler::onClientSetup);
+-   }
+-
+-   @SubscribeEvent(priority = EventPriority.LOWEST)
+-   public static void onClientSetup(FMLClientSetupEvent event) {
+-      event.enqueueWork(() -> {
+-         TO_REGISTER.forEach(McreateClientHandler::registerConsumerRenderer);
+-         TO_REGISTER_GENERATOR.forEach(McreateClientHandler::registerGeneratorRenderer);
+-      });
++      if (registered) return;
++      registered = true;
++      RENDERERS.registerRenderer(CreateSimulatedAdditionsModBlockEntities.CKBG_MID_DRIVE_ENGINE, (ctx) -> new McreateGeneratorClientRenderer(ctx));
++      RENDERERS.registerRenderer(CreateSimulatedAdditionsModBlockEntities.CKBGV_4_ENGINE, (ctx) -> new McreateGeneratorClientRenderer(ctx));
++      RENDERERS.registerRenderer(CreateSimulatedAdditionsModBlockEntities.CKBGI_2_ENGINE, (ctx) -> new McreateGeneratorClientRenderer(ctx));
++      RENDERERS.registerRenderer(CreateSimulatedAdditionsModBlockEntities.CKB_REDSTONE_COMPUTATOR, (ctx) -> new McreateClientRenderer(ctx));
++      RENDERERS.register(modEventBus);
+    }
+ 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onClientTickPost(Post event) {
+       overrideIconModeScrollValueBoxes();
+-   }
+-
+-   private static <T extends CustomKineticBlockEntity> void registerConsumerRenderer(BlockEntityType<T> type) {
+-      BlockEntityRenderers.register(type, McreateClientRenderer::new);
+-   }
+-
+-   private static <T extends CustomGeneratorKineticBlockEntity> void registerGeneratorRenderer(BlockEntityType<T> type) {
+-      BlockEntityRenderers.register(type, McreateGeneratorClientRenderer::new);
+    }
+ 
+    private static void overrideIconModeScrollValueBoxes() {
+--- a/net/mcreator/createsimulatedadditions/mcreate/client/McreateClientRenderer.java
++++ b/net/mcreator/createsimulatedadditions/mcreate/client/McreateClientRenderer.java
+@@ -5,14 +5,14 @@
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+ import java.util.EnumMap;
+ import java.util.Map;
+-import net.createmod.catnip.animation.AnimationTickHolder;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
++import net.createmod.catnip.api.client.animation.AnimationTickHolder;
++import net.createmod.catnip.api.client.render.CachedBuffers;
++import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomDirectionalKineticBlock;
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomKineticBlockEntity;
+ import net.mcreator.createsimulatedadditions.mcreate.util.DirectionHelper;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Direction.Axis;
+@@ -47,7 +47,7 @@
+       BlockState state = be.getBlockState();
+       RenderType type = this.getRenderType(be, state);
+       if (state.getBlock() instanceof CustomDirectionalKineticBlock ckb) {
+-         float time = AnimationTickHolder.getRenderTime(be.getLevel());
++         float time = AnimationTickHolder.getRenderTime();
+ 
+          for (Direction localDir : Direction.values()) {
+             if (ckb.hasShaft(localDir)) {
+@@ -56,7 +56,7 @@
+                Axis axis = DIRECTION_AXIS.get(worldDir);
+                float offset = getRotationOffsetForPosition(be, be.getBlockPos(), axis);
+                float angle = (time * be.getSpeed() * 3.0F / 10.0F + offset) % 360.0F / 180.0F * 3.1415927F;
+-               SuperByteBuffer shaftBuf = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, worldDir);
++               CreateSuperByteBuffer shaftBuf = com.simibubi.create.foundation.render.CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, worldDir);
+                kineticRotationTransform(shaftBuf, be, axis, angle, light);
+                shaftBuf.renderInto(ms, buffer.getBuffer(type));
+             }
+@@ -106,7 +106,7 @@
+                   rotZ = 0.0F;
+             }
+ 
+-            SuperByteBuffer cogBuf = CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, state);
++            CreateSuperByteBuffer cogBuf = com.simibubi.create.foundation.render.CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, state);
+             KineticBlockEntityRenderer.standardKineticRotationTransform(cogBuf, be, light);
+             cogBuf.translate(0.5F, 0.5F, 0.5F);
+             if (rotX != 0.0F) {
+--- a/net/mcreator/createsimulatedadditions/mcreate/client/McreateGeneratorClientRenderer.java
++++ b/net/mcreator/createsimulatedadditions/mcreate/client/McreateGeneratorClientRenderer.java
+@@ -5,14 +5,14 @@
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+ import java.util.EnumMap;
+ import java.util.Map;
+-import net.createmod.catnip.animation.AnimationTickHolder;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
++import net.createmod.catnip.api.client.animation.AnimationTickHolder;
++import net.createmod.catnip.api.client.render.CachedBuffers;
++import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomDirectionalKineticBlock;
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomGeneratorKineticBlockEntity;
+ import net.mcreator.createsimulatedadditions.mcreate.util.DirectionHelper;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Direction.Axis;
+@@ -31,7 +31,7 @@
+       BlockState state = be.getBlockState();
+       RenderType type = this.getRenderType(be, state);
+       if (state.getBlock() instanceof CustomDirectionalKineticBlock ckb) {
+-         float time = AnimationTickHolder.getRenderTime(be.getLevel());
++         float time = AnimationTickHolder.getRenderTime();
+ 
+          for (Direction localDir : Direction.values()) {
+             if (ckb.hasShaft(localDir)) {
+@@ -40,7 +40,7 @@
+                Axis axis = DIRECTION_AXIS.get(worldDir);
+                float offset = getRotationOffsetForPosition(be, be.getBlockPos(), axis);
+                float angle = (time * be.getSpeed() * 3.0F / 10.0F + offset) % 360.0F / 180.0F * 3.1415927F;
+-               SuperByteBuffer shaftBuf = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, worldDir);
++               CreateSuperByteBuffer shaftBuf = com.simibubi.create.foundation.render.CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, worldDir);
+                kineticRotationTransform(shaftBuf, be, axis, angle, light);
+                shaftBuf.renderInto(ms, buffer.getBuffer(type));
+             }
+@@ -90,7 +90,7 @@
+                   rotZ = 0.0F;
+             }
+ 
+-            SuperByteBuffer cogBuf = CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, state);
++            CreateSuperByteBuffer cogBuf = com.simibubi.create.foundation.render.CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, state);
+             KineticBlockEntityRenderer.standardKineticRotationTransform(cogBuf, be, light);
+             cogBuf.translate(0.5F, 0.5F, 0.5F);
+             if (rotX != 0.0F) {
+--- a/net/mcreator/createsimulatedadditions/mcreate/custom/CustomDirectionalKineticBlock.java
++++ b/net/mcreator/createsimulatedadditions/mcreate/custom/CustomDirectionalKineticBlock.java
+@@ -5,7 +5,7 @@
+ import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
+ import java.util.EnumMap;
+ import java.util.Map;
+-import net.createmod.catnip.data.Iterate;
++import net.createmod.catnip.api.data.Iterate;
+ import net.mcreator.createsimulatedadditions.mcreate.util.DirectionHelper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+@@ -19,7 +19,7 @@
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ 
+ public abstract class CustomDirectionalKineticBlock extends DirectionalKineticBlock implements ICogWheel {
+    private final Map<Direction, Boolean> shaftDirections = new EnumMap<>(Direction.class);
+@@ -66,7 +66,7 @@
+    protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+    }
+ 
+-   protected DirectionProperty getFacingProperty(BlockState state) {
++   protected EnumProperty<Direction> getFacingProperty(BlockState state) {
+       if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+          return BlockStateProperties.HORIZONTAL_FACING;
+       } else if (state.hasProperty(FACING)) {
+@@ -86,7 +86,7 @@
+ 
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+       BlockState defaultState = this.defaultBlockState();
+-      DirectionProperty facingProperty = this.getFacingProperty(defaultState);
++      EnumProperty<Direction> facingProperty = this.getFacingProperty(defaultState);
+       Direction preferred = this.getPreferredFacing(context);
+       boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+       if (preferred != null && !sneaking) {
+@@ -138,12 +138,12 @@
+    }
+ 
+    public BlockState rotate(BlockState state, Rotation rot) {
+-      DirectionProperty facingProperty = this.getFacingProperty(state);
++      EnumProperty<Direction> facingProperty = this.getFacingProperty(state);
+       return (BlockState)state.setValue(facingProperty, rot.rotate((Direction)state.getValue(facingProperty)));
+    }
+ 
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+-      DirectionProperty facingProperty = this.getFacingProperty(state);
++      EnumProperty<Direction> facingProperty = this.getFacingProperty(state);
+       return (BlockState)state.setValue(facingProperty, mirrorIn.mirror((Direction)state.getValue(facingProperty)));
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/mcreate/custom/CustomGeneratorKineticBlockEntity.java
++++ b/net/mcreator/createsimulatedadditions/mcreate/custom/CustomGeneratorKineticBlockEntity.java
+@@ -29,7 +29,7 @@
+ import java.util.jar.JarFile;
+ import java.util.regex.Pattern;
+ import java.util.stream.Stream;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.mcreator.createsimulatedadditions.mcreate.events.GoggleTooltipEvent;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticScrollValueEvent;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticTickEvent;
+@@ -115,7 +115,7 @@
+          })
+          .onlyActiveWhen(() -> this.scrollValueEnabled)
+          .withCallback(newVal -> {
+-            if (this.level != null && !this.level.isClientSide) {
++            if (this.level != null && !this.level.isClientSide()) {
+                NeoForge.EVENT_BUS.post(new KineticScrollValueEvent(this.level, this.getBlockPos(), this.getBlockState(), newVal, this.scrollPrevValue));
+                this.scrollPrevValue = newVal;
+             }
+@@ -125,7 +125,7 @@
+ 
+    public void initialize() {
+       super.initialize();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.updateGeneratedRotation();
+          if (this.scrollValueEnabled) {
+             this.sendData();
+@@ -147,14 +147,14 @@
+ 
+    public void setGeneratedSpeed(float speed) {
+       this.generatedSpeed = speed;
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.updateGeneratedRotation();
+       }
+    }
+ 
+    public void setGeneratedCapacity(double capacity) {
+       this.generatedCapacity = capacity;
+-      if (this.level != null && !this.level.isClientSide && this.hasNetwork()) {
++      if (this.level != null && !this.level.isClientSide() && this.hasNetwork()) {
+          this.notifyStressCapacityChange(this.calculateAddedStressCapacity());
+       }
+    }
+@@ -182,7 +182,7 @@
+       this.scrollValueRotationY = rotationY;
+       this.scrollValueRotationZ = rotationZ;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -190,7 +190,7 @@
+    public void enableScrollValue() {
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -210,7 +210,7 @@
+       this.scrollValueIconClass = AllIcons.class.getSimpleName();
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -218,7 +218,7 @@
+    public void disableScrollValue() {
+       this.scrollValueEnabled = false;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -244,7 +244,7 @@
+ 
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -280,7 +280,7 @@
+ 
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -302,7 +302,7 @@
+       }
+ 
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -582,75 +582,75 @@
+    protected void read(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.read(tag, registries, clientPacket);
+       if (tag.contains("disableTickEvent")) {
+-         this.disableTickEvent = tag.getBoolean("disableTickEvent");
++         this.disableTickEvent = tag.getBooleanOr("disableTickEvent", false);
+       }
+ 
+       if (tag.contains("disableLazyTickEvent")) {
+-         this.disableLazyTickEvent = tag.getBoolean("disableLazyTickEvent");
++         this.disableLazyTickEvent = tag.getBooleanOr("disableLazyTickEvent", false);
+       }
+ 
+       if (tag.contains("LazyTickRate")) {
+-         this.lazyTickRate = tag.getInt("LazyTickRate");
++         this.lazyTickRate = tag.getIntOr("LazyTickRate", 0);
+       }
+ 
+       if (tag.contains("GeneratedSpeed")) {
+-         this.generatedSpeed = tag.getFloat("GeneratedSpeed");
++         this.generatedSpeed = tag.getFloatOr("GeneratedSpeed", 0.0F);
+       }
+ 
+       if (tag.contains("GeneratedCapacity")) {
+-         this.generatedCapacity = tag.getDouble("GeneratedCapacity");
++         this.generatedCapacity = tag.getDoubleOr("GeneratedCapacity", 0.0);
+       }
+ 
+       if (tag.contains("ScrollValueEnabled")) {
+-         this.scrollValueEnabled = tag.getBoolean("ScrollValueEnabled");
++         this.scrollValueEnabled = tag.getBooleanOr("ScrollValueEnabled", false);
+       }
+ 
+       if (tag.contains("ScrollPrevValue")) {
+-         this.scrollPrevValue = tag.getInt("ScrollPrevValue");
++         this.scrollPrevValue = tag.getIntOr("ScrollPrevValue", 0);
+       }
+ 
+       if (tag.contains("ScrollLabel")) {
+-         this.scrollLabel = tag.getString("ScrollLabel");
++         this.scrollLabel = tag.getStringOr("ScrollLabel", "");
+       }
+ 
+       if (tag.contains("ScrollMin")) {
+-         this.scrollMin = tag.getInt("ScrollMin");
++         this.scrollMin = tag.getIntOr("ScrollMin", 0);
+       }
+ 
+       if (tag.contains("ScrollMax")) {
+-         this.scrollMax = tag.getInt("ScrollMax");
++         this.scrollMax = tag.getIntOr("ScrollMax", 0);
+       }
+ 
+       if (tag.contains("ScrollValueTransformCustom")) {
+-         this.scrollValueTransformCustom = tag.getBoolean("ScrollValueTransformCustom");
++         this.scrollValueTransformCustom = tag.getBooleanOr("ScrollValueTransformCustom", false);
+       }
+ 
+       if (tag.contains("ScrollValueBoxX")) {
+-         this.scrollValueBoxX = tag.getDouble("ScrollValueBoxX");
++         this.scrollValueBoxX = tag.getDoubleOr("ScrollValueBoxX", 0.0);
+       }
+ 
+       if (tag.contains("ScrollValueBoxY")) {
+-         this.scrollValueBoxY = tag.getDouble("ScrollValueBoxY");
++         this.scrollValueBoxY = tag.getDoubleOr("ScrollValueBoxY", 0.0);
+       }
+ 
+       if (tag.contains("ScrollValueBoxZ")) {
+-         this.scrollValueBoxZ = tag.getDouble("ScrollValueBoxZ");
++         this.scrollValueBoxZ = tag.getDoubleOr("ScrollValueBoxZ", 0.0);
+       }
+ 
+       if (tag.contains("ScrollValueRotationX")) {
+-         this.scrollValueRotationX = tag.getFloat("ScrollValueRotationX");
++         this.scrollValueRotationX = tag.getFloatOr("ScrollValueRotationX", 0.0F);
+       }
+ 
+       if (tag.contains("ScrollValueRotationY")) {
+-         this.scrollValueRotationY = tag.getFloat("ScrollValueRotationY");
++         this.scrollValueRotationY = tag.getFloatOr("ScrollValueRotationY", 0.0F);
+       }
+ 
+       if (tag.contains("ScrollValueRotationZ")) {
+-         this.scrollValueRotationZ = tag.getFloat("ScrollValueRotationZ");
++         this.scrollValueRotationZ = tag.getFloatOr("ScrollValueRotationZ", 0.0F);
+       }
+ 
+       if (tag.contains("ScrollValueOptions")) {
+-         String opts = tag.getString("ScrollValueOptions");
++         String opts = tag.getStringOr("ScrollValueOptions", "");
+          if (!opts.isEmpty()) {
+             String[] raw = opts.split(",");
+ 
+@@ -663,7 +663,7 @@
+       }
+ 
+       if (tag.contains("ScrollValueIconNames")) {
+-         String icons = tag.getString("ScrollValueIconNames");
++         String icons = tag.getStringOr("ScrollValueIconNames", "");
+          if (!icons.isEmpty()) {
+             String[] raw = icons.split(",");
+ 
+@@ -676,7 +676,7 @@
+       }
+ 
+       if (tag.contains("ScrollValueIconClass")) {
+-         this.scrollValueIconClass = normalizeIconClassName(tag.getString("ScrollValueIconClass"));
++         this.scrollValueIconClass = normalizeIconClassName(tag.getStringOr("ScrollValueIconClass", ""));
+       }
+ 
+       if (this.scrollValue != null) {
+--- a/net/mcreator/createsimulatedadditions/mcreate/custom/CustomKineticBlockEntity.java
++++ b/net/mcreator/createsimulatedadditions/mcreate/custom/CustomKineticBlockEntity.java
+@@ -30,7 +30,7 @@
+ import java.util.jar.JarFile;
+ import java.util.regex.Pattern;
+ import java.util.stream.Stream;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.mcreator.createsimulatedadditions.mcreate.events.GoggleTooltipEvent;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticScrollValueEvent;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticTickEvent;
+@@ -115,7 +115,7 @@
+          })
+          .onlyActiveWhen(() -> this.scrollValueEnabled)
+          .withCallback(newVal -> {
+-            if (this.level != null && !this.level.isClientSide) {
++            if (this.level != null && !this.level.isClientSide()) {
+                NeoForge.EVENT_BUS.post(new KineticScrollValueEvent(this.level, this.getBlockPos(), this.getBlockState(), newVal, this.scrollPrevValue));
+                this.scrollPrevValue = newVal;
+             }
+@@ -134,7 +134,7 @@
+    public void setImpactValue(double value) {
+       this.impactValue = value;
+       this.impactValueSet = true;
+-      if (this.level != null && !this.level.isClientSide && this.hasNetwork()) {
++      if (this.level != null && !this.level.isClientSide() && this.hasNetwork()) {
+          KineticNetwork network = this.getOrCreateNetwork();
+          network.updateStressFor(this, this.calculateStressApplied());
+          network.updateStress();
+@@ -164,7 +164,7 @@
+       this.scrollValueRotationY = rotationY;
+       this.scrollValueRotationZ = rotationZ;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -172,7 +172,7 @@
+    public void enableScrollValue() {
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -192,7 +192,7 @@
+       this.scrollValueIconClass = AllIcons.class.getSimpleName();
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -200,7 +200,7 @@
+    public void disableScrollValue() {
+       this.scrollValueEnabled = false;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -226,7 +226,7 @@
+ 
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -262,7 +262,7 @@
+ 
+       this.scrollValueEnabled = true;
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -284,7 +284,7 @@
+       }
+ 
+       this.setChanged();
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.sendData();
+       }
+    }
+@@ -484,7 +484,7 @@
+ 
+    public void initialize() {
+       super.initialize();
+-      if (this.level != null && !this.level.isClientSide && this.scrollValueEnabled) {
++      if (this.level != null && !this.level.isClientSide() && this.scrollValueEnabled) {
+          this.sendData();
+       }
+    }
+@@ -565,75 +565,75 @@
+    protected void read(CompoundTag tag, Provider registries, boolean clientPacket) {
+       super.read(tag, registries, clientPacket);
+       if (tag.contains("disableTickEvent")) {
+-         this.disableTickEvent = tag.getBoolean("disableTickEvent");
++         this.disableTickEvent = tag.getBooleanOr("disableTickEvent", false);
+       }
+ 
+       if (tag.contains("disableLazyTickEvent")) {
+-         this.disableLazyTickEvent = tag.getBoolean("disableLazyTickEvent");
++         this.disableLazyTickEvent = tag.getBooleanOr("disableLazyTickEvent", false);
+       }
+ 
+       if (tag.contains("LazyTickRate")) {
+-         this.lazyTickRate = tag.getInt("LazyTickRate");
++         this.lazyTickRate = tag.getIntOr("LazyTickRate", 0);
+       }
+ 
+       if (tag.contains("ImpactValue")) {
+-         this.impactValue = tag.getDouble("ImpactValue");
++         this.impactValue = tag.getDoubleOr("ImpactValue", 0.0);
+       }
+ 
+       if (tag.contains("ImpactValueSet")) {
+-         this.impactValueSet = tag.getBoolean("ImpactValueSet");
++         this.impactValueSet = tag.getBooleanOr("ImpactValueSet", false);
+       }
+ 
+       if (tag.contains("ScrollValueEnabled")) {
+-         this.scrollValueEnabled = tag.getBoolean("ScrollValueEnabled");
++         this.scrollValueEnabled = tag.getBooleanOr("ScrollValueEnabled", false);
+       }
+ 
+       if (tag.contains("ScrollPrevValue")) {
+-         this.scrollPrevValue = tag.getInt("ScrollPrevValue");
++         this.scrollPrevValue = tag.getIntOr("ScrollPrevValue", 0);
+       }
+ 
+       if (tag.contains("ScrollLabel")) {
+-         this.scrollLabel = tag.getString("ScrollLabel");
++         this.scrollLabel = tag.getStringOr("ScrollLabel", "");
+       }
+ 
+       if (tag.contains("ScrollMin")) {
+-         this.scrollMin = tag.getInt("ScrollMin");
++         this.scrollMin = tag.getIntOr("ScrollMin", 0);
+       }
+ 
+       if (tag.contains("ScrollMax")) {
+-         this.scrollMax = tag.getInt("ScrollMax");
++         this.scrollMax = tag.getIntOr("ScrollMax", 0);
+       }
+ 
+       if (tag.contains("ScrollValueTransformCustom")) {
+-         this.scrollValueTransformCustom = tag.getBoolean("ScrollValueTransformCustom");
++         this.scrollValueTransformCustom = tag.getBooleanOr("ScrollValueTransformCustom", false);
+       }
+ 
+       if (tag.contains("ScrollValueBoxX")) {
+-         this.scrollValueBoxX = tag.getDouble("ScrollValueBoxX");
++         this.scrollValueBoxX = tag.getDoubleOr("ScrollValueBoxX", 0.0);
+       }
+ 
+       if (tag.contains("ScrollValueBoxY")) {
+-         this.scrollValueBoxY = tag.getDouble("ScrollValueBoxY");
++         this.scrollValueBoxY = tag.getDoubleOr("ScrollValueBoxY", 0.0);
+       }
+ 
+       if (tag.contains("ScrollValueBoxZ")) {
+-         this.scrollValueBoxZ = tag.getDouble("ScrollValueBoxZ");
++         this.scrollValueBoxZ = tag.getDoubleOr("ScrollValueBoxZ", 0.0);
+       }
+ 
+       if (tag.contains("ScrollValueRotationX")) {
+-         this.scrollValueRotationX = tag.getFloat("ScrollValueRotationX");
++         this.scrollValueRotationX = tag.getFloatOr("ScrollValueRotationX", 0.0F);
+       }
+ 
+       if (tag.contains("ScrollValueRotationY")) {
+-         this.scrollValueRotationY = tag.getFloat("ScrollValueRotationY");
++         this.scrollValueRotationY = tag.getFloatOr("ScrollValueRotationY", 0.0F);
+       }
+ 
+       if (tag.contains("ScrollValueRotationZ")) {
+-         this.scrollValueRotationZ = tag.getFloat("ScrollValueRotationZ");
++         this.scrollValueRotationZ = tag.getFloatOr("ScrollValueRotationZ", 0.0F);
+       }
+ 
+       if (tag.contains("ScrollValueOptions")) {
+-         String opts = tag.getString("ScrollValueOptions");
++         String opts = tag.getStringOr("ScrollValueOptions", "");
+          if (!opts.isEmpty()) {
+             String[] raw = opts.split(",");
+ 
+@@ -646,7 +646,7 @@
+       }
+ 
+       if (tag.contains("ScrollValueIconNames")) {
+-         String icons = tag.getString("ScrollValueIconNames");
++         String icons = tag.getStringOr("ScrollValueIconNames", "");
+          if (!icons.isEmpty()) {
+             String[] raw = icons.split(",");
+ 
+@@ -659,7 +659,7 @@
+       }
+ 
+       if (tag.contains("ScrollValueIconClass")) {
+-         this.scrollValueIconClass = normalizeIconClassName(tag.getString("ScrollValueIconClass"));
++         this.scrollValueIconClass = normalizeIconClassName(tag.getStringOr("ScrollValueIconClass", ""));
+       }
+ 
+       if (this.scrollValue != null) {
+--- a/net/mcreator/createsimulatedadditions/mixin/CreativeModeInventoryScreenBannerMixin.java
++++ b/net/mcreator/createsimulatedadditions/mixin/CreativeModeInventoryScreenBannerMixin.java
+@@ -1,17 +1,12 @@
+ package net.mcreator.createsimulatedadditions.mixin;
+ 
+-import com.mojang.blaze3d.platform.Window;
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.vertex.PoseStack;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.CreativeModeTab;
+-import org.joml.Matrix4f;
+-import org.joml.Vector3f;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.Unique;
+@@ -24,67 +19,59 @@
+    @Shadow
+    private static CreativeModeTab selectedTab;
+    @Unique
+-   private static final String TARGET_TAB_NAME = "Create Simulated Additions";
+-   @Unique
+    private static final Component BANNER_TEXT = Component.literal("Create Simulated+");
+    @Unique
+-   private static final int TEXT_BACKGROUND_COLOR = 1302077729;
++   private static final int TEXT_BACKGROUND_COLOR = 0x4D9C7D61;
+    @Unique
+-   private static final int DARK_TEXT_COLOR = -4548199;
++   private static final int DARK_TEXT_COLOR = 0xFFBA9999;
+    @Unique
+-   private static final int LIGHT_TEXT_COLOR = -3085;
+-   @Unique
+-   private static final int BANNER_WIDTH = 162;
+-   @Unique
+-   private static final int BANNER_HEIGHT = 18;
+-   @Unique
+-   private static final int TOTAL_FRAMES = 24;
+-   @Unique
+-   private static final long FRAME_DURATION_MS = 140L;
++   private static final int LIGHT_TEXT_COLOR = 0xFFFFF3F3;
+    @Unique
+    private int create_simulated_additions$currentFrame = 0;
+    @Unique
+    private long create_simulated_additions$lastFrameAdvanceTime = 0L;
+ 
+-   @Inject(method = "render", at = @At("TAIL"))
+-   private void create_simulated_additions$renderBanner(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
++   @Inject(method = "extractRenderState", at = @At("TAIL"))
++   private void create_simulated_additions$renderBanner(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+       if (create_simulated_additions$isTargetTab()) {
+          AbstractContainerScreenAccessorMixin access = (AbstractContainerScreenAccessorMixin)this;
+          int left = access.create_simulated_additions$getLeftPos() + 8;
+          int top = access.create_simulated_additions$getTopPos() + 17;
++         Minecraft mc = Minecraft.getInstance();
++         int mouseX = (int)mc.mouseHandler.getScaledXPos(mc.getWindow());
++         int mouseY = (int)mc.mouseHandler.getScaledYPos(mc.getWindow());
+          boolean hovering = mouseX >= left && mouseX < left + 162 && mouseY >= top && mouseY < top + 18;
+          long now = System.currentTimeMillis();
+          if (hovering) {
+             if (this.create_simulated_additions$lastFrameAdvanceTime == 0L) {
+                this.create_simulated_additions$lastFrameAdvanceTime = now;
+             }
+-
+             while (now - this.create_simulated_additions$lastFrameAdvanceTime >= 140L) {
+                this.create_simulated_additions$lastFrameAdvanceTime += 140L;
+-               this.create_simulated_additions$currentFrame++;
+-               if (this.create_simulated_additions$currentFrame >= 24) {
+-                  this.create_simulated_additions$currentFrame = 0;
+-               }
++               this.create_simulated_additions$currentFrame = (this.create_simulated_additions$currentFrame + 1) % 24;
+             }
+          } else {
+             this.create_simulated_additions$lastFrameAdvanceTime = now;
+          }
+ 
+-         guiGraphics.blit(create_simulated_additions$getBannerFrame(this.create_simulated_additions$currentFrame), left, top, 0.0F, 0.0F, 162, 18, 162, 18);
++         guiGraphics.blit(create_simulated_additions$getBannerFrame(this.create_simulated_additions$currentFrame), left, top, left + 162, top + 18, 0.0F, 1.0F, 0.0F, 1.0F);
+          Font font = Minecraft.getInstance().font;
+          int textX = left + 5;
+          int textY = top + 5;
+          int textWidth = font.width(BANNER_TEXT);
+-         guiGraphics.fill(left + 2, top + 2, left + textWidth + 8, top + 16, 1302077729);
+-         create_simulated_additions$drawAuraText(guiGraphics, BANNER_TEXT, -4548199, -3085, textX, textY);
++         guiGraphics.fill(left + 2, top + 2, left + textWidth + 8, top + 16, TEXT_BACKGROUND_COLOR);
++         guiGraphics.text(font, BANNER_TEXT, textX, textY, DARK_TEXT_COLOR, true);
++         guiGraphics.enableScissor(textX, textY, textX + textWidth, textY + 5);
++         guiGraphics.text(font, BANNER_TEXT, textX, textY, LIGHT_TEXT_COLOR, false);
++         guiGraphics.disableScissor();
+       }
+    }
+ 
+    @Unique
+-   private static ResourceLocation create_simulated_additions$getBannerFrame(int frame) {
++   private static Identifier create_simulated_additions$getBannerFrame(int frame) {
+       int fileNumber = frame + 1;
+       String suffix = fileNumber < 10 ? "0" + fileNumber : Integer.toString(fileNumber);
+-      return ResourceLocation.fromNamespaceAndPath("create_simulated_additions", "textures/gui/creative_tab/banner_top_" + suffix + ".png");
++      return Identifier.fromNamespaceAndPath("create_simulated_additions", "textures/gui/creative_tab/banner_top_" + suffix + ".png");
+    }
+ 
+    @Unique
+@@ -92,30 +79,7 @@
+       if (selectedTab == null) {
+          return false;
+       }
+-
+       String title = selectedTab.getDisplayName().getString();
+       return title != null && title.contains("Create Simulated Additions");
+    }
+-
+-   @Unique
+-   private static void create_simulated_additions$drawAuraText(GuiGraphics graphics, Component text, int darkColor, int lightColor, int x, int y) {
+-      Font font = Minecraft.getInstance().font;
+-      Window window = Minecraft.getInstance().getWindow();
+-      float scale = (float)window.getGuiScale();
+-      graphics.drawString(font, text, x, y, darkColor, true);
+-      PoseStack ps = graphics.pose();
+-      ps.pushPose();
+-      ps.translate(0.0F, 0.0F, 1.0F);
+-      Matrix4f pose = ps.last().copy().pose();
+-      Vector3f position = pose.transformPosition(new Vector3f(x, y, 0.0F));
+-      Vector3f corner = pose.transformPosition(new Vector3f(x + font.width(text), y + 9.0F / 1.8F, 0.0F));
+-      position.mul(scale);
+-      corner.mul(scale);
+-      int height = (int)(corner.y - position.y);
+-      int width = (int)(corner.x - position.x);
+-      RenderSystem.enableScissor((int)position.x, window.getHeight() - (int)position.y - height, width, height);
+-      graphics.drawString(font, text, x, y, lightColor, false);
+-      RenderSystem.disableScissor();
+-      ps.popPose();
+-   }
+ }
+--- a/net/mcreator/createsimulatedadditions/mixin/CreativeModeTabMixin.java
++++ b/net/mcreator/createsimulatedadditions/mixin/CreativeModeTabMixin.java
+@@ -27,7 +27,7 @@
+    @WrapMethod(method = "buildContents")
+    private void create_simulated_additions$buildContents(ItemDisplayParameters parameters, Operation<Void> original) {
+       original.call(new Object[]{parameters});
+-      CreativeModeTab self = (CreativeModeTab)this;
++      CreativeModeTab self = (CreativeModeTab)(Object)this;
+       if (create_simulated_additions$isTargetTab(self)) {
+          List<ItemStack> newDisplayItems = new ArrayList<>();
+          Set<ItemStack> newSearchItems = new LinkedHashSet<>(this.displayItemsSearchTab);
+--- a/net/mcreator/createsimulatedadditions/procedures/CKBGI2EngineBlockAddedProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/CKBGI2EngineBlockAddedProcedure.java
+@@ -7,13 +7,13 @@
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Direction.Axis;
+ import net.minecraft.core.Direction.AxisDirection;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.neoforged.bus.api.Event;
+@@ -21,7 +21,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class CKBGI2EngineBlockAddedProcedure {
+    @SubscribeEvent
+    public static void onBlockPlace(EntityPlaceEvent event) {
+@@ -33,7 +33,7 @@
+    }
+ 
+    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z, BlockState blockstate) {
+-      if (blockstate.is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:i2_engine")))) {
++      if (blockstate.is(BlockTags.create(Identifier.parse("create_simulated_additions:i2_engine")))) {
+          if (world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomGeneratorKineticBlockEntity ckbge) {
+             ckbge.setGeneratedCapacity(0.0);
+          }
+@@ -133,8 +133,8 @@
+    }
+ 
+    private static Direction getDirectionFromBlockState(BlockState blockState) {
+-      if (getPropertyByName(blockState, "facing") instanceof DirectionProperty dp) {
+-         return (Direction)blockState.getValue(dp);
++      if (getPropertyByName(blockState, "facing") instanceof EnumProperty<?> dp && dp.getValueClass() == Direction.class) {
++         return (Direction)blockState.getValue((EnumProperty<Direction>)dp);
+       } else {
+          return getPropertyByName(blockState, "axis") instanceof EnumProperty ep && ep.getPossibleValues().toArray()[0] instanceof Axis
+             ? Direction.fromAxisAndDirection((Axis)blockState.getValue(ep), AxisDirection.POSITIVE)
+--- a/net/mcreator/createsimulatedadditions/procedures/CKBGRedMidDriveEngineBlockAddedProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/CKBGRedMidDriveEngineBlockAddedProcedure.java
+@@ -7,13 +7,13 @@
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Direction.Axis;
+ import net.minecraft.core.Direction.AxisDirection;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.neoforged.bus.api.Event;
+@@ -21,7 +21,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class CKBGRedMidDriveEngineBlockAddedProcedure {
+    @SubscribeEvent
+    public static void onBlockPlace(EntityPlaceEvent event) {
+@@ -33,7 +33,7 @@
+    }
+ 
+    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z, BlockState blockstate) {
+-      if (blockstate.is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:mid-drive_engine")))) {
++      if (blockstate.is(BlockTags.create(Identifier.parse("create_simulated_additions:mid-drive_engine")))) {
+          if (world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomGeneratorKineticBlockEntity ckbge) {
+             ckbge.setGeneratedCapacity(0.0);
+          }
+@@ -133,8 +133,8 @@
+    }
+ 
+    private static Direction getDirectionFromBlockState(BlockState blockState) {
+-      if (getPropertyByName(blockState, "facing") instanceof DirectionProperty dp) {
+-         return (Direction)blockState.getValue(dp);
++      if (getPropertyByName(blockState, "facing") instanceof EnumProperty<?> dp && dp.getValueClass() == Direction.class) {
++         return (Direction)blockState.getValue((EnumProperty<Direction>)dp);
+       } else {
+          return getPropertyByName(blockState, "axis") instanceof EnumProperty ep && ep.getPossibleValues().toArray()[0] instanceof Axis
+             ? Direction.fromAxisAndDirection((Axis)blockState.getValue(ep), AxisDirection.POSITIVE)
+--- a/net/mcreator/createsimulatedadditions/procedures/CKBGV4EngineBlockAddedProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/CKBGV4EngineBlockAddedProcedure.java
+@@ -7,13 +7,13 @@
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Direction.Axis;
+ import net.minecraft.core.Direction.AxisDirection;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.neoforged.bus.api.Event;
+@@ -21,7 +21,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class CKBGV4EngineBlockAddedProcedure {
+    @SubscribeEvent
+    public static void onBlockPlace(EntityPlaceEvent event) {
+@@ -33,7 +33,7 @@
+    }
+ 
+    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z, BlockState blockstate) {
+-      if (blockstate.is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:v4_engine")))) {
++      if (blockstate.is(BlockTags.create(Identifier.parse("create_simulated_additions:v4_engine")))) {
+          if (world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomGeneratorKineticBlockEntity ckbge) {
+             ckbge.setGeneratedCapacity(0.0);
+          }
+@@ -133,8 +133,8 @@
+    }
+ 
+    private static Direction getDirectionFromBlockState(BlockState blockState) {
+-      if (getPropertyByName(blockState, "facing") instanceof DirectionProperty dp) {
+-         return (Direction)blockState.getValue(dp);
++      if (getPropertyByName(blockState, "facing") instanceof EnumProperty<?> dp && dp.getValueClass() == Direction.class) {
++         return (Direction)blockState.getValue((EnumProperty<Direction>)dp);
+       } else {
+          return getPropertyByName(blockState, "axis") instanceof EnumProperty ep && ep.getPossibleValues().toArray()[0] instanceof Axis
+             ? Direction.fromAxisAndDirection((Axis)blockState.getValue(ep), AxisDirection.POSITIVE)
+--- a/net/mcreator/createsimulatedadditions/procedures/EngineFuelFillProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/EngineFuelFillProcedure.java
+@@ -2,7 +2,7 @@
+ 
+ import javax.annotation.Nullable;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.entity.Entity;
+@@ -15,13 +15,9 @@
+ import net.neoforged.bus.api.ICancellableEvent;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+-import net.neoforged.neoforge.common.extensions.ILevelExtension;
+ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class EngineFuelFillProcedure {
+    @SubscribeEvent
+    public static void onRightClickBlock(RightClickBlock event) {
+@@ -38,7 +34,7 @@
+       if (entity != null) {
+          ItemStack temp = ItemStack.EMPTY;
+          double tempamt = 0.0;
+-         if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:engine")))) {
++         if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(Identifier.parse("create_simulated_additions:engine")))) {
+             if ((entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == Blocks.AIR.asItem()) {
+                if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem() != Blocks.AIR.asItem()) {
+                   if (entity instanceof LivingEntity _entity) {
+@@ -50,13 +46,10 @@
+                      }
+                   }
+ 
+-                  if (world instanceof ILevelExtension _ext
+-                     && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable) {
+-                     _itemHandlerModifiable.setStackInSlot(0, ItemStack.EMPTY);
+-                  }
++                  if (world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { _ctr.setItem(0, ItemStack.EMPTY); _ctr.setChanged(); }
+                }
+             } else if ((entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() != Blocks.AIR.asItem()
+-               && (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getBurnTime(null) > 0) {
++               &&net.mcreator.createsimulatedadditions.CreateSimulatedAdditionsMod.getFuelBurnTime(world, (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY)) > 0) {
+                if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem() != Blocks.AIR.asItem()) {
+                   if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem()
+                      == (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem()) {
+@@ -69,17 +62,10 @@
+                               _cancellable.setCanceled(true);
+                            }
+ 
+-                           if (world instanceof ILevelExtension _ext
+-                              && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable
+-                              )
+-                            {
+-                              ItemStack _setstack = (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).copy();
+-                              _setstack.setCount(
++                           if (world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { ItemStack _setstack = (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).copy(); _setstack.setCount(
+                                  itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).getCount()
+                                     + (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getCount()
+-                              );
+-                              _itemHandlerModifiable.setStackInSlot(0, _setstack);
+-                           }
++                              ); _ctr.setItem(0, _setstack); _ctr.setChanged(); }
+ 
+                            if (entity instanceof LivingEntity _entity) {
+                               ItemStack _setstack33 = new ItemStack(Blocks.AIR).copy();
+@@ -111,14 +97,7 @@
+                               }
+                            }
+ 
+-                           if (world instanceof ILevelExtension _ext
+-                              && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable
+-                              )
+-                            {
+-                              ItemStack _setstack = (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).copy();
+-                              _setstack.setCount(itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getMaxStackSize());
+-                              _itemHandlerModifiable.setStackInSlot(0, _setstack);
+-                           }
++                           if (world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { ItemStack _setstack = (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).copy(); _setstack.setCount(itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getMaxStackSize()); _ctr.setItem(0, _setstack); _ctr.setChanged(); }
+                         }
+                      }
+                   } else if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem()
+@@ -138,20 +117,10 @@
+                         }
+                      }
+ 
+-                     if (world instanceof ILevelExtension _ext
+-                        && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable) {
+-                        ItemStack _setstack = temp.copy();
+-                        _setstack.setCount((int)tempamt);
+-                        _itemHandlerModifiable.setStackInSlot(0, _setstack);
+-                     }
++                     if (world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { ItemStack _setstack = temp.copy(); _setstack.setCount((int)tempamt); _ctr.setItem(0, _setstack); _ctr.setChanged(); }
+                   }
+                } else if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem() == Blocks.AIR.asItem()) {
+-                  if (world instanceof ILevelExtension _ext
+-                     && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable) {
+-                     ItemStack _setstack = (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).copy();
+-                     _setstack.setCount((entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getCount());
+-                     _itemHandlerModifiable.setStackInSlot(0, _setstack);
+-                  }
++                  if (world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { ItemStack _setstack = (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).copy(); _setstack.setCount((entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getCount()); _ctr.setItem(0, _setstack); _ctr.setChanged(); }
+ 
+                   if (entity instanceof LivingEntity _entity) {
+                      ItemStack _setstack67 = new ItemStack(Blocks.AIR).copy();
+@@ -168,13 +137,9 @@
+    }
+ 
+    private static ItemStack itemFromBlockInventory(LevelAccessor world, BlockPos pos, int slot) {
+-      if (world instanceof ILevelExtension ext) {
+-         IItemHandler itemHandler = (IItemHandler)ext.getCapability(ItemHandler.BLOCK, pos, null);
+-         if (itemHandler != null) {
+-            return itemHandler.getStackInSlot(slot);
+-         }
++      if (world.getBlockEntity(pos) instanceof net.minecraft.world.Container container && slot >= 0 && slot < container.getContainerSize()) {
++         return container.getItem(slot);
+       }
+-
+       return ItemStack.EMPTY;
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/procedures/EngineGogglesI2Procedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/EngineGogglesI2Procedure.java
+@@ -3,7 +3,7 @@
+ import javax.annotation.Nullable;
+ import net.mcreator.createsimulatedadditions.mcreate.events.GoggleTooltipEvent;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.LevelAccessor;
+@@ -15,9 +15,6 @@
+ import net.neoforged.bus.api.Event;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+-import net.neoforged.neoforge.common.extensions.ILevelExtension;
+-import net.neoforged.neoforge.items.IItemHandler;
+ 
+ @EventBusSubscriber(Dist.CLIENT)
+ public class EngineGogglesI2Procedure {
+@@ -37,7 +34,7 @@
+       double seconds = 0.0;
+       double totalSeconds = 0.0;
+       String burnTimeStr = "";
+-      if (blockstate.is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:i2_engine"))) && event instanceof GoggleTooltipEvent gtEvent) {
++      if (blockstate.is(BlockTags.create(Identifier.parse("create_simulated_additions:i2_engine"))) && event instanceof GoggleTooltipEvent gtEvent) {
+          gtEvent.addLine("    I2 Engine:");
+          if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem() == Blocks.AIR.asItem()) {
+             gtEvent.addLine("    §7Fuel: §cNone");
+@@ -54,7 +51,7 @@
+             totalSeconds = Math.round(
+                (
+                      getBlockNBTNumber(world, BlockPos.containing(x, y, z), "BurnTime")
+-                        + itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getBurnTime(null)
++                        +net.mcreator.createsimulatedadditions.CreateSimulatedAdditionsMod.getFuelBurnTime(world, itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy())
+                               * itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getCount()
+                            / getBlockNBTNumber(world, BlockPos.containing(x, y, z), "FuelConsumptionMultiplier")
+                   )
+@@ -77,18 +74,14 @@
+    }
+ 
+    private static ItemStack itemFromBlockInventory(LevelAccessor world, BlockPos pos, int slot) {
+-      if (world instanceof ILevelExtension ext) {
+-         IItemHandler itemHandler = (IItemHandler)ext.getCapability(ItemHandler.BLOCK, pos, null);
+-         if (itemHandler != null) {
+-            return itemHandler.getStackInSlot(slot);
+-         }
++      if (world.getBlockEntity(pos) instanceof net.minecraft.world.Container container && slot >= 0 && slot < container.getContainerSize()) {
++         return container.getItem(slot);
+       }
+-
+       return ItemStack.EMPTY;
+    }
+ 
+    private static double getBlockNBTNumber(LevelAccessor world, BlockPos pos, String tag) {
+       BlockEntity blockEntity = world.getBlockEntity(pos);
+-      return blockEntity != null ? blockEntity.getPersistentData().getDouble(tag) : -1.0;
++      return blockEntity != null ? blockEntity.getPersistentData().getDoubleOr(tag, 0.0) : -1.0;
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/procedures/EngineGogglesMidDriveProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/EngineGogglesMidDriveProcedure.java
+@@ -3,7 +3,7 @@
+ import javax.annotation.Nullable;
+ import net.mcreator.createsimulatedadditions.mcreate.events.GoggleTooltipEvent;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.LevelAccessor;
+@@ -15,9 +15,6 @@
+ import net.neoforged.bus.api.Event;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+-import net.neoforged.neoforge.common.extensions.ILevelExtension;
+-import net.neoforged.neoforge.items.IItemHandler;
+ 
+ @EventBusSubscriber(Dist.CLIENT)
+ public class EngineGogglesMidDriveProcedure {
+@@ -37,7 +34,7 @@
+       double seconds = 0.0;
+       double totalSeconds = 0.0;
+       String burnTimeStr = "";
+-      if (blockstate.is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:mid-drive_engine"))) && event instanceof GoggleTooltipEvent gtEvent
++      if (blockstate.is(BlockTags.create(Identifier.parse("create_simulated_additions:mid-drive_engine"))) && event instanceof GoggleTooltipEvent gtEvent
+          )
+        {
+          gtEvent.addLine("    Mid-Drive Engine:");
+@@ -56,7 +53,7 @@
+             totalSeconds = Math.round(
+                (
+                      getBlockNBTNumber(world, BlockPos.containing(x, y, z), "BurnTime")
+-                        + itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getBurnTime(null)
++                        +net.mcreator.createsimulatedadditions.CreateSimulatedAdditionsMod.getFuelBurnTime(world, itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy())
+                               * itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getCount()
+                            / getBlockNBTNumber(world, BlockPos.containing(x, y, z), "FuelConsumptionMultiplier")
+                   )
+@@ -79,18 +76,14 @@
+    }
+ 
+    private static ItemStack itemFromBlockInventory(LevelAccessor world, BlockPos pos, int slot) {
+-      if (world instanceof ILevelExtension ext) {
+-         IItemHandler itemHandler = (IItemHandler)ext.getCapability(ItemHandler.BLOCK, pos, null);
+-         if (itemHandler != null) {
+-            return itemHandler.getStackInSlot(slot);
+-         }
++      if (world.getBlockEntity(pos) instanceof net.minecraft.world.Container container && slot >= 0 && slot < container.getContainerSize()) {
++         return container.getItem(slot);
+       }
+-
+       return ItemStack.EMPTY;
+    }
+ 
+    private static double getBlockNBTNumber(LevelAccessor world, BlockPos pos, String tag) {
+       BlockEntity blockEntity = world.getBlockEntity(pos);
+-      return blockEntity != null ? blockEntity.getPersistentData().getDouble(tag) : -1.0;
++      return blockEntity != null ? blockEntity.getPersistentData().getDoubleOr(tag, 0.0) : -1.0;
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/procedures/EngineGogglesV4Procedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/EngineGogglesV4Procedure.java
+@@ -3,7 +3,7 @@
+ import javax.annotation.Nullable;
+ import net.mcreator.createsimulatedadditions.mcreate.events.GoggleTooltipEvent;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.LevelAccessor;
+@@ -15,9 +15,6 @@
+ import net.neoforged.bus.api.Event;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+-import net.neoforged.neoforge.common.extensions.ILevelExtension;
+-import net.neoforged.neoforge.items.IItemHandler;
+ 
+ @EventBusSubscriber(Dist.CLIENT)
+ public class EngineGogglesV4Procedure {
+@@ -37,7 +34,7 @@
+       double seconds = 0.0;
+       double totalSeconds = 0.0;
+       String burnTimeStr = "";
+-      if (blockstate.is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:v4_engine"))) && event instanceof GoggleTooltipEvent gtEvent) {
++      if (blockstate.is(BlockTags.create(Identifier.parse("create_simulated_additions:v4_engine"))) && event instanceof GoggleTooltipEvent gtEvent) {
+          gtEvent.addLine("    V4 Engine:");
+          if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem() == Blocks.AIR.asItem()) {
+             gtEvent.addLine("    §7Fuel: §cNone");
+@@ -54,7 +51,7 @@
+             totalSeconds = Math.round(
+                (
+                      getBlockNBTNumber(world, BlockPos.containing(x, y, z), "BurnTime")
+-                        + itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getBurnTime(null)
++                        +net.mcreator.createsimulatedadditions.CreateSimulatedAdditionsMod.getFuelBurnTime(world, itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy())
+                               * itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getCount()
+                            / getBlockNBTNumber(world, BlockPos.containing(x, y, z), "FuelConsumptionMultiplier")
+                   )
+@@ -77,18 +74,14 @@
+    }
+ 
+    private static ItemStack itemFromBlockInventory(LevelAccessor world, BlockPos pos, int slot) {
+-      if (world instanceof ILevelExtension ext) {
+-         IItemHandler itemHandler = (IItemHandler)ext.getCapability(ItemHandler.BLOCK, pos, null);
+-         if (itemHandler != null) {
+-            return itemHandler.getStackInSlot(slot);
+-         }
++      if (world.getBlockEntity(pos) instanceof net.minecraft.world.Container container && slot >= 0 && slot < container.getContainerSize()) {
++         return container.getItem(slot);
+       }
+-
+       return ItemStack.EMPTY;
+    }
+ 
+    private static double getBlockNBTNumber(LevelAccessor world, BlockPos pos, String tag) {
+       BlockEntity blockEntity = world.getBlockEntity(pos);
+-      return blockEntity != null ? blockEntity.getPersistentData().getDouble(tag) : -1.0;
++      return blockEntity != null ? blockEntity.getPersistentData().getDoubleOr(tag, 0.0) : -1.0;
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/procedures/EngineTickUpdateProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/EngineTickUpdateProcedure.java
+@@ -5,7 +5,7 @@
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomKineticBlockEntity;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticTickEvent;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.entity.item.ItemEntity;
+@@ -18,12 +18,8 @@
+ import net.neoforged.bus.api.Event;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+-import net.neoforged.neoforge.common.extensions.ILevelExtension;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class EngineTickUpdateProcedure {
+    @SubscribeEvent
+    public static void onEventTriggered(KineticTickEvent event) {
+@@ -37,7 +33,7 @@
+    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z, BlockState blockstate) {
+       ItemStack inputItem = ItemStack.EMPTY;
+       ItemStack outputItem = ItemStack.EMPTY;
+-      if (blockstate.is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:engine")))) {
++      if (blockstate.is(BlockTags.create(Identifier.parse("create_simulated_additions:engine")))) {
+          if (getBlockNBTNumber(world, BlockPos.containing(x, y, z), "BurnTime") > 0.0) {
+             if (!(world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomKineticBlockEntity _ckbe
+                      ? _ckbe.getScrollValueOptionLabel()
+@@ -79,7 +75,7 @@
+                      _blockEntity.getPersistentData()
+                         .putDouble(
+                            "BurnTime",
+-                           itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getBurnTime(null)
++                           net.mcreator.createsimulatedadditions.CreateSimulatedAdditionsMod.getFuelBurnTime(world, itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy())
+                               / getBlockNBTNumber(world, BlockPos.containing(x, y, z), "FuelConsumptionMultiplier")
+                         );
+                   }
+@@ -90,23 +86,12 @@
+                }
+ 
+                inputItem = itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().copy();
+-               outputItem = inputItem.getCraftingRemainingItem();
++               net.minecraft.world.item.ItemStackTemplate _rem = inputItem.getCraftingRemainder();
++               outputItem = _rem != null ? _rem.create() : ItemStack.EMPTY;
+                if (outputItem.getItem() == Blocks.AIR.asItem()) {
+-                  if (world instanceof ILevelExtension _ext
+-                     && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable) {
+-                     int _slotid = 0;
+-                     ItemStack _stk = _itemHandlerModifiable.getStackInSlot(_slotid).copy();
+-                     _stk.shrink(1);
+-                     _itemHandlerModifiable.setStackInSlot(_slotid, _stk);
+-                  }
++                  if (world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { int _slotid = 0; ItemStack _stk = _ctr.getItem(_slotid).copy(); _stk.shrink(1); _ctr.setItem(_slotid, _stk); _ctr.setChanged(); }
+                } else if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).getCount() > 1) {
+-                  if (world instanceof ILevelExtension _ext
+-                     && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable) {
+-                     int _slotid = 0;
+-                     ItemStack _stk = _itemHandlerModifiable.getStackInSlot(_slotid).copy();
+-                     _stk.shrink(1);
+-                     _itemHandlerModifiable.setStackInSlot(_slotid, _stk);
+-                  }
++                  if (world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { int _slotid = 0; ItemStack _stk = _ctr.getItem(_slotid).copy(); _stk.shrink(1); _ctr.setItem(_slotid, _stk); _ctr.setChanged(); }
+ 
+                   if (world instanceof ServerLevel _level) {
+                      ItemEntity entityToSpawn = new ItemEntity(_level, x + 0.5, y + 0.5, z + 0.5, outputItem);
+@@ -114,12 +99,7 @@
+                      _level.addFreshEntity(entityToSpawn);
+                   }
+                } else if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).getCount() == 1
+-                  && world instanceof ILevelExtension _ext
+-                  && _ext.getCapability(ItemHandler.BLOCK, BlockPos.containing(x, y, z), null) instanceof IItemHandlerModifiable _itemHandlerModifiable) {
+-                  ItemStack _setstack = outputItem.copy();
+-                  _setstack.setCount(1);
+-                  _itemHandlerModifiable.setStackInSlot(0, _setstack);
+-               }
++                  && world.getBlockEntity(BlockPos.containing(x, y, z)) instanceof net.minecraft.world.Container _ctr) { ItemStack _setstack = outputItem.copy(); _setstack.setCount(1); _ctr.setItem(0, _setstack); _ctr.setChanged(); }
+             } else if (itemFromBlockInventory(world, BlockPos.containing(x, y, z), 0).copy().getItem() == Blocks.AIR.asItem()) {
+                if (world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomGeneratorKineticBlockEntity ckbge) {
+                   ckbge.setGeneratedCapacity(0.0);
+@@ -135,17 +115,13 @@
+ 
+    private static double getBlockNBTNumber(LevelAccessor world, BlockPos pos, String tag) {
+       BlockEntity blockEntity = world.getBlockEntity(pos);
+-      return blockEntity != null ? blockEntity.getPersistentData().getDouble(tag) : -1.0;
++      return blockEntity != null ? blockEntity.getPersistentData().getDoubleOr(tag, 0.0) : -1.0;
+    }
+ 
+    private static ItemStack itemFromBlockInventory(LevelAccessor world, BlockPos pos, int slot) {
+-      if (world instanceof ILevelExtension ext) {
+-         IItemHandler itemHandler = (IItemHandler)ext.getCapability(ItemHandler.BLOCK, pos, null);
+-         if (itemHandler != null) {
+-            return itemHandler.getStackInSlot(slot);
+-         }
++      if (world.getBlockEntity(pos) instanceof net.minecraft.world.Container container && slot >= 0 && slot < container.getContainerSize()) {
++         return container.getItem(slot);
+       }
+-
+       return ItemStack.EMPTY;
+    }
+ }
+--- a/net/mcreator/createsimulatedadditions/procedures/I2EngineAddShaftProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/I2EngineAddShaftProcedure.java
+@@ -9,7 +9,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class I2EngineAddShaftProcedure {
+    @SubscribeEvent
+    public static void init(FMLCommonSetupEvent event) {
+--- a/net/mcreator/createsimulatedadditions/procedures/I2EngineDescriptionProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/I2EngineDescriptionProcedure.java
+@@ -4,7 +4,7 @@
+ import java.util.List;
+ import javax.annotation.Nullable;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.player.Player;
+@@ -34,7 +34,7 @@
+       if (entity != null && tooltip != null) {
+          Entity entitytest = null;
+          if ((itemstack.getItem() instanceof BlockItem _bi ? _bi.getBlock().defaultBlockState() : Blocks.AIR.defaultBlockState())
+-            .is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:i2_engine")))) {
++            .is(BlockTags.create(Identifier.parse("create_simulated_additions:i2_engine")))) {
+             tooltip.add(Component.literal(" "));
+             tooltip.add(Component.literal("§7Kinetic Stress Capacity"));
+             if (entity instanceof Player p && GogglesItem.isWearingGoggles(p)) {
+--- a/net/mcreator/createsimulatedadditions/procedures/MidDriveEngineDescriptionProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/MidDriveEngineDescriptionProcedure.java
+@@ -4,7 +4,7 @@
+ import java.util.List;
+ import javax.annotation.Nullable;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.player.Player;
+@@ -34,7 +34,7 @@
+       if (entity != null && tooltip != null) {
+          Entity entitytest = null;
+          if ((itemstack.getItem() instanceof BlockItem _bi ? _bi.getBlock().defaultBlockState() : Blocks.AIR.defaultBlockState())
+-            .is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:mid-drive_engine")))) {
++            .is(BlockTags.create(Identifier.parse("create_simulated_additions:mid-drive_engine")))) {
+             tooltip.add(Component.literal(" "));
+             tooltip.add(Component.literal("§7Kinetic Stress Capacity"));
+             if (entity instanceof Player p && GogglesItem.isWearingGoggles(p)) {
+--- a/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollComputatorProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollComputatorProcedure.java
+@@ -6,7 +6,7 @@
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class OnKineticScrollComputatorProcedure {
+    @SubscribeEvent
+    public static void onEventTriggered(KineticScrollValueEvent event) {
+--- a/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollI2Procedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollI2Procedure.java
+@@ -5,7 +5,7 @@
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomKineticBlockEntity;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticScrollValueEvent;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelAccessor;
+@@ -15,7 +15,7 @@
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class OnKineticScrollI2Procedure {
+    @SubscribeEvent
+    public static void onEventTriggered(KineticScrollValueEvent event) {
+@@ -27,7 +27,7 @@
+    }
+ 
+    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z) {
+-      if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:i2_engine")))) {
++      if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(Identifier.parse("create_simulated_additions:i2_engine")))) {
+          if ((world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomKineticBlockEntity _ckbe
+                ? _ckbe.getScrollValueOptionLabel()
+                : (
+--- a/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollMidDriveProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollMidDriveProcedure.java
+@@ -5,7 +5,7 @@
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomKineticBlockEntity;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticScrollValueEvent;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelAccessor;
+@@ -15,7 +15,7 @@
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class OnKineticScrollMidDriveProcedure {
+    @SubscribeEvent
+    public static void onEventTriggered(KineticScrollValueEvent event) {
+@@ -27,7 +27,7 @@
+    }
+ 
+    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z) {
+-      if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:mid-drive_engine")))) {
++      if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(Identifier.parse("create_simulated_additions:mid-drive_engine")))) {
+          if ((world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomKineticBlockEntity _ckbe
+                ? _ckbe.getScrollValueOptionLabel()
+                : (
+--- a/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollV4Procedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/OnKineticScrollV4Procedure.java
+@@ -5,7 +5,7 @@
+ import net.mcreator.createsimulatedadditions.mcreate.custom.CustomKineticBlockEntity;
+ import net.mcreator.createsimulatedadditions.mcreate.events.KineticScrollValueEvent;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelAccessor;
+@@ -15,7 +15,7 @@
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class OnKineticScrollV4Procedure {
+    @SubscribeEvent
+    public static void onEventTriggered(KineticScrollValueEvent event) {
+@@ -27,7 +27,7 @@
+    }
+ 
+    private static void execute(@Nullable Event event, LevelAccessor world, double x, double y, double z) {
+-      if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:v4_engine")))) {
++      if (world.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.create(Identifier.parse("create_simulated_additions:v4_engine")))) {
+          if ((world.getBlockEntity(new BlockPos((int)x, (int)y, (int)z)) instanceof CustomKineticBlockEntity _ckbe
+                ? _ckbe.getScrollValueOptionLabel()
+                : (
+--- a/net/mcreator/createsimulatedadditions/procedures/RedMidDriveEngineAddCogProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/RedMidDriveEngineAddCogProcedure.java
+@@ -8,7 +8,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class RedMidDriveEngineAddCogProcedure {
+    @SubscribeEvent
+    public static void init(FMLCommonSetupEvent event) {
+--- a/net/mcreator/createsimulatedadditions/procedures/RedstoneComputatorEmittedPowerProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/RedstoneComputatorEmittedPowerProcedure.java
+@@ -7,7 +7,7 @@
+ import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ 
+@@ -23,8 +23,8 @@
+    }
+ 
+    private static Direction getDirectionFromBlockState(BlockState blockState) {
+-      if (getPropertyByName(blockState, "facing") instanceof DirectionProperty dp) {
+-         return (Direction)blockState.getValue(dp);
++      if (getPropertyByName(blockState, "facing") instanceof EnumProperty<?> dp && dp.getValueClass() == Direction.class) {
++         return (Direction)blockState.getValue((EnumProperty<Direction>)dp);
+       } else {
+          return getPropertyByName(blockState, "axis") instanceof EnumProperty ep && ep.getPossibleValues().toArray()[0] instanceof Axis
+             ? Direction.fromAxisAndDirection((Axis)blockState.getValue(ep), AxisDirection.POSITIVE)
+@@ -34,7 +34,7 @@
+ 
+    private static double getBlockNBTNumber(LevelAccessor world, BlockPos pos, String tag) {
+       BlockEntity blockEntity = world.getBlockEntity(pos);
+-      return blockEntity != null ? blockEntity.getPersistentData().getDouble(tag) : -1.0;
++      return blockEntity != null ? blockEntity.getPersistentData().getDoubleOr(tag, 0.0) : -1.0;
+    }
+ 
+    private static Property<?> getPropertyByName(BlockState state, String name) {
+--- a/net/mcreator/createsimulatedadditions/procedures/RedstoneComputatorPlacedProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/RedstoneComputatorPlacedProcedure.java
+@@ -13,7 +13,7 @@
+ import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.neoforged.bus.api.Event;
+@@ -21,7 +21,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class RedstoneComputatorPlacedProcedure {
+    @SubscribeEvent
+    public static void onBlockPlace(EntityPlaceEvent event) {
+@@ -72,8 +72,8 @@
+    }
+ 
+    private static Direction getDirectionFromBlockState(BlockState blockState) {
+-      if (getPropertyByName(blockState, "facing") instanceof DirectionProperty dp) {
+-         return (Direction)blockState.getValue(dp);
++      if (getPropertyByName(blockState, "facing") instanceof EnumProperty<?> dp && dp.getValueClass() == Direction.class) {
++         return (Direction)blockState.getValue((EnumProperty<Direction>)dp);
+       } else {
+          return getPropertyByName(blockState, "axis") instanceof EnumProperty ep && ep.getPossibleValues().toArray()[0] instanceof Axis
+             ? Direction.fromAxisAndDirection((Axis)blockState.getValue(ep), AxisDirection.POSITIVE)
+--- a/net/mcreator/createsimulatedadditions/procedures/RedstoneComputatorTickProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/RedstoneComputatorTickProcedure.java
+@@ -13,14 +13,14 @@
+ import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.Property;
+ import net.neoforged.bus.api.Event;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class RedstoneComputatorTickProcedure {
+    @SubscribeEvent
+    public static void onEventTriggered(KineticTickEvent event) {
+@@ -177,8 +177,8 @@
+    }
+ 
+    private static Direction getDirectionFromBlockState(BlockState blockState) {
+-      if (getPropertyByName(blockState, "facing") instanceof DirectionProperty dp) {
+-         return (Direction)blockState.getValue(dp);
++      if (getPropertyByName(blockState, "facing") instanceof EnumProperty<?> dp && dp.getValueClass() == Direction.class) {
++         return (Direction)blockState.getValue((EnumProperty<Direction>)dp);
+       } else {
+          return getPropertyByName(blockState, "axis") instanceof EnumProperty ep && ep.getPossibleValues().toArray()[0] instanceof Axis
+             ? Direction.fromAxisAndDirection((Axis)blockState.getValue(ep), AxisDirection.POSITIVE)
+--- a/net/mcreator/createsimulatedadditions/procedures/V4EngineAddShaftProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/V4EngineAddShaftProcedure.java
+@@ -9,7 +9,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = "create_simulated_additions")
+ public class V4EngineAddShaftProcedure {
+    @SubscribeEvent
+    public static void init(FMLCommonSetupEvent event) {
+--- a/net/mcreator/createsimulatedadditions/procedures/V4EngineDescriptionProcedure.java
++++ b/net/mcreator/createsimulatedadditions/procedures/V4EngineDescriptionProcedure.java
+@@ -4,7 +4,7 @@
+ import java.util.List;
+ import javax.annotation.Nullable;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.player.Player;
+@@ -34,7 +34,7 @@
+       if (entity != null && tooltip != null) {
+          Entity entitytest = null;
+          if ((itemstack.getItem() instanceof BlockItem _bi ? _bi.getBlock().defaultBlockState() : Blocks.AIR.defaultBlockState())
+-            .is(BlockTags.create(ResourceLocation.parse("create_simulated_additions:v4_engine")))) {
++            .is(BlockTags.create(Identifier.parse("create_simulated_additions:v4_engine")))) {
+             tooltip.add(Component.literal(" "));
+             tooltip.add(Component.literal("§7Kinetic Stress Capacity"));
+             if (entity instanceof Player p && GogglesItem.isWearingGoggles(p)) {

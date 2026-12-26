@@ -1,0 +1,38 @@
+Create: Better Motors 4.1.0 -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Java 25
+Source: i:\Desktop\oalgo 25.12.2026\sources\create-better-motors\jars\create_better_motors-4.1.0.jar (Vineflower decompile)
+Output: i:\Desktop\oalgo 25.12.2026\out\jars\create_better_motors-4.1.0-mc26.4.jar
+Size:   390858 bytes
+Classes: 48 (max_major=69)
+SHA-256: 9c900acd2f008c7581e82f6129cf6b03bef1da73abcfc6a2f20c39628b48f01c
+Verify: [PASS] create_better_motors-4.1.0-mc26.4.jar: 48 classes, max_major=69, errors=0, warnings=0
+Link:   [LINK] check_jar_links.py rc=0: 48 changed classes, 0 new problems
+
+Key Changes:
+1. Build / Metadata:
+   - gradle.properties: mod_id=create_better_motors, mod_name=Create: Better Motors, mod_version=4.1.0-mc26.4, mod_group=com.reggarf.mods
+   - build.gradle: added compileOnly name: 'better_lib-neoforge-26.4-2.1.3' alongside Create-Suite-26.4, JEI-Suite-26.4, Registrate-MC26.4-1.6.0+nknown.jar; --release 25
+   - META-INF/neoforge.mods.toml: loaderVersion="[13,)", deps neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.11,), createaddition [1.0,), better_lib [1.0,)
+   - pack.mcmeta: min_format [104, 0], max_format [129, 0]
+   - create_better_motors.mixins.json: compatibilityLevel JAVA_25, removed refmap; kept ModularAccumulatorBlockEntityMixin (verified target createEnergyStorage()Lcom/mrh0/createaddition/energy/InternalEnergyStorage; in Create-Suite-26.4.jar)
+
+2. Java API Migration (45 decompiled files -> 48 compiled classes):
+   - Create_better_motors.java: ResourceLocation->Identifier, Type.COMMON->Type.LOCAL, FMLEnvironment.getDist().isClient() guard, removed empty @EventBusSubscriber(Bus.MOD) ClientModEvents
+   - CBMClient.java: PonderIndex moved to net.createmod.ponder.api.client.PonderIndex; dropped missing BaseConfigScreen extension point
+   - Bulk Catnip/Ponder imports -> net.createmod.catnip.api.* and net.createmod.ponder.api.client.*
+   - Energy API: Capabilities.EnergyStorage.BLOCK->Capabilities.Energy.BLOCK, IEnergyStorage->EnergyHandler, removed raw (BlockEntityType) casts; AlternatorBlockEntity output loop migrated to Transaction.openRoot() / target.insert(..., tx) / tx.commit()
+   - Removed config/CBMStress.java (Catnip ConfigBase gone); replaced with BlockStressValues.IMPACTS.register(...) in CBMBlocks.java
+   - CBMBlocks.java: removed dead datagen .recipe(...) / .blockstate(...) / BlockGenHelper calls and stray .build() calls
+   - CBMBlockEntityTypes.java: removed raw NonNullSupplier[] casts from Vineflower
+   - AlternatorRenderer.java: typed <T extends KineticBlockEntity>, CachedBuffers + MultiBufferSource + RenderTypes.solidMovingBlock()
+   - MotorBlock/AlternatorBlock/HeavyConnectorBlock (11 files): removed dead MC 1.21.1 Block.appendHoverText overrides containing client-only Screen.hasShiftDown()
+   - MotorBlockEntities (7 files) & MultiMeterBlockEntity: CompoundTag.getBoolean/getFloat/getInt -> getBooleanOr/getFloatOr/getIntOr; CreateLang.CreateLangBuilder
+   - MultiMeterBlock: Block.shouldRenderFace 3-arg, Direction.getUnitVec3i(), DustParticleOptions(int, float), Vec3.atCenterOf
+   - Misc: Mth.clamp->Math.clamp, level.isClientSide->level.isClientSide(), removed @OnlyIn
+
+3. Resource Normalization:
+   - data/create_better_motors/advancements/ -> advancement/
+   - data/create/tags/blocks/ -> block/, data/create/tags/items/ -> item/
+   - 2 advancement minecraft:recipe_unlocked triggers: recipe -> recipes array
+   - 38 recipe JSONs (vanilla & Create): flattened legacy {"item":...}/{"tag":...} ingredients
+   - 44 assets/create_better_motors/items/*.json generated
+   - data/create_better_motors/worldgen/configured_feature/deepslate_reggarfonite_ore.json -> worldgen/feature/deepslate_reggarfonite_ore.json; flattened state {"Name": ...} -> string

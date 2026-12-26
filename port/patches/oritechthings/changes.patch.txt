@@ -1,0 +1,66 @@
+Modified files in work/wave1-oritechthings:
+- build.gradle
+  + Added compileOnly name: 'GeckoLib-Suite-26.4'
+- src/main/java/com/lumengrid/oritechthings/main/OritechThings.java
+  - Removed ClientModEvent (EntityRenderers.register, duplicate RenderWorldLastEvent registration)
+- src/main/java/com/lumengrid/oritechthings/event/GameBusClientEvents.java
+  * Annotated @Mod(value = OritechThings.MOD_ID, dist = Dist.CLIENT)
+  * Replaced RegisterMenuScreensEvent & EntityRenderersEvent.RegisterRenderers with DependentDeferredRegister (MenuScreen, BlockEntityRenderers, EntityRenderers)
+  + Moved AddClientReloadListenersEvent here from ModBusEvents
+- src/main/java/com/lumengrid/oritechthings/event/ModBusEvents.java
+  - Removed empty RegisterLayerDefinitions handler and client-only AddClientReloadListenersEvent
+- src/main/java/com/lumengrid/oritechthings/menu/ModMenuTypes.java
+  * BuiltInRegistries.MENU -> Registries.MENU
+  * IContainerFactory -> ExtendedMenuSupplier
+- src/main/java/com/lumengrid/oritechthings/entity/ModEntities.java
+  * BuiltInRegistries.BLOCK_ENTITY_TYPE / ENTITY_TYPE -> Registries.BLOCK_ENTITY_TYPE / ENTITY_TYPE
+- src/main/java/com/lumengrid/oritechthings/block/ModBlocks.java
+  * SoundType.AMETHYST -> BlockSoundSets.AMETHYST_BLOCK
+- src/main/java/com/lumengrid/oritechthings/item/ModItems.java
+  * properties.spawnEgg(...) -> properties.spawns(...)
+- src/main/java/com/lumengrid/oritechthings/block/custom/AcceleratorMagneticFieldBlock.java
+  * player.openMenu(provider, pos) -> player.openMenu(provider)
+- src/main/java/com/lumengrid/oritechthings/block/custom/AcceleratorSpeedSensorBlock.java
+  * player.openMenu(menuProvider, pos) -> player.openMenu(menuProvider)
+  - Removed removed BaseEntityBlock.codec() override
+- src/main/java/com/lumengrid/oritechthings/block/custom/InfestedAmethystBlock.java
+  * Added @Nullable Entity breaker parameter to spawnAfterBreak
+- src/main/java/com/lumengrid/oritechthings/entity/custom/AcceleratorSpeedSensorBlockEntity.java
+  * getUpdateTag(HolderLookup.Provider) -> getUpdateTag(HolderGetter.Provider)
+  + Added writeClientSideData(AbstractContainerMenu, RegistryFriendlyByteBuf) writing blockPos
+- src/main/java/com/lumengrid/oritechthings/menu/AcceleratorSpeedSensorMenu.java
+  * Added Slot.Section.INVENTORY and Slot.Section.HOTBAR to Slot constructors
+- src/main/java/com/lumengrid/oritechthings/client/renderer/AcceleratorSpeedSensorBlockEntityRender.java
+  * poseStack.mulPose(Axis.YP.rotationDegrees(state.rotation)) -> poseStack.rotateDegrees(Axis.YP, state.rotation)
+- src/main/java/com/lumengrid/oritechthings/client/screen/AcceleratorSpeedSensorScreen.java
+  - Removed EditBox.setFilter(...); sanitize non-digits inside onSpeedEntered
+  * arrowToggle.visible = ... -> arrowToggle.setVisible(...)
+  * extractContents(g, mx, my, pt) -> extractContents(g)
+  * extractLabels(g, mx, my) -> extractLabels(g)
+  * statusColor: 0x55FF55 / 0xFF5555 -> 0xFF55FF55 / 0xFFFF5555
+- src/main/java/com/lumengrid/oritechthings/client/screen/component/ToggleButton.java
+  * extractContents(g, mx, my, pt) -> protected extractContents(g)
+- src/main/java/com/lumengrid/oritechthings/client/screen/component/CustomButton.java
+  * extractContents(g, mx, my, pt) -> protected extractContents(g)
+- src/main/java/com/lumengrid/oritechthings/client/screen/component/Slider.java
+  * extractWidgetRenderState(g, mx, my, pt) -> extractWidgetRenderState(g)
+- src/main/java/com/lumengrid/oritechthings/client/screen/FramePlacerScreen.java
+  * extractRenderState(g, mx, my, pt) -> extractRenderState(g)
+  * Minecraft.getInstance().setScreen(null) -> Minecraft.getInstance().gui.setScreen(null)
+- src/main/java/com/lumengrid/oritechthings/client/screen/ScreenOpener.java
+  * Minecraft.getInstance().setScreen(...) -> Minecraft.getInstance().gui.setScreen(...)
+- src/main/java/com/lumengrid/oritechthings/util/RenderBlockUtils.java
+  - Removed lastLogTime / System.currentTimeMillis() / MultiBufferSource / getMainCamera() / renderBuffers()
+  * Rewrote to submitBox(PoseStack, SubmitNodeCollector, Vec3, BlockPos) using SubmitNodeCollector.submitCustomGeometry(..., RenderTypes.lines(), ...) with setLineWidth(2.5f)
+- src/main/java/com/lumengrid/oritechthings/event/RenderWorldLastEvent.java
+  * Replaced RenderLevelStageEvent.AfterTranslucentBlocks with ExtractLevelRenderStateEvent + SubmitCustomGeometryEvent using ContextKey<BlockPos> on LevelRenderState
+- src/main/java/com/lumengrid/oritechthings/mixin/AcceleratorMotorBlockMixin.java
+  * Retargeted from AcceleratorMotorBlock.onRemove to AcceleratorPassthroughBlock.affectNeighborsAfterRemoval with instanceof AcceleratorMotorBlock guard
+
+Removed obsolete dirs:
+- src/main/java/com/lumengrid/oritechthings/datagen/ (13 files)
+- src/main/java/com/lumengrid/oritechthings/worldgen/ (3 files)
+- src/main/resources/data/minecraft/worldgen/configured_feature/amethyst_geode.json
+
+Added:
+- src/main/resources/data/minecraft/worldgen/feature/amethyst_geode.json (MC 26.4 GeodeFeature schema with minecraft:weighted inner_layer_provider)

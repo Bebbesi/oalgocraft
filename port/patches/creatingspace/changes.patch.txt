@@ -1,0 +1,94 @@
+Creating Space (creatingspace 1.7.23-mc26.4) — Summary of Changes
+====================================================================
+Base: sources/creatingspace/repo (MC 1.21.1 / NeoForge 21.1.219 / Create 6.0.9)
+Target: MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Java 25 (major 69) / Vulkan
+
+[Metadata & Build]
+M gradle.properties: mod_id=creatingspace, mod_name=Creating Space, mod_version=1.7.23-mc26.4, mod_group=com.rae.creatingspace, org.gradle.daemon=false, -Xmx3G
+M src/main/resources/META-INF/neoforge.mods.toml: restored upstream MIT/credits/logo/URLs, deps neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.11,)
+M src/main/resources/creatingspace.mixins.json: JAVA_25, no refmap, removed fluid.FluidInteractionRegistryMixin (16 common + 1 client)
+M src/main/resources/pack.mcmeta: min_format [104,0], max_format [129,0]
+D src/main/java/package-info.java (duplicate root file)
+D src/main/java/com/rae/creatingspace/PrintClassInfo.java (upstream debug helper)
+D src/main/java/com/rae/creatingspace/content/datagen/** (21 unused offline datagen classes)
+D src/main/java/com/rae/creatingspace/mixin/fluid/FluidInteractionRegistryMixin.java
+D src/main/java/com/rae/creatingspace/mixin/entity/ContraptionMixin.java (unregistered)
+D src/main/java/com/rae/creatingspace/mixin/recipe/RecipeApplierMixin.java (unregistered)
+
+[Resources / Worldgen]
+R src/main/resources/data/creatingspace/worldgen/configured_feature/** -> worldgen/feature/** (5 files)
+M 5 worldgen/feature/*.json: flattened minecraft:{ore,geode} "config" objects to top-level keys
+M 11 worldgen/**/*.json (3 configured_carver, 5 feature, 3 noise_settings): converted legacy {"Name","Properties"} BlockState objects to "ns:id" or {"id","properties"}
+
+[Core / Init / Configs / Mixins]
+M CreatingSpace.java: NewDatapackRegistryEvent, AddServerReloadListenersEvent, removed CSDatagen hooks, enqueued FluidInit.registerFluidInteractions()
+M CreatingSpaceClient.java: DimensionEffectInit listener registration, ParticleTypeInit::registerFactories
+M configs/CSConfigs.java: @EventBusSubscriber(modid = CreatingSpace.MODID)
+M configs/CSStress.java: removed CatnipServices import
+M init/CSDamageSources.java: lookupOrThrow/getOrThrow
+M init/CommandsInit.java: Permissions.COMMANDS_GAMEMASTER, sendSystemMessage
+M init/CreativeModeTabsInit.java: .key(), Env.CLIENT, removed ItemRenderer/FluidHandlerItemStack/FluidType, SimpleFluidContent component fill
+M init/PacketInit.java: CatnipPacketRegistry(MODID, "1")
+M init/RecipeInit.java: StandardProcessingRecipe.Serializer#toVanilla(), AirLiquefyingRecipe.createSerializer, ServerLevel#recipeAccess()
+M init/TagsInit.java: builtInRegistryHolder().is, defaultFluidState().is, registry.get
+M init/graphics/DimensionEffectInit.java: RegisterEvent on NeoForgeClientRegistries.Keys.CUSTOM_SKYBOX_RENDERER
+M init/graphics/GuiTexturesInit.java: GuiPipeline.TEXTURED blit, removed RenderSystem.setShaderTexture
+M init/graphics/ParticleTypeInit.java: RegisterEvent on ClientRegistries.PARTICLE_PROVIDER
+M init/ingameobject/BlockInit.java: stripped 62 offline datagen calls, BlockSoundSets, c:ores_in_ground/* TagKeys, restored 24 .build().register()
+M init/ingameobject/EntityInit.java: EntityRenderer<? super T, ?>, clientTrackingRange/updateInterval
+M init/ingameobject/FluidInit.java: removed FluidType/SolidRenderedPlaceableFluidType/properties, Fluids.LAVA/Fluids.WATER interactions
+M init/ingameobject/ItemInit.java: stripped 36 offline datagen calls, removed FoodProperties.Builder#effect and PartialModelInit <clinit> leak
+M init/ingameobject/PaintingInit.java: decoration.painting.PaintingVariant
+M init/worldgen/CarverInit.java: Registries.CARVER_TYPE + CraterCarver.MAP_CODEC
+M mixin/WindowResizeMixin.java: resizeDisplay -> resizeGui
+M mixin/entity/EntityMixin.java: Optional<Boolean>.orElse(false)
+M mixin/entity/gravity/BoatMixin.java: target AbstractBoat
+M mixin/entity/gravity/MinecartMixin.java: vehicle.minecart.AbstractMinecart
+M mixin/entity/gravity/LivingEntityMixin.java: calculateFallDamage(double)
+M mixin/recipe/DataComponentIngredientMixin.java: componentsExhaustive, itemSet, split().added(), keySet, floatValue
+M mixin/recipe/ItemApplicationMixin.java: create.foundation.transfer.RecipeWrapper descriptor
+M mixin/recipe/ProcessingRecipeParamsMixin.java: writeVarInt/writeUtf/readVarInt/readUtf
+M mixin/recipe/SequencedAssemblyRecipeSerializerMixin.java: ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())
+
+[Bulk Remaps across 77 + 38 Java files]
+- 27 Catnip/networking imports -> net.createmod.catnip.api.* / com.simibubi.create.foundation.networking.*
+- org.lwjgl.system.NonnullDefault & javax.annotation.* -> org.jspecify.annotations.*
+- MethodsReturnNonnullByDefault removed
+- DirectionProperty -> EnumProperty<Direction>
+- .location() -> .identifier(), .getNormal() -> .getUnitVec3i()
+- FluidTank -> CreateFluidTank, ItemStackHandler -> CreateItemStackHandler, SlotItemHandler -> create.foundation.transfer.SlotItemHandler
+- ArmorItem.Type -> ArmorType, ArmorMaterial(s) -> world.item.equipment.*, AddReloadListenerEvent -> AddServerReloadListenersEvent, InteractionResultHolder -> InteractionResult
+
+[JEI Compat (5 files)]
+M compat/jei/{AnimatedAirLiquefier,AnimatedCatalystCarrier,AnimatedChemicalSynthesizer,AnimatedMechanicalElectrolyzer}.java: Matrix3x2fStack, .rotate(), .submit(graphics)
+M compat/jei/CryoSubtypeInterpreter.java: dropped obsolete @Override
+M compat/jei/category/AirLiquefyingCategory.java: graphics.text with 0xFF4F4F4F, Matrix3x2fStack, BuiltInRegistries.BLOCK.getValue, .submit(graphics)
+
+[cs-gui Slice (15 files)]
+M api/gui/elements/{DimSelectBoxWidget,InputBoxWidget,LabeledBoxWidget,Orbit,TallIconButton,VerticalDialWidget}.java
+M content/ponders/{CSPonderPlugin,CustomProcessingScene,RocketScene}.java
+M content/life_support/spacesuit/{RemainingO2Overlay,UpgradableEquipmentMenu}.java
+M content/rocket/engine/table/{EngineerTableMenu,EngineerTableScreen}.java
+M content/rocket/{RocketAssembleScreen,ScheduleMakingScreen}.java
+
+[cs-render Slice (11 files)]
+M api/rendering/CSRenderTypes.java
+M content/planets/CustomDimensionEffects.java
+M content/event/CSClientEvent.java
+M legacy/server/particle/{RocketPlumeParticleData,PlumeParticle}.java
+M content/recipes/chemical_synthesis/{CatalystItem,CatalystCarrierRenderer}.java
+M content/life_support/sealer/RoomPressuriserRenderer.java
+M content/life_support/spacesuit/{OxygenBacktankArmorLayer,CopperOxygenBacktankFirstPersonRenderer,NetheriteOxygenBacktankFirstPersonRenderer}.java
+
+[cs-systems Slice (25 files) + Integration Fixes]
+M content/event/{CSEventHandler,DataEventHandler}.java (incl. ServerStoppedEvent registryAccess clear + ClientRegistryAccess isolation)
+M content/fluids/{meter/FlowGaugeBlock,meter/FlowGaugeBlockRenderer,storage/CryogenicTankBlock,storage/CryogenicTankBlockEntity,storage/CryogenicTankItem}.java
+M content/life_support/sealer/{CSFanVisual,RoomAtmosphere,RoomAtmosphereRenderer,RoomPressuriserBlock,RoomPressuriserBlockEntity,RoomShape}.java
+M content/life_support/spacesuit/{NetheriteDivingHandler,OxygenBacktankBlock,OxygenBacktankBlockEntity,OxygenBacktankItem,OxygenBacktankUtil,SpacesuitHelmetItem,UpgradableEquipment}.java
+M content/planets/{CSDimensionUtil,RegolithSurfaceBlock,worldgen/CraterCarverConfig,worldgen/CraterCarver}.java
+M content/recipes/{IntRangeNbtIngredient,air_liquefying/AirLiquefierBlockEntity,air_liquefying/AirLiquefierBlockRenderer,air_liquefying/AirLiquefierVisual,air_liquefying/AirLiquefyingRecipe,air_liquefying/AirLiquefyingRecipeParam,chemical_synthesis/CatalystCarrierBlock,chemical_synthesis/CatalystCarrierBlockEntity,chemical_synthesis/ChemicalSynthesisParams,chemical_synthesis/ChemicalSynthesisRecipe,chemical_synthesis/ElectrodeItem,electrolysis/MechanicalElectrolyzerBlockEntity,electrolysis/MechanicalElectrolyzerBlockRenderer}.java
+
+[cs-rocket Slice (38 files) + Integration Fixes]
+M content/rocket/CSMassUtil.java (fluid == Fluids.LAVA || fluid.defaultFluidState().is(FluidTags.LAVA))
+M content/rocket/** (RocketContraptionEntity, RocketStorageManager, RocketScheduleRuntime, CustomTeleporter, RocketEngine*, Structural*, FlightRecorder*, squedule/**, network/**, etc.)
+M legacy/** (UnlockabledDesignSavedData, UnlockedDesignManager, AbstractCodecJsonDataManager, CSNBTUtil, multiblock/**, items/**, utilities/**)

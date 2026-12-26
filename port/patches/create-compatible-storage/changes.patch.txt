@@ -1,0 +1,24 @@
+create-compatible-storage 2.14.0-mc26.4 port summary (Java 25 / --release 25 / bytecode major 69)
+
+Removed files:
+- datagen/ModBlockTagsProvider.java
+- compat/{DynamicTagHelper,DynamicTags,StoneZoneCompat,WoodGoodCompat}.java (every_compat & stone_zone not installed)
+- mixin/CounterBlockMixin.java (handcrafted not installed)
+- menus/{IronChestMenuProvider,IronShulkerBoxMenuProvider}.java (ironchest & ironshulkerbox not installed)
+- storage_types/{CrystalChest,IronChest,IronShulkerBox}MountedStorage{,Type}.java (not installed)
+- resources/.cache/*
+
+Modified files:
+- gradle.properties: mod_name=Create: Compatible Storage, mod_version=2.14.0-mc26.4
+- META-INF/neoforge.mods.toml: resolved version/displayName, neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.0,)
+- create_compatible_storage.mixins.json: removed CounterBlockMixin, kept MountedItemStorageMixin & ContraptionHandlerClientMixin (JAVA_25)
+- Create_compatible_storage.java: NeoForge 26.4 IEventBus + RegisterPayloadHandlersEvent
+- CCSContraptionBehaviours.java: net.neoforged.fml.ModList + BuiltInRegistries.BLOCK.getValue + AIR guard
+- CCSMountedStorageTypes.java: 2-arg RegistryEntry<MountedItemStorageType<?>, ...>; removed uninstalled ironchest/ironshulkerbox entries
+- foundation/CCSNetwork.java & PreciseContraptionInteractionPacket.java: CustomPacketPayload + StreamCodec + PayloadRegistrar.playToServer
+- mixin/ContraptionHandlerClientMixin.java: Catnip ClientNetworkHelper.sendToServer INVOKE target + ClientPacketDistributor.sendToServer + null guard
+- menus/CrateMenuProvider.java: ResourceHandler<ItemResource>
+- storage_types/{Uncooperative,FurnitureRefurbished,Closet,Crate,Repository,Sound,SoundUncooperative}MountedStorage{,Type}.java: Transfer API + MapCodec + CreateItemStackHandler + VanillaContainerWrapper + CombinedResourceHandler + Vec3.atCenterOf
+- contraption_behaviours/GingerbreadDoorMovingInteraction.java: level().getRandom()
+- sounds/MountedStorageSoundHandler.java: level.getRandom() + BuiltInRegistries.SOUND_EVENT.getValue() + null fallback
+- Nullability annotations: org.jetbrains.annotations.Nullable -> org.jspecify.annotations.Nullable

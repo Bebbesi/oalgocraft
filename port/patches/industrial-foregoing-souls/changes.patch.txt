@@ -1,0 +1,741 @@
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/IndustrialForegoingSouls.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/IndustrialForegoingSouls.java"
+index 05c1777..82f36cd 100644
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/IndustrialForegoingSouls.java"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/IndustrialForegoingSouls.java"	
+@@ -8,13 +8,8 @@ import com.buuz135.industrialforegoingsouls.block_network.DefaultSoulNetworkElem
+ import com.buuz135.industrialforegoingsouls.block_network.SoulNetwork;
+ import com.buuz135.industrialforegoingsouls.capabilities.SLBSoulCap;
+ import com.buuz135.industrialforegoingsouls.capabilities.SoulCapabilities;
+-import com.buuz135.industrialforegoingsouls.data.IFSoulsBiomeTagProvider;
+-import com.buuz135.industrialforegoingsouls.data.IFSoulsLangProvider;
+-import com.buuz135.industrialforegoingsouls.data.IFSoulsRecipeProvider;
+-import com.buuz135.industrialforegoingsouls.data.IFSoulsTagProvider;
+ import com.hrznstudio.titanium.block_network.NetworkRegistry;
+ import com.hrznstudio.titanium.block_network.element.NetworkElementRegistry;
+-import com.hrznstudio.titanium.datagenerator.loot.TitaniumLootTableProvider;
+ import com.hrznstudio.titanium.event.handler.EventManager;
+ import com.hrznstudio.titanium.module.BlockWithTile;
+ import com.hrznstudio.titanium.module.ModuleController;
+@@ -22,9 +17,7 @@ import com.hrznstudio.titanium.network.NetworkHandler;
+ import com.hrznstudio.titanium.tab.TitaniumTab;
+ import net.minecraft.core.Direction;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.server.packs.PackType;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.level.block.Block;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+@@ -32,9 +25,6 @@ import net.neoforged.fml.common.Mod;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+ import net.neoforged.neoforge.data.event.GatherDataEvent;
+ 
+-import java.util.List;
+-import java.util.function.Supplier;
+-
+ @Mod(IndustrialForegoingSouls.MOD_ID)
+ public class IndustrialForegoingSouls extends ModuleController {
+ 
+@@ -78,16 +68,6 @@ public class IndustrialForegoingSouls extends ModuleController {
+ 
+     @Override
+     public void addDataProvider(GatherDataEvent event) {
+-        var generator = event.getGenerator();
+-        var output = generator.getPackOutput();
+-        if (event instanceof GatherDataEvent.Client) {
+-            generator.addProvider(true, new IFSoulsLangProvider(output, MOD_ID, "en_us"));
+-        }
+-        Supplier<List<Block>> blocks = () -> List.of(SOUL_LASER_BLOCK.block().get(), SOUL_PIPE_BLOCK.block().get(), SOUL_SURGE_BLOCK.block().get());
+-        var lookup = event.getLookupProvider();
+-        generator.addProvider(true, new TitaniumLootTableProvider(generator, blocks, lookup));
+-        generator.addProvider(true, new IFSoulsRecipeProvider.Runner(output, lookup, event.getResourceManager(PackType.SERVER_DATA)));
+-        generator.addProvider(true, new IFSoulsTagProvider(output, lookup, MOD_ID));
+-        generator.addProvider(true, new IFSoulsBiomeTagProvider(output, lookup, MOD_ID));
++        // Pre-generated resources from src/generated/resources are bundled directly.
+     }
+ }
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulPipeBlock.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulPipeBlock.java"
+index bbf8cdc..1257ac3 100644
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulPipeBlock.java"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulPipeBlock.java"	
+@@ -192,7 +192,7 @@ public class SoulPipeBlock extends BasicTileBlock<SoulPipeBlockEntity> implement
+ 
+     @Override
+     public FluidState getFluidState(BlockState p_56969_) {
+-        return p_56969_.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(p_56969_);
++        return p_56969_.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(p_56969_);
+     }
+ 
+     @Override
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulSurgeBlock.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulSurgeBlock.java"
+index 13e684a..78f61c7 100644
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulSurgeBlock.java"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/SoulSurgeBlock.java"	
+@@ -40,55 +40,47 @@ public class SoulSurgeBlock extends BasicTileBlock<SoulSurgeBlockEntity> impleme
+     public static final BooleanProperty EAST_CONN = BooleanProperty.create("east");
+     public static final BooleanProperty WEST_CONN = BooleanProperty.create("west");
+ 
+-    public static VoxelShape NORTH = Stream.of(
++    public static VoxelShape NORTH = Shapes.or(
+             Block.box(4, 4, 2, 12, 12, 11),
+             Block.box(4, 4, 3, 12, 12, 10),
+             Block.box(3, 3, 3, 13, 13, 5),
+-            Block.box(3, 3, 11, 13, 13, 16),
+             Block.box(3, 3, 11, 13, 13, 16)
+-    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
++    );
+ 
+-    public static VoxelShape EAST = Stream.of(
++    public static VoxelShape EAST = Shapes.or(
+             Block.box(5, 4, 4, 14, 12, 12),
+             Block.box(6, 4, 4, 13, 12, 12),
+             Block.box(11, 3, 3, 13, 13, 13),
+-            Block.box(0, 3, 3, 5, 13, 13),
+             Block.box(0, 3, 3, 5, 13, 13)
+-    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
++    );
+ 
+-    public static VoxelShape SOUTH = Stream.of(
++    public static VoxelShape SOUTH = Shapes.or(
+             Block.box(4, 4, 5, 12, 12, 14),
+             Block.box(4, 4, 6, 12, 12, 13),
+             Block.box(3, 3, 11, 13, 13, 13),
+-            Block.box(3, 3, 0, 13, 13, 5),
+             Block.box(3, 3, 0, 13, 13, 5)
+-    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
++    );
+ 
+-    public static VoxelShape WEST = Stream.of(
++    public static VoxelShape WEST = Shapes.or(
+             Block.box(2, 4, 4, 11, 12, 12),
+             Block.box(3, 4, 4, 10, 12, 12),
+             Block.box(3, 3, 3, 5, 13, 13),
+-            Block.box(11, 3, 3, 16, 13, 13),
+             Block.box(11, 3, 3, 16, 13, 13)
+-    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
++    );
+ 
+-    public static VoxelShape UP = Stream.of(
++    public static VoxelShape UP = Shapes.or(
+             Block.box(4, 5, 4, 12, 14, 12),
+             Block.box(4, 6, 4, 12, 13, 12),
+             Block.box(3, 11, 3, 13, 13, 13),
+-            Block.box(3, 0, 3, 13, 5, 13),
+             Block.box(3, 0, 3, 13, 5, 13)
+-    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
++    );
+ 
+-    public static VoxelShape DOWN = Stream.of(
++    public static VoxelShape DOWN = Shapes.or(
+             Block.box(4, 2, 4, 12, 11, 12),
+             Block.box(4, 3, 4, 12, 10, 12),
+             Block.box(3, 3, 3, 13, 5, 13),
+-            Block.box(3, 11, 3, 13, 16, 13),
+             Block.box(3, 11, 3, 13, 16, 13)
+-    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+-    private static final Map<BlockState, VoxelShape> SHAPE_CACHE = new HashMap<>();
+-    private static final Map<BlockState, VoxelShape> COLL_SHAPE_CACHE = new HashMap<>();
++    );
+ 
+     public SoulSurgeBlock() {
+         super(Properties.ofFullCopy(Blocks.IRON_BLOCK).forceSolidOn(), SoulSurgeBlockEntity.class);
+@@ -198,7 +190,7 @@ public class SoulSurgeBlock extends BasicTileBlock<SoulSurgeBlockEntity> impleme
+                 .setValue(WEST_CONN, westConnection)
+                 .setValue(UP_CONN, upConnection)
+                 .setValue(DOWN_CONN, downConnection)
+-                .setValue(ENABLED, !Boolean.valueOf(context.getLevel().hasNeighborSignal(context.getClickedPos())));
++                .setValue(ENABLED, !context.getLevel().hasNeighborSignal(context.getClickedPos()));
+     }
+ 
+     private boolean checkSurgeConnection(Direction direction, FacingUtil.Sideness sideness, Direction clickedFace, Level level, BlockPos clickedPos) {
+@@ -271,7 +263,7 @@ public class SoulSurgeBlock extends BasicTileBlock<SoulSurgeBlockEntity> impleme
+ 
+     @Override
+     public FluidState getFluidState(BlockState p_56969_) {
+-        return p_56969_.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(p_56969_);
++        return p_56969_.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(p_56969_);
+     }
+ 
+     @Override
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulLaserBaseBlockEntity.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulLaserBaseBlockEntity.java"
+index 3025296..05cf284 100644
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulLaserBaseBlockEntity.java"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulLaserBaseBlockEntity.java"	
+@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.EntityTypes;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.Mob;
+ import net.minecraft.world.entity.monster.warden.Warden;
+@@ -31,8 +32,7 @@ import net.minecraft.world.item.DyeColor;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.phys.shapes.Shapes;
+-import net.minecraft.world.phys.shapes.VoxelShape;
++import net.minecraft.world.phys.AABB;
+ 
+ import java.text.DecimalFormat;
+ import java.util.ArrayList;
+@@ -42,6 +42,9 @@ import java.util.List;
+ public class SoulLaserBaseBlockEntity extends IndustrialMachineTile<SoulLaserBaseBlockEntity> implements ILaserBase<SoulLaserBaseBlockEntity> {
+ 
+     private static final TagKey<EntityType<?>> WARDENS = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", "wardens"));
++    private static final DecimalFormat PROGRESS_FORMAT = new DecimalFormat();
++
++    private final AABB wardenScanBox;
+ 
+     @Save
+     private final ProgressBarComponent<SoulLaserBaseBlockEntity> work;
+@@ -53,6 +56,10 @@ public class SoulLaserBaseBlockEntity extends IndustrialMachineTile<SoulLaserBas
+ 
+     public SoulLaserBaseBlockEntity(BlockPos blockPos, BlockState blockState) {
+         super(IndustrialForegoingSouls.SOUL_LASER_BLOCK, blockPos, blockState);
++        this.wardenScanBox = new AABB(
++                blockPos.getX() - 1, blockPos.getY() - 1, blockPos.getZ() - 1,
++                blockPos.getX() + 2, blockPos.getY() + 2, blockPos.getZ() + 2
++        );
+         this.soulAmount = 0;
+         setShowEnergy(false);
+         this.addProgressBar(this.work = new ProgressBarComponent<SoulLaserBaseBlockEntity>(74, 24 + 18, 0, ConfigSoulLaserBase.MAX_PROGRESS) {
+@@ -62,7 +69,7 @@ public class SoulLaserBaseBlockEntity extends IndustrialMachineTile<SoulLaserBas
+                             @Override
+                             public List<Component> getTooltipLines() {
+                                 List<Component> tooltip = new ArrayList<>();
+-                                tooltip.add(Component.literal(ChatFormatting.GOLD + Component.translatable("tooltip.titanium.progressbar.progress").getString() + ChatFormatting.WHITE + new DecimalFormat().format(work.getProgress()) + ChatFormatting.GOLD + "/" + ChatFormatting.WHITE + new DecimalFormat().format(work.getMaxProgress())));
++                                tooltip.add(Component.literal(ChatFormatting.GOLD + Component.translatable("tooltip.titanium.progressbar.progress").getString() + ChatFormatting.WHITE + PROGRESS_FORMAT.format(work.getProgress()) + ChatFormatting.GOLD + "/" + ChatFormatting.WHITE + PROGRESS_FORMAT.format(work.getMaxProgress())));
+                                 return tooltip;
+                             }
+                         });
+@@ -102,9 +109,8 @@ public class SoulLaserBaseBlockEntity extends IndustrialMachineTile<SoulLaserBas
+     private void onWork() {
+         if (!(this.level instanceof ServerLevel serverLevel)) return;
+         if (!catalyst.getStackInSlot(0).isEmpty() && catalyst.getStackInSlot(0).getItem().equals(ModuleCore.LASER_LENS[11].get()) && this.soulAmount < ConfigSoulLaserBase.SOUL_STORAGE_AMOUNT) {
+-            VoxelShape box = Shapes.box(-1, 0, -1, 2, 3, 2).move(this.worldPosition.getX(), this.worldPosition.getY() - 1, this.worldPosition.getZ());
+-            List<LivingEntity> entities = serverLevel.getEntitiesOfClass(LivingEntity.class, box.bounds(), entity -> entity.getType() == EntityType.WARDEN || entity.getType().builtInRegistryHolder().is(WARDENS));
+-            if (entities.size() > 0) {
++            List<LivingEntity> entities = serverLevel.getEntitiesOfClass(LivingEntity.class, this.wardenScanBox, entity -> entity.getType() == EntityTypes.WARDEN || entity.getType().builtInRegistryHolder().is(WARDENS));
++            if (!entities.isEmpty()) {
+                 LivingEntity first = entities.get(0);
+                 if (first.getHealth() > ConfigSoulLaserBase.DAMAGE_PER_OPERATION || ConfigSoulLaserBase.KILL_WARDEN) {
+                     first.hurtServer(serverLevel, first.damageSources().generic(), ConfigSoulLaserBase.DAMAGE_PER_OPERATION);
+@@ -120,8 +126,7 @@ public class SoulLaserBaseBlockEntity extends IndustrialMachineTile<SoulLaserBas
+     @Override
+     public void clientTick(Level level, BlockPos pos, BlockState state, SoulLaserBaseBlockEntity blockEntity) {
+         super.clientTick(level, pos, state, blockEntity);
+-        VoxelShape box = Shapes.box(-1, 0, -1, 2, 3, 2).move(this.worldPosition.getX(), this.worldPosition.getY() - 1, this.worldPosition.getZ());
+-        List<Mob> entities = this.level.getEntitiesOfClass(Mob.class, box.bounds());
++        List<Mob> entities = level.getEntitiesOfClass(Mob.class, this.wardenScanBox);
+         var random = level.getRandom();
+         for (Mob entity : entities) {
+             if (entity instanceof Warden warden) {
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulSurgeBlockEntity.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulSurgeBlockEntity.java"
+index a76e31e..48bbeb8 100644
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulSurgeBlockEntity.java"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/block/tile/SoulSurgeBlockEntity.java"	
+@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityTicker;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.phys.shapes.Shapes;
++import net.minecraft.world.phys.AABB;
+ import org.jetbrains.annotations.NotNull;
+ 
+ public class SoulSurgeBlockEntity extends NetworkBlockEntity<SoulSurgeBlockEntity> {
+@@ -50,15 +50,17 @@ public class SoulSurgeBlockEntity extends NetworkBlockEntity<SoulSurgeBlockEntit
+                 }
+             }
+             if (tickingTime > 0) {
+-                if (!level.isLoaded(pos.relative(state.getValue(RotatableBlock.FACING_ALL).getOpposite()))) return;
+-                var targetingState = level.getBlockState(pos.relative(state.getValue(RotatableBlock.FACING_ALL).getOpposite()));
++                var targetPos = pos.relative(state.getValue(RotatableBlock.FACING_ALL).getOpposite());
++                if (!level.isLoaded(targetPos)) return;
++                var targetingState = level.getBlockState(targetPos);
+                 if (!targetingState.is(Blocks.AIR) && !targetingState.is(SoulTags.Blocks.CANT_ACCELERATE) && !targetingState.is(SoulTags.Blocks.FORGE_CANT_ACCELERATE)) {
+-                    BlockEntity targetingTile = level.getBlockEntity(pos.relative(state.getValue(RotatableBlock.FACING_ALL).getOpposite()));
++                    BlockEntity targetingTile = level.getBlockEntity(targetPos);
+                     if (targetingTile != null) {
+-                        BlockEntityTicker<BlockEntity> ticker = (BlockEntityTicker<BlockEntity>) targetingState.getTicker(this.level, targetingTile.getType());
++                        @SuppressWarnings("unchecked")
++                        BlockEntityTicker<BlockEntity> ticker = (BlockEntityTicker<BlockEntity>) targetingState.getTicker(level, targetingTile.getType());
+                         if (ticker != null) {
+                             for (int i = 0; i < ConfigSoulSurge.ACCELERATION_TICK; i++) {
+-                                ticker.tick(level, pos.relative(state.getValue(RotatableBlock.FACING_ALL).getOpposite()), targetingState, targetingTile);
++                                ticker.tick(level, targetPos, targetingState, targetingTile);
+                             }
+                             --tickingTime;
+                         }
+@@ -66,16 +68,14 @@ public class SoulSurgeBlockEntity extends NetworkBlockEntity<SoulSurgeBlockEntit
+                         var random = serverLevel.getRandom();
+                         if (random.nextDouble() < ConfigSoulSurge.RANDOM_TICK_ACCELERATION_CHANCE) {
+                             for (int i = 0; i < ConfigSoulSurge.BLOCK_ACCELERATION_TICK; i++) {
+-                                targetingState.randomTick(serverLevel, pos.relative(state.getValue(RotatableBlock.FACING_ALL).getOpposite()), random);
++                                targetingState.randomTick(serverLevel, targetPos, random);
+                             }
+                         }
+                         --tickingTime;
+                     }
+                 }
+                 if (targetingState.is(Blocks.AIR)) {
+-                    var posOffset = pos.relative(state.getValue(RotatableBlock.FACING_ALL).getOpposite());
+-                    var box = Shapes.box(0, 0, 0, 1, 1, 1).move(posOffset.getX(), posOffset.getY(), posOffset.getZ());
+-                    var entities = level.getEntitiesOfClass(LivingEntity.class, box.bounds());
++                    var entities = level.getEntitiesOfClass(LivingEntity.class, new AABB(targetPos));
+                     for (LivingEntity entity : entities) {
+                         if (!entity.getType().builtInRegistryHolder().is(SoulTags.Entities.CANT_ACCELERATE)) {
+                             for (int i = 0; i < ConfigSoulSurge.ENTITIES_ACCELERATION_TICK; i++) {
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/capabilities/SoulCapabilities.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/capabilities/SoulCapabilities.java"
+index 7b4f795..c3a29a0 100644
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/capabilities/SoulCapabilities.java"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/capabilities/SoulCapabilities.java"	
+@@ -4,8 +4,6 @@ import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+ import net.minecraft.core.Direction;
+ import net.minecraft.resources.Identifier;
+ import net.neoforged.neoforge.capabilities.BlockCapability;
+-import net.neoforged.neoforge.capabilities.Capabilities;
+-import net.neoforged.neoforge.energy.IEnergyStorage;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class SoulCapabilities {
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/client/SculkSoulTankScreenAddon.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/client/SculkSoulTankScreenAddon.java"
+index 026ae7a..399132f 100644
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/client/SculkSoulTankScreenAddon.java"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/java/com/buuz135/industrialforegoingsouls/client/SculkSoulTankScreenAddon.java"	
+@@ -8,8 +8,8 @@ import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ 
+@@ -19,37 +19,55 @@ import java.util.List;
+ 
+ public class SculkSoulTankScreenAddon extends BasicScreenAddon {
+ 
++    private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("##.##");
++    private static final Identifier SOUL_TANK_TEXTURE = Identifier.fromNamespaceAndPath(IndustrialForegoingSouls.MOD_ID, "textures/gui/soul_tank.png");
++    private static final Identifier[] SCULK_SOUL_TEXTURES = new Identifier[11];
++
++    static {
++        for (int i = 0; i < SCULK_SOUL_TEXTURES.length; i++) {
++            SCULK_SOUL_TEXTURES[i] = Identifier.withDefaultNamespace("textures/particle/sculk_soul_" + i + ".png");
++        }
++    }
++
+     private final SoulLaserBaseBlockEntity soulLaserBaseBlockEntity;
+-    private List<GuiParticle> particleList = new ArrayList<>();
++    private final List<GuiParticle> particleList = new ArrayList<>();
+     private long lastCheckedForParticle;
+ 
+     public SculkSoulTankScreenAddon(int posX, int posY, SoulLaserBaseBlockEntity soulLaserBaseBlockEntity) {
+         super(posX, posY);
+         this.soulLaserBaseBlockEntity = soulLaserBaseBlockEntity;
+-        this.lastCheckedForParticle = Minecraft.getInstance().level.getGameTime();
++        var level = Minecraft.getInstance().level;
++        this.lastCheckedForParticle = level != null ? level.getGameTime() : 0L;
+     }
+ 
+     @Override
+     public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+-        var fullAmount = Math.min(1, soulLaserBaseBlockEntity.getSoulAmount() / (double) ConfigSoulLaserBase.SOUL_STORAGE_AMOUNT);
+-        var currentTime = Minecraft.getInstance().level.getGameTime();
+-        if (this.lastCheckedForParticle != currentTime) {
+-            var random = Minecraft.getInstance().level.getRandom();
+-            if (random.nextDouble() <= fullAmount) {
+-                particleList.add(new GuiParticle(random.nextInt(getXSize() - 14), getYSize() - 17 - random.nextInt(10), currentTime));
++        var level = Minecraft.getInstance().level;
++        if (level != null) {
++            var fullAmount = Math.min(1, soulLaserBaseBlockEntity.getSoulAmount() / (double) ConfigSoulLaserBase.SOUL_STORAGE_AMOUNT);
++            var currentTime = level.getGameTime();
++            if (this.lastCheckedForParticle != currentTime) {
++                var random = level.getRandom();
++                if (random.nextDouble() <= fullAmount) {
++                    particleList.add(new GuiParticle(random.nextInt(getXSize() - 14), getYSize() - 17 - random.nextInt(10), currentTime));
++                }
++                this.lastCheckedForParticle = currentTime;
++            }
++            var ageTick = 3;
++            if (currentTime % ageTick == 0) {
++                particleList.removeIf(guiParticle -> ((currentTime - guiParticle.age) / ageTick) > 10);
++            }
++            int baseX = this.getPosX() + guiX;
++            int baseY = this.getPosY() + guiY;
++            double stepY = -((getYSize() - 32) / 10D);
++            for (GuiParticle guiParticle : particleList) {
++                var particleAge = ((currentTime - guiParticle.age) / (double) ageTick);
++                var extraY = stepY * particleAge;
++                int texIdx = Math.max(0, Math.min(10, (int) particleAge));
++                guiGraphics.blit(GuiPipeline.TEXTURED, SCULK_SOUL_TEXTURES[texIdx], baseX + guiParticle.x, (int) (baseY + guiParticle.y + extraY), 0, 0, 16, 16, 16, 16);
+             }
+-            this.lastCheckedForParticle = currentTime;
+-        }
+-        var ageTick = 3;
+-        if (currentTime % ageTick == 0) {
+-            particleList.removeIf(guiParticle -> ((currentTime - guiParticle.age) / ageTick) > 10);
+-        }
+-        for (GuiParticle guiParticle : particleList) {
+-            var particleAge = ((currentTime - guiParticle.age) / (double) ageTick);
+-            var extraY = -((getYSize() - 32) / 10D) * particleAge;
+-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/particle/sculk_soul_" + Math.max(0, Math.min(10, (int) particleAge)) + ".png"), this.getPosX() + guiX + guiParticle.x, (int) (this.getPosY() + guiY + guiParticle.y + extraY), 0, 0, 16, 16, 16, 16);
+         }
+-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(IndustrialForegoingSouls.MOD_ID, "textures/gui/soul_tank.png"), this.getPosX() + guiX, this.getPosY() + guiY, 0, 0, 65, 60, 65, 60);
++        guiGraphics.blit(GuiPipeline.TEXTURED, SOUL_TANK_TEXTURE, this.getPosX() + guiX, this.getPosY() + guiY, 0, 0, 65, 60, 65, 60);
+     }
+ 
+     @Override
+@@ -60,7 +78,7 @@ public class SculkSoulTankScreenAddon extends BasicScreenAddon {
+     public List<Component> getTooltipLines() {
+         var fullAmount = Math.min(1, soulLaserBaseBlockEntity.getSoulAmount() / (double) ConfigSoulLaserBase.SOUL_STORAGE_AMOUNT);
+         return List.of(Component.translatable("industrialforegoingsouls.soul_storage").withStyle(ChatFormatting.GOLD)
+-                .append(Component.literal(new DecimalFormat("##.##").format(fullAmount * 100) + "%").withStyle(ChatFormatting.WHITE)));
++                .append(Component.literal(PERCENT_FORMAT.format(fullAmount * 100) + "%").withStyle(ChatFormatting.WHITE)));
+     }
+ 
+     @Override
+@@ -73,11 +91,11 @@ public class SculkSoulTankScreenAddon extends BasicScreenAddon {
+         return 60;
+     }
+ 
+-    private class GuiParticle {
++    private static final class GuiParticle {
+ 
+-        private int x;
+-        private int y;
+-        private long age;
++        private final int x;
++        private final int y;
++        private final long age;
+ 
+         public GuiParticle(int x, int y, long age) {
+             this.x = x;
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsBiomeTagProvider.java" "b/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsBiomeTagProvider.java"
+deleted file mode 100644
+index 500507b..0000000
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsBiomeTagProvider.java"
++++ /dev/null
+@@ -1,20 +0,0 @@
+-package com.buuz135.industrialforegoingsouls.data;
+-
+-import com.buuz135.industrialforegoingsouls.tag.SoulTags;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.data.PackOutput;
+-import net.minecraft.data.tags.BiomeTagsProvider;
+-import net.minecraft.world.level.biome.Biomes;
+-
+-import java.util.concurrent.CompletableFuture;
+-
+-public class IFSoulsBiomeTagProvider extends BiomeTagsProvider {
+-    public IFSoulsBiomeTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId) {
+-        super(output, lookupProvider, modId);
+-    }
+-
+-    @Override
+-    protected void addTags(HolderLookup.Provider provider) {
+-        tag(SoulTags.Biomes.DEEP_DARK).add(Biomes.DEEP_DARK);
+-    }
+-}
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsLangProvider.java" "b/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsLangProvider.java"
+deleted file mode 100644
+index b6562c3..0000000
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsLangProvider.java"
++++ /dev/null
+@@ -1,21 +0,0 @@
+-package com.buuz135.industrialforegoingsouls.data;
+-
+-import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+-import net.minecraft.data.PackOutput;
+-import net.neoforged.neoforge.common.data.LanguageProvider;
+-
+-public class IFSoulsLangProvider extends LanguageProvider {
+-
+-    public IFSoulsLangProvider(PackOutput output, String modid, String locale) {
+-        super(output, modid, locale);
+-    }
+-
+-    @Override
+-    protected void addTranslations() {
+-        this.add(IndustrialForegoingSouls.SOUL_LASER_BLOCK.block().get(), "Soul Laser Base");
+-        this.add(IndustrialForegoingSouls.SOUL_PIPE_BLOCK.block().get(), "Soul Pipe");
+-        this.add(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.block().get(), "Soul Surge");
+-        this.add("industrialforegoingsouls.soul_storage", "Soul Storage: ");
+-        this.add("itemGroup.industrialforegoingsouls", "Industrial Foregoing: Souls");
+-    }
+-}
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsRecipeProvider.java" "b/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsRecipeProvider.java"
+deleted file mode 100644
+index f844029..0000000
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsRecipeProvider.java"
++++ /dev/null
+@@ -1,81 +0,0 @@
+-package com.buuz135.industrialforegoingsouls.data;
+-
+-import com.buuz135.industrial.utils.IndustrialTags;
+-import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.core.Registry;
+-import net.minecraft.core.RegistryAccess;
+-import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.data.PackOutput;
+-import net.minecraft.data.recipes.RecipeOutput;
+-import net.minecraft.data.recipes.RecipeProvider;
+-import net.minecraft.server.packs.resources.ResourceManager;
+-import net.minecraft.tags.TagLoader;
+-import net.minecraft.world.item.Items;
+-import net.minecraft.world.level.block.Blocks;
+-import net.neoforged.neoforge.common.Tags;
+-
+-import java.util.concurrent.CompletableFuture;
+-
+-
+-public class IFSoulsRecipeProvider extends RecipeProvider {
+-    private IFSoulsRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+-        super(registries, output);
+-    }
+-
+-    @Override
+-    public void buildRecipes() {
+-        TitaniumShapedRecipeBuilder.shapedRecipe(IndustrialForegoingSouls.SOUL_LASER_BLOCK.block().get())
+-                .pattern("ABA")
+-                .pattern("CDC")
+-                .pattern("GSG")
+-                .define('A', IndustrialTags.Items.PLASTIC)
+-                .define('B', Blocks.SCULK_SHRIEKER)
+-                .define('C', Items.IRON_BARS)
+-                .define('D', IndustrialTags.Items.MACHINE_FRAME_ADVANCED)
+-                .define('G', IndustrialTags.Items.GEAR_DIAMOND)
+-                .define('S', Items.SCULK_CATALYST)
+-                .save(output);
+-        TitaniumShapedRecipeBuilder.shapedRecipe(IndustrialForegoingSouls.SOUL_PIPE_BLOCK.block().get(), 8)
+-                .pattern("SSS")
+-                .pattern("CDC")
+-                .pattern("SSS")
+-                .define('C', IndustrialTags.Items.PLASTIC)
+-                .define('D', Items.ECHO_SHARD)
+-                .define('S', Tags.Items.STONES)
+-                .save(output);
+-        TitaniumShapedRecipeBuilder.shapedRecipe(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.block().get())
+-                .pattern("ABA")
+-                .pattern("CBC")
+-                .pattern("CPC")
+-                .define('B', IndustrialTags.Items.PLASTIC)
+-                .define('A', Tags.Items.STONES)
+-                .define('C', Items.ECHO_SHARD)
+-                .define('P', Items.PISTON)
+-                .save(output);
+-
+-        IFSoulsSerializableRecipe.init(output);
+-    }
+-
+-    public static class Runner extends RecipeProvider.Runner {
+-        private final ResourceManager resources;
+-
+-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, ResourceManager resources) {
+-            super(output, lookup);
+-            this.resources = resources;
+-        }
+-
+-        @Override
+-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+-            var staticRegistries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+-            TagLoader.loadTagsForExistingRegistries(resources, staticRegistries).forEach(Registry.PendingTags::apply);
+-            return new IFSoulsRecipeProvider(registries, output);
+-        }
+-
+-        @Override
+-        public String getName() {
+-            return "Industrial Foregoing Souls Recipes";
+-        }
+-    }
+-}
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsSerializableRecipe.java" "b/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsSerializableRecipe.java"
+deleted file mode 100644
+index 8ce373b..0000000
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsSerializableRecipe.java"
++++ /dev/null
+@@ -1,36 +0,0 @@
+-package com.buuz135.industrialforegoingsouls.data;
+-
+-import net.neoforged.neoforge.common.crafting.SizedIngredient;
+-
+-import com.buuz135.industrial.recipe.LaserDrillOreRecipe;
+-import com.buuz135.industrial.recipe.LaserDrillRarity;
+-import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+-import com.buuz135.industrialforegoingsouls.tag.SoulTags;
+-import net.minecraft.advancements.AdvancementHolder;
+-import net.minecraft.advancements.AdvancementRequirements;
+-import net.minecraft.advancements.AdvancementRewards;
+-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+-import net.minecraft.core.registries.Registries;
+-import net.minecraft.data.recipes.RecipeOutput;
+-import net.minecraft.resources.Identifier;
+-import net.minecraft.resources.ResourceKey;
+-import net.minecraft.world.item.Items;
+-
+-import java.util.List;
+-
+-public class IFSoulsSerializableRecipe {
+-
+-    public static void init(RecipeOutput output) {
+-        var biomeRarity = new LaserDrillRarity.BiomeRarity(List.of(SoulTags.Biomes.DEEP_DARK), List.of());
+-        var dimensionRarity = new LaserDrillRarity.DimensionRarity(List.of(), List.of());
+-        var laser = new LaserDrillOreRecipe(SizedIngredient.of(Items.ECHO_SHARD, 1), 11, new LaserDrillRarity(biomeRarity, dimensionRarity, -64, 20, 1));
+-        var id = Identifier.fromNamespaceAndPath(IndustrialForegoingSouls.MOD_ID, "laser_drill_ore/echo_shard");
+-        var recipeKey = ResourceKey.create(Registries.RECIPE, id);
+-        AdvancementHolder advancementHolder = output.advancement()
+-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeKey))
+-                .rewards(AdvancementRewards.Builder.recipe(recipeKey))
+-                .requirements(AdvancementRequirements.Strategy.OR)
+-                .build(id);
+-        output.accept(recipeKey, laser, advancementHolder);
+-    }
+-}
+diff --git "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsTagProvider.java" "b/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsTagProvider.java"
+deleted file mode 100644
+index 7673bdf..0000000
+--- "a/src\\main/java/com/buuz135/industrialforegoingsouls/data/IFSoulsTagProvider.java"
++++ /dev/null
+@@ -1,26 +0,0 @@
+-package com.buuz135.industrialforegoingsouls.data;
+-
+-import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+-import com.buuz135.industrialforegoingsouls.tag.SoulTags;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.data.PackOutput;
+-import net.minecraft.tags.BlockTags;
+-import net.neoforged.neoforge.common.data.BlockTagsProvider;
+-
+-import java.util.concurrent.CompletableFuture;
+-
+-public class IFSoulsTagProvider extends BlockTagsProvider {
+-    public IFSoulsTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId) {
+-        super(output, lookupProvider, modId);
+-    }
+-
+-    @Override
+-    protected void addTags(HolderLookup.Provider provider) {
+-        tag(BlockTags.MINEABLE_WITH_PICKAXE)
+-                .add(IndustrialForegoingSouls.SOUL_LASER_BLOCK.block().get())
+-                .add(IndustrialForegoingSouls.SOUL_PIPE_BLOCK.block().get())
+-                .add(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.block().get());
+-        tag(SoulTags.Blocks.CANT_ACCELERATE).add(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.block().get());
+-        tag(SoulTags.Blocks.FORGE_CANT_ACCELERATE).add(IndustrialForegoingSouls.SOUL_SURGE_BLOCK.block().get());
+-    }
+-}
+diff --git "a/src\\main/resources/META-INF/neoforge.mods.toml" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/resources/META-INF/neoforge.mods.toml"
+index cf4e59f..d45dd37 100644
+--- "a/src\\main/resources/META-INF/neoforge.mods.toml"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/resources/META-INF/neoforge.mods.toml"	
+@@ -1,67 +1,38 @@
+-modLoader = "javafml" #mandatory
+-# A version range to match for said mod loader - for regular FML @Mod it will be the forge version
+-loaderVersion = "${loader_version_range}" #mandatory
+-# The license for you mod. This is mandatory metadata and allows for easier comprehension of your redistributive properties.
+-# Review your options at https://choosealicense.com/. All rights reserved is the default copyright stance, and is thus the default here.
+-license = "${mod_license}"
+-# A URL to refer people to when problems occur with this mod
+-#issueTrackerURL="http://my.issue.tracker/" #optional
+-# A list of mods - how many allowed here is determined by the individual mod loader
+-[[mods]] #mandatory
+-# The modid of the mod
+-modId = "${mod_id}" #mandatory
+-# The version number of the mod - there's a few well known ${} variables useable here or just hardcode it
+-# see the associated build.gradle script for how to populate this completely automatically during a build
+-version = "${mod_version}" #mandatory
+-# A display name for the mod
+-displayName = "${mod_name}" #mandatory
+-# A URL to query for updates for this mod. See the JSON update specification <here>
+-#updateJSONURL="http://myurl.me/" #optional
+-# A URL for the "homepage" for this mod, displayed in the mod UI
+-#displayURL="http://example.com/" #optional
+-# A file name (in the root of the mod JAR) containing a logo for display
+-#logoFile="functionalstorage.png" #optional
+-# A text field displayed in the mod UI
+-#credits="Thanks for this example mod goes to Java" #optional
+-# A text field displayed in the mod UI
+-authors = "${mod_authors}" #optional
+-# The description text for the mod (multi line!) (#mandatory)
+-description = '''${mod_description}'''
+-# A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
+-[[dependencies."${mod_id}"]] #optional
+-# the modid of the dependency
+-modId = "neoforge" #mandatory
+-# The type of the dependency. Can be one of "required", "optional", "incompatible" or "discouraged" (case insensitive).
+-# 'required' requires the mod to exist, 'optional' does not
+-# 'incompatible' will prevent the game from loading when the mod exists, and 'discouraged' will show a warning
+-type = "required" #mandatory
+-# Optional field describing why the dependency is required or why it is incompatible
+-# reason="..."
+-# The version range of the dependency
+-versionRange = "${neo_version_range}" #mandatory
+-# An ordering relationship for the dependency.
+-# BEFORE - This mod is loaded BEFORE the dependency
+-# AFTER - This mod is loaded AFTER the dependency
++modLoader = "javafml"
++loaderVersion = "[13,)"
++license = "MIT"
++
++[[mods]]
++modId = "industrialforegoingsouls"
++version = "1.10.7"
++displayName = "Industrial Foregoing Souls"
++authors = "Buuz135, Rid"
++description = '''Industrial Foregoing Souls'''
++
++[[dependencies."industrialforegoingsouls"]]
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4.0-beta,)"
+ ordering = "NONE"
+-# Side this dependency is applied on - BOTH, CLIENT, or SERVER
+ side = "BOTH"
+-# Here's another dependency
+-[[dependencies."${mod_id}"]] #optional
++
++[[dependencies."industrialforegoingsouls"]]
+ modId = "minecraft"
+ type = "required"
+-# This version range declares a minimum of the current minecraft version up to but not including the next major version
+-versionRange = "${minecraft_version_range}"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+-[[dependencies."${mod_id}"]] #optional
+-modId = "titanium" #mandatory
++
++[[dependencies."industrialforegoingsouls"]]
++modId = "titanium"
+ type = "required"
+-versionRange = "[4.0.18,)"
++versionRange = "[4.0.19,)"
+ ordering = "AFTER"
+ side = "BOTH"
+-[[dependencies."${mod_id}"]] #optional
+-modId = "industrialforegoing" #mandatory
++
++[[dependencies."industrialforegoingsouls"]]
++modId = "industrialforegoing"
+ type = "required"
+-versionRange = "[26.1.2-3.7,)"
++versionRange = "[26.4-3.7,)"
+ ordering = "AFTER"
+ side = "BOTH"
+diff --git "a/src\\main/resources/pack.mcmeta" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/resources/pack.mcmeta"
+index 86efe2d..03ad2b9 100644
+--- "a/src\\main/resources/pack.mcmeta"
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-industrial-foregoing-souls\\src\\main/resources/pack.mcmeta"	
+@@ -1,7 +1,7 @@
+ {
+   "pack": {
+     "description": "industrial foregoing souls resources",
+-    "min_format": [84, 0],
+-    "max_format": [101, 1]
++    "min_format": [104, 0],
++    "max_format": [129, 0]
+   }
+ }

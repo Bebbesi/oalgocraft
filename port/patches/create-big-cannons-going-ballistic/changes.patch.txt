@@ -1,0 +1,9 @@
+cbc_going_ballistic-0.3.4 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 summary diff
+- 5 ReloadListeners: SimplePreparableReloadListener<Map<Identifier, JsonElement>> + FileToIdConverter + AddServerReloadListenersEvent
+- BallisticProjectileHelper: TagValueOutput, getCompoundOrEmpty, ItemStack.CODEC, FluidStack.OPTIONAL_CODEC, removed FluidTank/getFluidType, FluidTags.LAVA check
+- ItemStackSelector: TagParser.parseCompoundFully, ItemStack.CODEC, keySet(), doubleValue()
+- GoingBallisticClientTooltipEvents: removed Bus.GAME, InputConstants.isKeyDown(KEY_LSHIFT/KEY_RSHIFT)
+- GoingBallisticPonderClient: removed Bus.MOD
+- AbstractCannonProjectileBlockDamageMixin: state.getSounds(level) + breakSound().ifPresent(...)
+- Updated neoforge.mods.toml (cbc_going_ballistic 0.3.4-mc26.4, createbigcannons [5.11.7,)), pack.mcmeta, cbc_going_ballistic.mixins.json (JAVA_25)
+- Compiled with --release 25 (major 69), static verify_jar.py 0/0/0; compiled cleanly against out/jars/createbigcannons-5.11.7-mc26.4.jar

@@ -1,0 +1,882 @@
+--- a/com\neuvillette\ae2ct\AE2ct.java
++++ b/com\neuvillette\ae2ct\AE2ct.java
+@@ -1,7 +1,7 @@
+ package com.neuvillette.ae2ct;
+ 
+ import com.mojang.logging.LogUtils;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+@@ -17,7 +17,7 @@
+       modContainer.registerConfig(Type.CLIENT, Config.CONFIG);
+    }
+ 
+-   public static ResourceLocation id(String path) {
+-      return ResourceLocation.fromNamespaceAndPath("ae2ct", path);
++   public static Identifier id(String path) {
++      return Identifier.fromNamespaceAndPath("ae2ct", path);
+    }
+ }
+--- a/com\neuvillette\ae2ct\api\ScreenshotHelper.java
++++ b/com\neuvillette\ae2ct\api\ScreenshotHelper.java
+@@ -1,12 +1,6 @@
+ package com.neuvillette.ae2ct.api;
+ 
+-import appeng.api.client.AEKeyRendering;
+ import appeng.api.stacks.AEKey;
+-import com.mojang.blaze3d.pipeline.RenderTarget;
+-import com.mojang.blaze3d.platform.NativeImage;
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.blaze3d.vertex.VertexSorting;
+ import com.neuvillette.ae2ct.Config;
+ import com.neuvillette.ae2ct.gui.CraftingTreeWidget;
+ import java.awt.BasicStroke;
+@@ -16,7 +10,6 @@
+ import java.awt.Graphics2D;
+ import java.awt.Point;
+ import java.awt.image.BufferedImage;
+-import java.io.ByteArrayInputStream;
+ import java.io.File;
+ import java.io.IOException;
+ import java.util.HashMap;
+@@ -27,33 +20,34 @@
+ import javax.annotation.Nullable;
+ import javax.imageio.ImageIO;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.Util;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.Screenshot;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+ import net.minecraft.network.chat.ClickEvent;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.network.chat.ClickEvent.Action;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.util.Util;
+ import net.minecraft.world.entity.player.Player;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+-import org.joml.Matrix4f;
+-import org.joml.Matrix4fStack;
+ 
++/**
++ * Pure Java2D crafting tree PNG exporter (zero OpenGL / RenderTarget / RenderSystem calls
++ * so it runs cleanly on MC 26.4 Vulkan).
++ */
+ public class ScreenshotHelper {
+    private static final int scale = 2;
+-   private static final Font font = new Font("Arial", 1, 12);
++   private static final Font font = new Font("Arial", Font.BOLD, 12);
+    private static final Logger LOGGER = LogManager.getLogger();
+ 
+    public static void Screenshot(CraftingTreeHelper.NodeManager nodeManager, Player player) {
+       try {
+          Minecraft minecraft = Minecraft.getInstance();
+          Map<AEKey, Point> map = new HashMap<>();
+-         LOGGER.info("Screenshot:{}, width:{}, height:{}", nodeManager.len, nodeManager.max_x * 110L, nodeManager.max_y * 110L);
+-         BufferedImage image = new BufferedImage(nodeManager.max_x * 110, nodeManager.max_y * 110, 6);
++         int w = Math.max(110, nodeManager.max_x * 110);
++         int h = Math.max(110, nodeManager.max_y * 110);
++         LOGGER.info("Screenshot:{}, width:{}, height:{}", nodeManager.len, w, h);
++         BufferedImage image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+          Graphics2D graphics = image.createGraphics();
++         graphics.setColor(new Color(203, 204, 212, 255));
++         graphics.fillRect(0, 0, w, h);
+          graphics.setFont(font);
+          graphics.setColor(Color.BLACK);
+          graphics.setStroke(new BasicStroke(4.0F));
+@@ -62,62 +56,42 @@
+          graphics.dispose();
+          safeImage(minecraft.gameDirectory, "CraftingTree_" + Util.getFilenameFormattedDateTime() + ".png", image, player::sendSystemMessage);
+       } catch (Exception e) {
+-         LOGGER.error("Error：", e);
+-         player.sendSystemMessage(Component.translatable("ae2ct.screenshot.exception", new Object[]{e.toString()}));
++         LOGGER.error("Error:", e);
++         player.sendSystemMessage(Component.translatable("ae2ct.screenshot.exception", e.toString()));
+       }
+    }
+ 
+-   private static BufferedImage init(CraftingTreeHelper.Node node, Map<AEKey, Point> map) throws IOException {
+-      Minecraft minecraft = Minecraft.getInstance();
++   private static BufferedImage init(CraftingTreeHelper.Node node, Map<AEKey, Point> map) {
+       Set<AEKey> keys = new HashSet<>();
+       initNode(node, keys);
+-      int size = keys.size();
+-      int len = (int)Math.sqrt(size) + 1;
++      int len = Math.max(1, (int) Math.sqrt(keys.size()) + 1);
+       int simpleLen = 22;
+-      int width = len * simpleLen * 2 * 2;
+-      int height = len * simpleLen * 2 * 2;
+-      RenderTarget target = new RenderTarget(true) {};
+-      target.createBuffers(width, height, true);
+-      target.setClearColor(203.0F, 204.0F, 212.0F, 255.0F);
+-      target.clear(Minecraft.ON_OSX);
+-      target.bindWrite(true);
+-      Matrix4fStack view = RenderSystem.getModelViewStack();
+-      view.pushMatrix();
+-      view.identity();
+-      view.translate(-1.0F, 1.0F, 0.0F);
+-      view.scale(4.0F / width, -4.0F / height, -0.001F);
+-      view.translate(0.0F, 0.0F, 10.0F);
+-      RenderSystem.applyModelViewMatrix();
+-      Matrix4f backupProj = RenderSystem.getProjectionMatrix();
+-      RenderSystem.setProjectionMatrix(new Matrix4f().identity(), VertexSorting.ORTHOGRAPHIC_Z);
+-      BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
+-      GuiGraphics guiGraphics = new GuiGraphics(minecraft, bufferSource);
+-      PoseStack poseStack = guiGraphics.pose();
+-      poseStack.pushPose();
+-      poseStack.scale(2.0F, 2.0F, 2.0F);
+-      guiGraphics.fill(0, 0, width / 2, height / 2, -3420972);
++      int tile = simpleLen * scale * 2;
++      BufferedImage img = new BufferedImage(len * tile, len * tile, BufferedImage.TYPE_INT_ARGB);
++      Graphics2D g = img.createGraphics();
++      g.setFont(new Font("Arial", Font.PLAIN, 10));
+       int x = 0;
+       int y = 0;
+-
+       for (AEKey key : keys) {
+-         Point pos = new Point(x, y);
+-         map.put(key, pos);
+-         guiGraphics.blit(ResourceLocation.tryBuild("ae2ct", "icon.png"), x * simpleLen, y * simpleLen, 0, 0, 22, 22);
+-         AEKeyRendering.drawInGui(Minecraft.getInstance(), guiGraphics, x * simpleLen + 3, y * simpleLen + 3, key);
++         map.put(key, new Point(x, y));
++         int px = x * tile;
++         int py = y * tile;
++         g.setColor(new Color(160, 162, 174));
++         g.fillRect(px + 2, py + 2, tile - 4, tile - 4);
++         g.setColor(Color.DARK_GRAY);
++         g.drawRect(px + 2, py + 2, tile - 4, tile - 4);
++         String name = key.getDisplayName().getString();
++         if (name.length() > 8) {
++            name = name.substring(0, 8);
++         }
++         g.setColor(Color.BLACK);
++         g.drawString(name, px + 6, py + tile / 2 + 4);
+          if (++x >= len) {
+             x = 0;
+             y++;
+          }
+       }
+-
+-      guiGraphics.flush();
+-      RenderSystem.setProjectionMatrix(backupProj, VertexSorting.ORTHOGRAPHIC_Z);
+-      view.popMatrix();
+-      RenderSystem.applyModelViewMatrix();
+-      target.unbindWrite();
+-      NativeImage nativeimage = Screenshot.takeScreenshot(target);
+-      BufferedImage img = ImageIO.read(new ByteArrayInputStream(nativeimage.asByteArray()));
+-      target.destroyBuffers();
++      g.dispose();
+       return img;
+    }
+ 
+@@ -132,84 +106,67 @@
+ 
+    private static void draw(Graphics2D graphics, BufferedImage stackImage, CraftingTreeHelper.Node node, Map<AEKey, Point> map) {
+       int spacing = 110;
+-      int output = 10;
+-      int stackLength = 44;
+-      int x = node.point.x * spacing + output;
+-      int y = node.point.y * spacing + output;
++      int offset = 11;
++      int x = node.point.x * spacing + offset;
++      int y = node.point.y * spacing + offset;
++      int tile = 22 * scale * 2;
++      Point p = map.get(node.stack.what());
++      if (p != null) {
++         graphics.drawImage(stackImage, x, y, x + tile, y + tile, p.x * tile, p.y * tile, (p.x + 1) * tile, (p.y + 1) * tile, null);
++      }
++      if (Config.SCREENSHOT_SHOW_COUNT.get()) {
++         String count = CraftingTreeWidget.getDrawAmount(node);
++         FontMetrics fm = graphics.getFontMetrics();
++         int tw = fm.stringWidth(count);
++         graphics.setColor(Color.BLACK);
++         graphics.drawString(count, x + tile - tw - 4, y + tile - 4);
++      }
+       if (node.subNodes != null && !node.subNodes.isEmpty()) {
+-         graphics.drawLine(x + stackLength, y + stackLength, x + stackLength, y + stackLength + spacing / 2);
+-      }
+-
+-      Point pos = map.get(node.stack.what());
+-      BufferedImage subImage = stackImage.getSubimage(pos.x * 88, pos.y * 88, 88, 88);
+-      graphics.drawImage(subImage, x, y, null);
+-      if ((Boolean)Config.SCREENSHOT_SHOW_COUNT.get()) {
+-         String text = CraftingTreeWidget.getDrawAmount(node);
+-         FontMetrics fm = graphics.getFontMetrics();
+-         int textWidth = fm.stringWidth(text);
+-         int textHeight = fm.getHeight();
+-         graphics.drawString(text, x + 80 - textWidth, y + 92 - textHeight);
+-      }
+-
+-      if (node.subNodes != null && !node.subNodes.isEmpty()) {
+-         Point last = new Point(0, 0);
+-
++         int midY = y + tile + (spacing - tile) / 2;
++         int cx = x + tile / 2;
++         graphics.drawLine(cx, y + tile, cx, midY);
++         int maxX = cx;
+          for (CraftingTreeHelper.Node child : node.subNodes) {
+-            Point p = child.point;
+-            int pX = p.x * spacing + output;
+-            int pY = p.y * spacing + output;
+-            graphics.drawLine(pX + stackLength, y + stackLength + spacing / 2, pX + stackLength, pY + stackLength);
++            int childX = child.point.x * spacing + offset + tile / 2;
++            int childY = child.point.y * spacing + offset;
++            graphics.drawLine(childX, midY, childX, childY);
++            if (childX > maxX) {
++               maxX = childX;
++            }
+             draw(graphics, stackImage, child, map);
+-            if (last.x < p.x) {
+-               last = p;
+-            }
+          }
+-
+-         graphics.drawLine(x + stackLength, y + stackLength + spacing / 2, last.x * spacing + output + stackLength, y + stackLength + spacing / 2);
++         graphics.drawLine(cx, midY, maxX, midY);
+       }
+    }
+ 
+-   private static void safeImage(File file, @Nullable String p_92307_, BufferedImage image, Consumer<Component> p_92311_) throws IOException {
+-      File file1 = new File(file, "screenshots");
+-      file1.mkdir();
+-      File file2;
+-      if (p_92307_ == null) {
+-         file2 = getFile(file1);
+-      } else {
+-         file2 = new File(file1, p_92307_);
+-      }
+-
+-      File target = file2.getCanonicalFile();
+-      Util.ioPool()
+-         .execute(
+-            () -> {
+-               try {
+-                  boolean success = ImageIO.write(image, "png", target);
+-                  if (!success) {
+-                     throw new IOException("Failed to write buffered image to file: " + target.getAbsolutePath());
+-                  }
+-
+-                  Component component = Component.literal(file2.getName())
+-                     .withStyle(ChatFormatting.UNDERLINE)
+-                     .withStyle(p_168608_ -> p_168608_.withClickEvent(new ClickEvent(Action.OPEN_FILE, target.getAbsolutePath())));
+-                  p_92311_.accept(Component.translatable("screenshot.success", new Object[]{component}));
+-               } catch (Exception exception) {
+-                  p_92311_.accept(Component.translatable("screenshot.failure", new Object[]{exception.getMessage()}));
+-               }
++   private static void safeImage(File file, @Nullable String name, BufferedImage image, Consumer<Component> callback) throws IOException {
++      File dir = new File(file, "screenshots");
++      dir.mkdirs();
++      File out = name == null ? getFile(dir) : new File(dir, name);
++      File target = out.getCanonicalFile();
++      Util.ioPool().execute(() -> {
++         try {
++            if (!ImageIO.write(image, "png", target)) {
++               throw new IOException("Failed to write buffered image to file: " + target.getAbsolutePath());
+             }
+-         );
++            Component component = Component.literal(out.getName())
++               .withStyle(ChatFormatting.UNDERLINE)
++               .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(target)));
++            callback.accept(Component.translatable("screenshot.success", component));
++         } catch (Exception exception) {
++            callback.accept(Component.translatable("screenshot.failure", exception.getMessage()));
++         }
++      });
+    }
+ 
+-   private static File getFile(File p_92288_) {
++   private static File getFile(File dir) {
+       String s = Util.getFilenameFormattedDateTime();
+       int i = 1;
+-
+       while (true) {
+-         File file1 = new File(p_92288_, s + (i == 1 ? "" : "_" + i) + ".png");
+-         if (!file1.exists()) {
+-            return file1;
++         File f = new File(dir, s + (i == 1 ? "" : "_" + i) + ".png");
++         if (!f.exists()) {
++            return f;
+          }
+-
+          i++;
+       }
+    }
+--- a/com\neuvillette\ae2ct\api\xei\Base.java
++++ b/com\neuvillette\ae2ct\api\xei\Base.java
+@@ -1,7 +1,6 @@
+ package com.neuvillette.ae2ct.api.xei;
+ 
+ import appeng.api.stacks.GenericStack;
+-import com.neuvillette.ae2ct.api.xei.emi.EmiItem;
+ import com.neuvillette.ae2ct.api.xei.jei.JeiItem;
+ import net.neoforged.fml.ModList;
+ 
+@@ -11,9 +10,7 @@
+    }
+ 
+    public static void openRecipe(GenericStack itemStack, Boolean isOutput) {
+-      if (isModLoaded("emi")) {
+-         EmiItem.openRecipe(itemStack, isOutput);
+-      } else if (isModLoaded("jei")) {
++      if (isModLoaded("jei")) {
+          JeiItem.openRecipe(itemStack, isOutput);
+       }
+    }
+--- a/com\neuvillette\ae2ct\api\xei\jei\JeiItem.java
++++ b/com\neuvillette\ae2ct\api\xei\jei\JeiItem.java
+@@ -14,7 +14,7 @@
+ import mezz.jei.api.recipe.RecipeIngredientRole;
+ import mezz.jei.api.runtime.IJeiRuntime;
+ import mezz.jei.api.runtime.IRecipesGui;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.neoforge.fluids.FluidStack;
+ import org.jetbrains.annotations.NotNull;
+@@ -24,7 +24,7 @@
+    private static IJeiRuntime jeiRuntime;
+ 
+    @NotNull
+-   public ResourceLocation getPluginUid() {
++   public Identifier getPluginUid() {
+       return AE2ct.id("favorite_item");
+    }
+ 
+--- a/com\neuvillette\ae2ct\gui\ChangeButton.java
++++ b/com\neuvillette\ae2ct\gui\ChangeButton.java
+@@ -1,7 +1,7 @@
+ package com.neuvillette.ae2ct.gui;
+ 
+-import appeng.client.gui.Icon;
+ import appeng.client.gui.widgets.IconButton;
++import appeng.util.Icon;
+ import com.neuvillette.ae2ct.api.ToolTipText;
+ import net.minecraft.network.chat.Component;
+ 
+@@ -14,6 +14,7 @@
+       this.setMessage(this.buildMessage(displayName));
+    }
+ 
++   @Override
+    protected Icon getIcon() {
+       return this.icon;
+    }
+--- a/com\neuvillette\ae2ct\gui\CraftingTreeScreen.java
++++ b/com\neuvillette\ae2ct\gui\CraftingTreeScreen.java
+@@ -1,14 +1,17 @@
+ package com.neuvillette.ae2ct.gui;
+ 
+ import appeng.client.gui.AESubScreen;
+-import appeng.client.gui.Icon;
+ import appeng.client.gui.me.crafting.CraftConfirmScreen;
+ import appeng.client.gui.widgets.TabButton;
+ import appeng.menu.me.crafting.CraftConfirmMenu;
++import appeng.util.Icon;
++import com.mojang.blaze3d.platform.InputConstants;
+ import com.neuvillette.ae2ct.Config;
+ import com.neuvillette.ae2ct.api.ICraftingPlanSummary;
+ import com.neuvillette.ae2ct.api.ToolTipText;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+ 
+ public class CraftingTreeScreen extends AESubScreen<CraftConfirmMenu, CraftConfirmScreen> {
+@@ -20,9 +23,9 @@
+       this.parent = parent;
+       this.craftingTreeWidget = new CraftingTreeWidget(
+          this,
+-         ((ICraftingPlanSummary)((CraftConfirmMenu)parent.getMenu()).getPlan()).getJob(),
+-         ((CraftConfirmMenu)parent.getMenu()).getPlan().getEntries(),
+-         (Boolean)Config.SHOW_MISSING_ONLY_BY_DEFAULT.get()
++         ((ICraftingPlanSummary)parent.getMenu().getPlan()).getJob(),
++         parent.getMenu().getPlan().getEntries(),
++         Config.SHOW_MISSING_ONLY_BY_DEFAULT.get()
+       );
+       this.addBackButton();
+       this.addToLeftToolbar(new ChangeButton(this::changeSetting, Icon.COG, ToolTipText.Setting));
+@@ -31,7 +34,7 @@
+    }
+ 
+    private void addBackButton() {
+-      Component label = ((CraftConfirmMenu)this.menu).getHost().getMainMenuIcon().getHoverName();
++      Component label = this.menu.getHost().getMainMenuIcon().getHoverName();
+       TabButton button = new TabButton(Icon.BACK, label, btn -> this.returnToParent());
+       this.widgets.add("back", button);
+    }
+@@ -41,8 +44,8 @@
+          this.craftingTreeWidget.isMissingOnly = !this.craftingTreeWidget.isMissingOnly;
+          this.craftingTreeWidget = new CraftingTreeWidget(
+             this,
+-            ((ICraftingPlanSummary)((CraftConfirmMenu)this.menu).getPlan()).getJob(),
+-            ((CraftConfirmMenu)this.menu).getPlan().getEntries(),
++            ((ICraftingPlanSummary)this.menu.getPlan()).getJob(),
++            this.menu.getPlan().getEntries(),
+             this.craftingTreeWidget.isMissingOnly
+          );
+       }
+@@ -52,32 +55,37 @@
+       this.switchToScreen(new SettingScreen(this));
+    }
+ 
+-   public void drawFG(GuiGraphics guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY) {
++   @Override
++   public void drawFG(GuiGraphicsExtractor guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY) {
+       super.drawFG(guiGraphics, offsetX, offsetY, mouseX, mouseY);
+       this.craftingTreeWidget.draw(guiGraphics, offsetX, offsetY, mouseX, mouseY);
+    }
+ 
++   @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+       this.craftingTreeWidget.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
+       return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
+    }
+ 
+-   public boolean mouseDragged(double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+-      this.craftingTreeWidget.mouseDragged(mouseX, mouseY, mouseButton, dragX, dragY);
+-      return super.mouseDragged(mouseX, mouseY, mouseButton, dragX, dragY);
++   @Override
++   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
++      this.craftingTreeWidget.mouseDragged(event, dragX, dragY);
++      return super.mouseDragged(event, dragX, dragY);
+    }
+ 
+-   public boolean mouseClicked(double xCoord, double yCoord, int btn) {
+-      this.craftingTreeWidget.mouseClicked(xCoord, yCoord, btn);
+-      return super.mouseClicked(xCoord, yCoord, btn);
++   @Override
++   public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
++      this.craftingTreeWidget.mouseClicked(event);
++      return super.mouseClicked(event, isDoubleClick);
+    }
+ 
+-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+-      if (keyCode == 256) {
+-         return super.keyPressed(keyCode, scanCode, modifiers);
++   @Override
++   public boolean keyPressed(KeyEvent event) {
++      if (event.key() == InputConstants.KEY_ESCAPE) {
++         return super.keyPressed(event);
+       }
+ 
+-      this.craftingTreeWidget.keyPressed(keyCode, scanCode, modifiers);
++      this.craftingTreeWidget.keyPressed(event);
+       return true;
+    }
+ }
+--- a/com\neuvillette\ae2ct\gui\CraftingTreeWidget.java
++++ b/com\neuvillette\ae2ct\gui\CraftingTreeWidget.java
+@@ -1,13 +1,13 @@
+ package com.neuvillette.ae2ct.gui;
+ 
+-import appeng.api.client.AEKeyRendering;
+ import appeng.api.stacks.AEFluidKey;
+ import appeng.api.stacks.AmountFormat;
+ import appeng.api.stacks.GenericStack;
++import appeng.client.api.AEKeyRendering;
+ import appeng.client.gui.AEBaseScreen;
+ import appeng.menu.AEBaseMenu;
+ import appeng.menu.me.crafting.CraftingPlanSummaryEntry;
+-import com.mojang.blaze3d.vertex.PoseStack;
++import com.mojang.blaze3d.platform.InputConstants;
+ import com.neuvillette.ae2ct.Config;
+ import com.neuvillette.ae2ct.api.CraftingTreeHelper;
+ import com.neuvillette.ae2ct.api.RecipeHelper;
+@@ -19,19 +19,23 @@
+ import java.util.concurrent.CompletableFuture;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.client.renderer.Rect2i;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.util.FastColor.ARGB32;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.ARGB;
+ import net.minecraft.world.entity.player.Player;
+ 
+ public class CraftingTreeWidget {
+-   private RecipeHelper data;
++   private static final Identifier ICON_TEX = Identifier.fromNamespaceAndPath("ae2ct", "icon.png");
++   private final RecipeHelper data;
+    protected final AEBaseScreen<?> screen;
+-   private CompletableFuture<CraftingTreeHelper.NodeManager> future = null;
+-   protected boolean isMissingOnly = false;
+-   private CraftingTreeHelper helper;
++   private final CompletableFuture<CraftingTreeHelper.NodeManager> future;
++   protected boolean isMissingOnly;
++   private final CraftingTreeHelper helper;
+    private int outputX = 20;
+    private int outputY = 30;
+    private int spacingX = 30;
+@@ -50,61 +54,55 @@
+       this.isMissingOnly = isMissingOnly;
+    }
+ 
+-   public void draw(GuiGraphics guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY) {
+-      int color = ARGB32.color(100, 114, 114, 114);
++   public void draw(GuiGraphicsExtractor guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY) {
+       Rect2i board = new Rect2i(this.screen.getGuiLeft() + 10, this.screen.getGuiTop() + 20, 330, 190);
+       guiGraphics.enableScissor(board.getX(), board.getY(), board.getX() + board.getWidth(), board.getY() + board.getHeight());
+-      GenericStack output = this.data.output;
+-      PoseStack poseStack = guiGraphics.pose();
+-      poseStack.pushPose();
++      var pose = guiGraphics.pose();
++      pose.pushMatrix();
+       CraftingTreeHelper.NodeManager nodeManager = null;
+ 
+       try {
+          if (this.future.isDone()) {
+             nodeManager = this.future.get();
+             this._nodeManager = nodeManager;
+-            if ((Boolean)Config.USE_COMPACT_TREE.get() != this.helper.now_mode) {
++            if (Config.USE_COMPACT_TREE.get() != this.helper.now_mode) {
+                this.helper.buildNodePosition(nodeManager.root, nodeManager);
+             }
+ 
+-            poseStack.scale(this.scroll, this.scroll, this.scroll);
++            pose.scale(this.scroll, this.scroll);
+             this.drawNode(guiGraphics, nodeManager.root);
+          }
+       } catch (Exception e) {
+          e.printStackTrace();
+       }
+ 
+-      poseStack.popPose();
++      pose.popMatrix();
+       guiGraphics.disableScissor();
+       Point p = this.getMousePoint(mouseX, mouseY);
+       if (nodeManager != null && nodeManager.map.containsKey(p) && nodeManager.map.get(p) != null) {
+          CraftingTreeHelper.Node node = nodeManager.map.get(p);
+          GenericStack stack = node.stack;
+-         int x = mouseX - this.screen.getGuiLeft() + 10;
+-         int y = mouseY - this.screen.getGuiTop() + 10;
+          List<Component> lines = AEKeyRendering.getTooltip(stack.what());
+          CraftingTreeHelper.AmountHelper a = node.amountHelper;
+          if (stack.what() == this.data.output.what()) {
+-            lines.add(ToolTipText.OutputAmount.text(new Object[]{stack.what().formatAmount(node.amount, AmountFormat.FULL)}));
++            lines.add(ToolTipText.OutputAmount.text(stack.what().formatAmount(node.amount, AmountFormat.FULL)));
+          } else if (node.subNodes != null && !node.subNodes.isEmpty()) {
+-            lines.add(ToolTipText.MiddenAmount.text(new Object[]{stack.what().formatAmount(node.amount, AmountFormat.FULL)}));
++            lines.add(ToolTipText.MiddenAmount.text(stack.what().formatAmount(node.amount, AmountFormat.FULL)));
+             lines.add(ToolTipText.Info.text());
+             if (a.storedAmount > 0L) {
+-               lines.add(ToolTipText.StoredAmount.text(new Object[]{stack.what().formatAmount(a.storedAmount, AmountFormat.FULL)}));
+-            }
+-
++               lines.add(ToolTipText.StoredAmount.text(stack.what().formatAmount(a.storedAmount, AmountFormat.FULL)));
++            }
+             if (a.craftAmount > 0L) {
+-               lines.add(ToolTipText.CraftingAmount.text(new Object[]{stack.what().formatAmount(a.craftAmount, AmountFormat.FULL)}));
++               lines.add(ToolTipText.CraftingAmount.text(stack.what().formatAmount(a.craftAmount, AmountFormat.FULL)));
+             }
+          } else {
+-            lines.add(ToolTipText.InputAmount.text(new Object[]{stack.what().formatAmount(node.amount, AmountFormat.FULL)}));
++            lines.add(ToolTipText.InputAmount.text(stack.what().formatAmount(node.amount, AmountFormat.FULL)));
+             lines.add(ToolTipText.Info.text());
+             if (a.storedAmount > 0L) {
+-               lines.add(ToolTipText.StoredAmount.text(new Object[]{stack.what().formatAmount(a.storedAmount, AmountFormat.FULL)}));
+-            }
+-
++               lines.add(ToolTipText.StoredAmount.text(stack.what().formatAmount(a.storedAmount, AmountFormat.FULL)));
++            }
+             if (a.missingAmount > 0L) {
+-               lines.add(ToolTipText.MissingAmount.text(new Object[]{stack.what().formatAmount(a.missingAmount, AmountFormat.FULL)}));
++               lines.add(ToolTipText.MissingAmount.text(stack.what().formatAmount(a.missingAmount, AmountFormat.FULL)));
+             }
+          }
+ 
+@@ -112,32 +110,30 @@
+       }
+    }
+ 
+-   private void drawNode(GuiGraphics guiGraphics, CraftingTreeHelper.Node node) {
++   private void drawNode(GuiGraphicsExtractor guiGraphics, CraftingTreeHelper.Node node) {
+       GenericStack stack = node.stack;
+-      int color = ARGB32.color(255, 0, 0, 0);
++      int color = ARGB.color(255, 0, 0, 0);
+       int x = node.point.x * this.spacingX + this.outputX;
+       int y = node.point.y * this.spacingY + this.outputY;
+       if (!(x * this.scroll > this.screen.getGuiLeft() + this.screen.width + 10) && !(y * this.scroll > this.screen.getGuiTop() + this.screen.height + 10)) {
+          if (node.subNodes != null && !node.subNodes.isEmpty()) {
+-            guiGraphics.vLine(x + this.stackLength, y + this.stackLength, y + this.stackLength + this.spacingY / 2, color);
+-         }
+-
+-         if (node.amountHelper.missingAmount <= 0L) {
+-            guiGraphics.blit(ResourceLocation.fromNamespaceAndPath("ae2ct", "icon.png"), x - 3, y - 3, 0, 0, 22, 22);
+-         } else {
+-            guiGraphics.blit(ResourceLocation.fromNamespaceAndPath("ae2ct", "icon.png"), x - 3, y - 3, 0, 22, 22, 22);
+-         }
++            guiGraphics.verticalLine(x + this.stackLength, y + this.stackLength, y + this.stackLength + this.spacingY / 2, color);
++         }
++
++         int vOffset = node.amountHelper.missingAmount <= 0L ? 0 : 22;
++         guiGraphics.blit(GuiPipeline.TEXTURED, ICON_TEX, x - 3, y - 3, 0, vOffset, 22, 22, 256, 256);
+ 
+          AEKeyRendering.drawInGui(Minecraft.getInstance(), guiGraphics, x, y, stack.what());
+-         PoseStack poseStack = guiGraphics.pose();
+-         poseStack.pushPose();
++         var pose = guiGraphics.pose();
++         pose.pushMatrix();
+          Font font = Minecraft.getInstance().font;
+-         int fontX = font.width(getDrawAmount(node));
++         String label = getDrawAmount(node);
++         int fontX = font.width(label);
+          int fontY = 9;
+          float scale = 0.4F;
+-         poseStack.scale(scale, scale, scale);
+-         guiGraphics.drawString(font, getDrawAmount(node), (x + 18 - fontX * scale) / scale, (y + 18 - fontY * scale) / scale, color, false);
+-         poseStack.popPose();
++         pose.scale(scale, scale);
++         guiGraphics.text(font, label, (int) ((x + 18 - fontX * scale) / scale), (int) ((y + 18 - fontY * scale) / scale), color, false);
++         pose.popMatrix();
+          if (node.subNodes != null && !node.subNodes.isEmpty()) {
+             Point last = new Point(0, 0);
+ 
+@@ -145,14 +141,14 @@
+                Point p = child.point;
+                int pX = p.x * this.spacingX + this.outputX;
+                int pY = p.y * this.spacingY + this.outputY;
+-               guiGraphics.vLine(pX + this.stackLength, y + this.stackLength + this.spacingY / 2, pY + this.stackLength, color);
++               guiGraphics.verticalLine(pX + this.stackLength, y + this.stackLength + this.spacingY / 2, pY + this.stackLength, color);
+                this.drawNode(guiGraphics, child);
+                if (last.x < p.x) {
+                   last = p;
+                }
+             }
+ 
+-            guiGraphics.hLine(x + this.stackLength, last.x * this.spacingX + this.outputX + this.stackLength, y + this.stackLength + this.spacingY / 2, color);
++            guiGraphics.horizontalLine(x + this.stackLength, last.x * this.spacingX + this.outputX + this.stackLength, y + this.stackLength + this.spacingY / 2, color);
+          }
+       }
+    }
+@@ -172,15 +168,15 @@
+    }
+ 
+    public static String getDrawAmount(CraftingTreeHelper.Node node) {
+-      Long amount = node.amount;
++      long amount = node.amount;
+       if (node.stack.what() instanceof AEFluidKey) {
+-         return amount >= 1000L ? formatNumber(amount.longValue() / 1000.0) + "B" : String.valueOf(amount);
++         return amount >= 1000L ? formatNumber(amount / 1000.0) + "B" : String.valueOf(amount);
+       } else if (amount >= 1000000000L) {
+-         return formatNumber(amount.longValue() / 1.0E9) + "G";
++         return formatNumber(amount / 1.0E9) + "G";
+       } else if (amount >= 1000000L) {
+-         return formatNumber(amount.longValue() / 1000000.0) + "M";
++         return formatNumber(amount / 1000000.0) + "M";
+       } else {
+-         return amount >= 1000L ? formatNumber(amount.longValue() / 1000.0) + "k" : String.valueOf(amount);
++         return amount >= 1000L ? formatNumber(amount / 1000.0) + "k" : String.valueOf(amount);
+       }
+    }
+ 
+@@ -197,24 +193,16 @@
+          return true;
+       }
+ 
+-      this.scroll += (float)(deltaY * 0.1);
+-      if (this.scroll <= 0.1F) {
+-         this.scroll = 0.1F;
+-      }
+-
+-      if (this.scroll >= 10.0F) {
+-         this.scroll = 10.0F;
+-      }
+-
++      this.scroll = Math.clamp(this.scroll + (float)(deltaY * 0.1), 0.1F, 10.0F);
+       return true;
+    }
+ 
+-   public boolean mouseDragged(double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+-      if (this.isMouseOutScreen(mouseX, mouseY)) {
++   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
++      if (this.isMouseOutScreen(event.x(), event.y())) {
+          return true;
+       }
+ 
+-      if (mouseButton == 1 || mouseButton == 0) {
++      if (event.isLeftMouse() || event.isRightMouse()) {
+          if (this.scroll <= 0.3F) {
+             this.outputX += (int)(dragX * 2.5);
+             this.outputY += (int)(dragY * 2.5);
+@@ -227,19 +215,15 @@
+       return true;
+    }
+ 
+-   public boolean mouseClicked(double xCoord, double yCoord, int btn) {
+-      if ((btn == 0 || btn == 1) && !this.isMouseOutScreen(xCoord, yCoord)) {
+-         Point p = this.getMousePoint(xCoord, yCoord);
++   public boolean mouseClicked(MouseButtonEvent event) {
++      if ((event.isLeftMouse() || event.isRightMouse()) && !this.isMouseOutScreen(event.x(), event.y())) {
++         Point p = this.getMousePoint(event.x(), event.y());
+          if (this._nodeManager != null && this._nodeManager.map.containsKey(p) && this._nodeManager.map.get(p) != null) {
+             CraftingTreeHelper.Node node = this._nodeManager.map.get(p);
+             GenericStack stack = node.stack;
+-            if (btn == 0) {
+-               Base.openRecipe(stack, true);
+-            } else {
+-               Base.openRecipe(stack, false);
+-            }
+-         }
+-      } else if (btn == 2) {
++            Base.openRecipe(stack, event.isLeftMouse());
++         }
++      } else if (event.isMiddleMouse()) {
+          this.scroll = 1.0F;
+          this.outputX = 20;
+          this.outputY = 30;
+@@ -291,50 +275,47 @@
+       }
+    }
+ 
+-   public void keyPressed(int keyCode, int scanCode, int modifiers) {
++   public void keyPressed(KeyEvent event) {
+       if (this.future.isDone()) {
+          try {
+             CraftingTreeHelper.NodeManager nodeManager = this.future.get();
+-            switch (keyCode) {
+-               case 262:
+-                  CraftingTreeHelper.Node p = this.getSelectedNode(nodeManager).parent;
+-                  if (p != null && this.selectedNodeIdx + 1 < p.subNodes.size()) {
++            switch (event.key()) {
++               case InputConstants.KEY_RIGHT -> {
++                  CraftingTreeHelper.Node pRight = this.getSelectedNode(nodeManager).parent;
++                  if (pRight != null && this.selectedNodeIdx + 1 < pRight.subNodes.size()) {
+                      this.selectedNodeIdx++;
+-                     this.selectedNode = p.subNodes.get(this.selectedNodeIdx);
++                     this.selectedNode = pRight.subNodes.get(this.selectedNodeIdx);
+                   }
+-
+                   this.updatePosition();
+-                  break;
+-               case 263:
+-                  CraftingTreeHelper.Node p = this.getSelectedNode(nodeManager).parent;
+-                  if (p != null && this.selectedNodeIdx > 0) {
++               }
++               case InputConstants.KEY_LEFT -> {
++                  CraftingTreeHelper.Node pLeft = this.getSelectedNode(nodeManager).parent;
++                  if (pLeft != null && this.selectedNodeIdx > 0) {
+                      this.selectedNodeIdx--;
+-                     this.selectedNode = p.subNodes.get(this.selectedNodeIdx);
++                     this.selectedNode = pLeft.subNodes.get(this.selectedNodeIdx);
+                   }
+-
+                   this.updatePosition();
+-                  break;
+-               case 264:
++               }
++               case InputConstants.KEY_DOWN -> {
+                   CraftingTreeHelper.Node node = this.getSelectedNode(nodeManager);
+                   if (!node.subNodes.isEmpty()) {
+                      this.selectedNode = node.subNodes.get(0);
+                      this.selectedNodeIdx = 0;
+                   }
+-
+                   this.updatePosition();
+-                  break;
+-               case 265:
+-                  CraftingTreeHelper.Node p = this.getSelectedNode(nodeManager).parent;
+-                  if (p != null) {
+-                     this.selectedNode = p;
++               }
++               case InputConstants.KEY_UP -> {
++                  CraftingTreeHelper.Node pUp = this.getSelectedNode(nodeManager).parent;
++                  if (pUp != null) {
++                     this.selectedNode = pUp;
+                      if (this.selectedNode.parent != null) {
+                         this.selectedNodeIdx = this.selectedNode.parent.subNodes.indexOf(this.selectedNode);
+                      }
+                   }
+-
+                   this.updatePosition();
+-            }
+-         } catch (Exception var6) {
++               }
++            }
++         } catch (Exception ignored) {
+          }
+       }
+    }
+--- a/com\neuvillette\ae2ct\gui\SettingScreen.java
++++ b/com\neuvillette\ae2ct\gui\SettingScreen.java
+@@ -1,14 +1,12 @@
+ package com.neuvillette.ae2ct.gui;
+ 
+ import appeng.client.gui.AESubScreen;
+-import appeng.client.gui.Icon;
+ import appeng.client.gui.widgets.AECheckbox;
+ import appeng.client.gui.widgets.TabButton;
+ import appeng.menu.me.crafting.CraftConfirmMenu;
++import appeng.util.Icon;
+ import com.neuvillette.ae2ct.Config;
+ import com.neuvillette.ae2ct.api.ToolTipText;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.entity.ItemRenderer;
+ import net.minecraft.network.chat.MutableComponent;
+ 
+ public class SettingScreen extends AESubScreen<CraftConfirmMenu, CraftingTreeScreen> {
+@@ -29,15 +27,14 @@
+    private void addBackButton() {
+       Icon icon = Icon.CRAFT_HAMMER;
+       MutableComponent label = ToolTipText.ShowTree.text();
+-      ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
+       TabButton button = new TabButton(icon, label, btn -> this.returnToParent());
+       this.widgets.add("back", button);
+    }
+ 
+    private void updateState() {
+-      this.useCompactTreeCheckbox.setSelected((Boolean)Config.USE_COMPACT_TREE.get());
+-      this.screenShotShowCountCheckbox.setSelected((Boolean)Config.SCREENSHOT_SHOW_COUNT.get());
+-      this.showMissingOnlyByDefaultCheckbox.setSelected((Boolean)Config.SHOW_MISSING_ONLY_BY_DEFAULT.get());
++      this.useCompactTreeCheckbox.setSelected(Config.USE_COMPACT_TREE.get());
++      this.screenShotShowCountCheckbox.setSelected(Config.SCREENSHOT_SHOW_COUNT.get());
++      this.showMissingOnlyByDefaultCheckbox.setSelected(Config.SHOW_MISSING_ONLY_BY_DEFAULT.get());
+    }
+ 
+    private void save() {
+--- a/com\neuvillette\ae2ct\mixin\Ae2CraftConfirmScreen.java
++++ b/com\neuvillette\ae2ct\mixin\Ae2CraftConfirmScreen.java
+@@ -1,10 +1,10 @@
+ package com.neuvillette.ae2ct.mixin;
+ 
+ import appeng.client.gui.AEBaseScreen;
+-import appeng.client.gui.Icon;
+ import appeng.client.gui.me.crafting.CraftConfirmScreen;
+ import appeng.client.gui.style.ScreenStyle;
+ import appeng.menu.me.crafting.CraftConfirmMenu;
++import appeng.util.Icon;
+ import com.neuvillette.ae2ct.api.ToolTipText;
+ import com.neuvillette.ae2ct.gui.ChangeButton;
+ import com.neuvillette.ae2ct.gui.CraftingTreeScreen;
+@@ -16,7 +16,7 @@
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ @Mixin(CraftConfirmScreen.class)
+-public class Ae2CraftConfirmScreen extends AEBaseScreen<CraftConfirmMenu> {
++public abstract class Ae2CraftConfirmScreen extends AEBaseScreen<CraftConfirmMenu> {
+    public Ae2CraftConfirmScreen(CraftConfirmMenu menu, Inventory playerInventory, Component title, ScreenStyle style) {
+       super(menu, playerInventory, title, style);
+    }
+@@ -24,9 +24,9 @@
+    @Inject(at = @At("RETURN"), method = "<init>")
+    private void CraftConfirmScreenInit(CraftConfirmMenu menu, Inventory playerInventory, Component title, ScreenStyle style, CallbackInfo info) {
+       this.addToLeftToolbar(new ChangeButton(() -> {
+-         CraftConfirmScreen parent = (CraftConfirmScreen)this;
+-         if (((CraftConfirmMenu)parent.getMenu()).getPlan() == null) {
+-            ((CraftConfirmMenu)parent.getMenu()).getPlayer().sendSystemMessage(Component.translatable("ae2ct.openscreen.plannull"));
++         CraftConfirmScreen parent = (CraftConfirmScreen)(Object)this;
++         if (parent.getMenu().getPlan() == null) {
++            parent.getMenu().getPlayer().sendSystemMessage(Component.translatable("ae2ct.openscreen.plannull"));
+          } else {
+             this.switchToScreen(new CraftingTreeScreen(parent));
+          }

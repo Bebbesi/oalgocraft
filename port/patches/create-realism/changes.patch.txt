@@ -1,0 +1,2539 @@
+--- a/src/main/java/net/Realism/RealismClientSetup.java
++++ b/src/main/java/net/Realism/RealismClientSetup.java
+@@ -1,11 +1,9 @@
+ package net.Realism;
+ 
++import com.mojang.blaze3d.platform.InputConstants;
+ import com.simibubi.create.content.trains.entity.Carriage;
+ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+ import de.mrjulsen.mcdragonlib.client.gui.widgets.base.DLWindow;
+-import dev.architectury.event.events.client.ClientPlayerEvent;
+-import dev.architectury.event.events.client.ClientTickEvent;
+-import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
+ import net.Realism.Interfaces.ITrainInterface;
+ import net.Realism.config.RealismConfig;
+ import net.Realism.gui.ETCSGui;
+@@ -13,7 +11,14 @@
+ import net.Realism.trains.etcs.ETCSMessages;
+ import net.minecraft.client.KeyMapping;
+ import net.minecraft.client.Minecraft;
+-import org.lwjgl.glfw.GLFW;
++import net.minecraft.network.FriendlyByteBuf;
++import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++import net.neoforged.bus.api.IEventBus;
++import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
++import net.neoforged.neoforge.client.event.ClientTickEvent;
++import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
++import net.neoforged.neoforge.common.NeoForge;
+ 
+ /**
+  * Client-only setup: registers the ETCS display key mapping and opens the focused cab screen
+@@ -22,29 +27,41 @@
+  */
+ public final class RealismClientSetup {
+ 
++    public static final KeyMapping.Category REALISM_CATEGORY = KeyMapping.Category.register(RealismMod.id("realism"));
++
+     public static final KeyMapping OPEN_ETCS_SCREEN = new KeyMapping(
+-            "key.realism.etcs_screen", GLFW.GLFW_KEY_V, "key.categories.realism");
++            "key.realism.etcs_screen", InputConstants.KEY_V, REALISM_CATEGORY);
+ 
+     private static boolean registered = false;
+ 
+     private RealismClientSetup() {}
+ 
+-    public static void register() {
++    public static void register(IEventBus modEventBus) {
+         if (registered) return;
+         registered = true;
+ 
+-        KeyMappingRegistry.register(OPEN_ETCS_SCREEN);
+-        ClientTickEvent.CLIENT_POST.register(RealismClientSetup::onClientTick);
+-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
+-            if (player != null) RouteGuidanceManager.clearClient(player.getUUID());
++        modEventBus.addListener((RegisterKeyMappingsEvent event) -> event.register(OPEN_ETCS_SCREEN));
++        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> onClientTick(Minecraft.getInstance()));
++        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
++            if (event.getPlayer() != null) {
++                RouteGuidanceManager.clearClient(event.getPlayer().getUUID());
++            }
+             ETCSGui.forceClose();
+             ETCSMessages.endDrive();
+         });
+     }
+ 
++    public static void handleClientPacket(FriendlyByteBuf buf) {
++        RNetworking.handleInternal(buf, Minecraft.getInstance());
++    }
++
++    public static void sendPacketToServer(CustomPacketPayload payload) {
++        ClientPacketDistributor.sendToServer(payload);
++    }
++
+     private static void onClientTick(Minecraft mc) {
+         while (OPEN_ETCS_SCREEN.consumeClick()) {
+-            if (mc.player == null || mc.screen != null) continue;
++            if (mc.player == null || mc.gui.screen() != null) continue;
+             if (!(mc.player.getVehicle() instanceof CarriageContraptionEntity cce)) continue;
+             if (!mc.player.getUUID().equals(cce.getControllingPlayer().orElse(null))) continue;
+ 
+--- a/src/main/java/net/Realism/RealismExpectPlatform.java
++++ b/src/main/java/net/Realism/RealismExpectPlatform.java
+@@ -1,26 +1,21 @@
+ package net.Realism;
+ 
+-
+-import dev.architectury.injectables.annotations.ExpectPlatform;
++import net.Realism.neoforge.RealismExpectPlatformImpl;
+ 
+ public class RealismExpectPlatform {
+-    @ExpectPlatform
+     public static String platformName() {
+-        throw new AssertionError();
++        return RealismExpectPlatformImpl.platformName();
+     }
+ 
+-    @ExpectPlatform
+     public static boolean isForge() {
+-        throw new AssertionError();
++        return RealismExpectPlatformImpl.isForge();
+     }
+ 
+-    @ExpectPlatform
+     public static boolean isModLoaded(String id) {
+-        throw new AssertionError();
++        return RealismExpectPlatformImpl.isModLoaded(id);
+     }
+ 
+-    @ExpectPlatform
+     public static void saveClientConfig() {
+-        throw new AssertionError();
++        RealismExpectPlatformImpl.saveClientConfig();
+     }
+ }
+--- a/src/main/java/net/Realism/RealismMod.java
++++ b/src/main/java/net/Realism/RealismMod.java
+@@ -1,8 +1,7 @@
+ package net.Realism;
+ 
+-
+ import com.simibubi.create.foundation.data.CreateRegistrate;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -13,7 +12,6 @@
+     public static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MOD_ID);
+ 
+     public static void init() {
+-        RealismSounds.SOUND_EVENTS.register();
+     }
+ 
+     public static void commonSetup() {
+@@ -21,17 +19,7 @@
+         RExtras.Schedule.register();
+     }
+ 
+-    /** Client-only setup. Must only be invoked on the physical client. */
+-    public static void clientSetup() {
+-        RealismClientSetup.register();
+-    }
+-
+-
+-
+-
+-    public static ResourceLocation id(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier id(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ }
+-
+-
+--- a/src/main/java/net/Realism/RealismSounds.java
++++ b/src/main/java/net/Realism/RealismSounds.java
+@@ -1,21 +1,19 @@
+ package net.Realism;
+ 
+-import dev.architectury.registry.registries.DeferredRegister;
+-import dev.architectury.registry.registries.RegistrySupplier;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.sounds.SoundEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+ import static net.Realism.RealismMod.MOD_ID;
+ 
+ public class RealismSounds {
+-    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(MOD_ID, Registries.SOUND_EVENT);
++    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MOD_ID);
+ 
+-    public static final RegistrySupplier<SoundEvent> ETCS_BEEP = registerSoundEvents("info");
+-    public static final RegistrySupplier<SoundEvent> ETCS_WARNING = registerSoundEvents("warning");
++    public static final DeferredHolder<SoundEvent, SoundEvent> ETCS_BEEP = registerSoundEvents("info");
++    public static final DeferredHolder<SoundEvent, SoundEvent> ETCS_WARNING = registerSoundEvents("warning");
+ 
+-
+-    private static RegistrySupplier<SoundEvent> registerSoundEvents(String name) {
+-        return SOUND_EVENTS.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, name), () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MOD_ID, name)));
++    private static DeferredHolder<SoundEvent, SoundEvent> registerSoundEvents(String name) {
++        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(RealismMod.id(name)));
+     }
+-}+}
+--- a/src/main/java/net/Realism/RExtras.java
++++ b/src/main/java/net/Realism/RExtras.java
+@@ -3,7 +3,7 @@
+ import com.simibubi.create.content.trains.schedule.condition.ScheduleWaitCondition;
+ import com.simibubi.create.content.trains.schedule.destination.ScheduleInstruction;
+ import net.Realism.trains.schedule.TimeOfDayRealistic;
+-import net.createmod.catnip.data.Pair;
++import net.createmod.catnip.api.data.Pair;
+ 
+ import java.util.function.Supplier;
+ 
+--- a/src/main/java/net/Realism/RNetworking.java
++++ b/src/main/java/net/Realism/RNetworking.java
+@@ -1,9 +1,9 @@
+ package net.Realism;
+ 
+ import com.simibubi.create.Create;
+-import dev.architectury.injectables.annotations.ExpectPlatform;
+ import io.netty.buffer.Unpooled;
+ import net.Realism.Interfaces.ITrainInterface;
++import net.Realism.neoforge.RNetworkingImpl;
+ import net.Realism.network.*;
+ import net.Realism.util.C2SPacket;
+ import net.Realism.util.S2CPacket;
+@@ -103,14 +103,16 @@
+     public static void handleInternal(FriendlyByteBuf buf, ServerPlayer player) {
+         int packetId = buf.readVarInt();
+         C2SPacket packet = c2sReaders.get(packetId).apply(buf);
+-        player.server.execute(() ->
+-                packet.handle(player)
+-        );
++        MinecraftServer server = player.level().getServer();
++        if (server != null) {
++            server.execute(() -> packet.handle(player));
++        }
+     }
+ 
+     public static void onPlayerJoin(ServerPlayer player) {
+         sendToPlayer(new CheckVersionS2CPacket(RNetworking.VERSION), player);
+-        MinecraftServer server = player.server;
++        MinecraftServer server = player.level().getServer();
++        if (server == null) return;
+         server.getAllLevels().forEach((level) -> {
+         Create.RAILWAYS.sided(level).trains.forEach((uuid, train) -> {
+             if (train == null) return;
+@@ -121,24 +123,20 @@
+         });
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends S2CPacket> void sendToAll(T message) {
+-        throw new AssertionError();
++        RNetworkingImpl.sendToAll(message);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends S2CPacket> void sendToNear(T message, Vec3 pos, int range, ResourceKey<Level> dimension) {
+-        throw new AssertionError();
++        RNetworkingImpl.sendToNear(message, pos, range, dimension);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends S2CPacket> void sendToPlayer(T message, ServerPlayer player) {
+-        throw new AssertionError();
++        RNetworkingImpl.sendToPlayer(message, player);
+     }
+ 
+-    @ExpectPlatform
+     public static <T extends C2SPacket> void sendToServer(T message) {
+-        throw new AssertionError();
++        RNetworkingImpl.sendToServer(message);
+     }
+ 
+     public static void register() {
+--- a/src/main/java/net/Realism/compat/TramwaysCompat.java
++++ b/src/main/java/net/Realism/compat/TramwaysCompat.java
+@@ -1,127 +1,111 @@
+ package net.Realism.compat;
+ 
+ import com.simibubi.create.content.trains.entity.Train;
+-import net.Realism.Interfaces.ITramSignPoint;
++import com.simibubi.create.content.trains.graph.TrackNode;
+ import net.Realism.RealismExpectPlatform;
+ import net.Realism.RealismMod;
+-import net.Realism.mixin.mixinaccesors.TramSignDataAccessor;
+ import net.Realism.trains.SignalFinder;
+ import net.Realism.trains.etcs.ETCS;
+-import net.createmod.catnip.data.Couple;
++import net.createmod.catnip.api.data.Couple;
+ import net.minecraft.nbt.CompoundTag;
+-import purplecreate.tramways.content.signs.TramSignPoint;
+-import purplecreate.tramways.content.signs.demands.SignDemand;
+-import purplecreate.tramways.content.signs.demands.TemporaryEndSignDemand;
+-import purplecreate.tramways.content.signs.demands.TemporarySpeedSignDemand;
+ 
++import java.lang.reflect.Field;
++import java.lang.reflect.Method;
+ import java.util.*;
+ 
++/**
++ * Optional runtime compatibility with Create Tramways.
++ * Uses pure reflection so Tramways is not required at compile time or runtime.
++ */
+ public class TramwaysCompat {
+     private static final boolean tramwaysLoaded = RealismExpectPlatform.isModLoaded("tramways");
+ 
++    private static Class<?> tramSignPointClass;
++    private static Class<?> tramSignDataClass;
++    private static Class<?> tempSpeedDemandClass;
++    private static Class<?> tempEndDemandClass;
++    private static Method isPrimaryMethod;
++    private static Field sidesField;
++    private static Field demandField;
++    private static Field demandExtraField;
++    private static boolean reflectionInit = false;
+ 
+-    public static List<ETCS.SpeedLimit> processTramSigns(SignalFinder.SignalScanResult s, double Mspeed, Train train) {
+-
++    private static synchronized void initReflection() {
++        if (reflectionInit) return;
++        reflectionInit = true;
++        if (!tramwaysLoaded) return;
+         try {
+-            // All Tramways-specific code moved here
+-            // This is only accessed through reflection when the mod is loaded
+-            return TramwaysCompat.processTramSignsImpl(s,Mspeed,train);
+-        } catch (Throwable e) {
+-            RealismMod.LOGGER.error("Failed to process tram signs", e);
+-            return new ArrayList<>();
++            tramSignPointClass = Class.forName("purplecreate.tramways.content.signs.TramSignPoint");
++            tramSignDataClass = Class.forName("purplecreate.tramways.content.signs.TramSignPoint$SignData");
++            tempSpeedDemandClass = Class.forName("purplecreate.tramways.content.signs.demands.TemporarySpeedSignDemand");
++            tempEndDemandClass = Class.forName("purplecreate.tramways.content.signs.demands.TemporaryEndSignDemand");
++            isPrimaryMethod = tramSignPointClass.getMethod("isPrimary", TrackNode.class);
++            sidesField = tramSignPointClass.getDeclaredField("sides");
++            sidesField.setAccessible(true);
++            demandField = tramSignDataClass.getDeclaredField("demand");
++            demandField.setAccessible(true);
++            demandExtraField = tramSignDataClass.getDeclaredField("demandExtra");
++            demandExtraField.setAccessible(true);
++        } catch (Throwable t) {
++            RealismMod.LOGGER.error("Failed to initialize Tramways reflection compat", t);
++            tramSignPointClass = null;
+         }
+     }
+ 
+-    // Static initialization ensures this only runs if Tramways exists
++    public static List<ETCS.SpeedLimit> processTramSigns(SignalFinder.SignalScanResult s, double maxSpeed, Train train) {
++        if (!tramwaysLoaded) return new ArrayList<>();
++        initReflection();
++        if (tramSignPointClass == null) return new ArrayList<>();
+ 
+-    public static List<ETCS.SpeedLimit> processTramSignsImpl(SignalFinder.SignalScanResult s, double maxSpeed,Train train) {
+         List<ETCS.SpeedLimit> cachedSpeedLimits = new ArrayList<>();
+         try {
+-
+-            cachedSpeedLimits = new ArrayList<>();
+             boolean first = true;
+-            int LastLimit = 300;
++            int lastLimit = 300;
+             for (SignalFinder.TramSignInfo sign : s.getTramSigns()) {
+                 if (sign == null || sign.getSign() == null) continue;
+-                Couple<Set<TramSignPoint.SignData>> sides = null;
+-                if (sign.getSign() instanceof ITramSignPoint) {
+-                    sides = ((ITramSignPoint)sign.getSign()).getSides();
+-                } else {
+-                    // Use reflection as a fallback
+-                    try {
+-                        java.lang.reflect.Field sidesField = TramSignPoint.class.getDeclaredField("sides");
+-                        sidesField.setAccessible(true);
+-                        sides = (Couple<Set<TramSignPoint.SignData>>) sidesField.get(sign.getSign());
+-                    } catch (Exception e) {
+-                        RealismMod.LOGGER.error("Error accessing sides field: " + e.getMessage());
++                @SuppressWarnings("unchecked")
++                Couple<Set<Object>> sides = (Couple<Set<Object>>) sidesField.get(sign.getSign());
++                if (sides == null || sides.get(sign.getPrimary()) == null) continue;
++
++                for (Object signD : new HashSet<>(sides.get(sign.getPrimary()))) {
++                    if (signD == null) continue;
++                    Object demand = demandField.get(signD);
++                    CompoundTag tag = (CompoundTag) demandExtraField.get(signD);
++
++                    if (tag != null && tag.contains("Throttle")) {
++                        double signSpeedLimit = (tag.getIntOr("Throttle", 0) / 100.0) * maxSpeed;
++                        cachedSpeedLimits.add(new ETCS.SpeedLimit(sign.getDistance(), signSpeedLimit));
++                        if (tempSpeedDemandClass != null && tempSpeedDemandClass.isInstance(demand) && !first) {
++                            lastLimit = (int) cachedSpeedLimits.get(cachedSpeedLimits.size() - 2).speedLimit();
++                        } else if (tempSpeedDemandClass != null && tempSpeedDemandClass.isInstance(demand)) {
++                            double speed = train.maxSpeed() * 20;
++                            lastLimit = (int) (train.throttle * speed * 3.6);
++                        }
++                        first = false;
+                     }
+-                }
+-
+-                if (sides == null) continue;
+-                CompoundTag tag = null;
+-                SignDemand demand = null;
+-
+-                //noinspection ReassignedVariable
+-                if (sides.get(sign.getPrimary()) == null) continue;
+-                for (TramSignPoint.SignData signD : new HashSet<>(sides.get(sign.getPrimary()))) {
+-                    if (signD == null) continue;
+-                    if (!(signD instanceof TramSignDataAccessor accessor)) {
++                    if (tempEndDemandClass != null && tempEndDemandClass.isInstance(demand) && !first) {
++                        cachedSpeedLimits.add(new ETCS.SpeedLimit(sign.getDistance(), lastLimit));
++                    } else if (tempEndDemandClass != null && tempEndDemandClass.isInstance(demand) && first) {
++                        double tempSpeedLimit = 300.0;
+                         try {
+-                            java.lang.reflect.Field demandFieldExtra = TramSignPoint.SignData.class.getDeclaredField("demandExtra");
+-                            java.lang.reflect.Field demandField = TramSignPoint.SignData.class.getDeclaredField("demand");
+-                            demandFieldExtra.setAccessible(true);
+-                            demandField.setAccessible(true);
+-                            tag = (CompoundTag) demandFieldExtra.get(signD);
+-                            demand = (SignDemand) demandField.get(signD);
+-
+-                        } catch (Exception e) {
+-                            RealismMod.LOGGER.error("Error accessing DemandExtra field: " + e.getMessage());
+-                        }
+-                    } else {
+-
+-
+-                        demand = accessor.getDemand();
+-                        if (demand == null) continue;
+-
+-                        tag = accessor.getDemandExtra();
+-                    }
+-                    if (tag != null && tag.contains("Throttle")) {
+-                        double signSpeedLimit = tag.getInt("Throttle");
+-                        signSpeedLimit = (signSpeedLimit / 100) * maxSpeed;
+-                        cachedSpeedLimits.add(new ETCS.SpeedLimit(sign.getDistance(), signSpeedLimit));
+-                        if (demand instanceof TemporarySpeedSignDemand && !first) {
+-                            LastLimit = (int) cachedSpeedLimits.get(cachedSpeedLimits.size()-2).speedLimit();
+-                        } else if (demand instanceof TemporarySpeedSignDemand) {
+-//
+-                            double speed = train.maxSpeed()*20;
+-                            LastLimit = (int) (train.throttle*speed*3.6);
+-                        }
+-                        first= false;}
+-                    if (demand instanceof TemporaryEndSignDemand && !first) {
+-                        cachedSpeedLimits.add(new ETCS.SpeedLimit(sign.getDistance(), LastLimit));}
+-                    else if (demand instanceof TemporaryEndSignDemand && first) {
+-                       double tempSpeedLimit = 300.0;
+-                        try {
+-                            java.lang.reflect.Field tempSPeedLimitField = findField(train.getClass(), "tramways$storedPermanent");
+-                            if (tempSPeedLimitField != null) {
+-                                tempSPeedLimitField.setAccessible(true);
+-                                Object storedPermanent = tempSPeedLimitField.get(train);
+-                                // The field is a boxed Double and is null until Tramways sets it
++                            Field tempSpeedLimitField = findField(train.getClass(), "tramways$storedPermanent");
++                            if (tempSpeedLimitField != null) {
++                                tempSpeedLimitField.setAccessible(true);
++                                Object storedPermanent = tempSpeedLimitField.get(train);
+                                 if (storedPermanent instanceof Number number) {
+                                     tempSpeedLimit = number.doubleValue();
+                                 }
+                             }
++                        } catch (Exception e) {
++                            RealismMod.LOGGER.error("Error accessing tempSpeedLimit field: {}", e.getMessage());
+                         }
+-                        catch (Exception e) {
+-                            RealismMod.LOGGER.error("Error accessing tempSpeedLimit field: " + e.getMessage());
+-                        }
+-                        cachedSpeedLimits.add(new ETCS.SpeedLimit(sign.getDistance(),tempSpeedLimit*3.6*train.maxSpeed()*20));
++                        cachedSpeedLimits.add(new ETCS.SpeedLimit(sign.getDistance(), tempSpeedLimit * 3.6 * train.maxSpeed() * 20));
+                     }
+                     first = false;
+                 }
+             }
+-        } catch (Exception e) {
+-            RealismMod.LOGGER.error("Error processing tram signs: " + e.getMessage(), e);
++        } catch (Throwable e) {
++            RealismMod.LOGGER.error("Error processing tram signs", e);
+         }
+         return cachedSpeedLimits;
+     }
+@@ -130,12 +114,11 @@
+         return tramwaysLoaded;
+     }
+ 
+-    private static java.lang.reflect.Field findField(Class<?> type, String name) {
++    private static Field findField(Class<?> type, String name) {
+         for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+             try {
+                 return current.getDeclaredField(name);
+             } catch (NoSuchFieldException ignored) {
+-                // keep walking up the hierarchy
+             }
+         }
+         return null;
+@@ -143,44 +126,23 @@
+ 
+     public static Object createTramSignInfo(UUID signId, double distance, Object signType, boolean primary) {
+         if (!tramwaysLoaded) return null;
+-        try {
+-            return TramwaysCompatImpl.createTramSignInfo(signId, distance, signType, primary);
+-        } catch (Exception e) {
+-            return null;
+-        }
++        return new SignalFinder.TramSignInfo(signId, distance, signType, primary);
+     }
+ 
+     public static boolean isTramSignPoint(Object obj) {
+-        if (!tramwaysLoaded) return false;
++        if (!tramwaysLoaded || obj == null) return false;
++        initReflection();
++        return tramSignPointClass != null && tramSignPointClass.isInstance(obj);
++    }
++
++    public static boolean isPrimary(Object tramSign, Object node) {
++        if (!tramwaysLoaded || tramSign == null || !(node instanceof TrackNode trackNode)) return false;
++        initReflection();
++        if (isPrimaryMethod == null) return false;
+         try {
+-            return TramwaysCompatImpl.isTramSignPoint(obj);
+-        } catch (Exception e) {
++            return (boolean) isPrimaryMethod.invoke(tramSign, trackNode);
++        } catch (Throwable t) {
+             return false;
+         }
+     }
+-
+-    public static boolean isPrimary(Object tramSign, Object node) {
+-        if (!tramwaysLoaded) return false;
+-        try {
+-            return TramwaysCompatImpl.isPrimary(tramSign, node);
+-        } catch (Exception e) {
+-            return false;
+-        }
+-    }
+-
+-    // Only loaded if Tramways exists
+-    private static class TramwaysCompatImpl {
+-        static Object createTramSignInfo(UUID signId, double distance, Object signType, boolean primary) {
+-            return new net.Realism.trains.SignalFinder.TramSignInfo(
+-                    signId, distance, signType, primary);
+-        }
+-
+-        static boolean isTramSignPoint(Object obj) {
+-            return obj instanceof purplecreate.tramways.content.signs.TramSignPoint;
+-        }
+-
+-        static boolean isPrimary(Object tramSign, Object node) {
+-            return ((purplecreate.tramways.content.signs.TramSignPoint)tramSign).isPrimary((com.simibubi.create.content.trains.graph.TrackNode)node);
+-        }
+-    }
+-}+}
+--- a/src/main/java/net/Realism/config/RealismConfig.java
++++ b/src/main/java/net/Realism/config/RealismConfig.java
+@@ -90,7 +90,7 @@
+     // NOTE: CLIENT_SPEC is only registered on the physical client. Reading any CLIENT
+     // value from code that can also run on a dedicated server throws
+     // "Cannot get config value before config is loaded" - keep such reads on the
+-    // logical client (render path, or behind a level.isClientSide check).
++    // logical client (render path, or behind a level.isClientSide() check).
+ 
+     static {
+         ModConfigSpec.Builder commonBuilder = new ModConfigSpec.Builder();
+--- a/src/main/java/net/Realism/datagen/GenLang.java
++++ b/src/main/java/net/Realism/datagen/GenLang.java
+@@ -3,17 +3,11 @@
+ import com.google.gson.JsonElement;
+ import com.simibubi.create.foundation.utility.FilesHelper;
+ import com.tterrag.registrate.providers.RegistrateLangProvider;
+-import net.Realism.RealismMod;
+-import net.createmod.ponder.foundation.PonderIndex;
+-import purplecreate.tramways.TPonders;
+ 
+ import java.util.Map;
+ 
+ public class GenLang {
+   public static void generator(RegistrateLangProvider provider) {
+-    PonderIndex.addPlugin(new TPonders());
+-    PonderIndex.getLangAccess().provideLang(RealismMod.MOD_ID, provider::add);
+-
+     JsonElement elem = FilesHelper.loadJsonResource("assets/realism/lang/defaults.json");
+ 
+     if (elem == null) {
+--- a/src/main/java/net/Realism/gui/ETCSGui.java
++++ b/src/main/java/net/Realism/gui/ETCSGui.java
+@@ -20,10 +20,8 @@
+ import net.Realism.trains.etcs.ETCSMessages;
+ import net.Realism.trains.etcs.ETCSsounds;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.network.chat.Component;
+-import org.lwjgl.glfw.GLFW;
+-
+ import java.util.ArrayList;
+ import java.util.HashSet;
+ import java.util.List;
+@@ -96,7 +94,7 @@
+     }
+ 
+     private static boolean isEscapeDown() {
+-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_KEY_ESCAPE);
++        return InputConstants.isKeyDown(InputConstants.KEY_ESCAPE);
+     }
+ 
+     public ETCSGui(DLWindowManager manager, ITrainInterface rtrain) {
+@@ -138,7 +136,7 @@
+             if (etcs != null && etcs.isRouteSettingsOpen()) {
+                 // The station list owns the keyboard: type to filter, backspace to erase.
+                 if (etcs.isRouteStationListOpen()) {
+-                    if (e.keyCode() == GLFW.GLFW_KEY_BACKSPACE) {
++                    if (e.keyCode() == InputConstants.KEY_BACKSPACE) {
+                         etcs.routeSettingsBackspace();
+                         return true;
+                     }
+@@ -150,13 +148,13 @@
+                 return false;
+             }
+             long now = System.currentTimeMillis();
+-            if (e.keyCode() == GLFW.GLFW_KEY_EQUAL || e.keyCode() == GLFW.GLFW_KEY_KP_ADD) {
++            if (e.keyCode() == InputConstants.KEY_EQUALS || e.keyCode() == InputConstants.KEY_ADD) {
+                 if (now - lastZoomKeyTime >= ZOOM_KEY_COOLDOWN_MS) {
+                     lastZoomKeyTime = now;
+                     zoom(true);
+                 }
+                 return true;
+-            } else if (e.keyCode() == GLFW.GLFW_KEY_MINUS || e.keyCode() == GLFW.GLFW_KEY_KP_SUBTRACT) {
++            } else if (e.keyCode() == InputConstants.KEY_MINUS) {
+                 if (now - lastZoomKeyTime >= ZOOM_KEY_COOLDOWN_MS) {
+                     lastZoomKeyTime = now;
+                     zoom(false);
+@@ -259,7 +257,7 @@
+ 
+     /** Accepts once per physical Enter press; GLFW repeat events only consume the key. */
+     private boolean acceptEnterKey(int keyCode) {
+-        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) return false;
++        if (keyCode != InputConstants.KEY_RETURN && keyCode != InputConstants.KEY_NUMPADENTER) return false;
+         if (heldEnterKeys.add(keyCode)) menuAccept();
+         return true;
+     }
+@@ -407,11 +405,11 @@
+             if (etcs == null) {
+                 return;
+             }
+-            GuiGraphics g = graphics.graphics();
+-            g.pose().pushPose();
++            GuiGraphicsExtractor g = graphics.graphics();
++            g.pose().pushMatrix();
+             GuiUtils.fill(graphics, 0, 0, width(), height(), DLColor.fromInt(GLASS_EDGE));
+             etcs.renderFocused(g, 0, 0, focusedScale);
+-            g.pose().popPose();
++            g.pose().popMatrix();
+         }
+ 
+         @Override
+--- a/src/main/java/net/Realism/gui/RealismScreens.java
++++ b/src/main/java/net/Realism/gui/RealismScreens.java
+@@ -1,17 +1,18 @@
+ package net.Realism.gui;
+-
+ 
+ import de.mrjulsen.mcdragonlib.client.gui.widgets.base.DLScreen;
+ import de.mrjulsen.mcdragonlib.client.gui.widgets.base.DLWindowManager;
+ import de.mrjulsen.mcdragonlib.client.gui.widgets.base.WindowBuilder;
+ import net.Realism.Interfaces.IRealismScreens;
+ import net.Realism.Interfaces.ITrainInterface;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.Screen;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+ 
+ public class RealismScreens extends Screen implements IRealismScreens {
+-    private DLScreen wrapper;
++    private DLScreen<?> wrapper;
+ 
+     public RealismScreens() {
+         super(Component.translatable("realism.screen.title"));
+@@ -19,37 +20,32 @@
+ 
+     @Override
+     public void init(ITrainInterface Rtrain) {
+-        // Create a WindowBuilder that constructs your main window
+         WindowBuilder<TrainSettingsGui> builder = (manager) -> new TrainSettingsGui(manager, Rtrain);
+-
+-        // DLScreen creates and manages the DLWindowManager internally
+-        wrapper = new DLScreen(
+-                null,
+-                builder
+-        );
++        wrapper = new DLScreen<>(builder);
+     }
+ 
+     @Override
+-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+-        this.renderBackground(graphics, mouseX, mouseY, partialTicks);
+-        wrapper.render(graphics, mouseX, mouseY, partialTicks);
+-        super.render(graphics, mouseX, mouseY, partialTicks);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        this.extractBackground(graphics);
++        if (wrapper != null) {
++            wrapper.extractRenderState(graphics);
++        }
++        super.extractRenderState(graphics);
+     }
+ 
+     @Override
+-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+-        return wrapper.mouseClicked(mouseX, mouseY, button)
+-                || super.mouseClicked(mouseX, mouseY, button);
++    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
++        return (wrapper != null && wrapper.mouseClicked(event, isDoubleClick))
++                || super.mouseClicked(event, isDoubleClick);
+     }
+ 
+     @Override
+-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+-        return wrapper.keyPressed(keyCode, scanCode, modifiers)
+-                || super.keyPressed(keyCode, scanCode, modifiers);
++    public boolean keyPressed(KeyEvent event) {
++        return (wrapper != null && wrapper.keyPressed(event))
++                || super.keyPressed(event);
+     }
+ 
+-    // Access the manager directly if needed:
+     public DLWindowManager getManager() {
+-        return wrapper.getWindowManager();
++        return wrapper != null ? wrapper.getWindowManager() : null;
+     }
+-}+}
+--- a/src/main/java/net/Realism/mixin/BezierConnectionMixin.java
++++ b/src/main/java/net/Realism/mixin/BezierConnectionMixin.java
+@@ -2,7 +2,7 @@
+ 
+ import com.simibubi.create.content.trains.track.BezierConnection;
+ import net.Realism.Interfaces.ITrackPlacementMixin;
+-import net.createmod.catnip.data.Couple;
++import net.createmod.catnip.api.data.Couple;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.phys.Vec3;
+ import org.spongepowered.asm.mixin.Final;
+--- a/src/main/java/net/Realism/mixin/CarriageDimensionalEntityMixin.java
++++ b/src/main/java/net/Realism/mixin/CarriageDimensionalEntityMixin.java
+@@ -12,8 +12,8 @@
+ import net.Realism.RNetworking;
+ import net.Realism.config.RealismConfig;
+ import net.Realism.network.RollSyncPacket;
+-import net.createmod.catnip.data.Couple;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.data.Couple;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.phys.Vec3;
+ import org.spongepowered.asm.mixin.Final;
+@@ -50,7 +50,7 @@
+         if (!RealismConfig.COMMON.GlobalBankingEnable.get()) {
+             return;
+         }
+-        if (entity.level().isClientSide && !RealismConfig.CLIENT.enableBanking.get()) {
++        if (entity.level().isClientSide() && !RealismConfig.CLIENT.enableBanking.get()) {
+             return;
+         }
+ 
+@@ -75,13 +75,13 @@
+             banking = realism$calculateBanking(entity,Rtrain);
+         }
+         orientedEntity.realism$setRoll(banking);
+-        if(!entity.level().isClientSide) {
++        if(!entity.level().isClientSide()) {
+             RNetworking.sendToAll(new RollSyncPacket(orientedEntity.realism$getRoll(), orientedEntity.realism$getPrevRoll(), orientedEntity.getuid()));
+         }
+         // For first position update, ensure prevRoll matches roll
+         if (entity.firstPositionUpdate) {
+             orientedEntity.realism$setPrevRoll(banking);
+-            if(!entity.level().isClientSide){
++            if(!entity.level().isClientSide()){
+                 RNetworking.sendToAll(new RollSyncPacket(orientedEntity.realism$getRoll(),orientedEntity.realism$getPrevRoll(),orientedEntity.getuid()));
+             }
+         }
+@@ -120,7 +120,7 @@
+         // Calculate normalized position along the curve (0.0 to 1.0)
+         double edgeLength = edge.getLength();
+         double t = edgeLength == 0 ? 0.5 : leadingPoint.position / edgeLength;
+-        t = Mth.clamp(t, 0.0, 1.0);
++        t = Math.clamp(t, 0.0, 1.0);
+ 
+         // Get interpolated track normal at current position
+         Vec3 trackNormal = realism$getTrackNormalAt(turn, t);
+@@ -142,7 +142,7 @@
+ 
+         // Project track normal onto right vector to get banking
+         double bankingDot = trackNormal.dot(right);
+-        bankingDot = Mth.clamp(bankingDot, -1.0, 1.0);
++        bankingDot = Math.clamp(bankingDot, -1.0, 1.0);
+         float bankingAngle = (float) Math.toDegrees(Math.asin(bankingDot));
+ 
+         // Apply intensity multiplier
+@@ -179,7 +179,7 @@
+                 speedFactor = 1f;
+             } else {
+                 speedFactor =(float) ((Math.abs(speed) - minSpeed) / range);
+-                speedFactor = Mth.clamp(speedFactor, 0f, 1f);
++                speedFactor = Math.clamp(speedFactor, 0f, 1f);
+             }
+         }
+ 
+@@ -191,7 +191,7 @@
+         if(Rtrain.realism$getSettings().isTiltCustom()){
+             maxAngle = Rtrain.realism$getSettings().customMaxTilt;
+         }
+-        targetBanking = Mth.clamp(targetBanking, -maxAngle, maxAngle);
++        targetBanking = Math.clamp(targetBanking, -maxAngle, maxAngle);
+         if(Rtrain.realism$getSettings().isTiltNone() || !(Rtrain.realism$getSettings().isInside())){
+             return targetBanking;
+         }
+--- a/src/main/java/net/Realism/mixin/OrientedContraptionEntityMixin.java
++++ b/src/main/java/net/Realism/mixin/OrientedContraptionEntityMixin.java
+@@ -85,7 +85,7 @@
+      */
+     @Inject(method = "readAdditional", at = @At("TAIL"))
+     protected void readRollFromNBT(CompoundTag compound, boolean spawnPacket, CallbackInfo ci) {
+-        realism$roll = compound.getFloat("Roll");
++        realism$roll = compound.getFloatOr("Roll", 0f);
+         realism$prevRoll = realism$roll;
+     }
+ 
+--- a/src/main/java/net/Realism/mixin/ScheduleRuntimeMixin.java
++++ b/src/main/java/net/Realism/mixin/ScheduleRuntimeMixin.java
+@@ -48,7 +48,7 @@
+         if (!realism$arrivalPending)
+             return;
+         realism$arrivalPending = false;
+-        realism$arrivalDayTime = level.getDayTime();
++        realism$arrivalDayTime = level.getOverworldClockTime();
+     }
+ 
+     @Override
+@@ -84,8 +84,8 @@
+ 
+     @Inject(method = "read", at = @At("TAIL"))
+     private void realism$read(HolderLookup.Provider registries, CompoundTag tag, CallbackInfo ci) {
+-        realism$arrivalDayTime = tag.getLong("RealismArrivalDayTime");
+-        realism$arrivalPending = tag.getBoolean("RealismArrivalPending");
+-        realism$lastDepartureDayTime = tag.getLong("RealismLastDepartureDayTime");
++        realism$arrivalDayTime = tag.getLongOr("RealismArrivalDayTime", 0L);
++        realism$arrivalPending = tag.getBooleanOr("RealismArrivalPending", false);
++        realism$lastDepartureDayTime = tag.getLongOr("RealismLastDepartureDayTime", 0L);
+     }
+ }
+--- a/src/main/java/net/Realism/mixin/TrainMixin.java
++++ b/src/main/java/net/Realism/mixin/TrainMixin.java
+@@ -16,6 +16,7 @@
+ import net.Realism.trains.etcs.ETCS;
+ import net.minecraft.core.HolderLookup;
+ import net.minecraft.nbt.CompoundTag;
++import net.minecraft.world.level.Level;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Overwrite;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -62,7 +63,7 @@
+     }
+ 
+     @Inject(method = "tick", at = @At(value = "TAIL"))
+-    private void tick(CallbackInfo ci) {
++    private void tick(Level level, CallbackInfo ci) {
+         if (this.realism$etcs == null) {
+             this.realism$setETCS(new ETCS((Train)(Object)this));
+         }
+@@ -99,12 +100,12 @@
+                                     DimensionPalette dimensions, CallbackInfoReturnable<Train> cir) {
+         Train original = cir.getReturnValue();
+         if (tag.contains("ETCS")) {
+-            CompoundTag customDataTag = tag.getCompound("ETCS");
++            CompoundTag customDataTag = tag.getCompoundOrEmpty("ETCS");
+             ((ITrainInterface)original).realism$setETCS(new ETCS(original));
+             ((ITrainInterface)original).realism$getETCS().loadFromNBT(customDataTag);
+         }
+         if (tag.contains("trainSettings")) {
+-            CompoundTag tiltTag = tag.getCompound("trainSettings");
++            CompoundTag tiltTag = tag.getCompoundOrEmpty("trainSettings");
+             ((ITrainInterface)original).realism$setSettings(TrainSettings.fromNBT(tiltTag));
+             RNetworking.sendToAll(new TrainSettingsUpdatePacket(((ITrainInterface)original).realism$getSettings(), original.id));
+         }
+--- a/src/main/java/net/Realism/mixin/client/ControlsHandlerMixin.java
++++ b/src/main/java/net/Realism/mixin/client/ControlsHandlerMixin.java
+@@ -3,7 +3,6 @@
+ import com.mojang.blaze3d.platform.InputConstants;
+ import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
+ import net.Realism.gui.ETCSGui;
+-import org.lwjgl.glfw.GLFW;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Redirect;
+@@ -22,12 +21,11 @@
+             method = "tick",
+             at = @At(
+                     value = "INVOKE",
+-                    target = "Lcom/mojang/blaze3d/platform/InputConstants;isKeyDown(JI)Z",
+-                    remap = true))
+-    private static boolean realism$consumeCabScreenEscape(long window, int key) {
+-        if (key == GLFW.GLFW_KEY_ESCAPE && ETCSGui.shouldSuppressEscapeForTrainControl()) {
++                    target = "Lcom/mojang/blaze3d/platform/InputConstants;isKeyDown(I)Z"))
++    private static boolean realism$consumeCabScreenEscape(int key) {
++        if (key == InputConstants.KEY_ESCAPE && ETCSGui.shouldSuppressEscapeForTrainControl()) {
+             return false;
+         }
+-        return InputConstants.isKeyDown(window, key);
++        return InputConstants.isKeyDown(key);
+     }
+ }
+--- a/src/main/java/net/Realism/mixin/client/StationScreenMixin.java
++++ b/src/main/java/net/Realism/mixin/client/StationScreenMixin.java
+@@ -39,17 +39,17 @@
+         super(be, station);
+     }
+ 
+-    @Inject(method = "init", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/station/StationScreen;tickTrainDisplay()V"), remap = true)
++    @Inject(method = "init", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/station/StationScreen;tickTrainDisplay()V"))
+     private void realism$onInit(CallbackInfo ci) {
+         // Create settings button with placeholder position; will be positioned next to Disassemble when found
+         realism$settingsButton = new IconButton(this.disassembleTrainButton.getX()+this.disassembleTrainButton.getWidth()+2, this.disassembleTrainButton.getY(), 16, 16,AllRealismIcons.SETTINGS_ICON)
+                 .withCallback(this::onSettingsPressed);
+-        realism$settingsButton.visible = false; // hidden until we find a train/disassemble button
++        realism$settingsButton.setVisible(false); // hidden until we find a train/disassemble button
+         ((ScreenAccessor)(Object)this).realism$invokeAddRenderableWidget(realism$settingsButton);
+ 
+         // Add a lightweight per-frame updater without injecting into render()
+         if (!realism$updaterAdded) {
+-            ((ScreenAccessor)(Object)this).realism$invokeAddRenderableOnly((graphics, mouseX, mouseY, partialTicks) -> alignAndToggleSettings());
++            ((ScreenAccessor)(Object)this).realism$invokeAddRenderableOnly((graphics) -> alignAndToggleSettings());
+             realism$updaterAdded = true;
+         }
+ 
+@@ -60,7 +60,7 @@
+ 
+     @Unique
+     private void alignAndToggleSettings() {
+-            realism$settingsButton.visible = this.disassembleTrainButton.visible;
++            realism$settingsButton.setVisible(this.disassembleTrainButton.isVisible());
+         }
+     @Unique
+     private void onSettingsPressed() {
+--- a/src/main/java/net/Realism/NBT/RNBTHelper.java
++++ b/src/main/java/net/Realism/NBT/RNBTHelper.java
+@@ -1,7 +1,9 @@
+ package net.Realism.NBT;
+ 
++import net.minecraft.core.UUIDUtil;
+ import net.minecraft.nbt.CompoundTag;
+ 
++import java.util.ArrayList;
+ import java.util.List;
+ import java.util.UUID;
+ 
+@@ -10,20 +12,16 @@
+         int iter = 0;
+         CompoundTag tag = new CompoundTag();
+         for (UUID id : list) {
+-            tag.putUUID(String.join("_", key, String.valueOf(iter++)), id);
++            tag.store(String.join("_", key, String.valueOf(iter++)), UUIDUtil.CODEC, id);
+         }
+         return tag;
+     }
+ 
+     public static List<UUID> readUUIDList(CompoundTag tag, String key) {
+-        List<UUID> list = new java.util.ArrayList<>(List.of());
++        List<UUID> list = new ArrayList<>();
+         for (int i = 0; i < tag.size(); i++) {
+-            list.add(tag.getUUID(String.join("_", key, String.valueOf(i))));
++            tag.read(String.join("_", key, String.valueOf(i)), UUIDUtil.CODEC).ifPresent(list::add);
+         }
+         return list;
+     }
+-
+-
+-
+-
+ }
+--- a/src/main/java/net/Realism/neoforge/CommonEventsImpl.java
++++ b/src/main/java/net/Realism/neoforge/CommonEventsImpl.java
+@@ -6,7 +6,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+ 
+-@EventBusSubscriber
++@EventBusSubscriber(modid = net.Realism.RealismMod.MOD_ID)
+ public class CommonEventsImpl {
+     @SubscribeEvent
+     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+--- a/src/main/java/net/Realism/neoforge/ComputeCameraAngleser.java
++++ b/src/main/java/net/Realism/neoforge/ComputeCameraAngleser.java
+@@ -1,33 +1,30 @@
+ package net.Realism.neoforge;
+-
+ 
+ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+ import net.Realism.Interfaces.IOrientedContraptionEntity;
++import net.Realism.RealismMod;
+ import net.Realism.config.RealismConfig;
+ import net.minecraft.client.Minecraft;
+ import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.api.distmarker.OnlyIn;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.client.event.ViewportEvent;
+ 
+-@EventBusSubscriber(modid = "realism", bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
++@EventBusSubscriber(modid = RealismMod.MOD_ID, value = Dist.CLIENT)
+ public class ComputeCameraAngleser {
+ 
+-    float roal = 0f;
+-
+     @SubscribeEvent
+-    @OnlyIn(Dist.CLIENT)
+     public static void drawLast(ViewportEvent.ComputeCameraAngles event) {
+-        if(Minecraft.getInstance().player.getVehicle() instanceof CarriageContraptionEntity car && RealismConfig.CLIENT.enablePlayerTilt.get()){
+-            if(car instanceof IOrientedContraptionEntity ioc){
+-                if(car.getCarriage().anyAvailableEntity().movingBackwards){
+-                event.setRoll(-ioc.realism$getViewRoll((float) event.getPartialTick()));}
+-                else{
+-                    event.setRoll(ioc.realism$getViewRoll((float) event.getPartialTick()));
+-                }
+-            }
++        Minecraft mc = Minecraft.getInstance();
++        if (mc.player == null || !RealismConfig.CLIENT.enablePlayerTilt.get()) {
++            return;
+         }
+-
++        if (mc.player.getVehicle() instanceof CarriageContraptionEntity car && car instanceof IOrientedContraptionEntity ioc) {
++            if (car.getCarriage() == null) return;
++            var entity = car.getCarriage().anyAvailableEntity();
++            if (entity == null) return;
++            float roll = ioc.realism$getViewRoll((float) event.getPartialTick());
++            event.setRoll(entity.movingBackwards ? -roll : roll);
++        }
+     }
+-}+}
+--- a/src/main/java/net/Realism/neoforge/RealismModForge.java
++++ b/src/main/java/net/Realism/neoforge/RealismModForge.java
+@@ -1,6 +1,8 @@
+ package net.Realism.neoforge;
+ 
++import net.Realism.RealismClientSetup;
+ import net.Realism.RealismMod;
++import net.Realism.RealismSounds;
+ import net.Realism.neoforge.config.ForgeConfigRegistration;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.IEventBus;
+@@ -13,15 +15,16 @@
+ public class RealismModForge {
+     public RealismModForge(IEventBus modEventBus, ModContainer container) {
+         RealismMod.init();
+-        if (FMLEnvironment.dist == Dist.CLIENT)
+-            RealismMod.clientSetup();
++        RealismSounds.SOUND_EVENTS.register(modEventBus);
++        RNetworkingImpl.init(modEventBus);
++        if (FMLEnvironment.getDist() == Dist.CLIENT) {
++            RealismClientSetup.register(modEventBus);
++        }
+         modEventBus.addListener(this::commonSetup);
+         ForgeConfigRegistration.register();
+     }
++
+     public void commonSetup(final FMLCommonSetupEvent event) {
+-        event.enqueueWork(() -> {
+-            RNetworkingImpl.init();
+-            RealismMod.commonSetup();
+-        });
++        event.enqueueWork(RealismMod::commonSetup);
+     }
+-}+}
+--- a/src/main/java/net/Realism/neoforge/RNetworkingImpl.java
++++ b/src/main/java/net/Realism/neoforge/RNetworkingImpl.java
+@@ -1,99 +1,102 @@
+ package net.Realism.neoforge;
+ 
++import net.Realism.RNetworking;
++import net.Realism.RealismClientSetup;
+ import net.Realism.util.C2SPacket;
+-import net.Realism.RNetworking;
+ import net.Realism.util.S2CPacket;
+-import net.minecraft.client.Minecraft;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.level.Level;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.bus.api.IEventBus;
+-import net.neoforged.fml.ModLoadingContext;
+ import net.neoforged.neoforge.network.PacketDistributor;
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+ import net.neoforged.neoforge.network.handling.IPayloadContext;
+ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
++import net.neoforged.neoforge.server.ServerLifecycleHooks;
+ 
+ public class RNetworkingImpl {
+-  private record NeoForgePacket(FriendlyByteBuf message) implements CustomPacketPayload {
+-    public static final CustomPacketPayload.Type<NeoForgePacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("realism", "packet"));
+-    public static final StreamCodec<FriendlyByteBuf, NeoForgePacket> CODEC = StreamCodec.of(
+-      NeoForgePacket::write,
+-      NeoForgePacket::read
+-    );
++    private record NeoForgePacket(FriendlyByteBuf message) implements CustomPacketPayload {
++        public static final CustomPacketPayload.Type<NeoForgePacket> TYPE =
++                new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("realism", "packet"));
++        public static final StreamCodec<FriendlyByteBuf, NeoForgePacket> CODEC = StreamCodec.of(
++                NeoForgePacket::write,
++                NeoForgePacket::read
++        );
+ 
+-    @Override
+-    public Type<? extends CustomPacketPayload> type() {
+-      return TYPE;
++        @Override
++        public Type<? extends CustomPacketPayload> type() {
++            return TYPE;
++        }
++
++        public static NeoForgePacket read(FriendlyByteBuf buf) {
++            int length = buf.readVarInt();
++            FriendlyByteBuf message = new FriendlyByteBuf(buf.readBytes(length));
++            return new NeoForgePacket(message);
++        }
++
++        public static void write(FriendlyByteBuf buf, NeoForgePacket packet) {
++            int length = packet.message.readableBytes();
++            buf.writeVarInt(length);
++            buf.writeBytes(packet.message, packet.message.readerIndex(), length);
++        }
++
++        public void handle(IPayloadContext context) {
++            switch (context.flow()) {
++                case CLIENTBOUND -> RealismClientSetup.handleClientPacket(message);
++                case SERVERBOUND -> RNetworking.handleInternal(message, (ServerPlayer) context.player());
++            }
++        }
+     }
+ 
+-    public static NeoForgePacket read(FriendlyByteBuf buf) {
+-      int length = buf.readVarInt();
+-      FriendlyByteBuf message = new FriendlyByteBuf(buf.readBytes(length));
+-      return new NeoForgePacket(message);
++    public static void init(IEventBus modEventBus) {
++        modEventBus.addListener((RegisterPayloadHandlersEvent event) -> {
++            PayloadRegistrar registrar = event.registrar("0");
++            registrar.playBidirectional(
++                    NeoForgePacket.TYPE,
++                    NeoForgePacket.CODEC,
++                    NeoForgePacket::handle
++            );
++        });
+     }
+ 
+-    public static void write(FriendlyByteBuf buf, NeoForgePacket packet) {
+-      byte[] array = packet.message.array();
+-      buf.writeVarInt(array.length);
+-      buf.writeBytes(array);
++    public static <T extends S2CPacket> void sendToAll(T message) {
++        RNetworking.sendInternal(message, (buf) ->
++                PacketDistributor.sendToAllPlayers(new NeoForgePacket(buf))
++        );
+     }
+ 
+-    public void handle(IPayloadContext context) {
+-      switch (context.flow()) {
+-        case CLIENTBOUND -> RNetworking.handleInternal(message, Minecraft.getInstance());
+-        case SERVERBOUND -> RNetworking.handleInternal(message, (ServerPlayer) context.player());
+-      }
++    public static <T extends S2CPacket> void sendToNear(T message, Vec3 pos, int range, ResourceKey<Level> dimension) {
++        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
++        if (server == null) return;
++        RNetworking.sendInternal(message, (buf) ->
++                server.getPlayerList().broadcast(
++                        null,
++                        pos.x,
++                        pos.y,
++                        pos.z,
++                        range,
++                        dimension,
++                        new ClientboundCustomPayloadPacket(new NeoForgePacket(buf))
++                )
++        );
+     }
+-  }
+ 
+-  public static void init() {
+-    IEventBus modEventBus = ModLoadingContext.get().getActiveContainer().getEventBus();
++    public static <T extends S2CPacket> void sendToPlayer(T message, ServerPlayer player) {
++        RNetworking.sendInternal(message, (buf) ->
++                PacketDistributor.sendToPlayer(player, new NeoForgePacket(buf))
++        );
++    }
+ 
+-    modEventBus.addListener((RegisterPayloadHandlersEvent event) -> {
+-      PayloadRegistrar registrar = event.registrar("0");
+-      registrar.playBidirectional(
+-        NeoForgePacket.TYPE,
+-        NeoForgePacket.CODEC,
+-        NeoForgePacket::handle
+-      );
+-    });
+-  }
+-
+-  public static <T extends S2CPacket> void sendToAll(T message) {
+-    RNetworking.sendInternal(message, (buf) ->
+-      PacketDistributor.sendToAllPlayers(new NeoForgePacket(buf))
+-    );
+-  }
+-
+-  public static <T extends S2CPacket> void sendToNear(T message, Vec3 pos, int range, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+-    RNetworking.sendInternal(message, (buf) ->
+-      net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer()
+-        .getPlayerList()
+-        .broadcast(
+-          null,
+-          pos.x,
+-          pos.y,
+-          pos.z,
+-          range,
+-          dimension,
+-          new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(new NeoForgePacket(buf))
+-        )
+-    );
+-  }
+-
+-  public static <T extends S2CPacket> void sendToPlayer(T message, ServerPlayer player) {
+-    RNetworking.sendInternal(message, (buf) ->
+-      PacketDistributor.sendToPlayer(player, new NeoForgePacket(buf))
+-    );
+-  }
+-
+-  public static <T extends C2SPacket> void sendToServer(T message) {
+-    RNetworking.sendInternal(message, (buf) ->
+-      PacketDistributor.sendToServer(new NeoForgePacket(buf))
+-    );
+-  }
+-}+    public static <T extends C2SPacket> void sendToServer(T message) {
++        RNetworking.sendInternal(message, (buf) ->
++                RealismClientSetup.sendPacketToServer(new NeoForgePacket(buf))
++        );
++    }
++}
+--- a/src/main/java/net/Realism/neoforge/config/ForgeConfigRegistration.java
++++ b/src/main/java/net/Realism/neoforge/config/ForgeConfigRegistration.java
+@@ -10,7 +10,7 @@
+     public static void register() {
+         RealismMod.LOGGER.info("Registering configs with NeoForge Config API");
+         ModContainer container = ModLoadingContext.get().getActiveContainer();
+-        container.registerConfig(ModConfig.Type.COMMON, RealismConfig.COMMON_SPEC, RealismMod.MOD_ID + "-common.toml");
++        container.registerConfig(ModConfig.Type.LOCAL, RealismConfig.COMMON_SPEC, RealismMod.MOD_ID + "-common.toml");
+         container.registerConfig(ModConfig.Type.CLIENT, RealismConfig.CLIENT_SPEC, RealismMod.MOD_ID + "-client.toml");
+     }
+ }
+--- a/src/main/java/net/Realism/neoforge/mixin/TrackPlacementOverlayMixin.java
++++ b/src/main/java/net/Realism/neoforge/mixin/TrackPlacementOverlayMixin.java
+@@ -4,9 +4,9 @@
+ import com.simibubi.create.content.trains.track.TrackPlacement;
+ import net.Realism.mixin.mixinaccesors.PlacementInfoAccessor;
+ import net.Realism.trains.TrackOverlay;
+-import net.createmod.catnip.data.Pair;
++import net.createmod.catnip.api.data.Pair;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.world.level.GameType;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -18,8 +18,9 @@
+ public class TrackPlacementOverlayMixin {
+ 
+     @Inject(method = "render", at = @At("TAIL"), remap = false)
+-    public void injectRender(GuiGraphics graphics, net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
++    public void injectRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+         Minecraft mc = Minecraft.getInstance();
++        if (mc.gameMode == null) return;
+         Window window = mc.getWindow();
+         PlacementInfoAccessor placementInfo = (PlacementInfoAccessor) TrackPlacement.cached;
+         Pair<MutableComponent, MutableComponent> text = TrackOverlay.getText(placementInfo);
+@@ -32,10 +33,10 @@
+             radiusX = (window.getGuiScaledWidth() - mc.font.width(text.getFirst())) / 2 + 50;
+             radiusY = window.getGuiScaledHeight() - 50;
+         }
+-        graphics.drawString(mc.font, text.getFirst(), radiusX, radiusY, 0xFFFFFF, false);
++        graphics.text(mc.font, text.getFirst(), radiusX, radiusY, 0xFFFFFFFF, false);
+ 
+         int gradeX = (window.getGuiScaledWidth() - mc.font.width(text.getSecond())) / 2;
+         int gradeY = window.getGuiScaledHeight() - 50;
+-        graphics.drawString(mc.font, text.getSecond(), gradeX, gradeY, 0xFFFFFF, false);
++        graphics.text(mc.font, text.getSecond(), gradeX, gradeY, 0xFFFFFFFF, false);
+     }
+-}+}
+--- a/src/main/java/net/Realism/neoforge/mixin/TrainHudMixin.java
++++ b/src/main/java/net/Realism/neoforge/mixin/TrainHudMixin.java
+@@ -1,19 +1,17 @@
+ package net.Realism.neoforge.mixin;
+-
+ 
+ import com.simibubi.create.content.trains.TrainHUD;
+ import com.simibubi.create.content.trains.entity.Carriage;
+ import net.Realism.Interfaces.ITrainInterface;
+ import net.Realism.config.RealismConfig;
+-import net.minecraft.client.DeltaTracker;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+-@Mixin(value = TrainHUD.class)
++@Mixin(value = TrainHUD.class, remap = false)
+ public abstract class TrainHudMixin {
+ 
+     @Shadow
+@@ -25,17 +23,18 @@
+             method = "renderOverlay",
+             at = @At(
+                     value = "INVOKE",
+-                    target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V",
++                    target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;",
+                     ordinal = 0,
+                     shift = At.Shift.BEFORE
+             )
+     )
+-    private static void afterPoseStackTranslate(GuiGraphics graphics, DeltaTracker deltaTracker,
+-                                                CallbackInfo ci) {
+-        if(!(getCarriage().train instanceof ITrainInterface Rtrain)){
+-            return;}
+-        if(RealismConfig.CLIENT.ETCSEnable.get() && RealismConfig.COMMON.GlobalETCSEnable.get() && Rtrain.realism$getETCS() != null) {
+-            Rtrain.realism$getETCS().render(graphics);}
++    private static void afterPoseStackTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
++        Carriage carriage = getCarriage();
++        if (carriage == null || !(carriage.train instanceof ITrainInterface Rtrain)) {
++            return;
++        }
++        if (RealismConfig.CLIENT.ETCSEnable.get() && RealismConfig.COMMON.GlobalETCSEnable.get() && Rtrain.realism$getETCS() != null) {
++            Rtrain.realism$getETCS().render(graphics);
++        }
+     }
+-
+-}+}
+--- a/src/main/java/net/Realism/neoforge/mixin/client/AbstractContraptionEntityMixin.java
++++ b/src/main/java/net/Realism/neoforge/mixin/client/AbstractContraptionEntityMixin.java
+@@ -7,7 +7,7 @@
+ import com.simibubi.create.content.trains.entity.Carriage;
+ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+ import net.Realism.Interfaces.IOrientedContraptionEntity;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.phys.AABB;
+@@ -35,7 +35,7 @@
+ 
+     @Inject(method = "stopControlling", at = @At("TAIL"))
+     //@OnlyIn(Dist.CLIENT)
+-    private void AfterStopControlling(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
++    private void AfterStopControlling(BlockPos pos, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+         //noinspection ConstantValue
+         if(this.getClass().equals(CarriageContraptionEntity.class)){
+             CarriageContraptionEntity carriageContraptionEntity = (CarriageContraptionEntity)(Object)this;
+--- a/src/main/java/net/Realism/network/ETCSStartStopPacket.java
++++ b/src/main/java/net/Realism/network/ETCSStartStopPacket.java
+@@ -31,11 +31,14 @@
+ 
+     @Override
+     public void handle(ServerPlayer player) {
+-        Objects.requireNonNull(player.getServer()).execute(() -> {
+-            Train train = Create.RAILWAYS.sided(player.level()).trains.get(trainId);
+-            if(train instanceof ITrainInterface RTrain){
+-                RTrain.realism$getETCS().toUpdate = toUpdate;
+-            }
+-        });
++        var server = player.level().getServer();
++        if (server != null) {
++            server.execute(() -> {
++                Train train = Create.RAILWAYS.sided(player.level()).trains.get(trainId);
++                if (train instanceof ITrainInterface RTrain && RTrain.realism$getETCS() != null) {
++                    RTrain.realism$getETCS().toUpdate = toUpdate;
++                }
++            });
++        }
+     }
+ }
+--- a/src/main/java/net/Realism/network/RouteGuidanceSavePacket.java
++++ b/src/main/java/net/Realism/network/RouteGuidanceSavePacket.java
+@@ -27,6 +27,9 @@
+ 
+     @Override
+     public void handle(ServerPlayer player) {
+-        player.server.execute(() -> RouteGuidanceManager.apply(player, destinationName));
++        var server = player.level().getServer();
++        if (server != null) {
++            server.execute(() -> RouteGuidanceManager.apply(player, destinationName));
++        }
+     }
+ }
+--- a/src/main/java/net/Realism/network/TrainSettingsSavePacket.java
++++ b/src/main/java/net/Realism/network/TrainSettingsSavePacket.java
+@@ -53,13 +53,16 @@
+ 
+     @Override
+     public void handle(ServerPlayer player) {
+-        player.getServer().execute(() -> {
++        var server = player.level().getServer();
++        if (server == null) return;
++        server.execute(() -> {
+             if (!isAuthorized(player)) return;
+ 
+             TrainSettings sanitized = TrainSettingsLimits.sanitize(this.trains);
+-            player.getServer().levelKeys().iterator().forEachRemaining(levelResourceKey -> {
+-                if (player.getServer().getLevel(levelResourceKey) == null) return;
+-                Train train = Create.RAILWAYS.sided(player.getServer().getLevel(levelResourceKey)).trains.get(this.uuid);
++            server.levelKeys().iterator().forEachRemaining(levelResourceKey -> {
++                var level = server.getLevel(levelResourceKey);
++                if (level == null) return;
++                Train train = Create.RAILWAYS.sided(level).trains.get(this.uuid);
+                 if (train != null) {
+                     ITrainInterface trainInterface = (ITrainInterface) train;
+                     trainInterface.realism$setSettings(TrainSettings.fromNBT(sanitized.savetoNBT()));
+--- a/src/main/java/net/Realism/trains/RouteGuidance.java
++++ b/src/main/java/net/Realism/trains/RouteGuidance.java
+@@ -1,7 +1,7 @@
+ package net.Realism.trains;
+ 
+ import com.simibubi.create.content.trains.graph.TrackNode;
+-import net.createmod.catnip.data.Couple;
++import net.createmod.catnip.api.data.Couple;
+ 
+ import java.util.*;
+ 
+--- a/src/main/java/net/Realism/trains/RouteGuidanceManager.java
++++ b/src/main/java/net/Realism/trains/RouteGuidanceManager.java
+@@ -12,8 +12,8 @@
+ import net.Realism.RNetworking;
+ import net.Realism.config.RealismConfig;
+ import net.Realism.network.RouteGuidanceUpdatePacket;
+-import net.createmod.catnip.data.Couple;
+-import net.createmod.catnip.data.Pair;
++import net.createmod.catnip.api.data.Couple;
++import net.createmod.catnip.api.data.Pair;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerPlayer;
+--- a/src/main/java/net/Realism/trains/RouteTurnFinder.java
++++ b/src/main/java/net/Realism/trains/RouteTurnFinder.java
+@@ -5,7 +5,7 @@
+ import com.simibubi.create.content.trains.graph.TrackEdge;
+ import com.simibubi.create.content.trains.graph.TrackGraph;
+ import com.simibubi.create.content.trains.graph.TrackNode;
+-import net.createmod.catnip.data.Couple;
++import net.createmod.catnip.api.data.Couple;
+ import net.minecraft.world.phys.Vec3;
+ 
+ import java.util.ArrayList;
+--- a/src/main/java/net/Realism/trains/SignalFinder.java
++++ b/src/main/java/net/Realism/trains/SignalFinder.java
+@@ -11,8 +11,8 @@
+ import com.simibubi.create.content.trains.signal.TrackEdgePoint;
+ import com.simibubi.create.content.trains.station.GlobalStation;
+ import net.Realism.compat.TramwaysCompat;
+-import net.createmod.catnip.data.Couple;
+-import net.createmod.catnip.data.Pair;
++import net.createmod.catnip.api.data.Couple;
++import net.createmod.catnip.api.data.Pair;
+ //import com.simibubi.create.foundation.utility.Couple
+ import net.minecraft.world.phys.Vec3;
+ import org.apache.commons.lang3.mutable.MutableDouble;
+--- a/src/main/java/net/Realism/trains/TrackOverlay.java
++++ b/src/main/java/net/Realism/trains/TrackOverlay.java
+@@ -6,7 +6,7 @@
+ import net.Realism.Interfaces.ITrackPlacementMixin;
+ import net.Realism.config.RealismConfig;
+ import net.Realism.mixin.mixinaccesors.PlacementInfoAccessor;
+-import net.createmod.catnip.data.Pair;
++import net.createmod.catnip.api.data.Pair;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+ 
+--- a/src/main/java/net/Realism/trains/TrainSettings.java
++++ b/src/main/java/net/Realism/trains/TrainSettings.java
+@@ -100,13 +100,18 @@
+ 
+     public static TrainSettings fromNBT(CompoundTag tag){
+         TrainSettings settings = new TrainSettings();
+-        settings.ts = tiltFromString(tag.getString("TiltSetting"));
+-        settings.as = accelerationSetting.valueOf(tag.getString("AccelerationSetting"));
+-        settings.customAcceleration = tag.getDouble("CustomAcceleration");
+-        settings.customMaxTilt = tag.getFloat("CustomMaxTilt");
+-        settings.customMinSpeed = tag.getDouble("CustomMinSpeed");
+-        settings.customTiltIntensity = tag.getFloat("CustomTiltIntensity");
+-        settings.Inside = tag.getBoolean("Inside");
++        settings.ts = tiltFromString(tag.getStringOr("TiltSetting", "NONE"));
++        String accelName = tag.getStringOr("AccelerationSetting", "REALISTIC");
++        try {
++            settings.as = accelerationSetting.valueOf(accelName);
++        } catch (IllegalArgumentException e) {
++            settings.as = accelerationSetting.REALISTIC;
++        }
++        settings.customAcceleration = tag.getDoubleOr("CustomAcceleration", 1.0);
++        settings.customMaxTilt = tag.getFloatOr("CustomMaxTilt", 5.0f);
++        settings.customMinSpeed = tag.getDoubleOr("CustomMinSpeed", 40.0);
++        settings.customTiltIntensity = tag.getFloatOr("CustomTiltIntensity", 1.0f);
++        settings.Inside = tag.getBooleanOr("Inside", true);
+         return settings;
+     }
+ }--- a/src/main/java/net/Realism/trains/etcs/ETCS.java
++++ b/src/main/java/net/Realism/trains/etcs/ETCS.java
+@@ -1,9 +1,6 @@
+ package net.Realism.trains.etcs;
+ 
+ import com.mojang.blaze3d.platform.InputConstants;
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.math.Axis;
+ import com.simibubi.create.Create;
+ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+ import com.simibubi.create.content.trains.entity.Train;
+@@ -13,6 +10,7 @@
+ import net.Realism.Interfaces.ITrainInterface;
+ import net.Realism.RNetworking;
+ import net.Realism.RealismExpectPlatform;
++import net.Realism.RealismMod;
+ import net.Realism.compat.TramwaysCompat;
+ import net.Realism.config.RealismConfig;
+ import net.Realism.network.*;
+@@ -20,12 +18,14 @@
+ import net.Realism.trains.SignalFinder.SignalScanResult;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.world.level.Level;
++import org.joml.Matrix3x2fStack;
+ 
+ import java.util.*;
+ import java.util.stream.Stream;
+@@ -269,7 +269,7 @@
+      * the HUD copy is paused so there is exactly one visible driver-machine interface -
+      * the focused one draws the very same shared render below.
+      */
+-    public void render(GuiGraphics graphics) {
++    public void render(GuiGraphicsExtractor graphics) {
+         if (net.Realism.gui.ETCSGui.isOpen()) {
+             return;
+         }
+@@ -286,7 +286,7 @@
+      * inside the interactive cab window). No input polling - the window routes keyboard
+      * and mouse input through the same {@link #sendKeysToServer()}/{@link net.Realism.gui.ETCSGui} actions.
+      */
+-    public void renderFocused(GuiGraphics graphics, int xPos, int yPos, double scaleFactor) {
++    public void renderFocused(GuiGraphicsExtractor graphics, int xPos, int yPos, double scaleFactor) {
+         renderDMI(graphics, xPos, yPos, scaleFactor);
+     }
+ 
+@@ -295,46 +295,42 @@
+      * cab screen, so both always show the same thing. Origin is given in texture units
+      * (536x401); the pose is scaled by {@code scaleFactor} inside.
+      */
+-    private void renderDMI(GuiGraphics graphics, int xPos, int yPos, double ScaleFactor) {
++    private void renderDMI(GuiGraphicsExtractor graphics, int xPos, int yPos, double ScaleFactor) {
+         // Load the most current data before rendering
+-        PoseStack posestack = graphics.pose();
+-        posestack.pushPose();
+-        posestack.scale((float) ScaleFactor, (float) ScaleFactor, (float) ScaleFactor);
++        Matrix3x2fStack posestack = graphics.pose();
++        posestack.pushMatrix();
++        posestack.scale((float) ScaleFactor, (float) ScaleFactor);
+ 
+         if (zoom == 0){
+             zoom = 1;
+         }
+         // Render the ETCS panel background
+-        String zoomTexture = String.format("realism:textures/etcszoom%d.png", zoom);
+-        RenderSystem.setShaderTexture(0, ResourceLocation.tryBuild("realism", "textures/etcszoom" + zoom + ".png"));
+-        graphics.blit(ResourceLocation.tryBuild("realism", "textures/etcszoom" + zoom + ".png"),
++        graphics.blit(GuiPipeline.TEXTURED, RealismMod.id("textures/etcszoom" + zoom + ".png"),
+                 xPos, yPos,   // screen position
+                 0, 0,         // texture position (top left of texture)
+                 536, 401,   // width and height to render
+                 536, 401);  // texture width and height
+ 
+         // Render the speedometer needle
+-        posestack.pushPose();
+-        posestack.translate(xPos + 145, yPos + 125, 0);
++        posestack.pushMatrix();
++        posestack.translate(xPos + 145, yPos + 125);
+ 
+         float rotationRadians = ETCStools.calculateNeedleRotation(train.speed) * (float)(Math.PI / 180);
+-        posestack.mulPose(Axis.ZP.rotation(rotationRadians));
+-        posestack.translate(-24, -89, 0);
++        posestack.rotate(rotationRadians);
++        posestack.translate(-24, -89);
+ 
+         // Render the image
+-        RenderSystem.setShaderTexture(0, ResourceLocation.tryBuild("realism", "textures/etcshand.png"));
+-        graphics.blit(ResourceLocation.tryBuild("realism", "textures/etcshand.png"),
++        graphics.blit(GuiPipeline.TEXTURED, RealismMod.id("textures/etcshand.png"),
+                 0, 0,   // screen position
+                 0, 0,         // texture position (top left of texture)
+                 49, 112,   // width and height to render
+                 49, 112);
+-        posestack.popPose();
++        posestack.popMatrix();
+         //Render the speedometer label
+-        posestack.pushPose();
+-        posestack.translate(xPos + 21, yPos + 221, 0);
++        posestack.pushMatrix();
++        posestack.translate(xPos + 21, yPos + 221);
+         if(RealismConfig.CLIENT.ETCSMPH.get()) {
+-            RenderSystem.setShaderTexture(0, ResourceLocation.tryBuild("realism", "textures/mph.png"));
+-            graphics.blit(ResourceLocation.tryBuild("realism", "textures/mph.png"),
++            graphics.blit(GuiPipeline.TEXTURED, RealismMod.id("textures/mph.png"),
+                     0, 0,   // screen position
+                     0, 0,         // texture position (top left of texture)
+                     27, 15,   // width and height to render
+@@ -342,14 +338,13 @@
+ 
+         }
+         else {
+-            RenderSystem.setShaderTexture(0,ResourceLocation.tryBuild("realism", "textures/kph.png"));
+-            graphics.blit(ResourceLocation.tryBuild("realism", "textures/kph.png"),
++            graphics.blit(GuiPipeline.TEXTURED, RealismMod.id("textures/kph.png"),
+                     0, 0,   // screen position
+                     0, 0,         // texture position (top left of texture)
+                     27, 15,   // width and height to render
+                     27, 15);
+         }
+-        posestack.popPose();
++        posestack.popMatrix();
+         // Play info sound when a new route is detected
+         if (pendingBeepSound) {
+             Minecraft mc = Minecraft.getInstance();
+@@ -360,7 +355,7 @@
+             pendingBeepSound = false;
+         }
+ 
+-        //graphics.drawString(mc.font,String.valueOf((int)train.speed*20*3.6),xPos + 156,yPos+124,0x294A6DFF);
++        //graphics.text(mc.font,String.valueOf((int)train.speed*20*3.6),xPos + 156,yPos+124,0xFF294A6D);
+ 
+         // Render ETCS limits display
+         renderETCSlimits(graphics, posestack, xPos + 10, yPos + 10);
+@@ -376,14 +371,14 @@
+             renderRouteSettings(graphics, xPos, yPos);
+         }
+         updateWarningLoop();
+-        posestack.popPose();
++        posestack.popMatrix();
+     }
+ 
+     /**
+      * Route validity lamp beside the kph/mph label (cell x123-150): amber while a change is
+      * pending, green once the server confirmed the route. All other cells stay dark.
+      */
+-    private void renderGuidanceCells(GuiGraphics graphics, int xPos, int yPos) {
++    private void renderGuidanceCells(GuiGraphicsExtractor graphics, int xPos, int yPos) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.player == null) return;
+         RouteGuidance guidance = RouteGuidanceManager.getClient(mc.player.getUUID());
+@@ -398,13 +393,13 @@
+      * at the live scale position of the next turn, dim chevron for the one after.
+      * No distance text. Skipped beyond the scale range.
+      */
+-    private void renderTurnMarkers(GuiGraphics graphics, int xPos, int yPos, int zoom) {
++    private void renderTurnMarkers(GuiGraphicsExtractor graphics, int xPos, int yPos, int zoom) {
+         double max = 4000.0 / zoom;
+         renderTurnMarker(graphics, xPos, yPos, zoom, max, cachedTurnDir, cachedTurnDistance, true);
+         renderTurnMarker(graphics, xPos, yPos, zoom, max, cachedTurn2Dir, cachedTurn2Distance, false);
+     }
+ 
+-    private void renderTurnMarker(GuiGraphics graphics, int xPos, int yPos, int zoom, double max,
++    private void renderTurnMarker(GuiGraphicsExtractor graphics, int xPos, int yPos, int zoom, double max,
+                                   RouteTurnFinder.TurnDir dir, double distance, boolean primary) {
+         if (dir != RouteTurnFinder.TurnDir.LEFT && dir != RouteTurnFinder.TurnDir.RIGHT) return;
+         double d = deadReckoned(distance);
+@@ -414,20 +409,20 @@
+         int color = primary ? 0xFFFFB300 : 0xFF9A7300;
+ 
+         Font font = Minecraft.getInstance().font;
+-        PoseStack pose = graphics.pose();
+-        pose.pushPose();
++        Matrix3x2fStack pose = graphics.pose();
++        pose.pushMatrix();
+         // Left gutter of the route overview, vertically centered on the marker position.
+-        pose.translate(xPos + 356, yPos + 235 - pixelPos - 9, 0f);
+-        pose.scale(2f, 2f, 1f);
+-        graphics.drawString(font, arrow, 0, 0, color, false);
+-        pose.popPose();
++        pose.translate(xPos + 356, yPos + 235 - pixelPos - 9);
++        pose.scale(2f, 2f);
++        graphics.text(font, arrow, 0, 0, color, false);
++        pose.popMatrix();
+     }
+ 
+     /**
+      * Onboard message window (message block x61-243, y246-353): severity-colored border,
+      * HH:MM timestamp and wrapped text of the newest queued message. Dark when empty.
+      */
+-    private void renderMessages(GuiGraphics graphics, int xPos, int yPos) {
++    private void renderMessages(GuiGraphicsExtractor graphics, int xPos, int yPos) {
+         ETCSMessages.Entry entry = ETCSMessages.current();
+         if (entry == null) return;
+ 
+@@ -442,17 +437,17 @@
+         graphics.fill(x1 - 1, y0, x1, y1, border);
+ 
+         Font font = Minecraft.getInstance().font;
+-        graphics.drawString(font, entry.time(), x0 + 6, y0 + 6, 0xFF9AA0AA, false);
++        graphics.text(font, entry.time(), x0 + 6, y0 + 6, 0xFF9AA0AA, false);
+         var lines = font.split(Component.literal(entry.text()), x1 - x0 - 12);
+         int y = y0 + 22;
+         for (int i = 0; i < Math.min(3, lines.size()); i++) {
+-            graphics.drawString(font, lines.get(i), x0 + 6, y, 0xFFFFFFFF, false);
++            graphics.text(font, lines.get(i), x0 + 6, y, 0xFFFFFFFF, false);
+             y += 12;
+         }
+         int archived = ETCSMessages.archiveCount();
+         if (archived > 1) {
+             String more = ETCSMessages.displayPosition() + "/" + archived;
+-            graphics.drawString(font, more, x1 - 6 - font.width(more), y1 - 14, 0xFF9AA0AA, false);
++            graphics.text(font, more, x1 - 6 - font.width(more), y1 - 14, 0xFF9AA0AA, false);
+         }
+     }
+ 
+@@ -461,7 +456,7 @@
+      * live distance countdown and next-turn countdown. Dark when no destination is set.
+      * Distances are dead-reckoned from the last sync using current speed.
+      */
+-    private void renderTargetPanel(GuiGraphics graphics, PoseStack posestack, int xPos, int yPos) {
++    private void renderTargetPanel(GuiGraphicsExtractor graphics, Matrix3x2fStack posestack, int xPos, int yPos) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.player == null || cachedDistToDestination < 0) return;
+         RouteGuidance guidance = RouteGuidanceManager.getClient(mc.player.getUUID());
+@@ -473,17 +468,17 @@
+             name = name.substring(0, name.length() - 1);
+         }
+         if (name.length() < guidance.destinationName.length()) name += "...";
+-        graphics.drawString(font, name, xPos + 291, yPos + 261, 0xFFFFB300, false);
+-
+-        posestack.pushPose();
+-        posestack.translate(xPos + 291, yPos + 283, 0);
+-        posestack.scale(1.6f, 1.6f, 1.6f);
+-        graphics.drawString(font, formatDistance(deadReckoned(cachedDistToDestination)), 0, 0, 0xFFFFFFFF, false);
+-        posestack.popPose();
++        graphics.text(font, name, xPos + 291, yPos + 261, 0xFFFFB300, false);
++
++        posestack.pushMatrix();
++        posestack.translate(xPos + 291, yPos + 283);
++        posestack.scale(1.6f, 1.6f);
++        graphics.text(font, formatDistance(deadReckoned(cachedDistToDestination)), 0, 0, 0xFFFFFFFF, false);
++        posestack.popMatrix();
+ 
+         if (cachedTurnDir == RouteTurnFinder.TurnDir.LEFT || cachedTurnDir == RouteTurnFinder.TurnDir.RIGHT) {
+             String arrow = cachedTurnDir == RouteTurnFinder.TurnDir.LEFT ? "<" : ">";
+-            graphics.drawString(font, arrow + " " + formatDistance(deadReckoned(cachedTurnDistance)),
++            graphics.text(font, arrow + " " + formatDistance(deadReckoned(cachedTurnDistance)),
+                     xPos + 291, yPos + 322, 0xFFFFB300, false);
+         }
+     }
+@@ -802,7 +797,7 @@
+      * directly; the bezel keys remain the secondary control (up/down move the selection,
+      * ENTER accepts, MAIN returns).
+      */
+-    private void renderRouteSettings(GuiGraphics graphics, int xPos, int yPos) {
++    private void renderRouteSettings(GuiGraphicsExtractor graphics, int xPos, int yPos) {
+         final int x0 = xPos + SETTINGS_X;
+         final int y0 = yPos + SETTINGS_Y;
+         final int w = SETTINGS_W;
+@@ -823,7 +818,7 @@
+             case 1 -> "realism.etcs.route_settings.select_station";
+             default -> "realism.etcs.train_settings.title";
+         }).getString();
+-        graphics.drawString(font, fitText(font, title, w - 36), x0 + 7, y0 + 6, amber, false);
++        graphics.text(font, fitText(font, title, w - 36), x0 + 7, y0 + 6, amber, false);
+         graphics.fill(x0 + 5, y0 + 18, x0 + w - 5, y0 + 19, 0xFF39414F);
+ 
+         switch (routeSettingsPage) {
+@@ -839,7 +834,7 @@
+                     ? "realism.etcs.train_settings.edit_hint"
+                     : "realism.etcs.train_settings.hint";
+         }).getString();
+-        graphics.drawString(font, fitText(font, hint, w - 14), x0 + 7, y0 + h - 13, 0xFF6E7787, false);
++        graphics.text(font, fitText(font, hint, w - 14), x0 + 7, y0 + h - 13, 0xFF6E7787, false);
+     }
+ 
+     /**
+@@ -902,7 +897,7 @@
+         return row >= 0 && row < count ? row : -1;
+     }
+ 
+-    private void renderRouteSettingsMenu(GuiGraphics graphics, Font font, int x0, int y0, int w,
++    private void renderRouteSettingsMenu(GuiGraphicsExtractor graphics, Font font, int x0, int y0, int w,
+                                          int amber, int grey) {
+         String[] labels = {
+                 Component.translatable("realism.etcs.route_settings.set_destination").getString(),
+@@ -920,12 +915,12 @@
+                 ? guidance.destinationName
+                 : Component.translatable("realism.etcs.route_settings.none").getString();
+         int infoY = rowY + labels.length * ROUTE_MENU_ROW_H + 18;
+-        graphics.drawString(font, Component.translatable("realism.etcs.route_settings.current").getString(),
++        graphics.text(font, Component.translatable("realism.etcs.route_settings.current").getString(),
+                 x0 + 8, infoY, grey, false);
+-        graphics.drawString(font, fitText(font, current, w - 16), x0 + 8, infoY + 13, 0xFFD6D9DF, false);
+-    }
+-
+-    private void renderRouteStationList(GuiGraphics graphics, Font font, int x0, int y0, int w, int h,
++        graphics.text(font, fitText(font, current, w - 16), x0 + 8, infoY + 13, 0xFFD6D9DF, false);
++    }
++
++    private void renderRouteStationList(GuiGraphicsExtractor graphics, Font font, int x0, int y0, int w, int h,
+                                         int amber, int grey) {
+         // Visible search bar: typing filters the station list live.
+         int barX = x0 + 8;
+@@ -943,7 +938,7 @@
+                 ? Component.translatable("realism.etcs.route_settings.search_hint").getString()
+                 : routeSettingsQuery;
+         String fitted = fitText(font, shown, barW - 12);
+-        graphics.drawString(font, fitted, barX + 6, barY + 6, empty ? 0xFF6E7787 : 0xFFD6D9DF, false);
++        graphics.text(font, fitted, barX + 6, barY + 6, empty ? 0xFF6E7787 : 0xFFD6D9DF, false);
+         if ((System.currentTimeMillis() / 500) % 2 == 0) {
+             int caretX = Math.min(barX + barW - 4, barX + 6 + font.width(fitted));
+             graphics.fill(caretX, barY + 5, caretX + 1, barY + barH - 5, amber);
+@@ -954,7 +949,7 @@
+             String message = routeSettingsStations.isEmpty()
+                     ? Component.translatable("realism.etcs.route_settings.no_stations").getString()
+                     : Component.translatable("realism.etcs.route_settings.no_matches").getString();
+-            graphics.drawString(font, message, x0 + 8, y0 + 62, grey, false);
++            graphics.text(font, message, x0 + 8, y0 + 62, grey, false);
+             return;
+         }
+ 
+@@ -971,10 +966,10 @@
+         }
+ 
+         String position = (routeSettingsIndex + 1) + "/" + size;
+-        graphics.drawString(font, position, x0 + w - 8 - font.width(position), y0 + 7, grey, false);
+-    }
+-
+-    private void renderTrainSettings(GuiGraphics graphics, Font font, int x0, int y0, int w,
++        graphics.text(font, position, x0 + w - 8 - font.width(position), y0 + 7, grey, false);
++    }
++
++    private void renderTrainSettings(GuiGraphicsExtractor graphics, Font font, int x0, int y0, int w,
+                                      int amber, int grey) {
+         if (trainSettingsDraft == null) return;
+         List<Integer> rows = trainSettingRows();
+@@ -989,7 +984,7 @@
+         }
+     }
+ 
+-    private void drawTrainSettingsRow(GuiGraphics graphics, Font font, int x0, int w, int y,
++    private void drawTrainSettingsRow(GuiGraphicsExtractor graphics, Font font, int x0, int w, int y,
+                                       String label, String value, boolean selected, boolean editing, int amber) {
+         if (selected) {
+             graphics.fill(x0 + 4, y - 3, x0 + w - 5, y + 11, 0x33FFB300);
+@@ -998,8 +993,8 @@
+         String displayValue = editing ? "< " + value + " >" : value;
+         int valueWidth = Math.min(font.width(displayValue), (w - 24) / 2);
+         String fittedLabel = fitText(font, label, w - 24 - valueWidth);
+-        graphics.drawString(font, fittedLabel, x0 + 8, y, selected ? 0xFFFFD066 : 0xFFD6D9DF, false);
+-        graphics.drawString(font, fitText(font, displayValue, valueWidth + 8),
++        graphics.text(font, fittedLabel, x0 + 8, y, selected ? 0xFFFFD066 : 0xFFD6D9DF, false);
++        graphics.text(font, fitText(font, displayValue, valueWidth + 8),
+                 x0 + w - 8 - font.width(fitText(font, displayValue, valueWidth + 8)), y,
+                 editing ? 0xFFFFB300 : (selected ? 0xFFFFD066 : greyColor()), false);
+     }
+@@ -1047,14 +1042,14 @@
+         };
+     }
+ 
+-    private void drawRouteSettingsRow(GuiGraphics graphics, Font font, int x0, int w, int y,
++    private void drawRouteSettingsRow(GuiGraphicsExtractor graphics, Font font, int x0, int w, int y,
+                                       String text, boolean selected, boolean current, int amber) {
+         if (selected) {
+             graphics.fill(x0 + 4, y - 2, x0 + w - 5, y + 9, 0x33FFB300);
+             graphics.fill(x0 + 4, y - 2, x0 + 5, y + 9, amber);
+         }
+         String label = (current ? "* " : "") + text;
+-        graphics.drawString(font, fitText(font, label, w - 20), x0 + 8, y,
++        graphics.text(font, fitText(font, label, w - 20), x0 + 8, y,
+                 selected ? 0xFFFFD066 : 0xFFD6D9DF, false);
+     }
+ 
+@@ -1069,15 +1064,15 @@
+         return trimmed + ellipsis;
+     }
+ 
+-    public void renderETCSlimits(GuiGraphics graphics, PoseStack posestack, int Xpos, int Ypos) {
+-        posestack.pushPose();
+-        posestack.translate(Xpos + 361, Ypos + 227, 0);
++    public void renderETCSlimits(GuiGraphicsExtractor graphics, Matrix3x2fStack posestack, int Xpos, int Ypos) {
++        posestack.pushMatrix();
++        posestack.translate(Xpos + 361, Ypos + 227);
+         int CurrentY = 0;
+ 
+-        ResourceLocation startTex = ResourceLocation.tryBuild("realism", "textures/etcsplusstart.png");
+-        ResourceLocation midTex = ResourceLocation.tryBuild("realism", "textures/etcsplusmid.png");
+-        ResourceLocation endTex = ResourceLocation.tryBuild("realism", "textures/etcsplusend.png");
+-        ResourceLocation flagTex = ResourceLocation.tryBuild("realism", "textures/flag.png");
++        Identifier startTex = RealismMod.id("textures/etcsplusstart.png");
++        Identifier midTex = RealismMod.id("textures/etcsplusmid.png");
++        Identifier endTex = RealismMod.id("textures/etcsplusend.png");
++        Identifier flagTex = RealismMod.id("textures/flag.png");
+ 
+         // Scale boundaries based on zoom to match calculateDistancePixelPosition
+         double scaledMax = 4000.0 / zoom;
+@@ -1100,7 +1095,7 @@
+                 renderElement(graphics, midTex, 0, CurrentY, 15, 1);
+             }
+ 
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+         // Start rendering
+@@ -1125,7 +1120,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1144,7 +1139,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1163,7 +1158,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1182,7 +1177,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1201,7 +1196,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1220,7 +1215,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1239,7 +1234,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1258,7 +1253,7 @@
+             CurrentY -= 9;
+             renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+             renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-            posestack.popPose();
++            posestack.popMatrix();
+             return;
+         }
+ 
+@@ -1276,10 +1271,10 @@
+         CurrentY -= 9;
+         renderElement(graphics, endTex, 0, CurrentY, 15, 9);
+         renderElement(graphics, flagTex, 15, CurrentY, 19, 11);
+-        posestack.popPose();
+-    }
+-
+-    public void renderBrakingCurve(GuiGraphics graphics, PoseStack poseStack, int xPos, int yPos) {
++        posestack.popMatrix();
++    }
++
++    public void renderBrakingCurve(GuiGraphicsExtractor graphics, Matrix3x2fStack poseStack, int xPos, int yPos) {
+         float currentSpeed = (float) Math.abs(train.speed * 20f * 3.6f);
+         float distance = (float) distanceToSignal;
+ 
+@@ -1307,16 +1302,16 @@
+         optimizedRenderSpeedCurve(graphics, poseStack, xPos + 155, yPos + 119, allowedSpeed, curveColor);
+     }
+ 
+-    public void renderOverviewItems(GuiGraphics graphics, int xPos, int yPos, int zoom) {
++    public void renderOverviewItems(GuiGraphicsExtractor graphics, int xPos, int yPos, int zoom) {
+         Font font = Minecraft.getInstance().font;
+-        ResourceLocation flag = ResourceLocation.tryBuild("realism", "textures/flag.png");
++        Identifier flag = RealismMod.id("textures/flag.png");
+         for (SpeedLimit s : cachedSpeedLimits){
+             if (s.distance() > distanceToSignal){continue;}
+             int pixelPos = calculateDistancePixelPosition(s.distance(), zoom);
+             //int pixelPos = 1;
+             // Render the item at the calculated position
+             renderElement(graphics, flag, xPos+386 , yPos +235 - pixelPos, 19, 11);
+-            graphics.drawString(font, String.valueOf((int)s.speedLimit()), xPos+406, yPos+235 - pixelPos, 0xFFFFFFFF);
++            graphics.text(font, String.valueOf((int)s.speedLimit()), xPos+406, yPos+235 - pixelPos, 0xFFFFFFFF);
+         }
+         if( distanceToBrakingPoint >0 && distanceToBrakingPoint < ((double) 4000 /zoom)){
+             int pixelPos = calculateDistancePixelPosition(distanceToBrakingPoint, zoom);
+@@ -1625,45 +1620,45 @@
+     public void loadFromNBT(CompoundTag etcsData) {
+         if (train == null) return;
+ 
+-        this.distanceToSignal = etcsData.getDouble("distanceToSignal");
+-        this.speedLimit = etcsData.getDouble("speedLimit");
+-        this.needleRotationDegrees = etcsData.getFloat("needleRotation");
+-        this.backward = etcsData.getBoolean("backward");
+-        this.previousBackward = etcsData.getBoolean("previousBackward");
+-        this.lastUpdateTime = etcsData.getLong("lastUpdateTime");
++        this.distanceToSignal = etcsData.getDoubleOr("distanceToSignal", 0.0);
++        this.speedLimit = etcsData.getDoubleOr("speedLimit", -1.0);
++        this.needleRotationDegrees = etcsData.getFloatOr("needleRotation", 0.0f);
++        this.backward = etcsData.getBooleanOr("backward", false);
++        this.previousBackward = etcsData.getBooleanOr("previousBackward", false);
++        this.lastUpdateTime = etcsData.getLongOr("lastUpdateTime", 0L);
+ 
+         // Load braking distances and curve dropping flag
+-        this.cachedEmergencyBrakingDist = etcsData.getDouble("emergencyBrakingDist");
+-        this.cachedServiceBrakingDist = etcsData.getDouble("serviceBrakingDist");
+-        this.cachedWarningBrakingDist = etcsData.getDouble("warningBrakingDist");
+-        this.cachedCurveIsDropping = etcsData.getBoolean("curveIsDropping");
+-        this.cachedAllowedSpeed = etcsData.getDouble("allowedSpeed");
+-        this.zoom = etcsData.getInt("zoom");
+-        this.trackspeedlimit = etcsData.getInt("trackspeedlimit");
+-        this.cachedDistToDestination = etcsData.contains("distToDestination") ? etcsData.getDouble("distToDestination") : -1;
+-        this.cachedDestBehind = etcsData.getBoolean("destBehind");
+-        this.cachedTurnDir = RouteTurnFinder.TurnDir.fromByte(etcsData.getByte("turnDir"));
+-        this.cachedTurnDistance = etcsData.contains("turnDistance") ? etcsData.getDouble("turnDistance") : -1;
+-        this.cachedTurn2Dir = RouteTurnFinder.TurnDir.fromByte(etcsData.getByte("turn2Dir"));
+-        this.cachedTurn2Distance = etcsData.contains("turn2Distance") ? etcsData.getDouble("turn2Distance") : -1;
++        this.cachedEmergencyBrakingDist = etcsData.getDoubleOr("emergencyBrakingDist", 0.0);
++        this.cachedServiceBrakingDist = etcsData.getDoubleOr("serviceBrakingDist", 0.0);
++        this.cachedWarningBrakingDist = etcsData.getDoubleOr("warningBrakingDist", 0.0);
++        this.cachedCurveIsDropping = etcsData.getBooleanOr("curveIsDropping", false);
++        this.cachedAllowedSpeed = etcsData.getDoubleOr("allowedSpeed", -1.0);
++        this.zoom = etcsData.getIntOr("zoom", 1);
++        this.trackspeedlimit = etcsData.getIntOr("trackspeedlimit", 300);
++        this.cachedDistToDestination = etcsData.contains("distToDestination") ? etcsData.getDoubleOr("distToDestination", -1.0) : -1;
++        this.cachedDestBehind = etcsData.getBooleanOr("destBehind", false);
++        this.cachedTurnDir = RouteTurnFinder.TurnDir.fromByte(etcsData.getByteOr("turnDir", (byte) 0));
++        this.cachedTurnDistance = etcsData.contains("turnDistance") ? etcsData.getDoubleOr("turnDistance", -1.0) : -1;
++        this.cachedTurn2Dir = RouteTurnFinder.TurnDir.fromByte(etcsData.getByteOr("turn2Dir", (byte) 0));
++        this.cachedTurn2Distance = etcsData.contains("turn2Distance") ? etcsData.getDoubleOr("turn2Distance", -1.0) : -1;
+ 
+         // Load speed limits
+         if (etcsData.contains("speedLimits")) {
+-            CompoundTag speedLimitsTag = etcsData.getCompound("speedLimits");
+-            int size = speedLimitsTag.getInt("size");
++            CompoundTag speedLimitsTag = etcsData.getCompoundOrEmpty("speedLimits");
++            int size = speedLimitsTag.getIntOr("size", 0);
+             this.cachedSpeedLimits = new ArrayList<>(size);
+             for (int i = 0; i < size; i++) {
+-                CompoundTag limitTag = speedLimitsTag.getCompound("limit" + i);
+-                double distance = limitTag.getDouble("distance");
+-                double speed = limitTag.getDouble("speed");
++                CompoundTag limitTag = speedLimitsTag.getCompoundOrEmpty("limit" + i);
++                double distance = limitTag.getDoubleOr("distance", 0.0);
++                double speed = limitTag.getDoubleOr("speed", 0.0);
+                 this.cachedSpeedLimits.add(new SpeedLimit(distance, speed));
+             }
+         }
+     }
+ 
+     private void sendKeysToServer() {
+-        boolean plusKeyDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), InputConstants.KEY_EQUALS);
+-        boolean minusKeyDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), InputConstants.KEY_MINUS);
++        boolean plusKeyDown = InputConstants.isKeyDown(InputConstants.KEY_EQUALS);
++        boolean minusKeyDown = InputConstants.isKeyDown(InputConstants.KEY_MINUS);
+         long currentTime = System.currentTimeMillis();
+ 
+         // Detect key press events (transition from not pressed to pressed)
+--- a/src/main/java/net/Realism/trains/etcs/ETCStools.java
++++ b/src/main/java/net/Realism/trains/etcs/ETCStools.java
+@@ -1,18 +1,10 @@
+ package net.Realism.trains.etcs;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.vertex.BufferBuilder;
+-import com.mojang.blaze3d.vertex.BufferUploader;
+-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+-import com.mojang.blaze3d.vertex.MeshData;
+-import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.blaze3d.vertex.Tesselator;
+-import com.mojang.blaze3d.vertex.VertexFormat;
+ import net.Realism.config.RealismConfig;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.client.renderer.GameRenderer;
+-import net.minecraft.resources.ResourceLocation;
+-import org.joml.Matrix4f;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.resources.Identifier;
++import org.joml.Matrix3x2fStack;
+ 
+ public class ETCStools {
+     /**
+@@ -24,8 +16,8 @@
+         float rotationDegrees;
+         boolean useMph = RealismConfig.CLIENT.ETCSMPH.get();
+         float speed = Math.abs((float) trainSpeed * 20 * 3.6f);
+-        if (useMph){
+-            speed =  speed * 0.621371192f;
++        if (useMph) {
++            speed = speed * 0.621371192f;
+         }
+         if (speed <= 160f) {
+             rotationDegrees = -151.5f + (1.134f) * speed;
+@@ -36,106 +28,68 @@
+         return rotationDegrees;
+     }
+ 
+-    public static void renderElement(GuiGraphics graphics, ResourceLocation path, int x, int y, int width, int height) {
+-        RenderSystem.setShaderTexture(0, path);
+-        graphics.blit(path, x, y, 0, 0, width, height, width, height);
++    public static void renderElement(GuiGraphicsExtractor graphics, Identifier path, int x, int y, int width, int height) {
++        graphics.blit(GuiPipeline.TEXTURED, path, x, y, 0, 0, width, height, width, height);
+     }
+ 
+-    public static void optimizedRenderSpeedCurve(GuiGraphics graphics, PoseStack poseStack, int centerX, int centerY, double maxSpeed, int color) {
+-        // Arc parameters
++    /**
++     * Vulkan/RenderPearl-native speed curve rendered with rotated GUI fill quads.
++     */
++    public static void optimizedRenderSpeedCurve(GuiGraphicsExtractor graphics, Matrix3x2fStack poseStack,
++                                                 int centerX, int centerY, double maxSpeed, int color) {
+         int radius = 115;
+         int arcWidth = 7;
+ 
+-        // Determine angle range based on speed
+-        float startAngleRad = -233.5f * (float)(Math.PI / 180);
++        float startAngleRad = -233.5f * (float) (Math.PI / 180.0);
+         float endAngleRad;
+ 
+-        if(maxSpeed > 300) {
++        if (maxSpeed > 300) {
+             maxSpeed = 300;
+         }
+-        if(RealismConfig.CLIENT.ETCSMPH.get()) {
+-            maxSpeed =  (maxSpeed * 0.621371192);
++        if (RealismConfig.CLIENT.ETCSMPH.get()) {
++            maxSpeed = maxSpeed * 0.621371192;
+         }
+ 
+         if (maxSpeed <= 160) {
+-            endAngleRad = (float) ((-233.5f + (1.134f * maxSpeed)) * (float)(Math.PI / 180));
++            endAngleRad = (float) ((-233.5f + (1.134f * maxSpeed)) * (Math.PI / 180.0));
+         } else {
+-            endAngleRad = (float) ((-50f + (0.671f * (maxSpeed - 160f))) * (float)(Math.PI / 180));
++            endAngleRad = (float) ((-50f + (0.671f * (maxSpeed - 160f))) * (Math.PI / 180.0));
+         }
+ 
+-        // Extract color components
+-        float r = ((color >> 16) & 0xFF) / 255.0f;
+-        float g = ((color >> 8) & 0xFF) / 255.0f;
+-        float b = (color & 0xFF) / 255.0f;
+-        float a = ((color >> 24) & 0xFF) / 255.0f;
++        int argb = (color & 0xFF000000) == 0 ? (color | 0xFF000000) : color;
++        float midRadius = radius - arcWidth * 0.5f;
++        int segments = 64;
++        float sweep = endAngleRad - startAngleRad;
+ 
+-        // Use fewer segments - GPU interpolation will smooth it out
+-        int segments = 64;
++        poseStack.pushMatrix();
++        poseStack.translate(centerX, centerY);
+ 
+-        poseStack.pushPose();
+-        poseStack.translate(centerX, centerY, 0);
+-        Matrix4f matrix = poseStack.last().pose();
++        if (Math.abs(sweep) > 1e-4f) {
++            float segArc = Math.abs(sweep) / segments;
++            // Overlap slightly so adjacent rotated quads never leave hairline gaps.
++            int halfLen = Math.max(1, (int) Math.ceil(midRadius * segArc * 0.62f));
+ 
+-        RenderSystem.enableBlend();
+-        RenderSystem.defaultBlendFunc();
+-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+-
+-        Tesselator tesselator = Tesselator.getInstance();
+-        BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+-
+-        for (int i = 0; i <= segments; i++) {
+-            float ratio = (float)i / segments;
+-            float angle = startAngleRad + (endAngleRad - startAngleRad) * ratio;
+-
+-            float cos = (float)Math.cos(angle);
+-            float sin = (float)Math.sin(angle);
+-
+-            // Outer vertex
+-            float outerX = cos * radius;
+-            float outerY = sin * radius;
+-            buffer.addVertex(matrix, outerX, outerY, 0.0f).setColor((int)(r * 255), (int)(g * 255), (int)(b * 255), (int)(a * 255));
+-
+-            // Inner vertex
+-            float innerX = cos * (radius - arcWidth);
+-            float innerY = sin * (radius - arcWidth);
+-            buffer.addVertex(matrix, innerX, innerY, 0.0f).setColor((int)(r * 255), (int)(g * 255), (int)(b * 255), (int)(a * 255));
++            for (int i = 0; i < segments; i++) {
++                float angle = startAngleRad + sweep * ((i + 0.5f) / segments);
++                poseStack.pushMatrix();
++                poseStack.rotate(angle);
++                graphics.fill(GuiPipeline.DEFAULT,
++                        (int) (radius - arcWidth), -halfLen,
++                        (int) radius, halfLen,
++                        argb);
++                poseStack.popMatrix();
++            }
+         }
+ 
+-        MeshData meshData = buffer.build();
+-        if (meshData != null) {
+-            BufferUploader.drawWithShader(meshData);
+-        }
++        // Draw the inward indicator tick at the end of the arc
++        poseStack.pushMatrix();
++        poseStack.rotate(endAngleRad);
++        graphics.fill(GuiPipeline.DEFAULT,
++                radius - arcWidth - 16, -2,
++                radius - (arcWidth / 2), 2,
++                argb);
++        poseStack.popMatrix();
+ 
+-        // Draw the inward indicator at the end
+-        float endX = (float)Math.cos(endAngleRad) * (radius - (float) arcWidth / 2);
+-        float endY = (float)Math.sin(endAngleRad) * (radius - (float) arcWidth / 2);
+-        float innerEndX = (float)Math.cos(endAngleRad) * (radius - arcWidth - 16);
+-        float innerEndY = (float)Math.sin(endAngleRad) * (radius - arcWidth - 16);
+-
+-        // Calculate perpendicular for width
+-        float perpX = -(endY - innerEndY);
+-        float perpY = (endX - innerEndX);
+-        float perpLen = (float)Math.sqrt(perpX * perpX + perpY * perpY);
+-        perpX = (perpX / perpLen) * 2; // 4 pixel width (2 on each side)
+-        perpY = (perpY / perpLen) * 2;
+-
+-        // Second draw call — need a new buffer from tesselator.begin()
+-        BufferBuilder buffer2 = tesselator.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+-        buffer2.addVertex(matrix, endX + perpX, endY + perpY, 0.0f).setColor((int)(r * 255), (int)(g * 255), (int)(b * 255), (int)(a * 255));
+-        buffer2.addVertex(matrix, endX - perpX, endY - perpY, 0.0f).setColor((int)(r * 255), (int)(g * 255), (int)(b * 255), (int)(a * 255));
+-        buffer2.addVertex(matrix, innerEndX + perpX, innerEndY + perpY, 0.0f).setColor((int)(r * 255), (int)(g * 255), (int)(b * 255), (int)(a * 255));
+-        buffer2.addVertex(matrix, innerEndX - perpX, innerEndY - perpY, 0.0f).setColor((int)(r * 255), (int)(g * 255), (int)(b * 255), (int)(a * 255));
+-
+-        meshData = buffer2.build();
+-        if (meshData != null) {
+-            BufferUploader.drawWithShader(meshData);
+-        }
+-
+-        RenderSystem.disableBlend();
+-
+-        poseStack.popPose();
++        poseStack.popMatrix();
+     }
+-
+-
+-
+-}+}
+--- a/src/main/java/net/Realism/trains/schedule/TimeOfDayRealistic.java
++++ b/src/main/java/net/Realism/trains/schedule/TimeOfDayRealistic.java
+@@ -14,7 +14,7 @@
+ import net.minecraft.nbt.Tag;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.level.Level;
+ import org.apache.commons.lang3.mutable.MutableObject;
+@@ -65,13 +65,13 @@
+     }
+ 
+     @Override
+-    public ResourceLocation getId() {
++    public Identifier getId() {
+         return RealismMod.id("time_of_day_realistic");
+     }
+ 
+     @Override
+     public boolean tickCompletion(Level level, Train train, CompoundTag context) {
+-        long dayTime = level.getDayTime();
++        long dayTime = level.getOverworldClockTime();
+         long slot = bookedSlot(train, context, dayTime);
+         if (dayTime < slot)
+             return false;
+@@ -86,8 +86,8 @@
+      * is satisfied - so every stop books its own slot.
+      */
+     private long bookedSlot(Train train, CompoundTag context, long dayTime) {
+-        if (context.contains(DEPART_AT, Tag.TAG_LONG)) {
+-            long stored = context.getLong(DEPART_AT);
++        if (context.contains(DEPART_AT)) {
++            long stored = context.getLongOr(DEPART_AT, dayTime);
+             // A slot is never more than a day ahead; anything else is a leftover from an edited
+             // schedule or a world time change, so book a new one.
+             if (stored - dayTime <= DAY)
+@@ -138,8 +138,8 @@
+ 
+     /** Configured departure as ticks since midnight, always within a single day. */
+     private long targetTimeOfDay() {
+-        long hour = Mth.clamp(intData("Hour"), 0, 23);
+-        long minute = Mth.clamp(intData("Minute"), 0, 59);
++        long hour = Math.clamp(intData("Hour"), 0, 23);
++        long minute = Math.clamp(intData("Minute"), 0, 59);
+         return hour * 1000L + Math.round(minute * 1000d / 60d);
+     }
+ 
+@@ -151,7 +151,7 @@
+ 
+     @Override
+     public List<Component> getTitleAs(String type) {
+-        ResourceLocation id = getId();
++        Identifier id = getId();
+         return ImmutableList.of(
+                 Component.translatable(id.getNamespace() + ".schedule." + type + "." + id.getPath()),
+                 getDigitalDisplay(intData("Hour"), intData("Minute"), false).withStyle(ChatFormatting.DARK_AQUA));
+@@ -172,7 +172,7 @@
+         builder.addScrollInput(18, 16, (i, l) -> {
+             i.withRange(0, 60);
+             minuteInput.setValue(i);
+-            l.visible = false;
++            l.setVisible(false);
+         }, "Minute");
+ 
+         hourInput.getValue()
+@@ -199,9 +199,9 @@
+         minuteInput.getValue().lockedTooltipY = hourInput.getValue().lockedTooltipY = 35;
+ 
+         hourInput.getValue()
+-                .setState(Mth.clamp(intData("Hour"), 0, 23));
++                .setState(Math.clamp(intData("Hour"), 0, 23));
+         minuteInput.getValue()
+-                .setState(Mth.clamp(intData("Minute"), 0, 59))
++                .setState(Math.clamp(intData("Minute"), 0, 59))
+                 .onChanged();
+ 
+         builder.customArea(0, 52);
+--- a/src/main/java/net/Realism/util/AllRealismIcons.java
++++ b/src/main/java/net/Realism/util/AllRealismIcons.java
+@@ -1,22 +1,21 @@
+ package net.Realism.util;
+ 
+-import net.createmod.catnip.gui.element.ScreenElement;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.catnip.api.client.gui.element.ScreenElement;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.resources.Identifier;
+ 
+ public class AllRealismIcons implements ScreenElement {
+-    public static final ResourceLocation icons = ResourceLocation.parse("realism:textures/gui/settings.png");
++    public static final Identifier icons = Identifier.parse("realism:textures/gui/settings.png");
+     private static int x = 0, y = -1;
+-    private int iconX;
+-    private int iconY;
++    private final int iconX;
++    private final int iconY;
+ 
+-    public static final AllRealismIcons
+-        SETTINGS_ICON = new AllRealismIcons(0,0);
+-
++    public static final AllRealismIcons SETTINGS_ICON = new AllRealismIcons(0, 0);
+ 
+     @Override
+-    public void render(GuiGraphics graphics, int x, int y) {
+-        graphics.blit(icons, x, y, 0, iconX, iconY, 16, 16, 16, 16);
++    public void render(GuiGraphicsExtractor graphics, int x, int y) {
++        graphics.blit(GuiPipeline.TEXTURED, icons, x, y, iconX, iconY, 16, 16, 16, 16);
+     }
+ 
+     public static AllRealismIcons next() {
+--- /dev/null
++++ b/src/main/resources/pack.mcmeta
+@@ new file @@
+--- a/src/main/resources/realismCommon.mixins.json
++++ b/src/main/resources/realismCommon.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "net.Realism.mixin",
+-  "compatibilityLevel": "JAVA_17",
++  "compatibilityLevel": "JAVA_25",
+   "client": [
+     "client.CarriageContraptionEntityMixin",
+     "client.ControlsHandlerMixin",
+@@ -17,10 +17,9 @@
+     "NavigationMixin",
+     "OrientedContraptionEntityMixin",
+     "ScheduleRuntimeMixin",
+-    "TrainMixin",
+-    "mixinaccesors.TramSignDataAccessor"
++    "TrainMixin"
+   ],
+   "injectors": {
+     "defaultRequire": 1
+   }
+-}+}
+--- a/src/main/resources/realismForge.mixins.json
++++ b/src/main/resources/realismForge.mixins.json
+@@ -1,16 +1,15 @@
+ {
+   "required": true,
+   "package": "net.Realism.neoforge.mixin",
+-  "compatibilityLevel": "JAVA_17",
++  "compatibilityLevel": "JAVA_25",
+   "client": [
++    "TrackPlacementOverlayMixin",
++    "TrainHudMixin",
+     "client.AbstractContraptionEntityMixin",
+     "client.OrientedContraptionEntityRenderMixin"
+   ],
+-  "mixins": [
+-    "TrackPlacementOverlayMixin",
+-    "TrainHudMixin"
+-  ],
++  "mixins": [],
+   "injectors": {
+     "defaultRequire": 1
+   }
+-}+}
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,61 +1,50 @@
+ modLoader="javafml"
+-loaderVersion = "[4,)"
++loaderVersion="[13,)"
+ license="MIT"
+ 
+ [[mods]]
+ modId="realism"
+-version="${version}"
+-displayName="Create Realism"
+-authors="Stacode"
+-description='''
+-A mod changing the Trains in create to be more realistic
+-'''
+-logoFile="icon.png"
++version="${mod_version}"
++displayName="${mod_name}"
++description='''Create Realism ported to MC 26.4 / NeoForge 26.4.0.32-beta'''
++
++[[mixins]]
++config="realismCommon.mixins.json"
++
++[[mixins]]
++config="realismForge.mixins.json"
+ 
+ [[dependencies.realism]]
+ modId="neoforge"
+-type = "required"
+-versionRange = "[${neoforge_version},)"
++type="required"
++versionRange="[26.4.0-beta,)"
+ ordering="NONE"
+ side="BOTH"
+ 
+ [[dependencies.realism]]
+ modId="minecraft"
+-type = "required"
+-versionRange = "[${minecraft_version}]"
++type="required"
++versionRange="[26.4,26.5)"
+ ordering="NONE"
+ side="BOTH"
+ 
+ [[dependencies.realism]]
+ modId="create"
+-type = "required"
+-versionRange="${create_version},)"
+-ordering="NONE"
++type="required"
++versionRange="[6.0.11,)"
++ordering="AFTER"
++side="BOTH"
++
++[[dependencies.realism]]
++modId="dragonlib"
++type="required"
++versionRange="[1.0,)"
++ordering="AFTER"
+ side="BOTH"
+ 
+ [[dependencies.realism]]
+ modId="tramways"
+-type = "optional"
++type="optional"
+ versionRange="[0.3.0,)"
+ ordering="AFTER"
+ side="BOTH"
+-
+-[[dependencies.realism]]
+-modId="architectury"
+-type = "required"
+-versionRange="[${architectury_api_version},)"
+-ordering="NONE"
+-side="BOTH"
+-
+-[[dependencies.realism]]
+-modId="dragonlib"
+-type = "required"
+-versionRange="[${dragonlib_version},)"
+-ordering="NONE"
+-side="BOTH"
+-
+-[[mixins]]
+-config = "realismCommon.mixins.json"
+-
+-[[mixins]]
+-config = "realismForge.mixins.json"--- a/src/main/java/net/Realism/Interfaces/ITramSignPoint.java
++++ /dev/null
+@@ removed file @@
+--- a/src/main/java/net/Realism/mixin/mixinaccesors/TramSignDataAccessor.java
++++ /dev/null
+@@ removed file @@
+--- a/src/main/resources/architectury.common.json
++++ /dev/null
+@@ removed file @@
+--- a/src/main/resources/forge-backup/mods.toml
++++ /dev/null
+@@ removed file @@
+--- a/src/main/resources/forge-backup/pack.mcmeta
++++ /dev/null
+@@ removed file @@

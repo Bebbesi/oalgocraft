@@ -1,0 +1,864 @@
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/.decompiled_ok" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/.decompiled_ok"
+deleted file mode 100644
+index e18a40b..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/.decompiled_ok"	
++++ /dev/null
+@@ -1,2 +0,0 @@
+-source=adlods-26.4.1.0-neoforge-build.0005.jar
+-java_files=49
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/CHANGELOG.md" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/CHANGELOG.md"
+deleted file mode 100644
+index ab0a483..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/CHANGELOG.md"	
++++ /dev/null
+@@ -1,404 +0,0 @@
+-## TODO
+-
+-## 26.4.1.0
+-* updated to Minecraft 26.4.1
+-
+-## 26.4.0.0
+-* updated to Minecraft 26.4
+- 
+-## 26.3.0.3...
+-* fixed: crash with `ConcurrentModificationException` when used with multicore chunk generation (e.g. FastChunkGen/C2ME) (thanks to Sarafiel)
+-
+-## 26.3.0.2 
+-* fixed: incorrect whitelist handling when mixing surface and underground biomes (thanks to Sarafiel)
+-* __requires: `ForgeEndertech` 26.3.0.2 or above__
+-
+-## 26.3.0.1
+-* [neoforge] updated: compatibility for breaking changes in NeoForge
+-* __requires: `ForgeEndertech` 26.3.0.1 or above__
+-
+-## 26.3.0.0
+-* updated to Minecraft 26.3
+-* fixed: occasional unsafe terrain reads during world generation
+-
+-## 26.2.0.2
+-+ added: support for Surface Samples (thanks to allhailc3sar)
+-+ added: support for Pebbles as above-ground indicators that reveal both the presence and ore composition of the underground ore deposit (requires Advanced Finders)
+-+ added: more options to control above-ground indicators
+-+ added: ability to simulate ore placement logic without placing actual blocks by prefixing an ore ID with '!' (useful for parent deposits that only generate descendants around them) (thanks to c0r3_x3)
+-* requires: regenerating Deposit configs for new above-ground indicator settings
+-* __requires: ForgeEndertech 26.2.0.0 or above__
+-
+-## 26.2.0.1
+-* fixed: a crash with ConcurrentModificationException when iterating over and modifying biome features (thanks to Garies)
+-* __requires: ForgeEndertech 26.2.0.0 or above__
+-
+-## 26.2.0.0
+-* updated to Minecraft 26.2
+-+ added: Miscellaneous.altitudeOffset option to set the position of the secondary deposit relative to the main one (thanks to Sarafiel)
+-+ added: Miscellaneous.surfaceBiomes option to use the surface biome for placement checks during generation instead of the underground biome at the placement position (thanks to DEGoZ)
+-+ added: ability to specify altitude relative to ground level (including ocean floor) by enclosing the value in underscores (example: \_-24\_)
+-+ added: ability to specify altitude relative to global sea level by enclosing the value in tildes (example: \~-24\~)
+-+ added: ability to specify altitude relative to a surface level (ground or water) by enclosing the value in equal signs (example: =-24=)
+-* improved: logic of placing above-ground indicators (thanks to VisanD21)
+-* fixed: miscalculations in the expected size of a geode deformed by the noise generator
+-* fixed: above-ground indicator not spawning for extra large deposits if its threshold was reached after the first generation attempt (thanks to small_meninsky1736626)
+-* fixed: above-ground indicators not spawning underwater or spawning not waterlogged
+-* fixed: non-plantable full-size blocks set as indicator spawning above the surface instead of at the same level as it
+-* fixed: maxAttempts option being ignored when spawning deposits using in-game commands (thanks to Sarafiel)
+-* fixed: underwater plants being incorrectly placed when set as above-ground indicators
+-* fixed: ocean floor heightmap returning incorrect values in frozen biomes (thanks to allhailc3sar)
+-* fixed: above-ground indicators not spawning correctly in the Nether
+-* __requires: ForgeEndertech 26.2.0.0 or above__
+-
+-## 26.1.0.0
+-* updated to Minecraft 26.1.2
+-* __requires: ForgeEndertech 26.1.2.0 or above__
+-
+-## 9.11.0.0
+-* updated to Minecraft 1.21.11
+-+ added: 'descendants' option that allows to generate secondary geodes/deposits after the main one (thanks to Sarafiel, c0r3_x3, SuperLazyPunk)
+-+ added: possibility to use placed features as above-ground indicators of geodes and deposits (thanks to kostikyoni)
+-+ added: Miscellaneous.maxAttempts option
+-+ added: Veins.includeNonOreVeins option
+-+ added: new commands for testing geodes and vanilla ore veins (thanks to GrandmaPork)
+-+ added: new commands for locating nearest geodes/deposits and teleporting to them (thanks to Sarafiel)
+-* fixed: non-ore vanilla veins such as andesite, granite, diorite, dirt, etc. being not affected by config settings (thanks to GrandmaPork)
+-* fixed: automatic dressing and saving of unloaded chunks
+-* fixed: geode being not generated when its crack radius is zero (thanks to Sarafiel)
+-* __requires: ForgeEndertech 12.11.0.0 or above__
+-
+-## 9.10.0.0
+-* updated to Minecraft 1.21.10
+-+ implemented: automatically dressing chunks that were previously stripped and are about to be unloaded
+-* __requires: ForgeEndertech 12.10.0.0 or above__
+-
+-## 9.8.0.0
+-* updated to Minecraft 1.21.8
+-* fixed: inability to use tags as a structure identifier (thanks to green8751)
+-* __requires: ForgeEndertech 12.8.0.0 or above__
+-
+-## 9.7.0.0
+-* updated to Minecraft 1.21.7
+-* __requires: ForgeEndertech 12.7.0.0 or above__
+-
+-## 9.6.0.0
+-* updated to Minecraft 1.21.6
+-+ added: possibility to generate Geodes (thanks to Sarafiel)
+-+ added: new commands to simplify common tasks
+-+ added: Miscellaneous.strictStart option
+-* changed: all commands and their names to be more descriptive
+-* changed: range argument separator (use '..' instead of '_' in arguments like deposit size or altitude)
+-* replaced: custom server command arguments with vanilla ones
+-* fixed: custom command arguments preventing using the mod as server-only (thanks to Penturt)
+-* fixed: configs for deleted deposits always trying to regenerate themselves
+-* __requires: ForgeEndertech 12.6.0.0 or above__
+-
+-## 9.5.0.0
+-* updated to Minecraft 1.21.5
+-* __requires: ForgeEndertech 12.5.0.0 or above__
+-
+-## 9.4.1.0
+-+ added: config option to disable small ore veins of a certain type (thanks to Sarafiel)
+-+ added: config option to disable vanilla/custom/all deposits at once (thanks to RagePunisher)
+-* fixed: _/lods test_ command ignoring customReplacements
+-* fixed: server commands not working with deposits that had capital letters in their names (thanks to hypergolaholic)
+-* __requires: ForgeEndertech 12.4.0.0 or above__
+-
+-## 9.4.0.0
+-* updated to Minecraft 1.21.4
+-* __requires: ForgeEndertech 12.4.0.0 or above__
+-
+-## 9.0.1.0...
+-+ implemented: possibility to disable generation of any feature from any mod (see adlods-common.toml -> [Features]) (thanks to Sarafiel)
+-* fixed: inability to bind several deposits to the same structure
+-* __requires: ForgeEndertech 12.0.0.0 or above__
+-
+-## 9.0.0.0
+-* updated to Minecraft 1.21
+-* __requires: ForgeEndertech 12.0.0.0 or above__
+-
+-## 8.6.0.1
+-* fixed: generating cluster blocks in midair or on top of each other (thanks to Sarafiel)
+-* __requires: ForgeEndertech 11.6.0.0 or above__
+-
+-## 8.6.0.0
+-* updated to Minecraft 1.20.6
+-* __requires: ForgeEndertech 11.6.0.0 or above__
+-
+-## 8.4.2.0...
+-+ added: possibility to bind deposits to specific structures (thanks to Sarafiel)
+-+ added: config option to control generation of the above-ground indicator depending on the deposit size
+-* fixed: new deposit being not generated in a chunk containing part of another deposit
+-* fixed: deposit with rarity set to 0 being generated in every chunk
+-* __requires: ForgeEndertech 11.4.1.0 or above__
+-
+-## 8.4.1.0
+-+ added: possibility for deposits to exceed generation 3x3 chunk area limit (thanks to Sarafiel)
+-+ added: _/lods list around_ command to display generated deposits within view distance
+-* improved: _/lods list generated_ command to display all generated deposits in the current dimension
+-* improved: "strictBounds" option, which now affects biome restrictions as well
+-* fixed: incorrect default settings in the gold deposit config (delete old config/adlods/Deposits/gold.cfg)
+-* __requires: ForgeEndertech 11.4.1.0 or above__
+-
+-## 8.4.0.0
+-* updated to Minecraft 1.20.4
+-* __requires: ForgeEndertech 11.4.0.0 or above__
+-
+-## 8.2.0.0
+-* updated to Minecraft 1.20.2
+-* __requires: ForgeEndertech 11.2.0.0 or above__
+-
+-## 8.1.0.0
+-* updated to Minecraft 1.20.1
+-* __requires: ForgeEndertech 11.1.0.0 or above__
+-
+-## 8.0.0.0
+-* updated to Minecraft 1.20
+-* __requires: ForgeEndertech 11.0.0.0 or above__
+-
+-## 7.2.0.1
+-* fixed: DepositGenerator and VanillaController being not registered as configured features (thanks to LegitGamer1017)
+-* __requires: ForgeEndertech 10.2.1.0 or above__
+-
+-## 7.2.0.0
+-* updated to Minecraft 1.19.4
+-+ added: config option to disable vanilla large ore veins (thanks to Mic1e and shadowdragon019019)
+-+ added: new options to the main config to control the behavior of above-ground indicators
+-+ added: better arguments for the _/lods genat_ command (thanks to shadowdragon019019)
+-+ implemented: ability to specify custom replacements with multiple ores of different weights for the same target block (thanks to Charnuz and shadowdragon019019)
+-* improved: commands to properly generate configs for the End/Nether dimension if the deposit name contains corresponding suffix or prefix (thanks to NxcxRxmz)
+-* increased: upper limit of the deposit size (thanks to Mic1e)
+-* fixed: above-ground indicator's parser not processing multiple block properties (thanks to shadowdragon019019)
+-* fixed: fluids not scheduling an update tick after being placed during worldgen
+-* fixed: ores being not generated beyond deposit spawn heights (now optional, see Miscellaneous.strictBounds)
+-* fixed: _/lods strip_ leaving the 2nd layer instead of the bottom one
+-* __requires: ForgeEndertech 10.2.0.0 or above__
+-
+-## 7.1.0.0
+-* updated to Minecraft 1.19.3
+-* __requires: ForgeEndertech 10.1.0.0 or above__
+-
+-## 7.0.4.1
+-* fixed: biome tags being not updated on world generation (thanks to Mic1e and Redd90_rl)
+-* __requires: ForgeEndertech 10.0.5.1 or above__
+-
+-## 7.0.4.0
+-- removed: custom server command arguments causing connection issues (thanks to Quentfr21)
+-* fixed: mod not working as server-side only (thanks to zaul1221)
+-* __requires: ForgeEndertech 10.0.5.0 or above__
+-
+-## 7.0.3.0
+-* updated to Minecraft 1.19.2
+-* fixed: modded end ores spawning in the overworld dimension (thanks to NickyNickLive and Final_Production)
+-* __requires: ForgeEndertech 10.0.4.0 or above__
+-
+-## 7.0.2.0
+-* updated to breaking changes in Forge 41.0.94
+-* __requires: ForgeEndertech 10.0.3.0 or above__
+-
+-## 7.0.1.0
+-* updated to and requires Forge 41.0.64+
+-* fixed: inability to remove vanilla ores in the Nether due to the different generation stage (thanks to Drakam0s) 
+-* __requires: ForgeEndertech 10.0.2.0 or above__
+-
+-## 7.0.0.0
+-* updated to Minecraft 1.19
+-+ added: command _/lods locate configs_ to open the mod config folder
+-+ added: configs for tuff and clay veins
+-+ added: support for vanilla deepslate ores (thanks to terum1212 and TheDeviantCrafter)
+-+ added: 'customReplacements' setting to replace certain blocks with certain ores (thanks to thecowking_moo and Sindusk)
+-* extended: ore generation height limits to match high worlds
+-* moved: main config settings to the toml file
+-* __requires: ForgeEndertech 10.0.0.0 or above__
+-
+-## 6.0.0.0
+-* updated to Minecraft 1.18.2
+-* __requires: ForgeEndertech 9.0.0.0 or above__
+-
+-## 5.0.0.2
+-* fixed: modded nether ores spawning in the overworld dimension (thanks to Hadies123)
+-* __requires: ForgeEndertech 8.0.1.0 or above__
+-
+-## 5.0.0.1
+-* fixed: attempts to set an ore block in a far chunk resulted in log being spammed with errors (thanks to PJRamaglia and cocohurtz)
+-* __requires: ForgeEndertech 8.0.1.0 or above__
+-
+-## 5.0.0.0
+-* updated to Minecraft 1.18.1
+-* __requires: ForgeEndertech 8.0.0.0 or above__
+-
+-## 4.1.9.1
+-* fixed: configs not being initialized until entering the world (thanks to AlmightyBrushwagg)
+-* fixed: logspam with Unknown registry element error (thanks to midnightsfx and RobertHDPotatoes)
+-* __requires: ForgeEndertech 7.2.2.0 or above__
+-
+-## 4.1.9.0
+-+ added: circles of brown mushrooms as an indicator of ancient debris deposit (thanks to vn_goodnight) (delete old ancient_debris.cfg)
+-+ implemented: command suggestions
+-* improved: description of the 'ores' setting
+-- removed: necessity of using quotes in the 'addspec' command
+-* __requires: ForgeEndertech 7.2.1.0 or above__
+-
+-## 4.1.8.0
+-* updated to Forge 36.2.0
+-* migrated to Mojang mappings
+-* __requires: ForgeEndertech 7.2.0.0 or above__
+-
+-## 4.1.7.0
+-* rebalanced: rarity of the nether ores (delete old ancient_debris.cfg, nether_gold.cfg and nether_quartz.cfg in the Deposits folder)
+-* fixed: inability to remove vanilla ores in the Nether due to the different generation stage (thanks to Mon732)
+-* __requires: ForgeEndertech 7.1.0.0 or above__
+-
+-## 4.1.6.1
+-* fixed: inaccurate values for Osmium Ore (delete old Deposits/osmium.cfg) (thanks to twisted_code)
+-* __requires: ForgeEndertech 7.1.0.0 or above__
+-
+-## 4.1.6.0
+-+ added: support for Osmium Ore (thanks to twisted_code)
+-+ added: config option to control deposit size proportions (thanks to infinus5 and thegoldpanner33)
+-+ added: config option to control whether the ore can be exposed to air (thanks to nekohime1989)
+-* __requires: ForgeEndertech 7.1.0.0 or above__
+-
+-## 4.1.5.1
+-* fixed: placing of aboveground indicators inside of caves instead of ground surface (thanks to weswesley)
+-* __requires: ForgeEndertech 7.1.0.0 or above__
+-
+-## 4.1.5.0
+-+ added: support for PotR underground gas pockets (thanks to sub2lojackclanyt)
+-+ added: global deposit size and spawn rate multipliers for quick mod balancing (thanks to anthony20299 and luayluay00)
+-* __requires: ForgeEndertech 7.1.0.0 or above__
+-
+-## 4.1.4.0
+-* increased: the maximum deposit size limit from 16000 to 32000 (thanks to ikxale)
+-* improved: code organization and class naming
+-* fixed: inability to use air as a deposit ore (thanks to BLSKis1)
+-* fixed: an issue where putting the same block in 'ores' and 'replaceableBlocks' would cause the _/lods strip_ command to fail to remove it
+-* fixed: occasional NullPointerException when removing ore features (thanks to BLSKis1)
+-* __requires: ForgeEndertech 7.0.10.0 or above__
+-
+-## 4.1.3.0
+-+ added: _/lods addspec_ command to define a deposit with a specific ore ID (thanks to gagedude890 and Crowfooted)
+-* increased: the maximum deposit size limit from 8000 to 16000
+-* fixed: _/lods strip_ command breaking tile entities such as chests and causing their contents to fall down
+-* fixed: _/lods strip_ command not removing fluids correctly 
+-* __requires: ForgeEndertech 7.0.9.0 or above__
+-
+-## 4.1.2.0
+-* updated to Minecraft 1.16.4
+-* __requires: ForgeEndertech 7.0.7.0 or above__
+-
+-## 4.1.1.0
+-+ added: command '/lods genat' to generate ore deposit at a specified location (thanks to Pein_Calamity)
+-* fixed: saved data on generated deposits being not loaded correctly
+-* __requires: ForgeEndertech 7.0.6.0 or above__
+-
+-## 4.1.0.1
+-fixed: incorrect biome comparison causing biome whitelist/blacklist to fail (thanks to bessiq)
+-* __requires: ForgeEndertech 7.0.6.0 or above__
+-
+-## 4.1.0.0
+-* reimplemented: vanilla ore generation control with new config parameters (thanks to UUUUUnoyzal and IluzMojo) 
+-* implemented: conversion of deposit names to lower case to prevent generating invalid ore IDs (thanks to zorgora)
+-* optimized: algorithm for searching aboveground indicator's proper position  
+-* fixed: unnecessary feature registration causing the 'Unknown registry element' error (thanks to SDUBZ_)
+-* fixed: indicators spawning on the top of the bedrock ceiling in the Nether (thanks to SuperMax641) 
+-* done: lots of refactorings
+-* __requires: ForgeEndertech 7.0.5.0 or above__
+-
+-## 4.0.2.1
+-* fixed: water loggable blocks being not placed as aboveground indicators (thanks to Mizhok)
+-* __requires: ForgeEndertech 7.0.4.0 or above__
+-
+-## 4.0.2.0
+-* updated to Minecraft 1.16.3
+-* __requires: ForgeEndertech 7.0.4.0 or above__
+-
+-## 4.0.1.0
+-* updated to Minecraft 1.16.2
+-* fixed: commands not working after /reload (thanks to bessiq)
+-* __requires: ForgeEndertech 7.0.3.0 or above__
+-
+-## 4.0.0.0
+-* ported to Minecraft 1.16.1
+-+ added: support for Ancient Debris
+-+ added: support for Nether Gold
+-+ added: support for Nether Quartz
+-* __requires: ForgeEndertech 7.0.0.0 or above__
+-
+-## 3.0.3.0
+-+ added: new config parameters to make aboveground indicators less noticeable (thanks to ZoraergazU) 
+-* fixed: indicators being placed under water or lava
+-* improved: circular floral patterns for all indicators (delete old configs in the Deposits folder)
+-* __requires: ForgeEndertech 6.0.2.2 or above__
+-
+-## 3.0.2.0
+-+ implemented: circular aboveground indicators for each deposit (thanks to Jomeaga and BeefaloBoi)
+-+ implemented: new built-in configs with predefined indicators
+-+ added: "Indicator.circles" config parameter to define circular indicators
+-* fixed: an issue where only the lower half of a double plant was placed as an indicator
+-* fixed: an issue where the "strip" command caused neighbor reactions, destroying double plants and causing liquids to fall 
+-* __requires: ForgeEndertech 6.0.2.1 or above__
+-
+-## 3.0.1.0
+-+ added: optional arguments to the "/lods gen" command to generate ore deposit at a specified location
+-+ changed: the required op level from 3 to 2, so that all commands could be executed in a command block (thanks to arielylane)
+-* fixed: description of the "Deposit.ore" config parameter
+-* fixed: a crash when trying to configure the mod through the game menu (thanks to amadeus_art)
+-* __requires: ForgeEndertech 6.0.0.0 or above__
+-
+-## 3.0.0.0
+-* ported to Minecraft 1.15.2
+-* __requires: ForgeEndertech 6.0.0.0 or above__
+-
+-## 2.0.0.0
+-* ported to Minecraft 1.14.4
+-* __requires: ForgeEndertech 5.2.1.0 or above__
+-
+-## 1.0.6.2
+-* fixed: an issue where deposits with the rarity greater than 9999 were not working (thanks to LegitGamer1017)
+-* __requires: ForgeEndertech 4.4.22.2 or above__ 
+-
+-## 1.0.6.1
+-* fixed: an issue where the /lods strip command removed non-ore blocks defined in custom deposits (thanks to sowby911)
+-* fixed: creation of deposits for non-existent ores from removed mods, that were previously generated in the world
+-* __requires: ForgeEndertech 4.4.22.1 or above__
+-
+-## 1.0.6.0
+-+ added: configs to control over the vanilla ore generation (enabling/disabling, setting dimension/biome restrictions) (thanks to sowby911) 
+-* __requires: ForgeEndertech 4.4.22.1 or above__
+-
+-## 1.0.5.1
+-* fixed: broken generation of ores not registered in the Ore Dictionary as ores (thanks to dadobug1111)
+-* __requires: ForgeEndertech 4.4.22.1 or above__
+-
+-## 1.0.5.0
+-+ added: new commands for quick creating and removing deposit configs
+-* __requires: ForgeEndertech 4.4.20.0 or above__
+-
+-## 1.0.4.1
+-* fixed: a crash during world generation with java.lang.NoSuchMethodError: com.endertech.minecraft.mods.adlods.ore.Vein.build()
+-* __requires: ForgeEndertech 4.4.18.0 or above__
+-
+-## 1.0.4.0
+-+ added: configs for the most common gemstones
+-* __requires: ForgeEndertech 4.4.16.0 or above__
+-
+-## 1.0.3.0
+-+ added: config for uranium
+-+ implemented: ability to define an above-ground indicator for underlying deposit (thanks to gooseapple56)
+-* __requires: ForgeEndertech 4.4.15.0 or above__
+-
+-## 1.0.2.0
+-+ added: configs for the most common base and precious metals
+-* rebalanced: default configs (delete old configs from the Deposits folder)
+-* fixed: cascading worldgen lag
+-* done: a lot of refactoring
+-
+-## 1.0.1.0
+-+ implemented: black/white lists for biomes
+-* __requires: ForgeEndertech 4.4.14.0 or above__
+-
+-## 1.0.0.0
+-* initial release
+-* __requires: ForgeEndertech 4.4.13.0 or above__
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/META-INF/MANIFEST.MF" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/META-INF/MANIFEST.MF"
+deleted file mode 100644
+index 23e735f..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/META-INF/MANIFEST.MF"	
++++ /dev/null
+@@ -1,10 +0,0 @@
+-Manifest-Version: 1.0
+-Specification-Title: AdLods
+-Specification-Vendor: EnderLanky
+-Specification-Version: 26.4.1.0
+-Implementation-Title: AdLods
+-Implementation-Version: 26.4.1.0
+-Implementation-Vendor: EnderLanky
+-Built-On-Minecraft: 26.4.1
+-MixinConfigs: adlods.mixins.json, adlods.neoforge.mixins.json
+-
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/META-INF/neoforge.mods.toml" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/META-INF/neoforge.mods.toml"
+deleted file mode 100644
+index 87631b8..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/META-INF/neoforge.mods.toml"	
++++ /dev/null
+@@ -1,79 +0,0 @@
+-# There are several mandatory fields (#mandatory), and many more that are optional (#optional).
+-# The overall format is standard TOML format, v0.5.0.
+-# Note that there are a couple of TOML lists in this file.
+-# Find more information on toml format here:  https://github.com/toml-lang/toml
+-
+-# The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
+-modLoader = "javafml" #mandatory
+-
+-# A version range to match for said mod loader - for regular FML @Mod it will be the forge version
+-loaderVersion = "4" #mandatory (26 is current forge version)
+-
+-# The license for you mod. This is mandatory metadata and allows for easier comprehension of your redistributive properties
+-license = "CC-BY-ND-4.0"
+-
+-# A URL to refer people to when problems occur with this mod
+-issueTrackerURL = "https://www.curseforge.com/minecraft/mc-mods/large-ore-deposits/issues" #optional
+-
+-# A list of mods - how many allowed here is determined by the individual mod loader
+-[[mods]] #mandatory
+-
+-# The modid of the mod
+-modId = "adlods" #mandatory
+-
+-# The version number of the mod - there's a few well known null variables useable here or just hardcode it
+-version = "26.4.1.0" #mandatory
+-
+-# A display name for the mod
+-displayName = "Large Ore Deposits" #mandatory
+-
+-# IGNORE_SERVER_VERSION means that your mod will not cause a red X if it's present on the server but not on the client. This is what you should use if you're a server only mod.
+-displayTest = "IGNORE_SERVER_VERSION"
+-
+-# A URL to query for updates for this mod in the following format: https://neoforge.curseupdate.com/projectId/modId
+-updateJSONURL = "https://neoforge.curseupdate.com/318833/adlods" #optional
+-
+-# A URL for the "homepage" for this mod, displayed in the mod UI
+-displayURL = "https://www.curseforge.com/minecraft/mc-mods/large-ore-deposits" #optional
+-
+-# A file name (in the root of the mod JAR) containing a logo for display
+-iconFile = "logo.png" #optional
+-
+-# A text field displayed in the mod UI
+-# credits="" #optional
+-
+-# A text field displayed in the mod UI
+-authors = "EnderLanky" #optional
+-
+-# The description text for the mod (multi line!) (#mandatory)
+-description = '''
+-Adds exceedingly rare, supermassive ore deposits that make mining worthwhile
+-'''
+-
+-# The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
+-[[mixins]]
+-config = "adlods.mixins.json"
+-[[mixins]]
+-config = "adlods.neoforge.mixins.json"
+-
+-# A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
+-[[dependencies.adlods]]
+-modId = "neoforge"
+-type = "required"
+-versionRange = "[26.4.1.2-beta,)"
+-ordering = "NONE"
+-side = "BOTH"
+-
+-[[dependencies.adlods]]
+-modId = "minecraft"
+-type = "required"
+-versionRange = "[26.4-,26.5)"
+-ordering = "NONE"
+-side = "BOTH"
+-
+-[[dependencies.adlods]]
+-modId = "forgeendertech"
+-type = "required"
+-versionRange = "[26.4.1.0,)"
+-ordering = "AFTER"
+-side = "BOTH"
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/adlods.mixins.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/adlods.mixins.json"
+deleted file mode 100644
+index 7f06db1..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/adlods.mixins.json"	
++++ /dev/null
+@@ -1,13 +0,0 @@
+-{
+-  "required": true,
+-  "package": "com.endertech.minecraft.mods.adlods.mixin",
+-  "compatibilityLevel": "JAVA_21",
+-  "mixins": [
+-    "ChunkMapMixin",
+-    "HeightmapMixin",
+-    "NoiseGeneratorSettingsMixin"
+-  ],
+-  "client": [
+-  ],
+-  "minVersion": "0.8"
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/adlods.neoforge.mixins.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/adlods.neoforge.mixins.json"
+deleted file mode 100644
+index 0421035..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/adlods.neoforge.mixins.json"	
++++ /dev/null
+@@ -1,10 +0,0 @@
+-{
+-  "required": false,
+-  "package": "com.endertech.minecraft.mods.adlods.mixin",
+-  "compatibilityLevel": "JAVA_21",
+-  "mixins": [
+-  ],
+-  "client": [
+-  ],
+-  "minVersion": "0.8"
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/assets/adlods/lang/en_us.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/assets/adlods/lang/en_us.json"
+deleted file mode 100644
+index 63c2a9a..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/assets/adlods/lang/en_us.json"	
++++ /dev/null
+@@ -1,23 +0,0 @@
+-{
+-  "adlods.configuration.Features": "Features",
+-  "adlods.configuration.disableVanillaLargeVeins": "disableVanillaLargeVeins",
+-  "adlods.configuration.Veins": "Veins",
+-  "adlods.configuration.enabled": "enabled",
+-  "adlods.configuration.disabledDeposits": "disabledDeposits",
+-  "adlods.configuration.alwaysOnCeiling": "alwaysOnCeiling",
+-  "adlods.configuration.disabledVeins": "disabledVeins",
+-  "adlods.configuration.globalSizeMultiplier": "globalSizeMultiplier",
+-  "adlods.configuration.Indicators": "Indicators",
+-  "adlods.configuration.globalSpawnRateMultiplier": "globalSpawnRateMultiplier",
+-  "adlods.configuration.disabledFeatures": "disabledFeatures",
+-  "adlods.configuration.Deposits": "Deposits",
+-  "adlods.configuration.Stripper": "Stripper",
+-  "adlods.configuration.dressUnloadedChunks": "dressUnloadedChunks",
+-  "adlods.configuration.includeNonOreVeins": "includeNonOreVeins",
+-  "adlods.configuration.Vanilla": "Vanilla",
+-  "adlods.configuration.fixOceanFloorHeightmap": "fixOceanFloorHeightmap",
+-  "adlods.configuration.spawnFlowers": "spawnFlowers",
+-  "adlods.configuration.spawnPebbles": "spawnPebbles",
+-  "adlods.configuration.spawnSurfaceSamples": "spawnSurfaceSamples",
+-  "adlods.configuration.showOreComposition": "showOreComposition"
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/AdLodsNeo.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/AdLodsNeo.java"
+index 9f04d86..a1e0528 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/AdLodsNeo.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/AdLodsNeo.java"	
+@@ -6,6 +6,9 @@ import com.endertech.minecraft.mods.adlods.world.WorldEvents;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
++import net.neoforged.neoforge.event.level.ChunkDataEvent;
++import net.neoforged.neoforge.event.level.ChunkEvent;
++import net.neoforged.neoforge.event.level.LevelEvent;
+ 
+ @Mod("adlods")
+ public class AdLodsNeo extends AdLods implements INeoForgeMod {
+@@ -20,9 +23,13 @@ public class AdLodsNeo extends AdLods implements INeoForgeMod {
+       instance = this;
+       this.codecs = new BiomeModifierCodecs(this);
+       this.initialize(modEventBus, modContainer);
+-      this.getGameEventBus().addListener(event -> WorldEvents.onLevelLoaded(event.getLevel()));
+-      this.getGameEventBus().addListener(event -> WorldEvents.onLevelUnloaded(event.getLevel()));
+-      this.getGameEventBus().addListener(event -> WorldEvents.onChunkLoading(event.getLevel(), event.getChunk(), event.isNewChunk()));
+-      this.getGameEventBus().addListener(event -> WorldEvents.onChunkDataLoading(event.getLevel(), event.getChunkPos(), event.getData()));
++      this.getGameEventBus().addListener((LevelEvent.Load event) -> WorldEvents.onLevelLoaded(event.getLevel()));
++      this.getGameEventBus().addListener((LevelEvent.Unload event) -> WorldEvents.onLevelUnloaded(event.getLevel()));
++      this.getGameEventBus().addListener((ChunkEvent.Load event) -> WorldEvents.onChunkLoading(event.getLevel(), event.getChunk(), event.isNewChunk()));
++      this.getGameEventBus().addListener((ChunkDataEvent.Load event) -> {
++         if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
++            WorldEvents.onChunkDataLoading(serverLevel, event.getChunk().getPos(), null);
++         }
++      });
+    }
+ }
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/Commands.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/Commands.java"
+index 36d3380..53d1793 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/Commands.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/Commands.java"	
+@@ -32,10 +32,11 @@ import java.util.StringJoiner;
+ import java.util.function.Function;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.advancements.predicates.MinMaxBounds.Ints;
++import com.mojang.brigadier.suggestion.SuggestionProvider;
++import net.minecraft.commands.CommandSourceStack;
+ import net.minecraft.commands.arguments.blocks.BlockInput;
+ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+ import net.minecraft.commands.arguments.coordinates.Coordinates;
+-import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+ import net.minecraft.commands.suggestions.SuggestionContext;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.network.chat.Component;
+@@ -68,7 +69,7 @@ final class Commands {
+    }
+ 
+    public static Arg<String> veinName() {
+-      ServerOnlyCustomSuggestion suggestion = (server, context, builder) -> SuggestionContext.suggest(
++      SuggestionProvider<CommandSourceStack> suggestion = (context, builder) -> SuggestionContext.suggest(
+          vanillaController().streamVeins().map(Vein::getName), builder
+       );
+       return Arg.word("name", suggestion);
+@@ -79,7 +80,7 @@ final class Commands {
+    }
+ 
+    public static Arg<String> targetNameArgument(AbstractTargetGenerator<?> generator) {
+-      ServerOnlyCustomSuggestion suggestion = (server, context, builder) -> SuggestionContext.suggest(
++      SuggestionProvider<CommandSourceStack> suggestion = (context, builder) -> SuggestionContext.suggest(
+          generator.getTargets().stream().map(AbstractTarget::getName), builder
+       );
+       return Arg.word("name", suggestion);
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/deposit/Deposit.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/deposit/Deposit.java"
+index 795d97b..d544c63 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/deposit/Deposit.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/deposit/Deposit.java"	
+@@ -107,18 +107,21 @@ public class Deposit extends AbstractTarget {
+          super(selfClass, name);
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Deposit.Properties<?> deposit(String name) {
+-         Deposit.Properties<?> props = new Deposit.Properties((Class<T>)Deposit.Properties.class, name);
++         Deposit.Properties<?> props = new Deposit.Properties(Deposit.Properties.class, name);
+          return props.dimensionByName();
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Deposit.Properties<?> overworld(String name) {
+-         Deposit.Properties<?> props = new Deposit.Properties((Class<T>)Deposit.Properties.class, name);
++         Deposit.Properties<?> props = new Deposit.Properties(Deposit.Properties.class, name);
+          return props.dimension(Dimensions.OVERWORLD);
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Deposit.Properties<?> nether(String name) {
+-         Deposit.Properties<?> props = new Deposit.Properties((Class<T>)Deposit.Properties.class, name);
++         Deposit.Properties<?> props = new Deposit.Properties(Deposit.Properties.class, name);
+          return props.dimension(Dimensions.THE_NETHER);
+       }
+ 
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/geode/Geode.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/geode/Geode.java"
+index e2d689a..c3ac2b2 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/geode/Geode.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/geode/Geode.java"	
+@@ -340,18 +340,21 @@ public class Geode extends AbstractTarget {
+          Arrays.stream(GeodeLayer.Type.values()).forEach(l -> this.layers.put(l, Pair.of(IntBounds.of(1), new String[0])));
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Geode.Properties<?> geode(String name) {
+-         Geode.Properties<?> props = new Geode.Properties((Class<T>)Geode.Properties.class, name);
++         Geode.Properties<?> props = new Geode.Properties(Geode.Properties.class, name);
+          return props.dimensionByName();
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Geode.Properties<?> overworld(String name) {
+-         Geode.Properties<?> props = new Geode.Properties((Class<T>)Geode.Properties.class, name);
++         Geode.Properties<?> props = new Geode.Properties(Geode.Properties.class, name);
+          return props.dimension(Dimensions.OVERWORLD).defaultReplaceableBlocks();
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Geode.Properties<?> nether(String name) {
+-         Geode.Properties<?> props = new Geode.Properties((Class<T>)Geode.Properties.class, name);
++         Geode.Properties<?> props = new Geode.Properties(Geode.Properties.class, name);
+          return props.dimension(Dimensions.THE_NETHER).defaultReplaceableBlocks();
+       }
+ 
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/ore/FeatureDisabler.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/ore/FeatureDisabler.java"
+index 21ad944..f88ce54 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/ore/FeatureDisabler.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/ore/FeatureDisabler.java"	
+@@ -73,7 +73,7 @@ public class FeatureDisabler extends AbstractGenerator implements IReloadableDat
+       this.disabledMods.clear();
+       this.disabledFeatures.clear();
+ 
+-      for (String str : (List)disabledFeaturesList.get()) {
++      for (String str : (List<String>)disabledFeaturesList.get()) {
+          UnitId id = UnitId.from(str);
+          if (!id.isEmpty()) {
+             if (id.getMetaData().equals("*") && id.getModId().equals("minecraft")) {
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/ore/Indicator.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/ore/Indicator.java"
+index 175e52b..d5b72a5 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/ore/Indicator.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/ore/Indicator.java"	
+@@ -330,9 +330,9 @@ public class Indicator implements IHaveConfig {
+    protected Optional<BlockState> pickState(UnitId id, Random random) {
+       BlockState state = id.isTag()
+          ? Optional.ofNullable(id.getAllMatchedBlockStates())
+-            .<Collection>map(BlockStatesSet::getBlocksWithAllStates)
++            .map(BlockStatesSet::getBlocksWithAllStates)
+             .flatMap(col -> CommonCollect.getRandomElementFrom(col, random))
+-            .<BlockState>map(Block::defaultBlockState)
++            .map(Block::defaultBlockState)
+             .orElse(null)
+          : id.getFirstMatchedState();
+       if (state != null) {
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/ore/Miscellaneous.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/ore/Miscellaneous.java"
+index 167d10f..3628625 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/ore/Miscellaneous.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/ore/Miscellaneous.java"	
+@@ -78,8 +78,9 @@ public class Miscellaneous {
+       public int maxAttempts = 1;
+       public IntBounds altitudeOffset = IntBounds.ZERO;
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Miscellaneous.Properties<?> of() {
+-         return new Miscellaneous.Properties((Class<T>)Miscellaneous.Properties.class);
++         return new Miscellaneous.Properties(Miscellaneous.Properties.class);
+       }
+ 
+       protected Properties(Class<T> selfClass) {
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/vanilla/Vein.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/vanilla/Vein.java"
+index 1f0da46..7ce862c 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/com/endertech/minecraft/mods/adlods/vanilla/Vein.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-adlods\\src\\main\\java/com/endertech/minecraft/mods/adlods/vanilla/Vein.java"	
+@@ -142,13 +142,15 @@ public class Vein extends AbstractOre implements IRelatedUnit {
+          this.miscellaneous.maxAttempts(1);
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Vein.Properties<?> overworld() {
+-         Vein.Properties<?> props = new Vein.Properties((Class<T>)Vein.Properties.class);
++         Vein.Properties<?> props = new Vein.Properties(Vein.Properties.class);
+          return props.dimension(Dimensions.OVERWORLD);
+       }
+ 
++      @SuppressWarnings({"rawtypes", "unchecked"})
+       public static Vein.Properties<?> nether() {
+-         Vein.Properties<?> props = new Vein.Properties((Class<T>)Vein.Properties.class);
++         Vein.Properties<?> props = new Vein.Properties(Vein.Properties.class);
+          return props.dimension(Dimensions.THE_NETHER);
+       }
+ 
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/deposit_generator.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/deposit_generator.json"
+deleted file mode 100644
+index aa5946b..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/deposit_generator.json"	
++++ /dev/null
+@@ -1,3 +0,0 @@
+-{
+-  "type": "adlods:deposit_generator"
+-}
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/feature_disabler.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/feature_disabler.json"
+deleted file mode 100644
+index 0e4b23f..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/feature_disabler.json"	
++++ /dev/null
+@@ -1,3 +0,0 @@
+-{
+-  "type": "adlods:feature_disabler"
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/geode_generator.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/geode_generator.json"
+deleted file mode 100644
+index 6d9b0f3..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/geode_generator.json"	
++++ /dev/null
+@@ -1,3 +0,0 @@
+-{
+-  "type": "adlods:geode_generator"
+-}
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/vanilla_controller.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/vanilla_controller.json"
+deleted file mode 100644
+index 7fb5f5f..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/neoforge/biome_modifier/vanilla_controller.json"	
++++ /dev/null
+@@ -1,3 +0,0 @@
+-{
+-  "type": "adlods:vanilla_controller"
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/deposit_generator.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/deposit_generator.json"
+deleted file mode 100644
+index a342c15..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/deposit_generator.json"	
++++ /dev/null
+@@ -1,5 +0,0 @@
+-{
+-  "type": "adlods:deposit_generator",
+-  "config": {},
+-  "placement": []
+-}
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/feature_disabler.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/feature_disabler.json"
+deleted file mode 100644
+index f18046f..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/feature_disabler.json"	
++++ /dev/null
+@@ -1,5 +0,0 @@
+-{
+-  "type": "adlods:feature_disabler",
+-  "config": {},
+-  "placement": []
+-}
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/geode_generator.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/geode_generator.json"
+deleted file mode 100644
+index 60bd4f6..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/geode_generator.json"	
++++ /dev/null
+@@ -1,5 +0,0 @@
+-{
+-  "type": "adlods:geode_generator",
+-  "config": {},
+-  "placement": []
+-}
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/vanilla_controller.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/vanilla_controller.json"
+deleted file mode 100644
+index 73acd73..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/data/adlods/worldgen/feature/vanilla_controller.json"	
++++ /dev/null
+@@ -1,5 +0,0 @@
+-{
+-  "type": "adlods:vanilla_controller",
+-  "config": {},
+-  "placement": []
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/logo.png" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/logo.png"
+deleted file mode 100644
+index 99e0a57..0000000
+Binary files "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\adlods\\decompiled/logo.png" and /dev/null differ

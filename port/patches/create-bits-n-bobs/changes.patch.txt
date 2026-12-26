@@ -1,0 +1,43 @@
+=== create-bits-n-bobs (bits_n_bobs 2.3.5) -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Java 25 ===
+Baseline compile: 1,033 errors (capped at 100 initially) across 152 files
+Final compile: 0 errors, 7 warnings (BUILD SUCCESSFUL, 378 classes, max_major=69)
+verify_jar.py: PASS (errors=0, warnings=0; 76 check_jar_links.py lines ONLY for com/cake/azimuth/* and com/cake/struts/* staged in out/jars/)
+SHA-256: 721B03FADE1C37274071DBBD3ADCCE543E187308D6907BF8655CAF969BB11B5A
+Size: 2,362,227 bytes
+
+Files Added:
++ src/main/java/com/kipti/bnb/foundation/BnbWorldAttached.java (WeakHashMap<LevelAccessor, T> replacing Catnip WorldAttached)
++ src/main/java/com/kipti/bnb/foundation/BnbJsonComponents.java (ComponentSerialization.CODEC + JsonOps helper)
+
+Files Removed (obsolete datagen / dead config UI / broken mixin targets):
+- src/main/java/com/kipti/bnb/CreateBitsnBobsData.java
+- src/main/java/com/kipti/bnb/foundation/BnbConfigBridge.java
+- src/main/java/com/kipti/bnb/foundation/gui/screen/BnbFeatureGroupEntry.java
+- src/main/java/com/kipti/bnb/mixin/ConfigChangeAccessor.java
+- src/main/java/com/kipti/bnb/mixin/GuiGameElementMixin.java
+- src/main/java/com/kipti/bnb/mixin/SubMenuConfigScreenMixin.java
+- src/main/java/com/kipti/bnb/mixin/compat/createcasing/ItemChangeBlockManagerMixin.java
+- src/main/java/com/kipti/bnb/mixin/compat/cogwheel_material/createadditionallogistics/CogwheelMaterialVisualMixin.java
+- src/main/java/com/kipti/bnb/mixin/compat/cogwheel_material/createadditionallogistics/PackageAcceleratorVisualMixin.java
+- src/main/java/com/kipti/bnb/content/decoration/grating/GratingBlockStateGen.java
+- src/main/java/com/kipti/bnb/content/decoration/weathered_girder/WeatheredGirderBlockStateGenerator.java
+- src/main/java/com/kipti/bnb/content/trinkets/chair/ChairBlockStateGen.java
+- src/main/java/com/kipti/bnb/content/trinkets/nixie/large_nixie_tube/LargeNixieTubeBlockStateGen.java
+- src/main/java/com/kipti/bnb/content/trinkets/nixie/nixie_board/NixieBoardBlockStateGen.java
+- src/main/java/com/kipti/bnb/foundation/client/block_state_gen/BnbBlockStateGen.java
+
+Major Changes:
+- build.gradle: added compileOnly CC-Suite-26.4 & sable-companion-common-1.21.1-1.6.0.jar; -Xmaxerrs 2000; --release 25
+- src/main/resources/bits_n_bobs.mixins.json: moved 4 client mixins into "client"; dropped 5 dead/incompatible mixins; JAVA_25
+- Bulk import remaps (120+ files): Catnip/Ponder api.client/impl, Create networking/CachedBuffers/CreateLang, Identifier, GuiGraphicsExtractor, MultiBufferSource, BlockAndTintGetter, ModelData, BakedQuad, BlockStateModel, BlockSoundSet/BlockSoundSets, LightCoordsUtil, ARGB, StatePropertiesPredicate, EnumProperty<Direction>, InteractionResult, PushReaction, ModConfig.Type.LOCAL/SYNCED, Math.clamp, ColorCollection.pick, DataComponents.DYE, Optional CompoundTag *Or/*OrEmpty, TagValueInput, MatchBlock, ints.ConstantValue, Prediction.SERVER_ONLY, FMLLoader.getCurrent()
+- DragInteractionScreen.java: removed GLFW; Screen extractRenderState/extractBackground (1-arg), SDL3 isRightMouse()
+- PonderflatLevelSource.java: MC 26.4 ChunkGenerator (buildTerrain, NoiseColumn(minY, 0), addDebugScreenInfo SamplerContext)
+- PonderflatEditor.java: 1-arg extractRenderState, 0xFF alpha text colors, CycleButton.builder(fn, init), guiGraphics.item(...)
+- CogwheelChainWholeShape.java: added .setLineWidth(1.5f) for Vulkan linesTranslucent()
+- Model wrappers & renderers: BakedModelWrapperWithData, BakedModelHelper.generateModel, BakedQuadHelper, ModelManager.getBlockStateModelSet, AtlasManager.getAtlasOrThrow, PrimitiveTopology.QUADS, BlockModelBuilder, CreateSuperByteBuffer, Materials.CUTOUT_BLOCK, RenderTypes.*
+- GenericNixieDisplayBoardRenderer.java: Font.prepareText, 0xFF000000 ARGB alpha
+- Block behaviour/registry cleanup: stripped datagen callbacks from BnbTags, BnbPaletteBlockPartial, BnbPaletteBlockPattern, BnbPalettesVariantEntry, BnbBuilderTransformers, BnbKineticBlocks, BnbTrinketBlocks, BnbDecorativeBlocks, BnbBracketBlocks, BnbEncasedBlockLists
+- @EventBusSubscriber explicit modid in CreateBitsnBobsClient & ClientEvents
+- BnbPackets: CatnipPacketRegistry version "1"; BnbEntityTypes: EntityRenderer<? super T, ?>, clientTrackingRange/updateInterval/dontTrackDeltas
+- Removed StrutModelBuilder from CreateRegistrate.blockModel (static helper in struts-1.3.1-mc26.4)
+- HeadlampBlock / GiganticCogwheelBlock / GiganticCogwheelSatelliteBlock / LightBlock / GratingBlock / CogwheelChainCarriageBlock / ThrottleLeverBlock / GenericNixieDisplayBlock / NixieBoardBlockNixie / LargeNixieTubeBlockNixie / TrussFluidPipeBlock / BnbEncasedFlangedCogBlock / ChairBlock: updated MC 26.4 method signatures

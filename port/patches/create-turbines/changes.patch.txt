@@ -1,0 +1,3669 @@
+--- REMOVED: java\com\xciel\turbines\compat\emi\SteamTurbineEMI.java
+--- REMOVED: java\com\xciel\turbines\compat\emi\category\MechanicalCraftingEmiRecipe.java
+--- REMOVED: java\com\xciel\turbines\compat\rei\SteamTurbineREI.java
+--- REMOVED: java\com\xciel\turbines\compat\rei\category\MechanicalCraftingCategory.java
+--- REMOVED: java\com\xciel\turbines\compat\rei\category\MechanicalCraftingDisplay.java
+--- REMOVED: templates\META-INF\neoforge.mods.toml
++++ ADDED: resources\META-INF\neoforge.mods.toml
++++ ADDED: resources\assets\turbines\items\core_of_the_hearth.json
++++ ADDED: resources\assets\turbines\items\directional_analog_gearshift.json
++++ ADDED: resources\assets\turbines\items\green_nentia_block.json
++++ ADDED: resources\assets\turbines\items\hydro_shaft.json
++++ ADDED: resources\assets\turbines\items\hydro_turbine.json
++++ ADDED: resources\assets\turbines\items\hydro_turbine_io.json
++++ ADDED: resources\assets\turbines\items\large_turbine.json
++++ ADDED: resources\assets\turbines\items\lava_duct_shaft.json
++++ ADDED: resources\assets\turbines\items\lava_duct_turbine.json
++++ ADDED: resources\assets\turbines\items\network_diagnoser.json
++++ ADDED: resources\assets\turbines\items\open_air_turbine.json
++++ ADDED: resources\assets\turbines\items\pearlescent_dew_bucket.json
++++ ADDED: resources\assets\turbines\items\pressure_pipe.json
++++ ADDED: resources\assets\turbines\items\pressured_iron_dust.json
++++ ADDED: resources\assets\turbines\items\pressured_iron_ingot.json
++++ ADDED: resources\assets\turbines\items\pressured_sand.json
++++ ADDED: resources\assets\turbines\items\reinforced_glass.json
++++ ADDED: resources\assets\turbines\items\steam_boiler.json
++++ ADDED: resources\assets\turbines\items\steam_compressor.json
++++ ADDED: resources\assets\turbines\items\steam_ejector.json
++++ ADDED: resources\assets\turbines\items\steam_jet_thruster.json
++++ ADDED: resources\assets\turbines\items\steam_pump.json
++++ ADDED: resources\assets\turbines\items\steam_turbine.json
++++ ADDED: resources\assets\turbines\items\turbine_blade.json
++++ ADDED: resources\assets\turbines\items\turbine_fan.json
++++ ADDED: resources\assets\turbines\items\turbine_shaft.json
+--- a/java\com\xciel\turbines\Turbines.java
++++ b/java\com\xciel\turbines\Turbines.java
+@@ -9,8 +9,8 @@
+ import com.xciel.turbines.network.SteamTurbinePackets;
+ import com.xciel.turbines.registrate.*;
+-import net.createmod.catnip.lang.FontHelper;
++import net.createmod.catnip.api.client.lang.FontHelper;
+ import net.minecraft.core.Direction;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.neoforged.bus.api.IEventBus;
+@@ -23,5 +23,5 @@
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+ import net.neoforged.neoforge.common.NeoForge;
+-import net.neoforged.neoforge.event.AddReloadListenerEvent;
++import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+@@ -68,6 +68,6 @@
+         ARM_INTERACTION_POINT_TYPES.register(eventBus);
+ 
+-        NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, event ->
+-            event.addListener(new LiquidFuelManager())
++        NeoForge.EVENT_BUS.addListener(AddServerReloadListenersEvent.class, event ->
++            event.addListener(rl("liquid_fuel"), new LiquidFuelManager())
+         );
+ 
+@@ -85,15 +85,15 @@
+     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+         event.registerBlockEntity(
+-            Capabilities.FluidHandler.BLOCK,
++            Capabilities.Fluid.BLOCK,
+             AllBlockEntityTypes.STEAM_BOILER.get(),
+             (be, context) -> be.getFluidHandler()
+         );
+         event.registerBlockEntity(
+-            Capabilities.ItemHandler.BLOCK,
++            Capabilities.Item.BLOCK,
+             AllBlockEntityTypes.STEAM_BOILER.get(),
+             (be, context) -> be.getItemHandler()
+         );
+         event.registerBlockEntity(
+-            Capabilities.FluidHandler.BLOCK,
++            Capabilities.Fluid.BLOCK,
+             AllBlockEntityTypes.LAVA_DUCT_SHAFT.get(),
+             (be, context) -> {
+@@ -104,5 +104,5 @@
+         );
+         event.registerBlockEntity(
+-            Capabilities.FluidHandler.BLOCK,
++            Capabilities.Fluid.BLOCK,
+             AllBlockEntityTypes.HYDRO_TURBINE_IO.get(),
+             (be, context) -> be.getFluidHandler(context)
+@@ -110,6 +110,6 @@
+     }
+ 
+-    public static ResourceLocation rl(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier rl(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ }
+--- a/java\com\xciel\turbines\client\SteamTurbineClient.java
++++ b/java\com\xciel\turbines\client\SteamTurbineClient.java
+@@ -1,4 +1,5 @@
+ package com.xciel.turbines.client;
+ 
++import com.xciel.turbines.Turbines;
+ import com.xciel.turbines.AllBlockEntityTypes;
+ import com.xciel.turbines.content.compressor.SteamCompressorRenderer;
+@@ -14,32 +15,47 @@
+ import com.xciel.turbines.content.large_turbine.LargeTurbineRenderer;
+ import com.xciel.turbines.content.open_air_turbine.OpenAirTurbineRenderer;
+-import com.xciel.turbines.registrate.STBlocks;
+ import com.simibubi.create.content.kinetics.transmission.SplitShaftVisual;
+ import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+-import net.minecraft.client.renderer.RenderType;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.world.level.block.entity.BlockEntityType;
++import net.neoforged.api.distmarker.Dist;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
++@EventBusSubscriber(modid = Turbines.MOD_ID, value = Dist.CLIENT)
+ public class SteamTurbineClient {
+ 
++    @SubscribeEvent
++    public static void registerBlockEntityRenderers(RegisterEvent event) {
++        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
++            registerBER(helper, AllBlockEntityTypes.STEAM_COMPRESSOR.get(), SteamCompressorRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.STEAM_PUMP.get(), SteamPumpRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.TURBINE_SHAFT.get(), TurbineShaftRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.LAVA_DUCT_SHAFT.get(), LavaDuctShaftRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.HYDRO_TURBINE_SHAFT.get(), HydroTurbineShaftRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.DIRECTIONAL_ANALOG_GEARSHIFT.get(), DirectionalAnalogGearshiftRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.NETWORK_DIAGNOSER.get(), NetworkDiagnoserRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.OPEN_AIR_TURBINE.get(), OpenAirTurbineRenderer::new);
++            registerBER(helper, AllBlockEntityTypes.LARGE_TURBINE.get(), LargeTurbineRenderer::new);
++        });
++    }
++
++    private static <T extends net.minecraft.world.level.block.entity.BlockEntity,
++                    S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState>
++    void registerBER(RegisterEvent.RegisterHelper<net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>> helper,
++                     BlockEntityType<? extends T> type,
++                     net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
++        Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
++        if (id != null) {
++            helper.register(ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, id), provider);
++        }
++    }
++
+     public static void addClientListeners(FMLClientSetupEvent event) {
+-        ItemBlockRenderTypes.setRenderLayer(STBlocks.HYDRO_TURBINE.get(), RenderType.cutoutMipped());
+-        ItemBlockRenderTypes.setRenderLayer(STBlocks.LARGE_TURBINE.get(), RenderType.cutoutMipped());
+-        ItemBlockRenderTypes.setRenderLayer(STBlocks.REINFORCED_GLASS.get(), RenderType.cutoutMipped());
+-        ItemBlockRenderTypes.setRenderLayer(STBlocks.HYDRO_TURBINE_SHAFT.get(), RenderType.cutoutMipped());
+-        ItemBlockRenderTypes.setRenderLayer(STBlocks.HYDRO_TURBINE_IO.get(), RenderType.cutoutMipped());
+-
+-        SteamCompressorRenderer.register();
+-        SteamPumpRenderer.register();
+-        TurbineShaftRenderer.register();
+-        LavaDuctShaftRenderer.register();
+-        HydroTurbineShaftRenderer.register();
+-
+-        DirectionalAnalogGearshiftRenderer.register();
+-        NetworkDiagnoserRenderer.register();
+-
+-        OpenAirTurbineRenderer.register();
+-        LargeTurbineRenderer.register();
+-
+         SimpleBlockEntityVisualizer.builder(AllBlockEntityTypes.STEAM_COMPRESSOR.get())
+             .factory(SteamCompressorVisual::new)
+--- a/java\com\xciel\turbines\client\gui\STGuiTextures.java
++++ b/java\com\xciel\turbines\client\gui\STGuiTextures.java
+@@ -1,11 +1,11 @@
+ package com.xciel.turbines.client.gui;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import com.xciel.turbines.Turbines;
+-import net.createmod.catnip.gui.UIRenderHelper;
+-import net.createmod.catnip.gui.element.ScreenElement;
+-import net.createmod.catnip.theme.Color;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.catnip.api.client.gui.UIRenderHelper;
++import net.createmod.catnip.api.client.gui.element.ScreenElement;
++import net.createmod.catnip.api.theme.Color;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+@@ -15,5 +15,5 @@
+     NETWORK_DIAGNOSER("network_diagnoser", 198, 134);
+ 
+-    public final ResourceLocation location;
++    public final Identifier location;
+     public final int width;
+     public final int height;
+@@ -28,5 +28,5 @@
+ 
+     STGuiTextures(String location, int startX, int startY, int width, int height, int texWidth, int texHeight) {
+-        this.location = ResourceLocation.fromNamespaceAndPath(Turbines.MOD_ID, "textures/gui/" + location + ".png");
++        this.location = Identifier.fromNamespaceAndPath(Turbines.MOD_ID, "textures/gui/" + location + ".png");
+         this.width = width;
+         this.height = height;
+@@ -39,16 +39,15 @@
+     @OnlyIn(Dist.CLIENT)
+     public void bind() {
+-        RenderSystem.setShaderTexture(0, location);
++        // No-op under MC 26.4 Vulkan / GuiGraphicsExtractor pipeline
+     }
+ 
+     @OnlyIn(Dist.CLIENT)
+-    public void render(GuiGraphics graphics, int x, int y) {
+-        graphics.blit(location, x, y, 0, startX, startY, width, height, texWidth, texHeight);
++    public void render(GuiGraphicsExtractor graphics, int x, int y) {
++        graphics.blit(GuiPipeline.TEXTURED, location, x, y, startX, startY, width, height, texWidth, texHeight);
+     }
+ 
+     @OnlyIn(Dist.CLIENT)
+-    public void render(GuiGraphics graphics, int x, int y, Color c) {
+-        bind();
+-        UIRenderHelper.drawColoredTexture(graphics, c, x, y, startX, startY, width, height);
++    public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
++        graphics.blit(GuiPipeline.TEXTURED, location, x, y, startX, startY, width, height, texWidth, texHeight, c.getRGB());
+     }
+ 
+--- a/java\com\xciel\turbines\client\particle\BlueHydroPoofParticle.java
++++ b/java\com\xciel\turbines\client\particle\BlueHydroPoofParticle.java
+@@ -4,8 +4,9 @@
+ import net.minecraft.client.particle.Particle;
+ import net.minecraft.client.particle.ParticleProvider;
+-import net.minecraft.client.particle.ParticleRenderType;
+ import net.minecraft.client.particle.SimpleAnimatedParticle;
++import net.minecraft.client.particle.SingleQuadParticle;
+ import net.minecraft.client.particle.SpriteSet;
+ import net.minecraft.core.particles.SimpleParticleType;
++import net.minecraft.util.RandomSource;
+ 
+ public class BlueHydroPoofParticle extends SimpleAnimatedParticle {
+@@ -16,5 +17,5 @@
+     private BlueHydroPoofParticle(ClientLevel level, double x, double y, double z,
+                                   double vx, double vy, double vz, SpriteSet sprites) {
+-        super(level, x, y, z, sprites, level.random.nextFloat() * 0.5f);
++        super(level, x, y, z, sprites, level.getRandom().nextFloat() * 0.5f);
+         this.sprites = sprites;
+         this.xd = vx;
+@@ -24,6 +25,6 @@
+         this.gravity = 0;
+         this.hasPhysics = false;
+-        this.lifetime = 7 + level.random.nextInt(3);
+-        this.quadSize = 0.28f + level.random.nextFloat() * 0.12f;
++        this.lifetime = 7 + level.getRandom().nextInt(3);
++        this.quadSize = 0.28f + level.getRandom().nextFloat() * 0.12f;
+         this.initialSize = quadSize;
+         setColor(0.08f, 0.45f, 0.98f);
+@@ -42,6 +43,6 @@
+ 
+     @Override
+-    public ParticleRenderType getRenderType() {
+-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
++    public SingleQuadParticle.Layer getLayer() {
++        return SingleQuadParticle.Layer.TRANSLUCENT;
+     }
+ 
+@@ -55,5 +56,5 @@
+         @Override
+         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
+-                                       double vx, double vy, double vz) {
++                                       double vx, double vy, double vz, RandomSource random) {
+             return new BlueHydroPoofParticle(level, x, y, z, vx, vy, vz, sprites);
+         }
+--- a/java\com\xciel\turbines\client\particle\HydroParticleClient.java
++++ b/java\com\xciel\turbines\client\particle\HydroParticleClient.java
+@@ -3,10 +3,13 @@
+ import com.xciel.turbines.Turbines;
+ import com.xciel.turbines.registrate.STParticleTypes;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.particle.ParticleResources;
++import net.minecraft.resources.ResourceKey;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+-@EventBusSubscriber(modid = Turbines.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
++@EventBusSubscriber(modid = Turbines.MOD_ID, value = Dist.CLIENT)
+ public final class HydroParticleClient {
+ 
+@@ -14,6 +17,10 @@
+ 
+     @SubscribeEvent
+-    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+-        event.registerSpriteSet(STParticleTypes.BLUE_HYDRO_POOF.get(), BlueHydroPoofParticle.Factory::new);
++    public static void registerParticleProviders(RegisterEvent event) {
++        event.register(ClientRegistries.PARTICLE_PROVIDER, helper ->
++            helper.register(
++                ResourceKey.create(ClientRegistries.PARTICLE_PROVIDER, Turbines.rl("blue_hydro_poof")),
++                ParticleResources.instantiateSpriteParticleRegistration(
++                    STParticleTypes.BLUE_HYDRO_POOF.get(), BlueHydroPoofParticle.Factory::new)));
+     }
+ }
+--- a/java\com\xciel\turbines\content\SteamBlockPlacement.java
++++ b/java\com\xciel\turbines\content\SteamBlockPlacement.java
+@@ -24,6 +24,7 @@
+ import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
++import com.simibubi.create.foundation.transfer.TransferHelper;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
+ 
+ import java.util.function.ToIntFunction;
+@@ -189,5 +190,5 @@
+         BlockState neighbourState = context.getLevel().getBlockState(neighbourPos);
+         return FluidPipeBlock.canConnectTo(context.getLevel(), neighbourPos, neighbourState, direction)
+-            || context.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, neighbourPos, direction.getOpposite()) != null;
++            || context.getLevel().getCapability(Capabilities.Fluid.BLOCK, neighbourPos, direction.getOpposite()) != null;
+     }
+ 
+@@ -198,6 +199,6 @@
+         if (!available.isEmpty()) {
+             score += 8;
+-            IFluidHandler outlet = fluidHandlerAt(context, inlet.getOpposite());
+-            if (outlet != null && outlet.fill(available.copy(), FluidAction.SIMULATE) > 0)
++            ResourceHandler<FluidResource> outlet = fluidHandlerAt(context, inlet.getOpposite());
++            if (outlet != null && TransferHelper.fill(outlet, available.copy(), true) > 0)
+                 score += 12;
+         }
+@@ -245,16 +246,16 @@
+ 
+     private static FluidStack simulatedDrainAt(BlockPlaceContext context, Direction direction) {
+-        IFluidHandler handler = fluidHandlerAt(context, direction);
+-        return handler == null ? FluidStack.EMPTY : handler.drain(1, FluidAction.SIMULATE);
+-    }
+-
+-    private static IFluidHandler fluidHandlerAt(BlockPlaceContext context, Direction direction) {
++        ResourceHandler<FluidResource> handler = fluidHandlerAt(context, direction);
++        return handler == null ? FluidStack.EMPTY : TransferHelper.drain(handler, 1, true);
++    }
++
++    private static ResourceHandler<FluidResource> fluidHandlerAt(BlockPlaceContext context, Direction direction) {
+         BlockPos neighbourPos = context.getClickedPos().relative(direction);
+         if (!context.getLevel().isLoaded(neighbourPos))
+             return null;
+-        IFluidHandler handler = context.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,
++        ResourceHandler<FluidResource> handler = context.getLevel().getCapability(Capabilities.Fluid.BLOCK,
+             neighbourPos, direction.getOpposite());
+         if (handler == null)
+-            handler = context.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, neighbourPos, null);
++            handler = context.getLevel().getCapability(Capabilities.Fluid.BLOCK, neighbourPos, null);
+         return handler;
+     }
+--- a/java\com\xciel\turbines\content\boiler\LiquidFuelManager.java
++++ b/java\com\xciel\turbines\content\boiler\LiquidFuelManager.java
+@@ -1,14 +1,15 @@
+ package com.xciel.turbines.content.boiler;
+ 
+-import com.google.gson.Gson;
+-import com.google.gson.GsonBuilder;
+ import com.google.gson.JsonElement;
+ import com.google.gson.JsonObject;
++import com.mojang.serialization.Codec;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.FileToIdConverter;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+ import net.minecraft.tags.TagKey;
++import net.minecraft.util.ExtraCodecs;
+ import net.minecraft.util.profiling.ProfilerFiller;
+ import net.minecraft.world.level.material.Fluid;
+@@ -18,20 +19,19 @@
+ import java.util.Map;
+ 
+-public class LiquidFuelManager extends SimpleJsonResourceReloadListener {
++public class LiquidFuelManager extends SimpleJsonResourceReloadListener<JsonElement> {
+ 
+-    private static final Gson GSON = new GsonBuilder().setLenient().create();
+     private static final Map<Fluid, LiquidFuelData> FUEL_MAP = new HashMap<>();
+     private static final Map<TagKey<Fluid>, LiquidFuelData> TAG_FUEL_MAP = new HashMap<>();
+ 
+     public LiquidFuelManager() {
+-        super(GSON, "turbines/liquid_fuel");
++        super(ExtraCodecs.JSON, FileToIdConverter.json("turbines/liquid_fuel"));
+     }
+ 
+     @Override
+-    protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
++    protected void apply(Map<Identifier, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+         FUEL_MAP.clear();
+         TAG_FUEL_MAP.clear();
+ 
+-        for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
++        for (Map.Entry<Identifier, JsonElement> entry : object.entrySet()) {
+             JsonElement json = entry.getValue();
+             if (!json.isJsonObject()) continue;
+@@ -52,5 +52,5 @@
+             if (obj.has("tag")) {
+                 String tagStr = obj.get("tag").getAsString();
+-                ResourceLocation tagId = ResourceLocation.tryParse(tagStr);
++                Identifier tagId = Identifier.tryParse(tagStr);
+                 if (tagId != null) {
+                     TagKey<Fluid> tagKey = TagKey.create(Registries.FLUID, tagId);
+@@ -61,8 +61,8 @@
+             if (obj.has("fluid")) {
+                 String fluidStr = obj.get("fluid").getAsString();
+-                ResourceLocation fluidId = ResourceLocation.tryParse(fluidStr);
++                Identifier fluidId = Identifier.tryParse(fluidStr);
+                 if (fluidId != null) {
+-                    Fluid fluid = BuiltInRegistries.FLUID.get(fluidId);
+-                    if (fluid != null && fluid != BuiltInRegistries.FLUID.get(BuiltInRegistries.FLUID.getDefaultKey())) {
++                    Fluid fluid = BuiltInRegistries.FLUID.getValue(fluidId);
++                    if (fluid != null && fluid != BuiltInRegistries.FLUID.getValue(BuiltInRegistries.FLUID.getDefaultKey())) {
+                         FUEL_MAP.put(fluid, data);
+                     }
+@@ -75,5 +75,5 @@
+     private static LiquidFuelData getTagData(Fluid fluid) {
+         for (var entry : TAG_FUEL_MAP.entrySet()) {
+-            if (fluid.is(entry.getKey())) {
++            if (fluid.builtInRegistryHolder().is(entry.getKey())) {
+                 return entry.getValue();
+             }
+--- a/java\com\xciel\turbines\content\boiler\SteamBoilerBlock.java
++++ b/java\com\xciel\turbines\content\boiler\SteamBoilerBlock.java
+@@ -8,5 +8,5 @@
+ import net.minecraft.core.Direction;
+ import net.minecraft.world.InteractionHand;
+-import net.minecraft.world.ItemInteractionResult;
++import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.BucketItem;
+@@ -30,8 +30,8 @@
+ import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+-import net.neoforged.neoforge.items.ItemHandlerHelper;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import com.simibubi.create.foundation.transfer.TransferHelper;
+ 
+ public class SteamBoilerBlock extends Block implements IBE<SteamBoilerBlockEntity>, IWrenchable {
+@@ -148,20 +148,20 @@
+ 
+     @Override
+-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+-                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
+-        if (level.isClientSide)
+-            return ItemInteractionResult.SUCCESS;
++    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
++                                          Player player, InteractionHand hand, BlockHitResult hitResult) {
++        if (level.isClientSide())
++            return InteractionResult.SUCCESS;
+ 
+         SteamBoilerBlockEntity be = getBlockEntity(level, pos);
+         if (be == null)
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+ 
+         ItemStack held = stack;
+ 
+         if (held.getItem() instanceof BucketItem bucket) {
+-            FluidStack bucketContent = new FluidStack(bucket.content, 1000);
+-            IFluidHandler fluidHandler = be.getFluidHandler();
+-            if (fluidHandler.fill(bucketContent, IFluidHandler.FluidAction.SIMULATE) >= 1000) {
+-                fluidHandler.fill(bucketContent, IFluidHandler.FluidAction.EXECUTE);
++            FluidStack bucketContent = new FluidStack(bucket.getContent(), 1000);
++            ResourceHandler<FluidResource> fluidHandler = be.getFluidHandler();
++            if (TransferHelper.fill(fluidHandler, bucketContent, true) >= 1000) {
++                TransferHelper.fill(fluidHandler, bucketContent, false);
+                 if (!player.isCreative()) {
+                     player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+@@ -169,5 +169,5 @@
+                 be.setChanged();
+                 be.sendData();
+-                return ItemInteractionResult.SUCCESS;
++                return InteractionResult.SUCCESS;
+             }
+         }
+@@ -175,25 +175,26 @@
+         if (held.is(Items.BUCKET)) {
+             boolean fromFuel = be.getFuelFluidTank().getFluidAmount() >= 1000;
+-            IFluidHandler source = fromFuel ? be.getFuelFluidTank() : be.getFluidHandler();
+-            FluidStack drained = source.drain(1000, IFluidHandler.FluidAction.SIMULATE);
++            ResourceHandler<FluidResource> source = fromFuel ? be.getFuelFluidTank() : be.getFluidHandler();
++            FluidStack drained = TransferHelper.drain(source, 1000, true);
+             if (!drained.isEmpty() && drained.getAmount() >= 1000) {
+-                source.drain(1000, IFluidHandler.FluidAction.EXECUTE);
++                TransferHelper.drain(source, 1000, false);
+                 if (!player.isCreative()) {
+-                    player.setItemInHand(hand, new ItemStack(drained.getFluid().getBucket()));
++                    var bucketKey = drained.getFluid().getBucket();
++                    var bucketItem = bucketKey == null ? Items.BUCKET : net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(bucketKey);
++                    player.setItemInHand(hand, new ItemStack(bucketItem));
+                 }
+                 be.setChanged();
+                 be.sendData();
+-                return ItemInteractionResult.SUCCESS;
+-            }
+-        }
+-
+-        IItemHandler handler = be.getItemHandler();
+-        IItemHandlerModifiable modHandler = (IItemHandlerModifiable) handler;
+-        ItemStack currentSlot = handler.getStackInSlot(0);
++                return InteractionResult.SUCCESS;
++            }
++        }
++
++        ResourceHandler<ItemResource> handler = be.getItemHandler();
++        ItemStack currentSlot = TransferHelper.getStackInSlot(handler, 0);
+ 
+         if (held.isEmpty()) {
+             if (!currentSlot.isEmpty()) {
+                 ItemStack toGive = currentSlot.copy();
+-                modHandler.setStackInSlot(0, ItemStack.EMPTY);
++                TransferHelper.setStackInSlot(handler, 0, ItemStack.EMPTY);
+                 if (player.getInventory().add(toGive)) {
+                     level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_PICKUP, player.getSoundSource(), 0.5f, 1.2f);
+@@ -202,16 +203,16 @@
+                 be.sendData();
+             }
+-            return ItemInteractionResult.SUCCESS;
+-        }
+-
+-        int maxInsert = handler.getSlotLimit(0);
++            return InteractionResult.SUCCESS;
++        }
++
++        int maxInsert = TransferHelper.getSlotLimit(handler, 0);
+         int canAccept = maxInsert - currentSlot.getCount();
+         if (canAccept <= 0)
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+ 
+         ItemStack toInsert = held.copy();
+         toInsert.setCount(Math.min(held.getCount(), canAccept));
+ 
+-        ItemStack remainder = ItemHandlerHelper.insertItem(handler, toInsert, false);
++        ItemStack remainder = TransferHelper.insertItem(handler, toInsert, false);
+         int inserted = held.getCount() - remainder.getCount();
+         if (inserted > 0) {
+@@ -220,14 +221,14 @@
+             be.setChanged();
+             be.sendData();
+-            return ItemInteractionResult.SUCCESS;
+-        }
+-
+-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+-    }
+-
+-    @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
+-        super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++            return InteractionResult.SUCCESS;
++        }
++
++        return InteractionResult.TRY_WITH_EMPTY_HAND;
++    }
++
++    @Override
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation orientation, boolean isMoving) {
++        super.neighborChanged(state, level, pos, block, orientation, isMoving);
++        if (level.isClientSide()) return;
+         BlockEntity be = level.getBlockEntity(pos);
+         if (be instanceof SteamBoilerBlockEntity boiler) {
+@@ -237,11 +238,8 @@
+ 
+     @Override
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+-        if (!state.hasBlockEntity() || state.getBlock() == newState.getBlock())
+-            return;
+-
++    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean isMoving) {
+         SteamBoilerBlockEntity be = getBlockEntity(level, pos);
+         if (be != null && !isMoving) {
+-            ItemStack fuel = be.getItemHandler().getStackInSlot(0);
++            ItemStack fuel = TransferHelper.getStackInSlot(be.getItemHandler(), 0);
+             if (!fuel.isEmpty()) {
+                 Block.popResource(level, pos, fuel);
+@@ -249,4 +247,5 @@
+         }
+         level.removeBlockEntity(pos);
++        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+     }
+ 
+--- a/java\com\xciel\turbines\content\boiler\SteamBoilerBlockEntity.java
++++ b/java\com\xciel\turbines\content\boiler\SteamBoilerBlockEntity.java
+@@ -38,9 +38,11 @@
+ import net.minecraft.core.particles.ParticleTypes;
+ import net.minecraft.world.phys.Vec3;
++import com.simibubi.create.foundation.transfer.CreateFluidTank;
++import com.simibubi.create.foundation.transfer.CreateItemStackHandler;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.ItemStackHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ 
+ import java.util.EnumMap;
+@@ -59,9 +61,9 @@
+     private SteamData outputSteam = SteamData.empty();
+ 
+-    private final ItemStackHandler fuelInventory;
+-    private final FluidTank waterTank;
+-    private final IFluidHandler waterHandler;
+-    private final FluidTank fuelFluidTank;
+-    private final IFluidHandler combinedFluidHandler;
++    private final CreateItemStackHandler fuelInventory;
++    private final CreateFluidTank waterTank;
++    private final ResourceHandler<FluidResource> waterHandler;
++    private final CreateFluidTank fuelFluidTank;
++    private final ResourceHandler<FluidResource> combinedFluidHandler;
+     private int remainingBurnTime;
+     private int clientRemainingBurnTime;
+@@ -89,5 +91,5 @@
+             receivedSteam.put(dir, SteamData.empty());
+         }
+-        fuelInventory = new ItemStackHandler(1) {
++        fuelInventory = new CreateItemStackHandler(1) {
+             @Override
+             public boolean isItemValid(int slot, ItemStack stack) {
+@@ -100,5 +102,5 @@
+             }
+         };
+-        waterTank = new FluidTank(WATER_TANK_CAPACITY, fluidStack -> fluidStack.getFluid() == Fluids.WATER) {
++        waterTank = new CreateFluidTank(WATER_TANK_CAPACITY, fluidStack -> fluidStack.getFluid() == Fluids.WATER) {
+             @Override
+             protected void onContentsChanged() {
+@@ -107,5 +109,5 @@
+         };
+         waterHandler = waterTank;
+-        fuelFluidTank = new FluidTank(FUEL_FLUID_CAPACITY, fluidStack -> LiquidFuelManager.isLiquidFuel(fluidStack.getFluid())) {
++        fuelFluidTank = new CreateFluidTank(FUEL_FLUID_CAPACITY, fluidStack -> LiquidFuelManager.isLiquidFuel(fluidStack.getFluid())) {
+             @Override
+             protected void onContentsChanged() {
+@@ -113,34 +115,47 @@
+             }
+         };
+-        combinedFluidHandler = new IFluidHandler() {
+-            @Override
+-            public int getTanks() {
++        combinedFluidHandler = new ResourceHandler<FluidResource>() {
++            @Override
++            public int size() {
+                 return 2;
+             }
+ 
+             @Override
+-            public FluidStack getFluidInTank(int tank) {
+-                return tank == 0 ? fuelFluidTank.getFluid() : waterTank.getFluid();
+-            }
+-
+-            @Override
+-            public int getTankCapacity(int tank) {
+-                return tank == 0 ? fuelFluidTank.getCapacity() : waterTank.getCapacity();
+-            }
+-
+-            @Override
+-            public boolean isFluidValid(int tank, FluidStack stack) {
+-                return tank == 0 ? fuelFluidTank.isFluidValid(stack) : waterTank.isFluidValid(stack);
+-            }
+-
+-            @Override
+-            public int fill(FluidStack resource, FluidAction action) {
+-                if (resource.isEmpty()) return 0;
++            public FluidResource getResource(int index) {
++                return index == 0 ? fuelFluidTank.getResource(0) : waterTank.getResource(0);
++            }
++
++            @Override
++            public long getAmountAsLong(int index) {
++                return index == 0 ? fuelFluidTank.getAmountAsLong(0) : waterTank.getAmountAsLong(0);
++            }
++
++            @Override
++            public long getCapacityAsLong(int index, FluidResource resource) {
++                return index == 0 ? fuelFluidTank.getCapacityAsLong(0, resource) : waterTank.getCapacityAsLong(0, resource);
++            }
++
++            @Override
++            public boolean isValid(int index, FluidResource resource) {
++                return index == 0 ? fuelFluidTank.isValid(0, resource) : waterTank.isValid(0, resource);
++            }
++
++            @Override
++            public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
++                if (resource.isEmpty() || amount <= 0) return 0;
++                if (index == 0) return fuelFluidTank.insert(0, resource, amount, tx);
++                if (index == 1) return waterTank.insert(0, resource, amount, tx);
++                return 0;
++            }
++
++            @Override
++            public int insert(FluidResource resource, int amount, TransactionContext tx) {
++                if (resource.isEmpty() || amount <= 0) return 0;
+                 Fluid fluid = resource.getFluid();
+                 if (LiquidFuelManager.isLiquidFuel(fluid)) {
+-                    return fuelFluidTank.fill(resource, action);
++                    return fuelFluidTank.insert(0, resource, amount, tx);
+                 }
+                 if (fluid == Fluids.WATER) {
+-                    return waterTank.fill(resource, action);
++                    return waterTank.insert(0, resource, amount, tx);
+                 }
+                 return 0;
+@@ -148,11 +163,13 @@
+ 
+             @Override
+-            public FluidStack drain(FluidStack resource, FluidAction action) {
+-                return waterTank.drain(resource, action);
+-            }
+-
+-            @Override
+-            public FluidStack drain(int maxDrain, FluidAction action) {
+-                return waterTank.drain(maxDrain, action);
++            public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
++                if (index == 0) return fuelFluidTank.extract(0, resource, amount, tx);
++                if (index == 1) return waterTank.extract(0, resource, amount, tx);
++                return 0;
++            }
++
++            @Override
++            public int extract(FluidResource resource, int amount, TransactionContext tx) {
++                return waterTank.extract(0, resource, amount, tx);
+             }
+         };
+@@ -175,5 +192,5 @@
+     public void tick() {
+         super.tick();
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             spawnOutputParticles();
+         } else {
+@@ -212,5 +229,5 @@
+             return;
+ 
+-        int accepted = waterTank.fill(simulated, IFluidHandler.FluidAction.SIMULATE);
++        int accepted = waterTank.fill(simulated, true);
+         if (accepted <= 0)
+             return;
+@@ -218,5 +235,5 @@
+         if (drained.isEmpty())
+             return;
+-        int stored = waterTank.fill(drained, IFluidHandler.FluidAction.EXECUTE);
++        int stored = waterTank.fill(drained, false);
+         if (stored > 0) {
+             setChanged();
+@@ -241,12 +258,12 @@
+         float distance = Math.min(outputSteam.getPressure() * outputSteam.getThroughput() * 0.05f, 1.5f);
+         if (distance < 0.05f) return;
+-        if (level.random.nextInt(3) != 0) return;
+-        Vec3 normal = Vec3.atLowerCornerOf(outputDir.getNormal());
++        if (level.getRandom().nextInt(3) != 0) return;
++        Vec3 normal = Vec3.atLowerCornerOf(outputDir.getUnitVec3i());
+         Vec3 offset = normal.scale(0.5).add(0.5, 0.5, 0.5);
+         double speed = distance * 0.05;
+         level.addParticle(ParticleTypes.LARGE_SMOKE,
+-            worldPosition.getX() + offset.x + (level.random.nextDouble() - 0.5) * 0.1,
+-            worldPosition.getY() + offset.y + (level.random.nextDouble() - 0.5) * 0.1,
+-            worldPosition.getZ() + offset.z + (level.random.nextDouble() - 0.5) * 0.1,
++            worldPosition.getX() + offset.x + (level.getRandom().nextDouble() - 0.5) * 0.1,
++            worldPosition.getY() + offset.y + (level.getRandom().nextDouble() - 0.5) * 0.1,
++            worldPosition.getZ() + offset.z + (level.getRandom().nextDouble() - 0.5) * 0.1,
+             normal.x * speed, normal.y * speed * 0.3, normal.z * speed);
+     }
+@@ -422,5 +439,5 @@
+         if (AllTags.AllItemTags.BLAZE_BURNER_FUEL_SPECIAL.matches(stack)) return 3200;
+ 
+-        int vanillaBurn = stack.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
++        int vanillaBurn = level == null ? 0 : com.simibubi.create.foundation.item.ItemHelper.getBurnTime(level, stack);
+         if (vanillaBurn > 0) return vanillaBurn;
+ 
+@@ -478,5 +495,5 @@
+ 
+         if (boilerActive) {
+-            waterTank.drain(WATER_PER_STEAM, IFluidHandler.FluidAction.EXECUTE);
++            waterTank.drain(WATER_PER_STEAM, false);
+             float throughput = heatLevel * SteamConstants.BASE_THROUGHPUT_PER_TICK;
+             outputSteam = SteamData.of(heatLevel, SteamType.REGULAR, 1f, 1f, throughput);
+@@ -531,9 +548,9 @@
+     }
+ 
+-    public IItemHandler getItemHandler() {
++    public ResourceHandler<ItemResource> getItemHandler() {
+         return fuelInventory;
+     }
+ 
+-    public IFluidHandler getFluidHandler() {
++    public ResourceHandler<FluidResource> getFluidHandler() {
+         return combinedFluidHandler;
+     }
+@@ -688,5 +705,5 @@
+         } else if (liquidFuelActive && !fuelFluid.isEmpty()) {
+             tooltip.add(Component.literal("   ").append(Component.translatable("turbines.goggles.boiler.fuel_fluid_name",
+-                            fuelFluid.getFluid().getFluidType().getDescription())
++                            fuelFluid.getHoverName())
+                     .withStyle(ChatFormatting.GRAY)));
+         } else if (!liquidFuelActive) {
+@@ -702,5 +719,5 @@
+         if (!fuelFluid.isEmpty()) {
+             tooltip.add(Component.literal("  ").append(Component.translatable("turbines.goggles.boiler.fuel_fluid",
+-                            fuelFluid.getFluid().getFluidType().getDescription(),
++                            fuelFluid.getHoverName(),
+                             fuelFluid.getAmount(),
+                             FUEL_FLUID_CAPACITY)
+@@ -753,19 +770,19 @@
+         super.read(tag, registries, clientPacket);
+         outputSteam = SteamData.loadFromNBT(tag, registries);
+-        remainingBurnTime = tag.getInt("RemainingBurnTime");
++        remainingBurnTime = tag.getIntOr("RemainingBurnTime", 0);
+         if (clientPacket) {
+-            clientRemainingBurnTime = tag.getInt("ClientRemainingBurnTime");
+-            clientTotalBurnTime = tag.getInt("ClientTotalBurnTime");
+-        }
+-        activeFuel = FuelType.valueOf(tag.contains("ActiveFuel") ? tag.getString("ActiveFuel") : "NONE");
+-        liquidFuelActive = tag.getBoolean("LiquidFuelActive");
+-        activeHeatTarget = tag.getFloat("ActiveHeatTarget");
+-        heatLevel = tag.getFloat("HeatLevel");
+-        boilerActive = tag.getBoolean("BoilerActive");
+-        fuelInventory.deserializeNBT(registries, tag.getCompound("FuelInventory"));
+-        fuelFluidTank.readFromNBT(registries, tag.getCompound("FuelFluidTank"));
+-        waterTank.readFromNBT(registries, tag.getCompound("WaterTank"));
++            clientRemainingBurnTime = tag.getIntOr("ClientRemainingBurnTime", 0);
++            clientTotalBurnTime = tag.getIntOr("ClientTotalBurnTime", 0);
++        }
++        activeFuel = FuelType.valueOf(tag.contains("ActiveFuel") ? tag.getStringOr("ActiveFuel", "") : "NONE");
++        liquidFuelActive = tag.getBooleanOr("LiquidFuelActive", false);
++        activeHeatTarget = tag.getFloatOr("ActiveHeatTarget", 0f);
++        heatLevel = tag.getFloatOr("HeatLevel", 0f);
++        boilerActive = tag.getBooleanOr("BoilerActive", false);
++        fuelInventory.deserializeNBT(registries, tag.getCompoundOrEmpty("FuelInventory"));
++        fuelFluidTank.readFromNBT(registries, tag.getCompoundOrEmpty("FuelFluidTank"));
++        waterTank.readFromNBT(registries, tag.getCompoundOrEmpty("WaterTank"));
+         for (Direction dir : Direction.values()) {
+-            connections.put(dir, tag.getBoolean("conn_" + dir.getName()));
++            connections.put(dir, tag.getBooleanOr("conn_" + dir.getName(), false));
+         }
+     }
+@@ -795,5 +812,5 @@
+     }
+ 
+-    public FluidTank getFuelFluidTank() {
++    public CreateFluidTank getFuelFluidTank() {
+         return fuelFluidTank;
+     }
+--- a/java\com\xciel\turbines\content\compressor\SteamCompressorBlock.java
++++ b/java\com\xciel\turbines\content\compressor\SteamCompressorBlock.java
+@@ -88,7 +88,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         BlockEntity be = level.getBlockEntity(pos);
+         if (be instanceof SteamCompressorBlockEntity compressor) {
+--- a/java\com\xciel\turbines\content\compressor\SteamCompressorBlockEntity.java
++++ b/java\com\xciel\turbines\content\compressor\SteamCompressorBlockEntity.java
+@@ -65,5 +65,5 @@
+         super.tick();
+         if (level == null) return;
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             updateConnectionStates();
+             processSteam();
+@@ -301,8 +301,8 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        steamBuffer = tag.getFloat("SteamBuffer");
++        steamBuffer = tag.getFloatOr("SteamBuffer", 0f);
+         if (tag.contains("BufferedSteamType")) {
+             try {
+-                bufferedSteamType = SteamType.valueOf(tag.getString("BufferedSteamType"));
++                bufferedSteamType = SteamType.valueOf(tag.getStringOr("BufferedSteamType", ""));
+             } catch (IllegalArgumentException ignored) {
+                 bufferedSteamType = SteamType.REGULAR;
+@@ -310,18 +310,18 @@
+         }
+         if (tag.contains("OutputSteam")) {
+-            outputSteam = SteamData.loadFromNBT(tag.getCompound("OutputSteam"), registries);
++            outputSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("OutputSteam"), registries);
+         }
+         if (clientPacket) {
+             if (tag.contains("LastReceivedSteam")) {
+-                lastReceivedSteam = SteamData.loadFromNBT(tag.getCompound("LastReceivedSteam"), registries);
++                lastReceivedSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("LastReceivedSteam"), registries);
+             }
+             if (tag.contains("LastProducedSteam")) {
+-                lastProducedSteam = SteamData.loadFromNBT(tag.getCompound("LastProducedSteam"), registries);
+-            }
+-        }
+-        currentRPM = tag.getFloat("CurrentRPM");
++                lastProducedSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("LastProducedSteam"), registries);
++            }
++        }
++        currentRPM = tag.getFloatOr("CurrentRPM", 0f);
+         for (Direction dir : Direction.values()) {
+-            steamConnections.put(dir, tag.getBoolean("steam_" + dir.getName()));
+-            turbineConnections.put(dir, tag.getBoolean("turb_" + dir.getName()));
++            steamConnections.put(dir, tag.getBooleanOr("steam_" + dir.getName(), false));
++            turbineConnections.put(dir, tag.getBooleanOr("turb_" + dir.getName(), false));
+         }
+     }
+--- a/java\com\xciel\turbines\content\compressor\SteamCompressorRenderer.java
++++ b/java\com\xciel\turbines\content\compressor\SteamCompressorRenderer.java
+@@ -20,8 +20,3 @@
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.STEAM_COMPRESSOR.get(),
+-            SteamCompressorRenderer::new);
+-    }
+ }--- a/java\com\xciel\turbines\content\dag\DAGDirectionOption.java
++++ b/java\com\xciel\turbines\content\dag\DAGDirectionOption.java
+@@ -4,5 +4,5 @@
+ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+ import dev.engine_room.flywheel.lib.transform.TransformStack;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+--- a/java\com\xciel\turbines\content\dag\DirectionalAnalogGearshiftBlock.java
++++ b/java\com\xciel\turbines\content\dag\DirectionalAnalogGearshiftBlock.java
+@@ -171,6 +171,6 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+-        if (worldIn.isClientSide) return;
++    protected void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, net.minecraft.world.level.redstone.Orientation fromPos, boolean isMoving) {
++        if (worldIn.isClientSide()) return;
+         BlockState newState = getPoweredState(worldIn, state, pos);
+         int newLeft = newState.getValue(LEFT_POWER);
+@@ -186,5 +186,5 @@
+         super.onPlace(state, worldIn, pos, oldState, isMoving);
+         if (oldState.getBlock() == state.getBlock()) return;
+-        if (worldIn.isClientSide) return;
++        if (worldIn.isClientSide()) return;
+         detachKinetics(worldIn, pos, true);
+     }
+--- a/java\com\xciel\turbines\content\dag\DirectionalAnalogGearshiftBlockEntity.java
++++ b/java\com\xciel\turbines\content\dag\DirectionalAnalogGearshiftBlockEntity.java
+@@ -102,5 +102,5 @@
+             boolean wasLocked = redstoneLocked;
+             redstoneLocked = movementDirection.getValue() == 1;
+-            if (hasLevel() && !level.isClientSide) {
++            if (hasLevel() && !level.isClientSide()) {
+                 if (wasLocked == redstoneLocked) return;
+                 detachKinetics();
+@@ -144,5 +144,5 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        redstoneLocked = tag.getBoolean("RedstoneLocked");
++        redstoneLocked = tag.getBooleanOr("RedstoneLocked", false);
+         if (redstoneLocked && !clientPacket)
+             clearKineticInformation();
+--- a/java\com\xciel\turbines\content\dag\DirectionalAnalogGearshiftRenderer.java
++++ b/java\com\xciel\turbines\content\dag\DirectionalAnalogGearshiftRenderer.java
+@@ -10,8 +10,3 @@
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.DIRECTIONAL_ANALOG_GEARSHIFT.get(),
+-            DirectionalAnalogGearshiftRenderer::new);
+-    }
+ }--- a/java\com\xciel\turbines\content\dag\RedstoneLockMode.java
++++ b/java\com\xciel\turbines\content\dag\RedstoneLockMode.java
+@@ -4,5 +4,5 @@
+ import com.simibubi.create.foundation.gui.AllIcons;
+ 
+-import net.createmod.catnip.lang.Lang;
++import net.createmod.catnip.api.lang.Lang;
+ 
+ public enum RedstoneLockMode implements INamedIconOptions {
+--- a/java\com\xciel\turbines\content\ejector\SteamEjectorBlock.java
++++ b/java\com\xciel\turbines\content\ejector\SteamEjectorBlock.java
+@@ -92,7 +92,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         if (level.getBlockEntity(pos) instanceof SteamEjectorBlockEntity ejector)
+             ejector.onNeighborChanged();
+--- a/java\com\xciel\turbines\content\ejector\SteamEjectorBlockEntity.java
++++ b/java\com\xciel\turbines\content\ejector\SteamEjectorBlockEntity.java
+@@ -15,7 +15,7 @@
+ import com.xciel.turbines.steam.transfer.ISteamProducer;
+ import com.xciel.turbines.steam.transfer.ISteamTransport;
+-import net.createmod.catnip.data.Couple;
+-import net.createmod.catnip.data.Pair;
+-import net.createmod.catnip.math.BlockFace;
++import net.createmod.catnip.api.data.Couple;
++import net.createmod.catnip.api.data.Pair;
++import net.createmod.catnip.api.math.BlockFace;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.core.BlockPos;
+@@ -24,5 +24,5 @@
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.world.level.BlockAndTintGetter;
++import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+@@ -31,5 +31,6 @@
+ 
+ import net.neoforged.neoforge.capabilities.Capabilities;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
+ 
+ import java.util.ArrayList;
+@@ -68,5 +69,5 @@
+     public void tick() {
+         super.tick();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         if (pressureCheckCooldown > 0)
+             pressureCheckCooldown--;
+@@ -150,5 +151,5 @@
+     private void refreshFluidPressure() {
+         FluidTransportBehaviour behaviour = getBehaviour(FluidTransportBehaviour.TYPE);
+-        if (behaviour == null || level == null || level.isClientSide)
++        if (behaviour == null || level == null || level.isClientSide())
+             return;
+ 
+@@ -383,5 +384,5 @@
+ 
+         if (blockEntity != null) {
+-            IFluidHandler capability = level.getCapability(Capabilities.FluidHandler.BLOCK,
++            ResourceHandler<FluidResource> capability = level.getCapability(Capabilities.Fluid.BLOCK,
+                 blockEntity.getBlockPos(), face.getOpposite());
+             if (capability != null)
+@@ -479,5 +480,5 @@
+         super.read(tag, registries, clientPacket);
+         if (tag.contains("InputSteam"))
+-            inputSteam = SteamData.loadFromNBT(tag.getCompound("InputSteam"), registries);
++            inputSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("InputSteam"), registries);
+         pressureDirty = true;
+     }
+@@ -518,5 +519,5 @@
+ 
+         @Override
+-        public AttachmentTypes getRenderedRimAttachment(BlockAndTintGetter world, BlockPos pos, BlockState state,
++        public AttachmentTypes getRenderedRimAttachment(BlockGetter world, BlockPos pos, BlockState state,
+                                                          Direction direction) {
+             AttachmentTypes attachment = super.getRenderedRimAttachment(world, pos, state, direction);
+--- a/java\com\xciel\turbines\content\green_nentia_block\GreenNentiaBlock.java
++++ b/java\com\xciel\turbines\content\green_nentia_block\GreenNentiaBlock.java
+@@ -17,7 +17,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         var be = level.getBlockEntity(pos);
+         if (be instanceof GreenNentiaBlockEntity nentia) {
+--- a/java\com\xciel\turbines\content\green_nentia_block\GreenNentiaBlockEntity.java
++++ b/java\com\xciel\turbines\content\green_nentia_block\GreenNentiaBlockEntity.java
+@@ -38,5 +38,5 @@
+         if (level == null) return;
+ 
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             spawnSteamParticles();
+             return;
+@@ -52,10 +52,10 @@
+     public void lazyTick() {
+         super.lazyTick();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         scanWaterFaces();
+     }
+ 
+     public void onNeighborChanged() {
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         scanWaterFaces();
+     }
+@@ -108,19 +108,19 @@
+ 
+             for (int i = 0; i < particlesPerTick; i++) {
+-                double x = worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 1.4;
+-                double z = worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 1.4;
+-                double y = baseY + level.random.nextDouble() * steamHeight;
++                double x = worldPosition.getX() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 1.4;
++                double z = worldPosition.getZ() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 1.4;
++                double y = baseY + level.getRandom().nextDouble() * steamHeight;
+ 
+-                level.addParticle(ParticleTypes.BUBBLE_COLUMN_UP,
+-                    x, y, z, 0, 0.3 + level.random.nextDouble() * 0.4, 0);
++                level.addParticle(net.minecraft.core.particles.BubbleColumnUpParticleOptions.HALF_POP,
++                    x, y, z, 0, 0.3 + level.getRandom().nextDouble() * 0.4, 0);
+ 
+-                if (level.random.nextInt(3) != 0) {
++                if (level.getRandom().nextInt(3) != 0) {
+                     level.addParticle(ParticleTypes.CLOUD,
+-                        x + (level.random.nextDouble() - 0.5) * 0.5,
+-                        y + 0.3 + level.random.nextDouble() * 0.5,
+-                        z + (level.random.nextDouble() - 0.5) * 0.5,
+-                        (level.random.nextDouble() - 0.5) * 0.02,
+-                        0.08 + level.random.nextDouble() * 0.06,
+-                        (level.random.nextDouble() - 0.5) * 0.02);
++                        x + (level.getRandom().nextDouble() - 0.5) * 0.5,
++                        y + 0.3 + level.getRandom().nextDouble() * 0.5,
++                        z + (level.getRandom().nextDouble() - 0.5) * 0.5,
++                        (level.getRandom().nextDouble() - 0.5) * 0.02,
++                        0.08 + level.getRandom().nextDouble() * 0.06,
++                        (level.getRandom().nextDouble() - 0.5) * 0.02);
+                 }
+             }
+@@ -131,6 +131,6 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        waterFaceCount = tag.getInt("WaterFaceCount");
+-        steamHeight = tag.getInt("SteamHeight");
++        waterFaceCount = tag.getIntOr("WaterFaceCount", 0);
++        steamHeight = tag.getIntOr("SteamHeight", 0);
+     }
+ 
+--- a/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineBlock.java
++++ b/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineBlock.java
+@@ -17,5 +17,5 @@
+ import net.minecraft.world.level.block.state.StateDefinition;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.Shapes;
+@@ -27,5 +27,5 @@
+ 
+     /** Direction of the upper water inlet; the lower outlet points the opposite way. */
+-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
++    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+ 
+     // Generated from models/block/turbine/hydroturbine.json with voxelshape_gen.py.
+@@ -197,5 +197,5 @@
+     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+         super.onPlace(state, level, pos, oldState, isMoving);
+-        if (!level.isClientSide && state.getBlock() != oldState.getBlock())
++        if (!level.isClientSide() && state.getBlock() != oldState.getBlock())
+             level.scheduleTick(pos, this, 1);
+     }
+@@ -217,12 +217,10 @@
+ 
+     @Override
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+-        if (state.getBlock() != newState.getBlock() && !level.isClientSide) {
+-            for (BlockPos partPos : getPartPositions(pos, state.getValue(FACING))) {
+-                if (level.getBlockState(partPos).is(STBlocks.HYDRO_TURBINE_PART.get()))
+-                    level.setBlock(partPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+-            }
+-        }
+-        super.onRemove(state, level, pos, newState, isMoving);
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
++        for (BlockPos partPos : getPartPositions(pos, state.getValue(FACING))) {
++            if (level.getBlockState(partPos).is(STBlocks.HYDRO_TURBINE_PART.get()))
++                level.setBlock(partPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
++        }
++        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+     }
+ 
+@@ -256,5 +254,5 @@
+ 
+     @Override
+-    public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
++    protected VoxelShape getOcclusionShape(BlockState state) {
+         return Shapes.empty();
+     }
+--- a/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineChamber.java
++++ b/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineChamber.java
+@@ -105,5 +105,5 @@
+                     BlockPos wallPos = stagePos.offset(dx, 0, dz);
+                     BlockState wall = level.getBlockState(wallPos);
+-                    if (wall.getBlock() instanceof ReinforcedGlassBlock || !wall.isSolidRender(level, wallPos))
++                    if (wall.getBlock() instanceof ReinforcedGlassBlock || !wall.isSolidRender())
+                         return true;
+                 }
+@@ -316,5 +316,5 @@
+             return state.getFluidState().isEmpty()
+                 && isNonflammable(level, pos, state) && hasStoneHardness(level, pos, state);
+-        if (state.isAir() || !state.getFluidState().isEmpty() || !state.isSolidRender(level, pos))
++        if (state.isAir() || !state.getFluidState().isEmpty() || !state.isSolidRender())
+             return false;
+ 
+@@ -346,5 +346,5 @@
+ 
+     private static boolean isWater(FluidState state) {
+-        return state.getType() == Fluids.WATER || state.getType() == Fluids.FLOWING_WATER;
++        return state.is(net.minecraft.tags.FluidTags.WATER);
+     }
+ 
+--- a/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineIOBlock.java
++++ b/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineIOBlock.java
+@@ -54,8 +54,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block otherBlock,
+-                                BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block otherBlock, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, otherBlock, neighborPos, isMoving);
+-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof HydroTurbineIOBlockEntity io)
++        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof HydroTurbineIOBlockEntity io)
+             io.onNeighborChanged();
+     }
+--- a/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineIOBlockEntity.java
++++ b/java\com\xciel\turbines\content\hydro_turbine\HydroTurbineIOBlockEntity.java
+@@ -11,5 +11,5 @@
+ import com.xciel.turbines.content.boiler.SteamBoilerBlockEntity;
+ import com.xciel.turbines.registrate.STParticleTypes;
+-import net.createmod.catnip.math.BlockFace;
++import net.createmod.catnip.api.math.BlockFace;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.core.BlockPos;
+@@ -24,8 +24,11 @@
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.material.Fluids;
++import com.simibubi.create.foundation.transfer.CreateFluidTank;
++import com.simibubi.create.foundation.transfer.TransferHelper;
+ import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ 
+ import java.util.List;
+@@ -42,8 +45,8 @@
+     public static final long EXHAUST_SOURCE_INTERVAL = 100;
+ 
+-    private final FluidTank inletBuffer;
+-    private final FluidTank exhaustBuffer;
+-    private final IFluidHandler inletPipeHandler;
+-    private final IFluidHandler exhaustPipeHandler;
++    private final CreateFluidTank inletBuffer;
++    private final CreateFluidTank exhaustBuffer;
++    private final ResourceHandler<FluidResource> inletPipeHandler;
++    private final ResourceHandler<FluidResource> exhaustPipeHandler;
+     private final Map<BlockPos, FluidNeighbor> knownFluidNeighbors = new HashMap<>();
+     private boolean fluidTopologyInitialized;
+@@ -67,5 +70,5 @@
+         setLazyTickRate(10);
+ 
+-        inletBuffer = new FluidTank(INLET_BUFFER_CAPACITY, stack -> stack.getFluid() == Fluids.WATER) {
++        inletBuffer = new CreateFluidTank(INLET_BUFFER_CAPACITY, stack -> stack.getFluid() == Fluids.WATER) {
+             @Override
+             protected void onContentsChanged() {
+@@ -73,5 +76,5 @@
+             }
+         };
+-        exhaustBuffer = new FluidTank(EXHAUST_BUFFER_CAPACITY, stack -> stack.getFluid() == Fluids.WATER) {
++        exhaustBuffer = new CreateFluidTank(EXHAUST_BUFFER_CAPACITY, stack -> stack.getFluid() == Fluids.WATER) {
+             @Override
+             protected void onContentsChanged() {
+@@ -90,5 +93,5 @@
+     public void lazyTick() {
+         super.lazyTick();
+-        if (level == null || level.isClientSide)
++        if (level == null || level.isClientSide())
+             return;
+         refreshAdjacentFluidTopology();
+@@ -102,5 +105,5 @@
+         if (level == null || getBlockState().getValue(HydroTurbineIOBlock.FACING) != Direction.DOWN)
+             return;
+-        if (level.isClientSide)
++        if (level.isClientSide())
+             spawnExhaustSplashParticles();
+         else
+@@ -109,5 +112,5 @@
+ 
+     private void spawnExhaustSplashParticles() {
+-        if (exhaustBuffer.getFluidAmount() <= 0 || level.random.nextFloat() > 0.75f)
++        if (exhaustBuffer.getFluidAmount() <= 0 || level.getRandom().nextFloat() > 0.75f)
+             return;
+         BlockPos outputPos = worldPosition.below();
+@@ -116,18 +119,18 @@
+ 
+         for (int i = 0; i < 4; i++) {
+-            double x = worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.22;
++            double x = worldPosition.getX() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.22;
+             double y = worldPosition.getY() + 0.02;
+-            double z = worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.22;
+-            double speed = 2.0 + level.random.nextDouble() * 2.0;
++            double z = worldPosition.getZ() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.22;
++            double speed = 2.0 + level.getRandom().nextDouble() * 2.0;
+             double spread = 0.45;
+             level.addParticle(STParticleTypes.BLUE_HYDRO_POOF.get(), x, y, z,
+-                (level.random.nextDouble() - 0.5) * spread,
++                (level.getRandom().nextDouble() - 0.5) * spread,
+                 -speed,
+-                (level.random.nextDouble() - 0.5) * spread);
++                (level.getRandom().nextDouble() - 0.5) * spread);
+         }
+     }
+ 
+     public void onNeighborChanged() {
+-        if (level == null || level.isClientSide)
++        if (level == null || level.isClientSide())
+             return;
+         refreshAdjacentFluidTopology();
+@@ -224,10 +227,10 @@
+     }
+ 
+-    public IFluidHandler getFluidHandler(Direction context) {
++    public ResourceHandler<FluidResource> getFluidHandler(Direction context) {
+         return getBlockState().getValue(HydroTurbineIOBlock.FACING) == Direction.UP
+             ? inletPipeHandler : exhaustPipeHandler;
+     }
+ 
+-    private IFluidHandler getPoolIntakeHandler() {
++    private ResourceHandler<FluidResource> getPoolIntakeHandler() {
+         if (level == null || getBlockState().getValue(HydroTurbineIOBlock.FACING) != Direction.UP)
+             return null;
+@@ -246,10 +249,10 @@
+             return FluidStack.EMPTY;
+         if (networkMode)
+-            return inletBuffer.drain(amount, IFluidHandler.FluidAction.SIMULATE);
+-
+-        IFluidHandler handler = getPoolIntakeHandler();
++            return inletBuffer.drain(amount, true);
++
++        ResourceHandler<FluidResource> handler = getPoolIntakeHandler();
+         if (handler == null)
+             return FluidStack.EMPTY;
+-        FluidStack simulated = handler.drain(amount, IFluidHandler.FluidAction.SIMULATE);
++        FluidStack simulated = TransferHelper.drain(handler, amount, true);
+         return simulated.getFluid() == Fluids.WATER ? simulated : FluidStack.EMPTY;
+     }
+@@ -260,10 +263,10 @@
+             return FluidStack.EMPTY;
+         if (networkMode)
+-            return inletBuffer.drain(simulated, IFluidHandler.FluidAction.EXECUTE);
+-
+-        IFluidHandler handler = getPoolIntakeHandler();
++            return inletBuffer.drain(simulated, false);
++
++        ResourceHandler<FluidResource> handler = getPoolIntakeHandler();
+         if (handler == null)
+             return FluidStack.EMPTY;
+-        FluidStack drained = handler.drain(simulated, IFluidHandler.FluidAction.EXECUTE);
++        FluidStack drained = TransferHelper.drain(handler, simulated, false);
+         if (!drained.isEmpty())
+             setChanged();
+@@ -274,5 +277,5 @@
+         if (getBlockState().getValue(HydroTurbineIOBlock.FACING) != Direction.DOWN)
+             return 0;
+-        return exhaustBuffer.fill(water, IFluidHandler.FluidAction.SIMULATE);
++        return exhaustBuffer.fill(water, true);
+     }
+ 
+@@ -280,5 +283,5 @@
+         if (getBlockState().getValue(HydroTurbineIOBlock.FACING) != Direction.DOWN)
+             return 0;
+-        return exhaustBuffer.fill(water, IFluidHandler.FluidAction.EXECUTE);
++        return exhaustBuffer.fill(water, false);
+     }
+ 
+@@ -286,5 +289,5 @@
+         if (getBlockState().getValue(HydroTurbineIOBlock.FACING) != Direction.DOWN || amount <= 0)
+             return FluidStack.EMPTY;
+-        return exhaustBuffer.drain(Math.min(amount, remainingExhaustTransfer()), IFluidHandler.FluidAction.SIMULATE);
++        return exhaustBuffer.drain(Math.min(amount, remainingExhaustTransfer()), true);
+     }
+ 
+@@ -293,5 +296,5 @@
+         if (simulated.isEmpty())
+             return FluidStack.EMPTY;
+-        FluidStack drained = exhaustBuffer.drain(simulated, IFluidHandler.FluidAction.EXECUTE);
++        FluidStack drained = exhaustBuffer.drain(simulated, false);
+         if (!drained.isEmpty()) {
+             recordExhaustTransfer(drained.getAmount());
+@@ -302,5 +305,5 @@
+ 
+     public void flushBufferedWater() {
+-        if (level == null || level.isClientSide)
++        if (level == null || level.isClientSide())
+             return;
+ 
+@@ -321,5 +324,5 @@
+         BlockState outputState = level.getBlockState(outputPos);
+         var existingFluid = outputState.getFluidState();
+-        boolean flowingWater = existingFluid.getType() == Fluids.FLOWING_WATER;
++        boolean flowingWater = existingFluid.is(net.minecraft.tags.FluidTags.WATER) && !existingFluid.isSource();
+         boolean blocked = existingFluid.isSource()
+             || (!existingFluid.isEmpty() && !flowingWater)
+@@ -348,5 +351,5 @@
+ 
+         if (level.setBlock(outputPos, Fluids.WATER.defaultFluidState().createLegacyBlock(), Block.UPDATE_ALL)) {
+-            exhaustBuffer.drain(EXHAUST_SOURCE_AMOUNT, IFluidHandler.FluidAction.EXECUTE);
++            exhaustBuffer.drain(EXHAUST_SOURCE_AMOUNT, false);
+             exhaustBlocked = true;
+             nextExhaustOutputTick = gameTime + EXHAUST_SOURCE_INTERVAL;
+@@ -361,7 +364,7 @@
+         SteamBoilerBlockEntity boilerBE = level.getBlockEntity(boilerPos) instanceof SteamBoilerBlockEntity found
+             ? found : null;
+-        IFluidHandler boiler = boilerBE != null
++        ResourceHandler<FluidResource> boiler = boilerBE != null
+             ? boilerBE.getFluidHandler()
+-            : level.getCapability(Capabilities.FluidHandler.BLOCK, boilerPos, Direction.UP);
++            : level.getCapability(Capabilities.Fluid.BLOCK, boilerPos, Direction.UP);
+         if (boiler == null)
+             return;
+@@ -370,12 +373,12 @@
+             return;
+         FluidStack offered = new FluidStack(Fluids.WATER, amount);
+-        int simulated = boiler.fill(offered, IFluidHandler.FluidAction.SIMULATE);
++        int simulated = TransferHelper.fill(boiler, offered, true);
+         if (simulated <= 0)
+             return;
+         FluidStack executeStack = offered.copy();
+         executeStack.setAmount(simulated);
+-        int accepted = boiler.fill(executeStack, IFluidHandler.FluidAction.EXECUTE);
++        int accepted = TransferHelper.fill(boiler, executeStack, false);
+         if (accepted > 0) {
+-            exhaustBuffer.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
++            exhaustBuffer.drain(accepted, false);
+             recordExhaustTransfer(accepted);
+             setChanged();
+@@ -388,13 +391,13 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        sourceWaterBlocks = tag.getInt("SourceWaterBlocks");
+-        exhaustBlocked = tag.getBoolean("ExhaustBlocked");
+-        nextExhaustOutputTick = tag.getLong("NextExhaustOutputTick");
++        sourceWaterBlocks = tag.getIntOr("SourceWaterBlocks", 0);
++        exhaustBlocked = tag.getBooleanOr("ExhaustBlocked", false);
++        nextExhaustOutputTick = tag.getLongOr("NextExhaustOutputTick", 0L);
+         if (tag.contains("InletBuffer"))
+-            inletBuffer.readFromNBT(registries, tag.getCompound("InletBuffer"));
++            inletBuffer.readFromNBT(registries, tag.getCompoundOrEmpty("InletBuffer"));
+         if (tag.contains("ExhaustBuffer"))
+-            exhaustBuffer.readFromNBT(registries, tag.getCompound("ExhaustBuffer"));
++            exhaustBuffer.readFromNBT(registries, tag.getCompoundOrEmpty("ExhaustBuffer"));
+         if (tag.contains("OpenEndedPipe"))
+-            poolIntakePipe = OpenEndedPipe.fromNBT(tag.getCompound("OpenEndedPipe"), registries, worldPosition);
++            poolIntakePipe = OpenEndedPipe.fromNBT(tag.getCompoundOrEmpty("OpenEndedPipe"), registries, worldPosition);
+     }
+ 
+@@ -458,54 +461,58 @@
+     }
+ 
+-    private final class InletPipeHandler implements IFluidHandler {
+-        @Override public int getTanks() { return 1; }
+-        @Override public FluidStack getFluidInTank(int tank) { return tank == 0 ? inletBuffer.getFluid() : FluidStack.EMPTY; }
+-        @Override public int getTankCapacity(int tank) { return tank == 0 ? INLET_BUFFER_CAPACITY : 0; }
+-        @Override public boolean isFluidValid(int tank, FluidStack stack) { return tank == 0 && stack.getFluid() == Fluids.WATER; }
++    private final class InletPipeHandler implements ResourceHandler<FluidResource> {
++        @Override public int size() { return 1; }
++        @Override public FluidResource getResource(int index) { return index == 0 ? inletBuffer.getResource(0) : FluidResource.EMPTY; }
++        @Override public long getAmountAsLong(int index) { return index == 0 ? inletBuffer.getAmountAsLong(0) : 0; }
++        @Override public long getCapacityAsLong(int index, FluidResource resource) { return index == 0 ? INLET_BUFFER_CAPACITY : 0; }
++        @Override public boolean isValid(int index, FluidResource resource) { return index == 0 && resource.getFluid() == Fluids.WATER; }
+ 
+         @Override
+-        public int fill(FluidStack resource, FluidAction action) {
+-            if (!isFluidValid(0, resource) || getBlockState().getValue(HydroTurbineIOBlock.FACING) != Direction.UP)
++        public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
++            if (!isValid(index, resource) || getBlockState().getValue(HydroTurbineIOBlock.FACING) != Direction.UP)
+                 return 0;
+-            int amount = Math.min(resource.getAmount(), remainingInletTransfer());
+-            if (amount <= 0)
++            int offered = Math.min(amount, remainingInletTransfer());
++            if (offered <= 0)
+                 return 0;
+-            FluidStack limited = resource.copy();
+-            limited.setAmount(amount);
+-            int accepted = inletBuffer.fill(limited, action);
+-            if (action.execute())
+-                inletTransferredThisTick += accepted;
++            int accepted = inletBuffer.insert(0, resource, offered, tx);
++            if (accepted > 0) {
++                new net.neoforged.neoforge.transfer.transaction.SnapshotJournal<Integer>() {
++                    @Override protected Integer createSnapshot() { return inletTransferredThisTick; }
++                    @Override protected void revertToSnapshot(Integer snapshot) { inletTransferredThisTick = snapshot; }
++                    @Override protected void onRootCommit(Integer originalState) {
++                        inletTransferredThisTick += accepted;
++                    }
++                }.updateSnapshots(tx);
++            }
+             return accepted;
+         }
+ 
+-        @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
+-        @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
+-    }
+-
+-    private final class ExhaustPipeHandler implements IFluidHandler {
+-        @Override public int getTanks() { return 1; }
+-        @Override public FluidStack getFluidInTank(int tank) { return tank == 0 ? exhaustBuffer.getFluid() : FluidStack.EMPTY; }
+-        @Override public int getTankCapacity(int tank) { return tank == 0 ? EXHAUST_BUFFER_CAPACITY : 0; }
+-        @Override public boolean isFluidValid(int tank, FluidStack stack) { return tank == 0 && stack.getFluid() == Fluids.WATER; }
+-        @Override public int fill(FluidStack resource, FluidAction action) { return 0; }
++        @Override public int extract(int index, FluidResource resource, int amount, TransactionContext tx) { return 0; }
++    }
++
++    private final class ExhaustPipeHandler implements ResourceHandler<FluidResource> {
++        @Override public int size() { return 1; }
++        @Override public FluidResource getResource(int index) { return index == 0 ? exhaustBuffer.getResource(0) : FluidResource.EMPTY; }
++        @Override public long getAmountAsLong(int index) { return index == 0 ? exhaustBuffer.getAmountAsLong(0) : 0; }
++        @Override public long getCapacityAsLong(int index, FluidResource resource) { return index == 0 ? EXHAUST_BUFFER_CAPACITY : 0; }
++        @Override public boolean isValid(int index, FluidResource resource) { return index == 0 && resource.getFluid() == Fluids.WATER; }
++        @Override public int insert(int index, FluidResource resource, int amount, TransactionContext tx) { return 0; }
+ 
+         @Override
+-        public FluidStack drain(FluidStack resource, FluidAction action) {
+-            if (resource.isEmpty() || resource.getFluid() != Fluids.WATER)
+-                return FluidStack.EMPTY;
+-            return recordDrain(exhaustBuffer.drain(resource, action), action);
+-        }
+-
+-        @Override
+-        public FluidStack drain(int maxDrain, FluidAction action) {
+-            return recordDrain(exhaustBuffer.drain(maxDrain, action), action);
+-        }
+-
+-        private FluidStack recordDrain(FluidStack drained, FluidAction action) {
+-            if (!drained.isEmpty() && action.execute()) {
+-                lastExternalExhaustDrainTick = level == null ? Long.MIN_VALUE : level.getGameTime();
+-                setChanged();
++        public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
++            if (index != 0 || resource.isEmpty() || resource.getFluid() != Fluids.WATER)
++                return 0;
++            int extracted = exhaustBuffer.extract(0, resource, amount, tx);
++            if (extracted > 0) {
++                new net.neoforged.neoforge.transfer.transaction.SnapshotJournal<Long>() {
++                    @Override protected Long createSnapshot() { return lastExternalExhaustDrainTick; }
++                    @Override protected void revertToSnapshot(Long snapshot) { lastExternalExhaustDrainTick = snapshot; }
++                    @Override protected void onRootCommit(Long originalState) {
++                        lastExternalExhaustDrainTick = level == null ? Long.MIN_VALUE : level.getGameTime();
++                        setChanged();
++                    }
++                }.updateSnapshots(tx);
+             }
+-            return drained;
++            return extracted;
+         }
+     }
+--- a/java\com\xciel\turbines\content\hydro_turbine\HydroTurbinePartBlock.java
++++ b/java\com\xciel\turbines\content\hydro_turbine\HydroTurbinePartBlock.java
+@@ -5,4 +5,5 @@
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.player.Player;
+@@ -17,5 +18,5 @@
+ import net.minecraft.world.level.block.state.StateDefinition;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.phys.HitResult;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+@@ -26,5 +27,5 @@
+ public class HydroTurbinePartBlock extends Block implements IWrenchable {
+ 
+-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
++    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+     private static final int MAX_MASTER_SEARCH = 3;
+ 
+@@ -55,11 +56,9 @@
+ 
+     @Override
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+-        if (state.getBlock() != newState.getBlock() && !level.isClientSide) {
+-            BlockPos master = findMaster(level, pos, state);
+-            if (master != null && !master.equals(pos))
+-                level.destroyBlock(master, true);
+-        }
+-        super.onRemove(state, level, pos, newState, isMoving);
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
++        BlockPos master = findMaster(level, pos, state);
++        if (master != null && !master.equals(pos))
++            level.destroyBlock(master, true);
++        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+     }
+ 
+@@ -88,5 +87,5 @@
+ 
+     @Override
+-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
++    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+         return STBlocks.HYDRO_TURBINE.asStack();
+     }
+--- a/java\com\xciel\turbines\content\large_turbine\LargeTurbineBlock.java
++++ b/java\com\xciel\turbines\content\large_turbine\LargeTurbineBlock.java
+@@ -46,5 +46,5 @@
+ 
+     @Override
+-    public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
++    protected VoxelShape getOcclusionShape(BlockState state) {
+         return Shapes.empty();
+     }
+--- a/java\com\xciel\turbines\content\large_turbine\LargeTurbineBlockEntity.java
++++ b/java\com\xciel\turbines\content\large_turbine\LargeTurbineBlockEntity.java
+@@ -35,9 +35,9 @@
+     public void tick() {
+         super.tick();
+-        if (level == null || !level.isClientSide)
++        if (level == null || !level.isClientSide())
+             return;
+ 
+         tickHydroSound();
+-        if (!waterParticlesVisible || Math.abs(getSpeed()) < 1 || level.random.nextFloat() > 0.5f)
++        if (!waterParticlesVisible || Math.abs(getSpeed()) < 1 || level.getRandom().nextFloat() > 0.5f)
+             return;
+ 
+@@ -47,13 +47,13 @@
+         double swirlSpeed = 0.025 * spinFactor;
+         for (int i = 0; i < 3; i++) {
+-            double angle = spinAngle + i * Math.PI * 2 / 3 + (level.random.nextDouble() - 0.5) * 0.16;
+-            double radius = 0.8 + level.random.nextDouble() * 0.16;
++            double angle = spinAngle + i * Math.PI * 2 / 3 + (level.getRandom().nextDouble() - 0.5) * 0.16;
++            double radius = 0.8 + level.getRandom().nextDouble() * 0.16;
+             double x = worldPosition.getX() + 0.5 + Math.cos(angle) * radius;
+             double z = worldPosition.getZ() + 0.5 + Math.sin(angle) * radius;
+-            double y = worldPosition.getY() + 0.1 + level.random.nextDouble() * 0.8;
++            double y = worldPosition.getY() + 0.1 + level.getRandom().nextDouble() * 0.8;
+             double vx = -Math.sin(angle) * swirlSpeed;
+             double vz = Math.cos(angle) * swirlSpeed;
+             level.addParticle(ParticleTypes.FALLING_WATER, x, y, z, vx,
+-                -0.08 - level.random.nextDouble() * 0.06, vz);
++                -0.08 - level.getRandom().nextDouble() * 0.06, vz);
+             if (i == 1)
+                 level.addParticle(ParticleTypes.POOF, x, y, z, vx * 0.7, -0.03, vz * 0.7);
+@@ -73,5 +73,5 @@
+     public void invalidate() {
+         super.invalidate();
+-        if (level != null && level.isClientSide)
++        if (level != null && level.isClientSide())
+             BlockEntitySoundHandler.stop(this);
+     }
+@@ -91,5 +91,5 @@
+     public void lazyTick() {
+         super.lazyTick();
+-        if (level == null || level.isClientSide)
++        if (level == null || level.isClientSide())
+             return;
+         HydroTurbineChamber.StageVisualInfo visual = HydroTurbineChamber.stageVisualInfo(level, worldPosition);
+@@ -114,7 +114,7 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        rotorSpeedMultiplier = tag.getFloat("RotorSpeedMultiplier");
+-        waterParticlesVisible = tag.getBoolean("WaterParticlesVisible");
+-        hydroSoundSource = tag.getBoolean("HydroSoundSource");
++        rotorSpeedMultiplier = tag.getFloatOr("RotorSpeedMultiplier", 0f);
++        waterParticlesVisible = tag.getBooleanOr("WaterParticlesVisible", false);
++        hydroSoundSource = tag.getBooleanOr("HydroSoundSource", false);
+         if (rotorSpeedMultiplier <= 0)
+             rotorSpeedMultiplier = 1f;
+--- a/java\com\xciel\turbines\content\large_turbine\LargeTurbineRenderer.java
++++ b/java\com\xciel\turbines\content\large_turbine\LargeTurbineRenderer.java
+@@ -5,9 +5,9 @@
+ import com.xciel.turbines.Turbines;
+ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+-import net.createmod.catnip.animation.AnimationTickHolder;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import net.createmod.catnip.api.client.animation.AnimationTickHolder;
++import com.simibubi.create.foundation.render.CachedBuffers;
++import net.createmod.catnip.api.client.render.SuperByteBuffer;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ 
+@@ -25,16 +25,11 @@
+         SuperByteBuffer rotor = CachedBuffers.partial(ROTOR, be.getBlockState());
+         var axis = KineticBlockEntityRenderer.getRotationAxisOf(be);
+-        float time = AnimationTickHolder.getRenderTime(be.getLevel());
++        float time = AnimationTickHolder.getRenderTime();
+         float offset = KineticBlockEntityRenderer.getRotationOffsetForPosition(be, be.getBlockPos(), axis);
+         float speed = be.getSpeed() * be.getRotorSpeedMultiplier();
+         float angle = ((time * speed * 3f / 10 + offset) % 360) / 180 * (float) Math.PI;
+         KineticBlockEntityRenderer.kineticRotationTransform(rotor, be, axis, angle, light)
+-            .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
++            .renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.LARGE_TURBINE.get(),
+-            LargeTurbineRenderer::new);
+-    }
+ }
+--- a/java\com\xciel\turbines\content\nd\DiagnoserScreen.java
++++ b/java\com\xciel\turbines\content\nd\DiagnoserScreen.java
+@@ -6,9 +6,11 @@
+ import com.xciel.turbines.client.gui.STGuiTextures;
+ import com.xciel.turbines.network.DiagnoserEditPacket;
+-import net.createmod.catnip.gui.AbstractSimiScreen;
+-import net.createmod.catnip.platform.CatnipServices;
++import net.createmod.catnip.api.client.gui.AbstractSimiScreen;
++import net.createmod.catnip.api.client.network.ClientNetworkHelper;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.EditBox;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+ 
+@@ -35,4 +37,9 @@
+     private static final int CURRENT_RPM_LABEL_Y = 109;
+     private static final int CURRENT_SU_LABEL_Y = 119;
++
++    private int guiLeft;
++    private int guiTop;
++    private int windowWidth;
++    private int windowHeight;
+ 
+     private final NetworkDiagnoserBlockEntity be;
+@@ -53,4 +60,11 @@
+     }
+ 
++    protected void setWindowSize(int width, int height) {
++        this.windowWidth = width;
++        this.windowHeight = height;
++        this.guiLeft = (this.width - width) / 2;
++        this.guiTop = (this.height - height) / 2;
++    }
++
+     @Override
+     protected void init() {
+@@ -65,5 +79,5 @@
+         suInput.setValue(String.format("%.0f", be.getMaxTestSU()));
+         suInput.setBordered(false);
+-        suInput.setTextColor(0xFFFFFF);
++        suInput.setTextColor(0xFFFFFFFF);
+         suInput.setResponder(this::onSUChanged);
+         addRenderableWidget(suInput);
+@@ -89,5 +103,10 @@
+ 
+     @Override
+-    protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        renderWindow(graphics, 0, 0, 0f);
++        super.extractRenderState(graphics);
++    }
++
++    protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+         int x = guiLeft;
+         int y = guiTop;
+@@ -95,10 +114,10 @@
+         STGuiTextures.NETWORK_DIAGNOSER.render(graphics, x, y);
+ 
+-        graphics.drawString(font, title, x + WINDOW_WIDTH / 2 - font.width(title) / 2, y + TITLE_Y_OFFSET, 0x592424, false);
++        graphics.text(font, title, x + WINDOW_WIDTH / 2 - font.width(title) / 2, y + TITLE_Y_OFFSET, 0xFF592424, false);
+ 
+         renderAdditional(graphics, mouseX, mouseY, partialTicks, x, y);
+     }
+ 
+-    protected void renderAdditional(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, int x, int y) {
++    protected void renderAdditional(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, int x, int y) {
+         float speed = be.getSpeed();
+         float stress = be.getNetworkStress();
+@@ -109,6 +128,6 @@
+ 
+         String stressTestStatus = stressTestButton.green ? "ON" : "OFF";
+-        ChatFormatting color = stressTestButton.green ? ChatFormatting.GREEN : ChatFormatting.RED;
+-        graphics.drawString(font, "Stress Test: " + stressTestStatus, x + STRESS_TEST_STATUS_X, y + STRESS_TEST_STATUS_Y, color.getColor() != null ? color.getColor() : 0xFFFFFF, false);
++        int textColor = stressTestButton.green ? 0xFF55FF55 : 0xFFFF5555;
++        graphics.text(font, "Stress Test: " + stressTestStatus, x + STRESS_TEST_STATUS_X, y + STRESS_TEST_STATUS_Y, textColor, false);
+     }
+ 
+@@ -121,5 +140,5 @@
+         } catch (NumberFormatException ignored) {
+         }
+-        CatnipServices.NETWORK.sendToServer(
++        ClientNetworkHelper.INSTANCE.sendToServer(
+             DiagnoserEditPacket.create(be.getBlockPos(), newSU, stressTestButton.green)
+         );
+@@ -129,5 +148,5 @@
+         boolean newState = !stressTestButton.green;
+         stressTestButton.green = newState;
+-        CatnipServices.NETWORK.sendToServer(
++        ClientNetworkHelper.INSTANCE.sendToServer(
+             DiagnoserEditPacket.create(be.getBlockPos(), getCurrentSU(), newState)
+         );
+@@ -159,5 +178,5 @@
+ 
+         if (newSU != initialMaxTestSU || newStressTesting != initialStressTesting) {
+-            CatnipServices.NETWORK.sendToServer(
++            ClientNetworkHelper.INSTANCE.sendToServer(
+                 DiagnoserEditPacket.create(be.getBlockPos(), newSU, newStressTesting)
+             );
+@@ -171,26 +190,26 @@
+ 
+     @Override
+-    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
++    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+         int x = guiLeft;
+         int y = guiTop;
+ 
+-        if (pButton == 0) {
+-            if (isMouseOver(x + SU_INPUT_X, y + SU_INPUT_Y, 80, 16, pMouseX, pMouseY)) {
+-                suInput.mouseClicked(pMouseX, pMouseY, pButton);
+-            }
+-        }
+-
+-        return super.mouseClicked(pMouseX, pMouseY, pButton);
+-    }
+-
+-    @Override
+-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
++        if (event.isLeftMouse()) {
++            if (isMouseOver(x + SU_INPUT_X, y + SU_INPUT_Y, 80, 16, event.x(), event.y())) {
++                suInput.mouseClicked(event, isDoubleClick);
++            }
++        }
++
++        return super.mouseClicked(event, isDoubleClick);
++    }
++
++    @Override
++    public boolean keyPressed(KeyEvent event) {
+         if (suInput.isFocused()) {
+-            if (pKeyCode == 256) {
++            if (event.key() == 256) {
+                 suInput.setFocused(false);
+                 return true;
+             }
+         }
+-        return super.keyPressed(pKeyCode, pScanCode, pModifiers);
++        return super.keyPressed(event);
+     }
+ 
+--- a/java\com\xciel\turbines\content\nd\NDValueOption.java
++++ b/java\com\xciel\turbines\content\nd\NDValueOption.java
+@@ -4,5 +4,5 @@
+ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+ import dev.engine_room.flywheel.lib.transform.TransformStack;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+--- a/java\com\xciel\turbines\content\nd\NetworkDiagnoserBlock.java
++++ b/java\com\xciel\turbines\content\nd\NetworkDiagnoserBlock.java
+@@ -4,6 +4,6 @@
+ import com.simibubi.create.foundation.block.IBE;
+ import com.xciel.turbines.registrate.STBlockEntityTypes;
+-import net.createmod.catnip.gui.ScreenOpener;
+-import net.createmod.catnip.platform.CatnipServices;
++import net.createmod.catnip.api.client.gui.ScreenOpener;
++import net.createmod.catnip.api.platform.services.PlatformHelper;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.core.BlockPos;
+@@ -222,5 +222,5 @@
+             return InteractionResult.PASS;
+         }
+-        CatnipServices.PLATFORM.executeOnClientOnly(
++        PlatformHelper.INSTANCE.executeOnClientOnly(
+             () -> () -> withBlockEntityDo(level, pos, be -> this.displayScreen(be, player)));
+         return InteractionResult.SUCCESS;
+--- a/java\com\xciel\turbines\content\nd\NetworkDiagnoserBlockEntity.java
++++ b/java\com\xciel\turbines\content\nd\NetworkDiagnoserBlockEntity.java
+@@ -37,5 +37,5 @@
+         super.tick();
+ 
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+ 
+         if (networkDirty) {
+@@ -177,6 +177,6 @@
+     public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        maxTestSU = tag.getFloat("MaxTestSU");
+-        stressTesting = tag.getBoolean("StressTesting");
++        maxTestSU = tag.getFloatOr("MaxTestSU", 0f);
++        stressTesting = tag.getBooleanOr("StressTesting", false);
+     }
+ 
+--- a/java\com\xciel\turbines\content\nd\NetworkDiagnoserRenderer.java
++++ b/java\com\xciel\turbines\content\nd\NetworkDiagnoserRenderer.java
+@@ -4,8 +4,8 @@
+ import com.simibubi.create.AllPartialModels;
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import com.simibubi.create.foundation.render.CachedBuffers;
++import net.createmod.catnip.api.client.render.SuperByteBuffer;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ import net.minecraft.core.Direction;
+@@ -26,11 +26,6 @@
+         SuperByteBuffer shaftBuffer = CachedBuffers.partialFacing(
+             AllPartialModels.SHAFT_HALF, state, outputDir);
+-        renderRotatingBuffer(be, shaftBuffer, ms, buffer.getBuffer(RenderType.solid()), light);
++        renderRotatingBuffer(be, shaftBuffer, ms, buffer.getBuffer(RenderTypes.solidMovingBlock()), light);
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.NETWORK_DIAGNOSER.get(),
+-            NetworkDiagnoserRenderer::new);
+-    }
+ }--- a/java\com\xciel\turbines\content\open_air_turbine\OpenAirTurbineBlock.java
++++ b/java\com\xciel\turbines\content\open_air_turbine\OpenAirTurbineBlock.java
+@@ -39,7 +39,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         if (level.getBlockEntity(pos) instanceof OpenAirTurbineBlockEntity turbine) {
+             turbine.onNeighborChanged();
+--- a/java\com\xciel\turbines\content\open_air_turbine\OpenAirTurbineBlockEntity.java
++++ b/java\com\xciel\turbines\content\open_air_turbine\OpenAirTurbineBlockEntity.java
+@@ -32,5 +32,5 @@
+     public void tick() {
+         super.tick();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+     }
+ 
+@@ -38,10 +38,10 @@
+     public void lazyTick() {
+         super.lazyTick();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         scanDownForNentia();
+     }
+ 
+     public void onNeighborChanged() {
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         scanDownForNentia();
+     }
+@@ -58,5 +58,5 @@
+ 
+             BlockState state = level.getBlockState(cursor);
+-            if (state.isAir() || state.getFluidState().getType() == Fluids.WATER || state.getFluidState().getType() == Fluids.FLOWING_WATER) {
++            if (state.isAir() || state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                 cursor.move(0, -1, 0);
+                 steps++;
+@@ -135,7 +135,7 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        foundSteamHeight = tag.getInt("FoundSteamHeight");
+-        foundWaterFaceCount = tag.getInt("FoundWaterFaceCount");
+-        distanceToNentia = tag.getInt("DistanceToNentia");
++        foundSteamHeight = tag.getIntOr("FoundSteamHeight", 0);
++        foundWaterFaceCount = tag.getIntOr("FoundWaterFaceCount", 0);
++        distanceToNentia = tag.getIntOr("DistanceToNentia", 0);
+     }
+ 
+--- a/java\com\xciel\turbines\content\open_air_turbine\OpenAirTurbineRenderer.java
++++ b/java\com\xciel\turbines\content\open_air_turbine\OpenAirTurbineRenderer.java
+@@ -5,9 +5,10 @@
+ import com.xciel.turbines.Turbines;
+ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+-import net.createmod.catnip.animation.AnimationTickHolder;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import net.createmod.catnip.api.client.animation.AnimationTickHolder;
++import com.simibubi.create.foundation.render.CachedBuffers;
++import net.createmod.catnip.api.client.render.SuperByteBuffer;
++import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ import net.minecraft.core.Direction;
+@@ -30,5 +31,5 @@
+         BlockState state = be.getBlockState();
+ 
+-        float time = AnimationTickHolder.getRenderTime(be.getLevel());
++        float time = AnimationTickHolder.getRenderTime();
+         float angle1 = (time * SPEED) % 360f;
+         float angle2 = (-time * SPEED) % 360f;
+@@ -42,15 +43,10 @@
+     private static void renderBlade(PartialModel blade, float angleDeg,
+                                     BlockState state, PoseStack ms, MultiBufferSource buffer, int light) {
+-        SuperByteBuffer bladeBuffer = CachedBuffers.partial(blade, state);
++        CreateSuperByteBuffer bladeBuffer = CachedBuffers.partial(blade, state);
+         float rad = angleDeg * ((float) Math.PI / 180f);
+-        bladeBuffer.rotateCentered(rad, Direction.UP);
++        bladeBuffer.translate(0.5f, 0.5f, 0.5f).rotate(new org.joml.Quaternionf().rotateY(rad)).translate(-0.5f, -0.5f, -0.5f);
+         bladeBuffer.light(light);
+-        bladeBuffer.renderInto(ms, buffer.getBuffer(RenderType.solid()));
++        bladeBuffer.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.OPEN_AIR_TURBINE.get(),
+-            OpenAirTurbineRenderer::new);
+-    }
+ }
+--- a/java\com\xciel\turbines\content\pressured_sand\PressuredSandBlock.java
++++ b/java\com\xciel\turbines\content\pressured_sand\PressuredSandBlock.java
+@@ -2,10 +2,11 @@
+ 
+ import com.mojang.serialization.MapCodec;
++import net.minecraft.core.BlockPos;
++import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.block.FallingBlock;
++import net.minecraft.world.level.block.state.BlockState;
+ 
+ /** Sand with pressure-treated appearance; retains vanilla falling behavior. */
+ public class PressuredSandBlock extends FallingBlock {
+-
+-    public static final MapCodec<PressuredSandBlock> CODEC = simpleCodec(PressuredSandBlock::new);
+ 
+     public PressuredSandBlock(Properties properties) {
+@@ -14,6 +15,6 @@
+ 
+     @Override
+-    protected MapCodec<? extends FallingBlock> codec() {
+-        return CODEC;
++    public int getDustColor(BlockState state, BlockGetter level, BlockPos pos) {
++        return 0xFF8C8C8C;
+     }
+ }
+--- a/java\com\xciel\turbines\content\pump\SteamPumpBlockEntity.java
++++ b/java\com\xciel\turbines\content\pump\SteamPumpBlockEntity.java
+@@ -17,6 +17,6 @@
+ import com.xciel.turbines.steam.transfer.ISteamTransport;
+ import dev.engine_room.flywheel.lib.transform.TransformStack;
+-import net.createmod.catnip.math.AngleHelper;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.AngleHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+@@ -236,5 +236,5 @@
+         super.tick();
+         if (level == null) return;
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         updateConnectionStates();
+         updatePullPushDirections();
+@@ -402,12 +402,12 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        targetPullRate = tag.getFloat("TargetPullRate");
+-        totalPulledSteam = tag.getFloat("TotalPulledSteam");
++        targetPullRate = tag.getFloatOr("TargetPullRate", 0f);
++        totalPulledSteam = tag.getFloatOr("TotalPulledSteam", 0f);
+         if (clientPacket) {
+-            lastPulledSteam = tag.getFloat("LastPulledSteam");
++            lastPulledSteam = tag.getFloatOr("LastPulledSteam", 0f);
+         }
+         if (tag.contains("StoredSteamType")) {
+             try {
+-                storedSteamType = SteamType.valueOf(tag.getString("StoredSteamType"));
++                storedSteamType = SteamType.valueOf(tag.getStringOr("StoredSteamType", ""));
+             } catch (IllegalArgumentException ignored) {
+                 storedSteamType = SteamType.REGULAR;
+@@ -415,5 +415,5 @@
+         }
+         for (Direction dir : Direction.values()) {
+-            connections.put(dir, tag.getBoolean("conn_" + dir.getName()));
++            connections.put(dir, tag.getBooleanOr("conn_" + dir.getName(), false));
+         }
+     }
+--- a/java\com\xciel\turbines\content\pump\SteamPumpRenderer.java
++++ b/java\com\xciel\turbines\content\pump\SteamPumpRenderer.java
+@@ -19,8 +19,3 @@
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.STEAM_PUMP.get(),
+-            SteamPumpRenderer::new);
+-    }
+ }--- a/java\com\xciel\turbines\content\reinforced_glass\ReinforcedGlassBlock.java
++++ b/java\com\xciel\turbines\content\reinforced_glass\ReinforcedGlassBlock.java
+@@ -4,5 +4,5 @@
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.world.level.BlockAndTintGetter;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.world.level.block.TransparentBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -23,5 +23,4 @@
+     }
+ 
+-    @Override
+     public boolean shouldDisplayFluidOverlay(BlockState state, BlockAndTintGetter world, BlockPos pos,
+                                              FluidState fluidState) {
+--- a/java\com\xciel\turbines\content\shaft\HydroTurbineShaftBlock.java
++++ b/java\com\xciel\turbines\content\shaft\HydroTurbineShaftBlock.java
+@@ -64,5 +64,5 @@
+ 
+     @Override
+-    public VoxelShape getOcclusionShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
++    protected VoxelShape getOcclusionShape(BlockState state) {
+         return Shapes.empty();
+     }
+--- a/java\com\xciel\turbines\content\shaft\HydroTurbineShaftBlockEntity.java
++++ b/java\com\xciel\turbines\content\shaft\HydroTurbineShaftBlockEntity.java
+@@ -6,5 +6,5 @@
+ import com.xciel.turbines.content.hydro_turbine.HydroTurbineChamber;
+ import com.xciel.turbines.content.hydro_turbine.HydroTurbineIOBlockEntity;
+-import net.createmod.catnip.animation.AnimationTickHolder;
++import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.core.BlockPos;
+@@ -66,5 +66,5 @@
+     public void tick() {
+         super.tick();
+-        if (level == null || level.isClientSide)
++        if (level == null || level.isClientSide())
+             return;
+ 
+@@ -99,15 +99,15 @@
+     public void lazyTick() {
+         super.lazyTick();
+-        if (level != null && !level.isClientSide)
++        if (level != null && !level.isClientSide())
+             refreshChamber();
+     }
+ 
+     public void onNeighborChanged() {
+-        if (level != null && !level.isClientSide)
++        if (level != null && !level.isClientSide())
+             refreshChamber();
+     }
+ 
+     private void refreshChamber() {
+-        if (level == null || level.isClientSide)
++        if (level == null || level.isClientSide())
+             return;
+         scanCooldown = 10;
+@@ -309,5 +309,5 @@
+         if (level == null || !clientWaterStateInitialized)
+             return 1;
+-        float elapsed = AnimationTickHolder.getRenderTime(level) - waterTransitionStart;
++        float elapsed = AnimationTickHolder.getRenderTime() - waterTransitionStart;
+         return Math.max(0, Math.min(1, elapsed / WATER_RUSH_DURATION_TICKS));
+     }
+@@ -392,19 +392,19 @@
+         boolean previousWaterVisualsVisible = waterVisualsVisible;
+         super.read(tag, registries, clientPacket);
+-        stages = tag.getInt("Stages");
+-        renderedStageCount = tag.contains("RenderedStageCount") ? tag.getInt("RenderedStageCount") : stages;
+-        sourceWaterBlocks = tag.getInt("SourceWaterBlocks");
+-        flowRate = tag.getInt("FlowRate");
+-        pendingExhaustWater = tag.getInt("PendingExhaustWater");
+-        networkBuffer = tag.getInt("NetworkBuffer");
+-        networkMode = tag.contains("NetworkMode") ? tag.getBoolean("NetworkMode") : tag.getBoolean("TankMode");
+-        activeWaterFactor = tag.getFloat("ActiveWaterFactor");
+-        structureValid = tag.getBoolean("StructureValid");
+-        outputOwner = tag.getBoolean("OutputOwner");
+-        waterVisualsVisible = tag.getBoolean("WaterVisualsVisible");
+-        chamberStatus = tag.getString("ChamberStatus");
++        stages = tag.getIntOr("Stages", 0);
++        renderedStageCount = tag.contains("RenderedStageCount") ? tag.getIntOr("RenderedStageCount", 0) : stages;
++        sourceWaterBlocks = tag.getIntOr("SourceWaterBlocks", 0);
++        flowRate = tag.getIntOr("FlowRate", 0);
++        pendingExhaustWater = tag.getIntOr("PendingExhaustWater", 0);
++        networkBuffer = tag.getIntOr("NetworkBuffer", 0);
++        networkMode = tag.contains("NetworkMode") ? tag.getBooleanOr("NetworkMode", false) : tag.getBooleanOr("TankMode", false);
++        activeWaterFactor = tag.getFloatOr("ActiveWaterFactor", 0f);
++        structureValid = tag.getBooleanOr("StructureValid", false);
++        outputOwner = tag.getBooleanOr("OutputOwner", false);
++        waterVisualsVisible = tag.getBooleanOr("WaterVisualsVisible", false);
++        chamberStatus = tag.getStringOr("ChamberStatus", "");
+         if (!chamberStatus.startsWith("block.turbines.hydro_shaft.status."))
+             chamberStatus = "block.turbines.hydro_shaft.status.missing_stages";
+-        if (level != null && level.isClientSide) {
++        if (level != null && level.isClientSide()) {
+             boolean nextWaterActive = structureValid && outputOwner && flowRate > 0 && activeWaterFactor > 0;
+             if (!wasInitialized || previousWaterVisualsVisible != waterVisualsVisible) {
+@@ -414,8 +414,8 @@
+                 clientWaterStateInitialized = true;
+                 waterTransitionFromActive = false;
+-                waterTransitionStart = AnimationTickHolder.getRenderTime(level);
++                waterTransitionStart = AnimationTickHolder.getRenderTime();
+             } else if (nextWaterActive != previousWaterActive) {
+                 waterTransitionFromActive = previousWaterActive;
+-                waterTransitionStart = AnimationTickHolder.getRenderTime(level);
++                waterTransitionStart = AnimationTickHolder.getRenderTime();
+                 invalidateRenderBoundingBox();
+             }
+--- a/java\com\xciel\turbines\content\shaft\HydroTurbineShaftRenderer.java
++++ b/java\com\xciel\turbines\content\shaft\HydroTurbineShaftRenderer.java
+@@ -4,9 +4,9 @@
+ import com.simibubi.create.AllPartialModels;
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+-import net.createmod.catnip.platform.NeoForgeCatnipServices;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import com.simibubi.create.foundation.fluid.FluidRenderer;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import com.simibubi.create.foundation.render.CachedBuffers;
++import net.createmod.catnip.api.client.render.SuperByteBuffer;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ import net.minecraft.core.Direction;
+@@ -31,5 +31,5 @@
+         SuperByteBuffer shaft = CachedBuffers.partialFacing(
+             AllPartialModels.SHAFT_HALF, be.getBlockState(), facing);
+-        renderRotatingBuffer(be, shaft, ms, buffer.getBuffer(RenderType.solid()), light);
++        renderRotatingBuffer(be, shaft, ms, buffer.getBuffer(RenderTypes.solidMovingBlock()), light);
+     }
+ 
+@@ -56,18 +56,12 @@
+ 
+         ms.pushPose();
+-        NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(CHAMBER_WATER, xMin, yMin, zMin,
++        FluidRenderer.renderFluidBox(CHAMBER_WATER, xMin, yMin, zMin,
+             xMax, yMax, zMax, buffer, ms, light, false, true);
+         ms.popPose();
+     }
+ 
+-    @Override
+     public boolean shouldRenderOffScreen(HydroTurbineShaftBlockEntity be) {
+         return be.shouldRenderWaterColumn();
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.HYDRO_TURBINE_SHAFT.get(),
+-            HydroTurbineShaftRenderer::new);
+-    }
+ }
+--- a/java\com\xciel\turbines\content\shaft\LavaDuctShaftBlock.java
++++ b/java\com\xciel\turbines\content\shaft\LavaDuctShaftBlock.java
+@@ -97,7 +97,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         var be = level.getBlockEntity(pos);
+         if (be instanceof LavaDuctShaftBlockEntity shaft) {
+--- a/java\com\xciel\turbines\content\shaft\LavaDuctShaftBlockEntity.java
++++ b/java\com\xciel\turbines\content\shaft\LavaDuctShaftBlockEntity.java
+@@ -22,6 +22,7 @@
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
++import com.simibubi.create.foundation.transfer.CreateFluidTank;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.fluid.FluidResource;
+ 
+ import java.util.List;
+@@ -34,6 +35,6 @@
+     private static final float MAX_RPM = 256.0f;
+ 
+-    private final FluidTank waterTank;
+-    private final IFluidHandler waterHandler;
++    private final CreateFluidTank waterTank;
++    private final ResourceHandler<FluidResource> waterHandler;
+ 
+     private int connectedTurbineCount;
+@@ -47,5 +48,5 @@
+         super(type, pos, state);
+         setLazyTickRate(10);
+-        waterTank = new FluidTank(WATER_TANK_CAPACITY, fs -> fs.getFluid() == Fluids.WATER) {
++        waterTank = new CreateFluidTank(WATER_TANK_CAPACITY, fs -> fs.getFluid() == Fluids.WATER) {
+             @Override
+             protected void onContentsChanged() {
+@@ -59,5 +60,5 @@
+     public void invalidate() {
+         super.invalidate();
+-        if (level != null && level.isClientSide) {
++        if (level != null && level.isClientSide()) {
+             BlockEntitySoundHandler.stop(this);
+         }
+@@ -78,5 +79,5 @@
+     public void onLoad() {
+         super.onLoad();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         sendData();
+     }
+@@ -87,5 +88,5 @@
+         if (level == null) return;
+ 
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             spawnSteamParticles();
+             tickSound();
+@@ -100,5 +101,5 @@
+ 
+         if (connectedTurbineCount > 0 && waterTank.getFluidAmount() > 0)
+-            waterTank.drain(connectedTurbineCount * WATER_PER_TICK_PER_TURBINE, IFluidHandler.FluidAction.EXECUTE);
++            waterTank.drain(connectedTurbineCount * WATER_PER_TICK_PER_TURBINE, false);
+ 
+         setChanged();
+@@ -130,5 +131,5 @@
+         BlockPos exhaustPos = worldPosition.relative(exhaustFace);
+         if (!level.isLoaded(exhaustPos) || !level.isEmptyBlock(exhaustPos)) return;
+-        if (level.random.nextInt(3) != 0) return;
++        if (level.getRandom().nextInt(3) != 0) return;
+         float distance;
+         if (cap < 500) distance = 1.0f;
+@@ -137,11 +138,11 @@
+         else if (cap < 100000) distance = 5.0f;
+         else distance = 8.0f;
+-        Vec3 normal = Vec3.atLowerCornerOf(exhaustFace.getNormal());
++        Vec3 normal = Vec3.atLowerCornerOf(exhaustFace.getUnitVec3i());
+         Vec3 offset = normal.scale(0.5).add(0.5, 0.5, 0.5);
+         double speed = distance * 0.05;
+         level.addParticle(ParticleTypes.CLOUD,
+-            worldPosition.getX() + offset.x + (level.random.nextDouble() - 0.5) * 0.1,
+-            worldPosition.getY() + offset.y + (level.random.nextDouble() - 0.5) * 0.1,
+-            worldPosition.getZ() + offset.z + (level.random.nextDouble() - 0.5) * 0.1,
++            worldPosition.getX() + offset.x + (level.getRandom().nextDouble() - 0.5) * 0.1,
++            worldPosition.getY() + offset.y + (level.getRandom().nextDouble() - 0.5) * 0.1,
++            worldPosition.getZ() + offset.z + (level.getRandom().nextDouble() - 0.5) * 0.1,
+             normal.x * speed, normal.y * speed * 0.3, normal.z * speed);
+     }
+@@ -150,5 +151,5 @@
+     public void lazyTick() {
+         super.lazyTick();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         updateFromConnectedTurbines();
+     }
+@@ -206,5 +207,5 @@
+     }
+ 
+-    public IFluidHandler getFluidHandler() {
++    public ResourceHandler<FluidResource> getFluidHandler() {
+         return waterHandler;
+     }
+@@ -222,10 +223,10 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        connectedTurbineCount = tag.getInt("ConnectedTurbineCount");
+-        totalLavaFaces = tag.getInt("TotalLavaFaces");
+-        totalGeneratedSU = tag.getFloat("TotalGeneratedSU");
+-        hasWater = tag.getBoolean("HasWater");
++        connectedTurbineCount = tag.getIntOr("ConnectedTurbineCount", 0);
++        totalLavaFaces = tag.getIntOr("TotalLavaFaces", 0);
++        totalGeneratedSU = tag.getFloatOr("TotalGeneratedSU", 0f);
++        hasWater = tag.getBooleanOr("HasWater", false);
+         if (tag.contains("WaterTank"))
+-            waterTank.readFromNBT(registries, tag.getCompound("WaterTank"));
++            waterTank.readFromNBT(registries, tag.getCompoundOrEmpty("WaterTank"));
+     }
+ 
+--- a/java\com\xciel\turbines\content\shaft\LavaDuctShaftDirectionOption.java
++++ b/java\com\xciel\turbines\content\shaft\LavaDuctShaftDirectionOption.java
+@@ -2,5 +2,5 @@
+ 
+ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+--- a/java\com\xciel\turbines\content\shaft\LavaDuctShaftRenderer.java
++++ b/java\com\xciel\turbines\content\shaft\LavaDuctShaftRenderer.java
+@@ -4,8 +4,8 @@
+ import com.simibubi.create.AllPartialModels;
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import com.simibubi.create.foundation.render.CachedBuffers;
++import net.createmod.catnip.api.client.render.SuperByteBuffer;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ import net.minecraft.core.Direction;
+@@ -25,14 +25,9 @@
+ 
+         SuperByteBuffer shaft1 = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, facing);
+-        renderRotatingBuffer(be, shaft1, ms, buffer.getBuffer(RenderType.solid()), light);
++        renderRotatingBuffer(be, shaft1, ms, buffer.getBuffer(RenderTypes.solidMovingBlock()), light);
+ 
+         SuperByteBuffer shaft2 = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, facing.getOpposite());
+-        renderRotatingBuffer(be, shaft2, ms, buffer.getBuffer(RenderType.solid()), light);
++        renderRotatingBuffer(be, shaft2, ms, buffer.getBuffer(RenderTypes.solidMovingBlock()), light);
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.LAVA_DUCT_SHAFT.get(),
+-            LavaDuctShaftRenderer::new);
+-    }
+ }--- a/java\com\xciel\turbines\content\shaft\TurbineShaftBlock.java
++++ b/java\com\xciel\turbines\content\shaft\TurbineShaftBlock.java
+@@ -102,7 +102,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         var be = level.getBlockEntity(pos);
+         if (be instanceof TurbineShaftBlockEntity shaft) {
+--- a/java\com\xciel\turbines\content\shaft\TurbineShaftBlockEntity.java
++++ b/java\com\xciel\turbines\content\shaft\TurbineShaftBlockEntity.java
+@@ -52,5 +52,5 @@
+         super.tick();
+         if (level == null) return;
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             spawnSteamParticles();
+             return;
+@@ -77,12 +77,12 @@
+         else if (su < 100000) distance = 5.0f;
+         else distance = 8.0f;
+-        if (level.random.nextInt(3) != 0) return;
+-        Vec3 normal = Vec3.atLowerCornerOf(eastFace.getNormal());
++        if (level.getRandom().nextInt(3) != 0) return;
++        Vec3 normal = Vec3.atLowerCornerOf(eastFace.getUnitVec3i());
+         Vec3 offset = normal.scale(0.5).add(0.5, 0.5, 0.5);
+         double speed = distance * 0.05;
+         level.addParticle(ParticleTypes.CLOUD,
+-            worldPosition.getX() + offset.x + (level.random.nextDouble() - 0.5) * 0.1,
+-            worldPosition.getY() + offset.y + (level.random.nextDouble() - 0.5) * 0.1,
+-            worldPosition.getZ() + offset.z + (level.random.nextDouble() - 0.5) * 0.1,
++            worldPosition.getX() + offset.x + (level.getRandom().nextDouble() - 0.5) * 0.1,
++            worldPosition.getY() + offset.y + (level.getRandom().nextDouble() - 0.5) * 0.1,
++            worldPosition.getZ() + offset.z + (level.getRandom().nextDouble() - 0.5) * 0.1,
+             normal.x * speed, normal.y * speed * 0.3, normal.z * speed);
+     }
+@@ -91,5 +91,5 @@
+     public void lazyTick() {
+         super.lazyTick();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+ 
+         updateFromConnectedTurbines();
+@@ -191,9 +191,9 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        connectedTurbineCount = tag.getInt("ConnectedTurbineCount");
+-        wasRunning = tag.getBoolean("WasRunning");
+-        aggregatedSpeed = tag.getFloat("AggregatedSpeed");
+-        aggregatedThroughput = tag.contains("AggregatedThroughput") ? tag.getFloat("AggregatedThroughput") : 0f;
+-        if (!clientPacket && level != null && !level.isClientSide) {
++        connectedTurbineCount = tag.getIntOr("ConnectedTurbineCount", 0);
++        wasRunning = tag.getBooleanOr("WasRunning", false);
++        aggregatedSpeed = tag.getFloatOr("AggregatedSpeed", 0f);
++        aggregatedThroughput = tag.contains("AggregatedThroughput") ? tag.getFloatOr("AggregatedThroughput", 0f) : 0f;
++        if (!clientPacket && level != null && !level.isClientSide()) {
+             if (aggregatedSpeed > 0f) {
+                 updateGeneratedRotation();
+--- a/java\com\xciel\turbines\content\shaft\TurbineShaftDirectionOption.java
++++ b/java\com\xciel\turbines\content\shaft\TurbineShaftDirectionOption.java
+@@ -2,5 +2,5 @@
+ 
+ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+-import net.createmod.catnip.math.VecHelper;
++import net.createmod.catnip.api.math.VecHelper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+--- a/java\com\xciel\turbines\content\shaft\TurbineShaftRenderer.java
++++ b/java\com\xciel\turbines\content\shaft\TurbineShaftRenderer.java
+@@ -6,9 +6,9 @@
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
+-import net.createmod.catnip.animation.AnimationTickHolder;
+-import net.createmod.catnip.render.CachedBuffers;
+-import net.createmod.catnip.render.SuperByteBuffer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import net.createmod.catnip.api.client.animation.AnimationTickHolder;
++import com.simibubi.create.foundation.render.CachedBuffers;
++import net.createmod.catnip.api.client.render.SuperByteBuffer;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+ import net.minecraft.core.BlockPos;
+@@ -28,5 +28,5 @@
+ 
+         BlockState state = be.getBlockState();
+-        float time = AnimationTickHolder.getRenderTime(be.getLevel());
++        float time = AnimationTickHolder.getRenderTime();
+         BlockPos pos = be.getBlockPos();
+ 
+@@ -42,11 +42,6 @@
+             AllPartialModels.SHAFT_HALF, state, outputDir);
+         kineticRotationTransform(shaftBuffer, be, rotationAxis, angle, light);
+-        shaftBuffer.renderInto(ms, buffer.getBuffer(RenderType.solid()));
++        shaftBuffer.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
+     }
+ 
+-    public static void register() {
+-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+-            com.xciel.turbines.AllBlockEntityTypes.TURBINE_SHAFT.get(),
+-            TurbineShaftRenderer::new);
+-    }
+ }--- a/java\com\xciel\turbines\content\sjth\SteamJetThrusterBlockEntity.java
++++ b/java\com\xciel\turbines\content\sjth\SteamJetThrusterBlockEntity.java
+@@ -54,5 +54,5 @@
+     public void invalidate() {
+         super.invalidate();
+-        if (level != null && level.isClientSide) {
++        if (level != null && level.isClientSide()) {
+             BlockEntitySoundHandler.stop(this);
+         }
+@@ -68,15 +68,15 @@
+         if (level == null) return;
+ 
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             processThrust();
+         }
+ 
+         if (isActive()) {
+-            if (level.isClientSide) {
++            if (level.isClientSide()) {
+                 spawnExhaustParticles();
+                 tickAudio();
+             }
+         } else {
+-            if (level != null && level.isClientSide) {
++            if (level != null && level.isClientSide()) {
+                 tickAudio();
+             }
+@@ -153,21 +153,21 @@
+ 
+     private void spawnExhaustParticles() {
+-        if (level == null || !level.isClientSide) return;
++        if (level == null || !level.isClientSide()) return;
+ 
+         Direction facing = getFacing();
+         Vec3 nozzlePos = Vec3.atCenterOf(worldPosition)
+-            .add(Vec3.atLowerCornerOf(facing.getNormal()).scale(1.1));
++            .add(Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(1.1));
+ 
+         for (int i = 0; i < 3; i++) {
+             double spread = 0.3;
+             double speed = currentThrust * 0.002;
+-            double vx = facing.getStepX() * speed + (level.random.nextDouble() - 0.5) * spread;
+-            double vy = facing.getStepY() * speed + (level.random.nextDouble() - 0.5) * spread;
+-            double vz = facing.getStepZ() * speed + (level.random.nextDouble() - 0.5) * spread;
++            double vx = facing.getStepX() * speed + (level.getRandom().nextDouble() - 0.5) * spread;
++            double vy = facing.getStepY() * speed + (level.getRandom().nextDouble() - 0.5) * spread;
++            double vz = facing.getStepZ() * speed + (level.getRandom().nextDouble() - 0.5) * spread;
+ 
+             level.addParticle(ParticleTypes.POOF,
+-                nozzlePos.x + (level.random.nextDouble() - 0.5) * 0.5,
+-                nozzlePos.y + (level.random.nextDouble() - 0.5) * 0.5,
+-                nozzlePos.z + (level.random.nextDouble() - 0.5) * 0.5,
++                nozzlePos.x + (level.getRandom().nextDouble() - 0.5) * 0.5,
++                nozzlePos.y + (level.getRandom().nextDouble() - 0.5) * 0.5,
++                nozzlePos.z + (level.getRandom().nextDouble() - 0.5) * 0.5,
+                 vx, vy, vz
+             );
+@@ -219,10 +219,10 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        currentThrust = tag.getFloat("CurrentThrust");
++        currentThrust = tag.getFloatOr("CurrentThrust", 0f);
+         if (tag.contains("InputSteam")) {
+-            inputSteam = SteamData.loadFromNBT(tag.getCompound("InputSteam"), registries);
++            inputSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("InputSteam"), registries);
+         }
+         if (clientPacket && tag.contains("LastInputSteam")) {
+-            lastInputSteam = SteamData.loadFromNBT(tag.getCompound("LastInputSteam"), registries);
++            lastInputSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("LastInputSteam"), registries);
+         }
+     }
+--- a/java\com\xciel\turbines\content\transport\pipe\PressurizedPipeBlock.java
++++ b/java\com\xciel\turbines\content\transport\pipe\PressurizedPipeBlock.java
+@@ -66,19 +66,21 @@
+     @Override
+     public FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : Fluids.EMPTY.defaultFluidState();
+     }
+ 
+     @Override
+-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState,
+-                                  LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
++    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
++                                     net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos,
++                                     Direction direction, BlockPos neighbourPos, BlockState neighbourState,
++                                     net.minecraft.util.RandomSource random) {
+         if (state.getValue(WATERLOGGED))
+-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
++            tickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+         return state;
+     }
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         BlockEntity be = level.getBlockEntity(pos);
+         if (be instanceof PressurizedPipeBlockEntity pipe) {
+--- a/java\com\xciel\turbines\content\transport\pipe\PressurizedPipeBlockEntity.java
++++ b/java\com\xciel\turbines\content\transport\pipe\PressurizedPipeBlockEntity.java
+@@ -69,5 +69,5 @@
+     public void tick() {
+         super.tick();
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             clientVisualUpdate();
+         } else {
+@@ -79,5 +79,5 @@
+     public void onLoad() {
+         super.onLoad();
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             updateConnectionStates();
+         }
+@@ -175,8 +175,8 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        storage = tag.getFloat("Storage");
++        storage = tag.getFloatOr("Storage", 0f);
+         if (tag.contains("StoredSteamType")) {
+             try {
+-                storedSteamType = SteamType.valueOf(tag.getString("StoredSteamType"));
++                storedSteamType = SteamType.valueOf(tag.getStringOr("StoredSteamType", ""));
+             } catch (IllegalArgumentException ignored) {
+                 storedSteamType = SteamType.REGULAR;
+@@ -186,8 +186,8 @@
+             String prefix = "S_" + dir.getName() + "_";
+             if (tag.contains(prefix + "P")) {
+-                float p = tag.getFloat(prefix + "P");
+-                String typeStr = tag.contains(prefix + "T") ? tag.getString(prefix + "T") : "REGULAR";
+-                float q = tag.contains(prefix + "Q") ? tag.getFloat(prefix + "Q") : 1f;
+-                float tp = tag.contains(prefix + "TP") ? tag.getFloat(prefix + "TP") : 0f;
++                float p = tag.getFloatOr(prefix + "P", 0f);
++                String typeStr = tag.contains(prefix + "T") ? tag.getStringOr(prefix + "T", "") : "REGULAR";
++                float q = tag.contains(prefix + "Q") ? tag.getFloatOr(prefix + "Q", 0f) : 1f;
++                float tp = tag.contains(prefix + "TP") ? tag.getFloatOr(prefix + "TP", 0f) : 0f;
+                 SteamType type = SteamType.REGULAR;
+                 try { type = SteamType.valueOf(typeStr); } catch (Exception ignored) {}
+@@ -274,5 +274,5 @@
+ 
+     public SteamData pullSteamFromNetwork(Direction requestedFrom, float amount) {
+-        if (level == null || level.isClientSide) return SteamData.empty();
++        if (level == null || level.isClientSide()) return SteamData.empty();
+         if (storage <= 0 && amount <= 0) return SteamData.empty();
+ 
+--- a/java\com\xciel\turbines\content\turbine\LavaDuctTurbineBlock.java
++++ b/java\com\xciel\turbines\content\turbine\LavaDuctTurbineBlock.java
+@@ -40,7 +40,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         var be = level.getBlockEntity(pos);
+         if (be instanceof LavaDuctTurbineBlockEntity turbine) {
+--- a/java\com\xciel\turbines\content\turbine\LavaDuctTurbineBlockEntity.java
++++ b/java\com\xciel\turbines\content\turbine\LavaDuctTurbineBlockEntity.java
+@@ -38,5 +38,5 @@
+     public void tick() {
+         super.tick();
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+ 
+         stageNumber = findStageNumber();
+@@ -61,5 +61,5 @@
+ 
+     public void onNeighborChanged() {
+-        if (level == null || level.isClientSide) return;
++        if (level == null || level.isClientSide()) return;
+         stageNumber = findStageNumber();
+         int count = 0;
+@@ -120,7 +120,7 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        lavaFaceCount = tag.getInt("LavaFaceCount");
+-        generatedSU = tag.getFloat("GeneratedSU");
+-        stageNumber = tag.getInt("StageNumber");
++        lavaFaceCount = tag.getIntOr("LavaFaceCount", 0);
++        generatedSU = tag.getFloatOr("GeneratedSU", 0f);
++        stageNumber = tag.getIntOr("StageNumber", 0);
+     }
+ 
+--- a/java\com\xciel\turbines\content\turbine\SteamTurbineBlock.java
++++ b/java\com\xciel\turbines\content\turbine\SteamTurbineBlock.java
+@@ -105,7 +105,7 @@
+ 
+     @Override
+-    public void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
++    protected void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation neighborPos, boolean isMoving) {
+         super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+-        if (level.isClientSide) return;
++        if (level.isClientSide()) return;
+         var be = level.getBlockEntity(pos);
+         if (be instanceof SteamTurbineBlockEntity turbine) {
+--- a/java\com\xciel\turbines\content\turbine\SteamTurbineBlockEntity.java
++++ b/java\com\xciel\turbines\content\turbine\SteamTurbineBlockEntity.java
+@@ -60,5 +60,5 @@
+     public void invalidate() {
+         super.invalidate();
+-        if (level != null && level.isClientSide) {
++        if (level != null && level.isClientSide()) {
+             BlockEntitySoundHandler.stop(this);
+         }
+@@ -70,5 +70,5 @@
+         if (level == null) return;
+ 
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             BlockState state = getBlockState();
+             Direction facing = state.getValue(SteamTurbineBlock.FACING);
+@@ -153,5 +153,5 @@
+         }
+ 
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             if (turbineSpeed > 0) {
+                 BlockEntitySoundHandler.playLooping(this, STSounds.STEAM_TURBINE.get());
+@@ -273,8 +273,8 @@
+     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+         super.read(tag, registries, clientPacket);
+-        steamBuffer = tag.getFloat("SteamBuffer");
++        steamBuffer = tag.getFloatOr("SteamBuffer", 0f);
+         if (tag.contains("BufferedSteamType")) {
+             try {
+-                bufferedSteamType = SteamType.valueOf(tag.getString("BufferedSteamType"));
++                bufferedSteamType = SteamType.valueOf(tag.getStringOr("BufferedSteamType", ""));
+             } catch (IllegalArgumentException ignored) {
+                 bufferedSteamType = SteamType.REGULAR;
+@@ -282,14 +282,14 @@
+         }
+         if (tag.contains("InputSteam")) {
+-            inputSteam = SteamData.loadFromNBT(tag.getCompound("InputSteam"), registries);
+-        }
+-        turbineSpeed = tag.getFloat("TurbineSpeed");
+-        stageNumber = tag.getInt("StageNumber");
+-        stageEfficiency = tag.getFloat("StageEfficiency");
++            inputSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("InputSteam"), registries);
++        }
++        turbineSpeed = tag.getFloatOr("TurbineSpeed", 0f);
++        stageNumber = tag.getIntOr("StageNumber", 0);
++        stageEfficiency = tag.getFloatOr("StageEfficiency", 0f);
+         if (tag.contains("LastInputSteam")) {
+-            lastInputSteam = SteamData.loadFromNBT(tag.getCompound("LastInputSteam"), registries);
++            lastInputSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("LastInputSteam"), registries);
+         }
+         if (tag.contains("LastExhaustSteam")) {
+-            lastExhaustSteam = SteamData.loadFromNBT(tag.getCompound("LastExhaustSteam"), registries);
++            lastExhaustSteam = SteamData.loadFromNBT(tag.getCompoundOrEmpty("LastExhaustSteam"), registries);
+         }
+     }
+--- a/java\com\xciel\turbines\network\SteamTurbinePackets.java
++++ b/java\com\xciel\turbines\network\SteamTurbinePackets.java
+@@ -2,6 +2,6 @@
+ 
+ import com.xciel.turbines.Turbines;
+-import net.createmod.catnip.net.base.BasePacketPayload;
+-import net.createmod.catnip.net.base.CatnipPacketRegistry;
++import com.simibubi.create.foundation.networking.BasePacketPayload;
++import com.simibubi.create.foundation.networking.CatnipPacketRegistry;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+--- a/java\com\xciel\turbines\registrate\STBlocks.java
++++ b/java\com\xciel\turbines\registrate\STBlocks.java
+@@ -30,5 +30,5 @@
+ import com.xciel.turbines.content.pressured_sand.PressuredSandBlock;
+ import com.tterrag.registrate.util.entry.BlockEntry;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.storage.loot.LootPool;
+@@ -36,5 +36,5 @@
+ import net.minecraft.world.level.storage.loot.entries.LootItem;
+ import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
+-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
++import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+ import net.minecraft.tags.BlockTags;
+ 
+@@ -46,10 +46,10 @@
+     public static final BlockEntry<SteamBoilerBlock> STEAM_BOILER = REGISTRATE.block("steam_boiler", SteamBoilerBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -60,10 +60,10 @@
+     public static final BlockEntry<SteamCompressorBlock> STEAM_COMPRESSOR = REGISTRATE.block("steam_compressor", SteamCompressorBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -75,10 +75,10 @@
+     public static final BlockEntry<PressurizedPipeBlock> PRESSURE_PIPE = REGISTRATE.block("pressure_pipe", PressurizedPipeBlock::new)
+             .initialProperties(SharedProperties::stone)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
+-            .tag(BlockTags.NEEDS_STONE_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
++            .tag(BlockTags.NEEDS_STONE_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -94,5 +94,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -108,5 +108,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -123,5 +123,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -138,5 +138,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -152,5 +152,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -168,5 +168,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -183,5 +183,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -194,11 +194,11 @@
+     public static final BlockEntry<SteamJetThrusterBlock> STEAM_JET_THRUSTER = REGISTRATE.block("steam_jet_thruster", SteamJetThrusterBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
+-            .properties(p -> p.noOcclusion())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
++            .properties(p -> p.noOcclusion())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -209,11 +209,11 @@
+     public static final BlockEntry<SteamEjectorBlock> STEAM_EJECTOR = REGISTRATE.block("steam_ejector", SteamEjectorBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
+-            .properties(p -> p.noOcclusion())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
++            .properties(p -> p.noOcclusion())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -229,5 +229,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -238,11 +238,11 @@
+     public static final BlockEntry<OpenAirTurbineBlock> OPEN_AIR_TURBINE = REGISTRATE.block("open_air_turbine", OpenAirTurbineBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
+-            .properties(p -> p.noOcclusion())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops())
++            .properties(p -> p.noOcclusion())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -254,11 +254,11 @@
+     public static final BlockEntry<LargeTurbineBlock> LARGE_TURBINE = REGISTRATE.block("large_turbine", LargeTurbineBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(5.0f, 6.0f).requiresCorrectToolForDrops())
+-            .properties(p -> p.noOcclusion())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(5.0f, 6.0f).requiresCorrectToolForDrops())
++            .properties(p -> p.noOcclusion())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -269,5 +269,5 @@
+     public static final BlockEntry<ReinforcedGlassBlock> REINFORCED_GLASS = REGISTRATE.block("reinforced_glass", ReinforcedGlassBlock::new)
+             .initialProperties(() -> Blocks.GLASS)
+-            .properties(p -> p.sound(SoundType.GLASS).strength(1.5f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
++            .properties(p -> p.sound(BlockSoundSets.GLASS).strength(1.5f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
+             .tag(BlockTags.NEEDS_IRON_TOOL)
+             .transform(pickaxeOnly())
+@@ -278,5 +278,5 @@
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -287,9 +287,9 @@
+     public static final BlockEntry<PressuredSandBlock> PRESSURED_SAND = REGISTRATE.block("pressured_sand", PressuredSandBlock::new)
+             .initialProperties(() -> Blocks.SAND)
+-            .properties(p -> p.sound(SoundType.SAND).strength(1.5f, 6.0f).requiresCorrectToolForDrops())
++            .properties(p -> p.sound(BlockSoundSets.SAND).strength(1.5f, 6.0f).requiresCorrectToolForDrops())
+             .tag(BlockTags.SAND, BlockTags.MINEABLE_WITH_SHOVEL)
+             .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+                     .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -300,10 +300,10 @@
+     public static final BlockEntry<HydroTurbineShaftBlock> HYDRO_TURBINE_SHAFT = REGISTRATE.block("hydro_shaft", HydroTurbineShaftBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -314,10 +314,10 @@
+     public static final BlockEntry<HydroTurbineIOBlock> HYDRO_TURBINE_IO = REGISTRATE.block("hydro_turbine_io", HydroTurbineIOBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+@@ -333,10 +333,10 @@
+     public static final BlockEntry<HydroTurbineBlock> HYDRO_TURBINE = REGISTRATE.block("hydro_turbine", HydroTurbineBlock::new)
+             .initialProperties(SharedProperties::softMetal)
+-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
+-            .tag(BlockTags.NEEDS_IRON_TOOL)
+-            .transform(pickaxeOnly())
+-            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
+-                    .withPool(LootPool.lootPool()
+-                            .setRolls(ConstantValue.exactly(1))
++            .properties(p -> p.sound(BlockSoundSets.NETHERITE_BLOCK).strength(3.0f, 6.0f).requiresCorrectToolForDrops().noOcclusion())
++            .tag(BlockTags.NEEDS_IRON_TOOL)
++            .transform(pickaxeOnly())
++            .loot((lt, b) -> lt.add(b, LootTable.lootTable()
++                    .withPool(LootPool.lootPool()
++                            .setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
+                             .add(LootItem.lootTableItem(b))
+                             .when(ExplosionCondition.survivesExplosion()))))
+--- a/java\com\xciel\turbines\registrate\STFluids.java
++++ b/java\com\xciel\turbines\registrate\STFluids.java
+@@ -10,10 +10,9 @@
+ public class STFluids {
+ 
+-    public static final FluidEntry<BaseFlowingFluid.Flowing> PEARLESCENT_DEW =
+-        REGISTRATE.fluid("pearlescent_dew",
+-                rl("block/pearlescent_dew_still"),
+-                rl("block/pearlescent_dew_flow"))
+-            .properties(b -> b.viscosity(800).density(800).lightLevel(15))
+-            .fluidProperties(p -> p.levelDecreasePerBlock(2).tickRate(10).slopeFindDistance(4))
++    public static final FluidEntry<BaseFlowingFluid> PEARLESCENT_DEW =
++        REGISTRATE.standardFluid("pearlescent_dew")
++            .model(rl("block/pearlescent_dew_still"), rl("block/pearlescent_dew_flow"))
++            .properties(b -> b.lightEmission(15))
++            .lightLevel(15)
+             .register();
+ 
+--- a/java\com\xciel\turbines\registrate\STSounds.java
++++ b/java\com\xciel\turbines\registrate\STSounds.java
+@@ -3,5 +3,5 @@
+ import com.xciel.turbines.Turbines;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvent;
+ import net.neoforged.bus.api.IEventBus;
+@@ -21,5 +21,5 @@
+ 
+     private static Supplier<SoundEvent> register(String name) {
+-        ResourceLocation id = Turbines.rl(name);
++        Identifier id = Turbines.rl(name);
+         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
+     }
+--- a/java\com\xciel\turbines\steam\SteamData.java
++++ b/java\com\xciel\turbines\steam\SteamData.java
+@@ -156,16 +156,16 @@
+ 
+     public static SteamData loadFromNBT(CompoundTag nbt, HolderLookup.Provider registries) {
+-        float pressure = nbt.contains("Pressure") ? nbt.getFloat("Pressure") : 0f;
++        float pressure = nbt.contains("Pressure") ? nbt.getFloatOr("Pressure", 0f) : 0f;
+         SteamType steamType = SteamType.REGULAR;
+         if (nbt.contains("SteamType")) {
+             try {
+-                steamType = SteamType.valueOf(nbt.getString("SteamType"));
++                steamType = SteamType.valueOf(nbt.getStringOr("SteamType", ""));
+             } catch (IllegalArgumentException ignored) {}
+         }
+-        float quality = nbt.contains("Quality") ? nbt.getFloat("Quality") : 1f;
++        float quality = nbt.contains("Quality") ? nbt.getFloatOr("Quality", 0f) : 1f;
+         float sourceStrength = nbt.contains("SourceStrength")
+-            ? nbt.getFloat("SourceStrength")
++            ? nbt.getFloatOr("SourceStrength", 0f)
+             : SteamConstants.SOURCE_STRENGTH_DEFAULT;
+-        float throughput = nbt.contains("Throughput") ? nbt.getFloat("Throughput") : 0f;
++        float throughput = nbt.contains("Throughput") ? nbt.getFloatOr("Throughput", 0f) : 0f;
+         return new SteamData(pressure, steamType, quality, sourceStrength, throughput);
+     }
+--- a/resources\data\turbines\recipe\crushing\pressured_iron_ingot.json
++++ b/resources\data\turbines\recipe\crushing\pressured_iron_ingot.json
+@@ -2,9 +2,11 @@
+   "type": "create:crushing",
+   "ingredients": [
+-    { "item": "turbines:pressured_iron_ingot" }
++    "turbines:pressured_iron_ingot"
+   ],
+   "processing_time": 400,
+   "results": [
+-    { "id": "turbines:pressured_iron_dust" }
++    {
++      "id": "turbines:pressured_iron_dust"
++    }
+   ]
+ }
+--- a/resources\data\turbines\recipe\directional_analog_gearshift.json
++++ b/resources\data\turbines\recipe\directional_analog_gearshift.json
+@@ -3,8 +3,8 @@
+   "category": "misc",
+   "key": {
+-    "S": { "item": "create:brass_casing" },
+-    "R": { "item": "minecraft:red_dye" },
+-    "B": { "item": "minecraft:blue_dye" },
+-    "T": { "item": "create:electron_tube" }
++    "S": "create:brass_casing",
++    "R": "minecraft:red_dye",
++    "B": "minecraft:blue_dye",
++    "T": "create:electron_tube"
+   },
+   "pattern": [
+@@ -13,4 +13,7 @@
+     " B "
+   ],
+-  "result": { "count": 1, "id": "turbines:directional_analog_gearshift" }
++  "result": {
++    "count": 1,
++    "id": "turbines:directional_analog_gearshift"
++  }
+ }
+--- a/resources\data\turbines\recipe\hydro_shaft.json
++++ b/resources\data\turbines\recipe\hydro_shaft.json
+@@ -3,7 +3,7 @@
+   "category": "misc",
+   "key": {
+-    "P": { "item": "turbines:pressured_iron_ingot" },
+-    "Z": { "item": "create:zinc_ingot" },
+-    "S": { "item": "create:shaft" }
++    "P": "turbines:pressured_iron_ingot",
++    "Z": "create:zinc_ingot",
++    "S": "create:shaft"
+   },
+   "pattern": [
+@@ -12,4 +12,7 @@
+     "PPP"
+   ],
+-  "result": { "count": 1, "id": "turbines:hydro_shaft" }
++  "result": {
++    "count": 1,
++    "id": "turbines:hydro_shaft"
++  }
+ }
+--- a/resources\data\turbines\recipe\hydro_turbine_io.json
++++ b/resources\data\turbines\recipe\hydro_turbine_io.json
+@@ -3,6 +3,6 @@
+   "category": "misc",
+   "key": {
+-    "P": { "item": "turbines:pressured_iron_ingot" },
+-    "W": { "tag": "minecraft:wool" }
++    "P": "turbines:pressured_iron_ingot",
++    "W": "#minecraft:wool"
+   },
+   "pattern": [
+@@ -11,4 +11,7 @@
+     "PPP"
+   ],
+-  "result": { "count": 1, "id": "turbines:hydro_turbine_io" }
++  "result": {
++    "count": 1,
++    "id": "turbines:hydro_turbine_io"
++  }
+ }
+--- a/resources\data\turbines\recipe\lava_duct_shaft.json
++++ b/resources\data\turbines\recipe\lava_duct_shaft.json
+@@ -3,8 +3,8 @@
+   "category": "misc",
+   "key": {
+-    "Z": { "item": "create:zinc_ingot" },
+-    "F": { "item": "create:fluid_pipe" },
+-    "P": { "item": "turbines:pressure_pipe" },
+-    "I": { "item": "turbines:pressured_iron_ingot" }
++    "Z": "create:zinc_ingot",
++    "F": "create:fluid_pipe",
++    "P": "turbines:pressure_pipe",
++    "I": "turbines:pressured_iron_ingot"
+   },
+   "pattern": [
+@@ -13,4 +13,7 @@
+     "III"
+   ],
+-  "result": { "count": 1, "id": "turbines:lava_duct_shaft" }
++  "result": {
++    "count": 1,
++    "id": "turbines:lava_duct_shaft"
++  }
+ }
+--- a/resources\data\turbines\recipe\lava_duct_turbine.json
++++ b/resources\data\turbines\recipe\lava_duct_turbine.json
+@@ -3,7 +3,7 @@
+   "category": "misc",
+   "key": {
+-    "Z": { "item": "create:propeller" },
+-    "P": { "item": "turbines:pressured_iron_ingot" },
+-    "#": { "item": "create:iron_sheet" }
++    "Z": "create:propeller",
++    "P": "turbines:pressured_iron_ingot",
++    "#": "create:iron_sheet"
+   },
+   "pattern": [
+@@ -12,4 +12,7 @@
+     "P#P"
+   ],
+-  "result": { "count": 1, "id": "turbines:lava_duct_turbine" }
++  "result": {
++    "count": 1,
++    "id": "turbines:lava_duct_turbine"
++  }
+ }
+--- a/resources\data\turbines\recipe\mechanical_crafting\core_of_the_hearth.json
++++ b/resources\data\turbines\recipe\mechanical_crafting\core_of_the_hearth.json
+@@ -4,8 +4,8 @@
+   "category": "misc",
+   "key": {
+-    "I": { "item": "turbines:pressured_iron_ingot" },
+-    "N": { "item": "minecraft:netherrack" },
+-    "H": { "item": "create:empty_blaze_burner" },
+-    "S": { "item": "minecraft:netherite_scrap" }
++    "I": "turbines:pressured_iron_ingot",
++    "N": "minecraft:netherrack",
++    "H": "create:empty_blaze_burner",
++    "S": "minecraft:netherite_scrap"
+   },
+   "pattern": [
+@@ -16,5 +16,8 @@
+     "IIIII"
+   ],
+-  "result": { "count": 1, "id": "turbines:core_of_the_hearth" },
++  "result": {
++    "count": 1,
++    "id": "turbines:core_of_the_hearth"
++  },
+   "show_notification": false
+ }
+--- a/resources\data\turbines\recipe\mechanical_crafting\large_turbine.json
++++ b/resources\data\turbines\recipe\mechanical_crafting\large_turbine.json
+@@ -4,7 +4,7 @@
+   "category": "misc",
+   "key": {
+-    "F": { "item": "turbines:turbine_fan" },
+-    "P": { "item": "turbines:pressured_iron_ingot" },
+-    "B": { "item": "turbines:turbine_blade" }
++    "F": "turbines:turbine_fan",
++    "P": "turbines:pressured_iron_ingot",
++    "B": "turbines:turbine_blade"
+   },
+   "pattern": [
+@@ -15,5 +15,8 @@
+     "  B  "
+   ],
+-  "result": { "count": 1, "id": "turbines:large_turbine" },
++  "result": {
++    "count": 1,
++    "id": "turbines:large_turbine"
++  },
+   "show_notification": false
+ }
+--- a/resources\data\turbines\recipe\mechanical_crafting\steam_turbine.json
++++ b/resources\data\turbines\recipe\mechanical_crafting\steam_turbine.json
+@@ -4,8 +4,8 @@
+   "category": "misc",
+   "key": {
+-    "Z": { "item": "turbines:pressured_iron_ingot" },
+-    "T": { "item": "turbines:turbine_fan" },
+-    "U": { "item": "turbines:steam_pump" },
+-    "P": { "item": "turbines:pressure_pipe" }
++    "Z": "turbines:pressured_iron_ingot",
++    "T": "turbines:turbine_fan",
++    "U": "turbines:steam_pump",
++    "P": "turbines:pressure_pipe"
+   },
+   "pattern": [
+@@ -16,5 +16,8 @@
+     "ZZZZZ"
+   ],
+-  "result": { "count": 1, "id": "turbines:steam_turbine" },
++  "result": {
++    "count": 1,
++    "id": "turbines:steam_turbine"
++  },
+   "show_notification": false
+ }
+--- a/resources\data\turbines\recipe\mechanical_crafting\turbine_blade.json
++++ b/resources\data\turbines\recipe\mechanical_crafting\turbine_blade.json
+@@ -4,7 +4,7 @@
+   "category": "misc",
+   "key": {
+-    "S": { "item": "turbines:pressured_iron_ingot" },
+-    "A": { "item": "create:andesite_alloy" },
+-    "Z": { "item": "create:zinc_ingot" }
++    "S": "turbines:pressured_iron_ingot",
++    "A": "create:andesite_alloy",
++    "Z": "create:zinc_ingot"
+   },
+   "pattern": [
+@@ -15,5 +15,8 @@
+     "  A  "
+   ],
+-  "result": { "count": 1, "id": "turbines:turbine_blade" },
++  "result": {
++    "count": 1,
++    "id": "turbines:turbine_blade"
++  },
+   "show_notification": false
+ }
+--- a/resources\data\turbines\recipe\mechanical_crafting\turbine_fan.json
++++ b/resources\data\turbines\recipe\mechanical_crafting\turbine_fan.json
+@@ -4,7 +4,7 @@
+   "category": "misc",
+   "key": {
+-    "B": { "item": "turbines:turbine_blade" },
+-    "S": { "item": "create:shaft" },
+-    "A": { "item": "turbines:pressured_iron_ingot" }
++    "B": "turbines:turbine_blade",
++    "S": "create:shaft",
++    "A": "turbines:pressured_iron_ingot"
+   },
+   "pattern": [
+@@ -15,5 +15,8 @@
+     "  B  "
+   ],
+-  "result": { "count": 1, "id": "turbines:turbine_fan" },
++  "result": {
++    "count": 1,
++    "id": "turbines:turbine_fan"
++  },
+   "show_notification": false
+ }
+--- a/resources\data\turbines\recipe\mixing\pearlescent_dew.json
++++ b/resources\data\turbines\recipe\mixing\pearlescent_dew.json
+@@ -3,38 +3,37 @@
+   "heat_requirement": "heated",
+   "ingredients": [
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:quartz" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
+-    { "item": "minecraft:gunpowder" },
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:quartz",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
++    "minecraft:gunpowder",
+     {
+-      "type": "neoforge:single",
+       "amount": 1000,
+-      "fluid": "minecraft:lava"
++      "ingredient": "minecraft:lava"
+     }
+   ],
+--- a/resources\data\turbines\recipe\network_diagnoser.json
++++ b/resources\data\turbines\recipe\network_diagnoser.json
+@@ -3,7 +3,10 @@
+   "category": "misc",
+   "ingredients": [
+-    { "item": "create:brass_casing" },
+-    { "item": "minecraft:compass" }
++    "create:brass_casing",
++    "minecraft:compass"
+   ],
+-  "result": { "count": 1, "id": "turbines:network_diagnoser" }
+-}+  "result": {
++    "count": 1,
++    "id": "turbines:network_diagnoser"
++  }
++}
+--- a/resources\data\turbines\recipe\pressure_pipe.json
++++ b/resources\data\turbines\recipe\pressure_pipe.json
+@@ -3,8 +3,8 @@
+   "category": "misc",
+   "key": {
+-    "A": { "item": "create:andesite_alloy" },
+-    "I": { "item": "minecraft:iron_ingot" },
+-    "P": { "item": "create:fluid_pipe" },
+-    "T": { "item": "create:fluid_tank" }
++    "A": "create:andesite_alloy",
++    "I": "minecraft:iron_ingot",
++    "P": "create:fluid_pipe",
++    "T": "create:fluid_tank"
+   },
+   "pattern": [
+@@ -13,4 +13,7 @@
+     "AIA"
+   ],
+-  "result": { "count": 1, "id": "turbines:pressure_pipe" }
+-}+  "result": {
++    "count": 1,
++    "id": "turbines:pressure_pipe"
++  }
++}
+--- a/resources\data\turbines\recipe\pressured_iron_ingot.json
++++ b/resources\data\turbines\recipe\pressured_iron_ingot.json
+@@ -3,5 +3,5 @@
+   "category": "misc",
+   "key": {
+-    "#": { "item": "create:iron_sheet" }
++    "#": "create:iron_sheet"
+   },
+   "pattern": [
+@@ -10,4 +10,7 @@
+     "   "
+   ],
+-  "result": { "count": 1, "id": "turbines:pressured_iron_ingot" }
++  "result": {
++    "count": 1,
++    "id": "turbines:pressured_iron_ingot"
++  }
+ }
+--- a/resources\data\turbines\recipe\pressured_sand.json
++++ b/resources\data\turbines\recipe\pressured_sand.json
+@@ -4,5 +4,7 @@
+   "cookingtime": 200,
+   "experience": 0.1,
+-  "ingredient": { "item": "turbines:pressured_iron_dust" },
+-  "result": { "id": "turbines:pressured_sand" }
++  "ingredient": "turbines:pressured_iron_dust",
++  "result": {
++    "id": "turbines:pressured_sand"
++  }
+ }
+--- a/resources\data\turbines\recipe\reinforced_glass.json
++++ b/resources\data\turbines\recipe\reinforced_glass.json
+@@ -4,5 +4,7 @@
+   "cookingtime": 200,
+   "experience": 0.1,
+-  "ingredient": { "item": "turbines:pressured_sand" },
+-  "result": { "id": "turbines:reinforced_glass" }
++  "ingredient": "turbines:pressured_sand",
++  "result": {
++    "id": "turbines:reinforced_glass"
++  }
+ }
+--- a/resources\data\turbines\recipe\steam_boiler.json
++++ b/resources\data\turbines\recipe\steam_boiler.json
+@@ -3,9 +3,9 @@
+   "category": "misc",
+   "key": {
+-    "I": { "item": "turbines:pressured_iron_ingot" },
+-    "T": { "item": "create:fluid_tank" },
+-    "H": { "item": "turbines:core_of_the_hearth" },
+-    "P": { "item": "turbines:steam_pump" },
+-    "B": { "item": "create:empty_blaze_burner" }
++    "I": "turbines:pressured_iron_ingot",
++    "T": "create:fluid_tank",
++    "H": "turbines:core_of_the_hearth",
++    "P": "turbines:steam_pump",
++    "B": "create:empty_blaze_burner"
+   },
+   "pattern": [
+@@ -14,4 +14,7 @@
+     "BBB"
+   ],
+-  "result": { "count": 1, "id": "turbines:steam_boiler" }
+-}+  "result": {
++    "count": 1,
++    "id": "turbines:steam_boiler"
++  }
++}
+--- a/resources\data\turbines\recipe\steam_compressor.json
++++ b/resources\data\turbines\recipe\steam_compressor.json
+@@ -3,7 +3,7 @@
+   "category": "misc",
+   "key": {
+-    "S": { "item": "create:shaft" },
+-    "P": { "item": "turbines:steam_pump" },
+-    "Z": { "item": "turbines:pressured_iron_ingot" }
++    "S": "create:shaft",
++    "P": "turbines:steam_pump",
++    "Z": "turbines:pressured_iron_ingot"
+   },
+   "pattern": [
+@@ -12,4 +12,7 @@
+     "ZZZ"
+   ],
+-  "result": { "count": 1, "id": "turbines:steam_compressor" }
++  "result": {
++    "count": 1,
++    "id": "turbines:steam_compressor"
++  }
+ }
+--- a/resources\data\turbines\recipe\steam_ejector.json
++++ b/resources\data\turbines\recipe\steam_ejector.json
+@@ -3,7 +3,7 @@
+   "category": "misc",
+   "key": {
+-    "F": { "item": "create:fluid_pipe" },
+-    "M": { "item": "create:mechanical_pump" },
+-    "Z": { "item": "turbines:pressured_iron_ingot" }
++    "F": "create:fluid_pipe",
++    "M": "create:mechanical_pump",
++    "Z": "turbines:pressured_iron_ingot"
+   },
+   "pattern": [
+@@ -12,4 +12,7 @@
+     "ZZZ"
+   ],
+-  "result": { "count": 1, "id": "turbines:steam_ejector" }
++  "result": {
++    "count": 1,
++    "id": "turbines:steam_ejector"
++  }
+ }
+--- a/resources\data\turbines\recipe\steam_jet_thruster.json
++++ b/resources\data\turbines\recipe\steam_jet_thruster.json
+@@ -3,8 +3,8 @@
+   "category": "misc",
+   "key": {
+-    "P": { "item": "turbines:pressure_pipe" },
+-    "S": { "item": "create:shaft" },
+-    "T": { "item": "turbines:turbine_fan" },
+-    "Z": { "item": "turbines:pressured_iron_ingot" }
++    "P": "turbines:pressure_pipe",
++    "S": "create:shaft",
++    "T": "turbines:turbine_fan",
++    "Z": "turbines:pressured_iron_ingot"
+   },
+   "pattern": [
+@@ -13,4 +13,7 @@
+     "ZPZ"
+   ],
+-  "result": { "count": 1, "id": "turbines:steam_jet_thruster" }
++  "result": {
++    "count": 1,
++    "id": "turbines:steam_jet_thruster"
++  }
+ }
+--- a/resources\data\turbines\recipe\steam_pump.json
++++ b/resources\data\turbines\recipe\steam_pump.json
+@@ -3,8 +3,8 @@
+   "category": "misc",
+   "key": {
+-    "P": { "item": "turbines:pressure_pipe" },
+-    "S": { "item": "create:shaft" },
+-    "T": { "item": "create:fluid_tank" },
+-    "Z": { "item": "create:zinc_ingot" }
++    "P": "turbines:pressure_pipe",
++    "S": "create:shaft",
++    "T": "create:fluid_tank",
++    "Z": "create:zinc_ingot"
+   },
+   "pattern": [
+@@ -13,4 +13,7 @@
+     "ZPZ"
+   ],
+-  "result": { "count": 1, "id": "turbines:steam_pump" }
+-}+  "result": {
++    "count": 1,
++    "id": "turbines:steam_pump"
++  }
++}
+--- a/resources\data\turbines\recipe\turbine_shaft.json
++++ b/resources\data\turbines\recipe\turbine_shaft.json
+@@ -3,8 +3,8 @@
+   "category": "misc",
+   "key": {
+-    "S": { "item": "create:shaft" },
+-    "Z": { "item": "turbines:pressured_iron_ingot" },
+-    "I": { "item": "create:zinc_ingot" },
+-    "P": { "item": "turbines:pressure_pipe" }
++    "S": "create:shaft",
++    "Z": "turbines:pressured_iron_ingot",
++    "I": "create:zinc_ingot",
++    "P": "turbines:pressure_pipe"
+   },
+   "pattern": [
+@@ -13,4 +13,7 @@
+     "ZZZ"
+   ],
+-  "result": { "count": 1, "id": "turbines:turbine_shaft" }
++  "result": {
++    "count": 1,
++    "id": "turbines:turbine_shaft"
++  }
+ }
+--- a/resources\pack.mcmeta
++++ b/resources\pack.mcmeta
+@@ -2,5 +2,6 @@
+   "pack": {
+     "description": "Create: Turbines resources",
+-    "pack_format": 34
++    "min_format": [104, 0],
++    "max_format": [129, 0]
+   }
+-}+}

@@ -1,0 +1,11 @@
+Summary of port changes from mekanism_ponders-1.0.4-1.21.1 -> mekanism_ponders-26.4.0-1.0.4 (26.4 NF / Vulkan / Java 25):
+
+- Stripped bundled META-INF/jarjar/{flywheel,ponder} and runtime datagen/.
+- build.gradle / gradle.properties: MDG 2.0.150, NF 26.4.0.32-beta, --release 25, compileOnly Mekanism-Suite-26.4 + Create-Suite-26.4.
+- META-INF/neoforge.mods.toml / pack.mcmeta: NF 26.4.0.32-beta, min_format=104, max_format=129.
+- mekanism_ponders.mixins.json: JAVA_25, moved all 4 render mixins to "client", removed 8 obsolete 1.21.1 mixins.
+- MixinRender{SPS,ThermalEvaporationPlant,FusionReactor,IndustrialTurbine}: retargeted to Mekanism 10.8 extractRenderState(...), cancels overlay inside PonderLevel.
+- ChemicalPonderRender.java / FluidPonderRender.java: ResourceKey<Chemical> lazy lookup via MekanismRegistries.Keys.CHEMICAL, MekanismRenderer.getChemicalTexture, FluidResource, GuiGraphicsExtractor, ARGB 0xFF alpha.
+- SceneUtil.java: hoisted DustParticleOptions(0xFFFF1100, 1.0F) + ParticleEmitter.
+- MiscUtil.java: removed unused PonderUI screen accessor.
+- ponder/**/*.java: Ponder/Catnip 26.4 packages, Identifier, ChemicalIds.*, FluidResource.of(...), AttributeStateActive.activeProperty.

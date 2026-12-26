@@ -1,0 +1,11 @@
+# tacz-applied-ammo-box (Applied Ammo Box) (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25)
+- Source: `sources/tacz-applied-ammo-box/repo` (`applied_ammo_box-1.21.1-1.2.5.jar`)
+- Output: `out/jars/applied_ammo_box-1.2.5-mc26.4.jar` (18 classes, max_major=69, 0 errors, 0 warnings, 0 link problems)
+- Aligned with live `AE2-Suite-26.4.jar` (`ae2 26.4.0-homebaked`, `aeinfinitybooster 1.0.0`) and `tacz-neoforge-26.4-1.2.0-hotfix2.jar`.
+- Changes:
+  - `AppliedAmmoBox`: Updated `ModConfig.Type.COMMON` -> `LOCAL`, `Capabilities.EnergyStorage.ITEM` -> `Capabilities.Energy.ITEM` using Transfer API `PoweredItemCapabilities(access, item, powerStorage)` with empty-stack guard, `ResourceLocation` -> `Identifier`, `getTabKey().identifier()`.
+  - `AppliedAmmoBoxItems`: Migrated to `DeferredRegister.Items#registerItem` (passes `Item.Properties` with `setId`).
+  - `WirelessAmmoBoxItem`, `CreativeWirelessAmmoBoxItem`, `TabIconItem`: Updated `use` (`InteractionResult`), `inventoryTick(ItemStack, ServerLevel, Entity, EquipmentSlot)`, `appendHoverText(..., TooltipDisplay, Consumer<Component>, TooltipFlag)`, `displayClientMessage` -> `sendOverlayMessage`, `level.dimension().identifier()`, `Math.clamp`, divide-by-zero guard on `getBarWidth`.
+  - `AE2LinkHelper`: Inlined `aeinfinitybooster` card check (gated by cached `HAS_INFINITY_BOOSTER` flag), removed redundant self-mixin `applied_ammo_box.aeinfinitybooster.mixins.json`, added null guard on `ServerLifecycleHooks.getCurrentServer()`.
+  - Removed legacy `ItemProperties.register` client setup and added MC 26.4 `assets/applied_ammo_box/items/*.json` (`ammo_box.json` uses `minecraft:has_component` on `applied_ammo_box:ammo_box_linked`).
+  - Converted recipe JSON to MC 26.4 flat string format; updated `pack.mcmeta` (`104`, `84..129`) and `neoforge.mods.toml`.

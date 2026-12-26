@@ -1,0 +1,41 @@
+# Create: Additional Logistics — MC 26.4 Port Summary of Changes
+
+Base upstream version: 1.4.5 (MC 1.21.1 / NeoForge 21.1.209 / Create 6.0.7-159)
+Target stack: MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / CC:Tweaked (CC-Suite-26.4) / Java 25 (--release 25, major 69) / Vulkan
+
+## Metadata & Build
+- `gradle.properties`: restored real `mod_id=createadditionallogistics`, `mod_name=Create: Additional Logistics`, `mod_version=1.4.5-mc26.4`, `mod_group=dev.khloeleclair.create.additionallogistics`.
+- `src/main/resources/META-INF/neoforge.mods.toml`: aligned `modId="${mod_id}"`, `displayName="${mod_name}"`, `version="${mod_version}"`, `authors="Khloe Leclair"`, `[[mixins]] config="createadditionallogistics.mixins.json"`, and `[[dependencies.${mod_id}]]` (`neoforge [26.4.0-beta,)`, `minecraft [26.4,26.5)`, `create [6.0.11,)`).
+- `build.gradle`: wired `compileOnly name: 'CC-Suite-26.4'`; excluded dead WIP `common/content/kinetics/verticalBelt/**` (commented out upstream in `CALBlocks`/`CALBlockEntityTypes`) and offline `common/datagen/**` (all assets/recipes already staged in `src/main/resources/`); added `-Xmaxerrs 500`.
+- `src/main/resources/META-INF/accesstransformer.cfg`: removed dead `MultiBufferSource$BufferSource` entries (`sharedBuffer`, `fixedBuffers`); kept `LecternBlockEntity setPage(I)V`.
+
+## Mixin Audit (13 common + 10 client, compatibilityLevel JAVA_25)
+- `MixinGlob`: retargeted from `net.createmod.catnip.data.Glob` to `net.createmod.catnip.api.data.Glob`, disambiguated overload `toRegexPattern(Ljava/lang/String;)Ljava/lang/String;`.
+- `MixinFactoryPanelBehaviour`: updated `CompoundTag` APIs (`getCompoundOrEmpty`, `contains(key)`, `getIntOr`, `Math.clamp`); verified `tickStorageMonitor`, `tryRestock` locals/ordinals, and `tickRequests` `resetTimer()` against live `Create-Suite-26.4.jar`.
+- `client.MixinVisualizationManager`: replaced illegal interface `@Overwrite` on `VisualizationManager` with `@Inject` on `dev.engine_room.flywheel.impl.FlwApiLinkImpl#supportsVisualization`.
+- `client.MixinShoppingListItem`: updated `appendHoverText` signature to `(ItemStack, TooltipContext, TooltipDisplay, Consumer<Component>, TooltipFlag)` and `Couple` descriptor to `net/createmod/catnip/api/data/Couple`.
+- `client.MixinTableClothOverlayRenderer`: updated `displayShoppingList` descriptor to `Lnet/createmod/catnip/api/data/Couple;`.
+- `client.MixinFactoryPanelScreen`: switched superclass to `CreateAbstractSimiScreen`, replaced `drawString` with `GuiGraphicsExtractor.text` (0xFF alpha preserved).
+- All remaining mixins verified present with matching descriptors against live `Create-Suite-26.4.jar` and `CC-Suite-26.4.jar` (`MixinPackageItem`, `MixinSeatBlock`, `MixinStockTickerInteractionHandler`, `MixinSmartBlockEntity`, `MixinTrain`, `RotationPropagatorInvoker`, `MixinAbstractContraptionEntity`, `MixinBlazeBurnerBlockEntity`, `MixinTableClothBlockEntity`, `IStockTickerBlockEntityAccessor`, `IStationPeripheralAccessor`, `client.MixinPackagerRenderer`, `client.MixinPackagePortScreen`, `client.MixinStockKeeperRequestScreen`, `client.MixinAddressEditBox`, `client.IBlueprintOverlayRendererAccessor`, `client.MixinTrackTargetingClient`).
+
+## Server Safety & Client Separation
+- `CreateAdditionalLogistics.java`: guarded `CALPartialModels.register()` behind `FMLEnvironment.getDist() == Dist.CLIENT`; removed `DataGen::gatherData` listener and client-only `RecipesUpdatedEvent` registration on `NeoForge.EVENT_BUS`.
+- `CALPackets.java` + new `client/CALClientPackets.java`: isolated client screen opens (`FlexibleShaftScreen`, `SalesLedgerScreen`, `Minecraft.getInstance().gui.setScreen`) and `clear_information` handler out of common class; switched `sendToServer` to `ClientPacketDistributor.sendToServer`; removed removed `server.getProfileCache()`.
+- `CustomSeatEntity.java` + new `client/content/contraptions/actors/seats/CustomSeatEntityRenderer.java`: extracted client `EntityRenderer<CustomSeatEntity, EntityRenderState>` out of common entity class; updated `shouldRender` signature with `float partialTick`.
+- `CALEntityTypes.java`: updated `EntityRenderer<? super T, ?>` and `clientTrackingRange`/`updateInterval`.
+
+## API & Vulkan Migrations
+- Bulk-updated Catnip imports across 30 files (`catnip.data.*` -> `catnip.api.data.*`, `catnip.gui.*` -> `catnip.api.client.gui.*`, `FontHelper`/`LangNumberFormat` -> `catnip.api.client.lang.*`, `VoxelShaper` -> `catnip.api.math.*`, `catnip.render.*` -> `catnip.api.client.render.*`, `Color` -> `catnip.api.theme.*`).
+- Removed deleted `FieldsAreNonnullByDefault`/`MethodsReturnNonnullByDefault` annotations across 38 `package-info.java` files.
+- Replaced `CatnipServices.NETWORK.sendToAllClients` with `PacketDistributor.sendToAllPlayers` in `LuaWriteableTrainObject` and `SyncedPeripheral`.
+- `CALBlocks.java`: stripped offline datagen builder calls (`.blockstate`, `.recipe`, `.model`, `.transform(CALBlockStateGen.*)`), updated `BlockSoundSet` -> `BlockSoundSets`, `AllCreativeModeTabs.*.getKey()` -> `.key()`, `DyeColor.GRAY` -> `MapColor.COLOR_GRAY`, `p.mapColor(color)` -> `p.mapColor(MapColor.byId(Math.min(61, color.getId() + 15)))`.
+- Transfer API (`net.neoforged.neoforge.items.*` -> `ResourceHandler<ItemResource>`, `CreateItemStackHandler`, `CombinedResourceHandler`, `PlayerInventoryWrapper`, `ResourceHandlerSlot`, `TransferHelper`, `Capabilities.Item.BLOCK`) in `CashRegisterBlockEntity`, `CashRegisterMenu`, `PackageEditorBlockEntity`, `CurrencyUtilities`, `LuaPostboxObject`, `NetworkMonitorPeripheral`.
+- `CashRegisterBlock` & `CashRegisterBlockEntity.CashRegisterMenuProvider`: implemented `IMenuProviderExtension#writeClientSideData` and switched to 1-arg `ServerPlayer.openMenu`.
+- Block lifecycle/interaction updates: `onRemove` -> `affectNeighborsAfterRemoval` (`NetworkMonitorBlock`, `AbstractLowEntityKineticBlock`), 8-arg `updateShape` (`AbstractLazySimpleKineticBlock`, `AbstractFlexibleShaftBlock`, `EncasedFlexibleShaftBlock`, `FlexibleShaftBlock`), 4-arg `getCloneItemStack` (`EncasedLazyCogWheelBlock`, `EncasedLazyShaftBlock`, `EncasedFlexibleShaftBlock`), `neighborChanged` (`PackageEditorBlock`), `TRY_WITH_EMPTY_HAND`, `startRiding(seat, true, false)`, `PlacementHelpers.register` returning instance + `placeInLevel`.
+- `SalesLedgerItem`: `appendHoverText` (`TooltipDisplay`, `Consumer<Component>`), `InteractionResult` replacing `InteractionResultHolder`, removed obsolete `isRepairable`.
+- `RecipeHelper`: `level.recipeAccess().recipeMap().getRecipesFor(...)`, `assemble(...)`, `key()`, `identifier()`; replaced client `RecipesUpdatedEvent` param with `clearCaches()`.
+- NBT/Component updates: `CompoundTag` `getIntOr`/`getBooleanOr`/`getStringOr`/`getLongArray(...).orElse(...)`/`getByteArray(...).orElse(...)`, `ItemStack.CODEC` serialization, `SignTextSlot`, `Vec3.atCenterOf`, `Direction.getNearest`, `Math.clamp`, `ContainerOpenersCounter.incrementOpeners(..., 0)`.
+- `BlockPreviewWidget.java`: rewritten as a Vulkan-safe 2D 6-face interactive net selector using `GuiGraphicsExtractor`, `extractWidgetRenderState(GuiGraphicsExtractor)`, `MouseButtonEvent` (SDL3 1-based -> legacy 0/1 button convention), and `mouseHandler.getScaledXPos/YPos`. Zero GL/GLFW/BufferUploader/MultiBufferSource$BufferSource.
+- `CALGuiTextures`, `FlexibleShaftScreen`, `SalesLedgerScreen`, `CashRegisterScreen`: `GuiPipeline.TEXTURED`, `BindableTexture#getId`, `CreateAbstractSimiScreen`, `GuiGraphicsExtractor.text` with `0xFF` alpha (`0xFF442000`), removed `GuiGameElement` 3D preview from `CashRegisterScreen`.
+- Renderers (`CashRegisterBlockEntityRenderer`, `PackageAcceleratorRenderer`, `LowEntityKineticBlockEntityRenderer`): `com.simibubi.create.foundation.render.CachedBuffers`, `RenderTypes.{solid,cutout,translucent}MovingBlock()`, `AnimationTickHolder.getRenderTime()`.
+- CC:Tweaked compat: `VanillaDetailRegistries.ITEM_STACK.getDetails/getBasicDetails(registryAccess, stack)`, `dimension.identifier()`, `fluid.getFluid().builtInRegistryHolder().key()`, removed `server.getProfileCache()` lookup in `LuaSaleObject`.

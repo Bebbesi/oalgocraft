@@ -1,0 +1,13 @@
+create-mechanical-botany (mechanical_botany 1.1.3-mc26.4) migration summary:
+- gradle.properties: mod_id=mechanical_botany, mod_name=Create: Mechanical Botany, mod_version=1.1.3-mc26.4, mod_group=net.dakotapride.mechanical_botany
+- META-INF/neoforge.mods.toml: modId="mechanical_botany", version="1.1.3-mc26.4", displayName="Create: Mechanical Botany", deps neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.0,), optional jei
+- mechanical_botany.mixins.json: kept empty with compatibilityLevel JAVA_25
+- CreateMechanicalBotany.java, ModConfigs.java: removed EventBusSubscriber.Bus.MOD, ItemBlockRenderTypes, FontHelper api.client package
+- ModCreativeModeTabs.java, ModArmInteractionPointTypes.java: removed jetbrains annotations, FluidEntry.getBucket().ifPresent(...)
+- ModBlocks.java: removed datagen blockstate calls (bundled resources used)
+- ModFluids.java, fluid/BloodFluid.java: migrated off removed FluidType/TintedFluidType/BaseFlowingFluid.{Source,Flowing} to Registrate standardFluid/virtualFluid with .model(...) textures
+- content/block/CompostBlock.java: FarmBlock -> FarmlandBlock, updated updateShape/fallOn, removed simpleCodec/CODEC
+- ModRecipeTypes.java, kinetics/composter/CompostingRecipe.java, kinetics/insolator/InsolatingRecipe.java: RecipeInput, RecipeSerializer record, ServerLevel.recipeAccess(), SizedFluidIngredient.ingredient().fluids(), dropped ca.weblite.objc.Proxy and javax.annotation
+- kinetics/composter/{MechanicalComposterBlock,MechanicalComposterBlockEntity,MechanicalComposterRenderer,ComposterPonderScenes}.java: Transfer API ResourceHandler/CreateCombinedInvWrapper/Transaction/ItemUtil, SingleRecipeInput, Prediction.SERVER_ONLY, TRY_WITH_EMPTY_HAND, Math.clamp, level.getRandom(), ItemParticleOption(Item), Optional NBT getters, RenderTypes.solidMovingBlock()
+- kinetics/insolator/{MechanicalInsolatorBlock,MechanicalInsolatorBlockEntity,MechanicalInsolatorRenderer,InsolatorPonderScenes}.java: same MC 26.4 / Transfer API / Create 6.0.11 migrations + FMLLoader.getCurrent().isProduction()
+- compat/jei/{CreateMechanicalBotanyJEI,CompostingCategory,InsolatingCategory,AnimatedMechanicalComposter,AnimatedMechanicalInsolator,util/CreateMechanicalBotanyRecipeCategory}.java: Matrix3x2fStack, .render(graphics,0,0), text() with 0xFFFFFFFF alpha, addRichTooltipCallback, RecipeMap.byType, SizedFluidIngredient.ingredient().fluids()

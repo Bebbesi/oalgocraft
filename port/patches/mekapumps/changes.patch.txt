@@ -1,0 +1,12 @@
+Summary of port changes from mekapumps-1.0.2 (1.21.1 NF) -> mekapumps-26.4.0-1.0.2 (26.4 NF / Java 25):
+
+- build.gradle / gradle.properties: ModDevGradle 2.0.150, NF 26.4.0.32-beta, options.release = 25, compileOnly Mekanism-Suite-26.4.
+- META-INF/neoforge.mods.toml: loaderVersion [13,), neoforge [26.4.0-beta,), minecraft [26.4,26.5), mekanism [10.8,).
+- pack.mcmeta: min_format=104, max_format=129.
+- assets/mekapumps/items/{basic,advanced,elite,ultimate}_electric_pump.json: generated 26.4 item model defs.
+- data/mekapumps/recipe/*.json: converted shaped recipe keys from {item/tag:...} objects to MC 26.4 strings.
+- MekaPumps.java / PumpClient.java: ModConfig.Type.SYNCED, MenuScreenDeferredRegister instead of removed RegisterMenuScreensEvent.
+- GuiHyperPump.java: GuiGraphicsExtractor, EnergyDisplay.of(handler, false), FluidResource / amountAsLong / getNeededAsLong.
+- TileEntityHyperPump.java: MekContainerHelper, BasicSingleHolder, Slot.Section, Transaction API, ResourceHandler<FluidResource>, UpgradeIds via RegistryAccess, cleared caches in setLevel().
+- BlockHyperPump.java / PumpBlockTypes.java / PumpBlocks.java: registerMekItem, MekanismBlockItem, withEnergyUsage/withEnergyStorage, AttributeUpgradeSupport.DEFAULT_MACHINE_UPGRADES.
+- PumpUpgradeRecipe.java / PumpUpgradeSerializer.java: MC 26.4 CraftingRecipe + RecipeSerializer API.

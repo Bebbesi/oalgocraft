@@ -1,0 +1,22 @@
+--- a/com\lumengrid\recursiveae2patternprovider\mixin\client\WirelessComprehensiveWorkTerminalScreenMixin.java
++++ b/com\lumengrid\recursiveae2patternprovider\mixin\client\WirelessComprehensiveWorkTerminalScreenMixin.java
+@@ -75,7 +75,7 @@
+ 
+         if (this.recursiveBtn != null && this.patternFluidSubstitutionButton != null) {
+             boolean showRecursive = this.patternEncodingMode == EncodingMode.CRAFTING;
+-            this.recursiveBtn.visible = showRecursive;
++            this.recursiveBtn.setVisible(showRecursive);
+             this.recursiveBtn.active = showRecursive;
+ 
+             this.recursiveBtn.setX(this.patternFluidSubstitutionButton.getX() + 10);
+--- a/com\lumengrid\recursiveae2patternprovider\RecursiveAE2PatternProvider.java
++++ b/com\lumengrid\recursiveae2patternprovider\RecursiveAE2PatternProvider.java
+@@ -20,7 +20,7 @@
+ 
+     public RecursiveAE2PatternProvider(IEventBus modEventBus, ModContainer modContainer) {
+         LOGGER.info("Recursive AE2 Pattern Provider loaded, build={}", BUILD_MARKER);
+-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
++        modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
+         modEventBus.addListener(ModNetwork::registerPayloadHandlers);
+         RecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+     }

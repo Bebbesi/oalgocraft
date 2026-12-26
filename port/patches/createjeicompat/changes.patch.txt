@@ -1,0 +1,9 @@
+createjeicompat-1.0.3 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 summary diff
+- Removed emi/ package (unused under JEI-Suite-26.4.jar)
+- Replaced org.lwjgl.glfw with com.mojang.blaze3d.platform.InputConstants (InputConstants.Type.KEYBOARD, SDL3 mouse button 1)
+- CJCClientSetup: switched config screen registration to NeoForge ConfigurationScreen
+- JeiLayoutRefresher: mc.screen -> mc.gui.screen()
+- SequencedAssemblyCategoryMixin: Matrix3x2fStack, 0xFF-alpha text colors, JEI 32.4 add(ingredient), addRichTooltipCallback, SizedFluidIngredient.ingredient().fluids()
+- Bumped mixins.json compatibilityLevel to JAVA_25 and removed refmap
+- Updated neoforge.mods.toml (loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)") and pack.mcmeta
+- Verified with --release 25 (major 69), verify_jar.py 0/0/0, check_jar_links.py 0 new problems

@@ -1,0 +1,15 @@
+fluidic-tanks 1.1.1 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 (major 69)
+- build.gradle: compileOnly Create-Suite-26.4 + Registrate-MC26.4-1.6.0+nknown; --release 25
+- FaucetFluidBehaviors: packed int DustParticleOptions; removed EffectCures/DripstoneDripInfo/CampfireBlock.dowse; ServerLevel applyInstantaneousEffect; 2-arg PotionContents.forEachEffect
+- FluidicTankBlock: InteractionResult + Transfer API bucket fill/drain (Prediction.SERVER_ONLY); 8-arg updateShape; 6-arg neighborChanged; affectNeighborsAfterRemoval; getDrops CUSTOM_DATA FluidStack.OPTIONAL_CODEC
+- FluidicVaultBlock: affectNeighborsAfterRemoval; 4-arg getAnalogOutputSignal replacing ItemHandlerHelper; TypedEntityData drops
+- FluidicTankBlockEntity: CreateFluidTank + FluidicTankNetworkHandler + ValueInput/ValueOutput + HolderGetter.Provider getUpdateTag
+- FluidicTankRenderer: Vulkan BlockEntityRenderState + SubmitNodeCollector (RenderTypes.translucentMovingBlock)
+- ClientModEvents: DependentDeferredRegister.createBlockEntityRenderers().registerRenderer
+- ModBlockEntities/FluidicCreateCompat: new BlockEntityType<>(supplier, Set.of(...)); isViewBlocking 4-arg StateArgumentPredicate; Capabilities.Fluid.BLOCK
+- ModBlocks: BlockSoundSets.COPPER; 4-arg isViewBlocking; FluidicCreateCompat::createFluidicSteamTankBlock(Properties)
+- FluidicSteamTankBlock/BE: Create 6.0.11 ResourceHandler<FluidResource>, CreateFluidTank, BoilerData.createHandler(), Transaction.openRoot(), tag.getIntOr/getCompound Optional
+- SteamEngineBlockEntityMixin: (BlockEntity)(Object)this; JAVA_25; require=0
+- FluidicTankBlockItem/FluidicTankItemData: 5-arg appendHoverText; CUSTOM_DATA FluidStack.OPTIONAL_CODEC
+- DuplicatingFluidicTankBlock/DuplicatingFluidicVaultBlock/FaucetBlock/FluidicItemConversionEvents: isClientSide(), MapCodec.unit, 8-arg updateShape
+- Resources: UTF-8 BOM stripped, flat recipes, recipe_unlocked recipes array, 19 items/*.json

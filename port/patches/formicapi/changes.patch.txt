@@ -1,0 +1,16 @@
+Summary of changes for formicapi 1.21.1-2.5.1 -> 26.4-2.5.1:
+- META-INF/neoforge.mods.toml: NF 26.4.0-beta, MC [26.4,26.5), loader [13,), create [6.0.11,)
+- pack.mcmeta: min_format [104,0], max_format [129,0]
+- formicapi.mixins.json: compatibilityLevel JAVA_25, removed refmap
+- Bulk: net.minecraft.resources.ResourceLocation -> net.minecraft.resources.Identifier (5 files)
+- Bulk: removed org.lwjgl.system.NonnullDefault imports/annotations (23 files)
+- FormicAPIConfigs.java: ConfigBase pkg -> com.simibubi.create.infrastructure.config.ConfigBase; @EventBusSubscriber(modid="formicapi"); Type.COMMON -> Type.LOCAL
+- FormicAPICfgCommon.java, UnitConfig.java: ConfigBase pkg -> com.simibubi.create.infrastructure.config.ConfigBase
+- CodecUtil.java: Pair pkg -> net.createmod.catnip.api.data.Pair; explicit Codec<Pair<List<K>, List<V>>> typing
+- FormicApiLang.java: Lang/LangBuilder pkg -> net.createmod.catnip.api.lang.*; server-safe DecimalFormat replacing client-only LangNumberFormat
+- PacketInit.java, FullTableBased.java, FormicAPI.java: migrated to RegisterPayloadHandlersEvent + CustomPacketPayload, AddServerReloadListenersEvent, FMLEnvironment.getDist()
+- Event.java: @EventBusSubscriber(modid="formicapi"); added ServerStoppedEvent clearing registryAccess; lookupOrThrow/lookup
+- FloatMapDataLoader.java, TwoDSparceTabulatedFunctionLoader.java, TwoDTabulatedFunctionLoader.java: SimplePreparableReloadListener<Map<Identifier, JsonElement>> with FileToIdConverter
+- SpecificRealGasState.java: CompoundTag.getFloatOr / Optional.orElse(null)
+- MBStructureBlock.java: removed CODEC/codec(), PushReaction.IMMOVEABLE, IWrenchable.super.onSneakWrenched, updated IClientBlockExtensions.addHitEffects signature
+- CommandsInit.java: net.minecraft.util.Util

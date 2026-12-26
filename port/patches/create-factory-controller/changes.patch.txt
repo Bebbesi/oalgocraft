@@ -1,0 +1,45 @@
+Summary of changes for create-factory-controller 1.3.0 -> 1.3.0-mc26.4
+(Full ported project under work/w1-b7-create-factory-controller/)
+
+Metadata & Build:
+- gradle.properties: MC 26.4, NeoForge 26.4.0.32-beta, Create 6.0.11, Java 25 (--release 25), org.gradle.daemon=false, -Xmx3G
+- build.gradle: compileOnly Create-Suite-26.4, JEI-Suite-26.4, CC-Suite-26.4, InventoryProfilesNext-26.4-2.3.9, Registrate-MC26.4
+- src/main/resources/META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)"
+- src/main/resources/pack.mcmeta: min_format=[104,0], max_format=[129,0]
+- src/main/resources/createfactorycontroller.mixins.json: compatibilityLevel="JAVA_25", no refmap, 1 common + 5 client mixins
+
+Removed:
+- src/main/resources/assets/createfactorycontroller/shaders/
+- content/compat/{deployer,emi,gas}, CflFluidProvider.java, CreateFluidProvider.java
+- HigherLogisticsPatchIntegration.java, LogisticsControlIntegration.java
+- ProductionOrdersTab.java, ProductionOrdersStrip.java, ProductionPatternRenderer.java
+- 10 dead mixins (Emi*, Generic*, LogisticsGenericManagerMixin, LogisticsManagerMixin, PackageRepackageHelperMixin, RequestPromiseQueueMixin, SendPackageMixin, TunablePortableTickerSendOrderMixin)
+
+Core / Registries / Transfer / Persistence:
+- CFCBlocks.java, CFCItems.java, CFCBlockEntityTypes.java, CreateFactoryController.java, CreateFactoryControllerClient.java
+- FactoryControllerBlock.java, FactoryControllerBlockEntity.java, TerminalMenuProvider.java, FactoryControllerMenu.java, FactoryControllerTerminalMenu.java
+- AdjacentContainerSource.java, ArrangementUnpackingHandler.java, FluidCompat.java, PlayerInventorySource.java
+- CfcNbt.java, ConfigDataFixer.java, NetworkSettingsStore.java, ProductionOrderManager.java, ProductionOrder.java, LogisticsConnection.java
+- FactoryControllerBlockItem.java, FactoryControllerTerminalItem.java, ProductionPatternItem.java, ProductionTarget.java
+- PickComponentPacket.java, ReturnCarriedPacket.java, RetuneCarriedPacket.java, RegisterOrderNotificationPacket.java, RemoveProductionOrderPacket.java, RequestIngredientCheckPacket.java, RequestProductionOrdersPacket.java, SetNetworkSettingsPacket.java, StockPacket.java
+- FileBlueprintStorage.java, SchematicImport.java, PonderControllerMenu.java, PonderBlueprintContext.java
+
+Mixins:
+- StockTickerBlockEntityMixin.java
+- AddressEditBoxAccessor.java
+- DestinationSuggestionsAccessor.java (net.createmod.catnip.api.data.IntAttached)
+- FontAccessor.java (Identifier)
+- GuiGraphicsInvoker.java (setTooltipForNextFrameInternal)
+- StockKeeperRequestScreenMixin.java (GuiGraphicsExtractor, MouseButtonEvent, gui.setScreen)
+
+Rendering / GUI / Ponder (Vulkan, zero OpenGL/GLFW/GlStateManager):
+- BatchedBlitter.java, TiledSpriteRenderer.java, ItemIconAtlas.java, ResourceIconRenderer.java, BatchedLabelRenderer.java, ComponentRenderingHelper.java, FluidGuiRender.java, TerminalHoverTip.java, TinyButtonHelper.java, VirtualConnectionRenderer.java, SpriteNumbersRender.java, CustomComponentTooltip.java, ItemGridTooltip.java, FactoryControllerRenderer.java
+- FactoryControllerScreen.java, SearchState.java, SearchSuggestions.java, TargetAnimationState.java, ControllerToolbar.java, TerminalStateClient.java, TerminalTabStrip.java, ControllerNameBar.java, NetworkSelectorWidget.java, CollapsiblePlayerInventory.java, GhostPreview.java, IconTextTooltip.java, AmountHelper.java, ScreenSounds.java
+- ControllerOverlayScreen.java, ComponentSettingsScreen.java, ArithmeticTubeSettingsScreen.java, BlueprintFormScreen.java, BlueprintLibraryScreen.java, BlueprintPlaceScreen.java, BlueprintMaterialDisplay.java, ConfigureRecipeScreen.java, GaugeWorkModeEditor.java, ConfigureRedstoneLinkScreen.java, NetworkSettingsScreen.java, BrassDiodeSettingsScreen.java, LogicalTubeSettingsScreen.java, ManualSourceSettingsScreen.java, RedstoneRequesterSettingsScreen.java, SetItemScreen.java, ProductionOrdersScreen.java, IngredientCheckClient.java, OrderStatusToast.java
+- InteractiveAreaWidget.java, VerticalScrollView.java, PlayerInventoryWidget.java, GraphicButton.java, HelpButton.java, IndicatorColumnWidget.java, TooltipIconButton.java, ControllerAddressEditBox.java, VirtualArithmeticTubeWidget.java, VirtualBrassDiodeWidget.java, VirtualButtonWidget.java, VirtualGaugeWidget.java, VirtualLogicalTubeWidget.java, VirtualManualSourceWidget.java, VirtualRedstoneLinkWidget.java, VirtualRedstoneRequesterWidget.java
+- ControllerScreenElement.java (ponder), ControllerSession.java, Callout.java, BlueprintScenes.java, FactoryControllerScenes.java
+
+Resources:
+- Normalized 4 legacy recipe ingredients; added 8 assets/createfactorycontroller/items/*.json
+- Added assets/createfactorycontroller/help_button_doc_languages.txt (en,zh-hans,ru)
+- Confirmed 0 neoforge:false / neoforge:item_exists conditions

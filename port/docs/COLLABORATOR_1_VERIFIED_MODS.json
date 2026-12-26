@@ -1,0 +1,5090 @@
+{
+  "schema_version": 2,
+  "minecraft": "26.4",
+  "neoforge": "26.4.0.32-beta",
+  "java": "25 (Temurin, bytecode major <= 69)",
+  "updated_at": "2026-12-26T10:14:06.041931+00:00",
+  "summary": {
+    "total_certified_jars": 178,
+    "round3_updated_jars": 51,
+    "held_out_jars": [
+      "deployer-1.4.0-mc26.4.jar"
+    ],
+    "smoke_jars": [
+      "qa/smoke/helloworld-1.0.0-mc26.4.jar"
+    ],
+    "appendix_jars": [
+      "out/appendix/pipezlagfix-1.1.0-mc26.4.jar"
+    ],
+    "out_jars_total": 179,
+    "probe_in_out_jars": false,
+    "parity_mismatches": 0,
+    "bytecode_major_gt_69": 0,
+    "profile_a_full": {
+      "total_mods": 766,
+      "client_jars": 308,
+      "server_jars": 297,
+      "blocks_atlas_mip": "16384x16384x2 (mip=2, dual-GPU RTX 5080 + RTX 3070)",
+      "reloads": 1,
+      "missing_textures_ported": 0,
+      "missing_textures_total": 73,
+      "missing_models_ported": 0,
+      "missing_models_total": 19,
+      "missing_textures_before": 1891
+    },
+    "profile_b2_full_vs2": {
+      "status": "PASS (Gate 3 Done 16.883s + Gate 4 live in-world RTX 5080 mip=2, 0 VS2/Sable mixin conflicts w/ sable v8 @WrapOperation)",
+      "server_jars": 298,
+      "client_jars": 309,
+      "report": "qa/aero_vs2_coexistence/REPORT.md"
+    },
+    "qa_probe_v2_server_188ns": {
+      "blocks": "5407 pass / 0 fail",
+      "items": "8222 pass / 0 fail",
+      "loot_tables": "5098 present / 0 fail",
+      "recipes_stream_codec": "9391 pass / 0 fail (empty_ingredients=0)",
+      "recipes_assemble": "1369 pass / 0 fail",
+      "advancements": "203 pass / 0 fail",
+      "live_block_use": "5206 / 5207 (99.98%; 1 remaining swivel bearing fixed in #1037)",
+      "live_block_drop": "5207 / 5207 (0 fail)",
+      "live_block_remove": "5207 / 5207 (0 fail)",
+      "dimensions_12": "12 / 12 status=ok",
+      "mspt_200tick_nerv": "min=9.55ms avg=13.82ms p95=25.46ms max=42.40ms exceptions=0",
+      "round3_error_reduction": "5326 -> 6 (final 4 one-liners landed #1036/#1037/#1039)"
+    },
+    "qa_probe_v2_client_188ns": {
+      "translations": "14242 / 14242 (0 missing)",
+      "menu_screens": "174 / 174 registered (0 missing; 1 probe-null portableStockTicker)",
+      "tooltips_advanced": "8222 / 8222 (0 fail)",
+      "item_models": "8222 / 8222 (0 fail, 0 missing)",
+      "showcase_render": "96 / 96 queued, 0 errors (MountedRopeLauncherRenderer v4 fixed)",
+      "creative_tabs": "109 / 109 clean in r1 (1 JEI-AsyncStart base bookshelf race in showcase run)",
+      "jei_ingredients_indexed": 70539
+    },
+    "static_audits_r3": {
+      "bad_png": 0,
+      "non_mod4": 0,
+      "oob_uv": 0,
+      "recipe_issues": 0,
+      "old_gui": 0,
+      "book_issues": 0,
+      "ftb_quests_5400_refs": "1 typo in read-only quest codex_08.json (create_things_and_misc:balloon_blaze vs registered ballon_blaze)",
+      "kubejs_209_refs": "0 broken (9 unresolved are Java-registered fluids)"
+    },
+    "lan_coop_2pc_r4": {
+      "server_host": "nerv (192.168.1.9:25575)",
+      "client_host": "asus-rog (RTX 5080, 192.168.1.15)",
+      "status": "PASS (130s live, Sable UDP routed, 0 kicks, 0 crashes)"
+    },
+    "upstream_base_pack_advisories": [
+      "Create-Suite-26.4.jar PackageEntity.tick:176 instanceof PonderLevel (NoClassDefFoundError on dedicated server for createmetallurgy:ladle)",
+      "SkyAesthetics-Suite-26.4.jar (ExoConfig exoconfig:sync_config) must match between server and clients",
+      "ExtremeReactors-Suite-26.4.jar (zerocore:recipes_sync) logs non-fatal RegistryAccess not available on remote login",
+      "DistantHorizons ssao_render shader preload errors (non-fatal)",
+      "bookshelf CreativeModeTab.buildContents ConcurrentModificationException race with JEI-AsyncStart (non-fatal)",
+      "tfmg:oil_deposit far-chunk setBlock warnings during worldgen (non-fatal)",
+      "read-only quest codex_08.json typo: create_things_and_misc:balloon_blaze (registered as ballon_blaze)"
+    ],
+    "screenshots": [
+      "profile_a_full_showcase_rtx5080.png",
+      "profile_b2_full_inworld_rtx5080.png",
+      "profile_a_full_lan_coop_rtx5080.png",
+      "profile_a_full_inworld_rtx5080.png"
+    ]
+  },
+  "verified_mods": [
+    {
+      "modId": "adlods",
+      "all_modIds": [
+        "adlods"
+      ],
+      "slug": "adlods",
+      "jar": "adlods-26.4-26.4.0.0.jar",
+      "sha256": "180a8fc6cd9568e0e1c3b707f127d044178e9d20c46d58db6287acee43252ac2",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "ae2_draconic_fusion_autocrafter",
+      "all_modIds": [
+        "ae2_draconic_fusion_autocrafter"
+      ],
+      "slug": "ae2_draconic_fusion_autocrafter",
+      "jar": "ae2_draconic_fusion_autocrafter-26.4-0.1.7.jar",
+      "sha256": "3ac76636c0ae173073d662606d20e68c0932eae49c59847c02bac7a9403f1af1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "ae2_mega_things",
+      "all_modIds": [
+        "ae2_mega_things"
+      ],
+      "slug": "ae2_mega_things",
+      "jar": "ae2_mega_things-26.4-2.0.4.jar",
+      "sha256": "bd7d957c81ad656d40542f89d35e087f3483662324cdb4ac696bc48458ba8af4",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "ae2ct",
+      "all_modIds": [
+        "ae2ct"
+      ],
+      "slug": "ae2ct",
+      "jar": "ae2ct-26.4-1.1.1.jar",
+      "sha256": "d4d4477117c9993f6f5000327fbfd7bc2dd06f1f9069043fc840cf76eee9992b",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "ae2extras",
+      "all_modIds": [
+        "ae2extras"
+      ],
+      "slug": "ae2extras",
+      "jar": "ae2extras-26.4-1.0.0.jar",
+      "sha256": "09ba0ab6d4ae87d9428215cec1d6538779488e07e08850ac9ee9be20b344bd5a",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "ae2growthtiers",
+      "all_modIds": [
+        "ae2growthtiers"
+      ],
+      "slug": "ae2growthtiers",
+      "jar": "ae2growthtiers-26.4-2.3.0.jar",
+      "sha256": "f3dc2f75e681bae307a971fa3fcc2df56780e2ba7d0dbbb2d3f3c269c1bfe681",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "ae2qolrecipes",
+      "all_modIds": [
+        "ae2qolrecipes"
+      ],
+      "slug": "ae2qolrecipes",
+      "jar": "ae2qolrecipes-1.3.0-mc26.4.jar",
+      "sha256": "64b69f02f61e1fb8880a60f94ae84e3787e166d5c0fcc0db1dfbbcdc7381c917",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "ae2things",
+      "all_modIds": [
+        "ae2things"
+      ],
+      "slug": "ae2things",
+      "jar": "ae2things-1.4.2-mc26.4.jar",
+      "sha256": "bc947cab78b6f0b6a5e391474d20d3d96b4a7e147f33403621977dec053810d7",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "aeroconnectedfluidvessel",
+      "all_modIds": [
+        "aeroconnectedfluidvessel"
+      ],
+      "slug": "aeroconnectedfluidvessel",
+      "jar": "aeroconnectedfluidvessel-1.0.0.jar",
+      "sha256": "a502d58a34d4a08bf592815360fde8f705f1178d828fe7e7979da2ef1cd81629",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "aerocopycats",
+      "all_modIds": [
+        "aerocopycats"
+      ],
+      "slug": "aerocopycats",
+      "jar": "aerocopycats-1.1.0-mc26.4.jar",
+      "sha256": "dc24029147127e11e9db0d1a1ce1c2c80e0298950bb4ece1455206eb420caef8",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "aeroencasedpipe",
+      "all_modIds": [
+        "aeroencasedpipe"
+      ],
+      "slug": "aeroencasedpipe",
+      "jar": "aeroencasedpipe-1.0.8.jar",
+      "sha256": "e19931db9b14c422c48e340761466c4e541ffe2b138b181550a42d635ae91355",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "aeronautics_curios_compat",
+      "all_modIds": [
+        "aeronautics_curios_compat"
+      ],
+      "slug": "aeronautics_curios_compat",
+      "jar": "aeronautics_curios_compat-2.4.jar",
+      "sha256": "8e3a637998f10c7fd1e23858d848bbd5b24ba63e28a5ab45fc81e479d709de3e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "aeronautics_dyeable_components",
+      "all_modIds": [
+        "aeronautics_dyeable_components"
+      ],
+      "slug": "aeronautics_dyeable_components",
+      "jar": "aeronautics_dyeable_components-1.0.4+mc26.4.jar",
+      "sha256": "2e0db4bc4a5e2da8d0c32d48e5cc6c02070c828e3a872a6a9aab6f94fab37b62",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "aeronautics_joystick",
+      "all_modIds": [
+        "aeronautics_joystick"
+      ],
+      "slug": "aeronautics_joystick",
+      "jar": "aeronautics_joystick-1.0.0.jar",
+      "sha256": "5e3d36c00840a4c01fe500b6f8673d3f71c1c6f45a236d5b3c08d44957aa521f",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "aeronautics_rechiseled",
+      "all_modIds": [
+        "aeronautics_rechiseled"
+      ],
+      "slug": "aeronautics_rechiseled",
+      "jar": "aeronautics_rechiseled-1.2.2-mc26.4.jar",
+      "sha256": "6b5bdf99a7431e41f786d40bbfd488f21c75a4967384e973c01e9edcb87f7355",
+      "max_bytecode_major": 0,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "aeronautics_utility_objects",
+      "all_modIds": [
+        "aeronautics_utility_objects"
+      ],
+      "slug": "aeronautics_utility_objects",
+      "jar": "aeronautics_utility_objects-26.4-0.2.9.jar",
+      "sha256": "51f6b221af0fba827744e69527336fbfb0d29fb960aeed6612d5f6f3ea294734",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "aeroworks",
+      "all_modIds": [
+        "aeroworks"
+      ],
+      "slug": "aeroworks",
+      "jar": "aeroworks-26.4-1.5.0.jar",
+      "sha256": "4e615ea7d4629acc6d90e5c27a87c131547100e4f2c24de117c9d2089e0954b9",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "aipatternforge",
+      "all_modIds": [
+        "aipatternforge"
+      ],
+      "slug": "aipatternforge",
+      "jar": "aipatternforge-26.4-1.3.3.jar",
+      "sha256": "baffe2838d93b3d89ce6380544e485f4ab14fcbf14040efdf087af6868f418aa",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "analogleverdrag",
+      "all_modIds": [
+        "analogleverdrag"
+      ],
+      "slug": "analogleverdrag",
+      "jar": "analogleverdrag-1.8.9-mc26.4.jar",
+      "sha256": "af651de03526271ed09e7c0247d997c7441046b52b8ce072594659d72df7893a",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "appgen",
+      "all_modIds": [
+        "appgen"
+      ],
+      "slug": "appgen",
+      "jar": "applied-generators-26.4-0.3.4.jar",
+      "sha256": "7e79a471667915176deedc0651861b250d461fe9128a0ddaba5b64caf0115818",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "applied_ammo_box",
+      "all_modIds": [
+        "applied_ammo_box"
+      ],
+      "slug": "applied_ammo_box",
+      "jar": "applied_ammo_box-1.2.5-mc26.4.jar",
+      "sha256": "6128f33055805537f65537f573e8e934e26f1adf4a1ffcbb0b1c0ffab775e624",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "applied_extended_crafting",
+      "all_modIds": [
+        "applied_extended_crafting"
+      ],
+      "slug": "applied_extended_crafting",
+      "jar": "applied_extended_crafting-26.4-1.2.0.jar",
+      "sha256": "6b10a357b797a54604f4a08b2f6f98eacc4cc950f820ff14691ddfc9810f9fee",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "appliedcreate",
+      "all_modIds": [
+        "appliedcreate"
+      ],
+      "slug": "appliedcreate",
+      "jar": "appliedcreate-1.1.8-mc26.4.jar",
+      "sha256": "71b80b704dc3885e7376cad4e7ee6ab848c32c70a4409c272ed39ff9ce92fa57",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "appliedsoul",
+      "all_modIds": [
+        "appliedsoul"
+      ],
+      "slug": "appliedsoul",
+      "jar": "appliedsoul-26.4-build.1.jar",
+      "sha256": "3f5c6f43cacb1ba7106db2e12670190244fcc70156a8b415516aebe4caa4d7e8",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "appliedsticks",
+      "all_modIds": [
+        "appliedsticks"
+      ],
+      "slug": "appliedsticks",
+      "jar": "appliedsticks-26.4-3.0.0.jar",
+      "sha256": "c735b342c1744e68b35bb869bef773e149677214f48a33551e297644199eb248",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "atmosphericwatergenerator",
+      "all_modIds": [
+        "atmosphericwatergenerator"
+      ],
+      "slug": "atmosphericwatergenerator",
+      "jar": "atmosphericwatergenerator-1.0.12-mc26.4.jar",
+      "sha256": "a92e305ddc718b18aea7565754de07e84195168e7281bead7190f057b5e2541c",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "azimuth",
+      "all_modIds": [
+        "azimuth"
+      ],
+      "slug": "azimuth",
+      "jar": "azimuth-1.4.10-mc26.4.jar",
+      "sha256": "9da486addb64b5a2d53e54296226e8a292555dc68644f652f8abff6fee3eff2c",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "ballastmod",
+      "all_modIds": [
+        "ballastmod"
+      ],
+      "slug": "ballastmod",
+      "jar": "ballastmod-26.4-0.1.1.jar",
+      "sha256": "25b18437c61352e63ade417d6db80514718b3d43af03b2a72b8d4004e5c375d0",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "bits_n_bobs",
+      "all_modIds": [
+        "bits_n_bobs"
+      ],
+      "slug": "bits_n_bobs",
+      "jar": "bits_n_bobs-26.4-2.3.5.jar",
+      "sha256": "5c05521581121f14ec658bd8e12d4a7a29053b391c500beff490ecc26c296128",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "bquarry",
+      "all_modIds": [
+        "bquarry"
+      ],
+      "slug": "bquarry",
+      "jar": "bquarry-1.0.1-mc26.4.jar",
+      "sha256": "a31fa553ecce7a5bddd76ba26f1f7b18db9e6f006f7a4afce3043ea2d179c850",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "camw",
+      "all_modIds": [
+        "camw"
+      ],
+      "slug": "camw",
+      "jar": "camw-1.0.1-mc26.4.jar",
+      "sha256": "2a4cf5fe814a7a6ebe383e2252a2f026be1133c92e8bfa117c518aeb057c912f",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "cbc_going_ballistic",
+      "all_modIds": [
+        "cbc_going_ballistic"
+      ],
+      "slug": "cbc_going_ballistic",
+      "jar": "cbc_going_ballistic-0.3.4-mc26.4.jar",
+      "sha256": "64424059723158285c12034738eb94f24f25c0d73c106b9b48e04b9a2fcb7584",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "cgs",
+      "all_modIds": [
+        "cgs"
+      ],
+      "slug": "cgs",
+      "jar": "cgs-1.4.9-mc26.4.jar",
+      "sha256": "dc605db661ef9beb22579bc8f03752ec8a91038981377005265da371744daab8",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "chemica",
+      "all_modIds": [
+        "chemica"
+      ],
+      "slug": "chemica",
+      "jar": "chemica-0.7.2-mc26.4.jar",
+      "sha256": "4c499d19bdd3d894d8fdadd12efde252c46b5c3b7f822b5ecb61cd546d283238",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "climbable_ropes",
+      "all_modIds": [
+        "climbable_ropes"
+      ],
+      "slug": "climbable_ropes",
+      "jar": "climbable_ropes-2.2.3.jar",
+      "sha256": "d4ab161cf3539157837d771453a6b9b913486fa449e5cdea812525a501fd4b91",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "cmpackagecouriers",
+      "all_modIds": [
+        "cmpackagecouriers"
+      ],
+      "slug": "cmpackagecouriers",
+      "jar": "cmpackagecouriers-2.3.1-mc26.4.jar",
+      "sha256": "67c54b6541007c00d90ed8f19856d689fd2e56338c8425233d18f039eb2ceef1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "cms",
+      "all_modIds": [
+        "cms"
+      ],
+      "slug": "cms",
+      "jar": "cms-1.2.0-mc26.4.jar",
+      "sha256": "508449c771abeb312c878a57c8b34e8298eb5fbeac75dd868f6066c84ef33031",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "cr_aero_structures",
+      "all_modIds": [
+        "cr_aero_structures"
+      ],
+      "slug": "cr_aero_structures",
+      "jar": "cr_aero_structures-1.1.0-Beta-3.1.jar",
+      "sha256": "66e5661edc47cf745735f38410ce003bf0d6aa4313a62f968ce5ab5568f017c8",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "aeronautics_bundled",
+      "all_modIds": [
+        "aeronautics_bundled"
+      ],
+      "slug": "aeronautics_bundled",
+      "jar": "create-aeronautics-bundled-26.4-1.3.2.jar",
+      "sha256": "e33a3589fa12668625e516319c1c9e74323120dc5601573fcac0fe86462e3934",
+      "max_bytecode_major": 0,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "createmoregirder",
+      "all_modIds": [
+        "createmoregirder"
+      ],
+      "slug": "createmoregirder",
+      "jar": "create-more-girder-26.4-2.3.0.jar",
+      "sha256": "febd8461997166834d01dbceac8bfc4f0618cba4a3681d99a0ee82ffa1beb786",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "createtrackmap",
+      "all_modIds": [
+        "createtrackmap"
+      ],
+      "slug": "createtrackmap",
+      "jar": "create-track-map-2.1-mc26.4.jar",
+      "sha256": "829bad5d6e953d0d9b9ce8e9a55f4f2e924d72f92a76a235b5b9b4c1925627c7",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_ae2recipes",
+      "all_modIds": [
+        "create_ae2recipes"
+      ],
+      "slug": "create_ae2recipes",
+      "jar": "create_ae2recipes-0.2.1-mc26.4.jar",
+      "sha256": "aee91776838c820f1adef9dafa4c0748eccc677e6ef1f04be51cfe8cb1c5be29",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_aeronautics_automated_logistics",
+      "all_modIds": [
+        "create_aeronautics_automated_logistics"
+      ],
+      "slug": "create_aeronautics_automated_logistics",
+      "jar": "create_aeronautics_automated_logistics-26.4-0.7.0.jar",
+      "sha256": "5e3b1eb257e5f348ff14f795cf56a796bcba11284d2d0d0155bb9983bd7945df",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_aeronautics_throwable_rope_connector",
+      "all_modIds": [
+        "create_aeronautics_throwable_rope_connector"
+      ],
+      "slug": "create_aeronautics_throwable_rope_connector",
+      "jar": "create_aeronautics_throwable_rope_connector-26.4-0.5.1.jar",
+      "sha256": "47684113d0b92e43b40efd8dfbf00e6994f5566748753bc9b4c1758024335367",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_aeronautics_toolgun",
+      "all_modIds": [
+        "create_aeronautics_toolgun"
+      ],
+      "slug": "create_aeronautics_toolgun",
+      "jar": "create_aeronautics_toolgun-26.4-0.3.9.jar",
+      "sha256": "e748f49f019897aedcbf88b7779d0e21e52da43ebcad57773d81216465575b47",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_better_motors",
+      "all_modIds": [
+        "create_better_motors"
+      ],
+      "slug": "create_better_motors",
+      "jar": "create_better_motors-4.1.0-mc26.4.jar",
+      "sha256": "c21729eb7f675aa1feddd988cd78888ce889f03eaa7b3c481b77f4fc94dbfc19",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_chocolate",
+      "all_modIds": [
+        "create_chocolate"
+      ],
+      "slug": "create_chocolate",
+      "jar": "create_chocolate-26.4-3.6.0.jar",
+      "sha256": "8bad65c78267868bc692068595b3d33e305c705d16dacee453869c494b87ee7b",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_chocolate_fountain",
+      "all_modIds": [
+        "create_chocolate_fountain"
+      ],
+      "slug": "create_chocolate_fountain",
+      "jar": "create_chocolate_fountain-26.4-1.1.0.jar",
+      "sha256": "876913a45bf2d83d779982869b2f1f464a2a66c7416f0e93b1d35fed66b5a237",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_compatible_storage",
+      "all_modIds": [
+        "create_compatible_storage"
+      ],
+      "slug": "create_compatible_storage",
+      "jar": "create_compatible_storage-2.14.0-mc26.4.jar",
+      "sha256": "fbd0f5c47236081e32bc22c4dfaac9039fda5227ca9aa982868a1cf06a560fd7",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_configured",
+      "all_modIds": [
+        "create_configured"
+      ],
+      "slug": "create_configured",
+      "jar": "create_configured-1.3.5-mc26.4.jar",
+      "sha256": "7edad88f185a55cd00a891154c663fb72eb7c1b7cf13cde80cc3940add76457d",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_connected_encased",
+      "all_modIds": [
+        "create_connected_encased"
+      ],
+      "slug": "create_connected_encased",
+      "jar": "create_connected_encased-1.2.2-mc26.4.jar",
+      "sha256": "b97b736a15467928d1c988a0216c3e12e922315ac364cc2ed9d01656d2ab9f76",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_easy_structures",
+      "all_modIds": [
+        "create_easy_structures"
+      ],
+      "slug": "create_easy_structures",
+      "jar": "create_easy_structures-0.2a-mc26.4.jar",
+      "sha256": "fa817cf8dcb06ba28e9d0e5a944f9bf912bd471118245a1557780372a83ea04f",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "industrial_motor_meter",
+      "all_modIds": [
+        "industrial_motor_meter"
+      ],
+      "slug": "industrial_motor_meter",
+      "jar": "create_energy_meter-0.1.0-mc26.4.jar",
+      "sha256": "4a6f4604db40686eebe05ca68b45012f5f521efc09ea8cb35058c7c246a305d9",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_flight_control",
+      "all_modIds": [
+        "create_flight_control"
+      ],
+      "slug": "create_flight_control",
+      "jar": "create_flight_control-0.8.4-beta-mc26.4.jar",
+      "sha256": "6950f64092b137a65b8c35b1a996ae30d936e5544b6d006f12a93e4a77cdb2a5",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_integrated_farming",
+      "all_modIds": [
+        "create_integrated_farming"
+      ],
+      "slug": "create_integrated_farming",
+      "jar": "create_integrated_farming-1.4.5-mc26.4.jar",
+      "sha256": "f62b8239dd6bfea33eb445dd253deb7e1b319015a44e77d22f6be5e939b828b7",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_jetpack",
+      "all_modIds": [
+        "create_jetpack"
+      ],
+      "slug": "create_jetpack",
+      "jar": "create_jetpack-5.2.1-mc26.4.jar",
+      "sha256": "c5a60fd66a55064836239740ebef53cf7a7fa593524c1779cba5f5e12aeb20c3",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_mechanical_chicken",
+      "all_modIds": [
+        "create_mechanical_chicken"
+      ],
+      "slug": "create_mechanical_chicken",
+      "jar": "create_mechanical_chicken-1.4.2-6.0.10-mc26.4.jar",
+      "sha256": "3eba3de79e0a1ca6260293cadecbdf745fcb6937ce5fc0d46882f738c66bf17e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_mechanical_spawner",
+      "all_modIds": [
+        "create_mechanical_spawner"
+      ],
+      "slug": "create_mechanical_spawner",
+      "jar": "create_mechanical_spawner-1.3.2-6.0.10-mc26.4.jar",
+      "sha256": "7f6fbf6e35142a0cbaa71f71ee058f96a0bbedd0cf1b74a8bd56a86d7596b689",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_mekanism_compat",
+      "all_modIds": [
+        "create_mekanism_compat"
+      ],
+      "slug": "create_mekanism_compat",
+      "jar": "create_mekanism_compat-0.1.21.jar",
+      "sha256": "8b410cf3d0801b6e43f12b1b00e9b6d77ce3da1f892ea30bc1f242a3caf96d8d",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_mixed_casing",
+      "all_modIds": [
+        "create_mixed_casing"
+      ],
+      "slug": "create_mixed_casing",
+      "jar": "create_mixed_casing-1.1.1-mc26.4.jar",
+      "sha256": "27b55378ce8859e8d4ea222c8aef9f5b0b3c08666dfce37b41e30af5cdfb6f8a",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_mobile_packages",
+      "all_modIds": [
+        "create_mobile_packages"
+      ],
+      "slug": "create_mobile_packages",
+      "jar": "create_mobile_packages-0.7.8-mc26.4.jar",
+      "sha256": "20f8ee69817ee1f055642650597b7050a0e03ad4236b66865039e8fdaabc8529",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_new_age_accumulators",
+      "all_modIds": [
+        "create_new_age_accumulators"
+      ],
+      "slug": "create_new_age_accumulators",
+      "jar": "create_new_age_accumulators-1.7.0-mc26.4.jar",
+      "sha256": "03a0b2ff1202991620b10630af4fa0dd5fac5471125f10029a162480d6e4f39c",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_pillagers_arise",
+      "all_modIds": [
+        "create_pillagers_arise"
+      ],
+      "slug": "create_pillagers_arise",
+      "jar": "create_pillagers_arise-132.36-mc26.4.jar",
+      "sha256": "4309605946f25b0b58308ea5a8caea4dd0b5510ceb0cdb4c096609778e1f137e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_quarry",
+      "all_modIds": [
+        "create_quarry"
+      ],
+      "slug": "create_quarry",
+      "jar": "create_quarry-1.1.0-mc26.4.jar",
+      "sha256": "787c011b4fdfe399b6865465c3e518210a1da3dcd80cc0c8966f9e5366d599f6",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_radar",
+      "all_modIds": [
+        "create_radar"
+      ],
+      "slug": "create_radar",
+      "jar": "create_radar-5.1.3-mc26.4.jar",
+      "sha256": "4633ca240ab7cee2dac3b8fc6c582251d5d52a558bc5de76de4d542969c5ef94",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_real_water_wheel",
+      "all_modIds": [
+        "create_real_water_wheel"
+      ],
+      "slug": "create_real_water_wheel",
+      "jar": "create_real_water_wheel-1.2-mc26.4.jar",
+      "sha256": "819672cb067688f110d9cab702776d595644c4a00e0a6f2a9494f301d5b179ce",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_rustic_structures",
+      "all_modIds": [
+        "create_rustic_structures"
+      ],
+      "slug": "create_rustic_structures",
+      "jar": "create_rustic_structures-1.0.1-mc26.4.jar",
+      "sha256": "3496040eed1445353e8fcf1710674b23b9e9595be49dc460de36418e54eac68e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_sa",
+      "all_modIds": [
+        "create_sa"
+      ],
+      "slug": "create_sa",
+      "jar": "create_sa-2.1.5a-mc26.4.jar",
+      "sha256": "080a246fecbb41ddf38ae977bdca7ee820220c0ec95db0960ac877eb8b0d3bfb",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_security",
+      "all_modIds": [
+        "create_security"
+      ],
+      "slug": "create_security",
+      "jar": "create_security-2.01-mc26.4.jar",
+      "sha256": "cf2da86d8f3497ff9ba1325bfcc880b2597cdfc0692ab502cc92ae0f028e9bd1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_simulated_additions",
+      "all_modIds": [
+        "create_simulated_additions"
+      ],
+      "slug": "create_simulated_additions",
+      "jar": "create_simulated_additions-0.2.3.jar",
+      "sha256": "4139b66aec5df98e6ad523c424fadae376a1c549d7dfb882d8be373a45638595",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_simulated_thrusters",
+      "all_modIds": [
+        "create_simulated_thrusters"
+      ],
+      "slug": "create_simulated_thrusters",
+      "jar": "create_simulated_thrusters-26.4-1.0.1.jar",
+      "sha256": "bca8afd4adad8df0f5cb273d62ae136cb2697a6e31ed220b0311636c30f612e0",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_sophback_compat",
+      "all_modIds": [
+        "create_sophback_compat"
+      ],
+      "slug": "create_sophback_compat",
+      "jar": "create_sophback_compat-1.0-mc26.4.jar",
+      "sha256": "aaa9eab2e1e70b8a2a50711a33e04b9db9254d057164e7821d183e9dee6be26d",
+      "max_bytecode_major": 0,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_structures_arise",
+      "all_modIds": [
+        "create_structures_arise"
+      ],
+      "slug": "create_structures_arise",
+      "jar": "create_structures_arise-176.49.49-mc26.4.jar",
+      "sha256": "720842447d3b8b576e490c332524531cd133ff8c2f08718d02ec9052aba917f1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_structures_overhaul",
+      "all_modIds": [
+        "create_structures_overhaul"
+      ],
+      "slug": "create_structures_overhaul",
+      "jar": "create_structures_overhaul-1.3.1-mc26.4.jar",
+      "sha256": "648cf49a63e6f0b03df3468031edefa6eb80b01f79045bcf1978143863f5b050",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_things_and_misc",
+      "all_modIds": [
+        "create_things_and_misc"
+      ],
+      "slug": "create_things_and_misc",
+      "jar": "create_things_and_misc-4.1.1-mc26.4.jar",
+      "sha256": "d5392e7ace5a32c30475f0bcd75bfa121482df9ad23676ed11096b5912ec5eec",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "create_train_perspective",
+      "all_modIds": [
+        "create_train_perspective"
+      ],
+      "slug": "create_train_perspective",
+      "jar": "create_train_perspective-1.1.1-mc26.4.jar",
+      "sha256": "a711b8b707a4cd5c61fe01501fc7a5e9477e3ea45e0b850316adc69c4415318e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_tweaked_controllers",
+      "all_modIds": [
+        "create_tweaked_controllers"
+      ],
+      "slug": "create_tweaked_controllers",
+      "jar": "create_tweaked_controllers-1.2.7-mc26.4.jar",
+      "sha256": "71b410c21da261e08ae659eb757c4f24515fd1b80b4b4ff07d4c6e9f2b4c1851",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "create_ultimate_factory",
+      "all_modIds": [
+        "create_ultimate_factory"
+      ],
+      "slug": "create_ultimate_factory",
+      "jar": "create_ultimate_factory-26.4-2.2.4.jar",
+      "sha256": "d41e237c2461e0defff692d811e974d12f392e4e618ef0df91ddb2197353c7b1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createadditionallogistics",
+      "all_modIds": [
+        "createadditionallogistics"
+      ],
+      "slug": "createadditionallogistics",
+      "jar": "createadditionallogistics-1.4.5-mc26.4.jar",
+      "sha256": "7bfc7d60fb153c5e573e9b0fa71632ebbbf70edc8c8bc1586ce4c7a5ccea9a3f",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createaerophysicsgantry",
+      "all_modIds": [
+        "createaerophysicsgantry"
+      ],
+      "slug": "createaerophysicsgantry",
+      "jar": "createaerophysicsgantry-1.2.1.jar",
+      "sha256": "696d1198b51f8c778096837928bcd2a2396f9c73d709498b66fbc58f42f33361",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createatomic",
+      "all_modIds": [
+        "createatomic"
+      ],
+      "slug": "createatomic",
+      "jar": "createatomic-1.3.2-mc26.4.jar",
+      "sha256": "d0b2db47c8a5ba4ab6e381be6d564e6536fa6a904a776128acb9ca816013bace",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "createbigcannons",
+      "all_modIds": [
+        "createbigcannons"
+      ],
+      "slug": "createbigcannons",
+      "jar": "createbigcannons-5.11.7-mc26.4.jar",
+      "sha256": "e538a7fb90740e47d0d7f3fbdc0ddca9a05aaaf6ec74008781648ecc1f1b7908",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "createcobblestone",
+      "all_modIds": [
+        "createcobblestone"
+      ],
+      "slug": "createcobblestone",
+      "jar": "createcobblestone-1.5.1-mc26.4.jar",
+      "sha256": "1fb89bdd57b4086b9d098308f9210650ed2aa19121b733fa65ac496dceb34299",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createcontraptionterminals",
+      "all_modIds": [
+        "createcontraptionterminals"
+      ],
+      "slug": "createcontraptionterminals",
+      "jar": "createcontraptionterminals-1.4.0-mc26.4.jar",
+      "sha256": "339ca15417971aa4cb8bf2bd805b07c85acf9ce1457f9c220a09b0d81fa10341",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createcopycatcasing",
+      "all_modIds": [
+        "createcopycatcasing"
+      ],
+      "slug": "createcopycatcasing",
+      "jar": "createcopycatcasing-0.7.1-mc26.4.jar",
+      "sha256": "eeb6cd13e130e618ed95c1459601bff77243ded5e9cfe0bfa5e45d683aaad68a",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "createenchantablemachinery",
+      "all_modIds": [
+        "createenchantablemachinery"
+      ],
+      "slug": "createenchantablemachinery",
+      "jar": "createenchantablemachinery-3.6.0-mc26.4.jar",
+      "sha256": "9773a08a803d4cd65269358ec160df61e2114d6457af3e0eaff9df319ac7a1b9",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createendergateway",
+      "all_modIds": [
+        "createendergateway"
+      ],
+      "slug": "createendergateway",
+      "jar": "createendergateway-1.2.0-mc26.4.jar",
+      "sha256": "c44cbc00840efdfbfbf25e2f66ff50e723b3380c52dca17d1dabd5ebc371c06e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createendertransmission",
+      "all_modIds": [
+        "createendertransmission"
+      ],
+      "slug": "createendertransmission",
+      "jar": "createendertransmission-2.1.1-mc26.4.jar",
+      "sha256": "bda8f3fb672e66f21890675b286d276c2aa508a9a230140805bb9e9947de1ae4",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createfactorycontroller",
+      "all_modIds": [
+        "createfactorycontroller"
+      ],
+      "slug": "createfactorycontroller",
+      "jar": "createfactorycontroller-1.3.0-mc26.4.jar",
+      "sha256": "bd84ba6082a72515c76d2dc08ab648544f21b8ade78a6c51f6bcb74d9d169a4e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createfiltersanywhere",
+      "all_modIds": [
+        "createfiltersanywhere"
+      ],
+      "slug": "createfiltersanywhere",
+      "jar": "createfiltersanywhere-2.8.0-mc26.4.jar",
+      "sha256": "4e0a70de942ea562682679d896bca9808a6bbb08586f9bbce565a934ffa1d270",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createframed",
+      "all_modIds": [
+        "createframed"
+      ],
+      "slug": "createframed",
+      "jar": "createframed-1.8.2-mc26.4.jar",
+      "sha256": "98f07803ce97ff8e6230bceae49d0607918c46ebe58aafb110b21f9d7c481c8b",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createjeicompat",
+      "all_modIds": [
+        "createjeicompat"
+      ],
+      "slug": "createjeicompat",
+      "jar": "createjeicompat-1.0.3-mc26.4.jar",
+      "sha256": "cea0c5c45d4f34d52b06191015f48c90a5725ce2c52f401ff0227c6a0f1bb0d8",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createmechanicalcompanion",
+      "all_modIds": [
+        "createmechanicalcompanion"
+      ],
+      "slug": "createmechanicalcompanion",
+      "jar": "createmechanicalcompanion-1.9-mc26.4.jar",
+      "sha256": "585ca9ed8088cd6656bcc9dc6fedba8390e61128ea0bd118de3d32ed53ac1338",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "createmetallurgy",
+      "all_modIds": [
+        "createmetallurgy"
+      ],
+      "slug": "createmetallurgy",
+      "jar": "createmetallurgy-1.0.3-mc26.4.jar",
+      "sha256": "2282d9499f6f179e6922ff58481524f37cb82fb188443338369e122c571790dd",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "createmetalogistics",
+      "all_modIds": [
+        "createmetalogistics"
+      ],
+      "slug": "createmetalogistics",
+      "jar": "createmetalogistics-0.4.7a-mc26.4.jar",
+      "sha256": "0ec8bfc99683c900ff501196e6413fcee856a511a121fc87e625f4c416c8fd2a",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createnewbeg",
+      "all_modIds": [
+        "createnewbeg"
+      ],
+      "slug": "createnewbeg",
+      "jar": "createnewbeg-0.1.0-mc26.4.jar",
+      "sha256": "d1d5f117880e04488a88a50e0fa8ecbafb3e29d093c6edf7bc5726a21d2e0a2d",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createoplenty",
+      "all_modIds": [
+        "createoplenty"
+      ],
+      "slug": "createoplenty",
+      "jar": "createoplenty-3.0-mc26.4.jar",
+      "sha256": "bac9842b2b8549f91dd80bb5b2e305e4f0646b7fdbf394b1d11da230fae475c1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createoritechcompat",
+      "all_modIds": [
+        "createoritechcompat"
+      ],
+      "slug": "createoritechcompat",
+      "jar": "createoritechcompat-1.0-mc26.4.jar",
+      "sha256": "33c62752782ab2a32a0d0d620b86a77b95f2449d2093b8dc75073ebed80ce407",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createpackage",
+      "all_modIds": [
+        "createpackage"
+      ],
+      "slug": "createpackage",
+      "jar": "createpackage-1.0.0-mc26.4.jar",
+      "sha256": "65eb7c6cd2df34d395bf48caa70ec810b0cf03fbad7fc265070f701887243849",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createphotomovement",
+      "all_modIds": [
+        "createphotomovement"
+      ],
+      "slug": "createphotomovement",
+      "jar": "createphotomovement-0.4.0-mc26.4.jar",
+      "sha256": "ba49600c13bfb01d1bcb937e000c0a80d10e5cb124033b1e2b02251cf5ed3356",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "createpolymer",
+      "all_modIds": [
+        "createpolymer"
+      ],
+      "slug": "createpolymer",
+      "jar": "createpolymer-1.0.3-mc26.4.jar",
+      "sha256": "93a0e8e44a0feb5f64a423c0cebe060f2b1a979a278b6f951c7ef20ce4d56782",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createprism",
+      "all_modIds": [
+        "createprism"
+      ],
+      "slug": "createprism",
+      "jar": "createprism-1.2.2-mc26.4.jar",
+      "sha256": "a70290eaf0d249d9679954859505d93ce84933307ecb4e9dfa50899bc140ae86",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createpropulsion",
+      "all_modIds": [
+        "createpropulsion"
+      ],
+      "slug": "createpropulsion",
+      "jar": "createpropulsion-2.1-mc26.4.jar",
+      "sha256": "d857c8b7043e656b5aebed5486eb3ab9117774d403b593aefa9bb55173d4cfe5",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "createredstonelinkgui",
+      "all_modIds": [
+        "createredstonelinkgui"
+      ],
+      "slug": "createredstonelinkgui",
+      "jar": "createredstonelinkgui-1.9.3-mc26.4.jar",
+      "sha256": "0837030b449215ebbae7edf5171bada4d987e0d104aaf83eb4b6380913929344",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createsolar",
+      "all_modIds": [
+        "createsolar"
+      ],
+      "slug": "createsolar",
+      "jar": "createsolar-1.2.2-mc26.4.jar",
+      "sha256": "470230294ed388e07de04a67b9c30a82a9c0d4a621c45abc1e071348a1d4464e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "createterminal",
+      "all_modIds": [
+        "createterminal"
+      ],
+      "slug": "createterminal",
+      "jar": "createterminal-1.0.4-mc26.4.jar",
+      "sha256": "e6a3a914b24c72e768d1110dba44ecc84686e982754f3cbb4d629b8edae054a3",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "creatingspace",
+      "all_modIds": [
+        "creatingspace"
+      ],
+      "slug": "creatingspace",
+      "jar": "creatingspace-1.7.23-mc26.4.jar",
+      "sha256": "8cdea560fcb689e94ebf0d08dc7a8d069b0353cd9406573161a0f42d5bc2b574",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "crowns",
+      "all_modIds": [
+        "crowns"
+      ],
+      "slug": "crowns",
+      "jar": "crowns-26.4-2.2.5.jar",
+      "sha256": "3dbcf36e516d94ad2ad0c544ce0a9c8b4c4e765f3f1d99bf7184a486196a8573",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "ctl",
+      "all_modIds": [
+        "ctl"
+      ],
+      "slug": "ctl",
+      "jar": "ctl-1.2.0-mc26.4.jar",
+      "sha256": "b4f2bfa745f76781a61cebc983df5ae5b412a30d7bdda21845353735a09c53f1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "dndecor",
+      "all_modIds": [
+        "dndecor"
+      ],
+      "slug": "dndecor",
+      "jar": "dndecor-2.2b-mc26.4.jar",
+      "sha256": "a9499b294f9e5b48f6b211f899df57224e0822f7403441b1517a2aefda94e92c",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "dragnvehicles",
+      "all_modIds": [
+        "dragnvehicles"
+      ],
+      "slug": "dragnvehicles",
+      "jar": "dragnvehicles-26.4.0-1.5.jar",
+      "sha256": "93e6a1d11c619d3b82d5bc68ea532aadf5591f54ceebf3d56b1e51d856db161b",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "dyeable_components_compat",
+      "all_modIds": [
+        "dyeable_components_compat"
+      ],
+      "slug": "dyeable_components_compat",
+      "jar": "dyeable_components_compat-1.0.0-mc26.4.jar",
+      "sha256": "ff78ce3e6ef6b6bf59a4046c5f8f2f8bd2d3c17652bb13ad1763231a33ba2da4",
+      "max_bytecode_major": 0,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "dyeable_ropes",
+      "all_modIds": [
+        "dyeable_ropes"
+      ],
+      "slug": "dyeable_ropes",
+      "jar": "dyeable_ropes-1.2.4.jar",
+      "sha256": "f6e9e2404d62f3be98e1d0efd38fa274f6e603ae8f45ff282c2818be86bdad0e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "electroenergetics",
+      "all_modIds": [
+        "electroenergetics"
+      ],
+      "slug": "electroenergetics",
+      "jar": "electroenergetics-1.2.0-mc26.4.jar",
+      "sha256": "3dc61934ffd431bbaf8451d7e9bf7db1e0ace873725b06c52fd9bc59f82f7dfd",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "elevatorid",
+      "all_modIds": [
+        "elevatorid"
+      ],
+      "slug": "elevatorid",
+      "jar": "elevatorid-neoforge-26.4-1.16.8.jar",
+      "sha256": "72791f9232131d8e1d5ada3d3dd5c375e3f244f6330dbec298cdfe0c436340fe",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "er2create",
+      "all_modIds": [
+        "er2create"
+      ],
+      "slug": "er2create",
+      "jar": "er2create-1.0.4-mc26.4.jar",
+      "sha256": "261c0590ff864a56bacf436b96604a021bbc9cbde9c64cc95372be5401f7bef4",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "fluidic_tanks",
+      "all_modIds": [
+        "fluidic_tanks"
+      ],
+      "slug": "fluidic_tanks",
+      "jar": "fluidic_tanks-1.1.1-mc26.4.jar",
+      "sha256": "6a16c460b06324566f8ff8270c7254f46edc6d4dc9fe8a789a50a0a932489cbc",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "fluidlogistics",
+      "all_modIds": [
+        "fluidlogistics"
+      ],
+      "slug": "fluidlogistics",
+      "jar": "fluidlogistics-1.3.3-mc26.4.jar",
+      "sha256": "9cc7b312ffc036ac6d2239d93101a40adbfcc56fd6b69fdbee248c1bc4f7894e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "formicapi",
+      "all_modIds": [
+        "formicapi"
+      ],
+      "slug": "formicapi",
+      "jar": "formicapi-2.5.1-mc26.4.jar",
+      "sha256": "b4c85e58fdee402a6d3048f41d71fd526467e0722e19711b1a8f65bb0266f454",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "garnished_additions",
+      "all_modIds": [
+        "garnished_additions"
+      ],
+      "slug": "garnished_additions",
+      "jar": "garnished_additions-0.8.8-mc26.4.jar",
+      "sha256": "d195f236d9e2cf927bc31950836e9eebf7e74f3df9a47546e75e41bb1b4d81c7",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "gravestone_sable_compat",
+      "all_modIds": [
+        "gravestone_sable_compat"
+      ],
+      "slug": "gravestone_sable_compat",
+      "jar": "gravestone_sable_compat-1.0.0-mc26.4.jar",
+      "sha256": "3a9895184b85e3a9e40e46561ef9b075dde3ef915c16f956b2dcbe5156ea6008",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "hostilenetworks",
+      "all_modIds": [
+        "hostilenetworks"
+      ],
+      "slug": "hostilenetworks",
+      "jar": "hostileneuralnetworks-26.4-7.1.0.jar",
+      "sha256": "4d05fbe70517e4c100967b122c6ae0f71a2ccb1117308d942bc3ba91f611c962",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "iav",
+      "all_modIds": [
+        "iav",
+        "iavm",
+        "iavn"
+      ],
+      "slug": "iav",
+      "jar": "iav-1.1.11-mc26.4.jar",
+      "sha256": "ffbb7db505aeb8a53493589b95eb0d3b3035109a92d8185cf991c436012db6f4",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "immersive_mechanical",
+      "all_modIds": [
+        "immersive_mechanical"
+      ],
+      "slug": "immersive_mechanical",
+      "jar": "immersive_mechanical-26.4-0.0.0-pre6.jar",
+      "sha256": "401b149f7f7e7c87121b185fe762c079a29121806dc086c9067eae28fc8e658c",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "industrialforegoingsouls",
+      "all_modIds": [
+        "industrialforegoingsouls"
+      ],
+      "slug": "industrialforegoingsouls",
+      "jar": "industrial-foregoing-souls-26.4-1.10.7.jar",
+      "sha256": "7961bd917fbab5b0e9f46ba6b7973bd0a15e672eb420ebd04d8016703ad120ea",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "ironsable",
+      "all_modIds": [
+        "ironsable"
+      ],
+      "slug": "ironsable",
+      "jar": "ironsable-neoforge-26.4-1.3.2.jar",
+      "sha256": "02cb6e880b8d8512084ce3daea06b438148fadd426bb1f5b01b411b242963271",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "kubejs_create",
+      "all_modIds": [
+        "kubejs_create"
+      ],
+      "slug": "kubejs_create",
+      "jar": "kubejs_create-26.4-2101.3.1.jar",
+      "sha256": "6cc36ce0ca802359ecaede3f999e0758b8c7beba07eed3b742410c6ee2e5ff4f",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "kubejs_mekanism",
+      "all_modIds": [
+        "kubejs_mekanism"
+      ],
+      "slug": "kubejs_mekanism",
+      "jar": "kubejs_mekanism-26.4.0-1.7.18.jar",
+      "sha256": "ea67114df86e9f89fd790cbea782f3c6d601f52d9a7c9cbc8b0a82711c43d3eb",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "kubejsable",
+      "all_modIds": [
+        "kubejsable"
+      ],
+      "slug": "kubejsable",
+      "jar": "kubejsable-1.1.0.jar",
+      "sha256": "03a2d6600bb4797dbb84fe5279eee0dcbb60cbda85590f43c0be26d482938ba0",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "lava_generator",
+      "all_modIds": [
+        "lava_generator"
+      ],
+      "slug": "lava_generator",
+      "jar": "lava_generator-1.0.1-mc26.4.jar",
+      "sha256": "c049988665d4b0525524e79ae742f7dfef260c28fd7efdd35327029b0b7690d0",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "linearbearing",
+      "all_modIds": [
+        "linearbearing"
+      ],
+      "slug": "linearbearing",
+      "jar": "linearbearing-1.3.5-mc26.4.jar",
+      "sha256": "b3004f0fc4b9bc744427de3fd2c71686ab8459fcda4002052fe910b8a12eb87e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "linearbearingsfix",
+      "all_modIds": [
+        "linearbearingsfix"
+      ],
+      "slug": "linearbearingsfix",
+      "jar": "linearbearingsfix-1.0.3-mc26.4.jar",
+      "sha256": "78eea977c33ca72485dde1d556420f9e768cb4164aa97bf04b9b0f13946441e6",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "mechanical_botany",
+      "all_modIds": [
+        "mechanical_botany"
+      ],
+      "slug": "mechanical_botany",
+      "jar": "mechanical_botany-1.1.3-mc26.4.jar",
+      "sha256": "09834833ffa7db4c449eef080d8e7ea4b5c8d9ce5366af30cd432ae461847b7c",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "mekanism_ponders",
+      "all_modIds": [
+        "mekanism_ponders"
+      ],
+      "slug": "mekanism_ponders",
+      "jar": "mekanism_ponders-26.4.0-1.0.4.jar",
+      "sha256": "6257a22a1b7611bc4cbbcda2b3cf1e0a12463ecbcb906a39280137c8d8e0b020",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "mekapumps",
+      "all_modIds": [
+        "mekapumps"
+      ],
+      "slug": "mekapumps",
+      "jar": "mekapumps-26.4.0-1.0.2.jar",
+      "sha256": "be5c1a6a6cf1dc0b2cb9b564353e4d75b487127a50330d08fe3d74645b876bc5",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "mekmm",
+      "all_modIds": [
+        "mekmm"
+      ],
+      "slug": "mekmm",
+      "jar": "mekmm-1.4.3-mc26.4.jar",
+      "sha256": "8f436cfdc6486e4bf233970b6631d23ddf7b776d57efbcbedcc59b451c500a81",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "mifa",
+      "all_modIds": [
+        "mifa"
+      ],
+      "slug": "mifa",
+      "jar": "mifa-2.1.0-mc26.4.jar",
+      "sha256": "056e88baceaed32c70fc5ee68e580e5edac997ca6d004eb1997c1f6e4ea1ef64",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "modularbees",
+      "all_modIds": [
+        "modularbees"
+      ],
+      "slug": "modularbees",
+      "jar": "modularbees-26.4-3.4-neoforge.jar",
+      "sha256": "360062795bbe84641c9f6490042c79e8bd29f94b05992c3e7f7582f062b8c34f",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "morepropulsion",
+      "all_modIds": [
+        "morepropulsion"
+      ],
+      "slug": "morepropulsion",
+      "jar": "morepropulsion-neoforge-26.4-1.8.3.jar",
+      "sha256": "2d52e3d4de43df9e30b09652c70cbb5ee934eba0dad051753861a29c16ea44fb",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "mtsofficialpack",
+      "all_modIds": [
+        "mtsofficialpack"
+      ],
+      "slug": "mtsofficialpack",
+      "jar": "mts-official-pack-30-mc26.4.jar",
+      "sha256": "5f859f7d8f828b53280c46834a9f611e53b5c98fe84729ba4cc7c3f68edc6b3b",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "mysticalengineering",
+      "all_modIds": [
+        "mysticalengineering"
+      ],
+      "slug": "mysticalengineering",
+      "jar": "mysticalengineering-1.0.1-mc26.4.jar",
+      "sha256": "f343dfe84022df99f042a99583c4c39dc2ed5cbc0081969aa80bdbccb4ebce01",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "oalgocraft_port_compat",
+      "all_modIds": [
+        "oalgocraft_port_compat"
+      ],
+      "slug": "oalgocraft_port_compat",
+      "jar": "oalgocraft_port_compat-1.0.0-mc26.4.jar",
+      "sha256": "b2374f06342893cee405bba868cd872d3552f02cec4dea9c20db17c180b11b81",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "oamp",
+      "all_modIds": [
+        "oamp"
+      ],
+      "slug": "oamp",
+      "jar": "oamp-4-mc26.4.jar",
+      "sha256": "10881bd2c86c9f93ad14d79998cb43eecb3543920f208d608ce422defc4f8987",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "oritechthings",
+      "all_modIds": [
+        "oritechthings"
+      ],
+      "slug": "oritechthings",
+      "jar": "oritechthings-26.4-0.1.9.jar",
+      "sha256": "4784bfd3362cd172ac8055009247a5f4530bd246b2680666d0a330b5088b0561",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "pantographsandwires",
+      "all_modIds": [
+        "pantographsandwires"
+      ],
+      "slug": "pantographsandwires",
+      "jar": "pantographsandwires-0.2.3-C6-mc26.4.jar",
+      "sha256": "a76441a2e651e3b047fb774f243411af71a76ed0776d2c5d31410c0e3ea52b19",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "polyeng",
+      "all_modIds": [
+        "polyeng"
+      ],
+      "slug": "polyeng",
+      "jar": "polyeng-0.4.1-mc26.4.jar",
+      "sha256": "8ff5204560f045b8f069cb3305c65c2de73162ebf887b7dd9bea949bfb1b0f13",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "powergrid",
+      "all_modIds": [
+        "powergrid"
+      ],
+      "slug": "powergrid",
+      "jar": "powergrid-0.6.2-mc26.4.jar",
+      "sha256": "8ba4982d909c2b63f038939f6e9e312a6aa9b8521905413b87c1e0dffe88866e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified; advisory: native solver fallback -> Java backend",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "quantum_quarry",
+      "all_modIds": [
+        "quantum_quarry"
+      ],
+      "slug": "quantum_quarry",
+      "jar": "quantum_quarry-1.1.0-mc26.4.jar",
+      "sha256": "b4f429165aade69beb5cabf1cf72385b33ba82d80430f1bc76abf7d357b68438",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "ratatouille",
+      "all_modIds": [
+        "ratatouille"
+      ],
+      "slug": "ratatouille",
+      "jar": "ratatouille-1.4.1-mc26.4.jar",
+      "sha256": "ef07f98930ee508ccce620c0e0b10b17fd5e15fb300e0a2988c4c997a1cfe7fe",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "realism",
+      "all_modIds": [
+        "realism"
+      ],
+      "slug": "realism",
+      "jar": "realism-0.7.1-mc26.4.jar",
+      "sha256": "f82d6c823346ce3895bca7773c4520c3c62e435066721a70f636e77621426ab5",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "rechiseledae",
+      "all_modIds": [
+        "rechiseledae"
+      ],
+      "slug": "rechiseledae",
+      "jar": "rechiseledae-26.4-1.0.1.jar",
+      "sha256": "3483b014d5114e15ffb354dbcd53beaf5562586f928096eb172ae1f1432f9922",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "rechiseledcreate",
+      "all_modIds": [
+        "rechiseledcreate"
+      ],
+      "slug": "rechiseledcreate",
+      "jar": "rechiseledcreate-1.1.1-mc26.4.jar",
+      "sha256": "2a38979701819159a86d7670c8e3239673d82f20472d643a0064f5d9d14901a7",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": true
+    },
+    {
+      "modId": "recursiveae2patternprovider",
+      "all_modIds": [
+        "recursiveae2patternprovider"
+      ],
+      "slug": "recursiveae2patternprovider",
+      "jar": "recursiveae2patternprovider-26.4-1.1.3.jar",
+      "sha256": "aef6fd1f33a7fd3ad50ae69fd46ace1fa70f04c811ab71ea6218c9cd25ec6d7a",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "repair",
+      "all_modIds": [
+        "repair"
+      ],
+      "slug": "repair",
+      "jar": "repair-lancerevoviii-pack-1.0-mc26.4.jar",
+      "sha256": "77f13cf93180b9475eee114c887d8a577841098af47ddea598420c3d0e6a54ad",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "rutile",
+      "all_modIds": [
+        "rutile"
+      ],
+      "slug": "rutile",
+      "jar": "rutile-2.1.3-mc26.4.jar",
+      "sha256": "0fd8da10af5616bbcbadbfd7455a82ef54e4f4fbb0448b3e776e6a214f22873f",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "s_a_b",
+      "all_modIds": [
+        "s_a_b"
+      ],
+      "slug": "s_a_b",
+      "jar": "s_a_b-1.4.3-mc26.4.jar",
+      "sha256": "f94c24c28d3dd410f1ff211a853b54fdaff0e70ffb20821ccbab5f7a44e5ac6e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "sable",
+      "all_modIds": [
+        "sable"
+      ],
+      "slug": "sable",
+      "jar": "sable-neoforge-26.4-2.0.7.jar",
+      "sha256": "e4e5d0b23b4f3d5c1ad919a3c86bfe74935d30d569c0f441378ef15e5da8d2d9",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "macro3-profile-b2-vs2-sable-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "sable_weighted",
+      "all_modIds": [
+        "sable_weighted"
+      ],
+      "slug": "sable_weighted",
+      "jar": "sable_weighted-1.0-mc26.4.jar",
+      "sha256": "0fb7d61b223ac21a97d7372083971c7dce611a561aab45c1f10ccaa6b4b8446f",
+      "max_bytecode_major": 0,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "sableiefix",
+      "all_modIds": [
+        "sableiefix"
+      ],
+      "slug": "sableiefix",
+      "jar": "sableiefix-1.0.0-mc26.4.jar",
+      "sha256": "5f90cdfd0d3ff7cce93b65fd2106fafad3a0b6c3d8a5797d7f5204d083bdb321",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "sablejade",
+      "all_modIds": [
+        "sablejade"
+      ],
+      "slug": "sablejade",
+      "jar": "sablejade-1.3.0.jar",
+      "sha256": "060b352bff5102ad4e13fe4dd118c35ef67b136eda53c9525f12a37f414dc425",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "sablephysicscompat",
+      "all_modIds": [
+        "sablephysicscompat"
+      ],
+      "slug": "sablephysicscompat",
+      "jar": "sablephysicscompat-1.3.0-mc26.4.jar",
+      "sha256": "33bccf29b111fa8848326599319f77b8f154d91e06d6435359415b3306e07bba",
+      "max_bytecode_major": 0,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "sablepowerloadercompat",
+      "all_modIds": [
+        "sablepowerloadercompat"
+      ],
+      "slug": "sablepowerloadercompat",
+      "jar": "sablepowerloadercompat-1.0.1.jar",
+      "sha256": "e37e47b7ec29ace19c51307337fd1ffeb8e3f4c43cbcdabf1dccb330e76e2d0b",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "saltyfishairline",
+      "all_modIds": [
+        "saltyfishairline"
+      ],
+      "slug": "saltyfishairline",
+      "jar": "saltyfishvehicle-1.3.5-mc26.4.jar",
+      "sha256": "e1fb79ad9f9eb7f89811e704591579eed54fb8cb7a52899a41e56e71f4b27182",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "shield_generators",
+      "all_modIds": [
+        "shield_generators"
+      ],
+      "slug": "shield_generators",
+      "jar": "shield_generators-1.4.0-mc26.4.jar",
+      "sha256": "49c8caece25fcfb3ced2549bbb2b2648b97a52d5860ddcac064bde735c0c11f7",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "sim_copycats",
+      "all_modIds": [
+        "sim_copycats"
+      ],
+      "slug": "sim_copycats",
+      "jar": "sim_copycats-1.3.2.jar",
+      "sha256": "2fc76f42aba235501fb63d5ccbe314cae3734db556bce83d7eb313603a5be731",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "simplequarries",
+      "all_modIds": [
+        "simplequarries"
+      ],
+      "slug": "simplequarries",
+      "jar": "simplequarries-1.0.4-mc26.4.jar",
+      "sha256": "cbc463d5dd6eb43b6f4bad9420ecf7ea3927fb8185a317ea654d5602eee338e1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "solarpunk",
+      "all_modIds": [
+        "solarpunk"
+      ],
+      "slug": "solarpunk",
+      "jar": "solarpunk-2.2.1-mc26.4.jar",
+      "sha256": "14260b73c76c1c8a06a33ddc319d81ac0a1d7f3ed33c75c9e6060ac03313ed3d",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "sophisticatedstoragecreateintegration",
+      "all_modIds": [
+        "sophisticatedstoragecreateintegration"
+      ],
+      "slug": "sophisticatedstoragecreateintegration",
+      "jar": "sophisticatedstoragecreateintegration-26.4-0.1.17.jar",
+      "sha256": "fe5c25139bdf65e73e6e27beafd7336df349fe8680ba4701be727041cadf209e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "soulplied_energistics",
+      "all_modIds": [
+        "soulplied_energistics"
+      ],
+      "slug": "soulplied_energistics",
+      "jar": "soulplied_energistics-26.4-1.0.3.jar",
+      "sha256": "9fe7e6d3c299a4b0450c500627589080e6eff392b12b36df5abf61c882cfc415",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "steampowered",
+      "all_modIds": [
+        "steampowered"
+      ],
+      "slug": "steampowered",
+      "jar": "steampowered-3.2.1-mc26.4.jar",
+      "sha256": "6b81f79c1b904006575eb77383db95eb49999bb8367f69fac4be48fd8f93331e",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "struts",
+      "all_modIds": [
+        "struts"
+      ],
+      "slug": "struts",
+      "jar": "struts-1.3.1-mc26.4.jar",
+      "sha256": "10134e9a05929ff9ffafbd2278740a4ba9e56741f8f619eeb0292d980c732ebb",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "tfmg",
+      "all_modIds": [
+        "tfmg"
+      ],
+      "slug": "tfmg",
+      "jar": "tfmg-1.3.3a-community-mc26.4.jar",
+      "sha256": "9f7371081c4fbdd9257da15379c3ac01678cd711adc9148369572523701cbdc6",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "tracksta",
+      "all_modIds": [
+        "tracksta"
+      ],
+      "slug": "tracksta",
+      "jar": "tracksta-1.1.3-mc26.4.jar",
+      "sha256": "c8f6f21a2b8c3a7c29a39bc63834f306b55daf3eec817b0ad62c3f56afceedb1",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    },
+    {
+      "modId": "trainutilities",
+      "all_modIds": [
+        "trainutilities"
+      ],
+      "slug": "trainutilities",
+      "jar": "trainutilities-4.0.0-beta.2-mc26.4.jar",
+      "sha256": "57b677e95c45009ded5a573994884b5d3eda037da51b1e78686b3ae839c40633",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": false
+    },
+    {
+      "modId": "turbines",
+      "all_modIds": [
+        "turbines"
+      ],
+      "slug": "turbines",
+      "jar": "turbines-neoforge-26.4-1.3.233.jar",
+      "sha256": "c574b0c85569d973d9f11dd5820781234166d212c01e95019804c9cf35ec5783",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "auweschveb",
+      "all_modIds": [
+        "auweschveb",
+        "auweschvebh",
+        "auweschvebm",
+        "auweschvebx"
+      ],
+      "slug": "auweschveb",
+      "jar": "veb-aws-1.1.11-mc26.4.jar",
+      "sha256": "99271f080210a343a1850b8be1f15e67d6301478c41baa9b9c0eb0ee4babd9c8",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "vintage",
+      "all_modIds": [
+        "vintage"
+      ],
+      "slug": "vintage",
+      "jar": "vintage-1.6.5-mc26.4.jar",
+      "sha256": "8fbb7ff6f777a03e3fdb23361e5038ade0d4bfd1067bc76802fc164731d3576c",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro1-non-aero",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": true,
+      "round3_updated": true
+    },
+    {
+      "modId": "waystonessable",
+      "all_modIds": [
+        "waystonessable"
+      ],
+      "slug": "waystonessable",
+      "jar": "waystonessable-2.0.0-SNAPSHOT.jar",
+      "sha256": "ff82af95f6739eba170f95777b8c0962ecbab07594982027faa60701682b01ba",
+      "max_bytecode_major": 69,
+      "gates_passed": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "profiles": [
+        "lan-coop-2pc-r4",
+        "macro2-aero-no-vs2",
+        "profile-a-full-r2",
+        "profile-a-full-r3",
+        "profile-b2-full-vs2"
+      ],
+      "batch": "round3-deep-perfection",
+      "timestamp": "2026-12-26T10:14:06.041931+00:00",
+      "notes": "4-gate + Profile A-FULL (766 mods) + Profile B2-FULL (VS2+Sable v8+Aero) + Dual-GPU Vulkan mip=2 (RTX 5080 + RTX 3070) + 2-PC LAN Co-op r4 + oalgo_qa_probe v2 Round 3 certified",
+      "round2_updated": false,
+      "round3_updated": false
+    }
+  ]
+}

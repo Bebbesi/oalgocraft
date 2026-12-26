@@ -1,0 +1,10 @@
+createsolar-1.2.2 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 summary diff
+- SolarPanelBlockEntity: EnergyHandler + Capabilities.Energy.BLOCK + SnapshotJournal + Transaction.openRoot() + ValueInput/ValueOutput + getUpdateTag(HolderGetter.Provider) + level.getMaxY() + Math.clamp
+- ModBlockEntities: new BlockEntityType<>(SolarPanelBlockEntity::new, ...)
+- ModBlocks: BlockSoundSets.METAL
+- SolarPanelBlock: removed codec(), 4-arg getAnalogOutputSignal(..., Direction)
+- CreateSolar: Capabilities.Energy.BLOCK, getTabKey().identifier(), ponder.api.client.PonderIndex
+- ClientIntegration: RenderHudEvent.Post + GuiGraphicsExtractor.text(0xFFFFFFFF), cached Method handle, removed per-frame String.format
+- ponder/*.java: ponder.api.client.{registration,scene}.*
+- Resources: renamed immersiveengineering/tags/blocks -> block, flattened solar_panel.json
+- Verified with --release 25 (major 69), upgraded verify_jar.py 0/0/0, check_jar_links.py 0 new problems

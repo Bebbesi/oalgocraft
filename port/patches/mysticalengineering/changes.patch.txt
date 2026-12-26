@@ -1,0 +1,4 @@
+--- mysticalengineering 21.1.1-1.0.1-neoforge -> 1.0.1-mc26.4
+- data/mysticalengineering/recipe/*.json (134 files): flat string input/soil, results[0].basePredicate.item -> results[0].id
+- MysticalEngineering.java: stripped 1.21 GatherDataEvent datagen hooks
+- pack.mcmeta & neoforge.mods.toml: MC 26.4 / NF 26.4.0.32-beta / Java 25

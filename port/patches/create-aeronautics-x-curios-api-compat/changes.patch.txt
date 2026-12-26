@@ -1,0 +1,18 @@
+Port create-aeronautics-x-curios-api-compat 2.4 to MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Curios 26.4 / Aeronautics 1.3.2 / Simulated 1.3.2 / Java 25 / Vulkan + SDL3:
+
+- AeronauticsCuriosCompat.java: drop ModDataGenerators listener; BuiltInRegistries.ITEM.get -> getValue (Items.AIR guard); CurioChangeEvent -> CurioChangeEvent.Item.
+- client/AeronauticsCuriosCompatClient.java: drop bus= from @EventBusSubscriber; BuiltInRegistries.ITEM.getValue; CuriosRendererRegistry.register -> ICurioRenderer.register.
+- client/AviatorsGogglesCurioRenderer.java: port to ICurioRenderer MC 26.4 SubmitNodeCollector + HumanoidRenderState + ModelLayers.PLAYER_ARMOR.head() + RenderTypes.armorCutoutNoCull("aeronautics:textures/entity/equipment/humanoid/aviators_goggles.png") + ModelPart.loadPose(storePose()).
+- client/LinkedTypewriterTooltip.java: inline titamlib tooltip helpers (no titamlib dep); TypedEntityData<BlockEntityType<?>>; CompoundTag optional APIs; InputConstants.Type.KEYBOARD.
+- datagen/: removed unused CuriosDataProvider.java and ModDataGenerators.java.
+- event/ServerEvents.java: drop bus= from @EventBusSubscriber; level().isClientSide().
+- event/client/ClientKeyInputHandler.java: remove org.lwjgl.glfw.GLFW; check MONITORED_KEYS via InputConstants.isKeyDown(int); ClientPacketDistributor.sendToServer.
+- registry/ModKeyBindings.java: remove GLFW; KeyMapping.Category.register(aeronautics_curios_compat:main); InputConstants.Type.KEYBOARD / KEY_Y.
+- resources/assets/aeronautics_curios_compat/lang/en_us.json: add key.category.aeronautics_curios_compat.main.
+- util/DummyLevel.java: level().isClientSide().
+- util/LinkedTypewriterBlockEntityUtils.java: TypedEntityData + TagValueInput.create(ProblemReporter.DISCARDING, ...).
+- network/CuriosBindKeyPacket.java: isWithinBlockInteractionRange; TypedEntityData.of(beType, tag); CompoundTag.getListOrEmpty/getCompound/getIntOr.
+- network/RemoteTypewriterKeyInteractionPacket.java: TypedEntityData; serverPlayer.level().getServer().
+- network/RemoteUsePacket.java: player.sendOverlayMessage(...).
+- mixin/MixinLinkedTypewriterBlockEntity.java: TypedEntityData + UUIDUtil.CODEC + optional CompoundTag getters; acc$isClientSide retargeted to INVOKE Level;isClientSide()Z.
+- mixin/MixinLinkedTypewriterItemBindHandler.java: remove GLFW; InputConstants.PRESS / KEY_ESCAPE; KeyEvent; ClientPacketDistributor.sendToServer; sendOverlayMessage.

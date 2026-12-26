@@ -1,0 +1,236 @@
+--- a/java\com\supermartijn642\rechiseled\ae\RechiseledAE.java
++++ b/java\com\supermartijn642\rechiseled\ae\RechiseledAE.java
+@@ -77,7 +77,7 @@
+         });
+         handler.registerBlockEntityType("chiseling_pattern_encoder_entity", () -> BaseBlockEntityType.create(ChiselingPatternEncoderBlockEntity::new, chiseling_pattern_encoder));
+         handler.registerMenuType("chiseling_pattern_encoder", ChiselingPatternEncoderContainer.TYPE);
+-        ChiselingPatternDataGenerators.register();
++        // Datagen excluded in MC 26.4 build
+ 
+         // Register data providers for generating all the json files
+         REGISTRATION.registerDataProviders();
+--- a/java\com\supermartijn642\rechiseled\ae\RechiseledAEBlocks.java
++++ b/java\com\supermartijn642\rechiseled\ae\RechiseledAEBlocks.java
+@@ -7,7 +7,7 @@
+ import com.supermartijn642.rechiseled.api.blocks.RechiseledBlockType;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.level.block.Blocks;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.material.MapColor;
+ 
+ import java.util.function.Consumer;
+@@ -19,7 +19,7 @@
+ public class RechiseledAEBlocks {
+ 
+     // Certus quartz block
+-    private static final Consumer<BlockProperties> CERTUS_QUARTZ_BLOCK_BLOCK_PROPERTIES = p -> p.sound(SoundType.STONE).mapColor(MapColor.COLOR_CYAN).destroyTime(3).explosionResistance(5).requiresCorrectTool();
++    private static final Consumer<BlockProperties> CERTUS_QUARTZ_BLOCK_BLOCK_PROPERTIES = p -> p.sound(BlockSoundSets.STONE).mapColor(MapColor.COLOR_CYAN).destroyTime(3).explosionResistance(5).requiresCorrectTool();
+     private static final Consumer<RechiseledBlockBuilder> CERTUS_QUARTZ_BLOCK_CONFIGURER = b -> b.properties(CERTUS_QUARTZ_BLOCK_BLOCK_PROPERTIES).miningTagsFrom(() -> Blocks.QUARTZ_BLOCK).recipe(RechiseledAERecipes.CERTUS_QUARTZ_BLOCK).blockTag(BlockTags.BLOCKS_MOTION_NO_LEAVES.location()).itemAndBlockTag(RechiseledAE.identifier("certus_quartz_block")).withStairs(s -> s.itemAndBlockTag(RechiseledAE.identifier("certus_quartz_block_stairs"))).withSlabs(s -> s.itemAndBlockTag(RechiseledAE.identifier("certus_quartz_block_slabs")));
+     public static final RechiseledBlockType CERTUS_QUARTZ_BLOCK_BRICK_BORDERED = create("certus_quartz_block_brick_bordered", "Brick Bordered Certus Quartz Block").configure(CERTUS_QUARTZ_BLOCK_CONFIGURER).build();
+     public static final RechiseledBlockType CERTUS_QUARTZ_BLOCK_BRICKS = create("certus_quartz_block_bricks", "Certus Quartz Bricks").configure(CERTUS_QUARTZ_BLOCK_CONFIGURER).regularVariant(() -> AEBlocks.QUARTZ_BRICKS.block(), () -> AEBlocks.QUARTZ_BRICK_STAIRS.block(), () -> AEBlocks.QUARTZ_BRICK_SLAB.block()).build();
+@@ -42,7 +42,7 @@
+     public static final RechiseledBlockType CERTUS_QUARTZ_BLOCK_STRIPES = create("certus_quartz_block_stripes", "Certus Quartz Block Stripes").configure(CERTUS_QUARTZ_BLOCK_CONFIGURER).build();
+     public static final RechiseledBlockType CERTUS_QUARTZ_BLOCK_TILES = create("certus_quartz_block_tiles", "Certus Quartz Tiles").configure(CERTUS_QUARTZ_BLOCK_CONFIGURER).build();
+     // Fluix block
+-    private static final Consumer<BlockProperties> FLUIX_BLOCK_BLOCK_PROPERTIES = p -> p.sound(SoundType.STONE).mapColor(MapColor.COLOR_PURPLE).destroyTime(3).explosionResistance(5).requiresCorrectTool();
++    private static final Consumer<BlockProperties> FLUIX_BLOCK_BLOCK_PROPERTIES = p -> p.sound(BlockSoundSets.STONE).mapColor(MapColor.COLOR_PURPLE).destroyTime(3).explosionResistance(5).requiresCorrectTool();
+     private static final Consumer<RechiseledBlockBuilder> FLUIX_BLOCK_CONFIGURER = b -> b.properties(FLUIX_BLOCK_BLOCK_PROPERTIES).miningTagsFrom(() -> Blocks.QUARTZ_BLOCK).recipe(RechiseledAERecipes.FLUIX_BLOCK).blockTag(BlockTags.BLOCKS_MOTION_NO_LEAVES.location()).itemAndBlockTag(RechiseledAE.identifier("fluix_block")).withStairs(s -> s.itemAndBlockTag(RechiseledAE.identifier("fluix_block_stairs"))).withSlabs(s -> s.itemAndBlockTag(RechiseledAE.identifier("fluix_block_slabs")));
+     public static final RechiseledBlockType FLUIX_BLOCK_BRICKS = create("fluix_block_bricks", "Fluix Bricks").configure(FLUIX_BLOCK_CONFIGURER).build();
+     public static final RechiseledBlockType FLUIX_BLOCK_CHECKERBOARD = create("fluix_block_checkerboard", "Checkerboard Fluix Block").configure(FLUIX_BLOCK_CONFIGURER).noConnectingVariant().build();
+@@ -65,7 +65,7 @@
+     public static final RechiseledBlockType FLUIX_BLOCK_SMOOTH = create("fluix_block_smooth", "Smooth Fluix Block").configure(FLUIX_BLOCK_CONFIGURER).noConnectingVariant().build();
+     public static final RechiseledBlockType FLUIX_BLOCK_SWIRLING = create("fluix_block_swirling", "Swirling Fluix Block").configure(FLUIX_BLOCK_CONFIGURER).noConnectingVariant().build();
+     // Sky stone block
+-    private static final Consumer<BlockProperties> SKY_STONE_BLOCK_BLOCK_PROPERTIES = p -> p.sound(SoundType.STONE).mapColor(MapColor.COLOR_BLACK).destroyTime(5).explosionResistance(150).requiresCorrectTool();
++    private static final Consumer<BlockProperties> SKY_STONE_BLOCK_BLOCK_PROPERTIES = p -> p.sound(BlockSoundSets.STONE).mapColor(MapColor.COLOR_BLACK).destroyTime(5).explosionResistance(150).requiresCorrectTool();
+     private static final Consumer<RechiseledBlockBuilder> SKY_STONE_BLOCK_CONFIGURER = b -> b.properties(SKY_STONE_BLOCK_BLOCK_PROPERTIES).blockTag(BlockTags.MINEABLE_WITH_PICKAXE.location()).blockTag(BlockTags.NEEDS_IRON_TOOL.location()).recipe(RechiseledAERecipes.SKY_STONE_BLOCK).blockTag(BlockTags.BLOCKS_MOTION_NO_LEAVES.location()).itemAndBlockTag(RechiseledAE.identifier("sky_stone_block")).withStairs(s -> s.itemAndBlockTag(RechiseledAE.identifier("sky_stone_block_stairs"))).withSlabs(s -> s.itemAndBlockTag(RechiseledAE.identifier("sky_stone_block_slabs")));
+     public static final RechiseledBlockType SKY_STONE_BLOCK_BORDERED = create("sky_stone_block_bordered", "Bordered Sky Stone Block").configure(SKY_STONE_BLOCK_CONFIGURER).build();
+     public static final RechiseledBlockType SKY_STONE_BLOCK_BORDERED_DIAGONAL_BRICKS = create("sky_stone_block_bordered_diagonal_bricks", "Bordered Diagonal Sky Stone Bricks").configure(SKY_STONE_BLOCK_CONFIGURER).build();
+--- a/java\com\supermartijn642\rechiseled\ae\RechiseledAEClient.java
++++ b/java\com\supermartijn642\rechiseled\ae\RechiseledAEClient.java
+@@ -1,38 +1,22 @@
+ package com.supermartijn642.rechiseled.ae;
+ 
+-import appeng.crafting.pattern.EncodedPatternItem;
+ import com.supermartijn642.core.gui.WidgetContainerScreen;
+ import com.supermartijn642.core.registry.ClientRegistrationHandler;
+ import com.supermartijn642.rechiseled.ae.chiseling_pattern.ChiselingPatternEncoderItemModel;
+ import com.supermartijn642.rechiseled.ae.chiseling_pattern.ChiselingPatternEncoderRenderer;
+ import com.supermartijn642.rechiseled.ae.chiseling_pattern.screen.ChiselingPatternEncoderContainer;
+ import com.supermartijn642.rechiseled.ae.chiseling_pattern.screen.ChiselingPatternEncoderScreen;
+-import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
+-import net.minecraft.world.inventory.Slot;
+-import net.minecraft.world.item.ItemStack;
+-import org.jetbrains.annotations.Nullable;
+ 
+ /**
+  * Created 16/02/2026 by SuperMartijn642
+  */
+ public class RechiseledAEClient {
+ 
+-    public static void initialize(){
++    public static void initialize() {
+         ClientRegistrationHandler handler = ClientRegistrationHandler.get(RechiseledAE.MODID);
+         handler.registerCustomBlockEntityRenderer(() -> RechiseledAE.chiseling_pattern_encoder_entity, ChiselingPatternEncoderRenderer::new);
+-        handler.registerContainerScreen(ChiselingPatternEncoderContainer.TYPE, container -> new WidgetContainerScreen<>(new ChiselingPatternEncoderScreen(), container, false) {
+-            @Override
+-            protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, @Nullable String count){
+-                // For encoded pattern slot, override the displayed item
+-                if(slot == this.container.encodedPatternSlot && stack.getItem() instanceof EncodedPatternItem<?> pattern){
+-                    ItemStack output = pattern.getOutput(stack);
+-                    if(!output.isEmpty() && output != stack)
+-                        stack = output;
+-                }
+-                super.renderSlotContents(graphics, stack, slot, count);
+-            }
+-        });
+-        handler.registerItemModelOverwrite(() -> RechiseledAE.chiseling_pattern_encoder.asItem(), m -> m instanceof CuboidItemModelWrapper ? new ChiselingPatternEncoderItemModel((CuboidItemModelWrapper)m) : m);
++        handler.registerContainerScreen(ChiselingPatternEncoderContainer.TYPE, container -> new WidgetContainerScreen<>(new ChiselingPatternEncoderScreen(), container, false));
++        handler.registerItemModelOverwrite(() -> RechiseledAE.chiseling_pattern_encoder.asItem(), m -> m instanceof CuboidItemModelWrapper ? new ChiselingPatternEncoderItemModel((CuboidItemModelWrapper) m) : m);
+     }
+ }
+--- a/java\com\supermartijn642\rechiseled\ae\chiseling_pattern\ChiselingPatternEncoderBlock.java
++++ b/java\com\supermartijn642\rechiseled\ae\chiseling_pattern\ChiselingPatternEncoderBlock.java
+@@ -13,7 +13,7 @@
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+@@ -44,7 +44,7 @@
+                 .requiresCorrectTool()
+                 .destroyTime(4)
+                 .explosionResistance(6)
+-                .sound(SoundType.METAL)
++                .sound(BlockSoundSets.METAL)
+                 .lightLevel(state -> state.getValue(ON) ? 7 : 0)
+         );
+         this.registerDefaultState(this.defaultBlockState().setValue(ON, false));
+--- a/resources\pack.mcmeta
++++ b/resources\pack.mcmeta
+@@ -0,0 +1,8 @@
++{
++  "pack": {
++    "description": "Rechiseled: AE2 resources",
++    "pack_format": 104,
++    "min_format": 84,
++    "max_format": 129
++  }
++}
+--- a/resources\META-INF\neoforge.mods.toml
++++ b/resources\META-INF\neoforge.mods.toml
+@@ -1,72 +1,52 @@
+-# The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
+-modLoader = "javafml" #mandatory
+-# A version range to match for said mod loader - for regular FML @Mod it will be the forge version
+-loaderVersion = "${javafml_dependency}" #mandatory
+-# The license for your mod
+-license = "${mod_license}" #mandatory
+-# A URL to refer people to when problems occur with this mod
+-issueTrackerURL = "${mod_issues}" #optional
+-# A list of mods - how many allowed here is determined by the individual mod loader
+-[[mods]] #mandatory
+-# The modid of the mod
+-modId = "${mod_id}" #mandatory
+-# The version number of the mod
+-version = "${mod_version}" #mandatory
+-# A display name for the mod
+-displayName = "${mod_name}" #mandatory
+-# A URL to query for updates for this mod. See the JSON update specification <here>
+-#updateJSONURL="" #optional
+-# A URL for the "homepage" for this mod, displayed in the mod UI
+-displayURL = "${mod_page}" #optional
+-# A file name (in the root of the mod JAR) containing a logo for display
+-iconFile = "${mod_id}.png" #optional
+-# A text field displayed in the mod UI
+-#credits="" #optional
+-# A text field displayed in the mod UI
+-authors = "SuperMartijn642" #optional
+-# The description text for the mod (multi line!) (#mandatory)
+-description = '''${mod_description}'''
+-[[accessTransformers]]
+-file = "META-INF/accesstransformer.cfg"
+-[[mixins]]
+-config = "${mod_id}.mixins.json"
+-# A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
+-[[dependencies.${ mod_id }]] #optional
+-# the modid of the dependency
+-modId = "neoforge" #mandatory
+-# Does this dependency have to exist - if not, ordering below must be specified
+-type = "required" #mandatory
+-# The version range of the dependency
+-versionRange = "${neoforge_dependency}" #mandatory
+-# An ordering relationship for the dependency - BEFORE or AFTER required if the relationship is not mandatory
++modLoader = "javafml"
++loaderVersion = "[13,)"
++license = "All rights reserved"
++
++[[mods]]
++modId = "rechiseledae"
++version = "${mod_version}"
++displayName = "Rechiseled: Applied Energistics 2"
++authors = "SuperMartijn642"
++description = '''Rechiseled: Applied Energistics adds new decorative variants of blocks in Applied Energistics 2!'''
++
++[[dependencies.rechiseledae]]
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4.0-beta,)"
+ ordering = "NONE"
+-# Side this dependency is applied on - BOTH, CLIENT or SERVER
+ side = "BOTH"
+-# Here's another dependency
+-[[dependencies.${ mod_id }]]
++
++[[dependencies.rechiseledae]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "${minecraft_dependency}"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+-# Add a dependency on SuperMartijn642's Core Lib
+-[[dependencies.${ mod_id }]]
++
++[[dependencies.rechiseledae]]
+ modId = "supermartijn642corelib"
+ type = "required"
+-versionRange = "${core_library_dependency}"
+-ordering = "NONE"
++versionRange = "[1.1.25,)"
++ordering = "AFTER"
+ side = "BOTH"
+-# Add a dependency on Rechiseled
+-[[dependencies.${ mod_id }]]
++
++[[dependencies.rechiseledae]]
++modId = "supermartijn642configlib"
++type = "required"
++versionRange = "[1.1.8,)"
++ordering = "AFTER"
++side = "BOTH"
++
++[[dependencies.rechiseledae]]
+ modId = "rechiseled"
+ type = "required"
+-versionRange = "${rechiseled_dependency}"
+-ordering = "NONE"
++versionRange = "[1.2.6,)"
++ordering = "AFTER"
+ side = "BOTH"
+-# Add a dependency on Applied Energistics 2
+-[[dependencies.${ mod_id }]]
++
++[[dependencies.rechiseledae]]
+ modId = "ae2"
+ type = "required"
+-versionRange = "${applied_energistics_dependency}"
+-ordering = "NONE"
++versionRange = "[26.4,)"
++ordering = "AFTER"
+ side = "BOTH"

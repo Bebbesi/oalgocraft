@@ -1,0 +1,59 @@
+--- a/ModItems.java
++++ b/ModItems.java
+@@ -1,7 +1,6 @@
+ package com.kousuke1902.create_ae2recipes.registry;
+ 
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.Item.Properties;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredItem;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+@@ -9,32 +8,22 @@
+ 
+ public class ModItems {
+    public static final Items ITEMS = DeferredRegister.createItems("create_ae2recipes");
+-   public static final DeferredItem<Item> INCOMPLETE_CALCULATION_PROCESSOR = ITEMS.register(
+-      "incomplete_calculation_processor", () -> new Item(new Properties())
+-   );
+-   public static final DeferredItem<Item> INCOMPLETE_ENGINEERING_PROCESSOR = ITEMS.register(
+-      "incomplete_engineering_processor", () -> new Item(new Properties())
+-   );
+-   public static final DeferredItem<Item> INCOMPLETE_LOGIC_PROCESSOR = ITEMS.register("incomplete_logic_processor", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_BASIC_CARD = ITEMS.register("incomplete_basic_card", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_ADVANCED_CARD = ITEMS.register("incomplete_advanced_card", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_1k = ITEMS.register("incomplete_cell_component_1k", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_4k = ITEMS.register("incomplete_cell_component_4k", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_16k = ITEMS.register("incomplete_cell_component_16k", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_64k = ITEMS.register("incomplete_cell_component_64k", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_256k = ITEMS.register("incomplete_cell_component_256k", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_SPATIAL_CELL_COMPONENT_2 = ITEMS.register(
+-      "incomplete_spatial_cell_component_2", () -> new Item(new Properties())
+-   );
+-   public static final DeferredItem<Item> INCOMPLETE_SPATIAL_CELL_COMPONENT_16 = ITEMS.register(
+-      "incomplete_spatial_cell_component_16", () -> new Item(new Properties())
+-   );
+-   public static final DeferredItem<Item> INCOMPLETE_SPATIAL_CELL_COMPONENT_128 = ITEMS.register(
+-      "incomplete_spatial_cell_component_128", () -> new Item(new Properties())
+-   );
+-   public static final DeferredItem<Item> INCOMPLETE_ITEM_CELL_HOUSING = ITEMS.register("incomplete_item_cell_housing", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_FLUID_CELL_HOUSING = ITEMS.register("incomplete_fluid_cell_housing", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> INCOMPLETE_BLANK_PATTERN = ITEMS.register("incomplete_blank_pattern", () -> new Item(new Properties()));
++   public static final DeferredItem<Item> INCOMPLETE_CALCULATION_PROCESSOR = ITEMS.registerSimpleItem("incomplete_calculation_processor");
++   public static final DeferredItem<Item> INCOMPLETE_ENGINEERING_PROCESSOR = ITEMS.registerSimpleItem("incomplete_engineering_processor");
++   public static final DeferredItem<Item> INCOMPLETE_LOGIC_PROCESSOR = ITEMS.registerSimpleItem("incomplete_logic_processor");
++   public static final DeferredItem<Item> INCOMPLETE_BASIC_CARD = ITEMS.registerSimpleItem("incomplete_basic_card");
++   public static final DeferredItem<Item> INCOMPLETE_ADVANCED_CARD = ITEMS.registerSimpleItem("incomplete_advanced_card");
++   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_1k = ITEMS.registerSimpleItem("incomplete_cell_component_1k");
++   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_4k = ITEMS.registerSimpleItem("incomplete_cell_component_4k");
++   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_16k = ITEMS.registerSimpleItem("incomplete_cell_component_16k");
++   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_64k = ITEMS.registerSimpleItem("incomplete_cell_component_64k");
++   public static final DeferredItem<Item> INCOMPLETE_CELL_COMPONENT_256k = ITEMS.registerSimpleItem("incomplete_cell_component_256k");
++   public static final DeferredItem<Item> INCOMPLETE_SPATIAL_CELL_COMPONENT_2 = ITEMS.registerSimpleItem("incomplete_spatial_cell_component_2");
++   public static final DeferredItem<Item> INCOMPLETE_SPATIAL_CELL_COMPONENT_16 = ITEMS.registerSimpleItem("incomplete_spatial_cell_component_16");
++   public static final DeferredItem<Item> INCOMPLETE_SPATIAL_CELL_COMPONENT_128 = ITEMS.registerSimpleItem("incomplete_spatial_cell_component_128");
++   public static final DeferredItem<Item> INCOMPLETE_ITEM_CELL_HOUSING = ITEMS.registerSimpleItem("incomplete_item_cell_housing");
++   public static final DeferredItem<Item> INCOMPLETE_FLUID_CELL_HOUSING = ITEMS.registerSimpleItem("incomplete_fluid_cell_housing");
++   public static final DeferredItem<Item> INCOMPLETE_BLANK_PATTERN = ITEMS.registerSimpleItem("incomplete_blank_pattern");
+ 
+    public static void register(IEventBus eventBus) {
+       ITEMS.register(eventBus);

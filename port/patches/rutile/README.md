@@ -1,0 +1,13 @@
+# rutile (Tier-0) (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25)
+- Source: `sources/rutile/repo` (`rutile-1.21.1-2.1.3.jar`, `The-Metallurgists/Rutile` 1.21.1)
+- Output: `out/jars/rutile-2.1.3-mc26.4.jar` (66 classes, max_major=69, 0 errors, 0 warnings, 0 link problems)
+- Unblocks `chemica` (standalone JAR — strip stale embedded `rutile-1.21.1-2.1.3.jar` from `chemica` when porting!).
+- Changes:
+  - Wired `Registrate-MC26.4-1.6.0+nknown.jar` (`toolchain/nested_libs/`), `Create-Suite-26.4.jar`, `JEI-Suite-26.4.jar`.
+  - Expanded all Lombok annotations (`@Getter`/`@Setter`/`@Accessors`/`@RequiredArgsConstructor`) to explicit pure Java 25 methods (zero Lombok dep).
+  - Updated Catnip packages (`net.createmod.catnip.api.*`), `ResourceLocation` -> `Identifier`, `ModConfig.Type` -> `LOCAL`/`SYNCED`, `Mth.clamp` -> `Math.clamp`, `FMLEnvironment.getDist()` / `isProduction()`.
+  - Migrated `AbstractReloadManager` to `SimpleJsonResourceReloadListener<JsonElement>(ExtraCodecs.JSON, FileToIdConverter.json(...))` and `AddServerReloadListenersEvent`.
+  - Migrated `CompositionHandler` to Transfer API (`Capabilities.Fluid.ITEM` + `ItemAccess.forStack` empty guard).
+  - Rewrote `ElementIngredientRenderer` cleanly on `GuiGraphicsExtractor` (zero OpenGL/RenderSystem, `0xFF` ARGB alpha). Updated `GuiTexture` to `GuiPipeline.TEXTURED` and JEI 32.4 signatures.
+  - Dropped stale SRG `accesstransformer.cfg`, datagen-only providers, `compat/kubejs/` (1.21 `KubeResourceLocation`), and obsolete `AbstractRegistrateAccessor`/`FluidHelperMixin`.
+  - Updated `pack.mcmeta`, `neoforge.mods.toml`, and `rutile.mixins.json` (`JAVA_25`).

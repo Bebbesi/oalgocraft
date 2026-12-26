@@ -1,0 +1,43 @@
+create-mobile-packages (create_mobile_packages) 0.7.8-mc26.4 — Key Port Changes
+================================================================================
+- Embedded META-INF/jarjar/create_factory_abstractions-1.4.8-mc26.4.jar (ZIP_STORED) + metadata.json
+- META-INF/neoforge.mods.toml: resolved modId/version/displayName, optional jei/curios/jade deps
+- pack.mcmeta: min_format=[104,0], max_format=[129,0]
+- create_mobile_packages.mixins.json: JAVA_25, no refmap; LogisticsNetworkMixin updated for write(HolderLookup.Provider), Optional NBT, string UUIDs
+- Dropped compat/emi/; replaced compat/fluidlogistics/{CFLBridge,CFLClientBridge} with clean no-op stubs (added FluidKey record)
+- blocks/bee_port/BeePortBlock.java: DirectionProperty -> EnumProperty<Direction>, onRemove -> affectNeighborsAfterRemoval
+- blocks/bee_port/BeePortBlockEntity.java: Transfer API + Transaction.openRoot(), Tag null-check for RoboBeeItem
+- blocks/bee_port/BeePortScreen.java: GuiPipeline.TEXTURED, 0xFF alpha text
+- blocks/bee_port/DronePortTracker.java: SavedDataType + CompoundTag.CODEC
+- blocks/bee_port/Toggle{BeeReturn,Filter}ModePacket.java: Vec3.atCenterOf(portPos)
+- CMPHelper.java: getDoubleOr
+- CommonEvents.java: GameProfile.name()
+- CreateMobilePackagesClient.java + index/CMPEntities.java: Registrate .renderer(() -> DroneEntityRenderer::new)
+- compat/Mods.java: net.createmod.catnip.api.registry.RegisteredObjectsHelper
+- compat/jei/DroneControllerTransferHandler.java: CreateItemStackHandler, Slot.Section.INPUT, JEI output slot view, CFLBridge.setCraftingData(ingredientStack, ...)
+- entities/RoboBeeEntity.java: canBeCollidedWith(Entity)
+- entities/robo_entity/RoboEntity.java: hurtServer, ValueInput/ValueOutput, Prediction.SERVER_ONLY
+- entities/models/RoboBeeModel.java: EntityModel<LivingEntityRenderState>
+- index/CMPCommands.java: Permissions.COMMANDS_GAMEMASTER
+- index/CMPDataComponents.java: removed ApiStatus
+- index/CMPGuiTextures.java: BindableTexture.getId(), GuiPipeline.TEXTURED
+- index/CMPIcons.java: GuiPipeline.TEXTURED
+- index/CMPKeys.java: InputConstants.isKeyDown(int) (zero GLFW)
+- index/CMPPackets.java: CatnipPacketRegistry(MODID, "1")
+- InputEvents.java + network_settings/NetworkSettingsHelper.java: Minecraft.getInstance().gui.setScreen(...)
+- items/mobile_packager/MobilePackagerEdit.java: CreateItemStackHandler
+- items/mobile_packager/MobilePackagerEditScreen.java: MouseButtonEvent/KeyEvent/CharacterEvent, GuiGameElement.at(...).submit(...), 0xFF alpha
+- items/mobile_packager/OpenEditMenuPacket.java: 1-arg ServerPlayer.openMenu(SimpleMenuProvider)
+- items/portable_stock_ticker/PortableStockTicker.java: TagValueOutput + ItemStack.CODEC, sendOverlayMessage, InteractionResult.SUCCESS
+- items/portable_stock_ticker/PortableStockTickerMenu.java: 1-arg sendOverlayMessage, Slot.Section
+- items/portable_stock_ticker/StockCheckingItem.java: 1-arg sendOverlayMessage
+- items/portable_stock_ticker/PortableStockTickerScreen.java: Matrix3x2fStack, GuiGameElement.submit, GuiPipeline.TEXTURED, InputEvents, CFA 1.4.8 clientProvider, zero GLFW, 0xFF alpha
+- items/portable_stock_ticker/trash_menu/TrashMenu.java: StackCopySlot.setStackCopy
+- items/portable_stock_ticker/trash_menu/TrashScreen.java: InputEvents, Matrix3x2fStack, 0xFF alpha
+- items/robo_bee/RoboBeeItem.java: InteractionResult.PASS, 5-arg appendHoverText
+- network_settings/{NetworkSettingsScreen,PlayerNetworksScreen}.java: extractRenderState, MouseButtonEvent, gui.setScreen, setVisible, GuiPipeline.TEXTURED, zero RenderSystem, 0xFF alpha
+- robo/PlayerTarget.java: CreateItemStackHandler
+- robo/RoboManager.java: SavedDataType + CompoundTag.CODEC with deferred VirtualRobo hydration
+- robo/RoboTrashStore.java: string UUIDs, getListOrEmpty, getStringOr
+- toast/ToastOverlayRenderer.java: RenderHudEvent.Post
+- toast/types/{SimpleToast,PackageToast}.java: GuiGraphicsExtractor.item, Matrix3x2fStack, GuiPipeline.TEXTURED, zero RenderSystem, 0xFF alpha

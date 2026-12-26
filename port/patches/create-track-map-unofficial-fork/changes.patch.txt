@@ -1,0 +1,8 @@
+create-track-map-unofficial-fork 2.1 -> 2.1-mc26.4
+- build.gradle: MDG 2.0.150, Kotlin 2.4.21 + serialization 2.4.21, JVM_25, compileOnly Create-Suite-26.4 + KFF 6.6.0 + Registrate + libs/*.jar
+- Extensions.kt: catnip.data.Couple -> catnip.api.data.Couple; location() -> identifier()
+- TrackMap.kt: src.hasPermission(4) -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_OWNER)
+- Server.kt: removed unused LockFreeLinkedListHead import; safe jar FS walk + backslash normalization
+- META-INF/neoforge.mods.toml: loaderVersion="[6,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)", kotlinforforge="[6,)"
+- pack.mcmeta: min_format=[104,0], max_format=[129,0]
+- META-INF/jarjar/ktor-server-core-jvm-3.3.0.jar: stripped unused optional Hocon* classes (8) and META-INF/services/io.ktor.server.config.ConfigLoader (zero internal references; avoids missing com.typesafe:config)

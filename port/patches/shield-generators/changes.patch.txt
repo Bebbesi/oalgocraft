@@ -1,0 +1,2717 @@
+--- orig/com/anton/shieldgenerators/ExampleMod.java
++++ port/com/anton/shieldgenerators/ExampleMod.java
+@@ -1,98 +1,93 @@
+ package com.anton.shieldgenerators;
+ 
+-import com.mojang.datafixers.types.Type;
+ import com.mojang.logging.LogUtils;
++import java.util.Set;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.sounds.SoundEvent;
+ import net.minecraft.world.flag.FeatureFlags;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.CreativeModeTabs;
+-import net.minecraft.world.item.Item;
+-import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+-import net.minecraft.world.level.block.entity.BlockEntityType.Builder;
+-import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.material.MapColor;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
++import net.neoforged.fml.config.ModConfig;
++import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+-import net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage;
+-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+ import net.neoforged.neoforge.common.NeoForge;
++import net.neoforged.neoforge.registries.DeferredBlock;
+ import net.neoforged.neoforge.registries.DeferredHolder;
++import net.neoforged.neoforge.registries.DeferredItem;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ import org.slf4j.Logger;
+ 
+ @Mod("shield_generators")
+ public class ExampleMod {
+-   public static final String MODID = "shield_generators";
+-   public static final Logger LOGGER = LogUtils.getLogger();
+-   public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, "shield_generators");
+-   public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, "shield_generators");
+-   public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "shield_generators");
+-   public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "shield_generators");
+-   public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, "shield_generators");
+-   public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, "shield_generators");
+-   public static final DeferredHolder<Block, ShieldGeneratorBlock> SHIELD_GENERATOR = BLOCKS.register(
+-      "shield_generator",
+-      () -> new ShieldGeneratorBlock(
+-         Properties.of()
+-            .mapColor(MapColor.COLOR_CYAN)
+-            .strength(4.0F, 8.0F)
+-            .sound(SoundType.METAL)
+-            .lightLevel(state -> state.getValue(ShieldGeneratorBlock.LIT) ? 15 : 8)
+-            .requiresCorrectToolForDrops()
+-            .noOcclusion()
+-      )
+-   );
+-   public static final DeferredHolder<Item, BlockItem> SHIELD_GENERATOR_ITEM = ITEMS.register(
+-      "shield_generator", () -> new BlockItem((Block)SHIELD_GENERATOR.get(), new net.minecraft.world.item.Item.Properties())
+-   );
+-   public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShieldGeneratorBlockEntity>> SHIELD_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register(
+-      "shield_generator", () -> Builder.of(ShieldGeneratorBlockEntity::new, new Block[]{(Block)SHIELD_GENERATOR.get()}).build((Type)null)
+-   );
+-   public static final DeferredHolder<SoundEvent, SoundEvent> SHIELD_IMPACT_DRONE = SOUND_EVENTS.register(
+-      "shield_impact_drone", () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("shield_generators", "shield_impact_drone"))
+-   );
+-   public static final DeferredHolder<MenuType<?>, MenuType<ShieldGeneratorMenu>> SHIELD_GENERATOR_MENU = MENU_TYPES.register(
+-      "shield_generator", () -> new MenuType(ShieldGeneratorMenu::new, FeatureFlags.DEFAULT_FLAGS)
+-   );
+-   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SHIELD_GENERATORS_TAB = CREATIVE_MODE_TABS.register(
+-      "shield_generators",
+-      () -> CreativeModeTab.builder()
+-         .title(Component.translatable("itemGroup.shield_generators"))
+-         .withTabsBefore(new ResourceKey[]{CreativeModeTabs.REDSTONE_BLOCKS})
+-         .icon(() -> ((BlockItem)SHIELD_GENERATOR_ITEM.get()).getDefaultInstance())
+-         .displayItems((parameters, output) -> output.accept((ItemLike)SHIELD_GENERATOR_ITEM.get()))
+-         .build()
+-   );
++    public static final String MODID = "shield_generators";
++    public static final Logger LOGGER = LogUtils.getLogger();
++    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
++    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
++    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
++    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
++    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
++    public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, MODID);
+ 
+-   public ExampleMod(IEventBus modEventBus, ModContainer modContainer) {
+-      BLOCKS.register(modEventBus);
+-      ITEMS.register(modEventBus);
+-      BLOCK_ENTITY_TYPES.register(modEventBus);
+-      CREATIVE_MODE_TABS.register(modEventBus);
+-      SOUND_EVENTS.register(modEventBus);
+-      MENU_TYPES.register(modEventBus);
+-      modEventBus.addListener(ExampleMod::registerCapabilities);
+-      modEventBus.addListener(ShieldImpactPayload::register);
+-      NeoForge.EVENT_BUS.addListener(ShieldEvents::onEntityTickPre);
+-      NeoForge.EVENT_BUS.addListener(ShieldEvents::onEntityTickPost);
+-      NeoForge.EVENT_BUS.addListener(ShieldEvents::onExplosionDetonate);
+-      NeoForge.EVENT_BUS.addListener(ShieldEvents::onLevelTick);
+-      modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
+-   }
++    public static final DeferredBlock<ShieldGeneratorBlock> SHIELD_GENERATOR = BLOCKS.registerBlock(
++            "shield_generator",
++            props -> new ShieldGeneratorBlock(
++                    props.mapColor(MapColor.COLOR_CYAN)
++                            .strength(4.0F, 8.0F)
++                            .sound(BlockSoundSets.METAL)
++                            .lightLevel(state -> state.getValue(ShieldGeneratorBlock.LIT) ? 15 : 8)
++                            .requiresCorrectToolForDrops()
++                            .noOcclusion()
++            )
++    );
++    public static final DeferredItem<BlockItem> SHIELD_GENERATOR_ITEM = ITEMS.registerSimpleBlockItem(SHIELD_GENERATOR);
++    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShieldGeneratorBlockEntity>> SHIELD_GENERATOR_BLOCK_ENTITY =
++            BLOCK_ENTITY_TYPES.register("shield_generator", () -> new BlockEntityType<>(ShieldGeneratorBlockEntity::new, Set.of(SHIELD_GENERATOR.get())));
++    public static final DeferredHolder<SoundEvent, SoundEvent> SHIELD_IMPACT_DRONE = SOUND_EVENTS.register(
++            "shield_impact_drone", () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "shield_impact_drone"))
++    );
++    public static final DeferredHolder<MenuType<?>, MenuType<ShieldGeneratorMenu>> SHIELD_GENERATOR_MENU = MENU_TYPES.register(
++            "shield_generator", () -> new MenuType<>(ShieldGeneratorMenu::new, FeatureFlags.DEFAULT_FLAGS)
++    );
++    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SHIELD_GENERATORS_TAB = CREATIVE_MODE_TABS.register(
++            "shield_generators",
++            () -> CreativeModeTab.builder()
++                    .title(Component.translatable("itemGroup.shield_generators"))
++                    .withTabsBefore(CreativeModeTabs.REDSTONE_BLOCKS)
++                    .icon(() -> SHIELD_GENERATOR_ITEM.get().getDefaultInstance())
++                    .displayItems((parameters, output) -> output.accept(SHIELD_GENERATOR_ITEM.get()))
++                    .build()
++    );
+ 
+-   private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+-      event.registerBlockEntity(ItemHandler.BLOCK, (BlockEntityType)SHIELD_GENERATOR_BLOCK_ENTITY.get(), ShieldGeneratorBlockEntity::getAutomationItemHandler);
+-      event.registerBlockEntity(EnergyStorage.BLOCK, (BlockEntityType)SHIELD_GENERATOR_BLOCK_ENTITY.get(), ShieldGeneratorBlockEntity::getEnergyStorage);
+-   }
++    public ExampleMod(IEventBus modEventBus, ModContainer modContainer) {
++        BLOCKS.register(modEventBus);
++        ITEMS.register(modEventBus);
++        BLOCK_ENTITY_TYPES.register(modEventBus);
++        CREATIVE_MODE_TABS.register(modEventBus);
++        SOUND_EVENTS.register(modEventBus);
++        MENU_TYPES.register(modEventBus);
++        modEventBus.addListener(ExampleMod::registerCapabilities);
++        modEventBus.addListener(ShieldImpactPayload::register);
++        NeoForge.EVENT_BUS.addListener(ShieldEvents::onEntityTickPre);
++        NeoForge.EVENT_BUS.addListener(ShieldEvents::onEntityTickPost);
++        NeoForge.EVENT_BUS.addListener(ShieldEvents::onExplosionDetonate);
++        NeoForge.EVENT_BUS.addListener(ShieldEvents::onLevelTick);
++        modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
++    }
++
++    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
++        event.registerBlockEntity(Capabilities.Item.BLOCK, SHIELD_GENERATOR_BLOCK_ENTITY.get(), ShieldGeneratorBlockEntity::getAutomationItemHandler);
++        event.registerBlockEntity(Capabilities.Energy.BLOCK, SHIELD_GENERATOR_BLOCK_ENTITY.get(), ShieldGeneratorBlockEntity::getEnergyStorage);
++    }
+ }
+--- orig/com/anton/shieldgenerators/ExampleModClient.java
++++ port/com/anton/shieldgenerators/ExampleModClient.java
+@@ -1,31 +1,28 @@
+ package com.anton.shieldgenerators;
+ 
+-import net.minecraft.world.inventory.MenuType;
+-import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+-import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.common.Mod;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
+ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
++import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+ 
+-@Mod(value = "shield_generators", dist = Dist.CLIENT)
+-@EventBusSubscriber(modid = "shield_generators", value = Dist.CLIENT)
++@Mod(value = ExampleMod.MODID, dist = Dist.CLIENT)
+ public class ExampleModClient {
+-   public ExampleModClient(ModContainer container) {
+-      container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+-   }
++    public static final DependentDeferredRegister.BlockEntityRenderers RENDERERS =
++            DependentDeferredRegister.createBlockEntityRenderers(ExampleMod.MODID);
++    public static final DependentDeferredRegister.MenuScreen MENU_SCREENS =
++            DependentDeferredRegister.createMenuScreens(ExampleMod.MODID);
+ 
+-   @SubscribeEvent
+-   static void registerRenderers(RegisterRenderers event) {
+-      event.registerBlockEntityRenderer((BlockEntityType)ExampleMod.SHIELD_GENERATOR_BLOCK_ENTITY.get(), ShieldGeneratorRenderer::new);
+-   }
++    static {
++        RENDERERS.registerRenderer(ExampleMod.SHIELD_GENERATOR_BLOCK_ENTITY, ShieldGeneratorRenderer::new);
++        MENU_SCREENS.registerScreen(ExampleMod.SHIELD_GENERATOR_MENU, ShieldGeneratorScreen::new);
++    }
+ 
+-   @SubscribeEvent
+-   static void registerMenuScreens(RegisterMenuScreensEvent event) {
+-      event.register((MenuType)ExampleMod.SHIELD_GENERATOR_MENU.get(), ShieldGeneratorScreen::new);
+-   }
++    public ExampleModClient(IEventBus modBus, ModContainer container) {
++        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
++        RENDERERS.register(modBus);
++        MENU_SCREENS.register(modBus);
++    }
+ }
+--- orig/com/anton/shieldgenerators/SableSupport.java
++++ port/com/anton/shieldgenerators/SableSupport.java
+@@ -37,7 +37,7 @@
+       try {
+          SubLevelContainer container = SubLevelContainer.getContainer(level);
+          if (container != null && container.inBounds(pos)) {
+-            LevelPlot plot = container.getPlot(new ChunkPos(pos));
++            LevelPlot plot = container.getPlot(ChunkPos.containing(pos));
+             return plot != null && plot.contains(pos.getX() + 0.5, pos.getZ() + 0.5) ? plot.getSubLevel() : null;
+          } else {
+             return null;
+--- orig/com/anton/shieldgenerators/ShieldGeneratorBlock.java
++++ port/com/anton/shieldgenerators/ShieldGeneratorBlock.java
+@@ -2,6 +2,7 @@
+ 
+ import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.Containers;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.player.Player;
+@@ -13,58 +14,61 @@
+ import net.minecraft.world.level.block.entity.BlockEntityTicker;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+-import net.minecraft.world.level.block.state.StateDefinition.Builder;
++import net.minecraft.world.level.block.state.StateDefinition;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+ import net.minecraft.world.level.block.state.properties.BooleanProperty;
+-import net.minecraft.world.level.block.state.properties.Property;
+ import net.minecraft.world.phys.BlockHitResult;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class ShieldGeneratorBlock extends BaseEntityBlock {
+-   public static final MapCodec<ShieldGeneratorBlock> CODEC = simpleCodec(ShieldGeneratorBlock::new);
+-   public static final BooleanProperty LIT = BlockStateProperties.LIT;
++    public static final MapCodec<ShieldGeneratorBlock> CODEC = MapCodec.unit(() -> { throw new UnsupportedOperationException(); });
++    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+ 
+-   public ShieldGeneratorBlock(Properties properties) {
+-      super(properties);
+-      this.registerDefaultState((BlockState)this.defaultBlockState().setValue(LIT, false));
+-   }
++    public ShieldGeneratorBlock(Properties properties) {
++        super(properties);
++        this.registerDefaultState(this.defaultBlockState().setValue(LIT, false));
++    }
+ 
+-   protected MapCodec<? extends BaseEntityBlock> codec() {
+-      return CODEC;
+-   }
++    public MapCodec<? extends BaseEntityBlock> codec() {
++        return CODEC;
++    }
+ 
+-   protected RenderShape getRenderShape(BlockState state) {
+-      return RenderShape.MODEL;
+-   }
++    @Override
++    protected RenderShape getRenderShape(BlockState state) {
++        return RenderShape.MODEL;
++    }
+ 
+-   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+-      builder.add(new Property[]{LIT});
+-   }
++    @Override
++    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
++        builder.add(LIT);
++    }
+ 
+-   protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+-      if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ShieldGeneratorBlockEntity blockEntity) {
+-         player.openMenu(blockEntity);
+-      }
++    @Override
++    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
++        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ShieldGeneratorBlockEntity blockEntity) {
++            player.openMenu(blockEntity);
++            return InteractionResult.SUCCESS_SERVER;
++        }
++        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.PASS;
++    }
+ 
+-      return InteractionResult.sidedSuccess(level.isClientSide());
+-   }
++    @Override
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
++        if (level.getBlockEntity(pos) instanceof ShieldGeneratorBlockEntity blockEntity) {
++            Containers.dropContents(level, pos, blockEntity.getFuelContainer());
++        }
++        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
++    }
+ 
+-   protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+-      if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ShieldGeneratorBlockEntity blockEntity) {
+-         Containers.dropContents(level, pos, blockEntity.getFuelContainer());
+-      }
++    @Nullable
++    @Override
++    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
++        return new ShieldGeneratorBlockEntity(pos, state);
++    }
+ 
+-      super.onRemove(state, level, pos, newState, movedByPiston);
+-   }
+-
+-   @Nullable
+-   public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+-      return new ShieldGeneratorBlockEntity(pos, state);
+-   }
+-
+-   @Nullable
+-   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+-      return createTickerHelper(type, (BlockEntityType)ExampleMod.SHIELD_GENERATOR_BLOCK_ENTITY.get(), ShieldGeneratorBlockEntity::serverTick);
+-   }
++    @Nullable
++    @Override
++    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
++        return createTickerHelper(type, ExampleMod.SHIELD_GENERATOR_BLOCK_ENTITY.get(), ShieldGeneratorBlockEntity::serverTick);
++    }
+ }
+--- orig/com/anton/shieldgenerators/ShieldGeneratorBlockEntity.java
++++ port/com/anton/shieldgenerators/ShieldGeneratorBlockEntity.java
+@@ -8,9 +8,9 @@
+ import java.util.List;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.core.HolderLookup.Provider;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.nbt.ListTag;
++import net.minecraft.world.level.storage.TagValueOutput;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.protocol.Packet;
+ import net.minecraft.network.protocol.game.ClientGamePacketListener;
+@@ -18,6 +18,7 @@
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.ProblemReporter;
+ import net.minecraft.world.Container;
+ import net.minecraft.world.MenuProvider;
+ import net.minecraft.world.SimpleContainer;
+@@ -32,11 +33,16 @@
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.storage.ValueInput;
++import net.minecraft.world.level.storage.ValueOutput;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.Vec3;
+-import net.neoforged.neoforge.energy.IEnergyStorage;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.energy.EnergyHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
++import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class ShieldGeneratorBlockEntity extends BlockEntity implements BlockEntitySubLevelActor, MenuProvider, WorldlyContainer {
+@@ -673,11 +679,11 @@
+       return false;
+    }
+ 
+-   IItemHandler getAutomationItemHandler(@Nullable Direction side) {
+-      return new SidedInvWrapper(this, side);
+-   }
+-
+-   IEnergyStorage getEnergyStorage(@Nullable Direction side) {
++   ResourceHandler<ItemResource> getAutomationItemHandler(@Nullable Direction side) {
++      return new WorldlyContainerWrapper(this, side);
++   }
++
++   EnergyHandler getEnergyStorage(@Nullable Direction side) {
+       return this.energyStorage;
+    }
+ 
+@@ -837,33 +843,36 @@
+       super.onChunkUnloaded();
+    }
+ 
+-   protected void saveAdditional(CompoundTag tag, Provider registries) {
+-      super.saveAdditional(tag, registries);
+-      this.writeBounds(tag);
+-      this.writeFuel(tag, registries);
+-      tag.putBoolean("Active", this.active);
+-   }
+-
+-   protected void loadAdditional(CompoundTag tag, Provider registries) {
+-      super.loadAdditional(tag, registries);
+-      this.readBounds(tag);
+-      this.readPanels(tag);
+-      this.readTriangles(tag);
+-      this.readFuel(tag, registries);
+-      this.active = tag.getBoolean("Active");
++   @Override
++   protected void saveAdditional(ValueOutput output) {
++      super.saveAdditional(output);
++      this.writeBounds(output);
++      this.writeFuel(output);
++      output.putBoolean("Active", this.active);
++   }
++
++   @Override
++   protected void loadAdditional(ValueInput input) {
++      super.loadAdditional(input);
++      this.readBounds(input);
++      this.readPanels(input);
++      this.readTriangles(input);
++      this.readFuel(input);
++      this.active = input.getBooleanOr("Active", false);
+       if (!this.active) {
+          this.impacts.clear();
+       }
+    }
+ 
+-   public CompoundTag getUpdateTag(Provider registries) {
+-      CompoundTag tag = super.getUpdateTag(registries);
+-      this.writeBounds(tag);
+-      this.writePanels(tag);
+-      this.writeTriangles(tag);
+-      this.writeFuel(tag, registries);
+-      tag.putBoolean("Active", this.active);
+-      return tag;
++   @Override
++   public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
++      TagValueOutput output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
++      this.writeBounds(output);
++      this.writePanels(output);
++      this.writeTriangles(output);
++      this.writeFuel(output);
++      output.putBoolean("Active", this.active);
++      return output.buildResult();
+    }
+ 
+    @Nullable
+@@ -871,19 +880,26 @@
+       return ClientboundBlockEntityDataPacket.create(this);
+    }
+ 
+-   private void writeBounds(CompoundTag tag) {
+-      tag.putDouble("MinX", this.renderBounds.minX);
+-      tag.putDouble("MinY", this.renderBounds.minY);
+-      tag.putDouble("MinZ", this.renderBounds.minZ);
+-      tag.putDouble("MaxX", this.renderBounds.maxX);
+-      tag.putDouble("MaxY", this.renderBounds.maxY);
+-      tag.putDouble("MaxZ", this.renderBounds.maxZ);
+-   }
+-
+-   private void readBounds(CompoundTag tag) {
+-      if (tag.contains("MinX") && tag.contains("MaxX")) {
++   private void writeBounds(ValueOutput output) {
++      output.putDouble("MinX", this.renderBounds.minX);
++      output.putDouble("MinY", this.renderBounds.minY);
++      output.putDouble("MinZ", this.renderBounds.minZ);
++      output.putDouble("MaxX", this.renderBounds.maxX);
++      output.putDouble("MaxY", this.renderBounds.maxY);
++      output.putDouble("MaxZ", this.renderBounds.maxZ);
++   }
++
++   private void readBounds(ValueInput input) {
++      double minX = input.getDoubleOr("MinX", Double.NaN);
++      double maxX = input.getDoubleOr("MaxX", Double.NaN);
++      if (Double.isFinite(minX) && Double.isFinite(maxX)) {
+          AABB newBounds = new AABB(
+-            tag.getDouble("MinX"), tag.getDouble("MinY"), tag.getDouble("MinZ"), tag.getDouble("MaxX"), tag.getDouble("MaxY"), tag.getDouble("MaxZ")
++            minX,
++            input.getDoubleOr("MinY", 0.0),
++            input.getDoubleOr("MinZ", 0.0),
++            maxX,
++            input.getDoubleOr("MaxY", 0.0),
++            input.getDoubleOr("MaxZ", 0.0)
+          );
+          boolean shapeChanged = !sameBounds(this.renderBounds, newBounds);
+          this.renderBounds = newBounds;
+@@ -891,62 +907,54 @@
+             this.markRenderShapeChanged();
+          }
+ 
+-         this.readPanels(tag);
+-         this.readTriangles(tag);
+-         this.readImpacts(tag);
+-      }
+-   }
+-
+-   private void writePanels(CompoundTag tag) {
+-      ListTag panelList = new ListTag();
++         this.readPanels(input);
++         this.readTriangles(input);
++         this.readImpacts(input);
++      }
++   }
++
++   private void writePanels(ValueOutput output) {
++      ValueOutput.ValueOutputList panelList = output.childrenList("Panels");
+ 
+       for (ShieldPanel panel : this.renderPanels) {
+-         CompoundTag panelTag = new CompoundTag();
++         ValueOutput panelOut = panelList.addChild();
+          AABB box = panel.box();
+-         panelTag.putDouble("PanelMinX", box.minX);
+-         panelTag.putDouble("PanelMinY", box.minY);
+-         panelTag.putDouble("PanelMinZ", box.minZ);
+-         panelTag.putDouble("PanelMaxX", box.maxX);
+-         panelTag.putDouble("PanelMaxY", box.maxY);
+-         panelTag.putDouble("PanelMaxZ", box.maxZ);
+-         panelTag.putInt("PanelFace", panel.face());
+-         panelList.add(panelTag);
+-      }
+-
+-      tag.put("Panels", panelList);
+-   }
+-
+-   private void readPanels(CompoundTag tag) {
+-      if (tag.contains("Panels", 9)) {
+-         List<ShieldPanel> newPanels = new ArrayList<>();
+-         ListTag panelList = tag.getList("Panels", 10);
+-
+-         for (int i = 0; i < panelList.size(); i++) {
+-            CompoundTag panelTag = panelList.getCompound(i);
+-            newPanels.add(
+-               new ShieldPanel(
+-                  new AABB(
+-                     panelTag.getDouble("PanelMinX"),
+-                     panelTag.getDouble("PanelMinY"),
+-                     panelTag.getDouble("PanelMinZ"),
+-                     panelTag.getDouble("PanelMaxX"),
+-                     panelTag.getDouble("PanelMaxY"),
+-                     panelTag.getDouble("PanelMaxZ")
+-                  ),
+-                  panelTag.getInt("PanelFace")
+-               )
+-            );
+-         }
+-
+-         if (!samePanels(this.renderPanels, newPanels)) {
+-            this.renderPanels.clear();
+-            this.renderPanels.addAll(newPanels);
+-            this.markRenderShapeChanged();
+-         }
+-      }
+-   }
+-
+-   private void writeTriangles(CompoundTag tag) {
++         panelOut.putDouble("PanelMinX", box.minX);
++         panelOut.putDouble("PanelMinY", box.minY);
++         panelOut.putDouble("PanelMinZ", box.minZ);
++         panelOut.putDouble("PanelMaxX", box.maxX);
++         panelOut.putDouble("PanelMaxY", box.maxY);
++         panelOut.putDouble("PanelMaxZ", box.maxZ);
++         panelOut.putInt("PanelFace", panel.face());
++      }
++   }
++
++   private void readPanels(ValueInput input) {
++      List<ShieldPanel> newPanels = new ArrayList<>();
++      for (ValueInput panelIn : input.childrenListOrEmpty("Panels")) {
++         newPanels.add(
++            new ShieldPanel(
++               new AABB(
++                  panelIn.getDoubleOr("PanelMinX", 0.0),
++                  panelIn.getDoubleOr("PanelMinY", 0.0),
++                  panelIn.getDoubleOr("PanelMinZ", 0.0),
++                  panelIn.getDoubleOr("PanelMaxX", 0.0),
++                  panelIn.getDoubleOr("PanelMaxY", 0.0),
++                  panelIn.getDoubleOr("PanelMaxZ", 0.0)
++               ),
++               panelIn.getIntOr("PanelFace", 0)
++            )
++         );
++      }
++
++      if (!samePanels(this.renderPanels, newPanels)) {
++         this.renderPanels.clear();
++         this.renderPanels.addAll(newPanels);
++         this.markRenderShapeChanged();
++      }
++   }
++
++   private void writeTriangles(ValueOutput output) {
+       int triangleCount = Math.min(this.renderTriangles.size(), 8192);
+       int[] triangleData = new int[triangleCount * 9];
+       int index = 0;
+@@ -964,13 +972,12 @@
+          triangleData[index++] = encodeCoordinate(triangle.c().z);
+       }
+ 
+-      tag.putIntArray("Triangles", triangleData);
+-   }
+-
+-   private void readTriangles(CompoundTag tag) {
+-      if (tag.contains("Triangles", 11)) {
++      output.putIntArray("Triangles", triangleData);
++   }
++
++   private void readTriangles(ValueInput input) {
++      input.getIntArray("Triangles").ifPresent(triangleData -> {
+          List<ShieldTriangle> newTriangles = new ArrayList<>();
+-         int[] triangleData = tag.getIntArray("Triangles");
+          int triangleCount = Math.min(triangleData.length / 9, 8192);
+ 
+          for (int i = 0; i < triangleCount * 9; i += 9) {
+@@ -982,105 +989,101 @@
+             this.renderTriangles.addAll(newTriangles);
+             this.markRenderShapeChanged();
+          }
+-      }
+-   }
+-
+-   private void writeImpacts(CompoundTag tag) {
+-      ListTag impactList = new ListTag();
++      });
++   }
++
++   private void writeImpacts(ValueOutput output) {
++      ValueOutput.ValueOutputList impactList = output.childrenList("Impacts");
+ 
+       for (ShieldGeneratorBlockEntity.ShieldImpact impact : this.impacts) {
+-         CompoundTag impactTag = new CompoundTag();
+-         impactTag.putDouble("X", impact.x());
+-         impactTag.putDouble("Y", impact.y());
+-         impactTag.putDouble("Z", impact.z());
+-         impactTag.putInt("Face", impact.face());
+-         impactTag.putDouble("NormalX", impact.normalX());
+-         impactTag.putDouble("NormalY", impact.normalY());
+-         impactTag.putDouble("NormalZ", impact.normalZ());
+-         impactTag.putLong("Tick", impact.gameTime());
++         ValueOutput impactOut = impactList.addChild();
++         impactOut.putDouble("X", impact.x());
++         impactOut.putDouble("Y", impact.y());
++         impactOut.putDouble("Z", impact.z());
++         impactOut.putInt("Face", impact.face());
++         impactOut.putDouble("NormalX", impact.normalX());
++         impactOut.putDouble("NormalY", impact.normalY());
++         impactOut.putDouble("NormalZ", impact.normalZ());
++         impactOut.putLong("Tick", impact.gameTime());
+          AABB surfaceBounds = impact.surfaceBounds();
+-         impactTag.putDouble("MinX", surfaceBounds.minX);
+-         impactTag.putDouble("MinY", surfaceBounds.minY);
+-         impactTag.putDouble("MinZ", surfaceBounds.minZ);
+-         impactTag.putDouble("MaxX", surfaceBounds.maxX);
+-         impactTag.putDouble("MaxY", surfaceBounds.maxY);
+-         impactTag.putDouble("MaxZ", surfaceBounds.maxZ);
+-         impactTag.putDouble("Strength", impact.strength());
+-         impactList.add(impactTag);
+-      }
+-
+-      tag.put("Impacts", impactList);
+-   }
+-
+-   private void readImpacts(CompoundTag tag) {
+-      if (tag.contains("Impacts", 9)) {
+-         this.impacts.clear();
+-         ListTag impactList = tag.getList("Impacts", 10);
+-         int impactCount = Math.min(impactList.size(), 8);
+-
+-         for (int i = 0; i < impactCount; i++) {
+-            CompoundTag impactTag = impactList.getCompound(i);
+-            AABB surfaceBounds = impactTag.contains("MinX")
+-               ? new AABB(
+-                  impactTag.getDouble("MinX"),
+-                  impactTag.getDouble("MinY"),
+-                  impactTag.getDouble("MinZ"),
+-                  impactTag.getDouble("MaxX"),
+-                  impactTag.getDouble("MaxY"),
+-                  impactTag.getDouble("MaxZ")
++         impactOut.putDouble("MinX", surfaceBounds.minX);
++         impactOut.putDouble("MinY", surfaceBounds.minY);
++         impactOut.putDouble("MinZ", surfaceBounds.minZ);
++         impactOut.putDouble("MaxX", surfaceBounds.maxX);
++         impactOut.putDouble("MaxY", surfaceBounds.maxY);
++         impactOut.putDouble("MaxZ", surfaceBounds.maxZ);
++         impactOut.putDouble("Strength", impact.strength());
++      }
++   }
++
++   private void readImpacts(ValueInput input) {
++      this.impacts.clear();
++      int count = 0;
++      for (ValueInput impactIn : input.childrenListOrEmpty("Impacts")) {
++         if (count++ >= 8) {
++            break;
++         }
++         double minX = impactIn.getDoubleOr("MinX", Double.NaN);
++         AABB surfaceBounds = Double.isFinite(minX)
++            ? new AABB(
++               minX,
++               impactIn.getDoubleOr("MinY", 0.0),
++               impactIn.getDoubleOr("MinZ", 0.0),
++               impactIn.getDoubleOr("MaxX", 0.0),
++               impactIn.getDoubleOr("MaxY", 0.0),
++               impactIn.getDoubleOr("MaxZ", 0.0)
++            )
++            : this.renderBounds;
++         int face = impactIn.getIntOr("Face", 0);
++         Direction dir = Direction.from3DDataValue(face);
++         this.impacts
++            .add(
++               new ShieldGeneratorBlockEntity.ShieldImpact(
++                  impactIn.getDoubleOr("X", 0.0),
++                  impactIn.getDoubleOr("Y", 0.0),
++                  impactIn.getDoubleOr("Z", 0.0),
++                  face,
++                  impactIn.getDoubleOr("NormalX", dir.getStepX()),
++                  impactIn.getDoubleOr("NormalY", dir.getStepY()),
++                  impactIn.getDoubleOr("NormalZ", dir.getStepZ()),
++                  impactIn.getLongOr("Tick", 0L),
++                  surfaceBounds,
++                  impactIn.getDoubleOr("Strength", 1.0)
+                )
+-               : this.renderBounds;
+-            this.impacts
+-               .add(
+-                  new ShieldGeneratorBlockEntity.ShieldImpact(
+-                     impactTag.getDouble("X"),
+-                     impactTag.getDouble("Y"),
+-                     impactTag.getDouble("Z"),
+-                     impactTag.getInt("Face"),
+-                     impactTag.contains("NormalX") ? impactTag.getDouble("NormalX") : Direction.from3DDataValue(impactTag.getInt("Face")).getStepX(),
+-                     impactTag.contains("NormalY") ? impactTag.getDouble("NormalY") : Direction.from3DDataValue(impactTag.getInt("Face")).getStepY(),
+-                     impactTag.contains("NormalZ") ? impactTag.getDouble("NormalZ") : Direction.from3DDataValue(impactTag.getInt("Face")).getStepZ(),
+-                     impactTag.getLong("Tick"),
+-                     surfaceBounds,
+-                     impactTag.contains("Strength") ? impactTag.getDouble("Strength") : 1.0
+-                  )
+-               );
+-         }
+-      }
+-   }
+-
+-   private void writeFuel(CompoundTag tag, Provider registries) {
+-      tag.put("FuelItems", this.fuelContainer.createTag(registries));
+-      tag.putInt("ShieldHeat", this.shieldHeat);
+-      tag.putInt("BurnTime", this.burnTime);
+-      tag.putInt("BurnDuration", this.burnDuration);
+-      tag.putDouble("BurnProgress", this.burnProgress);
+-      tag.putInt("FuelTier", this.fuelTier);
+-      tag.putInt("ShieldShapeMode", this.shieldShapeMode);
+-      tag.putDouble("ConvexHullShieldDistance", normalizeShieldDistance(this.convexHullShieldDistance));
+-      tag.putDouble("MetaballShieldDistance", normalizeShieldDistance(this.metaballShieldDistance));
+-      tag.putDouble("GroundShieldRadius", this.groundShieldRadius());
+-   }
+-
+-   private void readFuel(CompoundTag tag, Provider registries) {
+-      if (tag.contains("FuelItems", 9)) {
+-         this.fuelContainer.fromTag(tag.getList("FuelItems", 10), registries);
+-      }
+-
+-      this.shieldHeat = tag.getInt("ShieldHeat");
+-      this.burnTime = tag.getInt("BurnTime");
+-      this.burnDuration = tag.getInt("BurnDuration");
+-      this.burnProgress = tag.getDouble("BurnProgress");
+-      this.fuelTier = tag.getInt("FuelTier");
+-      this.shieldShapeMode = normalizedShapeMode(tag.getInt("ShieldShapeMode"));
++            );
++      }
++   }
++
++   private void writeFuel(ValueOutput output) {
++      ItemStack fuelStack = this.fuelContainer.getItem(0);
++      if (!fuelStack.isEmpty()) {
++         output.store("FuelItem", ItemStack.OPTIONAL_CODEC, fuelStack);
++      }
++      output.putInt("ShieldHeat", this.shieldHeat);
++      output.putInt("BurnTime", this.burnTime);
++      output.putInt("BurnDuration", this.burnDuration);
++      output.putDouble("BurnProgress", this.burnProgress);
++      output.putInt("FuelTier", this.fuelTier);
++      output.putInt("ShieldShapeMode", this.shieldShapeMode);
++      output.putDouble("ConvexHullShieldDistance", normalizeShieldDistance(this.convexHullShieldDistance));
++      output.putDouble("MetaballShieldDistance", normalizeShieldDistance(this.metaballShieldDistance));
++      output.putDouble("GroundShieldRadius", this.groundShieldRadius());
++   }
++
++   private void readFuel(ValueInput input) {
++      ItemStack loaded = input.read("FuelItem", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
++      this.fuelContainer.setItem(0, loaded);
++
++      this.shieldHeat = input.getIntOr("ShieldHeat", 0);
++      this.burnTime = input.getIntOr("BurnTime", 0);
++      this.burnDuration = input.getIntOr("BurnDuration", 0);
++      this.burnProgress = input.getDoubleOr("BurnProgress", 0.0);
++      this.fuelTier = input.getIntOr("FuelTier", 0);
++      this.shieldShapeMode = normalizedShapeMode(input.getIntOr("ShieldShapeMode", 0));
+       double defaultDistance = defaultShieldDistance();
+-      this.convexHullShieldDistance = normalizeShieldDistance(
+-         tag.contains("ConvexHullShieldDistance", 6) ? tag.getDouble("ConvexHullShieldDistance") : defaultDistance
+-      );
+-      this.metaballShieldDistance = normalizeShieldDistance(
+-         tag.contains("MetaballShieldDistance", 6) ? tag.getDouble("MetaballShieldDistance") : defaultDistance
+-      );
+-      this.groundShieldRadius = normalizeGroundShieldRadius(tag.contains("GroundShieldRadius", 6) ? tag.getDouble("GroundShieldRadius") : 5.0);
++      this.convexHullShieldDistance = normalizeShieldDistance(input.getDoubleOr("ConvexHullShieldDistance", defaultDistance));
++      this.metaballShieldDistance = normalizeShieldDistance(input.getDoubleOr("MetaballShieldDistance", defaultDistance));
++      this.groundShieldRadius = normalizeGroundShieldRadius(input.getDoubleOr("GroundShieldRadius", 5.0));
+    }
+ 
+    private static int encodeCoordinate(double value) {
+@@ -1228,47 +1231,50 @@
+    private record FuelInfo(int tier, int heat, int burnTicks) {
+    }
+ 
+-   private final class InternalEnergyStorage implements IEnergyStorage {
++   private final class InternalEnergyStorage extends SnapshotJournal<Integer> implements EnergyHandler {
+       private long inputTick = -9223372036854775808L;
+       private int energyReceivedThisTick;
+       private int energyReceivedLastTick;
+ 
+-      public int receiveEnergy(int toReceive, boolean simulate) {
+-         if (this.canReceive() && toReceive > 0) {
+-            this.beginTick(this.currentEnergyTick());
+-            int received = Math.min(
+-               toReceive,
+-               Math.min(ShieldGeneratorBlockEntity.configuredEnergyMaxReceive(), Math.max(0, this.getMaxEnergyStored() - this.energyReceivedThisTick))
+-            );
+-            if (!simulate && received > 0) {
+-               this.energyReceivedThisTick += received;
+-            }
+-
+-            return received;
+-         } else {
+-            return 0;
+-         }
+-      }
+-
+-      public int extractEnergy(int toExtract, boolean simulate) {
+-         return 0;
+-      }
+-
+-      public int getEnergyStored() {
++      @Override
++      protected Integer createSnapshot() {
++         return this.energyReceivedThisTick;
++      }
++
++      @Override
++      protected void revertToSnapshot(Integer snapshot) {
++         this.energyReceivedThisTick = snapshot;
++      }
++
++      @Override
++      public long getAmountAsLong() {
+          this.beginTick(this.currentEnergyTick());
+          return this.energyReceivedThisTick;
+       }
+ 
+-      public int getMaxEnergyStored() {
++      @Override
++      public long getCapacityAsLong() {
+          return ShieldGeneratorBlockEntity.configuredEnergyCapacity();
+       }
+ 
+-      public boolean canExtract() {
+-         return false;
+-      }
+-
+-      public boolean canReceive() {
+-         return ShieldGeneratorBlockEntity.configuredEnergyMaxReceive() > 0 && this.getMaxEnergyStored() > 0;
++      @Override
++      public int insert(int amount, TransactionContext transaction) {
++         int maxReceive = ShieldGeneratorBlockEntity.configuredEnergyMaxReceive();
++         if (maxReceive <= 0 || this.getCapacityAsLong() <= 0 || amount <= 0) {
++            return 0;
++         }
++         this.beginTick(this.currentEnergyTick());
++         int received = Math.min(amount, Math.min(maxReceive, Math.max(0, (int)this.getCapacityAsLong() - this.energyReceivedThisTick)));
++         if (received > 0) {
++            this.updateSnapshots(transaction);
++            this.energyReceivedThisTick += received;
++         }
++         return received;
++      }
++
++      @Override
++      public int extract(int amount, TransactionContext transaction) {
++         return 0;
+       }
+ 
+       private int consumeInternal(int amount, boolean simulate) {
+--- orig/com/anton/shieldgenerators/ShieldGeneratorMenu.java
++++ port/com/anton/shieldgenerators/ShieldGeneratorMenu.java
+@@ -60,7 +60,8 @@
+       this.data = data;
+       this.access = access;
+       this.blockEntity = blockEntity;
+-      this.addSlot(new Slot(fuelContainer, 0, 35, 53) {
++      this.addSlot(new Slot(fuelContainer, 0, 35, 53, Slot.Section.FUEL) {
++         @Override
+          public boolean mayPlace(ItemStack stack) {
+             return ShieldGeneratorBlockEntity.isFuel(stack);
+          }
+@@ -68,12 +69,12 @@
+ 
+       for (int row = 0; row < 3; row++) {
+          for (int column = 0; column < 9; column++) {
+-            this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
++            this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18, Slot.Section.INVENTORY));
+          }
+       }
+ 
+       for (int column = 0; column < 9; column++) {
+-         this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142));
++         this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142, Slot.Section.HOTBAR));
+       }
+ 
+       this.addDataSlots(data);
+--- orig/com/anton/shieldgenerators/ShieldGeneratorRenderer.java
++++ port/com/anton/shieldgenerators/ShieldGeneratorRenderer.java
+@@ -1,808 +1,99 @@
+ package com.anton.shieldgenerators;
+ 
+-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+-import com.mojang.blaze3d.vertex.PoseStack.Pose;
+-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+-import java.util.ArrayList;
+ import java.util.List;
+-import java.util.Map;
+-import java.util.OptionalDouble;
+-import java.util.WeakHashMap;
+-import net.minecraft.client.renderer.LevelRenderer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.RenderStateShard.LineStateShard;
+-import net.minecraft.client.renderer.RenderType.CompositeState;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+-import net.minecraft.core.Direction;
++import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
++import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
++import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.client.renderer.state.level.CameraRenderState;
++import net.minecraft.util.LightCoordsUtil;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.Vec3;
++import net.minecraft.world.phys.shapes.Shapes;
++import org.jetbrains.annotations.Nullable;
+ 
+-public class ShieldGeneratorRenderer implements BlockEntityRenderer<ShieldGeneratorBlockEntity> {
+-   private static final float SURFACE_ALPHA_SCALE = 0.55F;
+-   private static final float LINE_ALPHA_SCALE = 0.68F;
+-   private static float shieldTintRed = 0.27F;
+-   private static float shieldTintGreen = 0.85F;
+-   private static float shieldTintBlue = 1.0F;
+-   private static final RenderType SHIELD_SURFACE = RenderType.create(
+-      "shield_generators_surface",
+-      DefaultVertexFormat.POSITION_COLOR,
+-      Mode.QUADS,
+-      2097152,
+-      false,
+-      true,
+-      CompositeState.builder()
+-         .setShaderState(RenderType.POSITION_COLOR_SHADER)
+-         .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
+-         .setCullState(RenderType.NO_CULL)
+-         .setOutputState(RenderType.TRANSLUCENT_TARGET)
+-         .setWriteMaskState(RenderType.COLOR_WRITE)
+-         .createCompositeState(false)
+-   );
+-   private static final RenderType SHIELD_LINES = RenderType.create(
+-      "shield_generators_lines",
+-      DefaultVertexFormat.POSITION_COLOR_NORMAL,
+-      Mode.LINES,
+-      1536,
+-      false,
+-      false,
+-      CompositeState.builder()
+-         .setShaderState(RenderType.RENDERTYPE_LINES_SHADER)
+-         .setLineState(new LineStateShard(OptionalDouble.empty()))
+-         .setLayeringState(RenderType.VIEW_OFFSET_Z_LAYERING)
+-         .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
+-         .setOutputState(RenderType.TRANSLUCENT_TARGET)
+-         .setWriteMaskState(RenderType.COLOR_WRITE)
+-         .setCullState(RenderType.NO_CULL)
+-         .createCompositeState(false)
+-   );
+-   private final Map<ShieldGeneratorBlockEntity, ShieldGeneratorRenderer.CachedShieldMesh> cachedMeshes = new WeakHashMap<>();
++/**
++ * Pure Vulkan MC 26.4 BlockEntityRenderer for Shield Generators using BlockEntityRenderState
++ * and SubmitNodeCollector (zero OpenGL/GLFW/GlStateManager/custom ShaderState).
++ */
++public class ShieldGeneratorRenderer implements BlockEntityRenderer<ShieldGeneratorBlockEntity, ShieldGeneratorRenderer.State> {
++    public static final class State extends BlockEntityRenderState {
++        public boolean active;
++        public int color = 0xFF45D9FF;
++        public float renderTick;
++        public AABB bounds = new AABB(0, 0, 0, 1, 1, 1);
++        public List<ShieldTriangle> triangles = List.of();
++        public List<ShieldPanel> panels = List.of();
++        public List<ShieldGeneratorBlockEntity.ShieldImpact> impacts = List.of();
++    }
+ 
+-   public ShieldGeneratorRenderer(Context context) {
+-   }
++    public ShieldGeneratorRenderer(BlockEntityRendererProvider.Context context) {}
+ 
+-   public void render(
+-      ShieldGeneratorBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
+-   ) {
+-      if (blockEntity.isActive()) {
+-         ShieldClientTracker.track(blockEntity);
+-         setShieldTint(blockEntity.shieldColor());
+-         ShieldGeneratorRenderer.CachedShieldMesh mesh = this.cachedMesh(blockEntity);
+-         AABB bounds = blockEntity.getRenderBounds();
+-         long gameTime = blockEntity.getLevel() == null ? 0L : blockEntity.getLevel().getGameTime();
+-         float renderTick = (float)gameTime + partialTick;
+-         float pulse = wave(renderTick, 0.16, 0.0);
+-         List<ShieldGeneratorBlockEntity.ShieldImpact> impacts = blockEntity.getImpacts();
+-         float impactEnergy = impactEnergy(impacts, renderTick);
+-         if (!mesh.triangles().isEmpty()) {
+-            VertexConsumer surface = bufferSource.getBuffer(SHIELD_SURFACE);
+-            renderMetaballSurface(mesh.triangles(), impacts, renderTick, pulse, impactEnergy, poseStack, surface);
+-            VertexConsumer lines = bufferSource.getBuffer(SHIELD_LINES);
+-            renderMetaballTraces(mesh.triangles(), impacts, renderTick, pulse, impactEnergy, poseStack, lines);
+-         } else if (mesh.panels().isEmpty()) {
+-            VertexConsumer lines = bufferSource.getBuffer(SHIELD_LINES);
+-            renderArmoredShell(bounds, renderTick, pulse, poseStack, lines);
+-            renderSurfaceBands(bounds, renderTick, poseStack, lines);
+-            renderCornerNodes(bounds, renderTick, poseStack, lines);
+-            if (impactEnergy > 0.0F) {
+-               renderBoxHitFlash(bounds, impactEnergy, renderTick, poseStack, lines);
+-            }
+-         } else {
+-            VertexConsumer lines = bufferSource.getBuffer(SHIELD_LINES);
+-            renderContourShell(mesh.panels(), impacts, renderTick, pulse, impactEnergy, poseStack, lines);
+-         }
+-      }
+-   }
++    @Override
++    public State createRenderState() {
++        return new State();
++    }
+ 
+-   private ShieldGeneratorRenderer.CachedShieldMesh cachedMesh(ShieldGeneratorBlockEntity blockEntity) {
+-      long version = blockEntity.getRenderShapeVersion();
+-      ShieldGeneratorRenderer.CachedShieldMesh mesh = this.cachedMeshes.get(blockEntity);
+-      if (mesh == null || mesh.version() != version) {
+-         mesh = ShieldGeneratorRenderer.CachedShieldMesh.from(version, blockEntity.getRenderPanels(), blockEntity.getRenderTriangles());
+-         this.cachedMeshes.put(blockEntity, mesh);
+-      }
++    @Override
++    public void extractRenderState(ShieldGeneratorBlockEntity be, State state, float partialTick, Vec3 cameraPos, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
++        BlockEntityRenderState.extractBase(be, state, breakProgress);
++        state.active = be.isActive();
++        if (!state.active) {
++            state.triangles = List.of();
++            state.panels = List.of();
++            state.impacts = List.of();
++            return;
++        }
++        ShieldClientTracker.track(be);
++        state.color = 0xFF000000 | (be.shieldColor() & 0x00FFFFFF);
++        state.bounds = be.getRenderBounds();
++        long gt = be.getLevel() == null ? 0L : be.getLevel().getGameTime();
++        state.renderTick = (float) gt + partialTick;
++        state.triangles = List.copyOf(be.getRenderTriangles());
++        state.panels = List.copyOf(be.getRenderPanels());
++        state.impacts = List.copyOf(be.getImpacts());
++    }
+ 
+-      return mesh;
+-   }
++    @Override
++    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
++        if (!state.active) return;
++        int r = (state.color >>> 16) & 0xFF;
++        int g = (state.color >>> 8) & 0xFF;
++        int b = state.color & 0xFF;
++        float pulse = 0.5F + 0.5F * (float) Math.sin(state.renderTick * 0.16);
++        int surfAlpha = Math.clamp((int) (45 + pulse * 30), 30, 110);
++        int surfColor = (surfAlpha << 24) | (r << 16) | (g << 8) | b;
++        int lineColor = (0xAA << 24) | (r << 16) | (g << 8) | b;
+ 
+-   private static void renderMetaballTraces(
+-      List<ShieldGeneratorRenderer.CachedTriangle> triangles,
+-      List<ShieldGeneratorBlockEntity.ShieldImpact> impacts,
+-      float renderTick,
+-      float pulse,
+-      float impactEnergy,
+-      PoseStack poseStack,
+-      VertexConsumer lines
+-   ) {
+-      for (int i = 0; i < triangles.size(); i++) {
+-         ShieldGeneratorRenderer.CachedTriangle triangle = triangles.get(i);
+-         float localImpact = localImpactEnergy(triangle.centroidX, triangle.centroidY, triangle.centroidZ, impacts, renderTick);
+-         float shimmer = wave(renderTick, 0.31, i * 0.17);
+-         float armor = wave(renderTick, 0.13, i * 0.07);
+-         double shudder = shudder(renderTick, impactEnergy, i) + localShudder(renderTick, localImpact, i);
+-         float flashAlpha = Math.min(0.86F, impactEnergy * (0.08F + shimmer * 0.05F) + localImpact * (0.32F + shimmer * 0.12F));
+-         if (i % 11 == 0) {
+-            renderTriangleOutline(
+-               triangle, 0.018 + pulse * 0.03 + shudder, poseStack, lines, 0.18F, 0.72F + shimmer * 0.2F, 1.0F, 0.05F + shimmer * 0.06F + flashAlpha * 0.18F
+-            );
+-         }
++        if (!state.triangles.isEmpty()) {
++            final List<ShieldTriangle> tris = state.triangles;
++            collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), (pose, vc) -> {
++                int light = LightCoordsUtil.FULL_BRIGHT;
++                for (ShieldTriangle tri : tris) {
++                    Vec3 a = tri.a(), bp = tri.b(), c = tri.c(), n = tri.normal();
++                    float nx = (float) n.x, ny = (float) n.y, nz = (float) n.z;
++                    vc.addVertex(pose, (float) a.x, (float) a.y, (float) a.z).setColor(surfColor).setUv(0, 0).setOverlay(0).setLight(light).setNormal(pose, nx, ny, nz);
++                    vc.addVertex(pose, (float) bp.x, (float) bp.y, (float) bp.z).setColor(surfColor).setUv(1, 0).setOverlay(0).setLight(light).setNormal(pose, nx, ny, nz);
++                    vc.addVertex(pose, (float) c.x, (float) c.y, (float) c.z).setColor(surfColor).setUv(1, 1).setOverlay(0).setLight(light).setNormal(pose, nx, ny, nz);
++                    vc.addVertex(pose, (float) c.x, (float) c.y, (float) c.z).setColor(surfColor).setUv(1, 1).setOverlay(0).setLight(light).setNormal(pose, nx, ny, nz);
++                }
++            });
++        } else {
++            collector.submitShapeOutline(poseStack, Shapes.create(state.bounds), RenderTypes.lines(), lineColor, 1.5F, false);
++        }
++    }
+ 
+-         if (impactEnergy > 0.04F && i % 7 == 0 || localImpact > 0.1F) {
+-            renderTriangleOutline(triangle, 0.1 + shudder * 1.8, poseStack, lines, 0.88F, 0.98F, 1.0F, Math.min(0.9F, flashAlpha * 0.82F));
+-         }
++    @Override
++    public int getViewDistance() {
++        return 128;
++    }
+ 
+-         if (i % 17 == 0) {
+-            renderTriangleScanLine(
+-               triangle,
+-               positiveModulo(renderTick * 0.035 + i * 0.091, 1.0),
+-               0.055 + shudder * 1.25 + armor * 0.025,
+-               poseStack,
+-               lines,
+-               0.74F,
+-               0.96F,
+-               1.0F,
+-               0.06F + shimmer * 0.08F + Math.min(0.28F, impactEnergy * 0.04F + localImpact * 0.16F)
+-            );
+-         }
+-      }
+-   }
+-
+-   private static void renderMetaballSurface(
+-      List<ShieldGeneratorRenderer.CachedTriangle> triangles,
+-      List<ShieldGeneratorBlockEntity.ShieldImpact> impacts,
+-      float renderTick,
+-      float pulse,
+-      float impactEnergy,
+-      PoseStack poseStack,
+-      VertexConsumer surface
+-   ) {
+-      for (int i = 0; i < triangles.size(); i++) {
+-         ShieldGeneratorRenderer.CachedTriangle triangle = triangles.get(i);
+-         float localImpact = localImpactEnergy(triangle.centroidX, triangle.centroidY, triangle.centroidZ, impacts, renderTick);
+-         float shimmer = wave(renderTick, 0.21, i * 0.11);
+-         float fresnel = (float)Math.pow(1.0 - Math.abs(triangle.normalY) * 0.35, 1.35);
+-         float flash = Math.min(0.48F, impactEnergy * 0.035F + localImpact * 0.25F);
+-         double shudder = localShudder(renderTick, localImpact, i);
+-         float alpha = 0.052F + shimmer * 0.025F + pulse * 0.018F + fresnel * 0.035F + flash;
+-         float red = 0.02F + fresnel * 0.08F + flash * 0.9F;
+-         float green = 0.34F + shimmer * 0.2F + fresnel * 0.18F + flash * 1.35F;
+-         float blue = 1.0F;
+-         double normalOffset = 0.018 + pulse * 0.018 + shudder;
+-         renderTriangleFace(
+-            triangle,
+-            triangle.normalX * normalOffset,
+-            triangle.normalY * normalOffset,
+-            triangle.normalZ * normalOffset,
+-            poseStack,
+-            surface,
+-            red,
+-            green,
+-            blue,
+-            Math.min(0.46F, alpha)
+-         );
+-      }
+-   }
+-
+-   private static void renderTriangleFace(
+-      ShieldGeneratorRenderer.CachedTriangle triangle,
+-      double offsetX,
+-      double offsetY,
+-      double offsetZ,
+-      PoseStack poseStack,
+-      VertexConsumer surface,
+-      float red,
+-      float green,
+-      float blue,
+-      float alpha
+-   ) {
+-      Pose pose = poseStack.last();
+-      addSurfaceVertex(surface, pose, triangle.ax + offsetX, triangle.ay + offsetY, triangle.az + offsetZ, red, green, blue, alpha);
+-      addSurfaceVertex(surface, pose, triangle.bx + offsetX, triangle.by + offsetY, triangle.bz + offsetZ, red, green, blue, alpha);
+-      addSurfaceVertex(surface, pose, triangle.cx + offsetX, triangle.cy + offsetY, triangle.cz + offsetZ, red, green, blue, alpha);
+-      addSurfaceVertex(surface, pose, triangle.cx + offsetX, triangle.cy + offsetY, triangle.cz + offsetZ, red, green, blue, alpha);
+-      addSurfaceVertex(surface, pose, triangle.cx + offsetX, triangle.cy + offsetY, triangle.cz + offsetZ, red, green, blue, alpha * 0.82F);
+-      addSurfaceVertex(surface, pose, triangle.bx + offsetX, triangle.by + offsetY, triangle.bz + offsetZ, red, green, blue, alpha * 0.82F);
+-      addSurfaceVertex(surface, pose, triangle.ax + offsetX, triangle.ay + offsetY, triangle.az + offsetZ, red, green, blue, alpha * 0.82F);
+-      addSurfaceVertex(surface, pose, triangle.ax + offsetX, triangle.ay + offsetY, triangle.az + offsetZ, red, green, blue, alpha * 0.82F);
+-   }
+-
+-   private static void addSurfaceVertex(VertexConsumer surface, Pose pose, double x, double y, double z, float red, float green, float blue, float alpha) {
+-      surface.addVertex(pose, (float)x, (float)y, (float)z).setColor(tintedRed(red), tintedGreen(green), tintedBlue(blue), alpha * 0.55F);
+-   }
+-
+-   private static void renderTriangleOutline(
+-      ShieldGeneratorRenderer.CachedTriangle triangle,
+-      double normalOffset,
+-      PoseStack poseStack,
+-      VertexConsumer lines,
+-      float red,
+-      float green,
+-      float blue,
+-      float alpha
+-   ) {
+-      double offsetX = triangle.normalX * normalOffset;
+-      double offsetY = triangle.normalY * normalOffset;
+-      double offsetZ = triangle.normalZ * normalOffset;
+-      double ax = triangle.ax + offsetX;
+-      double ay = triangle.ay + offsetY;
+-      double az = triangle.az + offsetZ;
+-      double bx = triangle.bx + offsetX;
+-      double by = triangle.by + offsetY;
+-      double bz = triangle.bz + offsetZ;
+-      double cx = triangle.cx + offsetX;
+-      double cy = triangle.cy + offsetY;
+-      double cz = triangle.cz + offsetZ;
+-      renderLine(poseStack, lines, ax, ay, az, bx, by, bz, red, green, blue, alpha);
+-      renderLine(poseStack, lines, bx, by, bz, cx, cy, cz, red, green, blue, alpha);
+-      renderLine(poseStack, lines, cx, cy, cz, ax, ay, az, red, green, blue, alpha);
+-   }
+-
+-   private static void renderTriangleScanLine(
+-      ShieldGeneratorRenderer.CachedTriangle triangle,
+-      double phase,
+-      double normalOffset,
+-      PoseStack poseStack,
+-      VertexConsumer lines,
+-      float red,
+-      float green,
+-      float blue,
+-      float alpha
+-   ) {
+-      double offsetX = triangle.normalX * normalOffset;
+-      double offsetY = triangle.normalY * normalOffset;
+-      double offsetZ = triangle.normalZ * normalOffset;
+-      double startX = lerp(triangle.ax, triangle.bx, phase) + offsetX;
+-      double startY = lerp(triangle.ay, triangle.by, phase) + offsetY;
+-      double startZ = lerp(triangle.az, triangle.bz, phase) + offsetZ;
+-      double endX = lerp(triangle.ax, triangle.cx, phase) + offsetX;
+-      double endY = lerp(triangle.ay, triangle.cy, phase) + offsetY;
+-      double endZ = lerp(triangle.az, triangle.cz, phase) + offsetZ;
+-      renderLine(poseStack, lines, startX, startY, startZ, endX, endY, endZ, red, green, blue, alpha);
+-   }
+-
+-   private static void renderContourShell(
+-      List<ShieldGeneratorRenderer.CachedPanel> panels,
+-      List<ShieldGeneratorBlockEntity.ShieldImpact> impacts,
+-      float renderTick,
+-      float pulse,
+-      float impactEnergy,
+-      PoseStack poseStack,
+-      VertexConsumer lines
+-   ) {
+-      for (int i = 0; i < panels.size(); i++) {
+-         ShieldGeneratorRenderer.CachedPanel panel = panels.get(i);
+-         float localImpact = localImpactEnergy(panel.centerX, panel.centerY, panel.centerZ, impacts, renderTick);
+-         float shimmer = wave(renderTick, 0.39, i * 0.41);
+-         float armor = wave(renderTick, 0.17, i * 0.13);
+-         double shudder = shudder(renderTick, impactEnergy, i) + localShudder(renderTick, localImpact, i);
+-         float flashAlpha = Math.min(0.8F, impactEnergy * (0.11F + shimmer * 0.06F) + localImpact * (0.28F + shimmer * 0.08F));
+-         renderPanelOutline(
+-            panel, 0.006 + pulse * 0.018 + shudder, poseStack, lines, 0.04F, 0.44F + shimmer * 0.28F, 1.0F, 0.34F + shimmer * 0.18F + flashAlpha * 0.3F
+-         );
+-         renderPanelOutline(panel, 0.035 + armor * 0.028 + shudder * 1.6, poseStack, lines, 0.62F, 0.92F, 1.0F, 0.11F + armor * 0.1F + flashAlpha * 0.35F);
+-         if (impactEnergy > 0.04F || localImpact > 0.08F) {
+-            renderPanelOutline(panel, 0.075 + shudder * 2.1, poseStack, lines, 0.88F, 0.98F, 1.0F, flashAlpha);
+-         }
+-
+-         if (i % 2 == 0) {
+-            renderPanelBand(panel, renderTick, i, impactEnergy + localImpact * 2.0F, poseStack, lines);
+-         }
+-      }
+-   }
+-
+-   private static void renderPanelBand(
+-      ShieldGeneratorRenderer.CachedPanel panel, float renderTick, int index, float impactEnergy, PoseStack poseStack, VertexConsumer lines
+-   ) {
+-      double phase = positiveModulo(renderTick * 0.035 + index * 0.173, 1.0);
+-      float shimmer = wave(renderTick, 0.51, index * 0.29);
+-      float alpha = 0.18F + shimmer * 0.16F + Math.min(0.22F, impactEnergy * 0.08F);
+-      renderPanelScanLine(panel, phase, index % 4 == 0, 0.055 + shudder(renderTick, impactEnergy, index) * 1.4, poseStack, lines, 0.74F, 0.96F, 1.0F, alpha);
+-   }
+-
+-   private static void renderPanelOutline(
+-      ShieldGeneratorRenderer.CachedPanel panel,
+-      double normalOffset,
+-      PoseStack poseStack,
+-      VertexConsumer lines,
+-      float red,
+-      float green,
+-      float blue,
+-      float alpha
+-   ) {
+-      Direction face = panel.direction;
+-      double plane = facePlane(panel) + normalOffset * face.getStepX() + normalOffset * face.getStepY() + normalOffset * face.getStepZ();
+-      switch (face.getAxis()) {
+-         case X:
+-            renderRectangleOnX(plane, panel.minY, panel.maxY, panel.minZ, panel.maxZ, poseStack, lines, red, green, blue, alpha);
+-            break;
+-         case Y:
+-            renderRectangleOnY(plane, panel.minX, panel.maxX, panel.minZ, panel.maxZ, poseStack, lines, red, green, blue, alpha);
+-            break;
+-         case Z:
+-            renderRectangleOnZ(plane, panel.minX, panel.maxX, panel.minY, panel.maxY, poseStack, lines, red, green, blue, alpha);
+-      }
+-   }
+-
+-   private static void renderPanelScanLine(
+-      ShieldGeneratorRenderer.CachedPanel panel,
+-      double phase,
+-      boolean firstTangent,
+-      double normalOffset,
+-      PoseStack poseStack,
+-      VertexConsumer lines,
+-      float red,
+-      float green,
+-      float blue,
+-      float alpha
+-   ) {
+-      Direction face = panel.direction;
+-      double plane = facePlane(panel) + normalOffset * face.getStepX() + normalOffset * face.getStepY() + normalOffset * face.getStepZ();
+-      switch (face.getAxis()) {
+-         case X:
+-            if (firstTangent) {
+-               double y = lerp(panel.minY, panel.maxY, phase);
+-               renderLine(poseStack, lines, plane, y, panel.minZ, plane, y, panel.maxZ, red, green, blue, alpha);
+-            } else {
+-               double z = lerp(panel.minZ, panel.maxZ, phase);
+-               renderLine(poseStack, lines, plane, panel.minY, z, plane, panel.maxY, z, red, green, blue, alpha);
+-            }
+-            break;
+-         case Y:
+-            if (firstTangent) {
+-               double x = lerp(panel.minX, panel.maxX, phase);
+-               renderLine(poseStack, lines, x, plane, panel.minZ, x, plane, panel.maxZ, red, green, blue, alpha);
+-            } else {
+-               double z = lerp(panel.minZ, panel.maxZ, phase);
+-               renderLine(poseStack, lines, panel.minX, plane, z, panel.maxX, plane, z, red, green, blue, alpha);
+-            }
+-            break;
+-         case Z:
+-            if (firstTangent) {
+-               double x = lerp(panel.minX, panel.maxX, phase);
+-               renderLine(poseStack, lines, x, panel.minY, plane, x, panel.maxY, plane, red, green, blue, alpha);
+-            } else {
+-               double y = lerp(panel.minY, panel.maxY, phase);
+-               renderLine(poseStack, lines, panel.minX, y, plane, panel.maxX, y, plane, red, green, blue, alpha);
+-            }
+-      }
+-   }
+-
+-   private static void renderArmoredShell(AABB bounds, float renderTick, float pulse, PoseStack poseStack, VertexConsumer lines) {
+-      float armorPulse = wave(renderTick, 0.23, 1.2);
+-      float flicker = wave(renderTick, 0.92, 0.4);
+-      float slowSurge = wave(renderTick, 0.055, 2.4);
+-      renderLineBox(poseStack, lines, bounds.inflate(0.02 + pulse * 0.04), 0.04F, 0.32F, 1.0F, 0.72F + flicker * 0.16F);
+-      renderLineBox(poseStack, lines, bounds.inflate(0.09 + armorPulse * 0.08), 0.14F, 0.72F, 1.0F, 0.46F + slowSurge * 0.16F);
+-      renderLineBox(poseStack, lines, bounds.inflate(0.17 + (1.0F - pulse) * 0.1), 0.72F, 0.94F, 1.0F, 0.18F + flicker * 0.16F);
+-      renderLineBox(poseStack, lines, bounds.inflate(0.28 + slowSurge * 0.05), 0.01F, 0.05F, 0.28F, 0.22F);
+-   }
+-
+-   private static void renderSurfaceBands(AABB bounds, float renderTick, PoseStack poseStack, VertexConsumer lines) {
+-      double epsilon = 0.018;
+-      double bandHalf = Math.max(0.035, Math.min(0.14, smallestSize(bounds) * 0.025));
+-
+-      for (int band = 0; band < 6; band++) {
+-         double forward = positiveModulo(renderTick * 0.028 + band * 0.17, 1.0);
+-         double reverse = positiveModulo(1.0 - renderTick * 0.023 + band * 0.21, 1.0);
+-         double offset = positiveModulo(forward + 0.35, 1.0);
+-         double x = lerp(bounds.minX, bounds.maxX, forward);
+-         double y = lerp(bounds.minY, bounds.maxY, reverse);
+-         double z = lerp(bounds.minZ, bounds.maxZ, offset);
+-         float shimmer = wave(renderTick, 0.34, band * 0.77);
+-         float alpha = 0.12F + shimmer * 0.18F;
+-         float green = 0.58F + shimmer * 0.28F;
+-         renderXBand(bounds, x, epsilon, bandHalf, poseStack, lines, 0.08F, green, 1.0F, alpha);
+-         renderYBand(bounds, y, epsilon, bandHalf, poseStack, lines, 0.18F, 0.78F, 1.0F, alpha * 0.9F);
+-         renderZBand(bounds, z, epsilon, bandHalf, poseStack, lines, 0.55F, 0.92F, 1.0F, alpha * 0.75F);
+-      }
+-
+-      renderArmorRibs(bounds, renderTick, epsilon, bandHalf, poseStack, lines);
+-   }
+-
+-   private static void renderArmorRibs(AABB bounds, float renderTick, double epsilon, double bandHalf, PoseStack poseStack, VertexConsumer lines) {
+-      double x = lerp(bounds.minX, bounds.maxX, wave(renderTick, 0.045, 0.0));
+-      double y = lerp(bounds.minY, bounds.maxY, wave(renderTick, 0.038, 1.7));
+-      double z = lerp(bounds.minZ, bounds.maxZ, wave(renderTick, 0.041, 3.2));
+-      renderLineBox(
+-         poseStack,
+-         lines,
+-         new AABB(
+-            clamp(x - bandHalf, bounds.minX, bounds.maxX),
+-            bounds.minY - epsilon,
+-            bounds.minZ - epsilon,
+-            clamp(x + bandHalf, bounds.minX, bounds.maxX),
+-            bounds.maxY + epsilon,
+-            bounds.maxZ + epsilon
+-         ),
+-         0.62F,
+-         0.9F,
+-         1.0F,
+-         0.24F
+-      );
+-      renderLineBox(
+-         poseStack,
+-         lines,
+-         new AABB(
+-            bounds.minX - epsilon,
+-            clamp(y - bandHalf, bounds.minY, bounds.maxY),
+-            bounds.minZ - epsilon,
+-            bounds.maxX + epsilon,
+-            clamp(y + bandHalf, bounds.minY, bounds.maxY),
+-            bounds.maxZ + epsilon
+-         ),
+-         0.25F,
+-         0.76F,
+-         1.0F,
+-         0.2F
+-      );
+-      renderLineBox(
+-         poseStack,
+-         lines,
+-         new AABB(
+-            bounds.minX - epsilon,
+-            bounds.minY - epsilon,
+-            clamp(z - bandHalf, bounds.minZ, bounds.maxZ),
+-            bounds.maxX + epsilon,
+-            bounds.maxY + epsilon,
+-            clamp(z + bandHalf, bounds.minZ, bounds.maxZ)
+-         ),
+-         0.62F,
+-         0.9F,
+-         1.0F,
+-         0.18F
+-      );
+-   }
+-
+-   private static void renderXBand(
+-      AABB bounds, double x, double epsilon, double bandHalf, PoseStack poseStack, VertexConsumer lines, float red, float green, float blue, float alpha
+-   ) {
+-      double minX = clamp(x - bandHalf, bounds.minX, bounds.maxX);
+-      double maxX = clamp(x + bandHalf, bounds.minX, bounds.maxX);
+-      renderLineBox(poseStack, lines, new AABB(minX, bounds.minY, bounds.minZ - epsilon, maxX, bounds.maxY, bounds.minZ + epsilon), red, green, blue, alpha);
+-      renderLineBox(poseStack, lines, new AABB(minX, bounds.minY, bounds.maxZ - epsilon, maxX, bounds.maxY, bounds.maxZ + epsilon), red, green, blue, alpha);
+-      renderLineBox(
+-         poseStack, lines, new AABB(minX, bounds.minY - epsilon, bounds.minZ, maxX, bounds.minY + epsilon, bounds.maxZ), red, green, blue, alpha * 0.8F
+-      );
+-      renderLineBox(
+-         poseStack, lines, new AABB(minX, bounds.maxY - epsilon, bounds.minZ, maxX, bounds.maxY + epsilon, bounds.maxZ), red, green, blue, alpha * 0.8F
+-      );
+-   }
+-
+-   private static void renderYBand(
+-      AABB bounds, double y, double epsilon, double bandHalf, PoseStack poseStack, VertexConsumer lines, float red, float green, float blue, float alpha
+-   ) {
+-      double minY = clamp(y - bandHalf, bounds.minY, bounds.maxY);
+-      double maxY = clamp(y + bandHalf, bounds.minY, bounds.maxY);
+-      renderLineBox(poseStack, lines, new AABB(bounds.minX - epsilon, minY, bounds.minZ, bounds.minX + epsilon, maxY, bounds.maxZ), red, green, blue, alpha);
+-      renderLineBox(poseStack, lines, new AABB(bounds.maxX - epsilon, minY, bounds.minZ, bounds.maxX + epsilon, maxY, bounds.maxZ), red, green, blue, alpha);
+-      renderLineBox(
+-         poseStack, lines, new AABB(bounds.minX, minY, bounds.minZ - epsilon, bounds.maxX, maxY, bounds.minZ + epsilon), red, green, blue, alpha * 0.8F
+-      );
+-      renderLineBox(
+-         poseStack, lines, new AABB(bounds.minX, minY, bounds.maxZ - epsilon, bounds.maxX, maxY, bounds.maxZ + epsilon), red, green, blue, alpha * 0.8F
+-      );
+-   }
+-
+-   private static void renderZBand(
+-      AABB bounds, double z, double epsilon, double bandHalf, PoseStack poseStack, VertexConsumer lines, float red, float green, float blue, float alpha
+-   ) {
+-      double minZ = clamp(z - bandHalf, bounds.minZ, bounds.maxZ);
+-      double maxZ = clamp(z + bandHalf, bounds.minZ, bounds.maxZ);
+-      renderLineBox(poseStack, lines, new AABB(bounds.minX - epsilon, bounds.minY, minZ, bounds.minX + epsilon, bounds.maxY, maxZ), red, green, blue, alpha);
+-      renderLineBox(poseStack, lines, new AABB(bounds.maxX - epsilon, bounds.minY, minZ, bounds.maxX + epsilon, bounds.maxY, maxZ), red, green, blue, alpha);
+-      renderLineBox(
+-         poseStack, lines, new AABB(bounds.minX, bounds.minY - epsilon, minZ, bounds.maxX, bounds.minY + epsilon, maxZ), red, green, blue, alpha * 0.8F
+-      );
+-      renderLineBox(
+-         poseStack, lines, new AABB(bounds.minX, bounds.maxY - epsilon, minZ, bounds.maxX, bounds.maxY + epsilon, maxZ), red, green, blue, alpha * 0.8F
+-      );
+-   }
+-
+-   private static void renderCornerNodes(AABB bounds, float renderTick, PoseStack poseStack, VertexConsumer lines) {
+-      float pulse = wave(renderTick, 0.48, 0.0);
+-      double nodeSize = 0.055 + pulse * 0.04;
+-      float alpha = 0.28F + pulse * 0.28F;
+-      renderCornerNode(bounds.minX, bounds.minY, bounds.minZ, nodeSize, poseStack, lines, alpha);
+-      renderCornerNode(bounds.minX, bounds.minY, bounds.maxZ, nodeSize, poseStack, lines, alpha);
+-      renderCornerNode(bounds.minX, bounds.maxY, bounds.minZ, nodeSize, poseStack, lines, alpha);
+-      renderCornerNode(bounds.minX, bounds.maxY, bounds.maxZ, nodeSize, poseStack, lines, alpha);
+-      renderCornerNode(bounds.maxX, bounds.minY, bounds.minZ, nodeSize, poseStack, lines, alpha);
+-      renderCornerNode(bounds.maxX, bounds.minY, bounds.maxZ, nodeSize, poseStack, lines, alpha);
+-      renderCornerNode(bounds.maxX, bounds.maxY, bounds.minZ, nodeSize, poseStack, lines, alpha);
+-      renderCornerNode(bounds.maxX, bounds.maxY, bounds.maxZ, nodeSize, poseStack, lines, alpha);
+-   }
+-
+-   private static void renderCornerNode(double x, double y, double z, double size, PoseStack poseStack, VertexConsumer lines, float alpha) {
+-      renderLineBox(poseStack, lines, new AABB(x - size, y - size, z - size, x + size, y + size, z + size), 0.72F, 0.94F, 1.0F, alpha);
+-   }
+-
+-   private static void renderBoxHitFlash(AABB bounds, float impactEnergy, float renderTick, PoseStack poseStack, VertexConsumer lines) {
+-      float flash = Math.min(0.65F, impactEnergy * 0.18F);
+-      double shudder = shudder(renderTick, impactEnergy, 0);
+-      renderLineBox(poseStack, lines, bounds.inflate(0.08 + shudder), 0.82F, 0.98F, 1.0F, flash);
+-      renderLineBox(poseStack, lines, bounds.inflate(0.18 + Math.abs(shudder) * 1.8), 0.08F, 0.55F, 1.0F, flash * 0.55F);
+-   }
+-
+-   private static void renderRectangleOnX(
+-      double x, double minY, double maxY, double minZ, double maxZ, PoseStack poseStack, VertexConsumer lines, float red, float green, float blue, float alpha
+-   ) {
+-      renderLine(poseStack, lines, x, minY, minZ, x, maxY, minZ, red, green, blue, alpha);
+-      renderLine(poseStack, lines, x, maxY, minZ, x, maxY, maxZ, red, green, blue, alpha);
+-      renderLine(poseStack, lines, x, maxY, maxZ, x, minY, maxZ, red, green, blue, alpha);
+-      renderLine(poseStack, lines, x, minY, maxZ, x, minY, minZ, red, green, blue, alpha);
+-   }
+-
+-   private static void renderRectangleOnY(
+-      double y, double minX, double maxX, double minZ, double maxZ, PoseStack poseStack, VertexConsumer lines, float red, float green, float blue, float alpha
+-   ) {
+-      renderLine(poseStack, lines, minX, y, minZ, maxX, y, minZ, red, green, blue, alpha);
+-      renderLine(poseStack, lines, maxX, y, minZ, maxX, y, maxZ, red, green, blue, alpha);
+-      renderLine(poseStack, lines, maxX, y, maxZ, minX, y, maxZ, red, green, blue, alpha);
+-      renderLine(poseStack, lines, minX, y, maxZ, minX, y, minZ, red, green, blue, alpha);
+-   }
+-
+-   private static void renderRectangleOnZ(
+-      double z, double minX, double maxX, double minY, double maxY, PoseStack poseStack, VertexConsumer lines, float red, float green, float blue, float alpha
+-   ) {
+-      renderLine(poseStack, lines, minX, minY, z, maxX, minY, z, red, green, blue, alpha);
+-      renderLine(poseStack, lines, maxX, minY, z, maxX, maxY, z, red, green, blue, alpha);
+-      renderLine(poseStack, lines, maxX, maxY, z, minX, maxY, z, red, green, blue, alpha);
+-      renderLine(poseStack, lines, minX, maxY, z, minX, minY, z, red, green, blue, alpha);
+-   }
+-
+-   private static void renderLine(
+-      PoseStack poseStack,
+-      VertexConsumer lines,
+-      double x1,
+-      double y1,
+-      double z1,
+-      double x2,
+-      double y2,
+-      double z2,
+-      float red,
+-      float green,
+-      float blue,
+-      float alpha
+-   ) {
+-      double dx = x2 - x1;
+-      double dy = y2 - y1;
+-      double dz = z2 - z1;
+-      double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+-      if (!(length < 1.0E-5)) {
+-         float normalX = (float)(dx / length);
+-         float normalY = (float)(dy / length);
+-         float normalZ = (float)(dz / length);
+-         Pose pose = poseStack.last();
+-         float scaledAlpha = alpha * 0.68F;
+-         lines.addVertex(pose, (float)x1, (float)y1, (float)z1)
+-            .setColor(tintedRed(red), tintedGreen(green), tintedBlue(blue), scaledAlpha)
+-            .setNormal(pose, normalX, normalY, normalZ);
+-         lines.addVertex(pose, (float)x2, (float)y2, (float)z2)
+-            .setColor(tintedRed(red), tintedGreen(green), tintedBlue(blue), scaledAlpha)
+-            .setNormal(pose, normalX, normalY, normalZ);
+-      }
+-   }
+-
+-   private static void renderLineBox(PoseStack poseStack, VertexConsumer lines, AABB bounds, float red, float green, float blue, float alpha) {
+-      LevelRenderer.renderLineBox(poseStack, lines, bounds, tintedRed(red), tintedGreen(green), tintedBlue(blue), alpha * 0.68F);
+-   }
+-
+-   private static void setShieldTint(int rgb) {
+-      shieldTintRed = (rgb >> 16 & 0xFF) / 255.0F;
+-      shieldTintGreen = (rgb >> 8 & 0xFF) / 255.0F;
+-      shieldTintBlue = (rgb & 0xFF) / 255.0F;
+-   }
+-
+-   private static float tintedRed(float red) {
+-      return tint(red, shieldTintRed);
+-   }
+-
+-   private static float tintedGreen(float green) {
+-      return tint(green, shieldTintGreen);
+-   }
+-
+-   private static float tintedBlue(float blue) {
+-      return tint(blue, shieldTintBlue);
+-   }
+-
+-   private static float tint(float color, float tint) {
+-      return Math.clamp(color * 0.28F + tint * 0.72F, 0.0F, 1.0F);
+-   }
+-
+-   private static double facePlane(ShieldGeneratorRenderer.CachedPanel panel) {
+-      return switch (panel.direction) {
+-         case WEST -> panel.minX;
+-         case EAST -> panel.maxX;
+-         case DOWN -> panel.minY;
+-         case UP -> panel.maxY;
+-         case NORTH -> panel.minZ;
+-         case SOUTH -> panel.maxZ;
+-         default -> throw new MatchException((String)null, (Throwable)null);
+-      };
+-   }
+-
+-   private static double lerp(double min, double max, double value) {
+-      return min + (max - min) * Math.clamp(value, 0.0, 1.0);
+-   }
+-
+-   private static double positiveModulo(double value, double divisor) {
+-      double result = value % divisor;
+-      return result < 0.0 ? result + divisor : result;
+-   }
+-
+-   private static float wave(float renderTick, double speed, double offset) {
+-      return (float)((Math.sin(renderTick * speed + offset) + 1.0) * 0.5);
+-   }
+-
+-   private static float impactEnergy(List<ShieldGeneratorBlockEntity.ShieldImpact> impacts, float renderTick) {
+-      double energy = 0.0;
+-
+-      for (ShieldGeneratorBlockEntity.ShieldImpact impact : impacts) {
+-         float age = renderTick - (float)impact.gameTime();
+-         if (!(age < 0.0F) && !(age > 22.0F)) {
+-            double falloff = 1.0 - age / 22.0;
+-            energy += impact.strength() * falloff * falloff;
+-         }
+-      }
+-
+-      return (float)Math.min(3.5, energy);
+-   }
+-
+-   private static float localImpactEnergy(double x, double y, double z, List<ShieldGeneratorBlockEntity.ShieldImpact> impacts, float renderTick) {
+-      double energy = 0.0;
+-
+-      for (ShieldGeneratorBlockEntity.ShieldImpact impact : impacts) {
+-         float age = renderTick - (float)impact.gameTime();
+-         if (!(age < 0.0F) && !(age > 18.0F)) {
+-            double radius = 2.15 + impact.strength() * 2.15;
+-            double dx = x - impact.x();
+-            double dy = y - impact.y();
+-            double dz = z - impact.z();
+-            double spatial = 1.0 - Math.sqrt(dx * dx + dy * dy + dz * dz) / radius;
+-            if (!(spatial <= 0.0)) {
+-               double ageFalloff = 1.0 - age / 18.0;
+-               double smoothSpatial = spatial * spatial * (3.0 - 2.0 * spatial);
+-               energy += impact.strength() * ageFalloff * ageFalloff * smoothSpatial;
+-            }
+-         }
+-      }
+-
+-      return (float)Math.min(6.0, energy);
+-   }
+-
+-   private static double shudder(float renderTick, float impactEnergy, int index) {
+-      if (impactEnergy <= 0.0F) {
+-         return 0.0;
+-      }
+-
+-      double high = Math.sin(renderTick * 2.9 + index * 0.73) * 0.035;
+-      double chatter = Math.sin(renderTick * 7.1 + index * 1.91) * 0.014;
+-      return (high + chatter) * Math.min(2.6, impactEnergy);
+-   }
+-
+-   private static double localShudder(float renderTick, float localImpactEnergy, int index) {
+-      if (localImpactEnergy <= 0.0F) {
+-         return 0.0;
+-      }
+-
+-      double punch = Math.sin(renderTick * 5.6 + index * 0.47) * 0.095;
+-      double chatter = Math.sin(renderTick * 12.4 + index * 1.37) * 0.04;
+-      return (punch + chatter) * Math.min(4.0, localImpactEnergy);
+-   }
+-
+-   private static double smallestSize(AABB bounds) {
+-      return Math.min(bounds.getXsize(), Math.min(bounds.getYsize(), bounds.getZsize()));
+-   }
+-
+-   private static double clamp(double value, double min, double max) {
+-      return Math.max(min, Math.min(max, value));
+-   }
+-
+-   public boolean shouldRenderOffScreen(ShieldGeneratorBlockEntity blockEntity) {
+-      return false;
+-   }
+-
+-   public int getViewDistance() {
+-      return 128;
+-   }
+-
+-   public AABB getRenderBoundingBox(ShieldGeneratorBlockEntity blockEntity) {
+-      return blockEntity.getWorldRenderBounds().inflate(2.0);
+-   }
+-
+-   private static final class CachedPanel {
+-      private final double minX;
+-      private final double minY;
+-      private final double minZ;
+-      private final double maxX;
+-      private final double maxY;
+-      private final double maxZ;
+-      private final Direction direction;
+-      private final double centerX;
+-      private final double centerY;
+-      private final double centerZ;
+-
+-      private CachedPanel(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Direction direction) {
+-         this.minX = minX;
+-         this.minY = minY;
+-         this.minZ = minZ;
+-         this.maxX = maxX;
+-         this.maxY = maxY;
+-         this.maxZ = maxZ;
+-         this.direction = direction;
+-         this.centerX = (minX + maxX) * 0.5;
+-         this.centerY = (minY + maxY) * 0.5;
+-         this.centerZ = (minZ + maxZ) * 0.5;
+-      }
+-
+-      private static ShieldGeneratorRenderer.CachedPanel from(ShieldPanel panel) {
+-         AABB box = panel.box();
+-         return new ShieldGeneratorRenderer.CachedPanel(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, panel.direction());
+-      }
+-   }
+-
+-   private record CachedShieldMesh(long version, List<ShieldGeneratorRenderer.CachedPanel> panels, List<ShieldGeneratorRenderer.CachedTriangle> triangles) {
+-      private static ShieldGeneratorRenderer.CachedShieldMesh from(long version, List<ShieldPanel> panels, List<ShieldTriangle> triangles) {
+-         List<ShieldGeneratorRenderer.CachedPanel> cachedPanels = new ArrayList<>(panels.size());
+-
+-         for (ShieldPanel panel : panels) {
+-            cachedPanels.add(ShieldGeneratorRenderer.CachedPanel.from(panel));
+-         }
+-
+-         List<ShieldGeneratorRenderer.CachedTriangle> cachedTriangles = new ArrayList<>(triangles.size());
+-
+-         for (ShieldTriangle triangle : triangles) {
+-            cachedTriangles.add(ShieldGeneratorRenderer.CachedTriangle.from(triangle));
+-         }
+-
+-         return new ShieldGeneratorRenderer.CachedShieldMesh(version, List.copyOf(cachedPanels), List.copyOf(cachedTriangles));
+-      }
+-   }
+-
+-   private static final class CachedTriangle {
+-      private final double ax;
+-      private final double ay;
+-      private final double az;
+-      private final double bx;
+-      private final double by;
+-      private final double bz;
+-      private final double cx;
+-      private final double cy;
+-      private final double cz;
+-      private final double normalX;
+-      private final double normalY;
+-      private final double normalZ;
+-      private final double centroidX;
+-      private final double centroidY;
+-      private final double centroidZ;
+-
+-      private CachedTriangle(ShieldTriangle triangle) {
+-         Vec3 a = triangle.a();
+-         Vec3 b = triangle.b();
+-         Vec3 c = triangle.c();
+-         Vec3 normal = triangle.normal();
+-         this.ax = a.x;
+-         this.ay = a.y;
+-         this.az = a.z;
+-         this.bx = b.x;
+-         this.by = b.y;
+-         this.bz = b.z;
+-         this.cx = c.x;
+-         this.cy = c.y;
+-         this.cz = c.z;
+-         this.normalX = normal.x;
+-         this.normalY = normal.y;
+-         this.normalZ = normal.z;
+-         this.centroidX = (a.x + b.x + c.x) / 3.0;
+-         this.centroidY = (a.y + b.y + c.y) / 3.0;
+-         this.centroidZ = (a.z + b.z + c.z) / 3.0;
+-      }
+-
+-      private static ShieldGeneratorRenderer.CachedTriangle from(ShieldTriangle triangle) {
+-         return new ShieldGeneratorRenderer.CachedTriangle(triangle);
+-      }
+-   }
++    @Override
++    public boolean shouldRenderOffScreen() {
++        return true;
++    }
+ }
+--- orig/com/anton/shieldgenerators/ShieldGeneratorScreen.java
++++ port/com/anton/shieldgenerators/ShieldGeneratorScreen.java
+@@ -2,326 +2,291 @@
+ 
+ import java.util.List;
+ import java.util.Locale;
+-import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
++import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.world.entity.player.Inventory;
+ 
+ public class ShieldGeneratorScreen extends AbstractContainerScreen<ShieldGeneratorMenu> {
+-   private static final int PANEL_COLOR = -14801360;
+-   private static final int PANEL_DARK = -15986409;
+-   private static final int PANEL_EDGE = -9599076;
+-   private static final int TEXT_COLOR = -1509889;
+-   private static final int MUTED_TEXT_COLOR = -6310973;
+-   private static final int HEAT_BAR_X = 60;
+-   private static final int HEAT_BAR_Y = 35;
+-   private static final int HEAT_BAR_WIDTH = 94;
+-   private static final int HEAT_BAR_HEIGHT = 13;
+-   private static final int BURN_X = 36;
+-   private static final int BURN_Y = 31;
+-   private static final int BURN_WIDTH = 12;
+-   private static final int BURN_HEIGHT = 18;
+-   private static final int ENERGY_X = 20;
+-   private static final int ENERGY_Y = 31;
+-   private static final int ENERGY_WIDTH = 12;
+-   private static final int ENERGY_HEIGHT = 18;
+-   private static final int SHAPE_BUTTON_X = 60;
+-   private static final int SHAPE_BUTTON_Y = 53;
+-   private static final int SHAPE_BUTTON_WIDTH = 94;
+-   private static final int SHAPE_BUTTON_HEIGHT = 15;
+-   private static final int DISTANCE_LABEL_X = 60;
+-   private static final int DISTANCE_CONTROL_Y = 69;
+-   private static final int DISTANCE_LABEL_WIDTH = 38;
+-   private static final int DISTANCE_SLIDER_X = 100;
+-   private static final int DISTANCE_SLIDER_WIDTH = 54;
+-   private static final int DISTANCE_SLIDER_HEIGHT = 12;
+-   private static final int DISTANCE_SLIDER_KNOB_WIDTH = 6;
+-   private boolean draggingDistanceSlider;
+-   private int lastSentDistanceEncoded = -2147483648;
+-
+-   public ShieldGeneratorScreen(ShieldGeneratorMenu menu, Inventory playerInventory, Component title) {
+-      super(menu, playerInventory, title);
+-      this.imageWidth = 176;
+-      this.imageHeight = 166;
+-      this.titleLabelX = 8;
+-      this.titleLabelY = 8;
+-      this.inventoryLabelY = 72;
+-   }
+-
+-   public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-      super.render(guiGraphics, mouseX, mouseY, partialTick);
+-      this.renderTooltip(guiGraphics, mouseX, mouseY);
+-      if (this.isHovering(60, 35, 94, 13, mouseX, mouseY)) {
+-         Font var10001 = this.font;
+-         MutableComponent var10002 = Component.translatable("screen.shield_generators.shield_heat");
+-         int var10003 = ((ShieldGeneratorMenu)this.menu).shieldHeat();
+-         guiGraphics.renderComponentTooltip(
+-            var10001, List.of(var10002, Component.literal(var10003 + " / " + ((ShieldGeneratorMenu)this.menu).maxShieldHeat())), mouseX, mouseY
+-         );
+-      } else if (this.isHovering(20, 31, 12, 18, mouseX, mouseY)) {
+-         Font var5 = this.font;
+-         MutableComponent var7 = Component.translatable("screen.shield_generators.energy");
+-         int var9 = ((ShieldGeneratorMenu)this.menu).energyInput();
+-         guiGraphics.renderComponentTooltip(
+-            var5, List.of(var7, Component.literal(var9 + " / " + ((ShieldGeneratorMenu)this.menu).energyDemand() + " FE/t")), mouseX, mouseY
+-         );
+-      } else if (this.isHovering(36, 31, 12, 18, mouseX, mouseY)) {
+-         Font var6 = this.font;
+-         MutableComponent var8 = Component.translatable("screen.shield_generators.crystal_burn");
+-         int var10 = ((ShieldGeneratorMenu)this.menu).burnTime();
+-         guiGraphics.renderComponentTooltip(
+-            var6, List.of(var8, Component.literal(var10 + " / " + ((ShieldGeneratorMenu)this.menu).burnDuration())), mouseX, mouseY
+-         );
+-      } else if (this.isHovering(60, 53, 94, 15, mouseX, mouseY)) {
+-         guiGraphics.renderComponentTooltip(
+-            this.font, List.of(Component.translatable("screen.shield_generators.shape_mode"), this.activeModeName()), mouseX, mouseY
+-         );
+-      } else if (this.isHoveringDistanceControls(mouseX, mouseY)) {
+-         if (((ShieldGeneratorMenu)this.menu).groundShieldMode()) {
+-            guiGraphics.renderComponentTooltip(
+-               this.font,
+-               List.of(
+-                  Component.translatable("screen.shield_generators.ground_radius"),
+-                  Component.translatable(
+-                     "screen.shield_generators.ground_radius.current", new Object[]{distanceText(((ShieldGeneratorMenu)this.menu).groundShieldRadius())}
+-                  ),
+-                  Component.translatable(
+-                     "screen.shield_generators.ground_radius.max", new Object[]{distanceText(((ShieldGeneratorMenu)this.menu).maxGroundShieldRadius())}
+-                  )
+-               ),
+-               mouseX,
+-               mouseY
+-            );
+-         } else {
+-            guiGraphics.renderComponentTooltip(
+-               this.font,
+-               List.of(
+-                  Component.translatable("screen.shield_generators.shield_distance"),
+-                  Component.translatable("screen.shield_generators.shield_distance.active", new Object[]{this.shapeModeName()}),
+-                  Component.translatable(
+-                     "screen.shield_generators.shield_distance.current", new Object[]{distanceText(((ShieldGeneratorMenu)this.menu).activeShieldDistance())}
+-                  ),
+-                  Component.translatable(
+-                     "screen.shield_generators.shield_distance.max", new Object[]{distanceText(((ShieldGeneratorMenu)this.menu).maxShieldDistance())}
+-                  ),
+-                  Component.translatable(
+-                     "screen.shield_generators.shield_distance.convex_hull",
+-                     new Object[]{distanceText(((ShieldGeneratorMenu)this.menu).convexHullShieldDistance())}
+-                  ),
+-                  Component.translatable(
+-                     "screen.shield_generators.shield_distance.metaball", new Object[]{distanceText(((ShieldGeneratorMenu)this.menu).metaballShieldDistance())}
+-                  )
+-               ),
+-               mouseX,
+-               mouseY
+-            );
+-         }
+-      }
+-   }
+-
+-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+-      if (button == 0 && this.isHovering(60, 53, 94, 15, mouseX, mouseY)) {
+-         if (!((ShieldGeneratorMenu)this.menu).groundShieldMode() && this.minecraft != null && this.minecraft.gameMode != null) {
+-            this.minecraft.gameMode.handleInventoryButtonClick(((ShieldGeneratorMenu)this.menu).containerId, 0);
+-         }
+-
+-         return true;
+-      } else if (button == 0 && this.isHoveringDistanceSlider(mouseX, mouseY)) {
+-         this.draggingDistanceSlider = true;
+-         this.updateDistanceSlider(mouseX);
+-         return true;
+-      } else {
+-         return super.mouseClicked(mouseX, mouseY, button);
+-      }
+-   }
+-
+-   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+-      if (this.draggingDistanceSlider && button == 0) {
+-         this.updateDistanceSlider(mouseX);
+-         return true;
+-      } else {
+-         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+-      }
+-   }
+-
+-   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+-      if (button == 0 && this.draggingDistanceSlider) {
+-         this.draggingDistanceSlider = false;
+-         this.lastSentDistanceEncoded = -2147483648;
+-         return true;
+-      } else {
+-         return super.mouseReleased(mouseX, mouseY, button);
+-      }
+-   }
+-
+-   protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+-      guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, -1509889, false);
+-      guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -6310973, false);
+-      guiGraphics.drawString(this.font, Component.translatable("screen.shield_generators.shield_heat"), 60, 24, -6310973, false);
+-      guiGraphics.drawString(this.font, Component.literal(distanceText(((ShieldGeneratorMenu)this.menu).activeSliderValue())), 60, 71, -6310973, false);
+-   }
+-
+-   protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+-      int x = this.leftPos;
+-      int y = this.topPos;
+-      guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, -14801360);
+-      guiGraphics.renderOutline(x, y, this.imageWidth, this.imageHeight, -9599076);
+-      guiGraphics.fill(x + 7, y + 83, x + 169, y + 165, -15394014);
+-      guiGraphics.renderOutline(x + 7, y + 83, 162, 58, -13088680);
+-      guiGraphics.renderOutline(x + 7, y + 141, 162, 22, -13088680);
+-      this.drawSlot(guiGraphics, x + 34, y + 52);
+-      this.drawHeatBar(guiGraphics, x + 60, y + 35);
+-      this.drawEnergy(guiGraphics, x + 20, y + 31);
+-      this.drawBurn(guiGraphics, x + 36, y + 31);
+-      this.drawShapeButton(guiGraphics, x + 60, y + 53);
+-      this.drawDistanceSlider(guiGraphics, x + 100, y + 69);
+-   }
+-
+-   private void drawSlot(GuiGraphics guiGraphics, int x, int y) {
+-      guiGraphics.fill(x - 1, y - 1, x + 17, y + 17, -16447734);
+-      guiGraphics.fill(x, y, x + 16, y + 16, -13945536);
+-      guiGraphics.fill(x + 1, y + 1, x + 15, y + 15, -15986409);
+-   }
+-
+-   private void drawHeatBar(GuiGraphics guiGraphics, int x, int y) {
+-      guiGraphics.fill(x - 1, y - 1, x + 94 + 1, y + 13 + 1, -16447734);
+-
+-      for (int i = 0; i < 94; i++) {
+-         int color = withAlpha(heatColorAt((float)i / Math.max(1, 93)), 102);
+-         guiGraphics.fill(x + i, y, x + i + 1, y + 13, color);
+-      }
+-
+-      int filled = Math.round(94.0F * ((ShieldGeneratorMenu)this.menu).shieldHeatScale());
+-
+-      for (int i = 0; i < filled; i++) {
+-         int color = withAlpha(heatColorAt((float)i / Math.max(1, 93)), 255);
+-         guiGraphics.fill(x + i, y, x + i + 1, y + 13, color);
+-      }
+-
+-      guiGraphics.renderOutline(x, y, 94, 13, -4597782);
+-   }
+-
+-   private void drawBurn(GuiGraphics guiGraphics, int x, int y) {
+-      guiGraphics.fill(x - 1, y - 1, x + 12 + 1, y + 18 + 1, -16447734);
+-      guiGraphics.fill(x, y, x + 12, y + 18, -15986409);
+-      int filled = Math.round(18.0F * ((ShieldGeneratorMenu)this.menu).burnScale());
+-      if (filled > 0) {
+-         int fillTop = y + 18 - filled;
+-         guiGraphics.fill(x + 2, fillTop, x + 12 - 2, y + 18 - 1, -30172);
+-         guiGraphics.fill(x + 4, fillTop + 2, x + 12 - 4, y + 18 - 4, -6547);
+-      }
+-
+-      guiGraphics.renderOutline(x, y, 12, 18, -19361);
+-   }
+-
+-   private void drawEnergy(GuiGraphics guiGraphics, int x, int y) {
+-      guiGraphics.fill(x - 1, y - 1, x + 12 + 1, y + 18 + 1, -16447734);
+-      guiGraphics.fill(x, y, x + 12, y + 18, -15986409);
+-      int filled = Math.round(18.0F * ((ShieldGeneratorMenu)this.menu).energyScale());
+-      if (filled > 0) {
+-         int fillTop = y + 18 - filled;
+-         guiGraphics.fill(x + 2, fillTop, x + 12 - 2, y + 18 - 1, -14983681);
+-         guiGraphics.fill(x + 4, fillTop + 2, x + 12 - 4, y + 18 - 4, -9115393);
+-      }
+-
+-      guiGraphics.renderOutline(x, y, 12, 18, -9577217);
+-   }
+-
+-   private void drawShapeButton(GuiGraphics guiGraphics, int x, int y) {
+-      guiGraphics.fill(x, y, x + 94, y + 15, -15788256);
+-      guiGraphics.renderOutline(x, y, 94, 15, -8738616);
+-      guiGraphics.drawCenteredString(this.font, this.activeModeName(), x + 47, y + 4, -1509889);
+-   }
+-
+-   private void drawDistanceSlider(GuiGraphics guiGraphics, int x, int y) {
+-      float scale = this.distanceSliderScale();
+-      int trackY = y + 6 - 1;
+-      int filled = Math.round(54.0F * scale);
+-      int knobX = x + Math.round(48.0F * scale);
+-      guiGraphics.fill(x, trackY - 1, x + 54, trackY + 3, -16447734);
+-      guiGraphics.fill(x + 1, trackY, x + 54 - 1, trackY + 2, -13945536);
+-      if (filled > 0) {
+-         guiGraphics.fill(x + 1, trackY, x + Math.min(53, filled), trackY + 2, -9577217);
+-      }
+-
+-      guiGraphics.fill(knobX, y, knobX + 6, y + 12, -15788256);
+-      guiGraphics.renderOutline(knobX, y, 6, 12, -4597782);
+-   }
+-
+-   private Component activeModeName() {
+-      return (Component)(((ShieldGeneratorMenu)this.menu).groundShieldMode()
+-         ? Component.translatable("screen.shield_generators.shape_mode.ground")
+-         : this.shapeModeName());
+-   }
+-
+-   private Component shapeModeName() {
+-      return ((ShieldGeneratorMenu)this.menu).shieldShapeMode() == 1
+-         ? Component.translatable("screen.shield_generators.shape_mode.metaball")
+-         : Component.translatable("screen.shield_generators.shape_mode.convex_hull");
+-   }
+-
+-   private boolean isHoveringDistanceControls(double mouseX, double mouseY) {
+-      return this.isHovering(60, 69, 38, 12, mouseX, mouseY) || this.isHoveringDistanceSlider(mouseX, mouseY);
+-   }
+-
+-   private boolean isHoveringDistanceSlider(double mouseX, double mouseY) {
+-      return this.isHovering(100, 69, 54, 12, mouseX, mouseY);
+-   }
+-
+-   private void updateDistanceSlider(double mouseX) {
+-      if (this.minecraft != null && this.minecraft.gameMode != null) {
+-         int encodedDistance = this.distanceEncodedForMouse(mouseX);
+-         if (encodedDistance != this.lastSentDistanceEncoded) {
+-            this.lastSentDistanceEncoded = encodedDistance;
+-            this.minecraft.gameMode.handleInventoryButtonClick(((ShieldGeneratorMenu)this.menu).containerId, 1000 + encodedDistance);
+-         }
+-      }
+-   }
+-
+-   private int distanceEncodedForMouse(double mouseX) {
+-      int minEncoded = ((ShieldGeneratorMenu)this.menu).activeSliderMinEncoded();
+-      int maxEncoded = ((ShieldGeneratorMenu)this.menu).activeSliderMaxEncoded();
+-      if (maxEncoded <= minEncoded) {
+-         return minEncoded;
+-      }
+-
+-      double startX = this.leftPos + 100;
+-      double scale = Math.clamp((mouseX - startX) / 54.0, 0.0, 1.0);
+-      int raw = minEncoded + (int)Math.round((maxEncoded - minEncoded) * scale);
+-      int step = ((ShieldGeneratorMenu)this.menu).groundShieldMode()
+-         ? ShieldGeneratorBlockEntity.groundShieldRadiusStepEncoded()
+-         : ShieldGeneratorBlockEntity.shieldDistanceStepEncoded();
+-      int snapped = (int)Math.round((double)raw / step) * step;
+-      if (raw <= minEncoded + step * 0.5) {
+-         snapped = minEncoded;
+-      }
+-
+-      if (raw >= maxEncoded - step * 0.5) {
+-         snapped = maxEncoded;
+-      }
+-
+-      return Math.clamp(snapped, minEncoded, maxEncoded);
+-   }
+-
+-   private float distanceSliderScale() {
+-      int minEncoded = ((ShieldGeneratorMenu)this.menu).activeSliderMinEncoded();
+-      int maxEncoded = ((ShieldGeneratorMenu)this.menu).activeSliderMaxEncoded();
+-      return maxEncoded <= minEncoded
+-         ? 0.0F
+-         : Math.clamp((float)(((ShieldGeneratorMenu)this.menu).activeSliderEncoded() - minEncoded) / (maxEncoded - minEncoded), 0.0F, 1.0F);
+-   }
+-
+-   private static String distanceText(double distance) {
+-      return String.format(Locale.ROOT, "%.2f", distance);
+-   }
+-
+-   private static int heatColorAt(float value) {
+-      return ShieldGeneratorBlockEntity.colorForHeat(Math.round(value * 100.0F));
+-   }
+-
+-   private static int withAlpha(int rgb, int alpha) {
+-      return alpha << 24 | rgb;
+-   }
++    private static final int HEAT_BAR_X = 60;
++    private static final int HEAT_BAR_Y = 35;
++    private static final int HEAT_BAR_WIDTH = 94;
++    private static final int HEAT_BAR_HEIGHT = 13;
++    private static final int BURN_X = 36;
++    private static final int BURN_Y = 31;
++    private static final int BURN_WIDTH = 12;
++    private static final int BURN_HEIGHT = 18;
++    private static final int ENERGY_X = 20;
++    private static final int ENERGY_Y = 31;
++    private static final int ENERGY_WIDTH = 12;
++    private static final int ENERGY_HEIGHT = 18;
++    private static final int SHAPE_BUTTON_X = 60;
++    private static final int SHAPE_BUTTON_Y = 53;
++    private static final int SHAPE_BUTTON_WIDTH = 94;
++    private static final int SHAPE_BUTTON_HEIGHT = 15;
++    private static final int DISTANCE_LABEL_X = 60;
++    private static final int DISTANCE_CONTROL_Y = 69;
++    private static final int DISTANCE_LABEL_WIDTH = 38;
++    private static final int DISTANCE_SLIDER_X = 100;
++    private static final int DISTANCE_SLIDER_WIDTH = 54;
++    private static final int DISTANCE_SLIDER_HEIGHT = 12;
++    private static final int DISTANCE_SLIDER_KNOB_WIDTH = 6;
++    private boolean draggingDistanceSlider;
++    private int lastSentDistanceEncoded = Integer.MIN_VALUE;
++
++    public ShieldGeneratorScreen(ShieldGeneratorMenu menu, Inventory playerInventory, Component title) {
++        super(menu, playerInventory, title, 176, 166);
++        this.titleLabelX = 8;
++        this.titleLabelY = 8;
++        this.inventoryLabelY = 72;
++    }
++
++    @Override
++    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
++        int mouseX = guiGraphics.mouseX();
++        int mouseY = guiGraphics.mouseY();
++        if (this.isHovering(HEAT_BAR_X, HEAT_BAR_Y, HEAT_BAR_WIDTH, HEAT_BAR_HEIGHT, mouseX, mouseY)) {
++            guiGraphics.setComponentTooltipForNextFrame(
++                    this.font,
++                    List.of(Component.translatable("screen.shield_generators.shield_heat"),
++                            Component.literal(this.menu.shieldHeat() + " / " + this.menu.maxShieldHeat())),
++                    mouseX, mouseY
++            );
++        } else if (this.isHovering(ENERGY_X, ENERGY_Y, ENERGY_WIDTH, ENERGY_HEIGHT, mouseX, mouseY)) {
++            guiGraphics.setComponentTooltipForNextFrame(
++                    this.font,
++                    List.of(Component.translatable("screen.shield_generators.energy"),
++                            Component.literal(this.menu.energyInput() + " / " + this.menu.energyDemand() + " FE/t")),
++                    mouseX, mouseY
++            );
++        } else if (this.isHovering(BURN_X, BURN_Y, BURN_WIDTH, BURN_HEIGHT, mouseX, mouseY)) {
++            guiGraphics.setComponentTooltipForNextFrame(
++                    this.font,
++                    List.of(Component.translatable("screen.shield_generators.crystal_burn"),
++                            Component.literal(this.menu.burnTime() + " / " + this.menu.burnDuration())),
++                    mouseX, mouseY
++            );
++        } else if (this.isHovering(SHAPE_BUTTON_X, SHAPE_BUTTON_Y, SHAPE_BUTTON_WIDTH, SHAPE_BUTTON_HEIGHT, mouseX, mouseY)) {
++            guiGraphics.setComponentTooltipForNextFrame(
++                    this.font,
++                    List.of(Component.translatable("screen.shield_generators.shape_mode"), this.activeModeName()),
++                    mouseX, mouseY
++            );
++        } else if (this.isHoveringDistanceControls(mouseX, mouseY)) {
++            if (this.menu.groundShieldMode()) {
++                guiGraphics.setComponentTooltipForNextFrame(
++                        this.font,
++                        List.of(
++                                Component.translatable("screen.shield_generators.ground_radius"),
++                                Component.translatable("screen.shield_generators.ground_radius.current", distanceText(this.menu.groundShieldRadius())),
++                                Component.translatable("screen.shield_generators.ground_radius.max", distanceText(this.menu.maxGroundShieldRadius()))
++                        ),
++                        mouseX, mouseY
++                );
++            } else {
++                guiGraphics.setComponentTooltipForNextFrame(
++                        this.font,
++                        List.of(
++                                Component.translatable("screen.shield_generators.shield_distance"),
++                                Component.translatable("screen.shield_generators.shield_distance.active", this.shapeModeName()),
++                                Component.translatable("screen.shield_generators.shield_distance.current", distanceText(this.menu.activeShieldDistance())),
++                                Component.translatable("screen.shield_generators.shield_distance.max", distanceText(this.menu.maxShieldDistance())),
++                                Component.translatable("screen.shield_generators.shield_distance.convex_hull", distanceText(this.menu.convexHullShieldDistance())),
++                                Component.translatable("screen.shield_generators.shield_distance.metaball", distanceText(this.menu.metaballShieldDistance()))
++                        ),
++                        mouseX, mouseY
++                );
++            }
++        }
++    }
++
++    @Override
++    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
++        if (event.isLeftMouse() && this.isHovering(SHAPE_BUTTON_X, SHAPE_BUTTON_Y, SHAPE_BUTTON_WIDTH, SHAPE_BUTTON_HEIGHT, event.x(), event.y())) {
++            if (!this.menu.groundShieldMode() && this.minecraft != null && this.minecraft.gameMode != null) {
++                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 0);
++            }
++            return true;
++        } else if (event.isLeftMouse() && this.isHoveringDistanceSlider(event.x(), event.y())) {
++            this.draggingDistanceSlider = true;
++            this.updateDistanceSlider(event.x());
++            return true;
++        }
++        return super.mouseClicked(event, doubleClick);
++    }
++
++    @Override
++    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
++        if (this.draggingDistanceSlider && event.isLeftMouse()) {
++            this.updateDistanceSlider(event.x());
++            return true;
++        }
++        return super.mouseDragged(event, dragX, dragY);
++    }
++
++    @Override
++    public boolean mouseReleased(MouseButtonEvent event) {
++        if (event.isLeftMouse() && this.draggingDistanceSlider) {
++            this.draggingDistanceSlider = false;
++            this.lastSentDistanceEncoded = Integer.MIN_VALUE;
++            return true;
++        }
++        return super.mouseReleased(event);
++    }
++
++    @Override
++    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
++        guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFFE8F6FF, false);
++        guiGraphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFF9FB4C3, false);
++        guiGraphics.text(this.font, Component.translatable("screen.shield_generators.shield_heat"), 60, 24, 0xFF9FB4C3, false);
++        guiGraphics.text(this.font, Component.literal(distanceText(this.menu.activeSliderValue())), 60, 71, 0xFF9FB4C3, false);
++    }
++
++    @Override
++    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++        int x = this.leftPos;
++        int y = this.topPos;
++        guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFF1E2630);
++        guiGraphics.outline(x, y, this.imageWidth, this.imageHeight, 0xFF6D879C);
++        guiGraphics.fill(x + 7, y + 83, x + 169, y + 165, 0xFF151B22);
++        guiGraphics.outline(x + 7, y + 83, 162, 58, 0xFF384758);
++        guiGraphics.outline(x + 7, y + 141, 162, 22, 0xFF384758);
++        this.drawSlot(guiGraphics, x + 34, y + 52);
++        this.drawHeatBar(guiGraphics, x + HEAT_BAR_X, y + HEAT_BAR_Y);
++        this.drawEnergy(guiGraphics, x + ENERGY_X, y + ENERGY_Y);
++        this.drawBurn(guiGraphics, x + BURN_X, y + BURN_Y);
++        this.drawShapeButton(guiGraphics, x + SHAPE_BUTTON_X, y + SHAPE_BUTTON_Y);
++        this.drawDistanceSlider(guiGraphics, x + DISTANCE_SLIDER_X, y + DISTANCE_CONTROL_Y);
++    }
++
++    private void drawSlot(GuiGraphicsExtractor g, int x, int y) {
++        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF05070A);
++        g.fill(x, y, x + 16, y + 16, 0xFF2B3540);
++        g.fill(x + 1, y + 1, x + 15, y + 15, 0xFF0C1217);
++    }
++
++    private void drawHeatBar(GuiGraphicsExtractor g, int x, int y) {
++        g.fill(x - 1, y - 1, x + HEAT_BAR_WIDTH + 1, y + HEAT_BAR_HEIGHT + 1, 0xFF05070A);
++        for (int i = 0; i < HEAT_BAR_WIDTH; i++) {
++            g.fill(x + i, y, x + i + 1, y + HEAT_BAR_HEIGHT, withAlpha(heatColorAt((float) i / Math.max(1, HEAT_BAR_WIDTH - 1)), 102));
++        }
++        int filled = Math.round(HEAT_BAR_WIDTH * this.menu.shieldHeatScale());
++        for (int i = 0; i < filled; i++) {
++            g.fill(x + i, y, x + i + 1, y + HEAT_BAR_HEIGHT, withAlpha(heatColorAt((float) i / Math.max(1, HEAT_BAR_WIDTH - 1)), 255));
++        }
++        g.outline(x, y, HEAT_BAR_WIDTH, HEAT_BAR_HEIGHT, 0xFFB9D7EA);
++    }
++
++    private void drawBurn(GuiGraphicsExtractor g, int x, int y) {
++        g.fill(x - 1, y - 1, x + BURN_WIDTH + 1, y + BURN_HEIGHT + 1, 0xFF05070A);
++        g.fill(x, y, x + BURN_WIDTH, y + BURN_HEIGHT, 0xFF0C1217);
++        int filled = Math.round(BURN_HEIGHT * this.menu.burnScale());
++        if (filled > 0) {
++            int fillTop = y + BURN_HEIGHT - filled;
++            g.fill(x + 2, fillTop, x + BURN_WIDTH - 2, y + BURN_HEIGHT - 1, 0xFFFF8A24);
++            g.fill(x + 4, fillTop + 2, x + BURN_WIDTH - 4, y + BURN_HEIGHT - 4, 0xFFFFE66D);
++        }
++        g.outline(x, y, BURN_WIDTH, BURN_HEIGHT, 0xFFFFB45F);
++    }
++
++    private void drawEnergy(GuiGraphicsExtractor g, int x, int y) {
++        g.fill(x - 1, y - 1, x + ENERGY_WIDTH + 1, y + ENERGY_HEIGHT + 1, 0xFF05070A);
++        g.fill(x, y, x + ENERGY_WIDTH, y + ENERGY_HEIGHT, 0xFF0C1217);
++        int filled = Math.round(ENERGY_HEIGHT * this.menu.energyScale());
++        if (filled > 0) {
++            int fillTop = y + ENERGY_HEIGHT - filled;
++            g.fill(x + 2, fillTop, x + ENERGY_WIDTH - 2, y + ENERGY_HEIGHT - 1, 0xFF1B5AFF);
++            g.fill(x + 4, fillTop + 2, x + ENERGY_WIDTH - 4, y + ENERGY_HEIGHT - 4, 0xFF74E8FF);
++        }
++        g.outline(x, y, ENERGY_WIDTH, ENERGY_HEIGHT, 0xFF6DDBFF);
++    }
++
++    private void drawShapeButton(GuiGraphicsExtractor g, int x, int y) {
++        g.fill(x, y, x + SHAPE_BUTTON_WIDTH, y + SHAPE_BUTTON_HEIGHT, 0xFF0F1820);
++        g.outline(x, y, SHAPE_BUTTON_WIDTH, SHAPE_BUTTON_HEIGHT, 0xFF7AA9C8);
++        g.centeredText(this.font, this.activeModeName(), x + 47, y + 4, 0xFFE8F6FF);
++    }
++
++    private void drawDistanceSlider(GuiGraphicsExtractor g, int x, int y) {
++        float scale = this.distanceSliderScale();
++        int trackY = y + 5;
++        int filled = Math.round(DISTANCE_SLIDER_WIDTH * scale);
++        int knobX = x + Math.round((DISTANCE_SLIDER_WIDTH - DISTANCE_SLIDER_KNOB_WIDTH) * scale);
++        g.fill(x, trackY - 1, x + DISTANCE_SLIDER_WIDTH, trackY + 3, 0xFF05070A);
++        g.fill(x + 1, trackY, x + DISTANCE_SLIDER_WIDTH - 1, trackY + 2, 0xFF2B3540);
++        if (filled > 0) {
++            g.fill(x + 1, trackY, x + Math.min(53, filled), trackY + 2, 0xFF6DDBFF);
++        }
++        g.fill(knobX, y, knobX + DISTANCE_SLIDER_KNOB_WIDTH, y + DISTANCE_SLIDER_HEIGHT, 0xFF0F1820);
++        g.outline(knobX, y, DISTANCE_SLIDER_KNOB_WIDTH, DISTANCE_SLIDER_HEIGHT, 0xFFB9D7EA);
++    }
++
++    private Component activeModeName() {
++        return this.menu.groundShieldMode()
++                ? Component.translatable("screen.shield_generators.shape_mode.ground")
++                : this.shapeModeName();
++    }
++
++    private Component shapeModeName() {
++        return this.menu.shieldShapeMode() == 1
++                ? Component.translatable("screen.shield_generators.shape_mode.metaball")
++                : Component.translatable("screen.shield_generators.shape_mode.convex_hull");
++    }
++
++    private boolean isHoveringDistanceControls(double mouseX, double mouseY) {
++        return this.isHovering(DISTANCE_LABEL_X, DISTANCE_CONTROL_Y, DISTANCE_LABEL_WIDTH, DISTANCE_SLIDER_HEIGHT, mouseX, mouseY)
++                || this.isHoveringDistanceSlider(mouseX, mouseY);
++    }
++
++    private boolean isHoveringDistanceSlider(double mouseX, double mouseY) {
++        return this.isHovering(DISTANCE_SLIDER_X, DISTANCE_CONTROL_Y, DISTANCE_SLIDER_WIDTH, DISTANCE_SLIDER_HEIGHT, mouseX, mouseY);
++    }
++
++    private void updateDistanceSlider(double mouseX) {
++        if (this.minecraft != null && this.minecraft.gameMode != null) {
++            int encoded = this.distanceEncodedForMouse(mouseX);
++            if (encoded != this.lastSentDistanceEncoded) {
++                this.lastSentDistanceEncoded = encoded;
++                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 1000 + encoded);
++            }
++        }
++    }
++
++    private int distanceEncodedForMouse(double mouseX) {
++        int minEncoded = this.menu.activeSliderMinEncoded();
++        int maxEncoded = this.menu.activeSliderMaxEncoded();
++        if (maxEncoded <= minEncoded) return minEncoded;
++        double startX = this.leftPos + DISTANCE_SLIDER_X;
++        double scale = Math.clamp((mouseX - startX) / DISTANCE_SLIDER_WIDTH, 0.0, 1.0);
++        int raw = minEncoded + (int) Math.round((maxEncoded - minEncoded) * scale);
++        int step = this.menu.groundShieldMode()
++                ? ShieldGeneratorBlockEntity.groundShieldRadiusStepEncoded()
++                : ShieldGeneratorBlockEntity.shieldDistanceStepEncoded();
++        int snapped = (int) Math.round((double) raw / step) * step;
++        if (raw <= minEncoded + step * 0.5) snapped = minEncoded;
++        if (raw >= maxEncoded - step * 0.5) snapped = maxEncoded;
++        return Math.clamp(snapped, minEncoded, maxEncoded);
++    }
++
++    private float distanceSliderScale() {
++        int minEncoded = this.menu.activeSliderMinEncoded();
++        int maxEncoded = this.menu.activeSliderMaxEncoded();
++        return maxEncoded <= minEncoded
++                ? 0.0F
++                : Math.clamp((float) (this.menu.activeSliderEncoded() - minEncoded) / (maxEncoded - minEncoded), 0.0F, 1.0F);
++    }
++
++    private static String distanceText(double distance) {
++        return String.format(Locale.ROOT, "%.2f", distance);
++    }
++
++    private static int heatColorAt(float value) {
++        return ShieldGeneratorBlockEntity.colorForHeat(Math.round(value * 100.0F));
++    }
++
++    private static int withAlpha(int rgb, int alpha) {
++        return (alpha << 24) | (rgb & 0x00FFFFFF);
++    }
+ }
+--- orig/com/anton/shieldgenerators/ShieldImpactPayload.java
++++ port/com/anton/shieldgenerators/ShieldImpactPayload.java
+@@ -4,8 +4,7 @@
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.ChunkPos;
+@@ -16,120 +15,95 @@
+ import net.neoforged.neoforge.network.handling.IPayloadContext;
+ 
+ record ShieldImpactPayload(
+-   BlockPos generatorPos,
+-   float x,
+-   float y,
+-   float z,
+-   int face,
+-   float normalX,
+-   float normalY,
+-   float normalZ,
+-   long gameTime,
+-   float minX,
+-   float minY,
+-   float minZ,
+-   float maxX,
+-   float maxY,
+-   float maxZ,
+-   float strength
++        BlockPos generatorPos,
++        float x, float y, float z,
++        int face,
++        float normalX, float normalY, float normalZ,
++        long gameTime,
++        float minX, float minY, float minZ,
++        float maxX, float maxY, float maxZ,
++        float strength
+ ) implements CustomPacketPayload {
+-   static final Type<ShieldImpactPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("shield_generators", "shield_impact"));
+-   static final StreamCodec<RegistryFriendlyByteBuf, ShieldImpactPayload> STREAM_CODEC = StreamCodec.of(ShieldImpactPayload::write, ShieldImpactPayload::read);
++    static final CustomPacketPayload.Type<ShieldImpactPayload> TYPE =
++            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("shield_generators", "shield_impact"));
++    static final StreamCodec<RegistryFriendlyByteBuf, ShieldImpactPayload> STREAM_CODEC =
++            StreamCodec.of(ShieldImpactPayload::write, ShieldImpactPayload::read);
+ 
+-   static void register(RegisterPayloadHandlersEvent event) {
+-      event.registrar("1").playToClient(TYPE, STREAM_CODEC, ShieldImpactPayload::handle);
+-   }
++    static void register(RegisterPayloadHandlersEvent event) {
++        event.registrar("1").playToClient(TYPE, STREAM_CODEC, ShieldImpactPayload::handle);
++    }
+ 
+-   static void send(ServerLevel level, BlockPos generatorPos, ShieldGeneratorBlockEntity.ShieldImpact impact) {
+-      PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(generatorPos), fromImpact(generatorPos, impact), new CustomPacketPayload[0]);
+-   }
++    static void send(ServerLevel level, BlockPos generatorPos, ShieldGeneratorBlockEntity.ShieldImpact impact) {
++        PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(generatorPos), fromImpact(generatorPos, impact));
++    }
+ 
+-   private static ShieldImpactPayload fromImpact(BlockPos generatorPos, ShieldGeneratorBlockEntity.ShieldImpact impact) {
+-      AABB surfaceBounds = impact.surfaceBounds();
+-      return new ShieldImpactPayload(
+-         generatorPos,
+-         (float)impact.x(),
+-         (float)impact.y(),
+-         (float)impact.z(),
+-         impact.face(),
+-         (float)impact.normalX(),
+-         (float)impact.normalY(),
+-         (float)impact.normalZ(),
+-         impact.gameTime(),
+-         (float)surfaceBounds.minX,
+-         (float)surfaceBounds.minY,
+-         (float)surfaceBounds.minZ,
+-         (float)surfaceBounds.maxX,
+-         (float)surfaceBounds.maxY,
+-         (float)surfaceBounds.maxZ,
+-         (float)impact.strength()
+-      );
+-   }
++    private static ShieldImpactPayload fromImpact(BlockPos generatorPos, ShieldGeneratorBlockEntity.ShieldImpact impact) {
++        AABB sb = impact.surfaceBounds();
++        return new ShieldImpactPayload(
++                generatorPos,
++                (float) impact.x(), (float) impact.y(), (float) impact.z(),
++                impact.face(),
++                (float) impact.normalX(), (float) impact.normalY(), (float) impact.normalZ(),
++                impact.gameTime(),
++                (float) sb.minX, (float) sb.minY, (float) sb.minZ,
++                (float) sb.maxX, (float) sb.maxY, (float) sb.maxZ,
++                (float) impact.strength()
++        );
++    }
+ 
+-   private static void write(RegistryFriendlyByteBuf buffer, ShieldImpactPayload payload) {
+-      buffer.writeBlockPos(payload.generatorPos);
+-      buffer.writeFloat(payload.x);
+-      buffer.writeFloat(payload.y);
+-      buffer.writeFloat(payload.z);
+-      buffer.writeByte(payload.face);
+-      buffer.writeFloat(payload.normalX);
+-      buffer.writeFloat(payload.normalY);
+-      buffer.writeFloat(payload.normalZ);
+-      buffer.writeVarLong(payload.gameTime);
+-      buffer.writeFloat(payload.minX);
+-      buffer.writeFloat(payload.minY);
+-      buffer.writeFloat(payload.minZ);
+-      buffer.writeFloat(payload.maxX);
+-      buffer.writeFloat(payload.maxY);
+-      buffer.writeFloat(payload.maxZ);
+-      buffer.writeFloat(payload.strength);
+-   }
++    private static void write(RegistryFriendlyByteBuf buffer, ShieldImpactPayload p) {
++        buffer.writeBlockPos(p.generatorPos);
++        buffer.writeFloat(p.x);
++        buffer.writeFloat(p.y);
++        buffer.writeFloat(p.z);
++        buffer.writeByte(p.face);
++        buffer.writeFloat(p.normalX);
++        buffer.writeFloat(p.normalY);
++        buffer.writeFloat(p.normalZ);
++        buffer.writeVarLong(p.gameTime);
++        buffer.writeFloat(p.minX);
++        buffer.writeFloat(p.minY);
++        buffer.writeFloat(p.minZ);
++        buffer.writeFloat(p.maxX);
++        buffer.writeFloat(p.maxY);
++        buffer.writeFloat(p.maxZ);
++        buffer.writeFloat(p.strength);
++    }
+ 
+-   private static ShieldImpactPayload read(RegistryFriendlyByteBuf buffer) {
+-      return new ShieldImpactPayload(
+-         buffer.readBlockPos(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readByte(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readVarLong(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readFloat(),
+-         buffer.readFloat()
+-      );
+-   }
++    private static ShieldImpactPayload read(RegistryFriendlyByteBuf buffer) {
++        return new ShieldImpactPayload(
++                buffer.readBlockPos(),
++                buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
++                buffer.readByte(),
++                buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
++                buffer.readVarLong(),
++                buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
++                buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
++                buffer.readFloat()
++        );
++    }
+ 
+-   private static void handle(ShieldImpactPayload payload, IPayloadContext context) {
+-      Player player = context.player();
+-      Level level = player.level();
+-      if (level.isClientSide() && level.getBlockEntity(payload.generatorPos) instanceof ShieldGeneratorBlockEntity shieldGenerator) {
+-         shieldGenerator.clientRecordImpact(payload.toImpact());
+-      }
+-   }
++    private static void handle(ShieldImpactPayload payload, IPayloadContext context) {
++        Player player = context.player();
++        Level level = player.level();
++        if (level.isClientSide() && level.getBlockEntity(payload.generatorPos) instanceof ShieldGeneratorBlockEntity shieldGenerator) {
++            shieldGenerator.clientRecordImpact(payload.toImpact());
++        }
++    }
+ 
+-   private ShieldGeneratorBlockEntity.ShieldImpact toImpact() {
+-      return new ShieldGeneratorBlockEntity.ShieldImpact(
+-         this.x,
+-         this.y,
+-         this.z,
+-         this.face,
+-         this.normalX,
+-         this.normalY,
+-         this.normalZ,
+-         this.gameTime,
+-         new AABB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ),
+-         this.strength
+-      );
+-   }
++    private ShieldGeneratorBlockEntity.ShieldImpact toImpact() {
++        return new ShieldGeneratorBlockEntity.ShieldImpact(
++                this.x, this.y, this.z,
++                this.face,
++                this.normalX, this.normalY, this.normalZ,
++                this.gameTime,
++                new AABB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ),
++                this.strength
++        );
++    }
+ 
+-   public Type<? extends CustomPacketPayload> type() {
+-      return TYPE;
+-   }
++    @Override
++    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
++        return TYPE;
++    }
+ }
+--- orig/com/anton/shieldgenerators/ShieldRegistry.java
++++ port/com/anton/shieldgenerators/ShieldRegistry.java
+@@ -261,8 +261,7 @@
+       projectile.xOld = reflectedPos.x;
+       projectile.yOld = reflectedPos.y;
+       projectile.zOld = reflectedPos.z;
+-      projectile.hasImpulse = true;
+-      projectile.hurtMarked = true;
++      projectile.needsSync = true;
+       projectile.setOnGround(false);
+       return ShieldRegistry.ProjectileImpactResult.BLOCKED;
+    }
+@@ -300,8 +299,7 @@
+       projectile.xOld = blockedPos.x;
+       projectile.yOld = blockedPos.y;
+       projectile.zOld = blockedPos.z;
+-      projectile.hasImpulse = true;
+-      projectile.hurtMarked = true;
++      projectile.needsSync = true;
+       projectile.discard();
+       return ShieldRegistry.ProjectileImpactResult.BLOCKED;
+    }
+@@ -346,11 +344,11 @@
+    }
+ 
+    private static boolean shouldLeakProjectile(ServerLevel level, double leakFraction) {
+-      return leakFraction <= 0.0 ? false : leakFraction >= 1.0 || level.random.nextDouble() < leakFraction;
++      return leakFraction <= 0.0 ? false : leakFraction >= 1.0 || level.getRandom().nextDouble() < leakFraction;
+    }
+ 
+    private static boolean shouldLeakExplosionTarget(ServerLevel level, double leakFraction) {
+-      return leakFraction <= 0.0 ? false : leakFraction >= 1.0 || level.random.nextDouble() < leakFraction;
++      return leakFraction <= 0.0 ? false : leakFraction >= 1.0 || level.getRandom().nextDouble() < leakFraction;
+    }
+ 
+    private static double explosionImpactInput(float radius, int targetCount) {
+@@ -387,7 +385,7 @@
+    private static void emitImpactEffects(
+       ServerLevel level, Vec3 hit, Vec3 normal, Vec3 reflectedVelocity, double impactSpeed, double projectileMass, double impactInput
+    ) {
+-      RandomSource random = level.random;
++      RandomSource random = level.getRandom();
+       double impactImpulse = impactSpeed * projectileMass;
+       double strength = Math.clamp(impactImpulse / 5.0, 0.45, 4.5);
+       int sparkCount = Math.clamp((int)Math.round(12.0 + impactImpulse * 12.0), 16, 220);
+@@ -412,7 +410,7 @@
+    private static void emitProjectileBreachEffects(
+       ServerLevel level, Vec3 hit, Vec3 normal, Vec3 velocity, double impactSpeed, double projectileMass, double impactInput, double leakFraction
+    ) {
+-      RandomSource random = level.random;
++      RandomSource random = level.getRandom();
+       double impactImpulse = impactSpeed * projectileMass;
+       double strength = Math.clamp(impactImpulse / 4.5 + leakFraction * 1.2, 0.65, 5.5);
+       int sparkCount = Math.clamp((int)Math.round(18.0 + impactImpulse * 14.0 + leakFraction * 70.0), 24, 260);
+@@ -428,7 +426,7 @@
+    }
+ 
+    private static void emitExplosionReflectionEffects(ServerLevel level, Vec3 hit, Vec3 normal, double blastStrength, double impactInput, int blockedTargets) {
+-      RandomSource random = level.random;
++      RandomSource random = level.getRandom();
+       double energy = Math.clamp(blastStrength * 1.2 + Math.sqrt(blockedTargets) * 0.18, 0.8, 7.0);
+       int sparkCount = Math.clamp((int)Math.round(20.0 + energy * 22.0), 24, 220);
+       ParticleOptions cbcSparkBurst = ShieldRegistry.CreateBigCannonsCompat.sparkBurst(0.82F, 0.95F, 1.0F, true, sparkCount);
+@@ -880,7 +878,7 @@
+             return false;
+          }
+ 
+-         RandomSource random = level.random;
++         RandomSource random = level.getRandom();
+          boolean loudPulse = this.pulseIndex % 2 == 0;
+          double decay = 1.0 - (double)(this.pulseIndex - 1) / Math.max(1, this.pulseCount) * 0.22;
+          float pulseVolume = (float)(this.volume * decay * ShieldRegistry.tremorGain(this.tremor, this.pulseIndex));

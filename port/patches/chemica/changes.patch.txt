@@ -1,0 +1,14 @@
+chemica 0.7.2 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 (major 69)
+- build.gradle: compileOnly Create-Suite-26.4, Registrate-MC26.4-1.6.0+nknown, tfmg-1.3.3a-community-mc26.4, rutile-2.1.3-mc26.4; --release 25
+- Removed stale nested rutile JiJ (now requires standalone rutile-2.1.3-mc26.4.jar)
+- Removed empty chemica.mixins.json and datagen-only META-INF/accesstransformer.cfg
+- Dropped 24 datagen Java files (worldgen/*, data/recipes/*, ChemicaDataGenerators, *Provider, ChemicaRegistrateTags)
+- Deleted TransparentTintedFluidType.java (eliminated RenderSystem.setShaderFog* GL calls)
+- Chemica.java: Identifier, removed ChemicaDataGenerators listeners
+- ChemicaRegistrate: catnip.api.client.lang.FontHelper, Identifier, delegates fluid helpers to TFMGRegistrate.gasFluid
+- ChemicaFluids: REGISTRATE.standardFluid(name) -> BaseFlowingFluid, removed Viscosity/Density/AcidFluidType/TransparentTintedFluidType/.model(...)
+- ChemicaBlocks: createCommonBlockTag replacing Tags.Blocks.*, removed .loot(...) datagen lambdas
+- ChemicaItems: removed .recipe(...)/.model(...) datagen calls, simplified cylinder(...)
+- ChemicaGuiTextures: GuiGraphicsExtractor + net.minecraft.client.gui.GuiPipeline.TEXTURED (zero RenderSystem)
+- ChemicaLang/ChemicaTags/ChemMaterial/ChemicaClientEvents: Identifier, NumberFormat, catnip.api.*, ponder.api.client.PonderPalette
+- Resources: merged src/generated/resources, 232 assets/chemica/items/*.json, 244 data JSONs normalized (flat recipes, recipe_unlocked recipes array, neoforge:registered, BOM stripped), pack.mcmeta [104,0]..[129,0], neoforge.mods.toml

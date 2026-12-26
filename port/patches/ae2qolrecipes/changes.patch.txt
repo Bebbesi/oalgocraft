@@ -1,0 +1,5 @@
+--- ae2qolrecipes 1.3.0 (1.21.x) -> 1.3.0-mc26.4
+- META-INF/neoforge.mods.toml: loaderVersion [4,) -> [13,), neoforge [21,22) -> [26.4.0-beta,), minecraft 1.21,1.22 -> [26.4,26.5), added ae2 [26.4,)
+- pack.mcmeta: pack_format 32 -> 104 (min_format 84, max_format 129)
+- data/ae2qolrecipes/recipe/**/*.json (311 files): converted {"item": X} -> X and {"tag": Y} -> "#Y" in ingredients/key/ingredient fields
+- Recompiled AE2QoLRecipes.java with Java 25 (--release 25, major 69)

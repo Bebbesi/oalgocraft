@@ -1,0 +1,645 @@
+--- a/java\com\buuz135\soulplied_energistics\AppliedHelper.java
++++ b/java\com\buuz135\soulplied_energistics\AppliedHelper.java
+@@ -2,20 +2,18 @@
+ 
+ import appeng.api.behaviors.ContainerItemStrategy;
+ import appeng.api.behaviors.GenericSlotCapacities;
+-import appeng.api.behaviors.StackExportStrategy;
+ import appeng.api.stacks.AEKeyTypes;
+ import appeng.parts.automation.StackWorldBehaviors;
+ import com.buuz135.soulplied_energistics.applied.SoulAEKeyType;
+ import com.buuz135.soulplied_energistics.applied.SoulKey;
+ import com.buuz135.soulplied_energistics.applied.strategies.SoulContainerStrategy;
+-import com.buuz135.soulplied_energistics.applied.strategies.SoulExportStrategy;
+ import com.buuz135.soulplied_energistics.applied.strategies.SoulExternalStorageStrategy;
+ 
+ public class AppliedHelper {
+ 
+-    public static AppliedHelper INSTANCE = new AppliedHelper();
++    public static final AppliedHelper INSTANCE = new AppliedHelper();
+ 
+-    public void init(){
++    public void init() {
+         StackWorldBehaviors.registerExternalStorageStrategy(SoulAEKeyType.TYPE, SoulExternalStorageStrategy::new);
+     }
+ 
+@@ -24,5 +22,4 @@
+         GenericSlotCapacities.register(SoulAEKeyType.TYPE, 16L);
+         ContainerItemStrategy.register(SoulAEKeyType.TYPE, SoulKey.class, new SoulContainerStrategy());
+     }
+-
+ }
+--- a/java\com\buuz135\soulplied_energistics\SoulpliedEnergistics.java
++++ b/java\com\buuz135\soulplied_energistics\SoulpliedEnergistics.java
+@@ -2,26 +2,14 @@
+ 
+ import appeng.api.AECapabilities;
+ import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+-import com.buuz135.industrialforegoingsouls.block.tile.SoulLaserBaseBlockEntity;
+-import com.buuz135.industrialforegoingsouls.capabilities.SLBSoulCap;
+ import com.buuz135.industrialforegoingsouls.capabilities.SoulCapabilities;
+ import com.buuz135.soulplied_energistics.cap.InterfaceSoulCap;
+ import com.buuz135.soulplied_energistics.client.ClientAppliedHelper;
+ import com.hrznstudio.titanium.event.handler.EventManager;
+-import com.mojang.logging.LogUtils;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.core.Direction;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.world.food.FoodProperties;
+-import net.minecraft.world.item.BlockItem;
+-import net.minecraft.world.item.CreativeModeTab;
+-import net.minecraft.world.item.CreativeModeTabs;
+-import net.minecraft.world.item.Item;
+-import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.state.BlockBehaviour;
+-import net.minecraft.world.level.material.MapColor;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.EventPriority;
+ import net.neoforged.bus.api.IEventBus;
+@@ -29,30 +17,16 @@
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.common.Mod;
+-import net.neoforged.fml.config.ModConfig;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+-import net.neoforged.neoforge.common.NeoForge;
+-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+-import net.neoforged.neoforge.event.server.ServerStartingEvent;
+-import net.neoforged.neoforge.registries.*;
+-import org.slf4j.Logger;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+-// The value here should match an entry in the META-INF/neoforge.mods.toml file
+ @Mod(SoulpliedEnergistics.MODID)
+ public class SoulpliedEnergistics {
+ 
+-    /**
+-     * Clean Code
+-     * Localization
+-     * Add tooltips
+-     * Change interface filtering to use souls items
+-     */
+-
+     public static final String MODID = "soulplied_energistics";
+-    private static final Logger LOGGER = LogUtils.getLogger();
+ 
+     public SoulpliedEnergistics(IEventBus modEventBus, ModContainer modContainer) {
+         modEventBus.addListener(this::commonSetup);
+@@ -78,12 +52,11 @@
+             }
+         }).subscribe();
+         EventManager.forge(ItemTooltipEvent.class).process(event -> {
+-            if (BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getNamespace().equals("industrialforegoingsouls")){
++            if (BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getNamespace().equals("industrialforegoingsouls")) {
+                 event.getToolTip().add(Component.translatable("soulpliedenergistics.can_be_used_filter").withStyle(ChatFormatting.GRAY));
+             }
+-            if (event.getItemStack().getItem().equals(IndustrialForegoingSouls.SOUL_LASER_BLOCK.asItem())){
++            if (event.getItemStack().getItem().equals(IndustrialForegoingSouls.SOUL_LASER_BLOCK.asItem())) {
+                 event.getToolTip().add(Component.translatable("soulpliedenergistics.storage_bus").withStyle(ChatFormatting.GRAY));
+-
+             }
+         }).subscribe();
+     }
+@@ -92,8 +65,7 @@
+         AppliedHelper.INSTANCE.init();
+     }
+ 
+-
+-    @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
++    @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
+     public static class ClientModEvents {
+         @SubscribeEvent
+         public static void onClientSetup(FMLClientSetupEvent event) {
+--- a/java\com\buuz135\soulplied_energistics\applied\SoulAEKeyType.java
++++ b/java\com\buuz135\soulplied_energistics\applied\SoulAEKeyType.java
+@@ -6,7 +6,8 @@
+ import com.mojang.serialization.MapCodec;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.level.storage.ValueInput;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class SoulAEKeyType extends AEKeyType {
+@@ -14,7 +15,7 @@
+     public static final SoulAEKeyType TYPE = new SoulAEKeyType();
+ 
+     public SoulAEKeyType() {
+-        super(ResourceLocation.fromNamespaceAndPath(SoulpliedEnergistics.MODID, "soul"), SoulKey.class, Component.translatable("soulkey.description"));
++        super(Identifier.fromNamespaceAndPath(SoulpliedEnergistics.MODID, "soul"), SoulKey.class, Component.translatable("soulkey.description"));
+     }
+ 
+     @Override
+@@ -23,7 +24,12 @@
+     }
+ 
+     @Override
+-    public @Nullable AEKey readFromPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
++    public @Nullable AEKey readFromPacket(RegistryFriendlyByteBuf buf) {
++        return SoulKey.INSTANCE;
++    }
++
++    @Override
++    public @Nullable AEKey loadKeyFromTag(ValueInput input) {
+         return SoulKey.INSTANCE;
+     }
+ 
+--- a/java\com\buuz135\soulplied_energistics\applied\SoulKey.java
++++ b/java\com\buuz135\soulplied_energistics\applied\SoulKey.java
+@@ -1,5 +1,4 @@
+ package com.buuz135.soulplied_energistics.applied;
+-
+ 
+ import appeng.api.stacks.AEKey;
+ import appeng.api.stacks.AEKeyType;
+@@ -8,21 +7,19 @@
+ import com.mojang.serialization.MapCodec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.nbt.NbtOps;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.Level;
++import net.minecraft.world.level.storage.ValueOutput;
+ 
+ import java.util.List;
+ 
+ public class SoulKey extends AEKey {
+ 
+-    public static ResourceLocation RL = ResourceLocation.fromNamespaceAndPath(SoulpliedEnergistics.MODID, "soulkey");
+-    public static SoulKey INSTANCE = new SoulKey();
++    public static final Identifier RL = Identifier.fromNamespaceAndPath(SoulpliedEnergistics.MODID, "soulkey");
++    public static final SoulKey INSTANCE = new SoulKey();
+ 
+     public static final MapCodec<SoulKey> MAP_CODEC = RecordCodecBuilder.mapCodec(
+             builder -> builder
+@@ -31,8 +28,7 @@
+     );
+     public static final Codec<SoulKey> CODEC = MAP_CODEC.codec();
+ 
+-    private SoulKey(){
+-
++    private SoulKey() {
+     }
+ 
+     @Override
+@@ -46,9 +42,8 @@
+     }
+ 
+     @Override
+-    public CompoundTag toTag(HolderLookup.Provider registries) {
+-        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+-        return (CompoundTag) CODEC.encodeStart(ops, this).getOrThrow();
++    public void toTag(ValueOutput output) {
++        output.store(MAP_CODEC, this);
+     }
+ 
+     @Override
+@@ -57,13 +52,12 @@
+     }
+ 
+     @Override
+-    public ResourceLocation getId() {
++    public Identifier getId() {
+         return RL;
+     }
+ 
+     @Override
+     public void writeToPacket(RegistryFriendlyByteBuf data) {
+-
+     }
+ 
+     @Override
+@@ -87,8 +81,7 @@
+     }
+ 
+     @Override
+-    public int hashCode()
+-    {
++    public int hashCode() {
+         return SoulKey.class.hashCode();
+     }
+ 
+--- a/java\com\buuz135\soulplied_energistics\applied\strategies\SoulContainerStrategy.java
++++ b/java\com\buuz135\soulplied_energistics\applied\strategies\SoulContainerStrategy.java
+@@ -3,8 +3,6 @@
+ import appeng.api.behaviors.ContainerItemStrategy;
+ import appeng.api.config.Actionable;
+ import appeng.api.stacks.GenericStack;
+-import com.buuz135.industrial.item.LaserLensItem;
+-import com.buuz135.industrial.module.ModuleCore;
+ import com.buuz135.soulplied_energistics.applied.SoulKey;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.world.entity.player.Player;
+@@ -16,7 +14,7 @@
+ 
+     @Override
+     public @Nullable GenericStack getContainedStack(ItemStack itemStack) {
+-        if (BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getNamespace().equals("industrialforegoingsouls")){
++        if (BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getNamespace().equals("industrialforegoingsouls")) {
+             return new GenericStack(SoulKey.INSTANCE, 5);
+         }
+         return null;
+@@ -39,12 +37,10 @@
+ 
+     @Override
+     public void playFillSound(Player player, SoulKey soulKey) {
+-
+     }
+ 
+     @Override
+     public void playEmptySound(Player player, SoulKey soulKey) {
+-
+     }
+ 
+     @Override
+--- a/java\com\buuz135\soulplied_energistics\applied\strategies\SoulExternalStorageStrategy.java
++++ b/java\com\buuz135\soulplied_energistics\applied\strategies\SoulExternalStorageStrategy.java
+@@ -17,9 +17,9 @@
+ 
+ public class SoulExternalStorageStrategy implements ExternalStorageStrategy {
+ 
+-    private ServerLevel level;
+-    private BlockPos fromPos;
+-    private Direction fromSide;
++    private final ServerLevel level;
++    private final BlockPos fromPos;
++    private final Direction fromSide;
+ 
+     public SoulExternalStorageStrategy(ServerLevel level, BlockPos fromPos, Direction fromSide) {
+         this.level = level;
+@@ -30,7 +30,7 @@
+     @Override
+     public @Nullable MEStorage createWrapper(boolean b, Runnable runnable) {
+         var cap = this.level.getCapability(SoulCapabilities.BLOCK, fromPos, fromSide);
+-        if (cap != null){
++        if (cap != null) {
+             return new SoulLaserDrillMEStorage(cap);
+         }
+         return null;
+@@ -40,23 +40,34 @@
+ 
+         @Override
+         public boolean isPreferredStorageFor(AEKey what, IActionSource source) {
+-            return MEStorage.super.isPreferredStorageFor(what, source);
++            return what instanceof SoulKey;
+         }
+ 
+         @Override
+         public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
+-            return baseBlock.fill((int) amount, mode.isSimulate() ? ISoulHandler.Action.SIMULATE : ISoulHandler.Action.EXECUTE);
++            if (!(what instanceof SoulKey) || amount <= 0) {
++                return 0;
++            }
++            return baseBlock.fill((int) Math.min(Integer.MAX_VALUE, amount),
++                    mode.isSimulate() ? ISoulHandler.Action.SIMULATE : ISoulHandler.Action.EXECUTE);
+         }
+ 
+         @Override
+         public long extract(AEKey what, long amount, Actionable mode, IActionSource source) {
+-            return baseBlock.drain((int) amount, mode.isSimulate() ? ISoulHandler.Action.SIMULATE : ISoulHandler.Action.EXECUTE);
++            if (!(what instanceof SoulKey) || amount <= 0) {
++                return 0;
++            }
++            return baseBlock.drain((int) Math.min(Integer.MAX_VALUE, amount),
++                    mode.isSimulate() ? ISoulHandler.Action.SIMULATE : ISoulHandler.Action.EXECUTE);
+         }
+ 
+         @Override
+         public void getAvailableStacks(KeyCounter out) {
+             for (int i = 0; i < baseBlock.getSoulTanks(); i++) {
+-                out.add(SoulKey.INSTANCE, baseBlock.getSoulInTank(i));
++                int amt = baseBlock.getSoulInTank(i);
++                if (amt > 0) {
++                    out.add(SoulKey.INSTANCE, amt);
++                }
+             }
+         }
+ 
+@@ -64,10 +75,5 @@
+         public Component getDescription() {
+             return Component.translatable("soulstorage.description");
+         }
+-
+-        @Override
+-        public KeyCounter getAvailableStacks() {
+-            return MEStorage.super.getAvailableStacks();
+-        }
+     }
+ }
+--- a/java\com\buuz135\soulplied_energistics\cap\InterfaceSoulCap.java
++++ b/java\com\buuz135\soulplied_energistics\cap\InterfaceSoulCap.java
+@@ -2,12 +2,9 @@
+ 
+ import appeng.api.behaviors.GenericInternalInventory;
+ import appeng.api.config.Actionable;
+-import com.buuz135.industrialforegoingsouls.block.tile.SoulLaserBaseBlockEntity;
+ import com.buuz135.industrialforegoingsouls.capabilities.ISoulHandler;
+-import com.buuz135.industrialforegoingsouls.config.ConfigSoulLaserBase;
+ import com.buuz135.soulplied_energistics.applied.SoulAEKeyType;
+ import com.buuz135.soulplied_energistics.applied.SoulKey;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+ 
+ public class InterfaceSoulCap implements ISoulHandler {
+ 
+@@ -24,12 +21,12 @@
+ 
+     @Override
+     public int getSoulInTank(int tank) {
+-        return this.blockEntity.getKey(tank) instanceof SoulKey ? (int) Math.min(Integer.MAX_VALUE,  this.blockEntity.getAmount(tank)) : 0 ;
++        return this.blockEntity.getKey(tank) instanceof SoulKey ? (int) Math.min(Integer.MAX_VALUE, this.blockEntity.getAmount(tank)) : 0;
+     }
+ 
+     @Override
+     public int getTankCapacity(int tank) {
+-        return (int) Math.min(Integer.MAX_VALUE,  this.blockEntity.getCapacity(SoulAEKeyType.TYPE));
++        return (int) Math.min(Integer.MAX_VALUE, this.blockEntity.getCapacity(SoulAEKeyType.TYPE));
+     }
+ 
+     @Override
+@@ -42,8 +39,9 @@
+         if (maxDrain <= 0) {
+             return 0;
+         }
++        Actionable actionable = action == Action.EXECUTE ? Actionable.MODULATE : Actionable.SIMULATE;
+         for (int i = 0; i < this.blockEntity.size(); i++) {
+-            var amount = this.blockEntity.extract(i, SoulKey.INSTANCE, maxDrain, Actionable.of(action == Action.EXECUTE ? IFluidHandler.FluidAction.EXECUTE : IFluidHandler.FluidAction.SIMULATE));
++            var amount = this.blockEntity.extract(i, SoulKey.INSTANCE, maxDrain, actionable);
+             if (amount > 0) {
+                 return (int) amount;
+             }
+--- a/java\com\buuz135\soulplied_energistics\client\ClientAppliedHelper.java
++++ b/java\com\buuz135\soulplied_energistics\client\ClientAppliedHelper.java
+@@ -1,12 +1,12 @@
+ package com.buuz135.soulplied_energistics.client;
+ 
+-import appeng.api.client.AEKeyRendering;
++import appeng.client.api.AEKeyRendering;
+ import com.buuz135.soulplied_energistics.applied.SoulAEKeyType;
+ import com.buuz135.soulplied_energistics.applied.SoulKey;
+ 
+ public class ClientAppliedHelper {
+ 
+-    public static ClientAppliedHelper INSTANCE = new ClientAppliedHelper();
++    public static final ClientAppliedHelper INSTANCE = new ClientAppliedHelper();
+ 
+     public void init() {
+         AEKeyRendering.register(SoulAEKeyType.TYPE, SoulKey.class, new SoulKeyRenderHandler());
+--- a/java\com\buuz135\soulplied_energistics\client\SoulKeyRenderHandler.java
++++ b/java\com\buuz135\soulplied_energistics\client\SoulKeyRenderHandler.java
+@@ -1,26 +1,33 @@
+ package com.buuz135.soulplied_energistics.client;
+ 
+-import appeng.api.client.AEKeyRenderHandler;
+-import com.buuz135.industrialforegoingsouls.IndustrialForegoingSouls;
+-import com.buuz135.industrialforegoingsouls.client.SculkSoulTankScreenAddon;
+-import com.buuz135.industrialforegoingsouls.config.ConfigSoulLaserBase;
++import appeng.client.api.AEKeyRenderer;
+ import com.buuz135.soulplied_energistics.applied.SoulKey;
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.math.Axis;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.ARGB;
+ import net.minecraft.world.level.Level;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+-public class SoulKeyRenderHandler implements AEKeyRenderHandler<SoulKey> {
++public class SoulKeyRenderHandler implements AEKeyRenderer<SoulKey, SoulKeyRenderHandler.RenderState> {
+ 
+-    private List<GuiParticle> particleList = new ArrayList<>();
++    private static final Identifier WARDEN_RL = Identifier.withDefaultNamespace("textures/entity/warden/warden.png");
++    private static final Identifier WARDEN_HEART_RL = Identifier.withDefaultNamespace("textures/entity/warden/warden_heart.png");
++    private static final Identifier[] SOUL_PARTICLES = new Identifier[11];
++
++    static {
++        for (int i = 0; i <= 10; i++) {
++            SOUL_PARTICLES[i] = Identifier.withDefaultNamespace("textures/particle/sculk_soul_" + i + ".png");
++        }
++    }
++
++    private final List<GuiParticle> particleList = new ArrayList<>();
+     private long lastCheckedForParticle;
+ 
+     public SoulKeyRenderHandler() {
+@@ -28,77 +35,99 @@
+     }
+ 
+     @Override
+-    public void drawInGui(Minecraft minecraft, GuiGraphics guiGraphics, int x, int y, SoulKey soulKey) {
+-        guiGraphics.pose().pushPose();
+-        var warden_rl = ResourceLocation.withDefaultNamespace("textures/entity/warden/warden.png");
+-        var warden_hear = ResourceLocation.withDefaultNamespace("textures/entity/warden/warden_heart.png");
+-        guiGraphics.blit(warden_rl, x ,y , 12,14,16,16,128,128);
++    public void drawInGui(Minecraft minecraft, GuiGraphicsExtractor guiGraphics, int x, int y, SoulKey soulKey) {
++        Level level = minecraft.level;
++        if (level == null) {
++            return;
++        }
++        long currentTime = level.getGameTime();
++        var pose = guiGraphics.pose();
++        pose.pushMatrix();
+ 
+-        guiGraphics.pose().pushPose();
+-        var heart_timing = 30f;
+-        heart_timing = 1 - ((Minecraft.getInstance().level.getGameTime() % heart_timing) / heart_timing);
+-        RenderSystem.setShaderColor(heart_timing, heart_timing, heart_timing, heart_timing);
+-        guiGraphics.blit(warden_hear, x - 1,y -1, 11,13,18,18,128,128);
+-        RenderSystem.setShaderColor(1,1,1, 1f);
+-        guiGraphics.pose().popPose();
++        guiGraphics.blit(GuiPipeline.TEXTURED, WARDEN_RL, x, y, 12, 14, 16, 16, 128, 128);
+ 
+-        var rotation = Minecraft.getInstance().level.getGameTime() % 160 - 80;
++        float heartTiming = 1.0f - ((currentTime % 30L) / 30.0f);
++        int heartColor = ARGB.colorFromFloat(heartTiming, heartTiming, heartTiming, heartTiming);
++        guiGraphics.blit(GuiPipeline.TEXTURED, WARDEN_HEART_RL, x - 1, y - 1, 11, 13, 18, 18, 128, 128, heartColor);
+ 
+-        guiGraphics.pose().pushPose();
+-        guiGraphics.pose().translate(x,y - 1, 100);
+-        guiGraphics.pose().mulPose(Axis.YP.rotationDegrees(rotation));
+-        guiGraphics.blit(warden_rl, 0,0, 91,13,17,18,128,128);
+-        guiGraphics.pose().popPose();
++        float rotation = (currentTime % 160L) - 80L;
++        float xScale = Math.max(0.05f, Math.abs((float) Math.cos(Math.toRadians(rotation))));
+ 
+-        guiGraphics.pose().pushPose();
+-        guiGraphics.pose().translate(x + 16,y + 17,100);
+-        guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(180));
+-        guiGraphics.pose().mulPose(Axis.YP.rotationDegrees(rotation));
++        pose.pushMatrix();
++        pose.translate(x, y - 1);
++        pose.scale(xScale, 1.0f);
++        guiGraphics.blit(GuiPipeline.TEXTURED, WARDEN_RL, 0, 0, 91, 13, 17, 18, 128, 128);
++        pose.popMatrix();
+ 
+-        guiGraphics.blit(warden_rl, 0,0, 91,13,17,18,128,128);
+-        guiGraphics.pose().popPose();
++        pose.pushMatrix();
++        pose.translate(x + 16, y + 17);
++        pose.rotate((float) Math.PI);
++        pose.scale(xScale, 1.0f);
++        guiGraphics.blit(GuiPipeline.TEXTURED, WARDEN_RL, 0, 0, 91, 13, 17, 18, 128, 128);
++        pose.popMatrix();
+ 
+-        guiGraphics.pose().scale(0.75F, 0.75F, 0.75F);
+-        var fullAmount = 0.05;
+-        var xSize = 8;
+-        var ySize = 6;
+-        var currentTime = Minecraft.getInstance().level.getGameTime();
++        pose.scale(0.75F, 0.75F);
++        double fullAmount = 0.05;
++        int xSize = 8;
++        int ySize = 6;
++        if (currentTime < this.lastCheckedForParticle) {
++            particleList.clear();
++            this.lastCheckedForParticle = 0;
++        }
+         if (this.lastCheckedForParticle != currentTime) {
+-            if (Minecraft.getInstance().level.random.nextDouble() <= fullAmount) {
+-                particleList.add(new GuiParticle(Minecraft.getInstance().level.random.nextInt(xSize), ySize  - Minecraft.getInstance().level.random.nextInt(3), currentTime));
++            var rng = level.getRandom();
++            if (rng.nextDouble() <= fullAmount) {
++                particleList.add(new GuiParticle(rng.nextInt(xSize), ySize - rng.nextInt(3), currentTime));
+             }
+             this.lastCheckedForParticle = currentTime;
+         }
+-        var ageTick = 3;
++        int ageTick = 3;
+         if (currentTime % ageTick == 0) {
+-            particleList.removeIf(guiParticle -> ((currentTime - guiParticle.age) / ageTick) > 10);
++            particleList.removeIf(p -> ((currentTime - p.age) / ageTick) > 10);
+         }
+-        guiGraphics.pose().translate(0,0,200);
+-        for (GuiParticle guiParticle : particleList.reversed()) {
+-            var particleAge = ((currentTime - guiParticle.age) / (double) ageTick);
+-            var extraY = ((ySize - 32) / 20D) * particleAge;
+-            guiGraphics.blit(ResourceLocation.withDefaultNamespace("textures/particle/sculk_soul_" + Math.max(0, Math.min(10, (int) particleAge)) + ".png"), (int) ((x + guiParticle.x) * (1/0.75f)), (int) ((int) (y + guiParticle.y + extraY) * (1/0.75f)), 0, 0, 16, 16, 16, 16);
++        for (GuiParticle p : particleList.reversed()) {
++            double particleAge = (currentTime - p.age) / (double) ageTick;
++            double extraY = ((ySize - 32) / 20D) * particleAge;
++            int idx = Math.clamp((int) particleAge, 0, 10);
++            int px = (int) ((x + p.x) * (1.0f / 0.75f));
++            int py = (int) ((int) (y + p.y + extraY) * (1.0f / 0.75f));
++            guiGraphics.blit(GuiPipeline.TEXTURED, SOUL_PARTICLES[idx], px, py, 0, 0, 16, 16, 16, 16);
+         }
+-        guiGraphics.pose().popPose();
++        pose.popMatrix();
+     }
+ 
+     @Override
+-    public void drawOnBlockFace(PoseStack poseStack, MultiBufferSource multiBufferSource, SoulKey soulKey, float v, int i, Level level) {
+-
++    public Class<RenderState> stateClass() {
++        return RenderState.class;
+     }
+ 
+     @Override
+-    public Component getDisplayName(SoulKey soulKey) {
+-        return soulKey.getDisplayName();
++    public RenderState createState() {
++        return new RenderState();
+     }
+ 
+-    private class GuiParticle {
++    @Override
++    public void extract(RenderState state, SoulKey key, Level level, int light) {
++    }
+ 
+-        private int x;
+-        private int y;
+-        private long age;
++    @Override
++    public void submit(PoseStack poseStack, RenderState state, SubmitNodeCollector collector, int light) {
++    }
+ 
+-        public GuiParticle(int x, int y, long age) {
++    @Override
++    public List<Component> getTooltip(SoulKey soulKey) {
++        return List.of(soulKey.getDisplayName());
++    }
++
++    public static final class RenderState {
++    }
++
++    private static final class GuiParticle {
++        private final int x;
++        private final int y;
++        private final long age;
++
++        private GuiParticle(int x, int y, long age) {
+             this.x = x;
+             this.y = y;
+             this.age = age;
+--- a/resources\pack.mcmeta
++++ b/resources\pack.mcmeta
+@@ -0,0 +1,8 @@
++{
++  "pack": {
++    "description": "Soulplied Energistics resources",
++    "pack_format": 104,
++    "min_format": 84,
++    "max_format": 129
++  }
++}
+--- a/resources\META-INF\neoforge.mods.toml
++++ b/resources\META-INF\neoforge.mods.toml
+@@ -0,0 +1,38 @@
++modLoader = "javafml"
++loaderVersion = "[13,)"
++license = "MIT"
++
++[[mods]]
++modId = "soulplied_energistics"
++version = "${mod_version}"
++displayName = "Soulplied Energistics"
++authors = "Buuz135"
++description = '''Industrial Foregoing Souls integration for Applied Energistics 2.'''
++
++[[dependencies.soulplied_energistics]]
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4.0-beta,)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.soulplied_energistics]]
++modId = "minecraft"
++type = "required"
++versionRange = "[26.4,26.5)"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.soulplied_energistics]]
++modId = "ae2"
++type = "required"
++versionRange = "[26.4,)"
++ordering = "AFTER"
++side = "BOTH"
++
++[[dependencies.soulplied_energistics]]
++modId = "industrialforegoingsouls"
++type = "required"
++versionRange = "[1.10.3,)"
++ordering = "AFTER"
++side = "BOTH"

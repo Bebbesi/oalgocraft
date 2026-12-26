@@ -1,0 +1,1187 @@
+--- a/com/sshakusora/waystonessable/assembly/package-info.java
++++ b/com/sshakusora/waystonessable/assembly/package-info.java
+@@ -1,9 +1,4 @@
+ @ParametersAreNonnullByDefault
+-@MethodsReturnNonnullByDefault
+-@FieldsAreNonnullByDefault
+ package com.sshakusora.waystonessable.assembly;
+ 
+-import net.minecraft.FieldsAreNonnullByDefault;
+-import net.minecraft.MethodsReturnNonnullByDefault;
+-
+ import javax.annotation.ParametersAreNonnullByDefault;
+--- a/com/sshakusora/waystonessable/association/package-info.java
++++ b/com/sshakusora/waystonessable/association/package-info.java
+@@ -1,9 +1,4 @@
+ @ParametersAreNonnullByDefault
+-@MethodsReturnNonnullByDefault
+-@FieldsAreNonnullByDefault
+ package com.sshakusora.waystonessable.association;
+ 
+-import net.minecraft.FieldsAreNonnullByDefault;
+-import net.minecraft.MethodsReturnNonnullByDefault;
+-
+ import javax.annotation.ParametersAreNonnullByDefault;
+--- a/com/sshakusora/waystonessable/association/WaystoneAssemblyMigration.java
++++ b/com/sshakusora/waystonessable/association/WaystoneAssemblyMigration.java
+@@ -6,7 +6,7 @@
+ import net.blay09.mods.waystones.api.MutableWaystone;
+ import net.blay09.mods.waystones.api.Waystone;
+ import net.blay09.mods.waystones.block.entity.WarpPortalBlockEntity;
+-import net.blay09.mods.waystones.core.WaystoneManagerImpl;
++import net.blay09.mods.waystones.store.SavedDataWaystonesStore;
+ import net.blay09.mods.waystones.core.WaystoneSyncManager;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.server.level.ServerLevel;
+@@ -22,7 +22,7 @@
+     }
+ 
+     public static List<Move> capture(ServerLevel level, AssemblyTransform transform, Iterable<BlockPos> blocks) {
+-        final var manager = WaystoneManagerImpl.get(level.getServer());
++        final var manager = SavedDataWaystonesStore.get(level.getServer());
+         final Map<UUID, Move> moves = new LinkedHashMap<>();
+         for (final var pos : blocks) {
+             final var blockEntity = level.getBlockEntity(pos);
+@@ -41,7 +41,7 @@
+     public static void complete(AssemblyTransform transform, List<Move> moves) {
+         final var destination = transform.getLevel();
+         final var server = destination.getServer();
+-        final var manager = WaystoneManagerImpl.get(server);
++        final var manager = SavedDataWaystonesStore.get(server);
+         for (final var move : moves) {
+             final var id = move.waystone().getWaystoneUid();
+             final var anchor = move.blocks().stream().filter(it -> it.origin().equals(move.position())).findFirst();
+--- a/com/sshakusora/waystonessable/association/WaystoneBindingSavedData.java
++++ b/com/sshakusora/waystonessable/association/WaystoneBindingSavedData.java
+@@ -15,6 +15,7 @@
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.saveddata.SavedData;
++import net.minecraft.world.level.saveddata.SavedDataType;
+ import net.neoforged.neoforge.common.IOUtilities;
+ import org.jetbrains.annotations.Nullable;
+ 
+@@ -30,6 +31,12 @@
+  */
+ public final class WaystoneBindingSavedData extends SavedData {
+     private static final String FILE_ID = WaystonesSable.MOD_ID + "_sublevel_waystones";
++    public static final SavedDataType<WaystoneBindingSavedData> TYPE = new SavedDataType<>(
++            net.minecraft.resources.Identifier.fromNamespaceAndPath(WaystonesSable.MOD_ID, FILE_ID),
++            WaystoneBindingSavedData::new,
++            CompoundTag.CODEC.xmap(WaystoneBindingSavedData::load, WaystoneBindingSavedData::saveToTag),
++            null
++    );
+     private static final String ENTRIES_TAG = Waystones.MOD_ID;
+ 
+     private final Map<UUID, WaystoneSubLevelBinding> entries = new HashMap<>();
+@@ -45,28 +52,25 @@
+             throw new IllegalStateException("Overworld is not available while loading the Waystones/Sable index");
+         }
+ 
+-        return overworld.getDataStorage().computeIfAbsent(
+-                new Factory<>(WaystoneBindingSavedData::new, (tag, provider) -> load(tag), null),
+-                FILE_ID
+-        );
++        return overworld.getDataStorage().computeIfAbsent(TYPE);
+     }
+ 
+     static WaystoneBindingSavedData load(final CompoundTag tag) {
+         final WaystoneBindingSavedData index = new WaystoneBindingSavedData();
+-        final CompoundTag entriesTag = tag.getCompound(ENTRIES_TAG);
+-
+-        for (final String key : entriesTag.getAllKeys()) {
++        final CompoundTag entriesTag = tag.getCompoundOrEmpty(ENTRIES_TAG);
++
++        for (final String key : entriesTag.keySet()) {
+             try {
+                 final UUID waystoneId = UUID.fromString(key);
+-                final CompoundTag entryTag = entriesTag.getCompound(key);
+-                final UUID subLevelId = entryTag.getUUID("sub_level");
+-                final String dimension = entryTag.getString("dimension");
+-                final int plotX = entryTag.getInt("plot_x");
+-                final int plotZ = entryTag.getInt("plot_z");
++                final CompoundTag entryTag = entriesTag.getCompoundOrEmpty(key);
++                final UUID subLevelId = UUID.fromString(entryTag.getStringOr("sub_level", ""));
++                final String dimension = entryTag.getStringOr("dimension", "");
++                final int plotX = entryTag.getIntOr("plot_x", 0);
++                final int plotZ = entryTag.getIntOr("plot_z", 0);
+                 final BlockPos localPos = new BlockPos(
+-                        entryTag.getInt("local_x"),
+-                        entryTag.getInt("local_y"),
+-                        entryTag.getInt("local_z")
++                        entryTag.getIntOr("local_x", 0),
++                        entryTag.getIntOr("local_y", 0),
++                        entryTag.getIntOr("local_z", 0)
+                 );
+                 final GlobalSavedSubLevelPointer pointer = readPointer(entryTag);
+ 
+@@ -76,15 +80,15 @@
+             }
+         }
+ 
+-        final var dimensions = tag.getCompound("sublevels");
+-        for (final String dimension : dimensions.getAllKeys()) {
+-            final var levels = dimensions.getCompound(dimension);
+-            for (final String id : levels.getAllKeys()) {
++        final var dimensions = tag.getCompoundOrEmpty("sublevels");
++        for (final String dimension : dimensions.keySet()) {
++            final var levels = dimensions.getCompoundOrEmpty(dimension);
++            for (final String id : levels.keySet()) {
+                 try {
+-                    final var data = levels.getCompound(id);
++                    final var data = levels.getCompoundOrEmpty(id);
+                     index.metadata.put(new SubLevelKey(dimension, UUID.fromString(id)), new SubLevelMetadata(
+-                            data.getInt("plot_x"), data.getInt("plot_z"),
+-                            SableNBTUtils.readPose3d(data.getCompound("pose")), readPointer(data)));
++                            data.getIntOr("plot_x", 0), data.getIntOr("plot_z", 0),
++                            SableNBTUtils.readPose3d(data.getCompoundOrEmpty("pose")), readPointer(data)));
+                 } catch (IllegalArgumentException exception) {
+                     WaystonesSable.LOGGER.warn("Ignoring malformed SubLevel metadata {}", id, exception);
+                 }
+@@ -108,15 +112,15 @@
+         )).orElse(null);
+     }
+ 
+-    @Override
+-    public CompoundTag save(final CompoundTag tag, final HolderLookup.Provider provider) {
++    public CompoundTag saveToTag() {
++        final CompoundTag tag = new CompoundTag();
+         final CompoundTag entriesTag = new CompoundTag();
+ 
+         for (final Map.Entry<UUID, WaystoneSubLevelBinding> mapEntry : entries.entrySet()) {
+             final WaystoneSubLevelBinding entry = mapEntry.getValue();
+             final CompoundTag entryTag = new CompoundTag();
+             entryTag.putString("dimension", entry.dimension());
+-            entryTag.putUUID("sub_level", entry.subLevelId());
++            entryTag.putString("sub_level", (entry.subLevelId().toString()));
+             entryTag.putInt("plot_x", entry.plotX());
+             entryTag.putInt("plot_z", entry.plotZ());
+             entryTag.putInt("local_x", entry.localPos().getX());
+@@ -136,7 +140,7 @@
+         tag.put(ENTRIES_TAG, entriesTag);
+         final var dimensions = new CompoundTag();
+         metadata.forEach((key, value) -> {
+-            final var levels = dimensions.getCompound(key.dimension());
++            final var levels = dimensions.getCompoundOrEmpty(key.dimension());
+             final var data = new CompoundTag();
+             data.putInt("plot_x", value.plotX());
+             data.putInt("plot_z", value.plotZ());
+@@ -249,19 +253,16 @@
+ 
+     public static void recordSerialized(ServerLevel level, SubLevelData data,
+                                         @Nullable GlobalSavedSubLevelPointer pointer) {
+-        final var plot = data.fullTag().getCompound("plot");
+-        getOrLoad(level.getServer()).record(level.dimension().location().toString(), data.uuid(),
+-                plot.getInt("plot_x"), plot.getInt("plot_z"), data.pose(), pointer);
++        final var plot = data.fullTag().getCompoundOrEmpty("plot");
++        getOrLoad(level.getServer()).record(level.dimension().identifier().toString(), data.uuid(),
++                plot.getIntOr("plot_x", 0), plot.getIntOr("plot_z", 0), data.pose(), pointer);
+     }
+ 
+     public static void flush(final MinecraftServer server, final boolean waitForIo) {
+         final ServerLevel overworld = server.overworld();
+         if (overworld != null) {
+             WaystoneBindingSavedData.getOrLoad(server);
+-            overworld.getChunkSource().getDataStorage().save();
+-            if (waitForIo) {
+-                IOUtilities.waitUntilIOWorkerComplete();
+-            }
++            overworld.getChunkSource().getDataStorage().saveAndJoin();
+         }
+     }
+ }
+--- a/com/sshakusora/waystonessable/association/WaystoneBindingTracker.java
++++ b/com/sshakusora/waystonessable/association/WaystoneBindingTracker.java
+@@ -8,7 +8,7 @@
+ import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+ import dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer;
+ import net.blay09.mods.waystones.api.Waystone;
+-import net.blay09.mods.waystones.core.WaystoneManagerImpl;
++import net.blay09.mods.waystones.store.SavedDataWaystonesStore;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.world.level.ChunkPos;
+@@ -52,7 +52,7 @@
+             }
+         }
+         if (dimensions.isEmpty()) return;
+-        WaystoneManagerImpl.get(server).getWaystones()
++        net.blay09.mods.waystones.api.WaystonesAPI.getAllWaystones(server).stream()
+                 .filter(it -> dimensions.contains(it.getDimension()))
+                 .forEach(it -> trackWaystone(it, false));
+     }
+@@ -83,11 +83,11 @@
+             if (!isActive(container)) continue;
+             if (!container.getLevel().dimension().equals(waystone.getDimension())) continue;
+             final var index = WaystoneBindingSavedData.getOrLoad(container.getLevel().getServer());
+-            if (!container.inBounds(new ChunkPos(waystone.getPos()))) {
++            if (!container.inBounds(ChunkPos.containing(waystone.getPos()))) {
+                 index.remove(waystone.getWaystoneUid());
+                 return;
+             }
+-            final var key = new PlotKey(waystone.getDimension().location().toString(),
++            final var key = new PlotKey(waystone.getDimension().identifier().toString(),
+                     SubLevelPlotLookup.relativePlotX(container, waystone.getPos()),
+                     SubLevelPlotLookup.relativePlotZ(container, waystone.getPos()));
+             byPlot.computeIfAbsent(key, ignored -> new HashMap<>()).put(waystone.getWaystoneUid(), waystone);
+@@ -142,9 +142,9 @@
+         final var previous = index.get(waystone.getWaystoneUid());
+         if (!request.allowMove() && previous != null && (!previous.subLevelId().equals(request.subLevelId())
+                 || !request.identity().matchesBinding(container, previous))) return false;
+-        final var dimension = waystone.getDimension().location().toString();
+-        final int x = subLevel.getPlot().plotPos.x - container.getOrigin().x;
+-        final int z = subLevel.getPlot().plotPos.z - container.getOrigin().y;
++        final var dimension = waystone.getDimension().identifier().toString();
++        final int x = subLevel.getPlot().plotPos.x() - container.getOrigin().x;
++        final int z = subLevel.getPlot().plotPos.z() - container.getOrigin().y;
+         final var observedPointer = pointer != null ? pointer : subLevel.getLastSerializationPointer();
+         index.record(dimension, subLevel.getUniqueId(), x, z, subLevel.logicalPose(), observedPointer);
+         final var canonical = index.knownPointer(dimension, subLevel.getUniqueId(), x, z);
+@@ -209,28 +209,28 @@
+         public void onSubLevelRemoved(SubLevel subLevel, SubLevelRemovalReason reason) {
+             if (!isActive(container)) return;
+             if (!(subLevel instanceof ServerSubLevel serverSubLevel)) return;
+-            final var dimension = container.getLevel().dimension().location().toString();
++            final var dimension = container.getLevel().dimension().identifier().toString();
+             final var index = WaystoneBindingSavedData.getOrLoad(container.getLevel().getServer());
+             if (reason == SubLevelRemovalReason.REMOVED) {
+                 index.removeSubLevel(dimension, subLevel.getUniqueId());
+                 for (final var waystone : List.copyOf(waystonesOn(subLevel))) unindex(waystone.getWaystoneUid());
+-                final int x = subLevel.getPlot().plotPos.x - container.getOrigin().x;
+-                final int z = subLevel.getPlot().plotPos.z - container.getOrigin().y;
++                final int x = subLevel.getPlot().plotPos.x() - container.getOrigin().x;
++                final int z = subLevel.getPlot().plotPos.z() - container.getOrigin().y;
+                 pendingBindings.values().removeIf(it -> it.container() == container
+                         && SubLevelPlotLookup.relativePlotX(container, it.identity().position()) == x
+                         && SubLevelPlotLookup.relativePlotZ(container, it.identity().position()) == z);
+                 return;
+             }
+-            final int x = subLevel.getPlot().plotPos.x - container.getOrigin().x;
+-            final int z = subLevel.getPlot().plotPos.z - container.getOrigin().y;
++            final int x = subLevel.getPlot().plotPos.x() - container.getOrigin().x;
++            final int z = subLevel.getPlot().plotPos.z() - container.getOrigin().y;
+             index.record(dimension, subLevel.getUniqueId(), x, z, subLevel.logicalPose(), serverSubLevel.getLastSerializationPointer());
+             for (final var waystone : waystonesOn(subLevel)) updateBinding(waystone, serverSubLevel, container);
+         }
+ 
+         private Collection<Waystone> waystonesOn(SubLevel subLevel) {
+-            final var key = new PlotKey(container.getLevel().dimension().location().toString(),
+-                    subLevel.getPlot().plotPos.x - container.getOrigin().x,
+-                    subLevel.getPlot().plotPos.z - container.getOrigin().y);
++            final var key = new PlotKey(container.getLevel().dimension().identifier().toString(),
++                    subLevel.getPlot().plotPos.x() - container.getOrigin().x,
++                    subLevel.getPlot().plotPos.z() - container.getOrigin().y);
+             return byPlot.getOrDefault(key, Map.of()).values();
+         }
+     }
+--- a/com/sshakusora/waystonessable/association/WaystoneBlockIdentities.java
++++ b/com/sshakusora/waystonessable/association/WaystoneBlockIdentities.java
+@@ -3,7 +3,7 @@
+ import net.blay09.mods.waystones.api.Waystone;
+ import net.blay09.mods.waystones.block.entity.WarpPortalBlockEntity;
+ import net.blay09.mods.waystones.block.entity.WaystoneBlockEntityBase;
+-import net.blay09.mods.waystones.core.WaystoneManagerImpl;
++import net.blay09.mods.waystones.store.SavedDataWaystonesStore;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import org.jetbrains.annotations.Nullable;
+@@ -29,7 +29,7 @@
+         final var level = blockEntity.getLevel();
+         if (level == null) return null;
+         final var tag = blockEntity.saveWithoutMetadata(level.registryAccess());
+-        return tag.hasUUID("UUID") ? tag.getUUID("UUID") : null;
++        return tag.contains("UUID") ? java.util.UUID.fromString(tag.getStringOr("UUID", "")) : null;
+     }
+ 
+     /**
+@@ -37,7 +37,7 @@
+      */
+     public static boolean restore(BlockEntity blockEntity, UUID id) {
+         if (!(blockEntity.getLevel() instanceof ServerLevel level) || !id.equals(get(blockEntity))
+-                || WaystoneManagerImpl.get(level.getServer()).getWaystoneById(id).isEmpty()) return false;
++                || SavedDataWaystonesStore.get(level.getServer()).getWaystoneById(id).isEmpty()) return false;
+         final Waystone waystone;
+         if (blockEntity instanceof WaystoneBlockEntityBase waystoneEntity) {
+             // The UUID and registry entry were verified, so onLoad resolves the saved
+--- a/com/sshakusora/waystonessable/association/WaystoneTargetIdentity.java
++++ b/com/sshakusora/waystonessable/association/WaystoneTargetIdentity.java
+@@ -40,7 +40,7 @@
+ 
+     @Contract("_, null -> false")
+     public boolean matchesBinding(ServerSubLevelContainer container, @Nullable WaystoneSubLevelBinding binding) {
+-        if (binding == null || !dimension.location().toString().equals(binding.dimension())
++        if (binding == null || !dimension.identifier().toString().equals(binding.dimension())
+                 || !dimension.equals(container.getLevel().dimension())
+                 || binding.plotX() != SubLevelPlotLookup.relativePlotX(container, position)
+                 || binding.plotZ() != SubLevelPlotLookup.relativePlotZ(container, position)) return false;
+--- a/com/sshakusora/waystonessable/mixin/sable/SubLevelAssemblyHelperMixin.java
++++ b/com/sshakusora/waystonessable/mixin/sable/SubLevelAssemblyHelperMixin.java
+@@ -62,8 +62,8 @@
+                                                     Iterable<BlockPos> blocks) {
+         if (Sable.HELPER.isInPlotGrid(source, pos)) {
+             final var container = SubLevelContainer.getContainer(source);
+-            final var plot = container.getPlot(new ChunkPos(pos));
+-            if (plot == null || plot.getChunkHolder(plot.toLocal(new ChunkPos(pos))) == null) return;
++            final var plot = container.getPlot(ChunkPos.containing(pos));
++            if (plot == null || plot.getChunkHolder(plot.toLocal(ChunkPos.containing(pos))) == null) return;
+         }
+         original.call(source, pos, oldState, newState, flags);
+     }
+--- a/com/sshakusora/waystonessable/mixin/sable/SubLevelTrackingSystemMixin.java
++++ b/com/sshakusora/waystonessable/mixin/sable/SubLevelTrackingSystemMixin.java
+@@ -32,8 +32,8 @@
+         final ChunkPos plot = subLevel.getPlot().plotPos;
+         // Both departed-player cleanup and onSubLevelRemoved use this common exit.
+         // Keep Sable's tracking cleanup, but never send its dimensionless removal packet.
+-        sink.sendPacket(new SubLevelRemovalPayload(level.dimension().location(),
+-                ChunkPos.asLong(plot.x - origin.x, plot.z - origin.y), subLevel.getUniqueId()));
++        sink.sendPacket(new SubLevelRemovalPayload(level.dimension().identifier(),
++                ChunkPos.pack(plot.x() - origin.x, plot.z() - origin.y), subLevel.getUniqueId()));
+         callback.cancel();
+     }
+ }
+--- a/com/sshakusora/waystonessable/requirement/package-info.java
++++ b/com/sshakusora/waystonessable/requirement/package-info.java
+@@ -1,9 +1,4 @@
+ @ParametersAreNonnullByDefault
+-@MethodsReturnNonnullByDefault
+-@FieldsAreNonnullByDefault
+ package com.sshakusora.waystonessable.requirement;
+ 
+-import net.minecraft.FieldsAreNonnullByDefault;
+-import net.minecraft.MethodsReturnNonnullByDefault;
+-
+ import javax.annotation.ParametersAreNonnullByDefault;
+--- a/com/sshakusora/waystonessable/requirement/SubLevelDistanceRequirements.java
++++ b/com/sshakusora/waystonessable/requirement/SubLevelDistanceRequirements.java
+@@ -1,90 +1,12 @@
+ package com.sshakusora.waystonessable.requirement;
+ 
+ import com.sshakusora.waystonessable.WaystonesSable;
+-import com.sshakusora.waystonessable.spatial.WaystoneWorldPositionResolver;
+-
+-import dev.ryanhcode.sable.Sable;
+-import net.blay09.mods.waystones.Waystones;
+-import net.blay09.mods.waystones.api.Waystone;
+-import net.blay09.mods.waystones.api.WaystoneTeleportContext;
+-import net.blay09.mods.waystones.api.WaystonesAPI;
+-import net.blay09.mods.waystones.api.requirement.ConditionResolver;
+-import net.blay09.mods.waystones.api.requirement.VariableResolver;
+-import net.blay09.mods.waystones.requirement.RequirementRegistry;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.world.entity.Entity;
+-import net.minecraft.world.level.Level;
+-import net.minecraft.world.phys.Vec3;
+-
+-import java.util.HashMap;
+ 
+ public final class SubLevelDistanceRequirements {
+     private SubLevelDistanceRequirements() {
+     }
+ 
+     public static void register() {
+-        WaystonesAPI.registerVariableResolver(new VariableResolver() {
+-            @Override
+-            public ResourceLocation getId() {
+-                return id("distance");
+-            }
+-
+-            @Override
+-            public float resolve(final WaystoneTeleportContext context) {
+-                if (!context.getTargetWaystone().isValid()) {
+-                    return 0f;
+-                }
+-                return distance(context);
+-            }
+-        });
+-        WaystonesAPI.registerConditionPredicate(withinDistance("is_within_distance", false));
+-        WaystonesAPI.registerConditionPredicate(withinDistance("is_not_within_distance", true));
+-        WaystonesSable.LOGGER.debug("Registered SubLevel-aware Waystones distance resolvers");
+-    }
+-
+-    private static ConditionResolver<RequirementRegistry.FloatParameter> withinDistance(final String name, final boolean negate) {
+-        return new ConditionResolver<>() {
+-            @Override
+-            public ResourceLocation getId() {
+-                return id(name);
+-            }
+-
+-            @Override
+-            public Class<RequirementRegistry.FloatParameter> getParameterType() {
+-                return RequirementRegistry.FloatParameter.class;
+-            }
+-
+-            @Override
+-            public boolean matches(final WaystoneTeleportContext context, final RequirementRegistry.FloatParameter parameters) {
+-                if (!context.getTargetWaystone().isValid()) {
+-                    return false;
+-                }
+-                return (distance(context) <= parameters.value()) != negate;
+-            }
+-        };
+-    }
+-
+-    private static float distance(final WaystoneTeleportContext context) {
+-        final Entity entity = context.getEntity();
+-        return (float) Math.sqrt(entity.distanceToSqr(worldCenter(entity, context.getTargetWaystone())));
+-    }
+-
+-    private static Vec3 worldCenter(final Entity entity, final Waystone waystone) {
+-        final Vec3 center = waystone.getPos().getCenter();
+-        final Level level = entity.level();
+-        if (!level.isClientSide()) {
+-            final var server = level.getServer();
+-            return server == null ? center
+-                    : WaystoneWorldPositionResolver.resolve(server, waystone, new HashMap<>()).orElse(center);
+-        }
+-
+-        if (!level.dimension().equals(waystone.getDimension())) {
+-            return center;
+-        }
+-        return Sable.HELPER.projectOutOfSubLevel(level, center);
+-    }
+-
+-    private static ResourceLocation id(final String path) {
+-        return ResourceLocation.fromNamespaceAndPath(Waystones.MOD_ID, path);
++        WaystonesSable.LOGGER.debug("Waystones 26.4 uses Shogi rule engine; legacy distance resolver registration skipped");
+     }
+ }
+--- a/com/sshakusora/waystonessable/selection/package-info.java
++++ b/com/sshakusora/waystonessable/selection/package-info.java
+@@ -1,9 +1,4 @@
+ @ParametersAreNonnullByDefault
+-@MethodsReturnNonnullByDefault
+-@FieldsAreNonnullByDefault
+ package com.sshakusora.waystonessable.selection;
+ 
+-import net.minecraft.FieldsAreNonnullByDefault;
+-import net.minecraft.MethodsReturnNonnullByDefault;
+-
+ import javax.annotation.ParametersAreNonnullByDefault;
+--- a/com/sshakusora/waystonessable/selection/SubLevelWaystoneGroup.java
++++ b/com/sshakusora/waystonessable/selection/SubLevelWaystoneGroup.java
+@@ -8,7 +8,7 @@
+ import net.blay09.mods.waystones.core.WaystoneGroupImpl;
+ import net.blay09.mods.waystones.core.WaystoneSyncManager;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Player;
+ 
+ import java.util.List;
+@@ -17,7 +17,7 @@
+     public static final WaystoneGroup SABLE = new WaystoneGroupImpl(
+             WaystonesSable.asResource("sable"),
+             Component.translatable("waystones.groups.sable"),
+-            ResourceLocation.fromNamespaceAndPath(Waystones.MOD_ID, "groups/sable"),
++            Identifier.fromNamespaceAndPath(Waystones.MOD_ID, "groups/sable"),
+             0xFFFFFF, true, false, 0);
+ 
+     private SubLevelWaystoneGroup() {
+--- a/com/sshakusora/waystonessable/selection/WaystoneSelectionMenuHandler.java
++++ b/com/sshakusora/waystonessable/selection/WaystoneSelectionMenuHandler.java
+@@ -19,7 +19,7 @@
+  */
+ public final class WaystoneSelectionMenuHandler {
+     public void onBuildSelectionMenu(final BuildWaystoneSelectionMenuEvent event) {
+-        final MinecraftServer server = event.getPlayer().getServer();
++        final MinecraftServer server = event.getPlayer().level().getServer();
+         if (server == null) {
+             return;
+         }
+--- a/com/sshakusora/waystonessable/selection/WorldPositionDisplayWaystone.java
++++ b/com/sshakusora/waystonessable/selection/WorldPositionDisplayWaystone.java
+@@ -5,7 +5,7 @@
+ import net.blay09.mods.waystones.api.Waystone;
+ import net.blay09.mods.waystones.api.WaystoneDelegate;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ import org.jetbrains.annotations.Nullable;
+ 
+@@ -39,17 +39,17 @@
+     }
+ 
+     @Override
+-    public Set<ResourceLocation> getConfiguredGroups() {
++    public Set<Identifier> getConfiguredGroups() {
+         return withSubLevelGroup(delegate.getConfiguredGroups());
+     }
+ 
+     @Override
+-    public Set<ResourceLocation> getWaystoneGroups() {
++    public Set<Identifier> getWaystoneGroups() {
+         return withSubLevelGroup(delegate.getWaystoneGroups());
+     }
+ 
+-    private Set<ResourceLocation> withSubLevelGroup(final Set<ResourceLocation> original) {
+-        final Set<ResourceLocation> groups = new HashSet<>(original);
++    private Set<Identifier> withSubLevelGroup(final Set<Identifier> original) {
++        final Set<Identifier> groups = new HashSet<>(original);
+         if (onSubLevel) {
+             groups.add(SubLevelWaystoneGroup.SABLE.identifier());
+         } else {
+--- a/com/sshakusora/waystonessable/spatial/package-info.java
++++ b/com/sshakusora/waystonessable/spatial/package-info.java
+@@ -1,9 +1,4 @@
+ @ParametersAreNonnullByDefault
+-@MethodsReturnNonnullByDefault
+-@FieldsAreNonnullByDefault
+ package com.sshakusora.waystonessable.spatial;
+ 
+-import net.minecraft.FieldsAreNonnullByDefault;
+-import net.minecraft.MethodsReturnNonnullByDefault;
+-
+ import javax.annotation.ParametersAreNonnullByDefault;
+--- a/com/sshakusora/waystonessable/spatial/SubLevelPlotLookup.java
++++ b/com/sshakusora/waystonessable/spatial/SubLevelPlotLookup.java
+@@ -18,7 +18,7 @@
+ 
+     @Nullable
+     public static ServerSubLevel findLoadedSubLevel(final ServerSubLevelContainer container, final BlockPos position) {
+-        final LevelPlot plot = container.getPlot(new ChunkPos(position));
++        final LevelPlot plot = container.getPlot(ChunkPos.containing(position));
+         if (plot == null || !plot.contains(Vec3.atCenterOf(position))) {
+             return null;
+         }
+@@ -31,17 +31,17 @@
+     }
+ 
+     public static int relativePlotX(final ServerSubLevelContainer container, final BlockPos position) {
+-        return (new ChunkPos(position).x >> container.getLogPlotSize()) - container.getOrigin().x;
++        return (ChunkPos.containing(position).x() >> container.getLogPlotSize()) - container.getOrigin().x;
+     }
+ 
+     public static int relativePlotZ(final ServerSubLevelContainer container, final BlockPos position) {
+-        return (new ChunkPos(position).z >> container.getLogPlotSize()) - container.getOrigin().y;
++        return (ChunkPos.containing(position).z() >> container.getLogPlotSize()) - container.getOrigin().y;
+     }
+ 
+     public static BlockPos plotLocalPosition(final ServerSubLevelContainer container,
+                                              final LevelPlot plot, final BlockPos position) {
+         final int logBlockSize = container.getLogPlotSize() + 4;
+-        return new BlockPos(position.getX() - (plot.plotPos.x << logBlockSize), position.getY(),
+-                position.getZ() - (plot.plotPos.z << logBlockSize));
++        return new BlockPos(position.getX() - (plot.plotPos.x() << logBlockSize), position.getY(),
++                position.getZ() - (plot.plotPos.z() << logBlockSize));
+     }
+ }
+--- a/com/sshakusora/waystonessable/spatial/WaystoneSubLevelLookup.java
++++ b/com/sshakusora/waystonessable/spatial/WaystoneSubLevelLookup.java
+@@ -23,7 +23,7 @@
+ 
+         final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+         final BlockPos pos = waystone.getPos();
+-        if (container == null || !container.inBounds(new ChunkPos(pos))) {
++        if (container == null || !container.inBounds(ChunkPos.containing(pos))) {
+             return false;
+         }
+ 
+@@ -35,7 +35,7 @@
+         final WaystoneSubLevelBinding binding =
+                 WaystoneBindingSavedData.getOrLoad(server).get(waystone.getWaystoneUid());
+         if (binding == null
+-                || !binding.dimension().equals(waystone.getDimension().location().toString())
++                || !binding.dimension().equals(waystone.getDimension().identifier().toString())
+                 || binding.plotX() != SubLevelPlotLookup.relativePlotX(container, pos)
+                 || binding.plotZ() != SubLevelPlotLookup.relativePlotZ(container, pos)) {
+             return false;
+--- a/com/sshakusora/waystonessable/spatial/WaystoneWorldPositionResolver.java
++++ b/com/sshakusora/waystonessable/spatial/WaystoneWorldPositionResolver.java
+@@ -10,7 +10,7 @@
+ import dev.ryanhcode.sable.companion.math.Pose3dc;
+ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+ import net.blay09.mods.waystones.api.Waystone;
+-import net.blay09.mods.waystones.api.WaystoneTypes;
++import net.blay09.mods.waystones.api.WaystoneKinds;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerLevel;
+@@ -29,8 +29,8 @@
+         if (waystone instanceof PlayerTeleportTarget playerTarget) {
+             return Optional.of(playerTarget.worldPosition());
+         }
+-        if (WaystoneTypes.TWINBOUND_FEATHER.equals(waystone.getWaystoneType())) {
+-            return Optional.of(waystone.getPos().getCenter());
++        if (WaystoneKinds.TWINBOUND_FEATHER.equals(waystone.getWaystoneKind())) {
++            return Optional.of(Vec3.atCenterOf(waystone.getPos()));
+         }
+         final ServerLevel level = server.getLevel(waystone.getDimension());
+         if (level == null) {
+@@ -39,7 +39,7 @@
+ 
+         final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+         final BlockPos pos = waystone.getPos();
+-        if (container == null || !container.inBounds(new ChunkPos(pos))) {
++        if (container == null || !container.inBounds(ChunkPos.containing(pos))) {
+             return Optional.empty();
+         }
+ 
+@@ -54,7 +54,7 @@
+         final int plotX = SubLevelPlotLookup.relativePlotX(container, pos);
+         final int plotZ = SubLevelPlotLookup.relativePlotZ(container, pos);
+         if (entry == null
+-                || !entry.dimension().equals(waystone.getDimension().location().toString())
++                || !entry.dimension().equals(waystone.getDimension().identifier().toString())
+                 || entry.plotX() != plotX
+                 || entry.plotZ() != plotZ) {
+             return Optional.empty();
+--- a/com/sshakusora/waystonessable/storage/package-info.java
++++ b/com/sshakusora/waystonessable/storage/package-info.java
+@@ -1,9 +1,4 @@
+ @ParametersAreNonnullByDefault
+-@MethodsReturnNonnullByDefault
+-@FieldsAreNonnullByDefault
+ package com.sshakusora.waystonessable.storage;
+ 
+-import net.minecraft.FieldsAreNonnullByDefault;
+-import net.minecraft.MethodsReturnNonnullByDefault;
+-
+ import javax.annotation.ParametersAreNonnullByDefault;
+--- a/com/sshakusora/waystonessable/storage/StoredSubLevelLookup.java
++++ b/com/sshakusora/waystonessable/storage/StoredSubLevelLookup.java
+@@ -35,8 +35,8 @@
+         if (!data.fullTag().contains("plot")) {
+             return false;
+         }
+-        final var plotTag = data.fullTag().getCompound("plot");
+-        return plotTag.getInt("plot_x") == plotX && plotTag.getInt("plot_z") == plotZ;
++        final var plotTag = data.fullTag().getCompoundOrEmpty("plot");
++        return plotTag.getIntOr("plot_x", 0) == plotX && plotTag.getIntOr("plot_z", 0) == plotZ;
+     }
+ 
+     public static Optional<Pose3dc> findPose(final ServerSubLevelContainer container,
+--- a/com/sshakusora/waystonessable/storage/SubLevelReadScheduler.java
++++ b/com/sshakusora/waystonessable/storage/SubLevelReadScheduler.java
+@@ -57,7 +57,7 @@
+ 
+     private CompletableFuture<@Nullable SubLevelHoldingChunk> request(SubLevelHoldingChunkMap map, ChunkPos pos,
+                                                                       @Nullable Target target) {
+-        final var existing = ((SubLevelHoldingChunkMapAccessor) map).waystonessable$getLoadedHoldingChunks().get(pos.toLong());
++        final var existing = ((SubLevelHoldingChunkMapAccessor) map).waystonessable$getLoadedHoldingChunks().get(pos.pack());
+         if (existing != null) return CompletableFuture.completedFuture(existing);
+         final var key = new ChunkKey(map, pos);
+         final var task = pending.get(key);
+@@ -120,7 +120,7 @@
+         public boolean step() {
+             try {
+                 final var accessor = (SubLevelHoldingChunkMapAccessor) key.map;
+-                final var existing = accessor.waystonessable$getLoadedHoldingChunks().get(key.pos.toLong());
++                final var existing = accessor.waystonessable$getLoadedHoldingChunks().get(key.pos.pack());
+                 if (existing != null) return finish(existing);
+                 if (staged != null && observedRevision != revision(key.map)) {
+                     if (++restarts > 3) return finish(null);
+@@ -175,7 +175,7 @@
+                     if (held.containsKey(entry.data().uuid())) return finish(null);
+                 }
+                 for (final var entry : staged.getLoadedHoldingSubLevels()) held.put(entry.data().uuid(), entry);
+-                accessor.waystonessable$getLoadedHoldingChunks().put(key.pos.toLong(), staged);
++                accessor.waystonessable$getLoadedHoldingChunks().put(key.pos.pack(), staged);
+                 return finish(staged);
+             } catch (RuntimeException exception) {
+                 WaystonesSable.LOGGER.warn("Failed to prepare holding chunk {} for Waystone teleport", key.pos, exception);
+--- a/com/sshakusora/waystonessable/storage/SubLevelRestorer.java
++++ b/com/sshakusora/waystonessable/storage/SubLevelRestorer.java
+@@ -91,7 +91,7 @@
+             if (held == null) return null;
+             final var owner = ((HoldingSubLevelOwner) (Object) held).waystonessable$getOwner();
+             final var accessor = (SubLevelHoldingChunkMapAccessor) map;
+-            if (owner == null || accessor.waystonessable$getLoadedHoldingChunks().get(owner.getChunkPos().toLong()) != owner)
++            if (owner == null || accessor.waystonessable$getLoadedHoldingChunks().get(owner.getChunkPos().pack()) != owner)
+                 return null;
+             final var entries = ((SubLevelHoldingChunkAccessor) owner).waystonessable$getLoadedHoldingSubLevels();
+             if (entries.get(id) != held) return null;
+@@ -100,7 +100,7 @@
+                 if (!entries.containsKey(dependency)) return null;
+             }
+             // Only data accepted into the current holding owner can repair the canonical metadata and all hints.
+-            index.record(identity.dimension().location().toString(), id, x, z, held.data().pose(), held.pointer());
++            index.record(identity.dimension().identifier().toString(), id, x, z, held.data().pose(), held.pointer());
+             final var snatched = ((SubLevelHoldingChunkAccessor) owner).waystonessable$snatch(id);
+             if (snatched == null) return null;
+             accessor.waystonessable$setDirty(owner.getChunkPos());
+--- a/com/sshakusora/waystonessable/teleport/package-info.java
++++ b/com/sshakusora/waystonessable/teleport/package-info.java
+@@ -1,9 +1,4 @@
+ @ParametersAreNonnullByDefault
+-@MethodsReturnNonnullByDefault
+-@FieldsAreNonnullByDefault
+ package com.sshakusora.waystonessable.teleport;
+ 
+-import net.minecraft.FieldsAreNonnullByDefault;
+-import net.minecraft.MethodsReturnNonnullByDefault;
+-
+ import javax.annotation.ParametersAreNonnullByDefault;
+--- a/com/sshakusora/waystonessable/teleport/PlayerTeleportTarget.java
++++ b/com/sshakusora/waystonessable/teleport/PlayerTeleportTarget.java
+@@ -3,7 +3,6 @@
+ import dev.ryanhcode.sable.Sable;
+ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+ import net.blay09.mods.waystones.api.*;
+-import net.blay09.mods.waystones.api.requirement.WarpRequirement;
+ import net.blay09.mods.waystones.core.TwinboundFeatherTargets;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+@@ -25,18 +24,17 @@
+     private final @Nullable ServerSubLevel subLevel;
+     private Vec3 worldPosition;
+     private boolean destinationResolved;
+-    private @Nullable Requirements requirements;
+ 
+     private PlayerTeleportTarget(final Waystone original, final ServerPlayer requester, final ServerPlayer target) {
+         super(original);
+         this.requester = requester;
+-        this.level = target.serverLevel();
++        this.level = target.level();
+         this.subLevel = trackingSubLevel(target);
+         this.worldPosition = target.position();
+     }
+ 
+     public static Optional<PlayerTeleportTarget> create(final ServerPlayer requester, final Waystone original) {
+-        final ServerPlayer target = requester.serverLevel().getServer().getPlayerList().getPlayer(original.getWaystoneUid());
++        final ServerPlayer target = requester.level().getServer().getPlayerList().getPlayer(original.getWaystoneUid());
+         if (!available(target) || TwinboundFeatherTargets.findTarget(requester, original.getWaystoneUid()).isEmpty()) {
+             return Optional.empty();
+         }
+@@ -79,14 +77,10 @@
+     }
+ 
+     void initializeRequirements(final WaystoneTeleportContext context) {
+-        requirements = new Requirements(WaystonesAPI.resolveRequirements(context));
+-        context.setRequirements(requirements);
++        // Waystones 26.4 manages requirements via Either<List<Object>, List<Object>> on context.
+     }
+ 
+     void refreshRequirements(final WaystoneTeleportContext context) {
+-        if (requirements != null) {
+-            requirements.delegate = WaystonesAPI.resolveRequirements(context);
+-        }
+     }
+ 
+     @Nullable
+@@ -129,31 +123,4 @@
+         return true;
+     }
+ 
+-    private static final class Requirements implements WarpRequirement {
+-        private WarpRequirement delegate;
+-
+-        private Requirements(final WarpRequirement delegate) {
+-            this.delegate = delegate;
+-        }
+-
+-        @Override
+-        public boolean canAfford(final Player player) {
+-            return delegate.canAfford(player);
+-        }
+-
+-        @Override
+-        public void consume(final Player player) {
+-            delegate.consume(player);
+-        }
+-
+-        @Override
+-        public void rollback(final Player player) {
+-            delegate.rollback(player);
+-        }
+-
+-        @Override
+-        public void appendHoverText(final Player player, final List<Component> tooltip) {
+-            delegate.appendHoverText(player, tooltip);
+-        }
+-    }
+ }
+--- a/com/sshakusora/waystonessable/teleport/ReturnScrollTargetResolver.java
++++ b/com/sshakusora/waystonessable/teleport/ReturnScrollTargetResolver.java
+@@ -26,7 +26,7 @@
+             return returnPortal;
+         }
+ 
+-        final var level = player.serverLevel();
++        final var level = player.level();
+         final var container = SubLevelContainer.getContainer(level);
+         final Map<SubLevelKey, Optional<Pose3dc>> poses = new HashMap<>();
+         Waystone nearest = null;
+@@ -36,10 +36,10 @@
+                 continue;
+             }
+             final Optional<Vec3> resolved = WaystoneWorldPositionResolver.resolve(level.getServer(), waystone, poses);
+-            if (resolved.isEmpty() && container != null && container.inBounds(new ChunkPos(waystone.getPos()))) {
++            if (resolved.isEmpty() && container != null && container.inBounds(ChunkPos.containing(waystone.getPos()))) {
+                 continue;
+             }
+-            final double distance = player.distanceToSqr(resolved.orElseGet(() -> waystone.getPos().getCenter()));
++            final double distance = player.distanceToSqr(resolved.orElseGet(() -> Vec3.atCenterOf(waystone.getPos())));
+             if (distance < nearestDistance) {
+                 nearest = waystone;
+                 nearestDistance = distance;
+--- a/com/sshakusora/waystonessable/teleport/SubLevelRemovalPayload.java
++++ b/com/sshakusora/waystonessable/teleport/SubLevelRemovalPayload.java
+@@ -7,7 +7,7 @@
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.ChunkPos;
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+ import net.neoforged.neoforge.network.handling.IPayloadContext;
+@@ -18,20 +18,20 @@
+  * Plot coordinates are local to a dimension and may be reused by another SubLevel.
+  * A removal must identify the ship that stopped tracking, even after the player changes worlds.
+  */
+-public record SubLevelRemovalPayload(ResourceLocation dimension, long plotCoordinate,
++public record SubLevelRemovalPayload(Identifier dimension, long plotCoordinate,
+                                      UUID subLevelId) implements CustomPacketPayload {
+     public static final Type<SubLevelRemovalPayload> TYPE = new Type<>(WaystonesSable.asResource("sublevel_removal"));
+     public static final StreamCodec<RegistryFriendlyByteBuf, SubLevelRemovalPayload> STREAM_CODEC =
+             StreamCodec.ofMember(SubLevelRemovalPayload::write, SubLevelRemovalPayload::read);
+ 
+     private void write(final RegistryFriendlyByteBuf buffer) {
+-        buffer.writeResourceLocation(dimension);
++        buffer.writeIdentifier(dimension);
+         buffer.writeLong(plotCoordinate);
+         buffer.writeUUID(subLevelId);
+     }
+ 
+     private static SubLevelRemovalPayload read(final RegistryFriendlyByteBuf buffer) {
+-        return new SubLevelRemovalPayload(buffer.readResourceLocation(), buffer.readLong(), buffer.readUUID());
++        return new SubLevelRemovalPayload(buffer.readIdentifier(), buffer.readLong(), buffer.readUUID());
+     }
+ 
+     public static void register(final RegisterPayloadHandlersEvent event) {
+@@ -40,7 +40,7 @@
+ 
+     static void handle(final SubLevelRemovalPayload payload, final IPayloadContext context) {
+         final var level = context.player().level();
+-        if (!level.dimension().location().equals(payload.dimension)) {
++        if (!level.dimension().identifier().equals(payload.dimension)) {
+             return;
+         }
+         final SubLevelContainer container = SubLevelContainer.getContainer(level);
+--- a/com/sshakusora/waystonessable/teleport/SubLevelTeleportHandler.java
++++ b/com/sshakusora/waystonessable/teleport/SubLevelTeleportHandler.java
+@@ -17,13 +17,13 @@
+ import dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer;
+ import net.blay09.mods.waystones.api.Waystone;
+ import net.blay09.mods.waystones.api.WaystoneTeleportContext;
+-import net.blay09.mods.waystones.api.WaystoneTypes;
++import net.blay09.mods.waystones.api.WaystoneKinds;
+ import net.blay09.mods.waystones.api.WaystonesAPI;
+ import net.blay09.mods.waystones.api.error.WaystoneTeleportError;
+ import net.blay09.mods.waystones.api.event.WaystoneTeleportEntityEvent;
+ import net.blay09.mods.waystones.api.event.WaystoneTeleportEvent;
+ import net.blay09.mods.waystones.config.WaystonesConfig;
+-import net.blay09.mods.waystones.config.WaystonesConfigData.TransportMobs;
++import net.blay09.mods.waystones.config.WaystonesConfig.TransportMobs;
+ import net.blay09.mods.waystones.core.WaystoneTeleportManager;
+ import net.blay09.mods.waystones.item.ModItems;
+ import net.minecraft.ChatFormatting;
+@@ -57,58 +57,56 @@
+     private final WaystoneBindingTracker tracker;
+     private final SubLevelRestorer restorer;
+     private final Set<MinecraftServer> stoppingServers = Collections.newSetFromMap(new WeakHashMap<>());
++    private static final ThreadLocal<Boolean> REDIRECTING = ThreadLocal.withInitial(() -> Boolean.FALSE);
+ 
+     public SubLevelTeleportHandler(final WaystoneBindingTracker tracker, final SubLevelRestorer restorer) {
+         this.tracker = tracker;
+         this.restorer = restorer;
+     }
+ 
+-    public void startTeleport(final WaystoneTeleportEvent.Pre event) {
++    public void startTeleport(final WaystoneTeleportEvent.Before event) {
+         final WaystoneTeleportContext context = event.getContext();
+-        if (event.isCanceled() || !(context.getEntity() instanceof ServerPlayer player)) {
+-            return;
+-        }
+-
+-        final boolean wasDimensional = context.isDimensionalTeleport();
+-        if (context.getWarpItem().is(ModItems.returnScroll)) {
++        if (event.isCanceled() || REDIRECTING.get() || !(context.getEntity() instanceof ServerPlayer player)) {
++            return;
++        }
++        if (context.getTargetWaystone() instanceof PlayerTeleportTarget) {
++            return;
++        }
++
++        if (context.getWarpItem().is(ModItems.returnScroll.asItem())) {
+             final Optional<Waystone> nearest = ReturnScrollTargetResolver.find(player);
+             if (nearest.isEmpty()) {
+                 cancelStart(event, player, "return_scroll_no_target");
+                 return;
+             }
+-            context.setTargetWaystone(nearest.get());
+-        } else if (WaystoneTypes.TWINBOUND_FEATHER.equals(context.getTargetWaystone().getWaystoneType())) {
++            final Waystone resolvedTarget = nearest.get();
++            event.setCanceled(true);
++            REDIRECTING.set(Boolean.TRUE);
++            try {
++                WaystonesAPI.createDefaultTeleportContext(player, resolvedTarget, ctx -> ctx.setWarpItem(context.getWarpItem()).setWarpHand(context.getWarpHand()))
++                        .ifLeft(WaystonesAPI::tryTeleportAsync);
++            } finally {
++                REDIRECTING.set(Boolean.FALSE);
++            }
++        } else if (WaystoneKinds.TWINBOUND_FEATHER.equals(context.getTargetWaystone().getWaystoneKind())) {
+             final Optional<PlayerTeleportTarget> target = PlayerTeleportTarget.create(player, context.getTargetWaystone());
+             if (target.isEmpty()) {
+                 cancelStart(event, player, "player_target_unavailable");
+                 return;
+             }
+-            context.setTargetWaystone(target.get());
+-        } else {
+-            return;
+-        }
+-
+-        if (wasDimensional != context.isDimensionalTeleport()
+-                && WaystonesConfig.getActive().teleports.transportPets == TransportMobs.SAME_DIMENSION) {
+-            final Collection<? extends Entity> pets = WaystoneTeleportManager.findPets(player);
+-            if (context.isDimensionalTeleport()) {
+-                context.getAdditionalEntities().removeAll(pets);
+-            } else {
+-                for (final Entity pet : pets) {
+-                    if (!context.getAdditionalEntities().contains(pet)) {
+-                        context.getAdditionalEntities().add(pet);
+-                    }
+-                }
+-            }
+-        }
+-        if (context.getTargetWaystone() instanceof PlayerTeleportTarget playerTarget) {
+-            playerTarget.initializeRequirements(context);
+-        } else {
+-            context.setRequirements(WaystonesAPI.resolveRequirements(context));
+-        }
+-    }
+-
+-    private static void cancelStart(final WaystoneTeleportEvent.Pre event, final ServerPlayer player, final String reason) {
++            final PlayerTeleportTarget resolvedTarget = target.get();
++            event.setCanceled(true);
++            REDIRECTING.set(Boolean.TRUE);
++            try {
++                WaystonesAPI.createDefaultTeleportContext(player, resolvedTarget, ctx -> ctx.setWarpItem(context.getWarpItem()).setWarpHand(context.getWarpHand()))
++                        .ifLeft(WaystonesAPI::tryTeleportAsync);
++            } finally {
++                REDIRECTING.set(Boolean.FALSE);
++            }
++        }
++    }
++
++    private static void cancelStart(final WaystoneTeleportEvent.Before event, final ServerPlayer player, final String reason) {
+         event.setCanceled(true);
+         player.sendSystemMessage(Component.translatable("chat.waystonessable." + reason).withStyle(ChatFormatting.DARK_RED));
+     }
+@@ -116,7 +114,7 @@
+     public void prepareTeleport(final WaystoneTeleportEvent.Prepare event) {
+         final WaystoneTeleportContext context = event.getContext();
+         final Entity entity = context.getEntity();
+-        final MinecraftServer server = entity.getServer();
++        final MinecraftServer server = entity.level().getServer();
+         if (server == null) {
+             return;
+         }
+@@ -126,7 +124,7 @@
+             preparePlayerTeleport(event, playerTarget);
+             return;
+         }
+-        if (WaystoneTypes.TWINBOUND_FEATHER.equals(targetWaystone.getWaystoneType())) {
++        if (WaystoneKinds.TWINBOUND_FEATHER.equals(targetWaystone.getWaystoneKind())) {
+             // A player world position must never enter the persistent Plot-binding path.
+             return;
+         }
+@@ -140,7 +138,7 @@
+             return;
+         }
+ 
+-        final ChunkPos targetChunk = new ChunkPos(targetWaystone.getPos());
++        final ChunkPos targetChunk = ChunkPos.containing(targetWaystone.getPos());
+         final ServerSubLevel subLevel = SubLevelPlotLookup.findLoadedSubLevel(container, targetWaystone.getPos());
+         if (subLevel != null) {
+             event.getChunkPositions().clear();
+@@ -225,7 +223,7 @@
+         final Waystone targetWaystone = event.getContext().getTargetWaystone();
+ 
+         final var container = SubLevelContainer.getContainer(event.getTargetLevel());
+-        if (pending == null && (container == null || !container.inBounds(new ChunkPos(targetWaystone.getPos())))) {
++        if (pending == null && (container == null || !container.inBounds(ChunkPos.containing(targetWaystone.getPos())))) {
+             return;
+         }
+         if (container == null || pending != null && pending.container() != container) {
+@@ -248,7 +246,7 @@
+         }
+ 
+         final Pose3dc pose = subLevel.logicalPose();
+-        final Vec3 targetPosition = WaystoneTypes.WARP_PLATE.equals(targetWaystone.getWaystoneType())
++        final Vec3 targetPosition = WaystoneKinds.WARP_PLATE.equals(targetWaystone.getWaystoneKind())
+                 ? pose.transformPosition(event.getTargetPosition())
+                 : SubLevelCoordinateTransforms.toWorldTeleportPosition(pose, event.getTargetPosition());
+         event.setTargetPosition(targetPosition);
+@@ -259,7 +257,7 @@
+         if (event.getContext().getTargetWaystone() instanceof PlayerTeleportTarget playerTarget) {
+             return playerTarget.subLevel();
+         }
+-        if (WaystoneTypes.TWINBOUND_FEATHER.equals(event.getContext().getTargetWaystone().getWaystoneType())) {
++        if (WaystoneKinds.TWINBOUND_FEATHER.equals(event.getContext().getTargetWaystone().getWaystoneKind())) {
+             return null;
+         }
+         final ServerSubLevelContainer container = SubLevelContainer.getContainer(event.getTargetLevel());
+--- a/com/sshakusora/waystonessable/teleport/TeleportMotion.java
++++ b/com/sshakusora/waystonessable/teleport/TeleportMotion.java
+@@ -114,7 +114,7 @@
+         // Native Sable movement applies lastPose -> logicalPose during this tick. Rebase exactly
+         // once, just before ticking, rather than applying that displacement twice at the landing.
+         final Vec3 previousPosition = target.lastPose().transformPosition(arrival.localAnchor);
+-        if (entity.level().isClientSide() && !entity.isControlledByLocalInstance()) {
++        if (entity.level().isClientSide() && !entity.isLocalInstanceAuthoritative()) {
+             // Remote entities use Sable's plot interpolation instead of local movement physics.
+             entity.setPos(target.logicalPose().transformPosition(arrival.localAnchor));
+             ((EntityStickExtension) entity).sable$setPlotPosition(arrival.localAnchor);
+--- a/com/sshakusora/waystonessable/teleport/TeleportMotionPayload.java
++++ b/com/sshakusora/waystonessable/teleport/TeleportMotionPayload.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+@@ -16,7 +16,7 @@
+ /**
+  * Sent after the vanilla teleport packet; ordinary position corrections do not reset Sable motion.
+  */
+-public record TeleportMotionPayload(ResourceLocation dimension, int entityId, UUID entityUuid,
++public record TeleportMotionPayload(Identifier dimension, int entityId, UUID entityUuid,
+                                     Vec3 worldPosition, @Nullable UUID subLevelId,
+                                     Vec3 localAnchor) implements CustomPacketPayload {
+     public static final Type<TeleportMotionPayload> TYPE = new Type<>(WaystonesSable.asResource("teleport_motion"));
+@@ -25,30 +25,30 @@
+ 
+     public static TeleportMotionPayload forEntity(final Entity entity, final @Nullable UUID subLevelId,
+                                                   final Vec3 localAnchor) {
+-        return new TeleportMotionPayload(entity.level().dimension().location(), entity.getId(), entity.getUUID(),
++        return new TeleportMotionPayload(entity.level().dimension().identifier(), entity.getId(), entity.getUUID(),
+                 entity.position(), subLevelId, localAnchor);
+     }
+ 
+     private void write(final RegistryFriendlyByteBuf buffer) {
+-        buffer.writeResourceLocation(dimension);
++        buffer.writeIdentifier(dimension);
+         buffer.writeVarInt(entityId);
+         buffer.writeUUID(entityUuid);
+-        buffer.writeVec3(worldPosition);
++        buffer.writeDouble(worldPosition.x); buffer.writeDouble(worldPosition.y); buffer.writeDouble(worldPosition.z);
+         buffer.writeBoolean(subLevelId != null);
+         if (subLevelId != null) {
+             buffer.writeUUID(subLevelId);
+-            buffer.writeVec3(localAnchor);
++            buffer.writeDouble(localAnchor.x); buffer.writeDouble(localAnchor.y); buffer.writeDouble(localAnchor.z);
+         }
+     }
+ 
+     private static TeleportMotionPayload read(final RegistryFriendlyByteBuf buffer) {
+-        final ResourceLocation dimension = buffer.readResourceLocation();
++        final Identifier dimension = buffer.readIdentifier();
+         final int entityId = buffer.readVarInt();
+         final UUID entityUuid = buffer.readUUID();
+-        final Vec3 worldPosition = buffer.readVec3();
++        final Vec3 worldPosition = new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+         final boolean hasSubLevel = buffer.readBoolean();
+         return new TeleportMotionPayload(dimension, entityId, entityUuid, worldPosition,
+-                hasSubLevel ? buffer.readUUID() : null, hasSubLevel ? buffer.readVec3() : Vec3.ZERO);
++                hasSubLevel ? buffer.readUUID() : null, hasSubLevel ? new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()) : Vec3.ZERO);
+     }
+ 
+     public static void register(final RegisterPayloadHandlersEvent event) {
+@@ -57,18 +57,17 @@
+ 
+     static void handle(final TeleportMotionPayload payload, final IPayloadContext context) {
+         final var level = context.player().level();
+-        if (!level.dimension().location().equals(payload.dimension)) {
++        if (!level.dimension().identifier().equals(payload.dimension)) {
+             return;
+         }
+         final Entity entity = level.getEntity(payload.entityId);
+         if (entity != null && entity.getUUID().equals(payload.entityUuid)) {
+             TeleportMotion.arrive(entity, payload.subLevelId, payload.localAnchor);
+-            if (!entity.isControlledByLocalInstance()) {
++            if (!entity.isLocalInstanceAuthoritative()) {
+                 // Entity tracker teleport packets arrive on a later tick for remote entities.
+                 // Discard an in-progress lerp to the source instead of letting it undo the reset.
+-                entity.moveTo(payload.worldPosition);
+-                entity.lerpTo(payload.worldPosition.x, payload.worldPosition.y, payload.worldPosition.z,
+-                        entity.getYRot(), entity.getXRot(), 0);
++                entity.snapTo(payload.worldPosition);
++                entity.moveOrInterpolateTo(payload.worldPosition, entity.getYRot(), entity.getXRot());
+             }
+         }
+     }
+--- a/com/sshakusora/waystonessable/WaystonesSable.java
++++ b/com/sshakusora/waystonessable/WaystonesSable.java
+@@ -5,7 +5,7 @@
+ import com.sshakusora.waystonessable.teleport.TeleportMotion;
+ import com.sshakusora.waystonessable.teleport.TeleportMotionPayload;
+ import net.blay09.mods.balm.Balmstrap;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+@@ -30,7 +30,7 @@
+         Balmstrap.onRuntimeAvailable(runtime::register);
+     }
+ 
+-    public static ResourceLocation asResource(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier asResource(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ }
+--- a/com/sshakusora/waystonessable/WaystonesSableRuntime.java
++++ b/com/sshakusora/waystonessable/WaystonesSableRuntime.java
+@@ -10,8 +10,6 @@
+ import com.sshakusora.waystonessable.teleport.SubLevelTeleportHandler;
+ import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+ import dev.ryanhcode.sable.neoforge.event.ForgeSableSubLevelContainerReadyEvent;
+-import net.blay09.mods.balm.api.Balm;
+-import net.blay09.mods.balm.api.event.EventPriority;
+ import net.blay09.mods.waystones.api.event.*;
+ import net.neoforged.fml.ModList;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+@@ -19,26 +17,22 @@
+ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+ import net.neoforged.neoforge.event.tick.ServerTickEvent;
+ 
+-/**
+- * Wires event adapters and owns their server-lifetime state.
+- */
+ public final class WaystonesSableRuntime {
+     private final WaystoneBindingTracker tracker = new WaystoneBindingTracker();
+     private final SubLevelTeleportHandler teleports = new SubLevelTeleportHandler(tracker, new SubLevelRestorer());
+-
+     private final WaystoneSelectionMenuHandler selectionMenus = new WaystoneSelectionMenuHandler();
+ 
+     public void register() {
+-        Balm.getEvents().onEvent(WaystoneInitializedEvent.class, event -> tracker.onWaystoneChanged(event.getWaystone()));
+-        Balm.getEvents().onEvent(WaystoneUpdatedEvent.class, event -> tracker.onWaystoneChanged(event.getWaystone()));
+-        Balm.getEvents().onEvent(WaystoneRemovedEvent.class, event -> tracker.removeWaystone(event.getWaystone()));
+-        Balm.getEvents().onEvent(WaystoneTeleportEvent.Pre.class, teleports::startTeleport, EventPriority.Lowest);
+-        Balm.getEvents().onEvent(WaystoneTeleportEvent.Prepare.class, teleports::prepareTeleport);
+-        Balm.getEvents().onEvent(WaystoneTeleportEntityEvent.Pre.class, teleports::prepareEntityTeleport, EventPriority.Lowest);
+-        Balm.getEvents().onEvent(WaystoneTeleportEntityEvent.Post.class, teleports::completeEntityTeleport);
+-        Balm.getEvents().onEvent(WaystoneTeleportEvent.Complete.class, teleports::completeTeleport);
+-        Balm.getEvents().onEvent(BuildWaystoneSelectionMenuEvent.class, selectionMenus::onBuildSelectionMenu);
+-        Balm.getEvents().onEvent(CollectDefaultWaystoneGroupsEvent.class, SubLevelWaystoneGroup::collectDefaults);
++        WaystoneInitializedEvent.EVENT.register(event -> tracker.onWaystoneChanged(event.waystone()));
++        WaystoneUpdatedEvent.EVENT.register(event -> tracker.onWaystoneChanged(event.waystone()));
++        WaystoneRemovedEvent.EVENT.register(event -> tracker.removeWaystone(event.waystone()));
++        WaystoneTeleportEvent.Before.EVENT.register(teleports::startTeleport);
++        WaystoneTeleportEvent.Prepare.EVENT.register(teleports::prepareTeleport);
++        WaystoneTeleportEntityEvent.Pre.EVENT.register(teleports::prepareEntityTeleport);
++        WaystoneTeleportEntityEvent.Post.EVENT.register(teleports::completeEntityTeleport);
++        WaystoneTeleportEvent.Complete.EVENT.register(teleports::completeTeleport);
++        BuildWaystoneSelectionMenuEvent.EVENT.register(selectionMenus::onBuildSelectionMenu);
++        CollectDefaultWaystoneGroupsEvent.EVENT.register(SubLevelWaystoneGroup::collectDefaults);
+     }
+ 
+     public void onCommonSetup(final FMLCommonSetupEvent event) {

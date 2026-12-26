@@ -1,0 +1,54 @@
+Create: Gunsmithing (cgs) 1.4.9 -> 1.4.9-mc26.4
+SHA-256: 22CA8706042042BC900DC4B22E773E056B8217D26598BD9D633A912A37653664
+Build: Gradle 9.9.4, Java 25 (--release 25, major 69), NeoForge 26.4.0.32-beta
+CompileOnly deps: Create-Suite-26.4, JEI-Suite-26.4, ntgl-26.4-3.1.8, GeckoLib-Suite-26.4, Registrate-MC26.4-1.6.0+nknown.jar
+Verify: PASS (100 classes, max_major=69, errors=0, warnings=0, check_jar_links 0 new problems)
+
+=== Build & Metadata ===
+- gradle.properties: mod_id=cgs, mod_name=Create: Gunsmithing, mod_version=1.4.9-mc26.4, mod_group=com.nukateam
+- settings.gradle: rootProject.name = 'cgs'
+- build.gradle: added compileOnly ntgl-26.4-3.1.8 & GeckoLib-Suite-26.4; excluded dead datagen (keeping annotations), unused worldgen bootstrap classes, and .cache/**
+- META-INF/neoforge.mods.toml: upstream metadata (All Rights Reserved, Jetug/Dayton/melox, logoFile=logo.png), dependencies neoforge [26.4.0.32-beta,), minecraft [26.4,26.5), ntgl [3.1.8,) AFTER, create [6.0.11,) AFTER
+- cgs.mixin.json: updated compatibilityLevel JAVA_8 -> JAVA_25, removed refmap (still empty mixins/client/server)
+- Removed stale SRG META-INF/accesstransformer.cfg (m_6055_)
+
+=== Registry & Common MC 26.4 Fixes ===
+- Gunsmithing.java: FMLEnvironment.production -> FMLEnvironment.isProduction()
+- CgsBlocks.java: added ResourceKey.create(Registries.BLOCK/ITEM, ...) .setId(...) on all blocks & BlockItems (.useBlockDescriptionPrefix()); BlockSoundSet -> BlockSoundSets
+- CgsItems.java: added .setId(...) on all items; replaced removed ItemNameBlockItem on GUANO with BlockItem
+- CgsWeapons.java: added .setId(...) on all guns/grenades
+- CgsAmmo.java: added .setId(...) on all ammo & shell items
+- CgsAttachments.java: replaced shared static ITEM_PROPERTIES with per-item fresh Item.Properties().setId(...); Tiers.* -> ToolMaterial.*
+- CgsProjectiles.java: .setTrackingRange -> .clientTrackingRange, .setUpdateInterval -> .updateInterval, removed .setShouldReceiveVelocityUpdates(true), .build(id) -> .build(ResourceKey<EntityType<?>>)
+- GuanoPileBlock.java: playerDestroy(ServerLevel, ServerPlayer, ...)
+- GuanoAccumulationHandler.java: state.isSolidRender() (0-arg), level.getRandom()
+- BlazeProjectile.java: ValueOutput/ValueInput save/read (getBooleanOr), hurtServer(serverLevel, ...), addParticle 9-arg, level.getRandom(), canEntityGrief(serverLevel, entity)
+- IncendiaryProjectile.java: addParticle 9-arg
+- NailProjectile.java: removed unused AbstractArrow import
+- FluidContainerItem.java: MC 26.4 BucketItem API (InteractionResult, CriteriaTriggers from advancements.triggers, getCraftingRemainder returning ItemStackTemplate, Prediction.SERVER_ONLY, canPlaceLiquid FluidState arg, delegates emptyContents to super)
+- HammerHeadItem.java: Tier -> ToolMaterial, tier.durability(), removed obsolete isValidRepairItem override
+- BreakHandler.java & MeleeHandler.java: Tier/Tiers -> ToolMaterial (incl. NETHERITE), VecHelper -> catnip.api.math.VecHelper, dropPos = Vec3.atCenterOf(pos)
+- GunUtils.java: player.drop(stack, false, Prediction.SERVER_ONLY), Math.clamp((int)airSum, 0, (int)maxFuel)
+- CgsAmmoHolders.java: replaced removed ItemStack.getBurnTime(null) with vanilla/CGS burn-time lookup using ItemTags
+- AttachmentMods.java: ntgl BlockSoundSet -> SoundType, MobEffects.DAMAGE_BOOST -> MobEffects.STRENGTH, SoundEvent.getLocation() -> location(), headItem.getTier().attackDamageBonus()
+
+=== Server-Safe Client Isolation ===
+- ClientUtils.java: added isHammerAxe(ItemStack) and isBallistazooka(ItemStack)
+- CgsGunItem.java: MC 26.4 inventoryTick(ItemStack, ServerLevel, Entity, EquipmentSlot) and appendHoverText(ItemStack, TooltipContext, TooltipDisplay, Consumer<Component>, TooltipFlag)
+- HammerItem.java & LauncherItem.java: overrode getName(ItemStack) delegating Dist.CLIENT checks through ClientUtils (zero net/minecraft/client refs in common classes)
+
+=== GeckoLib 4 -> 5 (com.geckolib.*) & MC 26.4 Vulkan/Client Port ===
+- Remapped all 20 files from software.bernie.geckolib.* to com.geckolib.* (AnimationState -> AnimationTest, cache.object -> cache.model, renderer.GeoRenderer -> renderer.base.GeoRenderer, animation.* -> animation/animation.object/animation.state/animatable.manager)
+- CgsClient.java (new @Mod(value = "cgs", dist = Dist.CLIENT)): registers ClientEventHandler DeferredRegisters
+- ClientEventHandler.java: replaced removed EntityRenderersEvent.RegisterRenderers and RegisterParticleProvidersEvent with NeoForge 26.4 DependentDeferredRegister.EntityRenderers and DependentDeferredRegister.ParticleProviders (FlameParticle.Provider::new)
+- InputEventHandler.java: removed org.lwjgl.glfw.GLFW; replaced GLFW.GLFW_RELEASE with InputConstants.RELEASE; mc.getOverlay()/mc.screen -> mc.gui.overlay()/mc.gui.screen()
+- EngineAnimator.java: event.getController() -> event.controller(), minecraft.level.random -> minecraft.level.getRandom()
+- GatlingAnimator.java: controller.getCurrentAnimation() -> controller.getCurrentRawAnimation().getAnimationStages()
+- BaseWeaponRenderer.java: DynamicWeaponRenderer<WeaponAnimator> SubmitNodeCollector API, WEAPON_STACK DataTicket<ItemStack>, adjustBonesForPass BoneSnapshots
+- FlintlockRenderer.java: adjustBonesForPass BoneSnapshots (fixed || condition for blunderbuss barrels)
+- LayerBase.java: GeckoLib 5 GeoRenderLayer<T, O, R> submitRenderTask using RenderTypes.armorCutoutNoCull + collector.order(1)
+- HammerHeadLayer.java: reads BaseWeaponRenderer.WEAPON_STACK, maps ToolMaterial record instances to texture names
+- HammerRenderer.java: addRenderLayer -> withRenderLayer
+- ProjectileModel.java: GeoModel<T> with ENTITY_ID DataTicket<Identifier>
+- CgsProjectileRenderer.java: GeoEntityRenderer<T, ProjectileGeoState>, PoseStack.rotate, submit API
+- FireballRenderer.java: MC 26.4 ProjectileRenderer submit API using cameraRenderState.orientation and state.itemState.submit

@@ -1,0 +1,8 @@
+--- ae2things 1.4.2-beta -> 1.4.2-mc26.4
+- AE2Things.java / AETItems.java / DISKDrive.java: MC 26.4 Item/Component/Inventory/Prediction APIs, Identifier
+- DISKCellInventory.java: ValueInput/ValueOutput for AEKey.fromTagGeneric/toTagGeneric
+- StorageManager.java / DataStorage.java: SavedDataType + CompoundTag.CODEC + WeakReference<Provider>
+- Command.java: Permissions.COMMANDS_GAMEMASTER, ClickEvent.CopyToClipboard, HoverEvent.ShowText
+- CursedInternalSlotMixin.java: ContainerInput + bounds guard + JAVA_25
+- assets/ae2things/items/*.json: 6 item defs using ae2:storage_cell_state tint
+- data/ae2things/recipe & advancement: 11 recipes + 11 advancements converted to MC 26.4

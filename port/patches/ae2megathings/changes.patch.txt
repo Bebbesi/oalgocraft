@@ -1,0 +1,401 @@
+--- a/io\github\lapis256\ae2_mega_things\AE2MEGAThings.kt
++++ b/io\github\lapis256\ae2_mega_things\AE2MEGAThings.kt
+@@ -7,7 +7,7 @@
+ import io.github.lapis256.ae2_mega_things.init.AE2MTItems
+ import io.github.lapis256.ae2_mega_things.integration.appmek.AppMek
+ import io.github.lapis256.ae2_mega_things.storage.AE2MTDISKCellHandler
+-import net.minecraft.resources.ResourceLocation
++import net.minecraft.resources.Identifier
+ import net.neoforged.bus.api.EventPriority
+ import net.neoforged.bus.api.IEventBus
+ import net.neoforged.fml.common.Mod
+@@ -38,7 +38,7 @@
+         @JvmField
+         val LOGGER: Logger = LoggerFactory.getLogger(MOD_NAME)
+ 
+-        fun rl(path: String) = ResourceLocation.fromNamespaceAndPath(MOD_ID, path)
++        fun rl(path: String) = Identifier.fromNamespaceAndPath(MOD_ID, path)
+     }
+ 
+     private fun commonSetup(event: FMLCommonSetupEvent) {
+--- a/io\github\lapis256\ae2_mega_things\client\AE2MEGAThingsClient.kt
++++ b/io\github\lapis256\ae2_mega_things\client\AE2MEGAThingsClient.kt
+@@ -1,32 +1,19 @@
+ package io.github.lapis256.ae2_mega_things.client
+ 
+ import appeng.api.client.StorageCellModels
+-import appeng.items.storage.BasicStorageCell
+ import io.github.lapis256.ae2_mega_things.AE2MEGAThings
+ import io.github.lapis256.ae2_mega_things.init.AE2MTItems
+ import io.github.lapis256.ae2_mega_things.integration.appmek.client.AppMekClient
+-import net.minecraft.util.FastColor
+-import net.minecraft.world.item.ItemStack
+ import net.neoforged.api.distmarker.Dist
+ import net.neoforged.bus.api.IEventBus
+ import net.neoforged.fml.common.Mod
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
+-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
+-
+ 
+ @Mod(value = AE2MEGAThings.MOD_ID, dist = [Dist.CLIENT])
+ class AE2MEGAThingsClient(modEventBus: IEventBus) {
+     init {
+-        modEventBus.addListener(::registerItemColors)
+         modEventBus.addListener(::clientSetup)
+-
+         AppMekClient.initIntegration(modEventBus)
+-    }
+-
+-    private fun getFastColor(stack: ItemStack, tintIndex: Int) = FastColor.ARGB32.opaque(BasicStorageCell.getColor(stack, tintIndex))
+-
+-    private fun registerItemColors(event: RegisterColorHandlersEvent.Item) {
+-        event.register(::getFastColor, *AE2MTItems.DISK_DRIVES.toTypedArray())
+     }
+ 
+     private fun clientSetup(event: FMLClientSetupEvent) {
+--- a/io\github\lapis256\ae2_mega_things\command\DISKCellItemArgument.kt
++++ b/io\github\lapis256\ae2_mega_things\command\DISKCellItemArgument.kt
+@@ -1,9 +1,6 @@
+ package io.github.lapis256.ae2_mega_things.command
+ 
+-import com.mojang.brigadier.StringReader
+-import com.mojang.brigadier.arguments.ArgumentType
+ import com.mojang.brigadier.context.CommandContext
+-import com.mojang.brigadier.exceptions.CommandSyntaxException
+ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType
+ import com.mojang.brigadier.suggestion.Suggestions
+ import com.mojang.brigadier.suggestion.SuggestionsBuilder
+@@ -13,44 +10,33 @@
+ import io.github.lapis256.ae2_mega_things.util.getId
+ import io.github.projectet.ae2things.storage.IDISKCellItem
+ import net.minecraft.commands.CommandSourceStack
+-import net.minecraft.commands.SharedSuggestionProvider
+-import net.minecraft.commands.synchronization.ArgumentTypeInfos
+-import net.minecraft.commands.synchronization.SingletonArgumentInfo
+ import net.minecraft.core.registries.BuiltInRegistries
+ import net.minecraft.core.registries.Registries
+-import net.minecraft.resources.ResourceLocation
++import net.minecraft.resources.Identifier
+ import net.neoforged.neoforge.registries.DeferredRegister
+ import java.util.concurrent.CompletableFuture
+ 
+-
+-object DISKCellItemArgument : ArgumentType<ResourceLocation> {
++object DISKCellItemArgument {
+     val REGISTRY = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, AE2MEGAThings.MOD_ID)
+-
+-    init {
+-        val info = SingletonArgumentInfo.contextFree { this }
+-        REGISTRY.register("disk_cell_item") { _ -> info }
+-        ArgumentTypeInfos.registerByClass(this.javaClass, info)
+-    }
+ 
+     private val ERROR_INVALID_VALUE = DynamicCommandExceptionType { AE2MTTexts.Chat.UnknownDISKDrive.text(it) }
+ 
+-    private val DISK_DRIVE_MAP: Map<ResourceLocation, IDISKCellItem> by lazy {
++    private val DISK_DRIVE_MAP: Map<Identifier, IDISKCellItem> by lazy {
+         BuiltInRegistries.ITEM.asSequence()
+-            .filter { it is IDISKCellItem }
+-            .map { it as IDISKCellItem }
+-            .map { item -> Utils.getItemId(item) to item }
+-            .toMap()
++            .filterIsInstance<IDISKCellItem>()
++            .associateBy { Utils.getItemId(it) }
+     }
+ 
+-    private val DISK_DRIVE_NAMES by lazy { DISK_DRIVE_MAP.keys }
+-
+-    @Throws(CommandSyntaxException::class)
+-    override fun parse(reader: StringReader): ResourceLocation {
+-        return ResourceLocation.read(reader)
++    fun suggest(builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
++        val remaining = builder.remaining.lowercase()
++        for (id in DISK_DRIVE_MAP.keys) {
++            val s = id.toString()
++            if (s.lowercase().startsWith(remaining) || id.path.lowercase().startsWith(remaining)) {
++                builder.suggest(s)
++            }
++        }
++        return builder.buildFuture()
+     }
+-
+-    override fun <S> listSuggestions(context: CommandContext<S>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> =
+-        if (context.source is SharedSuggestionProvider) SharedSuggestionProvider.suggestResource(DISK_DRIVE_NAMES, builder) else Suggestions.empty()
+ 
+     fun getDisk(context: CommandContext<CommandSourceStack>, name: String): IDISKCellItem {
+         val id = context.getId(name)
+--- a/io\github\lapis256\ae2_mega_things\command\MEGAThingsCommand.kt
++++ b/io\github\lapis256\ae2_mega_things\command\MEGAThingsCommand.kt
+@@ -11,32 +11,26 @@
+ import io.github.projectet.ae2things.storage.IDISKCellItem
+ import net.minecraft.commands.CommandSourceStack
+ import net.minecraft.commands.Commands
++import net.minecraft.commands.arguments.IdentifierArgument
+ import net.minecraft.commands.arguments.UuidArgument
+ import net.minecraft.network.chat.Component
++import net.minecraft.server.permissions.Permissions
+ import net.minecraft.world.item.ItemStack
+ import java.util.*
+ 
+-
+-/*
+- * This class is based on the following MIT-licensed code:
+- * https://github.com/Technici4n/AE2Things-Forge/blob/1.2.1/src/main/java/io/github/projectet/ae2things/command/Command.java
+- *
+- * Copyright (c) 2021 ProjectET
+- *
+- * For the full text of the MIT License, please refer to the above URL or the LICENSE file of the original project.
+- */
+ object MEGAThingsCommand {
+     fun init(dispatcher: CommandDispatcher<CommandSourceStack>) {
+         dispatcher.root.addChild(recoverArg)
+     }
+ 
+     private val recoverArg: LiteralCommandNode<CommandSourceStack> = Commands.literal(AE2Things.MOD_ID).then(
+-        Commands.literal("recover").requires { source -> source.hasPermission(2) }
++        Commands.literal("recover").requires { source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) }
+             .then(
+                 Commands.argument("uuid", UuidArgument.uuid())
+                     .executes { ctx -> spawnDrive(ctx, ctx.getUuid("uuid")) }
+                     .then(
+-                        Commands.argument("disk", DISKCellItemArgument)
++                        Commands.argument("disk", IdentifierArgument.id())
++                            .suggests { _, builder -> DISKCellItemArgument.suggest(builder) }
+                             .executes { ctx -> spawnDrive(ctx, ctx.getUuid("uuid"), ctx.getDisk("disk")) }
+                     )
+             )
+--- a/io\github\lapis256\ae2_mega_things\init\AE2MTItems.kt
++++ b/io\github\lapis256\ae2_mega_things\init\AE2MTItems.kt
+@@ -17,7 +17,7 @@
+ import net.neoforged.neoforge.registries.DeferredRegister
+ 
+ 
+-typealias MEGADISKDriveFactory = (component: ItemLike, housing: ItemLike, kilobyte: Int, idleDrain: Double) -> AbstractDISKDrive
++typealias MEGADISKDriveFactory = (props: Item.Properties, component: ItemLike, housing: ItemLike, kilobyte: Int, idleDrain: Double) -> AbstractDISKDrive
+ 
+ object AE2MTItems {
+     val REGISTRY = DeferredRegister.createItems(AE2MEGAThings.MOD_ID)
+@@ -68,15 +68,15 @@
+         }
+     }
+ 
+-    private fun <T : Item> register(englishName: String, path: String, factory: () -> T): ItemDefinition<T> {
+-        return ItemDefinition(englishName, REGISTRY.registerItem(path) { factory() }).also(ITEMS::add).also(AE2MTCreativeTab::add)
++    private fun <T : Item> register(englishName: String, path: String, factory: (Item.Properties) -> T): ItemDefinition<T> {
++        return ItemDefinition(englishName, REGISTRY.registerItem(path) { props -> factory(props) }).also(ITEMS::add).also(AE2MTCreativeTab::add)
+     }
+ 
+-    fun housing(prefix: String, idPrefix: String) = register("$prefix DISK Housing", "${idPrefix}_disk_housing") { DISKHousing() }
++    fun housing(prefix: String, idPrefix: String) = register("$prefix DISK Housing", "${idPrefix}_disk_housing") { props -> DISKHousing(props) }
+ 
+     fun drive(typeKey: String, tier: StorageTier, housing: ItemLike, factory: MEGADISKDriveFactory) =
+-        register(makeDriveName(tier, typeKey), "${typeKey}_disk_drive_${tier.namePrefix}") {
+-            factory(tier.componentSupplier.get(), housing, tier.kilobytes(), tier.idleDrain)
++        register(makeDriveName(tier, typeKey), "${typeKey}_disk_drive_${tier.namePrefix}") { props ->
++            factory(props, tier.componentSupplier.get(), housing, tier.kilobytes(), tier.idleDrain)
+         }.also { DISK_DRIVES.add(DISKDriveDefinition(it, typeKey, tier)) }
+ 
+     private fun makeDriveName(tier: StorageTier, typeKey: String) =
+--- a/io\github\lapis256\ae2_mega_things\integration\appmek\item\ChemicalDISKDrive.kt
++++ b/io\github\lapis256\ae2_mega_things\integration\appmek\item\ChemicalDISKDrive.kt
+@@ -4,17 +4,16 @@
+ import io.github.lapis256.ae2_mega_things.item.AbstractDISKDrive
+ import me.ramidzkh.mekae2.ae2.MekanismKey
+ import me.ramidzkh.mekae2.ae2.MekanismKeyType
+-import mekanism.api.chemical.attribute.ChemicalAttributeValidator
++import mekanism.api.chemical.ChemicalAttributeValidator
+ import net.minecraft.world.item.ItemStack
+ import net.minecraft.world.level.ItemLike
+ 
+-
+-class ChemicalDISKDrive(component: ItemLike, housing: ItemLike, kilobytes: Int, idleDrain: Double) :
+-    AbstractDISKDrive(MekanismKeyType.TYPE, component, housing, kilobytes, idleDrain) {
++class ChemicalDISKDrive(props: Properties, component: ItemLike, housing: ItemLike, kilobytes: Int, idleDrain: Double) :
++    AbstractDISKDrive(props, MekanismKeyType.TYPE, component, housing, kilobytes, idleDrain) {
+ 
+     override fun isBlackListed(cellItem: ItemStack, requestedAddition: AEKey): Boolean {
+         if (requestedAddition is MekanismKey) {
+-            return !ChemicalAttributeValidator.DEFAULT.process(requestedAddition.stack)
++            return !ChemicalAttributeValidator.DEFAULT.process(requestedAddition.toResource())
+         }
+         return true
+     }
+--- a/io\github\lapis256\ae2_mega_things\item\AbstractDISKDrive.kt
++++ b/io\github\lapis256\ae2_mega_things\item\AbstractDISKDrive.kt
+@@ -15,23 +15,29 @@
+ import io.github.projectet.ae2things.storage.IDISKCellItem
+ import net.minecraft.ChatFormatting
+ import net.minecraft.network.chat.Component
++import net.minecraft.util.Prediction
+ import net.minecraft.world.InteractionHand
+ import net.minecraft.world.InteractionResult
+-import net.minecraft.world.InteractionResultHolder
+ import net.minecraft.world.entity.player.Player
+ import net.minecraft.world.item.Item
+ import net.minecraft.world.item.ItemStack
+ import net.minecraft.world.item.TooltipFlag
++import net.minecraft.world.item.component.TooltipDisplay
+ import net.minecraft.world.item.context.UseOnContext
+ import net.minecraft.world.level.ItemLike
+ import net.minecraft.world.level.Level
+ import java.util.*
+-
++import java.util.function.Consumer
+ 
+ abstract class AbstractDISKDrive(
+-    private val keyType: AEKeyType, private val component: ItemLike, private val housing: ItemLike, kilobytes: Int, private val idleDrain: Double
++    props: Properties,
++    private val keyType: AEKeyType,
++    private val component: ItemLike,
++    private val housing: ItemLike,
++    kilobytes: Int,
++    private val idleDrain: Double
+ ) : Item(
+-    Properties()
++    props
+         .stacksTo(1)
+         .fireResistant()
+         .component(AE2Things.DATA_DISK_ITEM_COUNT, 0L)
+@@ -45,7 +51,6 @@
+     override fun getBytes(stack: ItemStack) = bytes
+     override fun getIdleDrain() = idleDrain
+ 
+-    // Override isStorageCell to use AE2MTDISKCellInventory instead of DISKCellInventory.
+     override fun isStorageCell(stack: ItemStack) = false
+ 
+     override fun getUpgrades(stack: ItemStack): IUpgradeInventory {
+@@ -64,45 +69,53 @@
+         stack.set(AE2Things.DATA_FUZZY_MODE, mode)
+     }
+ 
+-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltip: MutableList<Component>, isAdvanced: TooltipFlag) {
+-        tooltip.add(
++    override fun appendHoverText(
++        stack: ItemStack,
++        context: TooltipContext,
++        display: TooltipDisplay,
++        adder: Consumer<Component>,
++        flag: TooltipFlag
++    ) {
++        adder.accept(
+             Component.literal("Deep Item Storage disK - Storage for dummies").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC)
+         )
+-        AE2MTDISKCellHandler.addCellInformationToTooltip(stack, tooltip)
++        val lines = mutableListOf<Component>()
++        AE2MTDISKCellHandler.addCellInformationToTooltip(stack, lines)
++        lines.forEach(adder)
+     }
+ 
+-    override fun use(level: Level, player: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
++    override fun use(level: Level, player: Player, hand: InteractionHand): InteractionResult {
+         this.disassembleDrive(player.getItemInHand(hand), level, player)
+-        return InteractionResultHolder(InteractionResult.sidedSuccess(level.isClientSide), player.getItemInHand(hand))
++        return if (level.isClientSide()) InteractionResult.SUCCESS else InteractionResult.SUCCESS_SERVER
+     }
+ 
+     override fun onItemUseFirst(stack: ItemStack, context: UseOnContext): InteractionResult {
+         val player = context.player ?: return InteractionResult.PASS
+         if (this.disassembleDrive(stack, context.level, player)) {
+-            return InteractionResult.sidedSuccess(context.level.isClientSide)
++            return if (context.level.isClientSide()) InteractionResult.SUCCESS else InteractionResult.SUCCESS_SERVER
+         }
+         return InteractionResult.PASS
+     }
+ 
+     private fun disassembleDrive(stack: ItemStack, level: Level, player: Player): Boolean {
+-        if (level.isClientSide || !InteractionUtil.isInAlternateUseMode(player)) {
++        if (level.isClientSide() || !InteractionUtil.isInAlternateUseMode(player)) {
+             return false
+         }
+ 
+         val inventory = player.inventory
+-        if (inventory.getSelected() != stack) {
++        if (inventory.selectedItem != stack) {
+             return false
+         }
+         val inv = AE2MTDISKCellHandler.getCellInventory(stack, null) ?: return false
+         if (!inv.availableStacks.isEmpty) {
+-            player.displayClientMessage(AE2MTTexts.Chat.OnlyEmptyDISKsCanBeDisassembled.text(), true)
++            player.sendOverlayMessage(AE2MTTexts.Chat.OnlyEmptyDISKsCanBeDisassembled.text())
+             return false
+         }
+ 
+-        inventory.setItem(inventory.selected, ItemStack.EMPTY)
+-        inventory.placeItemBackInInventory(ItemStack(component))
+-        getUpgrades(stack).forEach(inventory::placeItemBackInInventory)
+-        inventory.placeItemBackInInventory(ItemStack(housing))
++        inventory.setItem(inventory.selectedSlot, ItemStack.EMPTY)
++        inventory.placeItemBackInInventory(ItemStack(component), Prediction.SERVER_ONLY)
++        getUpgrades(stack).forEach { inventory.placeItemBackInInventory(it, Prediction.SERVER_ONLY) }
++        inventory.placeItemBackInInventory(ItemStack(housing), Prediction.SERVER_ONLY)
+         return true
+     }
+ 
+--- a/io\github\lapis256\ae2_mega_things\item\DISKHousing.kt
++++ b/io\github\lapis256\ae2_mega_things\item\DISKHousing.kt
+@@ -2,4 +2,4 @@
+ 
+ import net.minecraft.world.item.Item
+ 
+-class DISKHousing : Item(Properties().stacksTo(64).fireResistant())
++class DISKHousing(props: Properties) : Item(props.stacksTo(64).fireResistant())
+--- a/io\github\lapis256\ae2_mega_things\item\FluidDISKDrive.kt
++++ b/io\github\lapis256\ae2_mega_things\item\FluidDISKDrive.kt
+@@ -3,6 +3,5 @@
+ import appeng.api.stacks.AEKeyType
+ import net.minecraft.world.level.ItemLike
+ 
+-
+-class FluidDISKDrive(coreItem: ItemLike, housingItem: ItemLike, kilobytes: Int, idleDrain: Double) :
+-    AbstractDISKDrive(AEKeyType.fluids(), coreItem, housingItem, kilobytes, idleDrain)
++class FluidDISKDrive(props: Properties, coreItem: ItemLike, housingItem: ItemLike, kilobytes: Int, idleDrain: Double) :
++    AbstractDISKDrive(props, AEKeyType.fluids(), coreItem, housingItem, kilobytes, idleDrain)
+--- a/io\github\lapis256\ae2_mega_things\item\ItemDISKDrive.kt
++++ b/io\github\lapis256\ae2_mega_things\item\ItemDISKDrive.kt
+@@ -7,9 +7,8 @@
+ import net.minecraft.world.item.ItemStack
+ import net.minecraft.world.level.ItemLike
+ 
+-
+-class ItemDISKDrive(coreItem: ItemLike, housingItem: ItemLike, kilobytes: Int, idleDrain: Double) :
+-    AbstractDISKDrive(AEKeyType.items(), coreItem, housingItem, kilobytes, idleDrain) {
++class ItemDISKDrive(props: Properties, coreItem: ItemLike, housingItem: ItemLike, kilobytes: Int, idleDrain: Double) :
++    AbstractDISKDrive(props, AEKeyType.items(), coreItem, housingItem, kilobytes, idleDrain) {
+ 
+     override fun isBlackListed(cellItem: ItemStack, requestedAddition: AEKey): Boolean {
+         val itemKey = requestedAddition as? AEItemKey ?: return false
+--- a/io\github\lapis256\ae2_mega_things\util\CommandContextExt.kt
++++ b/io\github\lapis256\ae2_mega_things\util\CommandContextExt.kt
+@@ -4,7 +4,7 @@
+ import com.mojang.brigadier.exceptions.CommandSyntaxException
+ import io.github.lapis256.ae2_mega_things.command.DISKCellItemArgument
+ import net.minecraft.commands.CommandSourceStack
+-import net.minecraft.commands.arguments.ResourceLocationArgument
++import net.minecraft.commands.arguments.IdentifierArgument
+ import net.minecraft.commands.arguments.UuidArgument
+ 
+ 
+@@ -15,4 +15,4 @@
+ fun CommandContext<CommandSourceStack>.getDisk(name: String) = DISKCellItemArgument.getDisk(this, name)
+ 
+ @Throws(CommandSyntaxException::class)
+-fun CommandContext<CommandSourceStack>.getId(name: String) = ResourceLocationArgument.getId(this, name)
++fun CommandContext<CommandSourceStack>.getId(name: String) = IdentifierArgument.getId(this, name)
+--- a/io\github\lapis256\ae2_mega_things\util\Utils.kt
++++ b/io\github\lapis256\ae2_mega_things\util\Utils.kt
+@@ -8,7 +8,7 @@
+ import io.github.projectet.ae2things.item.DISKDrive
+ import io.github.projectet.ae2things.storage.DISKCellHandler
+ import net.minecraft.core.registries.BuiltInRegistries
+-import net.minecraft.resources.ResourceLocation
++import net.minecraft.resources.Identifier
+ import net.minecraft.world.level.ItemLike
+ 
+ 
+@@ -33,5 +33,5 @@
+     fun getItemId(item: ItemLike) = BuiltInRegistries.ITEM.getKey(item.asItem())
+ 
+     @JvmStatic
+-    fun getItem(rl: ResourceLocation) = BuiltInRegistries.ITEM.get(rl)
++    fun getItem(rl: Identifier) = BuiltInRegistries.ITEM.get(rl)
+ }
