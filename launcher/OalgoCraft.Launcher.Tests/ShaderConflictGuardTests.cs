@@ -48,9 +48,12 @@ public sealed class ShaderConflictGuardTests : IDisposable
 
         Assert.True(ShaderConflictGuard.HasRadianteInstalled(modsDir));
 
-        var moved = ShaderConflictGuard.MoveConflictingIrisToBackup(modsDir);
+        var logged = new List<string>();
+        var moved = ShaderConflictGuard.MoveConflictingIrisToBackup(modsDir, logged.Add);
         Assert.Single(moved);
         Assert.Equal("iris-neoforge-1.12.5+mc26.4.1.jar", moved[0]);
+        Assert.Single(logged);
+        Assert.Contains("moved 'iris-neoforge-1.12.5+mc26.4.1.jar'", logged[0]);
         Assert.False(File.Exists(irisPath));
         Assert.True(File.Exists(Path.Combine(modsDir, ShaderConflictGuard.DisabledShadersFolderName, "iris-neoforge-1.12.5+mc26.4.1.jar")));
 
@@ -100,8 +103,12 @@ public sealed class ShaderConflictGuardTests : IDisposable
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(alphaBytes) };
         });
 
-        using var sync = new PackSyncService(paths, handler);
+        var logged = new List<string>();
+        using var sync = new PackSyncService(paths, handler) { ShaderGuardLog = logged.Add };
         var result = await sync.SyncAsync(new FixedListingClient(listing), reinstall: false, new NullProgress(), CancellationToken.None);
+
+        Assert.Single(logged);
+        Assert.Contains("moved 'iris-neoforge-1.12.5+mc26.4.1.jar'", logged[0]);
 
         Assert.Single(downloadedFiles);
         Assert.Contains("Alpha.jar", downloadedFiles);

@@ -38,6 +38,9 @@ public sealed class PackSyncService : IDisposable
     /// <summary>Logical processor count used for fresh-install hardware profiling; overridable in tests.</summary>
     internal int ProcessorCount { get; init; } = Environment.ProcessorCount;
 
+    /// <summary>Optional sink for shader conflict guard logs; defaults to <see cref="LauncherUpdater.Log"/>.</summary>
+    internal Action<string>? ShaderGuardLog { get; init; }
+
     private readonly LauncherPaths _paths;
     private readonly HttpClient _http;
     private readonly GitHubReleaseClient _releaseClient;
@@ -333,7 +336,7 @@ public sealed class PackSyncService : IDisposable
         IProgress<string> progress, CancellationToken ct)
     {
         Directory.CreateDirectory(ModsDirectory);
-        var movedIris = ShaderConflictGuard.MoveConflictingIrisToBackup(ModsDirectory);
+        var movedIris = ShaderConflictGuard.MoveConflictingIrisToBackup(ModsDirectory, ShaderGuardLog);
         foreach (var movedName in movedIris)
         {
             manifest.Mods.Remove(movedName);

@@ -57,11 +57,12 @@ public static class ShaderConflictGuard
     /// <c>iris*.jar</c> into <c>mods/_disabled_shaders/</c> (overwriting an older backup if present) and returns
     /// the moved file names. Does nothing when Radiante is absent.
     /// </summary>
-    public static IReadOnlyList<string> MoveConflictingIrisToBackup(string modsDirectory)
+    public static IReadOnlyList<string> MoveConflictingIrisToBackup(string modsDirectory, Action<string>? log = null)
     {
         if (!HasRadianteInstalled(modsDirectory))
             return [];
 
+        var writeLog = log ?? LauncherUpdater.Log;
         var moved = new List<string>();
         var backupDir = Path.Combine(modsDirectory, DisabledShadersFolderName);
         try
@@ -75,13 +76,13 @@ public static class ShaderConflictGuard
                 var destinationPath = Path.Combine(backupDir, fileName);
                 File.Move(sourcePath, destinationPath, overwrite: true);
                 moved.Add(fileName);
-                LauncherUpdater.Log(
+                writeLog(
                     $"ShaderConflictGuard: Radiante detected in mods/; moved '{fileName}' -> '{DisabledShadersFolderName}/{fileName}'.");
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            LauncherUpdater.Log($"ShaderConflictGuard: could not move Iris jar(s): {exception.Message}");
+            writeLog($"ShaderConflictGuard: could not move Iris jar(s): {exception.Message}");
         }
         return moved;
     }

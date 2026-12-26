@@ -18,11 +18,14 @@ public sealed class MinecraftLaunchService
     private static readonly string[] CommonGcFlags =
     {
         "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
-        // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods) and early boot Metadata GC churn.
-        "-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m",
+        // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods; 512m still hit 2x CodeCache GC
+        // thresholds in live gameplay) and early boot Metadata GC churn (steady-state Metaspace ~690 MB).
+        "-XX:ReservedCodeCacheSize=768m", "-XX:MetaspaceSize=768m",
         // Bound Netty 4 pooled direct arenas/recyclers so high-core hosts do not reserve hundreds of MiB of unused
         // direct buffers or leak PoolThreadCache buffers on non-Netty threads. MaxDirectMemorySize is scaled per host
         // RAM in GcFlags() (2G on <=16 GB hosts, 4G on >=24 GB hosts).
+        // Skip Netty native epoll/kqueue probes on Windows to avoid Log4j2 DebugFile AppenderLoggingException errors.
+        "-Dio.netty.transport.noNative=true",
         "-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=2",
         "-Dio.netty.allocator.numDirectArenas=2", "-Dio.netty.recycler.maxCapacityPerThread=1024",
         "-Dio.netty.allocator.useCacheForAllThreads=false",
@@ -39,9 +42,10 @@ public sealed class MinecraftLaunchService
     };
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
-    // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=60 keeps Remark-shrunk occupancy (40%) strictly below IHOP=65
-    // (+ Adaptive IHOP), eliminating the old MaxHeapFreeRatio=30 vs IHOP=35 Concurrent Mark thrash loop while
-    // 16 MB regions, StringDeduplication, -Xms2G and 60s periodic GC still return idle heap back to Windows.
+    // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=60 trapped committed heap near ~5.0-6.5/12 GB right at IHOP=65,
+    // causing continuous Concurrent Mark thrashing; MaxHeapFreeRatio=80 (20% Remark-shrunk occupancy) +
+    // MinHeapFreeRatio=30 keeps ample headroom below IHOP=65 (+ Adaptive IHOP) while 16 MB regions,
+    // StringDeduplication, -Xms2G and 60s periodic GC still return idle heap back to Windows.
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
@@ -50,7 +54,7 @@ public sealed class MinecraftLaunchService
         "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16",
         "-XX:MaxTenuringThreshold=4", "-XX:MaxGCPauseMillis=50", "-XX:+UseStringDeduplication",
-        "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=60",
+        "-XX:MinHeapFreeRatio=30", "-XX:MaxHeapFreeRatio=80",
         "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus/idle without thrashing
     };
 
