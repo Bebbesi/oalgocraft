@@ -4645,6 +4645,24 @@
       "jars": ["DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
       "check": ["--check", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
       "apply": ["--apply", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"]
+    },
+    {
+      "script": "patch_quark_forgotten_worldgen_deadlock_26_4.py",
+      "jars": ["Quark-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Quark-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Quark-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_zerocore_recipes_sync_client_26_4.py",
+      "jars": ["ExtremeReactors-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/ExtremeReactors-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/ExtremeReactors-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_spelunkery_worldgen_in_square_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
     }
   ],
   "old": [
