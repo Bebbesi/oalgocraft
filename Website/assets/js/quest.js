@@ -26,6 +26,8 @@
   function rewardNode(r) {
     switch (r.type) {
       case "item": return el("li", null, OC.chip(r.item, r.count));
+      case "xp": return el("li", null, OC.num(r.amount) + " XP");
+      case "xp_levels": return el("li", null, OC.num(r.amount) + (r.amount === 1 ? " XP level" : " XP levels"));
       case "age": return el("li", null, ["Unlocks ", OC.agePill(r.age)]);
       case "boss_unlock": return el("li", null, ["Unlocks ", el("a", {href: "boss.html#finale"}, "the final fight")]);
       case "class_points": return el("li", null, r.count + (r.count === 1 ? " class point" : " class points"));
