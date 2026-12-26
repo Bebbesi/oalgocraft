@@ -22,6 +22,8 @@ public sealed class JvmFlagsTests
         var ihop = ParseIntFlag(flags, "-XX:InitiatingHeapOccupancyPercent=");
         var shrunkOccupancy = 100 - maxFreeRatio;
 
+        Assert.Equal(30, minFreeRatio);
+        Assert.Equal(80, maxFreeRatio);
         Assert.True(minFreeRatio < maxFreeRatio, "MinHeapFreeRatio must be strictly less than MaxHeapFreeRatio.");
         Assert.True(shrunkOccupancy < ihop,
             $"Remark-shrunk occupancy ({shrunkOccupancy}%) must stay strictly below IHOP ({ihop}%) to prevent continuous Concurrent Mark thrashing.");
@@ -39,8 +41,8 @@ public sealed class JvmFlagsTests
         foreach (var collector in new[] { GarbageCollector.G1, GarbageCollector.Zgc, GarbageCollector.Shenandoah })
         {
             var flags = MinecraftLaunchService.GcFlags(collector, 32 * GiB, processorCount: 16);
-            Assert.Contains("-XX:ReservedCodeCacheSize=512m", flags);
-            Assert.Contains("-XX:MetaspaceSize=512m", flags);
+            Assert.Contains("-XX:ReservedCodeCacheSize=768m", flags);
+            Assert.Contains("-XX:MetaspaceSize=768m", flags);
             Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=10", flags);
             Assert.Contains("-XX:MaxDirectMemorySize=4G", flags);
             Assert.DoesNotContain("-XX:MaxDirectMemorySize=2G", flags);
@@ -49,6 +51,7 @@ public sealed class JvmFlagsTests
             Assert.DoesNotContain("-XX:CICompilerCount=2", flags);
             Assert.DoesNotContain("-Dmax.bg.threads=1", flags);
             Assert.DoesNotContain("-Dmax.bg.threads=2", flags);
+            Assert.Contains("-Dio.netty.transport.noNative=true", flags);
             Assert.Contains("-Dio.netty.allocator.maxOrder=9", flags);
             Assert.Contains("-Dio.netty.allocator.numHeapArenas=2", flags);
             Assert.Contains("-Dio.netty.allocator.numDirectArenas=2", flags);
