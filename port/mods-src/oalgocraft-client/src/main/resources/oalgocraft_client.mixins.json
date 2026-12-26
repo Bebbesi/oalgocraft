@@ -71,7 +71,10 @@
     "AdAstraEntityRenderersMixin",
     "AdAstraBlockRenderersMixin",
     "MachineTooltipsMixin",
-    "RefinedStorageTooltipsMixin"
+    "RefinedStorageTooltipsMixin",
+    "PacketProcessorAccessor",
+    "MinecraftDisconnectMixin",
+    "ClientPayloadContextMixin"
   ],
   "injectors": {
     "defaultRequire": 1
