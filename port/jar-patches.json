@@ -4913,6 +4913,12 @@
       "jars": ["CustomPlayerModels-26.4-0.6.28c.jar"],
       "check": ["--check", "--jar", "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"],
       "apply": ["--apply", "--jar", "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"]
+    },
+    {
+      "script": "patch_zeta_furnace_burn_event_26_4.py",
+      "jars": ["Quark-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Quark-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Quark-Suite-26.4.jar"]
     }
   ],
   "old": [
