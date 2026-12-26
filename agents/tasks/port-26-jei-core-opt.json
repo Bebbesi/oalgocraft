@@ -1,0 +1,11 @@
+{
+  "id": "port-26-jei-core-opt",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: JEI Core, JEED phase-aware async start, and JER O(1) enchantment index startup optimization",
+  "description": "Optimizes JEI-Suite-26.4.jar startup (31.10s cold / 20.49s warm baseline) via port/tools/patch_w6_jei_core_26_4.py: (1) stops OalgoJeiAsyncStart.invokePlugin from unconditionally blocking JEI-AsyncStart on the Render thread for ~12 non-recipe JEED phases (Configuring JEI 1.487s, item subtypes 1.079s, fluid subtypes 1.019s cold; ~0.77s warm) by tracking the active PluginCaller phase in a ThreadLocal<ArrayDeque<String>> stack and only force-marshaling jeed during Registering recipes (the only phase calling Font.getSplitter(), with empty stack failing safe to Render thread); (2) replaces JER EnchantmentRegistry O(items * enchantments) isSupportedItem scans (~10M checks) and EnchantmentWrapper synchronized(oalgo$LIST_CACHE) locking with atomically-published immutable inverted IdentityHashMap indexes plus single-pass removeAll; (3) deduplicates ItemStackListFactory registry block items (skipping ~35k duplicate ItemStack allocations) and creative-tab search items by reference identity (skipping displayItems.equals(searchItems) custom-component hashing); (4) short-circuits ItemStackSubtypeInterpreter.getSubtypeData when components patch or ignoredComponents is empty. QoL-Bundle-26.4.jar passed MC 26.4 linkage/abstract/BSM audit with 0 runtime defects.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified statically via --check (exit 1) -> --apply (exit 0) -> --check (exit 0) -> 2nd --apply idempotent, VerifyJars (CheckClassAdapter + BasicVerifier: 6 classes, 65 methods, fail=0), check_jar_links.py (6 changed classes, 0 new problems), archive diff (5540/5540, same order, testzip=None, STORED JiJ intact), and prior JEI-Suite patchers. Not yet playtested live in-world."
+}
