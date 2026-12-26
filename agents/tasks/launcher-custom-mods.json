@@ -1,0 +1,11 @@
+{
+  "id": "launcher-custom-mods",
+  "block": "launcher",
+  "priority": 2,
+  "status": "done",
+  "title": "Manage custom mods in the launcher",
+  "description": "A Custom mods button opens a popup that lists the jars the pack did not install, and lets the player add and remove them. They stay after pack updates and Repair files.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Requested directly by the maintainer. Covered by CustomModsServiceTests. A new launcher release is needed before players get it."
+}
