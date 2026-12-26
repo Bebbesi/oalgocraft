@@ -1,19 +1,29 @@
 package com.oalgocraft.core.events;
 
+import com.oalgocraft.core.rules.AgeLock;
+import java.lang.reflect.Method;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class CoreEventsLockNoticeTest {
     private static final long MS = TimeUnit.MILLISECONDS.toNanos(1L);
-    private static final long SEC = TimeUnit.SECONDS.toNanos(1L);
 
     @BeforeEach
     @AfterEach
@@ -54,56 +64,19 @@ final class CoreEventsLockNoticeTest {
     }
 
     @Test
-    void deduplicatesStandingOnSameDroppedItemAcrossLongLagOrJeiFreeze() {
-        UUID player = UUID.randomUUID();
-        long t = 1_000L * SEC;
-
-        // Simulate ejectLockedInventory dropping 3 locked items at the player's feet and notifying once.
-        CoreEvents.recordSuppressedPickup(player, 101, t);
-        CoreEvents.recordSuppressedPickup(player, 102, t);
-        CoreEvents.recordSuppressedPickup(player, 103, t);
-        assertTrue(CoreEvents.shouldSendLockNotice(player, t));
-
-        // Standing on those exact 3 items for 120 seconds (e.g. during JEI load) with 5s ticks produces 0 extra lines.
-        int extra = 0;
-        for (int step = 1; step <= 24; step++) {
-            long now = t + step * 5L * SEC;
-            for (int entityId : new int[]{101, 102, 103}) {
-                if (CoreEvents.shouldSendLockedPickupNotice(player, entityId, now)) {
-                    extra++;
-                }
-            }
-        }
-        assertEquals(0, extra);
-
-        // Touching a brand-new dropped locked item notifies once (and respects the 2s cooldown).
-        long afterFreeze = t + 125L * SEC;
-        assertTrue(CoreEvents.shouldSendLockedPickupNotice(player, 204, afterFreeze));
-        assertFalse(CoreEvents.shouldSendLockedPickupNotice(player, 205, afterFreeze + 500L * MS));
-
-        // Stepping away from item 101 for >= 30s and returning notifies once again.
-        long returned = t + 120L * SEC + 30L * SEC;
-        assertTrue(CoreEvents.shouldSendLockedPickupNotice(player, 101, returned));
-        assertFalse(CoreEvents.shouldSendLockedPickupNotice(player, 101, returned + 5L * SEC));
-    }
-
-    @Test
     void logoutAndServerStopClearStateAndNullIsSafe() {
         UUID alice = UUID.randomUUID();
         UUID bob = UUID.randomUUID();
 
         assertFalse(CoreEvents.shouldSendLockNotice(null, 100L));
-        assertFalse(CoreEvents.shouldSendLockedPickupNotice(null, 1, 100L));
-        CoreEvents.recordSuppressedPickup(null, 1, 100L);
         CoreEvents.clearLockNoticeState(null);
 
         assertTrue(CoreEvents.shouldSendLockNotice(alice, 100L * MS));
         assertTrue(CoreEvents.shouldSendLockNotice(bob, 100L * MS));
-        CoreEvents.recordSuppressedPickup(alice, 7, 100L * MS);
 
-        // Logout clears only Alice's cooldown and pickup history.
+        // Logout clears only Alice's cooldown.
         CoreEvents.clearLockNoticeState(alice);
-        assertTrue(CoreEvents.shouldSendLockedPickupNotice(alice, 7, 150L * MS));
+        assertTrue(CoreEvents.shouldSendLockNotice(alice, 150L * MS));
         assertFalse(CoreEvents.shouldSendLockNotice(bob, 150L * MS));
 
         // Server stop clears everyone.
@@ -112,15 +85,44 @@ final class CoreEventsLockNoticeTest {
     }
 
     @Test
-    void perPlayerPickupTrackingIsBounded() {
-        UUID player = UUID.randomUUID();
-        long t = 1_000L * MS;
-        for (int i = 0; i < CoreEvents.MAX_TRACKED_PICKUPS_PER_PLAYER + 10; i++) {
-            CoreEvents.recordSuppressedPickup(player, i, t + i);
+    void lockedNoticeUsesTranslatableSealedItemKeyWithHelpfulFallback() {
+        TranslatableContents contents =
+                assertInstanceOf(TranslatableContents.class, CoreEvents.LOCKED_NOTICE.getContents());
+        assertEquals(AgeLock.SEALED_NOTICE_KEY, contents.getKey());
+        assertEquals(AgeLock.SEALED_NOTICE_FALLBACK, contents.getFallback());
+        assertTrue(CoreEvents.LOCKED_NOTICE.getString().contains("store it for later"));
+        assertTrue(CoreEvents.LOCKED_NOTICE.getString().contains("cannot craft, equip, or use it yet"));
+    }
+
+    @Test
+    void pickupBlockingEventRemovedWhileUseAttackBreakCraftAndDimensionLocksRemainSubscribed() {
+        for (Method m : CoreEvents.class.getDeclaredMethods()) {
+            if (!m.isAnnotationPresent(SubscribeEvent.class)) continue;
+            for (Class<?> param : m.getParameterTypes()) {
+                assertFalse(
+                        param.getName().contains("ItemEntityPickupEvent"),
+                        "Pickup blocking listener must be removed: " + m.getName()
+                );
+            }
         }
-        // The oldest 10 entity IDs were evicted (so entity 0 notifies again), while the newest stays suppressed.
-        assertFalse(CoreEvents.shouldSendLockedPickupNotice(
-                player, CoreEvents.MAX_TRACKED_PICKUPS_PER_PLAYER + 9, t + 100L));
-        assertTrue(CoreEvents.shouldSendLockedPickupNotice(player, 0, t + 100L));
+
+        assertSubscribed("onPlayerTick", PlayerTickEvent.Post.class);
+        assertSubscribed("onRightClickItem", PlayerInteractEvent.RightClickItem.class);
+        assertSubscribed("onRightClickBlock", PlayerInteractEvent.RightClickBlock.class);
+        assertSubscribed("onLeftClickBlock", PlayerInteractEvent.LeftClickBlock.class);
+        assertSubscribed("onAttack", AttackEntityEvent.class);
+        assertSubscribed("onBreak", BreakBlockEvent.class);
+        assertSubscribed("onCraft", PlayerEvent.ItemCraftedEvent.class);
+        assertSubscribed("onDimensionTravel", EntityTravelToDimensionEvent.class);
+        assertSubscribed("onFinalBossDeath", LivingDeathEvent.class);
+    }
+
+    private static void assertSubscribed(String methodName, Class<?> eventType) {
+        try {
+            Method m = CoreEvents.class.getMethod(methodName, eventType);
+            assertTrue(m.isAnnotationPresent(SubscribeEvent.class), methodName + " must remain @SubscribeEvent");
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError("Missing expected event listener " + methodName + "(" + eventType.getSimpleName() + ")", e);
+        }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-w6-ipn-qol-warns",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "26.4: Demote obsolete IPN Forge-9088 startup WARN and clear PingWheel disconnected ClientLevel ref",
+  "description": "Audited InventoryProfilesNext, libIPN, ClientQoL-Suite, VisualsQoL-Shared-Suite, AmbientSounds-Suite, ETF-EMF-Suite, TR7ZW-Suite, and FancyMenu-Suite on MC/NeoForge 26.4. Fixed two confirmed issues via port/tools/patch_w6_ipn_qol_warns_26_4.py: (1) InventoryProfilesNext IPNMixinPlugin.resolveMyDependencies()V demotes the obsolete Forge-9088 WARN to INFO while preserving the full defensive dependency-resolution check (NeoForge 26.4 validates neoforge.mods.toml required dependencies natively); (2) VisualsQoL-Shared-Suite PingWheel GameContext.updateDimension()V clears static lastWorld to null and resets dimension to 0 when CommonClient.Game.level == null, stopping retention of disconnected ClientLevel instances on the title screen.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified statically via --check (exit 1) -> --apply (exit 0) -> --check (exit 0), idempotent re-apply SHA-256 check, CheckClassAdapter + BasicVerifier (fail=0), nested STORED jar integrity + testzip(), existing IPN/VisualsQoL patcher --check suite, ci_checks.py, ci_coverage.py, and agents.py validate. Not yet playtested live in-world."
+}
