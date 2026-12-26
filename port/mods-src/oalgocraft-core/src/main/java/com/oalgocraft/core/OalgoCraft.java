@@ -1,6 +1,7 @@
 package com.oalgocraft.core;
 
 import com.mojang.logging.LogUtils;
+import com.oalgocraft.core.compat.GravestoneCuriosSupport;
 import com.oalgocraft.core.events.TemptRangeAttributeCompat;
 import com.oalgocraft.core.network.ModNetwork;
 import com.oalgocraft.core.perf.BlockStateCacheDedup;
@@ -35,6 +36,7 @@ public final class OalgoCraft {
         modBus.addListener(EventPriority.LOWEST, OalgoCraft::onLoadComplete);
         NeoForge.EVENT_BUS.addListener(LegacyDataMapBridge::onTagsUpdated);
         QuestAgeProgression.registerCompletionListener();
+        GravestoneCuriosSupport.registerEvents();
     }
 
     private static void onLoadComplete(FMLLoadCompleteEvent event) {

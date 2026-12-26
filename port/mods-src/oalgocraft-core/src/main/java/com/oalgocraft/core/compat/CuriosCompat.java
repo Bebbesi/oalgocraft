@@ -1,6 +1,7 @@
 package com.oalgocraft.core.compat;
 
 import com.oalgocraft.core.OalgoCraft;
+import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +10,8 @@ import net.neoforged.fml.ModList;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -16,7 +19,7 @@ import java.util.function.Predicate;
 
 /**
  * Curios keeps its own equipment and cosmetic slots (rings, charms, belts, back slots, Artifacts, Aether accessories)
- * separate from the vanilla player inventory, so the Age lock must scan and eject locked stacks from them too.
+ * separate from the vanilla player inventory, so both the Age lock and Gravestone restoration interact with them here.
  *
  * <p>Uses cached {@link MethodHandle}s guarded by {@link ModList} so standalone Gradle builds succeed without adding
  * the Curios jar to the compile classpath while running via {@code invokeExact} with zero per-call boxing or
@@ -26,19 +29,44 @@ public final class CuriosCompat {
     private static volatile boolean resolved;
     private static volatile CuriosHandles handles;
 
+    public record CurioSlotSnapshot(String slotId, int slotIndex, boolean cosmetic, ItemStack stack) {
+    }
+
+    public enum PlaceResult {
+        PLACED,
+        SWAPPED,
+        SKIPPED
+    }
+
+    public record SlotPlaceOutcome(PlaceResult result, ItemStack displaced) {
+        public static final SlotPlaceOutcome PLACED_EMPTY = new SlotPlaceOutcome(PlaceResult.PLACED, ItemStack.EMPTY);
+        public static final SlotPlaceOutcome SKIPPED_EMPTY = new SlotPlaceOutcome(PlaceResult.SKIPPED, ItemStack.EMPTY);
+    }
+
     private record CuriosHandles(
             MethodHandle getCuriosInventory,
             MethodHandle getCurios,
             MethodHandle getStacks,
             MethodHandle getCosmeticStacks,
+            MethodHandle hasCosmetic,
+            MethodHandle getRenders,
             MethodHandle getSlots,
             MethodHandle getStackInSlot,
             MethodHandle extractItem,
-            MethodHandle setStackInSlot
+            MethodHandle setStackInSlot,
+            MethodHandle newSlotContext,
+            MethodHandle isStackValid,
+            MethodHandle getCurio,
+            MethodHandle canEquip,
+            MethodHandle canUnequip,
+            MethodHandle getItemSlotTypes
     ) {
         static CuriosHandles resolve() throws ReflectiveOperationException {
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             Class<?> apiClass = Class.forName("top.theillusivec4.curios.api.CuriosApi");
+            Class<?> slotTypesClass = Class.forName("top.theillusivec4.curios.api.CuriosSlotTypes");
+            Class<?> slotContextClass = Class.forName("top.theillusivec4.curios.api.SlotContext");
+            Class<?> curioClass = Class.forName("top.theillusivec4.curios.api.type.capability.ICurio");
             Class<?> invHandlerClass = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
             Class<?> stacksHandlerClass = Class.forName("top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler");
             Class<?> dynamicHandlerClass = Class.forName("top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler");
@@ -51,6 +79,10 @@ public final class CuriosCompat {
                             .asType(MethodType.methodType(Object.class, Object.class)),
                     lookup.unreflect(stacksHandlerClass.getMethod("getCosmeticStacks"))
                             .asType(MethodType.methodType(Object.class, Object.class)),
+                    lookup.unreflect(stacksHandlerClass.getMethod("hasCosmetic"))
+                            .asType(MethodType.methodType(boolean.class, Object.class)),
+                    lookup.unreflect(stacksHandlerClass.getMethod("getRenders"))
+                            .asType(MethodType.methodType(Object.class, Object.class)),
                     lookup.unreflect(dynamicHandlerClass.getMethod("getSlots"))
                             .asType(MethodType.methodType(int.class, Object.class)),
                     lookup.unreflect(dynamicHandlerClass.getMethod("getStackInSlot", int.class))
@@ -58,7 +90,20 @@ public final class CuriosCompat {
                     lookup.unreflect(dynamicHandlerClass.getMethod("extractItem", int.class, int.class, boolean.class))
                             .asType(MethodType.methodType(Object.class, Object.class, int.class, int.class, boolean.class)),
                     lookup.unreflect(dynamicHandlerClass.getMethod("setStackInSlot", int.class, ItemStack.class))
-                            .asType(MethodType.methodType(void.class, Object.class, int.class, ItemStack.class))
+                            .asType(MethodType.methodType(void.class, Object.class, int.class, ItemStack.class)),
+                    lookup.unreflectConstructor(slotContextClass.getConstructor(
+                                    String.class, LivingEntity.class, int.class, boolean.class, boolean.class))
+                            .asType(MethodType.methodType(Object.class, String.class, LivingEntity.class, int.class, boolean.class, boolean.class)),
+                    lookup.unreflect(apiClass.getMethod("isStackValid", slotContextClass, ItemStack.class))
+                            .asType(MethodType.methodType(boolean.class, Object.class, ItemStack.class)),
+                    lookup.unreflect(apiClass.getMethod("getCurio", ItemStack.class))
+                            .asType(MethodType.methodType(Object.class, ItemStack.class)),
+                    lookup.unreflect(curioClass.getMethod("canEquip", slotContextClass))
+                            .asType(MethodType.methodType(boolean.class, Object.class, Object.class)),
+                    lookup.unreflect(curioClass.getMethod("canUnequip", slotContextClass))
+                            .asType(MethodType.methodType(boolean.class, Object.class, Object.class)),
+                    lookup.unreflect(slotTypesClass.getMethod("getItemSlotTypes", ItemStack.class, LivingEntity.class))
+                            .asType(MethodType.methodType(Object.class, ItemStack.class, LivingEntity.class))
             );
         }
     }
@@ -75,7 +120,7 @@ public final class CuriosCompat {
                             handles = CuriosHandles.resolve();
                             OalgoCraft.LOG.info("[oalgocraft] wired CuriosCompat to Curios 26.4");
                         } catch (Throwable t) {
-                            OalgoCraft.LOG.warn("[oalgocraft] failed to wire Curios 26.4 Age-lock eject", t);
+                            OalgoCraft.LOG.warn("[oalgocraft] failed to wire Curios 26.4", t);
                         }
                     }
                     resolved = true;
@@ -94,10 +139,8 @@ public final class CuriosCompat {
         CuriosHandles h = resolveHandles();
         if (h == null) return false;
         try {
-            Object optInv = h.getCuriosInventory().invokeExact((LivingEntity) player);
-            if (!(optInv instanceof Optional<?> opt) || opt.isEmpty()) return false;
-            Object mapObj = h.getCurios().invokeExact(opt.get());
-            if (!(mapObj instanceof Map<?, ?> curiosMap) || curiosMap.isEmpty()) return false;
+            Map<?, ?> curiosMap = getCuriosMap(h, player);
+            if (curiosMap == null || curiosMap.isEmpty()) return false;
             boolean found = false;
             for (Object entry : curiosMap.values()) {
                 if (entry == null) continue;
@@ -115,6 +158,169 @@ public final class CuriosCompat {
             OalgoCraft.LOG.warn("[oalgocraft] error scanning Curios slots for {}", player.getGameProfile().name(), t);
             return false;
         }
+    }
+
+    /** Captures a snapshot of every non-empty active and cosmetic Curios slot currently equipped by {@code player}. */
+    public static List<CurioSlotSnapshot> snapshotEquipped(ServerPlayer player) {
+        if (player == null) return List.of();
+        CuriosHandles h = resolveHandles();
+        if (h == null) return List.of();
+        try {
+            Map<?, ?> curiosMap = getCuriosMap(h, player);
+            if (curiosMap == null || curiosMap.isEmpty()) return List.of();
+            List<CurioSlotSnapshot> result = new ArrayList<>();
+            for (Map.Entry<?, ?> e : curiosMap.entrySet()) {
+                if (!(e.getKey() instanceof String slotId) || e.getValue() == null) continue;
+                Object stacksHandler = e.getValue();
+                snapshotHandler(h, slotId, false, h.getStacks().invokeExact(stacksHandler), result);
+                if ((boolean) h.hasCosmetic().invokeExact(stacksHandler)) {
+                    snapshotHandler(h, slotId, true, h.getCosmeticStacks().invokeExact(stacksHandler), result);
+                }
+            }
+            return result;
+        } catch (Throwable t) {
+            OalgoCraft.LOG.warn("[oalgocraft] error snapshotting Curios slots for {}", player.getGameProfile().name(), t);
+            return List.of();
+        }
+    }
+
+    private static void snapshotHandler(
+            CuriosHandles h, String slotId, boolean cosmetic, Object dynHandler, List<CurioSlotSnapshot> out
+    ) throws Throwable {
+        if (dynHandler == null) return;
+        int slots = (int) h.getSlots().invokeExact(dynHandler);
+        for (int i = 0; i < slots; i++) {
+            Object stackObj = h.getStackInSlot().invokeExact(dynHandler, i);
+            if (stackObj instanceof ItemStack stack && !stack.isEmpty()) {
+                out.add(new CurioSlotSnapshot(slotId, i, cosmetic, stack.copy()));
+            }
+        }
+    }
+
+    /**
+     * Attempts to place {@code stack} into the exact Curios slot {@code (slotId, slotIndex, cosmetic)}.
+     * If the slot is occupied by a removable stack, swaps it and returns the displaced copy in {@link SlotPlaceOutcome}.
+     */
+    public static SlotPlaceOutcome tryPlaceInSlot(
+            ServerPlayer player, String slotId, int slotIndex, boolean cosmetic, ItemStack stack
+    ) {
+        if (player == null || slotId == null || slotIndex < 0 || stack == null || stack.isEmpty()) {
+            return SlotPlaceOutcome.SKIPPED_EMPTY;
+        }
+        CuriosHandles h = resolveHandles();
+        if (h == null) return SlotPlaceOutcome.SKIPPED_EMPTY;
+        try {
+            Map<?, ?> curiosMap = getCuriosMap(h, player);
+            if (curiosMap == null) return SlotPlaceOutcome.SKIPPED_EMPTY;
+            Object stacksHandler = curiosMap.get(slotId);
+            if (stacksHandler == null) return SlotPlaceOutcome.SKIPPED_EMPTY;
+            if (cosmetic && !(boolean) h.hasCosmetic().invokeExact(stacksHandler)) {
+                return SlotPlaceOutcome.SKIPPED_EMPTY;
+            }
+            Object dynHandler = cosmetic
+                    ? h.getCosmeticStacks().invokeExact(stacksHandler)
+                    : h.getStacks().invokeExact(stacksHandler);
+            if (dynHandler == null) return SlotPlaceOutcome.SKIPPED_EMPTY;
+            int slots = (int) h.getSlots().invokeExact(dynHandler);
+            if (slotIndex >= slots) return SlotPlaceOutcome.SKIPPED_EMPTY;
+
+            boolean visible = isSlotVisible(h, stacksHandler, slotIndex);
+            Object ctx = h.newSlotContext().invokeExact(slotId, (LivingEntity) player, slotIndex, cosmetic, visible);
+            if (!(boolean) h.isStackValid().invokeExact(ctx, stack)) {
+                return SlotPlaceOutcome.SKIPPED_EMPTY;
+            }
+            if (!cosmetic && !canEquipCurio(h, ctx, stack)) {
+                return SlotPlaceOutcome.SKIPPED_EMPTY;
+            }
+
+            Object existingObj = h.getStackInSlot().invokeExact(dynHandler, slotIndex);
+            ItemStack existing = existingObj instanceof ItemStack s ? s : ItemStack.EMPTY;
+            if (existing.isEmpty()) {
+                h.setStackInSlot().invokeExact(dynHandler, slotIndex, stack.copy());
+                return SlotPlaceOutcome.PLACED_EMPTY;
+            }
+            if (!cosmetic && !canUnequipCurio(h, ctx, existing)) {
+                return SlotPlaceOutcome.SKIPPED_EMPTY;
+            }
+            ItemStack displaced = existing.copy();
+            h.setStackInSlot().invokeExact(dynHandler, slotIndex, stack.copy());
+            return new SlotPlaceOutcome(PlaceResult.SWAPPED, displaced);
+        } catch (Throwable t) {
+            OalgoCraft.LOG.warn("[oalgocraft] error placing Curio into {}[{}] for {}", slotId, slotIndex, player.getGameProfile().name(), t);
+            return SlotPlaceOutcome.SKIPPED_EMPTY;
+        }
+    }
+
+    /**
+     * Fallback for legacy gravestones or resized slot counts: equips {@code stack} into the first empty active Curios
+     * slot that accepts it. Non-Curio items return {@code false} immediately without touching any slot.
+     */
+    public static boolean tryEquipFirstEmptySlot(ServerPlayer player, ItemStack stack) {
+        if (player == null || stack == null || stack.isEmpty()) return false;
+        CuriosHandles h = resolveHandles();
+        if (h == null) return false;
+        try {
+            Object validTypesObj = h.getItemSlotTypes().invokeExact(stack, (LivingEntity) player);
+            if (!(validTypesObj instanceof Map<?, ?> validTypes) || validTypes.isEmpty()) {
+                return false;
+            }
+            Map<?, ?> curiosMap = getCuriosMap(h, player);
+            if (curiosMap == null || curiosMap.isEmpty()) return false;
+            for (Object key : validTypes.keySet()) {
+                if (!(key instanceof String slotId)) continue;
+                Object stacksHandler = curiosMap.get(slotId);
+                if (stacksHandler == null) continue;
+                Object dynHandler = h.getStacks().invokeExact(stacksHandler);
+                if (dynHandler == null) continue;
+                int slots = (int) h.getSlots().invokeExact(dynHandler);
+                for (int i = 0; i < slots; i++) {
+                    Object existingObj = h.getStackInSlot().invokeExact(dynHandler, i);
+                    if (existingObj instanceof ItemStack existing && !existing.isEmpty()) continue;
+                    boolean visible = isSlotVisible(h, stacksHandler, i);
+                    Object ctx = h.newSlotContext().invokeExact(slotId, (LivingEntity) player, i, false, visible);
+                    if (!(boolean) h.isStackValid().invokeExact(ctx, stack)) continue;
+                    if (!canEquipCurio(h, ctx, stack)) continue;
+                    h.setStackInSlot().invokeExact(dynHandler, i, stack.copy());
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable t) {
+            OalgoCraft.LOG.warn("[oalgocraft] error auto-equipping Curio for {}", player.getGameProfile().name(), t);
+            return false;
+        }
+    }
+
+    private static Map<?, ?> getCuriosMap(CuriosHandles h, ServerPlayer player) throws Throwable {
+        Object optInv = h.getCuriosInventory().invokeExact((LivingEntity) player);
+        if (!(optInv instanceof Optional<?> opt) || opt.isEmpty()) return null;
+        Object mapObj = h.getCurios().invokeExact(opt.get());
+        return mapObj instanceof Map<?, ?> map ? map : null;
+    }
+
+    private static boolean isSlotVisible(CuriosHandles h, Object stacksHandler, int slotIndex) throws Throwable {
+        Object rendersObj = h.getRenders().invokeExact(stacksHandler);
+        if (rendersObj instanceof NonNullList<?> renders && slotIndex >= 0 && slotIndex < renders.size()) {
+            Object val = renders.get(slotIndex);
+            if (val instanceof Boolean b) return b;
+        }
+        return true;
+    }
+
+    private static boolean canEquipCurio(CuriosHandles h, Object ctx, ItemStack stack) throws Throwable {
+        Object optObj = h.getCurio().invokeExact(stack);
+        if (optObj instanceof Optional<?> opt && opt.isPresent()) {
+            return (boolean) h.canEquip().invokeExact(opt.get(), ctx);
+        }
+        return true;
+    }
+
+    private static boolean canUnequipCurio(CuriosHandles h, Object ctx, ItemStack stack) throws Throwable {
+        Object optObj = h.getCurio().invokeExact(stack);
+        if (optObj instanceof Optional<?> opt && opt.isPresent()) {
+            return (boolean) h.canUnequip().invokeExact(opt.get(), ctx);
+        }
+        return true;
     }
 
     static boolean ejectDynamicHandler(

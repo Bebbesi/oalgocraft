@@ -4931,6 +4931,12 @@
       "jars": ["LetsDo-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/LetsDo-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/LetsDo-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_crimson_curse_sunburn_26_4.py",
+      "jars": ["Worldgen-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Worldgen-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Worldgen-Suite-26.4.jar"]
     }
   ],
   "old": [
