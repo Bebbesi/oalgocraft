@@ -371,7 +371,7 @@ public final class LootBalanceConfig {
         pools.put(10, List.of(
                 new FallbackEntry("mekanism:ingot_osmium", 2, 6),
                 new FallbackEntry("mekanism:alloy_infused", 1, 3),
-                new FallbackEntry("minecraft:echo_shard", 1, 2),
+                new FallbackEntry("minecraft:ender_eye", 1, 2),
                 new FallbackEntry("minecraft:redstone", 4, 10),
                 new FallbackEntry("minecraft:diamond", 2, 4)
         ));
