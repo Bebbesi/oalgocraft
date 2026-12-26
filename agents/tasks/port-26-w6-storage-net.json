@@ -1,0 +1,14 @@
+{
+  "id": "port-26-w6-storage-net",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Wave-6 audit fixes across AE2, CC, SFM, StorageNetwork, Storage-Addons, and Sophisticated suites",
+  "description": "Adds deterministic, idempotent OW2 ASM 9.x patcher port/tools/patch_w6_storage_net_26_4.py covering 15 confirmed defects across 6 JARs (RefinedStorage-Suite-26.4.jar verified clean): AE2-Suite (AbstractAEStockBridgeBlockEntity Integer.MIN_VALUE tick hash bug, EncodedPatternItem.SIMPLE_CACHE and CompressionService.cachedChains synchronizedMap wrapping, and 7 C2S isLoaded chunk-load guards), CC-Suite (Advanced Peripherals FakePlayerProviderTurtle unload removeModifier fix, withPlayer try/finally item-loss fix, and synchronized registeredPlayers map), SFM (synchronized LabelPositionHolder.CACHE map), StorageNetwork (PacketRotateBlock isLoaded guard), Storage-Addons (synchronized FaceSlotBlock.lastLeftActionTick map), and Sophisticated (BlockToolSwapPayload isLoaded guard via untouched impl rename + thin wrapper).",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_w6_storage_net_26_4.py",
+    "port/jar-patches.json"
+  ],
+  "notes": "Verified with --check rc=1 before / rc=0 after, idempotent 2nd --apply, check_jar_links.py (15 changed classes, 0 new problems), CheckClassAdapter(true) + BasicVerifier + SimpleVerifier (276 methods ok, fail=0), ZIP_STORED nested jar checks, ci_checks.py, ci_coverage.py, and agents.py validate."
+}

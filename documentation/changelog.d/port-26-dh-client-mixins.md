@@ -1,0 +1,4 @@
+- **port-26 (DH client):** follow-up on `#955` fixing three `oalgocraft-client` Distant Horizons / SeedGen issues:
+  - `DhNearRingPriorityMixin` / `DhHorizonPolicy`: yield immediately to DH native sorting when `zoomActive` is `true` so spyglass zoom preserves DH cone/crosshair prioritization.
+  - `DhSeasonTintSync`: record default initial `EARLY_SPRING` per level without clearing DH render caches on join, and prefer non-destructive `IDhApiRenderProxy.reloadRenderDataCache()` on real sub-season transitions (falling back to `clearRenderDataCache()` if missing or throwing).
+  - `SeedGenGpuFallbackGuard`: stop auto-disabling `SeedGenConfig.enabled` on Vulkan / missing OpenGL contexts (`maxWorkGroupInvocations == 0` or `openGlUsable() == false`) or on CPUs with more than 8 logical processors.
