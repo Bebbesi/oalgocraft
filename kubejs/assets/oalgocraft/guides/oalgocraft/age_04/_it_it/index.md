@@ -11,22 +11,22 @@ item_ids:
 <Row gap="8" alignItems="center">
   <ItemImage id="bronze:bronze_ingot" scale="2.0" />
   <Column>
-    **Era IV di XVI · Tema:** *Il bronzo unisce le prime gilde e apre la via verso il Bumblezone.*<br />
+    **Era IV di XVI · Tema:** *Unisci lo stagno al rame, ottieni Perle di Ender e alleva api produttive.*<br />
     **Materiale simbolo:** <ItemLink id="bronze:bronze_ingot" /> con manici in <ItemLink id="minecraft:stick" /><br />
     **Reliquia dell'Età:** <ItemLink id="oalgocraft:relic_bronze" /> *(conservata, non viene consumata)*
   </Column>
 </Row>
 
-Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legando rame e stagno forgi utensili di **livello ferro** (grado di scavo **2**), sblocchi la <ItemLink id="minecraft:ender_pearl" />, entri nel **Bumblezone**, avvii **Productive Bees** e affronti **Umvuthi, l'Uccello del Sole**.
+Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legando rame e stagno forgi utensili di **livello ferro** (grado di scavo **2**), cacci Enderman per ottenere la <ItemLink id="minecraft:ender_pearl" />, entri nel **Bumblezone** e avvii **Productive Bees**.
 
 > **Importante:** come ogni Reliquia dell'Età, <ItemLink id="oalgocraft:relic_bronze" /> **non viene consumata** dal sigillo. Custodiscila accanto alle prime tre: tutte e **16 le reliquie** servono nell'**Età 16 (Singolarità)**.
 
 ## Obiettivi dell'Età
 
-1. Conferma **Entra nell'Età del Bronzo** e completa **Prepara scorte di miele**.
-2. Completa **Fondi lo stagno per il bronzo**, lega il <ItemLink id="bronze:bronze_ingot" /> (**Ottieni il bronzo**) e realizza utensili e armatura **di Bronzo** (da **Piccone di Bronzo** a **Stivali di Bronzo**).
-3. Completa **Esplora il Bumblezone** (facoltativa — ma ottima fonte di favi prima delle cesoie!) e i 5 passi apicoli e del bronzo (da **Compatta blocchi di bronzo** a **Crea candele di cera d'api**).
-4. Completa **Sconfiggi Umvuthi, l'Uccello del Sole** in un boschetto Umvuthana nella savana.
+1. Conferma **Entra nell'Età del Bronzo** e avvia subito **Raccogli ampolle di miele** e **Fondi lingotti di stagno**.
+2. Completa **Forgia lingotti di bronzo** per sbloccare **Compatta blocchi di bronzo** e tutto il set **di Bronzo** (da **Piccone di Bronzo** a **Stivali di Bronzo**).
+3. Completa **Conquista le Perle di Ender** cacciando **3 Enderman** di notte per ottenere **4 Perle di Ender**.
+4. Apri la facoltativa **Esplora il Bumblezone** e chiudi la catena dell'apiario: **Raccogli favi di miele**, **Costruisci un alveare**, **Costruisci un alveare avanzato** e **Crea candele di cera d'api**.
 5. Mostra <ItemLink id="oalgocraft:relic_bronze" /> in **Completa l'Età del Bronzo** per sbloccare l'**Età del Ferro (Età 5)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate
@@ -36,8 +36,7 @@ Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legan
 | **Bronze** | <ItemLink id="bronze:bronze_ingot" />, <ItemLink id="bronze:bronze_block" />, coltelli, falcetti e <ItemLink id="bronze:bronze_horse_armor" /> |
 | **Productive Bees** | <ItemLink id="productivebees:advanced_oak_beehive" />, <ItemLink id="productivebees:expansion_box_oak" />, gabbie per api e <ItemLink id="productivebees:centrifuge" /> |
 | **The Bumblezone** | Dimensione di miele accessibile con una <ItemLink id="minecraft:ender_pearl" /> — fonte ideale di favi prima dell'Età 5! |
-| **Biomes O' Plenty & Atmospheric** | Nuovi biomi, legni e flora (<ItemLink id="atmospheric:aloe_leaves" />) |
-| **Dungeons Arise** | Strutture monumentali selezionate con ottimo bottino |
+| **Dungeons Arise e Boss** | Strutture monumentali selezionate di **Dungeons Arise** e **Block Factory's Bosses** *(Nota: legni, flora e frutti naturali dell'Overworld di **Biomes O' Plenty** e **Atmospheric** sono utilizzabili dall'Età 1; le varianti del Nether e dell'End restano alle Età 6 e 10.)* |
 
 ## Recuperare questo Libro
 

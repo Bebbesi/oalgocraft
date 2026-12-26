@@ -27,11 +27,11 @@ Disponi **4** lingotti d'acciaio unificati (come <ItemLink id="mekanism:ingot_st
 
 Prima che **Completa l'Età Medievale** si sblocchi, verifica che siano tutte completate:
 
-- **Entra nell'Età Medievale**, **Porta lanterne delle anime**, **Ottieni l'acciaio medievale**, **Raccogli perle di ender**
+- **Entra nell'Età Medievale**, **Forgia l'acciaio medievale**, **Crea lanterne delle anime**, **Raccogli perle di ender**
+- Passi del Portale e della Fortezza (1–5): **Estrai ossidiana**, **Arma una balestra**, **Caccia i blaze**, **Raccogli verruche del Nether**, **Crea un alambicco**
 - Utensili: **Piccone d'Acciaio Medievale**, **Ascia d'Acciaio Medievale**, **Pala d'Acciaio Medievale**, **Zappa d'Acciaio Medievale**
 - Armi e Armatura: **Spada d'Acciaio Medievale**, **Elmo d'Acciaio Medievale**, **Corazza d'Acciaio Medievale**, **Gambali d'Acciaio Medievale**, **Stivali d'Acciaio Medievale**
-- Passi della Fortezza: **Estrai ossidiana**, **Arma una balestra**, **Caccia i blaze**, **Raccogli verruche del Nether**, **Distilla la prima pozione**
-- Boss dell'Età: **Affronta il Wither**
+- Boss dell'Età: **Sconfiggi il Wither**
 
 ## Ricompense allo Sblocco dell'Età 7
 
@@ -44,6 +44,6 @@ Prima che **Completa l'Età Medievale** si sblocchi, verifica che siano tutte co
 Prima di partire con l'Età 7, accumula:
 - **Lingotti d'acciaio**, **Lapislazzuli**, **Canna da zucchero e Pelle** (per libri e **15 librerie**!)
 - **Diamanti** e **Ossidiana** (Tavolo da Incantamento)
-- **Frammenti di Ametista** (cerca subito un geode sotterraneo!)
+- **Frammenti di Ametista** (si sbloccano nell'Età 7 — cerca subito un geode sotterraneo!)
 
 Apri la guida dell'**Età 07 — Età del Rinascimento** appena sblocchi **Entra nell'Età del Rinascimento**!

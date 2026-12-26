@@ -233,15 +233,16 @@
      "title_it": "Crea: Tertium Essence",
      "description": [
       "Make Tertium Essence (crafting).",
-      "From: Tertium Block"
+      "From: 4 Prudentium Essence, Infusion Crystal (or Master Infusion Crystal)"
      ],
      "description_it": [
-      "Crea Tertium Essence (fabbricazione).",
-      "Ingredienti: Tertium Block"
+      "Crea Essenza di Tertium (fabbricazione).",
+      "Ingredienti: 4 Essenze di Prudentium, Cristallo di Infusione"
      ],
      "depth": 2,
      "ingredients": [
-      "mysticalagriculture:imperium_essence"
+      "mysticalagriculture:prudentium_essence",
+      "mysticalagriculture:infusion_crystal"
      ],
      "tasks": [
       {
@@ -271,15 +272,16 @@
      "title_it": "Crea: Imperium Essence",
      "description": [
       "Make Imperium Essence (crafting).",
-      "From: Imperium Block"
+      "From: 4 Tertium Essence, Infusion Crystal (or Master Infusion Crystal)"
      ],
      "description_it": [
-      "Crea Imperium Essence (fabbricazione).",
-      "Ingredienti: Imperium Block"
+      "Crea Essenza di Imperium (fabbricazione).",
+      "Ingredienti: 4 Essenze di Tertium, Cristallo di Infusione"
      ],
      "depth": 3,
      "ingredients": [
-      "mysticalagriculture:supremium_essence"
+      "mysticalagriculture:tertium_essence",
+      "mysticalagriculture:infusion_crystal"
      ],
      "tasks": [
       {
@@ -428,15 +430,16 @@
      "title_it": "Crea: Supremium Essence",
      "description": [
       "Make Supremium Essence (crafting).",
-      "From: Supremium Block"
+      "From: 4 Imperium Essence, Infusion Crystal (or Master Infusion Crystal)"
      ],
      "description_it": [
-      "Crea Supremium Essence (fabbricazione).",
-      "Ingredienti: Supremium Block"
+      "Crea Essenza di Supremium (fabbricazione).",
+      "Ingredienti: 4 Essenze di Imperium, Cristallo di Infusione"
      ],
      "depth": 4,
      "ingredients": [
-      "mysticalagradditions:insanium_essence"
+      "mysticalagriculture:imperium_essence",
+      "mysticalagriculture:infusion_crystal"
      ],
      "tasks": [
       {
@@ -3097,15 +3100,16 @@
      "title_it": "Crea: Prudentium Essence",
      "description": [
       "Make Prudentium Essence (crafting).",
-      "From: Prudentium Block"
+      "From: 4 Inferium Essence, Infusion Crystal (or Master Infusion Crystal)"
      ],
      "description_it": [
-      "Crea Prudentium Essence (fabbricazione).",
-      "Ingredienti: Prudentium Block"
+      "Crea Essenza di Prudentium (fabbricazione).",
+      "Ingredienti: 4 Essenze di Inferium, Cristallo di Infusione"
      ],
      "depth": 24,
      "ingredients": [
-      "mysticalagriculture:tertium_essence"
+      "mysticalagriculture:inferium_essence",
+      "mysticalagriculture:infusion_crystal"
      ],
      "tasks": [
       {
@@ -4373,15 +4377,15 @@
      "title_it": "Crea: Infused Piccone",
      "description": [
       "Make Infused Pickaxe (ritual).",
-      "From: Silver Pickaxe, Soul Gem, Gold Ingot, Spirit Attuned Gem"
+      "From: Stick, Spirit Attuned Pickaxe Head, Silver Ingot"
      ],
      "description_it": [
-      "Crea Infused Pickaxe (rituale).",
-      "Ingredienti: Silver Pickaxe, Soul Gem, Lingotto d'oro, Gemma in sintonia con lo Spirito"
+      "Crea Piccone Infuso (rituale).",
+      "Ingredienti: Bastone, Testa di Piccone in Sintonia Spirituale, Lingotto d'Argento"
      ],
      "depth": 19,
      "ingredients": [
-      "occultism:silver_pickaxe",
+      "eidolon_repraised:silver_ingot",
       "occultism:soul_gem",
       "minecraft:gold_ingot",
       "occultism:spirit_attuned_gem"
@@ -4571,11 +4575,11 @@
      "title_it": "Crea: Oscuro Storage Actuator Base",
      "description": [
       "Make Dark Storage Actuator Base (ritual).",
-      "From: Otherrock Pedestal, Copper Ingot, Gold Ingot"
+      "From: Silver Otherstone Pedestal, Copper Ingot, Gold Ingot"
      ],
      "description_it": [
-      "Crea Dark Storage Actuator Base (rituale).",
-      "Ingredienti: Otherrock Pedestal, Lingotto di rame, Lingotto d'oro"
+      "Crea Base dell'Attuatore di Deposito Oscuro (rituale).",
+      "Ingredienti: Piedistallo di Pietra Altra d'Argento, Lingotto di Rame, Lingotto d'Oro"
      ],
      "depth": 21,
      "ingredients": [
@@ -4654,11 +4658,11 @@
      "title_it": "Crea: Knowledge Tablet",
      "description": [
       "Make Knowledge Tablet (ritual).",
-      "From: Otherworldly Tablet, Research Fragment Dust, Spirit Attuned Gem, Ender Pearl"
+      "From: Otherstone Tablet, Research Fragment Dust, Spirit Attuned Gem, Ender Pearl"
      ],
      "description_it": [
-      "Crea Knowledge Tablet (rituale).",
-      "Ingredienti: Otherworldly Tablet, Research Fragment Dust, Gemma in sintonia con lo Spirito, Perla di ender"
+      "Crea Tavoletta della Conoscenza (rituale).",
+      "Ingredienti: Tavoletta di Pietra Altra, Polvere di Frammento di Ricerca, Gemma in Sintonia Spirituale, Perla di Ender"
      ],
      "depth": 22,
      "ingredients": [
@@ -7699,11 +7703,11 @@
      "title_it": "Crea: Insanium Essence",
      "description": [
       "Make Insanium Essence (crafting).",
-      "From: Insanium Block"
+      "From: 4 Supremium Essence, Master Infusion Crystal"
      ],
      "description_it": [
-      "Crea Insanium Essence (fabbricazione).",
-      "Ingredienti: Insanium Block"
+      "Crea Essenza di Insanium (fabbricazione).",
+      "Ingredienti: 4 Essenze di Supremium, Cristallo di Infusione Maestro"
      ],
      "depth": 24,
      "ingredients": [
@@ -8165,7 +8169,7 @@
      "ns": "mysticalagradditions",
      "item": "mysticalagradditions:insanium_gemstone",
      "title": "Gather: Insanium Gemstone",
-     "title_it": "Raccogli: Insanium Gemma",
+     "title_it": "Raccogli: Gemma di Insanium",
      "description": [
       "Collect 4 Insanium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -9604,14 +9608,14 @@
      "entity": "occultism:possessed_bee",
      "boss": false,
      "title": "Hunt: Possessed Bee",
-     "title_it": "Caccia: Possessed Bee",
+     "title_it": "Caccia: Ape Posseduta",
      "description": [
-      "Defeat 5 Possessed Bee.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Bee.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Bee.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Ape Posseduta.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9619,7 +9623,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_bee",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -9641,14 +9645,14 @@
      "entity": "occultism:possessed_blaze",
      "boss": false,
      "title": "Hunt: Possessed Blaze",
-     "title_it": "Caccia: Possessed Blaze",
+     "title_it": "Caccia: Blaze Posseduto",
      "description": [
-      "Defeat 5 Possessed Blaze.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Possessed Blaze.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Blaze.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Blaze Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9656,7 +9660,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_blaze",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -9678,14 +9682,14 @@
      "entity": "occultism:possessed_breeze",
      "boss": false,
      "title": "Hunt: Wild Breeze",
-     "title_it": "Caccia: Selvaggio Breeze",
+     "title_it": "Caccia: Breeze Selvaggio",
      "description": [
-      "Defeat 5 Wild Breeze.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Wild Breeze.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Breeze.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Breeze Selvaggio.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9693,7 +9697,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_breeze",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -9715,14 +9719,14 @@
      "entity": "occultism:possessed_elder_guardian",
      "boss": false,
      "title": "Hunt: Possessed Elder Guardian",
-     "title_it": "Caccia: Possessed Guardiano Antico",
+     "title_it": "Caccia: Guardiano Antico Posseduto",
      "description": [
-      "Defeat 5 Possessed Elder Guardian.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 1 Possessed Elder Guardian.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Elder Guardian.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 1 Guardiano Antico Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9730,7 +9734,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_elder_guardian",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
@@ -9752,14 +9756,14 @@
      "entity": "occultism:possessed_enderman",
      "boss": false,
      "title": "Hunt: Possessed Enderman",
-     "title_it": "Caccia: Possessed Enderman",
+     "title_it": "Caccia: Enderman Posseduto",
      "description": [
-      "Defeat 5 Possessed Enderman.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Enderman.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Enderman.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Enderman Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9767,7 +9771,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_enderman",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -9789,14 +9793,14 @@
      "entity": "occultism:possessed_endermite",
      "boss": false,
      "title": "Hunt: Possessed Endermite",
-     "title_it": "Caccia: Possessed Endermite",
+     "title_it": "Caccia: Endermite Posseduto",
      "description": [
-      "Defeat 5 Possessed Endermite.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Endermite.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Endermite.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Endermite Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9804,7 +9808,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_endermite",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -9826,14 +9830,14 @@
      "entity": "occultism:possessed_evoker",
      "boss": false,
      "title": "Hunt: Wild Evoker",
-     "title_it": "Caccia: Selvaggio Evoker",
+     "title_it": "Caccia: Evocatore Selvaggio",
      "description": [
-      "Defeat 5 Wild Evoker.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Wild Evoker.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Evoker.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Evocatore Selvaggio.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9841,7 +9845,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_evoker",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -9863,14 +9867,14 @@
      "entity": "occultism:possessed_ghast",
      "boss": false,
      "title": "Hunt: Possessed Ghast",
-     "title_it": "Caccia: Possessed Ghast",
+     "title_it": "Caccia: Ghast Posseduto",
      "description": [
-      "Defeat 5 Possessed Ghast.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Possessed Ghast.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Ghast.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Ghast Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9878,7 +9882,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_ghast",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -9900,14 +9904,14 @@
      "entity": "occultism:possessed_guardian",
      "boss": false,
      "title": "Hunt: Possessed Guardian",
-     "title_it": "Caccia: Possessed Guardiano",
+     "title_it": "Caccia: Guardiano Posseduto",
      "description": [
-      "Defeat 5 Possessed Guardian.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Possessed Guardian.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Guardian.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Guardiano Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9915,7 +9919,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_guardian",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -9937,14 +9941,14 @@
      "entity": "occultism:possessed_hoglin",
      "boss": false,
      "title": "Hunt: Possessed Hoglin",
-     "title_it": "Caccia: Possessed Hoglin",
+     "title_it": "Caccia: Hoglin Posseduto",
      "description": [
-      "Defeat 5 Possessed Hoglin.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Possessed Hoglin.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Hoglin.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Hoglin Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9952,7 +9956,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_hoglin",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -9974,14 +9978,14 @@
      "entity": "occultism:possessed_phantom",
      "boss": false,
      "title": "Hunt: Possessed Phantom",
-     "title_it": "Caccia: Possessed Fantasma",
+     "title_it": "Caccia: Fantasma Posseduto",
      "description": [
-      "Defeat 5 Possessed Phantom.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Phantom.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Phantom.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Fantasma Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9989,7 +9993,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_phantom",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10011,14 +10015,14 @@
      "entity": "occultism:possessed_shulker",
      "boss": false,
      "title": "Hunt: Possessed Shulker",
-     "title_it": "Caccia: Possessed Shulker",
+     "title_it": "Caccia: Shulker Posseduto",
      "description": [
-      "Defeat 5 Possessed Shulker.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Possessed Shulker.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Shulker.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Shulker Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10026,7 +10030,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_shulker",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -10048,14 +10052,14 @@
      "entity": "occultism:possessed_skeleton",
      "boss": false,
      "title": "Hunt: Possessed Skeleton",
-     "title_it": "Caccia: Possessed Scheletro",
+     "title_it": "Caccia: Scheletro Posseduto",
      "description": [
-      "Defeat 5 Possessed Skeleton.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Skeleton.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Skeleton.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Scheletro Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10063,7 +10067,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_skeleton",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10085,14 +10089,14 @@
      "entity": "occultism:possessed_strong_breeze",
      "boss": false,
      "title": "Hunt: Wild Strong Breeze",
-     "title_it": "Caccia: Selvaggio Strong Breeze",
+     "title_it": "Caccia: Breeze Potente Selvaggio",
      "description": [
-      "Defeat 5 Wild Strong Breeze.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Wild Strong Breeze.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Strong Breeze.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Breeze Potente Selvaggio.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10100,7 +10104,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_strong_breeze",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -10122,14 +10126,14 @@
      "entity": "occultism:possessed_warden",
      "boss": false,
      "title": "Hunt: Possessed Warden",
-     "title_it": "Caccia: Possessed Custode",
+     "title_it": "Caccia: Custode Posseduto",
      "description": [
-      "Defeat 5 Possessed Warden.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 1 Possessed Warden.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Warden.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 1 Custode Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10137,7 +10141,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_warden",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
@@ -10159,14 +10163,14 @@
      "entity": "occultism:possessed_weak_breeze",
      "boss": false,
      "title": "Hunt: Wild Weak Breeze",
-     "title_it": "Caccia: Selvaggio Weak Breeze",
+     "title_it": "Caccia: Breeze Debole Selvaggio",
      "description": [
-      "Defeat 5 Wild Weak Breeze.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 2 Wild Weak Breeze.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Weak Breeze.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 2 Breeze Debole Selvaggio.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10174,7 +10178,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_weak_breeze",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -10196,14 +10200,14 @@
      "entity": "occultism:possessed_weak_shulker",
      "boss": false,
      "title": "Hunt: Possessed Weak Shulker",
-     "title_it": "Caccia: Possessed Weak Shulker",
+     "title_it": "Caccia: Shulker Debole Posseduto",
      "description": [
-      "Defeat 5 Possessed Weak Shulker.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Weak Shulker.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Weak Shulker.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Shulker Debole Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10211,7 +10215,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_weak_shulker",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10233,14 +10237,14 @@
      "entity": "occultism:possessed_witch",
      "boss": false,
      "title": "Hunt: Possessed Witch",
-     "title_it": "Caccia: Possessed Witch",
+     "title_it": "Caccia: Strega Posseduta",
      "description": [
-      "Defeat 5 Possessed Witch.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Witch.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Witch.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Strega Posseduta.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10248,7 +10252,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_witch",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10270,14 +10274,14 @@
      "entity": "occultism:possessed_zombified_piglin",
      "boss": false,
      "title": "Hunt: Possessed Zombified Piglin",
-     "title_it": "Caccia: Possessed Zombified Piglin",
+     "title_it": "Caccia: Piglin Zombificato Posseduto",
      "description": [
-      "Defeat 5 Possessed Zombified Piglin.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Possessed Zombified Piglin.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Possessed Zombified Piglin.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Piglin Zombificato Posseduto.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10285,7 +10289,7 @@
       {
        "type": "kill",
        "entity": "occultism:possessed_zombified_piglin",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10309,12 +10313,12 @@
      "title": "Hunt: Wild Bogged",
      "title_it": "Caccia: Selvaggio Bogged",
      "description": [
-      "Defeat 5 Wild Bogged.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Bogged.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Bogged.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Bogged.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10322,7 +10326,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_bogged",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10346,12 +10350,12 @@
      "title": "Hunt: Wild Cave Spider",
      "title_it": "Caccia: Selvaggio Grotta Ragno",
      "description": [
-      "Defeat 5 Wild Cave Spider.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Cave Spider.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Cave Spider.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Grotta Ragno.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10359,7 +10363,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_cave_spider",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10383,12 +10387,12 @@
      "title": "Hunt: Wild Horde Creeper",
      "title_it": "Caccia: Selvaggio Horde Creeper",
      "description": [
-      "Defeat 5 Wild Horde Creeper.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Horde Creeper.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Horde Creeper.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Horde Creeper.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10396,7 +10400,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_horde_creeper",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10420,12 +10424,12 @@
      "title": "Hunt: Wild Horde Drowned",
      "title_it": "Caccia: Selvaggio Horde Drowned",
      "description": [
-      "Defeat 5 Wild Horde Drowned.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Horde Drowned.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Horde Drowned.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Horde Drowned.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10433,7 +10437,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_horde_drowned",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10457,12 +10461,12 @@
      "title": "Hunt: Wild Horde Husk",
      "title_it": "Caccia: Selvaggio Horde Husk",
      "description": [
-      "Defeat 5 Wild Horde Husk.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Horde Husk.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Horde Husk.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Horde Husk.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10470,7 +10474,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_horde_husk",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10494,12 +10498,12 @@
      "title": "Hunt: Wild Horde Silverfish",
      "title_it": "Caccia: Selvaggio Horde Silverfish",
      "description": [
-      "Defeat 5 Wild Horde Silverfish.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Horde Silverfish.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Horde Silverfish.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Horde Silverfish.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10507,7 +10511,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_horde_silverfish",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10531,12 +10535,12 @@
      "title": "Hunt: Wild Hunt Skeleton",
      "title_it": "Caccia: Scheletro cacciatore",
      "description": [
-      "Defeat 5 Wild Hunt Skeleton.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Hunt Skeleton.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Scheletro cacciatore.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Scheletro cacciatore.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10544,7 +10548,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_hunt_skeleton",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10568,12 +10572,12 @@
      "title": "Hunt: Wild Hunt Wither Skeleton",
      "title_it": "Caccia: Scheletro di wither cacciatore",
      "description": [
-      "Defeat 5 Wild Hunt Wither Skeleton.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Hunt Wither Skeleton.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Scheletro di wither cacciatore.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Scheletro di wither cacciatore.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10581,7 +10585,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_hunt_wither_skeleton",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10605,12 +10609,12 @@
      "title": "Hunt: Wild Husk",
      "title_it": "Caccia: Selvaggio Husk",
      "description": [
-      "Defeat 5 Wild Husk.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Husk.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Husk.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Husk.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10618,7 +10622,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_husk",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10642,12 +10646,12 @@
      "title": "Hunt: Wild Silverfish",
      "title_it": "Caccia: Selvaggio Silverfish",
      "description": [
-      "Defeat 5 Wild Silverfish.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Silverfish.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Silverfish.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Silverfish.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10655,7 +10659,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_silverfish",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10679,12 +10683,12 @@
      "title": "Hunt: Wild Skeleton",
      "title_it": "Caccia: Selvaggio Scheletro",
      "description": [
-      "Defeat 5 Wild Skeleton.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Skeleton.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Skeleton.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Scheletro.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10692,7 +10696,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_skeleton",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10716,12 +10720,12 @@
      "title": "Hunt: Wild Slime",
      "title_it": "Caccia: Selvaggio Slime",
      "description": [
-      "Defeat 5 Wild Slime.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Slime.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Slime.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Slime.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10729,7 +10733,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_slime",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10753,12 +10757,12 @@
      "title": "Hunt: Wild Spider",
      "title_it": "Caccia: Selvaggio Ragno",
      "description": [
-      "Defeat 5 Wild Spider.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Spider.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Spider.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Ragno.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10766,7 +10770,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_spider",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10790,12 +10794,12 @@
      "title": "Hunt: Wild Stray",
      "title_it": "Caccia: Selvaggio Stray",
      "description": [
-      "Defeat 5 Wild Stray.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Stray.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Stray.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Stray.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10803,7 +10807,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_stray",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -10827,12 +10831,12 @@
      "title": "Hunt: Wild Zombie",
      "title_it": "Caccia: Selvaggio Zombi",
      "description": [
-      "Defeat 5 Wild Zombie.",
-      "Hostile creatures guard the best resources."
+      "Summon and defeat 3 Wild Zombie.",
+      "Check the Dictionary of Spirits for the Occultism summoning ritual."
      ],
      "description_it": [
-      "Sconfiggi 5 Wild Zombie.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Evoca e sconfiggi 3 Selvaggio Zombi.",
+      "Consulta il Dizionario degli Spiriti per il rituale di evocazione di Occultism."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10840,7 +10844,7 @@
       {
        "type": "kill",
        "entity": "occultism:wild_zombie",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -11001,13 +11005,13 @@
      "ns": "bosses_of_mass_destruction",
      "structure": "bosses_of_mass_destruction:lich_tower",
      "title": "Locate: Lich Tower",
-     "title_it": "Trova: Lich Torre",
+     "title_it": "Trova: Torre del Lich",
      "description": [
       "Find a Lich Tower (Bosses of Mass Destruction).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lich Tower (Bosses of Mass Destruction).",
+      "Trova la struttura Torre del Lich (Bosses of Mass Destruction).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

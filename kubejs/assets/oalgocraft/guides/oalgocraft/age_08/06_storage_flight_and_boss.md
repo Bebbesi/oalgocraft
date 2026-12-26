@@ -46,7 +46,7 @@ Defeating the **Ferrous Wroughtnaut** is **mandatory** to complete Age 8 (unlock
 
 ### Finding the Wrought Chamber
 
-Locate a **Wrought Chamber** underground (**now unlocked in Explorer's Compass!** — typically Y = 30..50 beneath plains and forests). Approach the armored knight standing silent in the stone hall to awaken it.
+Use an **Explorer's Compass** to locate an underground **Wrought Chamber** (non-ocean biomes, **Y = 20–50**). Approach the armored knight standing silent in the stone hall to awaken it. If you already cleared a chamber earlier, track down a fresh one to claim this trial's Precision Mechanisms!
 
 ### Crucial Mechanic — Armor Invulnerability!
 

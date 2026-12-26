@@ -17,7 +17,7 @@ item_ids:
 
 ## Frontiera Facoltativa — Entra nell'End
 
-Segui gli <ItemLink id="minecraft:ender_eye" /> fino a una Roccaforte e accendi il portale dell'End quando hai pronto l'equipaggiamento in **Lega Irradiata** (inclusi **Stivali in Lega Irradiata** e **Spada in Lega Irradiata**). Entrare nell'**End** premia con **2x <ItemLink id="mekanism:alloy_reinforced" />** + **250 XP**.
+Si sblocca dopo **Spada in Lega Irradiata** e **Accumula energia in un cubo** (che premia con 2 Occhi di Ender). Lancia gli <ItemLink id="minecraft:ender_eye" /> (o usa una Bussola dell'Esploratore, disponibile dall'Età 3) per individuare una Roccaforte e attivare il portale dell'End. Entrare nell'**End** premia con **2x <ItemLink id="mekanism:alloy_reinforced" />** + **250 XP**.
 
 ### Preparazione Consigliata
 
@@ -28,6 +28,8 @@ Segui gli <ItemLink id="minecraft:ender_eye" /> fino a una Roccaforte e accendi 
 
 ## Boss Obbligatorio — Sconfiggi l'Ender Dragon
 
+Forgia l'armatura completa in **Lega Irradiata** (inclusi gli **Stivali in Lega Irradiata**) insieme alla spada per sbloccare questo scontro.
+
 <Row gap="8" alignItems="center">
   <ItemImage id="minecraft:dragon_head" scale="2.0" />
   <Column>
@@ -36,4 +38,4 @@ Segui gli <ItemLink id="minecraft:ender_eye" /> fino a una Roccaforte e accendi 
 </Row>
 
 - **Ricompense:** **8x <ItemLink id="minecraft:dragon_breath" />** + **5 livelli XP**.
-- **Dopo la vittoria:** attraversa il Varco dell'End per esplorare le isole esterne di **Nullscape**, saccheggiare le **Città dell'End** per **<ItemLink id="minecraft:elytra" />** e **<ItemLink id="minecraft:shulker_shell" />** e individuare le vene di Draconio da tenere per l'Età 14.
+- **Dopo la vittoria:** attraversa il Varco dell'End per esplorare le isole esterne di **Nullscape**, saccheggiare le **Città dell'End** per **<ItemLink id="minecraft:elytra" />** e **<ItemLink id="minecraft:shulker_shell" />** e individuare le vene di Draconio (lo scavo si sblocca nell'Età 14; eventuali drop che trovi si possono già raccogliere e conservare nei bauli!).

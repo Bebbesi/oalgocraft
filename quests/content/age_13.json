@@ -15,11 +15,11 @@
       "subtitle_it": "Inizio Capitolo · Età Divina",
       "description": [
         "Celestial gold binds divine relics, sacred aura, and spirit craft.",
-        "Mark the Divine Age as your active frontier to unlock its quests."
+        "Claim your Age 13 guidebook to track Mystical Agriculture, Occultism rituals, Nature's Aura, and Macabre."
       ],
       "description_it": [
         "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
-        "Conferma l'Età Divina come frontiera attiva per sbloccare le missioni."
+        "Ritira la guida dell'Età 13 per seguire Mystical Agriculture, rituali di Occultism, Nature's Aura e Macabre."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -55,17 +55,17 @@
       "key": "a13_field_kit",
       "title": "Charge an aura cache",
       "title_it": "Carica una riserva d'aura",
-      "subtitle": "Field Prep · Divine Age",
-      "subtitle_it": "Preparazione · Età Divina",
+      "subtitle": "Nature's Aura · Divine Age",
+      "subtitle_it": "Nature's Aura · Età Divina",
       "description": [
-        "Every expedition in the Divine Age starts with reliable field gear.",
-        "Keep these supplies ready across sacred groves and spirit altars."
+        "Craft an Aura Cache from 4 Infused Stone, 4 Infused Iron, and a Bucket after infusing materials at a Natural Altar.",
+        "Fill it with ambient Aura so Nature's Aura tools and charms work cleanly even away from sacred groves."
       ],
       "description_it": [
-        "Ogni spedizione nell'Età Divina inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra boschi sacri e altari spirituali."
+        "Crea una Riserva d'Aura con 4 Pietra Infusa, 4 Ferro Infuso e un Secchio dopo l'infusione all'Altare Naturale.",
+        "Ricaricala con Aura ambientale per alimentare strumenti e talismani anche lontano dai boschi sacri."
       ],
-      "category": "Survival",
+      "category": "Magic",
       "mandatory": true,
       "depends_on": [
         "a13_start"
@@ -93,25 +93,64 @@
       ]
     },
     {
+      "key": "a13_research",
+      "title": "Claim a nether star",
+      "title_it": "Ottieni una stella del Nether",
+      "subtitle": "Core Reagent · Divine Age",
+      "subtitle_it": "Reagente Chiave · Età Divina",
+      "description": [
+        "Defeat a Wither (4 Soul Sand and 3 Wither Skeleton Skulls) to claim a Nether Star.",
+        "Nether Stars fuel Celestial Gold ingots, the Age 13 Attunement sigil, and the Divine Relic."
+      ],
+      "description_it": [
+        "Sconfiggi un Wither (4 Sabbia delle Anime e 3 Teschi di Scheletro Wither) per ottenere una Stella del Nether.",
+        "Le Stelle del Nether alimentano l'Oro Celeste, il sigillo di sintonizzazione dell'Età 13 e la Reliquia Divina."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a13_start"
+      ],
+      "icon": "minecraft:nether_star",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Claim a nether star",
+          "title_it": "Ottieni una stella del Nether",
+          "item": "minecraft:nether_star",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "occultism:spirit_attuned_crystal",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 230
+        }
+      ]
+    },
+    {
       "key": "a13_signature_material",
       "title": "Secure celestial gold",
       "title_it": "Ottieni l'oro celeste",
       "subtitle": "Key Material · Divine Age",
       "subtitle_it": "Materiale Chiave · Età Divina",
       "description": [
-        "Celestial gold is the defining material of the Divine Age.",
-        "Stockpile celestial gold to outfit your workshops across sacred groves and spirit altars.",
-        "Each ingot is crafted from 8 gold ingots and 1 Nether Star (from the Wither, Age 6)."
+        "Craft each Celestial Gold Ingot from 8 Gold Ingots surrounding 1 Nether Star.",
+        "Smelt extra gold reserves first — you will need Celestial Gold for your full toolkit, armor, sigil, and relic."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Divina: l'oro celeste.",
-        "Accumula l'oro celeste per equipaggiare le officine tra boschi sacri e altari spirituali.",
-        "Ogni lingotto si forgia con 8 lingotti d'oro e 1 Stella del Nether (dal Wither, Età 6)."
+        "Forgia ogni lingotto d'Oro Celeste circondando 1 Stella del Nether con 8 lingotti d'oro.",
+        "Accumula scorte d'oro: ti servirà Oro Celeste per strumenti, armatura, sigillo e reliquia del capitolo."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a13_field_kit"
+        "a13_research"
       ],
       "icon": "oalgocraft:celestial_gold_ingot",
       "tasks": [
@@ -142,12 +181,12 @@
       "subtitle": "Tools · Divine Age",
       "subtitle_it": "Utensili · Età Divina",
       "description": [
-        "Forge the Celestial Gold pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for sacred groves and spirit altars."
+        "Craft the Celestial Gold Pickaxe with 3 Celestial Gold Ingots and 2 sticks.",
+        "It mines Iesnium, Prosperity, and high-tier ores cleanly while unlocking the sword line."
       ],
       "description_it": [
-        "Forgia il Piccone d'Oro Celeste per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per boschi sacri e altari spirituali."
+        "Forgia il Piccone d'Oro Celeste con 3 lingotti d'Oro Celeste e 2 bastoni.",
+        "Estrae senza fatica Iesnium, Prosperità e minerali avanzati e apre il ramo della spada."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -182,12 +221,12 @@
       "subtitle": "Tools · Divine Age",
       "subtitle_it": "Utensili · Età Divina",
       "description": [
-        "The Celestial Gold axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Celestial Gold armor line and storage upgrades."
+        "Craft the Celestial Gold Axe to clear sacred timber rapidly and strike hard in close quarters.",
+        "Finishing it opens the full Celestial Gold armor progression."
       ],
       "description_it": [
-        "L'Ascia d'Oro Celeste abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura d'Oro Celeste e il potenziamento dei depositi."
+        "Forgia l'Ascia d'Oro Celeste per tagliare legname rapidamente e colpire forte in mischia.",
+        "Completarla apre l'intera linea dell'armatura d'Oro Celeste."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -222,12 +261,12 @@
       "subtitle": "Tools · Divine Age",
       "subtitle_it": "Utensili · Età Divina",
       "description": [
-        "Use the Celestial Gold shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around sacred groves and spirit altars."
+        "Craft the Celestial Gold Shovel to flatten clearings quickly for Occultism pentacles and Mystical crop fields.",
+        "Level ritual grounds keep chalk drawings unbroken and sacrificial bowls easy to reach."
       ],
       "description_it": [
-        "Usa la Pala d'Oro Celeste per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra boschi sacri e altari spirituali."
+        "Forgia la Pala d'Oro Celeste per spianare rapidamente spiazzi dedicati ai pentacoli di Occultism e ai campi mistici.",
+        "Un terreno piatto protegge i disegni in gesso e rende comodo l'accesso alle ciotole sacrificali."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -262,12 +301,12 @@
       "subtitle": "Farming · Divine Age",
       "subtitle_it": "Agricoltura · Età Divina",
       "description": [
-        "Till productive farmland and clear leaves with the Celestial Gold hoe.",
-        "Steady harvests keep your Divine Age food reserves varied and healthy."
+        "Craft the Celestial Gold Hoe to till fertile beds for Mystical Agriculture resource seeds.",
+        "Pair it with growth accelerators or water canals to scale Inferium harvests effortlessly."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa d'Oro Celeste.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Divina."
+        "Forgia la Zappa d'Oro Celeste per preparare aiuole fertili per i semi di risorse di Mystical Agriculture.",
+        "Abbinala a canali d'acqua o acceleratori di crescita per moltiplicare la raccolta di Inferium."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -302,12 +341,12 @@
       "subtitle": "Combat · Divine Age",
       "subtitle_it": "Combattimento · Età Divina",
       "description": [
-        "A sharp Celestial Gold blade is essential before facing valkyrie trials and divine duels.",
-        "Pair it with Celestial Gold armor and potions before challenging the Age guardian."
+        "Forge the Celestial Gold Sword with 2 Celestial Gold Ingots and 1 stick.",
+        "Enchant it with Sharpness and bring Fire Resistance before summoning the Unbound Afrit or entering Macabre."
       ],
       "description_it": [
-        "Una lama d'Oro Celeste affilata è indispensabile contro prove delle valchirie e duelli divini.",
-        "Abbinala all'armatura d'Oro Celeste e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada d'Oro Celeste con 2 lingotti d'Oro Celeste e 1 bastone.",
+        "Incantala e prepara protezioni dal fuoco prima di evocare l'Afrit Scatenato o scendere nei regni di Macabre."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -342,12 +381,12 @@
       "subtitle": "Optional Weapon · Divine Age",
       "subtitle_it": "Arma Facoltativa · Età Divina",
       "description": [
-        "The Celestial Gold spear trades sweeping cuts for safer reach against valkyrie trials and divine duels.",
-        "Use its extended range to control chokepoints across sacred groves and spirit altars."
+        "Forge an optional Celestial Gold Spear for safer melee reach against burning spirit bursts and Macabre ambushes.",
+        "Use its extra range to keep ritual foes pinned away from your chalk pentacle."
       ],
       "description_it": [
-        "La Lancia d'Oro Celeste offre portata superiore per tenere a distanza prove delle valchirie e duelli divini.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra boschi sacri e altari spirituali."
+        "Forgia una Lancia d'Oro Celeste facoltativa per tenere a distanza fiamme spirituali e imboscate di Macabre.",
+        "Sfruttane l'allungo per bloccare i nemici evocati lontano dal tuo pentacolo di gesso."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -377,12 +416,12 @@
       "subtitle": "Armor 1/4 · Divine Age",
       "subtitle_it": "Armatura 1/4 · Età Divina",
       "description": [
-        "Start the Celestial Gold armor set by shielding your head against valkyrie trials and divine duels.",
-        "Completing all four Celestial Gold pieces prepares you for the chapter trial."
+        "Begin the Celestial Gold armor set by forging the Helmet.",
+        "All four pieces provide the durability and protection tuned for summoning the Unbound Afrit."
       ],
       "description_it": [
-        "Inizia il set d'armatura d'Oro Celeste proteggendo la testa contro prove delle valchirie e duelli divini.",
-        "Completare tutti e quattro i pezzi d'Oro Celeste prepara alla prova del capitolo."
+        "Inizia il set d'Oro Celeste forgiando l'Elmo.",
+        "Tutti e quattro i pezzi garantiscono la protezione ideale contro l'Afrit Scatenato."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -412,12 +451,12 @@
       "subtitle": "Armor 2/4 · Divine Age",
       "subtitle_it": "Armatura 2/4 · Età Divina",
       "description": [
-        "The Celestial Gold chestplate supplies the core defense of your Divine Age kit.",
-        "Consider enchanting it before pushing deep into sacred groves and spirit altars."
+        "Craft the Celestial Gold Chestplate for the highest armor contribution in your Divine Age kit.",
+        "Apply Protection or Fire Protection before confronting flame-wielding spirit bosses."
       ],
       "description_it": [
-        "La Corazza d'Oro Celeste fornisce la difesa principale del tuo kit dell'Età Divina.",
-        "Valuta di incantarla prima di spingerti a fondo tra boschi sacri e altari spirituali."
+        "Forgia la Corazza d'Oro Celeste per il nucleo difensivo del tuo equipaggiamento dell'Età Divina.",
+        "Valuta Protezione o Protezione dal Fuoco prima degli scontri contro spiriti infuocati."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -452,12 +491,12 @@
       "subtitle": "Armor 3/4 · Divine Age",
       "subtitle_it": "Armatura 3/4 · Età Divina",
       "description": [
-        "Reinforce your stance with Celestial Gold leggings before confronting valkyrie trials and divine duels.",
-        "Only the Celestial Gold boots remain to finish the full defensive set."
+        "Forge the Celestial Gold Leggings to stay steady under heavy hits in rituals and Macabre ruins.",
+        "Only the boots remain to unlock the Divine Age boss battle."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali d'Oro Celeste prima di affrontare prove delle valchirie e duelli divini.",
-        "Mancano solo gli Stivali d'Oro Celeste per completare l'intera armatura."
+        "Forgia i Gambali d'Oro Celeste per reggere i colpi pesanti dei rituali e delle rovine di Macabre.",
+        "Mancano solo gli stivali per sbloccare il boss dell'Età Divina."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -487,12 +526,12 @@
       "subtitle": "Armor 4/4 · Divine Age",
       "subtitle_it": "Armatura 4/4 · Età Divina",
       "description": [
-        "Complete the Celestial Gold armor set to stand firm against valkyrie trials and divine duels.",
-        "Together with your Celestial Gold sword, this unlocks the Divine Age boss encounter."
+        "Finish the Celestial Gold set with the Boots — Feather Falling helps over Celestial Realm void gaps.",
+        "Alongside your sword and Spirit Attuned Gems, this unlocks the Unbound Afrit trial."
       ],
       "description_it": [
-        "Completa il set d'armatura d'Oro Celeste per resistere contro prove delle valchirie e duelli divini.",
-        "Insieme alla Spada d'Oro Celeste, sblocca lo scontro col guardiano dell'Età Divina."
+        "Completa il set d'Oro Celeste con gli Stivali: Caduta Morbida è preziosa tra le isole del Regno Celeste.",
+        "Insieme a spada e Gemme Spirituali, sblocca la prova dell'Afrit Scatenato."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -521,229 +560,23 @@
       ]
     },
     {
-      "key": "a13_research",
-      "title": "Claim a nether star",
-      "title_it": "Ottieni una stella del Nether",
-      "subtitle": "Research · Divine Age",
-      "subtitle_it": "Ricerca · Età Divina",
-      "description": [
-        "A nether star anchors beacons and channels divine-tier rituals.",
-        "This unlocks the core Divine Age mod progression line."
-      ],
-      "description_it": [
-        "Una stella del Nether alimenta i fari e canalizza i rituali di livello divino.",
-        "Sblocca il percorso principale delle mod dell'Età Divina."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a13_signature_material"
-      ],
-      "icon": "minecraft:nether_star",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Claim a nether star",
-          "title_it": "Ottieni una stella del Nether",
-          "item": "minecraft:nether_star",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "occultism:spirit_attuned_crystal",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 230
-        }
-      ]
-    },
-    {
-      "key": "a13_farm",
-      "title": "Refine prudentium essence",
-      "title_it": "Raffina essenza prudentium",
-      "subtitle": "Optional Supplies · Divine Age",
-      "subtitle_it": "Scorte Facoltative · Età Divina",
-      "description": [
-        "Stock proper Divine Age rations to sustain long outings through sacred groves and spirit altars.",
-        "Balanced meals grant stronger Nourished buffs when facing valkyrie trials and divine duels."
-      ],
-      "description_it": [
-        "Prepara provviste dell'Età Divina per sostenere lunghe uscite tra boschi sacri e altari spirituali.",
-        "Pasti variati potenziano i bonus di Nourished contro prove delle valchirie e duelli divini."
-      ],
-      "category": "Farming",
-      "mandatory": false,
-      "depends_on": [
-        "a13_hoe"
-      ],
-      "icon": "mysticalagriculture:prudentium_essence",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Refine prudentium essence",
-          "title_it": "Raffina essenza prudentium",
-          "item": "mysticalagriculture:prudentium_essence",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "mysticalagriculture:tertium_essence",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 150
-        }
-      ]
-    },
-    {
-      "key": "a13_storage",
-      "title": "Bind a spirit storage hub",
-      "title_it": "Vincola un archivio spirituale",
-      "subtitle": "Optional Logistics · Divine Age",
-      "subtitle_it": "Logistica Facoltativa · Età Divina",
-      "description": [
-        "Upgrade your workshop logistics with Divine Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across sacred groves and spirit altars."
-      ],
-      "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Divina.",
-        "Un archivio ordinato mantiene fluide le risorse tra boschi sacri e altari spirituali."
-      ],
-      "category": "Storage",
-      "mandatory": false,
-      "depends_on": [
-        "a13_axe"
-      ],
-      "icon": "occultism:storage_controller",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Bind a spirit storage hub",
-          "title_it": "Vincola un archivio spirituale",
-          "item": "occultism:storage_controller",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "occultism:iesnium_ingot",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 150
-        }
-      ]
-    },
-    {
-      "key": "a13_automation",
-      "title": "Craft an infusion crystal",
-      "title_it": "Crea un cristallo d'infusione",
-      "subtitle": "Optional Automation · Divine Age",
-      "subtitle_it": "Automazione Facoltativa · Età Divina",
-      "description": [
-        "Set up repeatable Divine Age production to cut manual grinding.",
-        "Automating celestial gold workflows pays off across sacred groves and spirit altars."
-      ],
-      "description_it": [
-        "Imposta produzione ripetibile nell'Età Divina per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati all'oro celeste ripaga subito tra boschi sacri e altari spirituali."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a13_research"
-      ],
-      "icon": "mysticalagriculture:infusion_crystal",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Craft an infusion crystal",
-          "title_it": "Crea un cristallo d'infusione",
-          "item": "mysticalagriculture:infusion_crystal",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "mysticalagriculture:imperium_essence",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 225
-        }
-      ]
-    },
-    {
-      "key": "a13_frontier",
-      "title": "Enter The Celestial Realm",
-      "title_it": "Esplora il Regno Celeste",
-      "subtitle": "Dimension · Divine Age",
-      "subtitle_it": "Dimensione · Età Divina",
-      "description": [
-        "Cross into The Celestial Realm once your gear is ready for valkyrie trials and divine duels.",
-        "Scout resources and landmarks unique to this Divine Age dimension."
-      ],
-      "description_it": [
-        "Attraversa il portale verso il Regno Celeste quando sei pronto contro prove delle valchirie e duelli divini.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età Divina."
-      ],
-      "category": "Exploration",
-      "mandatory": false,
-      "depends_on": [
-        "a13_sword",
-        "a13_research"
-      ],
-      "icon": "minecraft:beacon",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to The Celestial Realm",
-          "title_it": "Raggiungi il Regno Celeste",
-          "dimension": "oalgocraft:age13"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:enchanted_golden_apple",
-          "count": 1
-        },
-        {
-          "type": "xp",
-          "amount": 310
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
       "key": "a13_step_inferium",
       "title": "Grow inferium essence",
       "title_it": "Coltiva essenza di inferium",
-      "subtitle": "Step 1/5 · Divine Age",
-      "subtitle_it": "Passo 1/5 · Età Divina",
+      "subtitle": "Mystical Agriculture 1/2 · Divine Age",
+      "subtitle_it": "Agricoltura Mistica 1/2 · Età Divina",
       "description": [
-        "Harvest Inferium Essence from ore or mystical crops to begin resource agriculture.",
-        "Combine essences with an Infusion Crystal to climb through higher seed tiers."
+        "Mine Inferium Ore underground or plant Inferium Seeds to gather 32 Inferium Essence.",
+        "This base essence feeds every seed tier, essence farmland, and infusion upgrade."
       ],
       "description_it": [
-        "Raccogli Essenza di Inferium da minerali o colture mistiche per avviare le coltivazioni.",
-        "Combinala con un Cristallo d'Infusione per salire ai gradi successivi."
+        "Estrai minerale di Inferium sottoterra o coltiva semi di Inferium per raccogliere 32 essenze.",
+        "È l'essenza base che alimenta tutti i gradi superiori di semi, terreni e cristalli d'infusione."
       ],
-      "category": "Research",
+      "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a13_research"
+        "a13_start"
       ],
       "icon": "mysticalagriculture:inferium_essence",
       "tasks": [
@@ -766,17 +599,17 @@
       "key": "a13_step_prosperity",
       "title": "Harvest prosperity shards",
       "title_it": "Raccogli frammenti di prosperità",
-      "subtitle": "Step 2/5 · Divine Age",
-      "subtitle_it": "Passo 2/5 · Età Divina",
+      "subtitle": "Mystical Agriculture 2/2 · Divine Age",
+      "subtitle_it": "Agricoltura Mistica 2/2 · Età Divina",
       "description": [
-        "Prosperity Shards craft seed bases and infusion pedestals for Mystical Agriculture.",
-        "Fortune pickaxes dramatically increase yields from surface and deepslate veins."
+        "Mine Prosperity Ore across stone and deepslate layers — Fortune significantly boosts shard drops.",
+        "Prosperity Shards craft seed bases, Infusion Crystals, and Mystical Agriculture pedestals."
       ],
       "description_it": [
-        "I Frammenti di Prosperità creano basi per semi e piedistalli di Mystical Agriculture.",
-        "Un piccone con Fortuna aumenta molto la resa delle vene."
+        "Estrai minerale di Prosperità negli strati di pietra e ardesia profonda: Fortuna aumenta molto i frammenti.",
+        "Servono per basi dei semi, Cristalli d'Infusione e piedistalli di Mystical Agriculture."
       ],
-      "category": "Research",
+      "category": "Mining",
       "mandatory": true,
       "depends_on": [
         "a13_step_inferium"
@@ -804,23 +637,105 @@
       ]
     },
     {
+      "key": "a13_automation",
+      "title": "Craft an infusion crystal",
+      "title_it": "Crea un cristallo d'infusione",
+      "subtitle": "Optional Mystical · Divine Age",
+      "subtitle_it": "Agricoltura Opzionale · Età Divina",
+      "description": [
+        "Combine 4 Inferium Essence, 4 Prosperity Shards, and 1 Diamond to craft an Infusion Crystal.",
+        "Keep it for manual essence compression until you upgrade to a reusable Master Infusion Crystal."
+      ],
+      "description_it": [
+        "Combina 4 Essenze di Inferium, 4 Frammenti di Prosperità e 1 Diamante per creare un Cristallo d'Infusione.",
+        "Usalo per comprimere le essenze fino a ottenere un Cristallo Maestro riutilizzabile."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a13_step_prosperity"
+      ],
+      "icon": "mysticalagriculture:infusion_crystal",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an infusion crystal",
+          "title_it": "Crea un cristallo d'infusione",
+          "item": "mysticalagriculture:infusion_crystal",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:imperium_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ]
+    },
+    {
+      "key": "a13_farm",
+      "title": "Refine prudentium essence",
+      "title_it": "Raffina essenza prudentium",
+      "subtitle": "Optional Mystical · Divine Age",
+      "subtitle_it": "Agricoltura Opzionale · Età Divina",
+      "description": [
+        "Surround your Infusion Crystal with 4 Inferium Essence to craft Prudentium Essence (or nucleosynthesize it).",
+        "Higher essence tiers let you grow rare metals, Nether materials, and endgame reagents on demand."
+      ],
+      "description_it": [
+        "Circonda il Cristallo d'Infusione con 4 Essenze di Inferium per ottenere Essenza Prudentium (o usa la nucleosintesi).",
+        "Salire di grado permette di coltivare metalli rari, materiali del Nether e reagenti avanzati su richiesta."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a13_automation"
+      ],
+      "icon": "mysticalagriculture:prudentium_essence",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Refine prudentium essence",
+          "title_it": "Raffina essenza prudentium",
+          "item": "mysticalagriculture:prudentium_essence",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:tertium_essence",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
       "key": "a13_step_sacrificial_bowl",
       "title": "Prepare a sacrificial bowl",
       "title_it": "Prepara una ciotola sacrificale",
-      "subtitle": "Step 3/5 · Divine Age",
-      "subtitle_it": "Passo 3/5 · Età Divina",
+      "subtitle": "Occultism 1/2 · Divine Age",
+      "subtitle_it": "Occultism 1/2 · Età Divina",
       "description": [
-        "Arrange Sacrificial Bowls around a chalk pentacle to perform Occultism rituals.",
-        "Pair them with a Golden Sacrificial Bowl at the center to summon helpful spirits."
+        "Grow Demon's Dream Fruit from grass seeds, drop one, and ignite it to light harmless Spiritfire.",
+        "Toss Andesite in for Otherstone, then craft Sacrificial Bowls around a Golden Sacrificial Bowl for rituals."
       ],
       "description_it": [
-        "Disponi le Ciotole Sacrificali attorno a un pentacolo di gesso per i rituali Occultism.",
-        "Abbinale a una Ciotola Dorata al centro per evocare spiriti alleati."
+        "Coltiva Demon's Dream Fruit dai semi dell'erba, gettane uno a terra e accendilo per creare lo Spiritfire.",
+        "Trasforma l'Andesite in Otherstone per forgiare le Ciotole Sacrificali attorno alla Ciotola Dorata dei rituali."
       ],
-      "category": "Research",
+      "category": "Magic",
       "mandatory": true,
       "depends_on": [
-        "a13_step_prosperity"
+        "a13_start"
       ],
       "icon": "occultism:sacrificial_bowl",
       "tasks": [
@@ -848,17 +763,17 @@
       "key": "a13_step_spirit_gem",
       "title": "Attune a spirit gem",
       "title_it": "Sintonizza una gemma spirituale",
-      "subtitle": "Step 4/5 · Divine Age",
-      "subtitle_it": "Passo 4/5 · Età Divina",
+      "subtitle": "Occultism 2/2 · Divine Age",
+      "subtitle_it": "Occultism 2/2 · Età Divina",
       "description": [
-        "Toss diamonds into Spiritfire to attune gems for dimensional storage and foliots.",
-        "Spiritfire burns safely on Demon's Dream fruit without destroying your items."
+        "Drop 2 Diamonds into Spiritfire to create Spirit Attuned Gems without destroying your items.",
+        "Ars Ocultas also offers an Enchanting Apparatus recipe using Source Gems and essences."
       ],
       "description_it": [
-        "Getta diamanti nello Spiritfire per sintonizzare gemme destinate a spiriti e archivi.",
-        "Lo Spiritfire arde sul frutto Demon's Dream senza distruggere gli oggetti."
+        "Getta 2 Diamanti nello Spiritfire per ottenere Gemme Sintonizzate con gli Spiriti senza distruggere gli oggetti.",
+        "In alternativa, Ars Ocultas offre una ricetta all'Apparato d'Incantamento con Source Gem ed essenze."
       ],
-      "category": "Research",
+      "category": "Magic",
       "mandatory": true,
       "depends_on": [
         "a13_step_sacrificial_bowl"
@@ -886,23 +801,64 @@
       ]
     },
     {
+      "key": "a13_storage",
+      "title": "Bind a spirit storage hub",
+      "title_it": "Vincola un archivio spirituale",
+      "subtitle": "Optional Logistics · Divine Age",
+      "subtitle_it": "Logistica Opzionale · Età Divina",
+      "description": [
+        "Combine a Dimensional Matrix with a Storage Actuator Base to build Occultism's Dimensional Storage Actuator.",
+        "Pair it with Storage Stabilizers and a Storage Remote for cross-dimension wireless access."
+      ],
+      "description_it": [
+        "Unisci una Matrice Dimensionale alla Base dell'Attuatore per creare l'archivio dimensionale di Occultism.",
+        "Abbinalo a Stabilizzatori e a un Telecomando d'Archivio per accedere ai tuoi oggetti da qualsiasi dimensione."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a13_step_spirit_gem"
+      ],
+      "icon": "occultism:storage_controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Bind a spirit storage hub",
+          "title_it": "Vincola un archivio spirituale",
+          "item": "occultism:storage_controller",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "occultism:iesnium_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
       "key": "a13_step_celestial_gold",
       "title": "Attune to the Celestial Realm",
       "title_it": "Sintonizzati col Regno Celeste",
-      "subtitle": "Step 5/5 · Divine Age",
-      "subtitle_it": "Passo 5/5 · Età Divina",
+      "subtitle": "Portal Sigil · Divine Age",
+      "subtitle_it": "Sigillo del Portale · Età Divina",
       "description": [
-        "Craft the Age 13 Attunement to stabilize your portal link to the Celestial Realm.",
-        "Carry it alongside celestial gold gear before challenging the Valkyrie Queen."
+        "Craft the Age 13 Attunement sigil from 4 Celestial Gold Ingots, 4 Glowstone Dust, and 1 Nether Star.",
+        "Right-click it to travel between the Overworld and The Celestial Realm; keep it on your hotbar as a fast escape."
       ],
       "description_it": [
-        "Forgia la Sintonizzazione dell'Età 13 per stabilizzare il portale verso il Regno Celeste.",
-        "Portala con il tuo equipaggiamento d'oro celeste prima di sfidare la Regina Valchiria."
+        "Forgia il sigillo dell'Età 13 con 4 lingotti d'Oro Celeste, 4 Polvere di Luminite e 1 Stella del Nether.",
+        "Usalo col tasto destro per viaggiare tra l'Overworld e il Regno Celeste; tienilo nella barra rapida per rientrare subito."
       ],
-      "category": "Research",
+      "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
-        "a13_step_spirit_gem"
+        "a13_signature_material"
       ],
       "icon": "oalgocraft:attunement_age13",
       "tasks": [
@@ -927,34 +883,77 @@
       ]
     },
     {
+      "key": "a13_frontier",
+      "title": "Enter The Celestial Realm",
+      "title_it": "Esplora il Regno Celeste",
+      "subtitle": "Dimension · Divine Age",
+      "subtitle_it": "Dimensione · Età Divina",
+      "description": [
+        "Activate your Age 13 Attunement sigil to visit the sunlit sky islands of The Celestial Realm.",
+        "Watch for void gaps and patrolling breezes or blazes while mining extra celestial gold veins and glowstone."
+      ],
+      "description_it": [
+        "Attiva il sigillo dell'Età 13 per visitare le isole sospese del Regno Celeste.",
+        "Fai attenzione ai vuoti tra le isole e a breeze o blaze mentre raccogli vene di oro celeste e luminite."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a13_step_celestial_gold",
+        "a13_sword"
+      ],
+      "icon": "minecraft:beacon",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to The Celestial Realm",
+          "title_it": "Raggiungi il Regno Celeste",
+          "dimension": "oalgocraft:age13"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 310
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a13_age_boss",
-      "title": "Defeat the Valkyrie Queen",
-      "title_it": "Sconfiggi la Regina Valchiria",
+      "title": "Banish the Unbound Afrit",
+      "title_it": "Sconfiggi l'Afrit Scatenato",
       "subtitle": "Age Boss · Divine Age",
       "subtitle_it": "Boss dell'Età · Età Divina",
       "description": [
-        "The Divine Age concludes with a trial of strength against the Valkyrie Queen.",
-        "Bring your full armor set, weapon, and healing supplies.",
-        "Collect ten Victory Medals from Valkyries in the Aether Silver Dungeon to challenge the Queen."
+        "Build Abras' Open Conjure pentacle from the Dictionary of Spirits (orange, lime, white, and gray chalks, 8 candles, 8 skeleton skulls).",
+        "Fill the sacrificial bowls with netherrack, an iesnium ingot, flint and steel, and gunpowder, bind a Book of Binding: Afrit, and sacrifice a cow nearby.",
+        "Bring Fire Resistance and full Celestial Gold gear to banish it for Afrit Essence; for an extra challenge, seek Baal inside Macabre's Pit."
       ],
       "description_it": [
-        "L'Età Divina si chiude con una prova di forza contro la Regina Valchiria.",
-        "Porta armatura completa, arma e scorte di cura.",
-        "Raccogli dieci Medaglie della Vittoria dalle Valchirie nel Dungeon d'Argento dell'Aether per sfidare la Regina."
+        "Traccia il pentacolo Apertura di Abras dal Dizionario degli Spiriti (gessi arancione, lime, bianco e grigio, 8 candele, 8 teschi di scheletro).",
+        "Posa netherrack, un lingotto di iesnium, acciarino e polvere da sparo nelle ciotole, vincola un Libro di Vincolo: Afrit e sacrifica una mucca vicino.",
+        "Porta Resistenza al Fuoco e armatura d'Oro Celeste per ottenere l'Essenza d'Afrit; per una sfida extra, cerca Baal nella Fossa di Macabre."
       ],
       "category": "Bosses",
       "mandatory": true,
       "depends_on": [
         "a13_sword",
-        "a13_boots"
+        "a13_boots",
+        "a13_step_spirit_gem"
       ],
-      "icon": "aether:victory_medal",
+      "icon": "occultism:afrit_essence",
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat the Valkyrie Queen",
-          "title_it": "Sconfiggi la Regina Valchiria",
-          "entity": "aether:valkyrie_queen",
+          "title": "Banish the Unbound Afrit",
+          "title_it": "Sconfiggi l'Afrit Scatenato",
+          "entity": "occultism:afrit_unbound",
           "count": 1
         }
       ],
@@ -975,20 +974,20 @@
       "key": "a13_frontier_extra_macabre_limbo",
       "title": "Chart Limbo",
       "title_it": "Esplora il Limbo",
-      "subtitle": "Dimension · Divine Age",
-      "subtitle_it": "Dimensione · Età Divina",
+      "subtitle": "Optional Dimension · Divine Age",
+      "subtitle_it": "Dimensione Opzionale · Età Divina",
       "description": [
-        "Chart a safe landing or portal route to Limbo.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Cross into Macabre's Limbo once armed with full Celestial Gold gear and reliable return scrolls.",
+        "Expect hostile Blood Moon skies and harvest Abhorrent Blocks carefully while watching every shadow."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso il Limbo.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Entra nel Limbo di Macabre quando hai armatura completa d'Oro Celeste e pergamene di rientro sicure.",
+        "Preparati a cieli di Luna di Sangue ostili e raccogli i Blocchi Ripugnanti tenendo d'occhio ogni ombra."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a13_research"
+        "a13_sword"
       ],
       "icon": "macabre:abhorrent_block",
       "tasks": [
@@ -1016,20 +1015,20 @@
       "key": "a13_frontier_extra_macabre_the_pit",
       "title": "Chart the Pit",
       "title_it": "Esplora la Fossa",
-      "subtitle": "Dimension · Divine Age",
-      "subtitle_it": "Dimensione · Età Divina",
+      "subtitle": "Optional Dimension · Divine Age",
+      "subtitle_it": "Dimensione Opzionale · Età Divina",
       "description": [
-        "Chart a safe landing or portal route to the Pit.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Craft a Sacrificial Dirk (gold nugget, nether wart blocks, netherite ingot, blaze rod) and use it 4 times at full health, then eat Crystallized Blood to enter The Pit.",
+        "Bring a Fortune pickaxe for Abhorrent Ore, strong healing, and a recall plan — Baal and Macabre's horrors wait below."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso la Fossa.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Crea un Pugnale Sacrificale (pepita d'oro, blocchi di verruche del Nether, lingotto di netherite, verga di blaze), usalo 4 volte a vita piena e mangia Sangue Cristallizzato per entrare nella Fossa.",
+        "Porta un piccone con Fortuna per il Minerale Ripugnante, cure abbondanti e una via di fuga: sotto ti attendono Baal e gli orrori di Macabre."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a13_research"
+        "a13_sword"
       ],
       "icon": "macabre:abhorrent_ore",
       "tasks": [
@@ -1060,18 +1059,19 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Celestial gold binds divine relics, sacred aura, and spirit craft.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Divine Relic from 4 Celestial Gold Ingots and 1 Nether Star after clearing all 19 mandatory quests.",
+        "Present the relic (kept, not consumed) at the chapter seal to unlock the Dimensional Age and earn 2 class points."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Forgia la Reliquia Divina con 4 lingotti d'Oro Celeste e 1 Stella del Nether dopo aver completato le 19 missioni obbligatorie.",
+        "Mostra la reliquia (non viene consumata) al sigillo per sbloccare l'Età Dimensionale e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a13_start",
         "a13_field_kit",
+        "a13_research",
         "a13_signature_material",
         "a13_pickaxe",
         "a13_axe",
@@ -1082,7 +1082,6 @@
         "a13_chestplate",
         "a13_leggings",
         "a13_boots",
-        "a13_research",
         "a13_step_inferium",
         "a13_step_prosperity",
         "a13_step_sacrificial_bowl",

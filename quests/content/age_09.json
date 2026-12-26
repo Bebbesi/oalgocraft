@@ -3,8 +3,8 @@
   "key": "electrical",
   "chapter_title": "Electrical Age",
   "chapter_title_it": "Età Elettrica",
-  "chapter_subtitle": "Voltaic alloy carries electricity into storage grids and power nodes.",
-  "chapter_subtitle_it": "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
+  "chapter_subtitle": "Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech lines, and digital storage.",
+  "chapter_subtitle_it": "La lega voltaica alimenta reti Powah, fonderie EnderIO, linee Oritech e archivi digitali.",
   "icon": "oalgocraft:voltaic_alloy_ingot",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Electrical Age",
       "subtitle_it": "Inizio Capitolo · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage grids and power nodes.",
-        "Mark the Electrical Age as your active frontier to unlock its quests."
+        "Harness Forge Energy (FE) with Powah, EnderIO, Oritech, and Refined Storage networks.",
+        "Confirm the chapter to claim the Electrical Age guidebook and start building your power grid."
       ],
       "description_it": [
-        "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
-        "Conferma l'Età Elettrica come frontiera attiva per sbloccare le missioni."
+        "Sfrutta l'energia FE con reti Powah, EnderIO, Oritech e Refined Storage.",
+        "Conferma il capitolo per ricevere la guida dell'Età Elettrica e avviare la rete energetica."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,43 +52,43 @@
       "shape": "hexagon"
     },
     {
-      "key": "a09_field_kit",
-      "title": "Bundle insulated cables",
-      "title_it": "Prepara cavi isolati",
-      "subtitle": "Field Prep · Electrical Age",
-      "subtitle_it": "Preparazione · Età Elettrica",
+      "key": "a09_step_redstone_block",
+      "title": "Stockpile redstone",
+      "title_it": "Accumula pietrarossa",
+      "subtitle": "Step 1/5 · Electrical Age",
+      "subtitle_it": "Passo 1/5 · Età Elettrica",
       "description": [
-        "Every expedition in the Electrical Age starts with reliable field gear.",
-        "Keep these supplies ready across high-voltage grids and digital vaults."
+        "Compact 36 redstone dust into 4 Redstone Blocks (9 dust each) to kick off Electrical crafting.",
+        "Basic Capacitors, Voltaic Alloy, EnderIO alloys, and Oritech machines all burn through redstone quickly."
       ],
       "description_it": [
-        "Ogni spedizione nell'Età Elettrica inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra reti ad alta tensione e archivi digitali."
+        "Compatta 36 polveri di pietrarossa in 4 Blocchi di Pietrarossa (9 ciascuno) per avviare la produzione.",
+        "Condensatori base, Lega Voltaica, leghe EnderIO e macchine Oritech consumano molta pietrarossa."
       ],
-      "category": "Survival",
+      "category": "Mining",
       "mandatory": true,
       "depends_on": [
         "a09_start"
       ],
-      "icon": "powah:energy_cable_basic",
+      "icon": "minecraft:redstone_block",
       "tasks": [
         {
           "type": "item",
-          "title": "Bundle insulated cables",
-          "title_it": "Prepara cavi isolati",
-          "item": "powah:energy_cable_basic",
-          "count": 8
+          "title": "Craft 4 Redstone Blocks",
+          "title_it": "Crea 4 Blocchi di Pietrarossa",
+          "item": "minecraft:redstone_block",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "powah:steel_energized",
-          "count": 4
+          "item": "powah:crystal_blazing",
+          "count": 2
         },
         {
           "type": "xp",
-          "amount": 110
+          "amount": 130
         }
       ]
     },
@@ -99,24 +99,24 @@
       "subtitle": "Key Material · Electrical Age",
       "subtitle_it": "Materiale Chiave · Età Elettrica",
       "description": [
-        "Voltaic alloy is the defining material of the Electrical Age.",
-        "Stockpile voltaic alloy to outfit your workshops across high-voltage grids and digital vaults."
+        "Craft 4 Voltaic Alloy ingots from 4 copper ingots, 2 gold ingots, and 1 redstone dust per recipe.",
+        "Voltaic Alloy unlocks your Electrical tools, armor, age relic, and The Voltaic Wastes sigil."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Elettrica: la lega voltaica.",
-        "Accumula la lega voltaica per equipaggiare le officine tra reti ad alta tensione e archivi digitali."
+        "Forgia 4 lingotti di Lega Voltaica con 4 lingotti di rame, 2 d'oro e 1 polvere di pietrarossa per ricetta.",
+        "La Lega Voltaica sblocca strumenti, armatura, la reliquia dell'Età e il sigillo delle Lande Voltaiche."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a09_field_kit"
+        "a09_step_redstone_block"
       ],
       "icon": "oalgocraft:voltaic_alloy_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x voltaic alloy",
-          "title_it": "Raccogli 4 lingotti di lega voltaica",
+          "title": "Craft 4x Voltaic Alloy",
+          "title_it": "Crea 4 lingotti di Lega Voltaica",
           "item": "oalgocraft:voltaic_alloy_ingot",
           "count": 4
         }
@@ -134,18 +134,259 @@
       ]
     },
     {
+      "key": "a09_step_furnator",
+      "title": "Burn fuel for power",
+      "title_it": "Brucia combustibile per energia",
+      "subtitle": "Step 2/5 · Electrical Age",
+      "subtitle_it": "Passo 2/5 · Età Elettrica",
+      "description": [
+        "Craft Dielectric Paste (coal, clay balls, and lava bucket or blaze powder), Dielectric Casing, and Basic Capacitors to build a Starter Furnator.",
+        "Upgrade it with 5 iron ingots, 2 Basic Capacitors, and 1 Dielectric Casing into a Basic Furnator for steady coal-fired FE."
+      ],
+      "description_it": [
+        "Prepara Pasta Dielettrica (carbone, argilla e secchio di lava o polvere di blaze), Involucro Dielettrico e Condensatori Base per il Furnator base iniziale.",
+        "Potenzialo con 5 lingotti di ferro, 2 Condensatori Base e 1 Involucro Dielettrico in un Furnator Basic alimentato a carbone."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a09_step_redstone_block"
+      ],
+      "icon": "powah:furnator_basic",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Basic Furnator",
+          "title_it": "Crea un Furnator Basic",
+          "item": "powah:furnator_basic",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:crystal_blazing",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a09_step_energy_cell",
+      "title": "Store energy",
+      "title_it": "Accumula energia",
+      "subtitle": "Step 3/5 · Electrical Age",
+      "subtitle_it": "Passo 3/5 · Età Elettrica",
+      "description": [
+        "Build a Basic Energy Cell from 4 iron ingots, 4 Basic Capacitors, and 1 Dielectric Casing (or by upgrading two starter cells).",
+        "Place it between your Furnator and machines to buffer FE spikes and keep smelters running smoothly."
+      ],
+      "description_it": [
+        "Costruisci una Cella Energetica Basic con 4 lingotti di ferro, 4 Condensatori Base e 1 Involucro Dielettrico (o potenziando due celle iniziali).",
+        "Collegala tra il Furnator e i macchinari per assorbire i picchi di consumo FE."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a09_step_furnator"
+      ],
+      "icon": "powah:energy_cell_basic",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Basic Energy Cell",
+          "title_it": "Crea una Cella Energetica Basic",
+          "item": "powah:energy_cell_basic",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a09_field_kit",
+      "title": "Bundle insulated cables",
+      "title_it": "Prepara cavi isolati",
+      "subtitle": "Grid Wiring · Electrical Age",
+      "subtitle_it": "Cablaggio · Età Elettrica",
+      "description": [
+        "Craft 12 Basic Energy Cables from 6 horizontal Dielectric Rods, 2 iron ingots, and 1 Basic Capacitor.",
+        "Run them from your Furnator into energy cells, Alloy Smelters, and Refined Storage blocks."
+      ],
+      "description_it": [
+        "Crea 12 Cavi Energetici Basic con 6 Aste Dielettriche orizzontali, 2 lingotti di ferro e 1 Condensatore Base.",
+        "Usali per collegare il Furnator a celle energetiche, fonderie per leghe e blocchi Refined Storage."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a09_step_furnator"
+      ],
+      "icon": "powah:energy_cable_basic",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 8 Basic Energy Cables",
+          "title_it": "Crea 8 Cavi Energetici Basic",
+          "item": "powah:energy_cable_basic",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:steel_energized",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
+    },
+    {
+      "key": "a09_research",
+      "title": "Alloy energetic metal",
+      "title_it": "Forgia lega energetica",
+      "subtitle": "Research · Electrical Age",
+      "subtitle_it": "Ricerca · Età Elettrica",
+      "description": [
+        "Craft an EnderIO Alloy Smelter with iron gears, furnaces, obsidian, and a Void Chassis (iron plus Grains of Infinity from igniting bedrock).",
+        "Power it with FE to smelt iron and copper into Conductive Alloy, then blend Conductive Alloy, gold, and redstone into 4 Energetic Alloy ingots."
+      ],
+      "description_it": [
+        "Costruisci una Fonderia per Leghe EnderIO con ingranaggi di ferro, fornaci, ossidiana e un Telaio del Vuoto (ferro più Grani dell'Infinito incendiando la bedrock).",
+        "Alimentala a FE per fondere ferro e rame in Lega Conduttiva, poi combina quest'ultima con oro e pietrarossa per ottenere 4 lingotti di Lega Energetica."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a09_step_energy_cell"
+      ],
+      "icon": "enderio:energetic_alloy_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Smelt 4 Energetic Alloy ingots",
+          "title_it": "Fondi 4 lingotti di Lega Energetica",
+          "item": "enderio:energetic_alloy_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "enderio:basic_capacitor",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ]
+    },
+    {
+      "key": "a09_step_rs_controller",
+      "title": "Wire a storage network",
+      "title_it": "Cabla una rete di archiviazione",
+      "subtitle": "Step 4/5 · Electrical Age",
+      "subtitle_it": "Passo 4/5 · Età Elettrica",
+      "description": [
+        "Blend 3 iron ingots and 1 quartz for Quartz Enriched Iron, smelt quartz into Silicon, and wrap andesite in 8 Quartz Enriched Iron for a Machine Casing.",
+        "Combine 4 Quartz Enriched Iron, 3 Silicon, 1 Machine Casing, and 1 Advanced Processor into a Controller, then power it from your Energy Cell."
+      ],
+      "description_it": [
+        "Crea Ferro Arricchito al Quarzo (3 ferro e 1 quarzo), fondi quarzo in Silicio e circonda l'andesite con 8 pezzi per l'Involucro Macchina.",
+        "Unisci 4 Ferro Arricchito al Quarzo, 3 Silicio, 1 Involucro Macchina e 1 Processore Avanzato per il Controller, poi alimentalo dalla Cella Energetica."
+      ],
+      "category": "Storage",
+      "mandatory": true,
+      "depends_on": [
+        "a09_step_energy_cell"
+      ],
+      "icon": "refinedstorage:controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Refined Storage Controller",
+          "title_it": "Crea un Controller Refined Storage",
+          "item": "refinedstorage:controller",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:crystal_blazing",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a09_step_solar",
+      "title": "Catch the sun",
+      "title_it": "Cattura il sole",
+      "subtitle": "Step 5/5 · Electrical Age",
+      "subtitle_it": "Passo 5/5 · Età Elettrica",
+      "description": [
+        "Combine 3 Starter Solar Panels, 2 Basic Capacitors, 1 Dielectric Casing, and 3 iron ingots into a Basic Solar Panel.",
+        "Mount it under open sky beside your Energy Cell for quiet, fuel-free daytime FE."
+      ],
+      "description_it": [
+        "Unisci 3 Pannelli Solari iniziali, 2 Condensatori Base, 1 Involucro Dielettrico e 3 lingotti di ferro per un Pannello Solare Basic.",
+        "Posizionalo a cielo aperto vicino alla Cella Energetica per ottenere energia diurna gratuita senza combustibile."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a09_step_energy_cell"
+      ],
+      "icon": "powah:solar_panel_basic",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Basic Solar Panel",
+          "title_it": "Crea un Pannello Solare Basic",
+          "item": "powah:solar_panel_basic",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:steel_energized",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 133
+        }
+      ]
+    },
+    {
       "key": "a09_pickaxe",
       "title": "Voltaic Alloy Pickaxe",
       "title_it": "Piccone in Lega Voltaica",
       "subtitle": "Tools · Electrical Age",
       "subtitle_it": "Utensili · Età Elettrica",
       "description": [
-        "Forge the Voltaic Alloy pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for high-voltage grids and digital vaults."
+        "Shape 3 Voltaic Alloy ingots and 2 sticks at a crafting table to forge this pickaxe.",
+        "Use it to gather redstone, quartz, osmium prep, and Undergarden ore swiftly."
       ],
       "description_it": [
-        "Forgia il Piccone in Lega Voltaica per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per reti ad alta tensione e archivi digitali."
+        "Forgia il piccone con 3 lingotti di Lega Voltaica e 2 bastoni al tavolo da lavoro.",
+        "Usalo per scavare rapidamente pietrarossa, quarzo e minerali dell'Undergarden."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -180,12 +421,12 @@
       "subtitle": "Tools · Electrical Age",
       "subtitle_it": "Utensili · Età Elettrica",
       "description": [
-        "The Voltaic Alloy axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Voltaic Alloy armor line and storage upgrades."
+        "Craft with 3 Voltaic Alloy ingots and 2 sticks for fast timber clearing and heavy melee hits.",
+        "The reward includes Adamant ingots to give you a head start in Oritech."
       ],
       "description_it": [
-        "L'Ascia in Lega Voltaica abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura in Lega Voltaica e il potenziamento dei depositi."
+        "Forgia l'ascia con 3 lingotti di Lega Voltaica e 2 bastoni per tagliare legno e colpire duro.",
+        "La ricompensa include lingotti di Adamantite per iniziare subito anche con Oritech."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -220,12 +461,12 @@
       "subtitle": "Tools · Electrical Age",
       "subtitle_it": "Utensili · Età Elettrica",
       "description": [
-        "Use the Voltaic Alloy shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around high-voltage grids and digital vaults."
+        "Craft with 1 Voltaic Alloy ingot and 2 sticks to dig sand, gravel, and clay for Dielectric Paste.",
+        "Fast excavation makes leveling space for generator rooms effortless."
       ],
       "description_it": [
-        "Usa la Pala in Lega Voltaica per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra reti ad alta tensione e archivi digitali."
+        "Forgia la pala con 1 lingotto di Lega Voltaica e 2 bastoni per raccogliere sabbia, ghiaia e argilla per la Pasta Dielettrica.",
+        "Scavare in fretta facilita preparare gli spazi per generatori e laboratori."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -260,12 +501,12 @@
       "subtitle": "Farming · Electrical Age",
       "subtitle_it": "Agricoltura · Età Elettrica",
       "description": [
-        "Till productive farmland and clear leaves with the Voltaic Alloy hoe.",
-        "Steady harvests keep your Electrical Age food reserves varied and healthy."
+        "Craft with 2 Voltaic Alloy ingots and 2 sticks to tend large carrot and crop fields quickly.",
+        "Opens the optional Golden Carrot supply quest for long boss runs."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa in Lega Voltaica.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Elettrica."
+        "Forgia la zappa con 2 lingotti di Lega Voltaica e 2 bastoni per gestire campi estesi di carote e colture.",
+        "Sblocca la missione facoltativa delle Carote d'Oro per le lunghe spedizioni."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -300,12 +541,12 @@
       "subtitle": "Combat · Electrical Age",
       "subtitle_it": "Combattimento · Età Elettrica",
       "description": [
-        "A sharp Voltaic Alloy blade is essential before facing undergarden guardians and voltaic storms.",
-        "Pair it with Voltaic Alloy armor and potions before challenging the Age guardian."
+        "Craft with 2 Voltaic Alloy ingots and 1 stick for strong damage inside the Undergarden Catacombs.",
+        "Pair this blade with your full Voltaic armor before hunting the Forgotten Guardian."
       ],
       "description_it": [
-        "Una lama in Lega Voltaica affilata è indispensabile contro guardiani dell'Undergarden e tempeste voltaiche.",
-        "Abbinala all'armatura in Lega Voltaica e alle provviste prima del guardiano dell'Età."
+        "Forgia la spada con 2 lingotti di Lega Voltaica e 1 bastone per affrontare le Catacombe dell'Undergarden.",
+        "Abbinala all'armatura completa prima di sfidare il Guardiano Dimenticato."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -340,12 +581,12 @@
       "subtitle": "Optional Weapon · Electrical Age",
       "subtitle_it": "Arma Facoltativa · Età Elettrica",
       "description": [
-        "The Voltaic Alloy spear trades sweeping cuts for safer reach against undergarden guardians and voltaic storms.",
-        "Use its extended range to control chokepoints across high-voltage grids and digital vaults."
+        "Craft diagonally with 1 Voltaic Alloy ingot and 2 sticks for extra melee reach.",
+        "Ideal for keeping Catacombs defenders at bay while lining up safe thrusts."
       ],
       "description_it": [
-        "La Lancia in Lega Voltaica offre portata superiore per tenere a distanza guardiani dell'Undergarden e tempeste voltaiche.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra reti ad alta tensione e archivi digitali."
+        "Forgia in diagonale con 1 lingotto di Lega Voltaica e 2 bastoni per una portata maggiore.",
+        "Perfetta per tenere a distanza i nemici nei corridoi delle Catacombe."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -375,12 +616,12 @@
       "subtitle": "Armor 1/4 · Electrical Age",
       "subtitle_it": "Armatura 1/4 · Età Elettrica",
       "description": [
-        "Start the Voltaic Alloy armor set by shielding your head against undergarden guardians and voltaic storms.",
-        "Completing all four Voltaic Alloy pieces prepares you for the chapter trial."
+        "Craft with 5 Voltaic Alloy ingots to begin your tier-9 defensive set.",
+        "Complete all four pieces to unlock the Forgotten Guardian encounter."
       ],
       "description_it": [
-        "Inizia il set d'armatura in Lega Voltaica proteggendo la testa contro guardiani dell'Undergarden e tempeste voltaiche.",
-        "Completare tutti e quattro i pezzi in Lega Voltaica prepara alla prova del capitolo."
+        "Forgia con 5 lingotti di Lega Voltaica per iniziare il set difensivo di nono grado.",
+        "Completa tutti e quattro i pezzi per sbloccare la sfida al Guardiano Dimenticato."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -410,12 +651,12 @@
       "subtitle": "Armor 2/4 · Electrical Age",
       "subtitle_it": "Armatura 2/4 · Età Elettrica",
       "description": [
-        "The Voltaic Alloy chestplate supplies the core defense of your Electrical Age kit.",
-        "Consider enchanting it before pushing deep into high-voltage grids and digital vaults."
+        "Craft with 8 Voltaic Alloy ingots for the main protection of your Electrical kit.",
+        "Enchanting it with Protection helps blunt heavy strikes in the Undergarden."
       ],
       "description_it": [
-        "La Corazza in Lega Voltaica fornisce la difesa principale del tuo kit dell'Età Elettrica.",
-        "Valuta di incantarla prima di spingerti a fondo tra reti ad alta tensione e archivi digitali."
+        "Forgia con 8 lingotti di Lega Voltaica la protezione principale del kit elettrico.",
+        "Incantarla con Protezione riduce sensibilmente i colpi pesanti nell'Undergarden."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -450,12 +691,12 @@
       "subtitle": "Armor 3/4 · Electrical Age",
       "subtitle_it": "Armatura 3/4 · Età Elettrica",
       "description": [
-        "Reinforce your stance with Voltaic Alloy leggings before confronting undergarden guardians and voltaic storms.",
-        "Only the Voltaic Alloy boots remain to finish the full defensive set."
+        "Craft with 7 Voltaic Alloy ingots to reinforce your armor rating.",
+        "Only the boots remain before stepping into the Catacombs boss fight."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali in Lega Voltaica prima di affrontare guardiani dell'Undergarden e tempeste voltaiche.",
-        "Mancano solo gli Stivali in Lega Voltaica per completare l'intera armatura."
+        "Forgia con 7 lingotti di Lega Voltaica per consolidare la difesa.",
+        "Restano solo gli stivali prima di affrontare il boss delle Catacombe."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -485,12 +726,12 @@
       "subtitle": "Armor 4/4 · Electrical Age",
       "subtitle_it": "Armatura 4/4 · Età Elettrica",
       "description": [
-        "Complete the Voltaic Alloy armor set to stand firm against undergarden guardians and voltaic storms.",
-        "Together with your Voltaic Alloy sword, this unlocks the Electrical Age boss encounter."
+        "Craft with 4 Voltaic Alloy ingots to finish the full armor set.",
+        "Pairs with your Voltaic sword to unlock the Forgotten Guardian trial and grants 4 Energetic Alloy ingots."
       ],
       "description_it": [
-        "Completa il set d'armatura in Lega Voltaica per resistere contro guardiani dell'Undergarden e tempeste voltaiche.",
-        "Insieme alla Spada in Lega Voltaica, sblocca lo scontro col guardiano dell'Età Elettrica."
+        "Forgia con 4 lingotti di Lega Voltaica per completare l'intera armatura.",
+        "Con la spada sblocca la sfida al Guardiano Dimenticato e premia con 4 lingotti di Lega Energetica."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -519,59 +760,18 @@
       ]
     },
     {
-      "key": "a09_research",
-      "title": "Alloy energetic metal",
-      "title_it": "Forgia lega energetica",
-      "subtitle": "Research · Electrical Age",
-      "subtitle_it": "Ricerca · Età Elettrica",
-      "description": [
-        "Energetic alloy bridges early generators, cables, and high-tier machines.",
-        "This unlocks the core Electrical Age mod progression line."
-      ],
-      "description_it": [
-        "La lega energetica collega generatori, cavi e macchinari avanzati.",
-        "Sblocca il percorso principale delle mod dell'Età Elettrica."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a09_signature_material"
-      ],
-      "icon": "enderio:energetic_alloy_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Alloy energetic metal",
-          "title_it": "Forgia lega energetica",
-          "item": "enderio:energetic_alloy_ingot",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "enderio:basic_capacitor",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 170
-        }
-      ]
-    },
-    {
       "key": "a09_farm",
       "title": "Stock grid-operator meals",
       "title_it": "Razioni per tecnici elettrici",
       "subtitle": "Optional Supplies · Electrical Age",
       "subtitle_it": "Scorte Facoltative · Età Elettrica",
       "description": [
-        "Stock proper Electrical Age rations to sustain long outings through high-voltage grids and digital vaults.",
-        "Balanced meals grant stronger Nourished buffs when facing undergarden guardians and voltaic storms."
+        "Surround a carrot with 8 gold nuggets to craft high-saturation Golden Carrots.",
+        "Bring a stack to sustain regeneration during mining trips and the Catacombs raid."
       ],
       "description_it": [
-        "Prepara provviste dell'Età Elettrica per sostenere lunghe uscite tra reti ad alta tensione e archivi digitali.",
-        "Pasti variati potenziano i bonus di Nourished contro guardiani dell'Undergarden e tempeste voltaiche."
+        "Circonda una carota con 8 pepite d'oro per creare Carote d'Oro ad alta saturazione.",
+        "Portane una scorta per rigenerarti velocemente durante gli scavi e nelle Catacombe."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -582,8 +782,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Stock grid-operator meals",
-          "title_it": "Razioni per tecnici elettrici",
+          "title": "Craft 16 Golden Carrots",
+          "title_it": "Crea 16 Carote d'Oro",
           "item": "minecraft:golden_carrot",
           "count": 16
         }
@@ -607,24 +807,24 @@
       "subtitle": "Optional Logistics · Electrical Age",
       "subtitle_it": "Logistica Facoltativa · Età Elettrica",
       "description": [
-        "Upgrade your workshop logistics with Electrical Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across high-voltage grids and digital vaults."
+        "Upgrade a Refined Storage Grid with an Advanced Processor and a crafting table to make a Crafting Grid.",
+        "Connect it alongside a Disk Drive and the rewarded 4k Storage Disk on your Controller network."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Elettrica.",
-        "Un archivio ordinato mantiene fluide le risorse tra reti ad alta tensione e archivi digitali."
+        "Potenzia una Griglia Refined Storage con un Processore Avanzato e un tavolo da lavoro per creare una Griglia di Crafting.",
+        "Collegala insieme a un'unità disco e al disco da 4k in ricompensa sulla rete del Controller."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
-        "a09_axe"
+        "a09_step_rs_controller"
       ],
       "icon": "refinedstorage:crafting_grid",
       "tasks": [
         {
           "type": "item",
-          "title": "Install a crafting grid",
-          "title_it": "Installa una griglia di crafting",
+          "title": "Craft a Crafting Grid",
+          "title_it": "Crea una Griglia di Crafting",
           "item": "refinedstorage:crafting_grid",
           "count": 1
         }
@@ -648,24 +848,24 @@
       "subtitle": "Optional Automation · Electrical Age",
       "subtitle_it": "Automazione Facoltativa · Età Elettrica",
       "description": [
-        "Set up repeatable Electrical Age production to cut manual grinding.",
-        "Automating voltaic alloy workflows pays off across high-voltage grids and digital vaults."
+        "Combine a Starter Thermo Generator, Thermoelectric Plates, Dielectric Paste, iron, and Basic Capacitors into a Basic Thermo Generator.",
+        "Place it directly over a heat block such as lava, magma, or blazing crystals and supply water for nonstop FE."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età Elettrica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati alla lega voltaica ripaga subito tra reti ad alta tensione e archivi digitali."
+        "Combina un Generatore Termico iniziale, Piastre Termoelettriche, Pasta Dielettrica, ferro e Condensatori Base per il modello Basic.",
+        "Posizionalo sopra un blocco caldo come lava, magma o cristalli ardenti e riempilo d'acqua per ottenere FE continuo."
       ],
       "category": "Automation",
       "mandatory": false,
       "depends_on": [
-        "a09_research"
+        "a09_step_energy_cell"
       ],
       "icon": "powah:thermo_generator_basic",
       "tasks": [
         {
           "type": "item",
-          "title": "Start a thermo generator",
-          "title_it": "Avvia un generatore termico",
+          "title": "Craft a Basic Thermo Generator",
+          "title_it": "Crea un Generatore Termico Basic",
           "item": "powah:thermo_generator_basic",
           "count": 1
         }
@@ -683,20 +883,61 @@
       ]
     },
     {
+      "key": "a09_energy_node",
+      "title": "Build a Powah energizing orb",
+      "title_it": "Costruisci una sfera energizzante Powah",
+      "subtitle": "Optional Milestone · Electrical Age",
+      "subtitle_it": "Tappa Facoltativa · Età Elettrica",
+      "description": [
+        "Craft an Energizing Orb from glass, 1 Dielectric Casing, and 3 horizontal Dielectric Rods.",
+        "Aim a powered Energizing Rod at the orb to create Energized Steel (iron and gold), Blazing (blaze powder), Niotic (diamond), and Spirited (emerald) crystals."
+      ],
+      "description_it": [
+        "Crea una Sfera Energizzante con vetro, 1 Involucro Dielettrico e 3 Aste Dielettriche orizzontali.",
+        "Punta verso la sfera un'Asta Energizzante alimentata per produrre Acciaio Energizzato (ferro e oro) e cristalli Ardenti, Niotic e Spirited."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a09_step_energy_cell"
+      ],
+      "icon": "powah:energizing_orb",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Powah Energizing Orb",
+          "title_it": "Crea una Sfera Energizzante Powah",
+          "item": "powah:energizing_orb"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:energy_cable_basic",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ],
+      "shape": "circle"
+    },
+    {
       "key": "a09_frontier",
       "title": "Enter The Voltaic Wastes",
       "title_it": "Esplora le Lande Voltaiche",
       "subtitle": "Dimension · Electrical Age",
       "subtitle_it": "Dimensione · Età Elettrica",
       "description": [
-        "Cross into The Voltaic Wastes once your gear is ready for undergarden guardians and voltaic storms.",
-        "Scout resources and landmarks unique to this Electrical Age dimension."
+        "Craft the Age 9 Attunement sigil from 4 Voltaic Alloy ingots around 1 redstone dust to open your portal to The Voltaic Wastes.",
+        "Expect Copper Badlands and Fulgurite Crags packed with deep copper and redstone veins from Y -64 to 319."
       ],
       "description_it": [
-        "Attraversa il portale verso le Lande Voltaiche quando sei pronto contro guardiani dell'Undergarden e tempeste voltaiche.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età Elettrica."
+        "Crea il sigillo di sintonia dell'Età 9 con 4 lingotti di Lega Voltaica attorno a 1 polvere di pietrarossa per aprire il portale.",
+        "Esplora le Lande di Rame e le Rupi di Fulgurite, ricchissime di vene profonde di rame e pietrarossa da Y -64 a 319."
       ],
-      "category": "Exploration",
+      "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a09_sword",
@@ -725,261 +966,18 @@
       "shape": "diamond"
     },
     {
-      "key": "a09_step_energy_cell",
-      "title": "Store energy",
-      "title_it": "Accumula energia",
-      "subtitle": "Step 1/5 · Electrical Age",
-      "subtitle_it": "Passo 1/5 · Età Elettrica",
-      "description": [
-        "Install a Powah Energy Cell as a buffer so power spikes never stall machines.",
-        "Upgrade cells through Hardened and Blazing tiers as your factory expands."
-      ],
-      "description_it": [
-        "Installa una Cella Energetica Powah come tampone contro i picchi di consumo.",
-        "Potenziala nei livelli successivi man mano che la fabbrica cresce."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a09_research"
-      ],
-      "icon": "powah:energy_cell_basic",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Store energy",
-          "title_it": "Accumula energia",
-          "item": "powah:energy_cell_basic",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 130
-        }
-      ]
-    },
-    {
-      "key": "a09_step_furnator",
-      "title": "Burn fuel for power",
-      "title_it": "Brucia combustibile per energia",
-      "subtitle": "Step 2/5 · Electrical Age",
-      "subtitle_it": "Passo 2/5 · Età Elettrica",
-      "description": [
-        "Feed coal or charcoal into a Powah Furnator for dependable starter FE generation.",
-        "Pipe its output through basic energy cables into your cell and energizing rods."
-      ],
-      "description_it": [
-        "Alimenta un Furnator Powah con carbone per produrre energia FE costante.",
-        "Collega l'uscita con cavi energetici alla cella e alle aste energizzanti."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a09_step_energy_cell"
-      ],
-      "icon": "powah:furnator_basic",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Burn fuel for power",
-          "title_it": "Brucia combustibile per energia",
-          "item": "powah:furnator_basic",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "powah:crystal_blazing",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 130
-        }
-      ]
-    },
-    {
-      "key": "a09_step_rs_controller",
-      "title": "Wire a storage network",
-      "title_it": "Cabla una rete di archiviazione",
-      "subtitle": "Step 3/5 · Electrical Age",
-      "subtitle_it": "Passo 3/5 · Età Elettrica",
-      "description": [
-        "Power a Refined Storage Controller to unify scattered chests into one searchable grid.",
-        "Attach disk drives and crafting grids to cut crafting time dramatically."
-      ],
-      "description_it": [
-        "Alimenta un Controller Refined Storage per unire tutti i bauli in una rete unica.",
-        "Collega unità disco e griglie di crafting per velocizzare ogni lavorazione."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a09_step_furnator"
-      ],
-      "icon": "refinedstorage:controller",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Wire a storage network",
-          "title_it": "Cabla una rete di archiviazione",
-          "item": "refinedstorage:controller",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "powah:crystal_blazing",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 130
-        }
-      ]
-    },
-    {
-      "key": "a09_step_redstone_block",
-      "title": "Stockpile redstone",
-      "title_it": "Accumula pietrarossa",
-      "subtitle": "Step 4/5 · Electrical Age",
-      "subtitle_it": "Passo 4/5 · Età Elettrica",
-      "description": [
-        "Electrical circuits, cables, and capacitors consume redstone in large quantities.",
-        "Compact spare dust into blocks to feed EnderIO, Powah, and Oritech lines."
-      ],
-      "description_it": [
-        "Circuiti, cavi e condensatori elettrici consumano grandi quantità di pietrarossa.",
-        "Compatta la polvere in blocchi per alimentare le linee EnderIO, Powah e Oritech."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a09_step_rs_controller"
-      ],
-      "icon": "minecraft:redstone_block",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Stockpile redstone",
-          "title_it": "Accumula pietrarossa",
-          "item": "minecraft:redstone_block",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "powah:crystal_blazing",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 130
-        }
-      ]
-    },
-    {
-      "key": "a09_step_solar",
-      "title": "Catch the sun",
-      "title_it": "Cattura il sole",
-      "subtitle": "Step 5/5 · Electrical Age",
-      "subtitle_it": "Passo 5/5 · Età Elettrica",
-      "description": [
-        "Mount a Powah Solar Panel under open sky for maintenance-free daytime FE.",
-        "Ideal for powering remote waystations, chunk loaders, and quiet storage rooms."
-      ],
-      "description_it": [
-        "Monta un Pannello Solare Powah a cielo aperto per energia diurna senza manutenzione.",
-        "Ideale per alimentare avamposti remoti e sale di archiviazione silenziose."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a09_step_redstone_block"
-      ],
-      "icon": "powah:solar_panel_basic",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Catch the sun",
-          "title_it": "Cattura il sole",
-          "item": "powah:solar_panel_basic",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "powah:steel_energized",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 133
-        }
-      ]
-    },
-    {
-      "key": "a09_energy_node",
-      "title": "Build a Powah energizing orb",
-      "title_it": "Costruisci una sfera energizzante Powah",
-      "subtitle": "Optional Milestone · Electrical Age",
-      "subtitle_it": "Tappa Facoltativa · Età Elettrica",
-      "description": [
-        "Pair the orb with energizing rods to forge energized steel and blazing crystals.",
-        "Optional highlight showcasing a signature mechanic of the Electrical Age."
-      ],
-      "description_it": [
-        "Abbinala alle aste energizzanti per creare acciaio energizzato e cristalli ardenti.",
-        "Tappa facoltativa che introduce una meccanica chiave dell'Età Elettrica."
-      ],
-      "category": "Technology",
-      "mandatory": false,
-      "depends_on": [
-        "a09_research"
-      ],
-      "icon": "powah:energizing_orb",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Craft a Powah energizing orb",
-          "title_it": "Crea una sfera energizzante Powah",
-          "item": "powah:energizing_orb"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "powah:energy_cable_basic",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 170
-        }
-      ],
-      "shape": "circle"
-    },
-    {
       "key": "a09_age_boss",
       "title": "Defeat the Forgotten Guardian",
       "title_it": "Sconfiggi il Guardiano Dimenticato",
       "subtitle": "Age Boss · Electrical Age",
       "subtitle_it": "Boss dell'Età · Età Elettrica",
       "description": [
-        "The Electrical Age concludes with a trial of strength against the Forgotten Guardian.",
-        "Bring your full armor set, weapon, and healing supplies.",
-        "The Forgotten Guardian waits inside the Undergarden's Catacombs."
+        "Enter The Undergarden (unlocked in Age 6 with a Catalyst on a stone brick portal frame) and use an Explorer's Compass inside it to find the Catacombs.",
+        "Descend with Voltaic Alloy gear and Golden Carrots, dodge the Forgotten Guardian's heavy swing, and finish it off."
       ],
       "description_it": [
-        "L'Età Elettrica si chiude con una prova di forza contro il Guardiano Dimenticato.",
-        "Porta armatura completa, arma e scorte di cura.",
-        "Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."
+        "Entra nell'Undergarden (sbloccato nell'Età 6 usando il Catalizzatore su un portale di mattoni di pietra) e usa una Bussola dell'Esploratore per trovare le Catacombe.",
+        "Scendi con l'equipaggiamento in Lega Voltaica e le Carote d'Oro, schiva i colpi pesanti del Guardiano Dimenticato e abbattilo."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -1017,19 +1015,25 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Voltaic alloy carries electricity into storage grids and power nodes.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Electrical Age relic from 4 Voltaic Alloy ingots around 1 Redstone Block.",
+        "Present the relic (kept, not consumed) to unlock the Atomic Age and earn 2 class points."
       ],
       "description_it": [
-        "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la reliquia dell'Età Elettrica con 4 lingotti di Lega Voltaica attorno a 1 Blocco di Pietrarossa.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età Atomica e ricevere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a09_start",
-        "a09_field_kit",
+        "a09_step_redstone_block",
         "a09_signature_material",
+        "a09_step_furnator",
+        "a09_step_energy_cell",
+        "a09_field_kit",
+        "a09_research",
+        "a09_step_rs_controller",
+        "a09_step_solar",
         "a09_pickaxe",
         "a09_axe",
         "a09_shovel",
@@ -1039,12 +1043,6 @@
         "a09_chestplate",
         "a09_leggings",
         "a09_boots",
-        "a09_research",
-        "a09_step_energy_cell",
-        "a09_step_furnator",
-        "a09_step_rs_controller",
-        "a09_step_redstone_block",
-        "a09_step_solar",
         "a09_age_boss"
       ],
       "icon": "oalgocraft:relic_electrical",

@@ -25,19 +25,23 @@ The Nether, Undergarden, and Wither reward heavy steel protection. Every core to
 
 | Quest | Item | Notes |
 |---|---|---|
-| **Medieval Steel Pickaxe** | <ItemLink id="oalgocraft:medieval_steel_pickaxe" /> | 3 steel + 2 sticks; mines fast through Netherrack and quartz |
-| **Medieval Steel Axe** | <ItemLink id="oalgocraft:medieval_steel_axe" /> | 3 steel + 2 sticks; high burst vs shields/armored foes |
-| **Medieval Steel Shovel** | <ItemLink id="oalgocraft:medieval_steel_shovel" /> | 1 steel + 2 sticks; clears soul sand rapidly |
-| **Medieval Steel Hoe** | <ItemLink id="oalgocraft:medieval_steel_hoe" /> | 2 steel + 2 sticks |
+| **Medieval Steel Pickaxe** | <ItemLink id="oalgocraft:medieval_steel_pickaxe" /> | 3 steel + 2 sticks; mines fast through Netherrack and quartz (rewards 16 quartz) |
+| **Medieval Steel Axe** | <ItemLink id="oalgocraft:medieval_steel_axe" /> | 3 steel + 2 sticks; opens armor chain & village waystone (rewards 4 obsidian) |
+| **Medieval Steel Shovel** | <ItemLink id="oalgocraft:medieval_steel_shovel" /> | 1 steel + 2 sticks; clears soul sand rapidly (rewards 12 glowstone dust) |
+| **Medieval Steel Hoe** | <ItemLink id="oalgocraft:medieval_steel_hoe" /> | 2 steel + 2 sticks; opens royal cake quest (rewards 6 glowstone dust) |
 
 <RecipeFor id="oalgocraft:medieval_steel_pickaxe" />
 
+> **Tip:** Keep a **diamond pickaxe** handy alongside your steel pickaxe whenever you need to quarry obsidian.
+
 ## Weapons
 
-- **Mandatory — Medieval Steel Sword:** Craft <ItemLink id="oalgocraft:medieval_steel_sword" /> — reliable damage against Blazes and Wither Skeletons.
-- **Optional — Medieval Steel Spear:** Craft <ItemLink id="oalgocraft:medieval_steel_spear" /> for safe reach when holding narrow fortress bridges against Wither Skeletons!
+- **Mandatory — Medieval Steel Sword:** Craft <ItemLink id="oalgocraft:medieval_steel_sword" /> (branches from your pickaxe, rewards **8** golden carrots) — reliable damage against Blazes and Wither Skeletons. Enchanting it with **Smite** speeds up the Wither fight drastically.
+- **Optional — Medieval Steel Spear:** Craft <ItemLink id="oalgocraft:medieval_steel_spear" /> (1 steel + 2 sticks diagonally) for safe reach when holding narrow fortress bridges against Wither Skeletons!
 
 ## Mandatory Armor Set
+
+All four pieces branch from your **Medieval Steel Axe**:
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:medieval_steel_helmet" />
@@ -47,9 +51,9 @@ The Nether, Undergarden, and Wither reward heavy steel protection. Every core to
 </ItemGrid>
 
 - **Medieval Steel Helmet** — <ItemLink id="oalgocraft:medieval_steel_helmet" /> (5 steel)
-- **Medieval Steel Chestplate** — <ItemLink id="oalgocraft:medieval_steel_chestplate" /> (8 steel)
+- **Medieval Steel Chestplate** — <ItemLink id="oalgocraft:medieval_steel_chestplate" /> (8 steel, rewards **4** golden carrots)
 - **Medieval Steel Leggings** — <ItemLink id="oalgocraft:medieval_steel_leggings" /> (7 steel)
-- **Medieval Steel Boots** — <ItemLink id="oalgocraft:medieval_steel_boots" /> (4 steel)
+- **Medieval Steel Boots** — <ItemLink id="oalgocraft:medieval_steel_boots" /> (4 steel, rewards **6** obsidian)
 
 <RecipeFor id="oalgocraft:medieval_steel_chestplate" />
 

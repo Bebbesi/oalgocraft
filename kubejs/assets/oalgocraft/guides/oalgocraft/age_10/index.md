@@ -38,7 +38,7 @@ Major nuclear, automation, and processing mods open at Age 10:
 
 | Chapter | Focus | Key Milestones |
 | --- | --- | --- |
-| [1. Mekanism Core Line](01_start_and_mekanism_basics.md) | Cables, infusers & ore prep | Universal cables, Osmium, Infuser, 2x Steel Casings, Enrichment, Energy Cube |
+| [1. Mekanism Core Line](01_start_and_mekanism_basics.md) | Infusers, circuits & cables | Osmium, Infuser, Steel Casings, Control Circuits, cables, Enrichment, Energy Cube |
 | [2. Irradiated Alloy & Gear](02_irradiated_alloy_and_gear.md) | Nuclear metal & armor | 4x Irradiated Alloy, 5 tools, 4 armor pieces, optional Spear & rations |
 | [3. Reactors & Radiation Safety](03_nuclear_power_and_reactors.md) | Fission & shielding | Fission Reactor Port, Hazmat Suit, Extreme Reactors, Create Nuclear |
 | [4. Processing & Industrial Foregoing](04_industrial_foregoing_and_processing.md) | Multi-tier factories | 2x–5x ore chains, Digital Miner, Latex & Dissolution Chamber |
@@ -48,5 +48,9 @@ Major nuclear, automation, and processing mods open at Age 10:
 ## Relic Reminder
 
 The <ItemLink id="oalgocraft:relic_atomic" /> is **not consumed** when completing **Complete the Atomic Age**. Store it safely alongside your first 9 relics—all **16 relics** are checked together in Age 16.
+
+## Recovering This Book
+
+Lost your copy? Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="oalgocraft:irradiated_alloy_ingot" /> in any crafting grid to restore this guidebook.
 
 <SubPages icons={true} />

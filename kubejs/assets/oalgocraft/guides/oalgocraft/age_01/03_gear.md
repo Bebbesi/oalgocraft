@@ -19,20 +19,20 @@ item_ids:
 
 # Primitive Tools, Weapons & Armor
 
-All OalgoCraft **Primitive** equipment is crafted on a crafting table using **<ItemLink id="minecraft:flint" />** for the heads/plates and **<ItemLink id="minecraft:bone" />** (not wooden sticks!) for tool and weapon handles.
+All OalgoCraft **Primitive** tools and weapons are crafted on a crafting table using **<ItemLink id="minecraft:flint" />** heads and **<ItemLink id="minecraft:bone" />** handles (not wooden sticks!). **Primitive armor** uses pure flint.
 
 ## Mandatory Tools
 
-Craft all four core tools to unlock combat, armor, and faster camp expansion:
+Once you finish **Secure flint** and **Collect bones**, craft all four core tools:
 
 | Quest | Item | Material Cost | Reward |
 | --- | --- | --- | --- |
 | Primitive Pickaxe | <ItemLink id="oalgocraft:primitive_pickaxe" /> | 3 flint + 2 bone | 8x <ItemLink id="minecraft:torch" />, 37 XP |
 | Primitive Axe | <ItemLink id="oalgocraft:primitive_axe" /> | 3 flint + 2 bone | 8x <ItemLink id="minecraft:oak_log" />, 30 XP |
 | Primitive Shovel | <ItemLink id="oalgocraft:primitive_shovel" /> | 1 flint + 2 bone | 16x <ItemLink id="minecraft:clay_ball" />, 28 XP |
-| Primitive Hoe | <ItemLink id="oalgocraft:primitive_hoe" /> | 2 flint + 2 bone | 8x <ItemLink id="minecraft:clay_ball" />, 28 XP |
+| Primitive Hoe | <ItemLink id="oalgocraft:primitive_hoe" /> | 2 flint + 2 bone | 8x <ItemLink id="minecraft:wheat_seeds" />, 28 XP |
 
-> **Tip:** All four core tools (**Primitive Pickaxe**, **Primitive Axe**, **Primitive Shovel**, and **Primitive Hoe**) branch directly off **Secure flint**, so save your first 2 bones for the pickaxe and axe before anything else.
+> **Tip:** Craft your **Primitive Pickaxe** first so you can mine exposed coal veins right away for torches and a campfire, and craft your **Primitive Axe** next to unlock armor and extra camp builds.
 
 <Row gap="8">
   <Column><RecipeFor id="oalgocraft:primitive_pickaxe" /></Column>
@@ -41,8 +41,8 @@ Craft all four core tools to unlock combat, armor, and faster camp expansion:
 
 ## Weapons: Sword & Optional Spear
 
-- **Primitive Sword (mandatory):** Craft <ItemLink id="oalgocraft:primitive_sword" /> (2 flint + 1 bone) — rewards 6x <ItemLink id="minecraft:cooked_beef" /> + 45 XP.
-- **Primitive Spear (optional):** Craft <ItemLink id="oalgocraft:primitive_spear" /> (1 flint + 2 bone) for extra reach against skeletons and Ravager charges.
+- **Primitive Sword (mandatory):** After the pickaxe, craft <ItemLink id="oalgocraft:primitive_sword" /> (2 flint + 1 bone) — rewards 6x <ItemLink id="minecraft:cooked_beef" /> + 45 XP.
+- **Primitive Spear (optional):** Craft <ItemLink id="oalgocraft:primitive_spear" /> (1 flint + 2 bone) for extra reach against advancing zombies and creepers.
 
 Want more fighting styles? These extra Primitive weapons are also craftable with flint and bone:
 
@@ -56,7 +56,7 @@ Want more fighting styles? These extra Primitive weapons are also craftable with
 
 ## Mandatory Primitive Armor Set (1/4 – 4/4)
 
-After crafting your **Primitive Axe**, craft all four armor pieces in sequence (**24 flint total**):
+After crafting your **Primitive Axe** and completing **Gather hides**, craft all four pure-flint armor pieces in sequence (**24 flint total**):
 
 1. **Primitive Helmet** — <ItemLink id="oalgocraft:primitive_helmet" /> (5 flint, 30 XP)
 2. **Primitive Chestplate** — <ItemLink id="oalgocraft:primitive_chestplate" /> (8 flint, 3x <ItemLink id="minecraft:cooked_beef" /> + 45 XP)
@@ -65,6 +65,6 @@ After crafting your **Primitive Axe**, craft all four armor pieces in sequence (
 
 <RecipeFor id="oalgocraft:primitive_chestplate" />
 
-Finishing **Primitive Sword** and **Primitive Boots** together unlocks the **Ravager** boss trial in [5. Exploration & the Ravager Trial](05_exploration_boss.md).
+With **Primitive Sword**, **Primitive Boots**, and **Craft camp torches** complete, you are ready for the zombie horde trial in [5. Exploration & the Night Horde](05_exploration_boss.md).
 
-**Next:** [4. Camp Workshops & Survival Steps](04_workshops.md)
+**Next:** [4. Camp Fire, Torches & Survival](04_workshops.md)

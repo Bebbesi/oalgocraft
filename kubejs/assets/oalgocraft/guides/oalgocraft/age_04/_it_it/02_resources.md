@@ -14,9 +14,9 @@ item_ids:
 
 # Stagno e Lega di Bronzo
 
-Unendo **rame** e **stagno** ottieni il **Bronzo**, il metallo più resistente prima del ferro battuto e il primo grado di scavo capace di rompere oro e redstone.
+Unendo **rame** e **stagno** ottieni il **Bronzo**, il metallo più resistente prima del ferro battuto e il primo grado di scavo capace di rompere oro, pietrarossa, lapislazzuli e diamanti.
 
-## Fondi lo stagno per il bronzo
+## Fondi lingotti di stagno
 
 <Row gap="6" alignItems="center">
   <ItemImage id="bronze:tin_ingot" scale="1.5" />
@@ -26,9 +26,9 @@ Unendo **rame** e **stagno** ottieni il **Bronzo**, il metallo più resistente p
   </Column>
 </Row>
 
-Scava <ItemLink id="bronze:tin_ore_block" /> o <ItemLink id="bronze:deepslate_tin_ore_block" /> (già sbloccati in Età 3) e fondi lo <ItemLink id="bronze:raw_tin" /> nella tua <ItemLink id="ironfurnaces:copper_furnace" />.
+Scava <ItemLink id="bronze:tin_ore_block" /> o <ItemLink id="bronze:deepslate_tin_ore_block" /> col Piccone di Rame (già sbloccati in Età 3) e fondi lo <ItemLink id="bronze:raw_tin" /> nella tua <ItemLink id="ironfurnaces:copper_furnace" />.
 
-## Ottieni il bronzo
+## Forgia lingotti di bronzo
 
 <Row gap="6" alignItems="center">
   <ItemImage id="bronze:bronze_ingot" scale="1.5" />
@@ -50,7 +50,7 @@ Puoi produrre il bronzo sul banco da lavoro in **due modi**:
   <Column><RecipeFor id="bronze:bronze_ingot" /></Column>
 </Row>
 
-- **Scorta consigliata:** tra utensili, spada, armatura, 2 <ItemLink id="bronze:bronze_block" /> (18 lingotti) e <ItemLink id="oalgocraft:relic_bronze" /> (4 lingotti), prepara **57 lingotti di bronzo** (**58** con la lancia facoltativa).
-- **Salto di scavo:** il <ItemLink id="oalgocraft:bronze_pickaxe" /> raggiunge il **grado 2 (livello ferro)**, permettendoti di scavare redstone, oro, smeraldi e lapislazzuli direttamente in miniera!
+- **Scorta consigliata:** utensili obbligatori (9), spada (2), armatura (24), 2 <ItemLink id="bronze:bronze_block" /> (18) e <ItemLink id="oalgocraft:relic_bronze" /> (4) richiedono **57 lingotti di bronzo** (**58** con la lancia facoltativa).
+- **Salto di scavo:** il <ItemLink id="oalgocraft:bronze_pickaxe" /> raggiunge il **grado 2 (livello ferro)**, aprendo le vene di oro, pietrarossa, lapislazzuli e diamanti nel sottosuolo!
 
 **Avanti:** [3. Utensili, Armi e Armatura di Bronzo](03_gear.md)

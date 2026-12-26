@@ -5,7 +5,7 @@
    "slug": "w_botanypotstiers_0",
    "title": "Workshop: BotanyPotsTiers",
    "title_it": "Officina: BotanyPotsTiers",
-   "icon": "botanypotstiers:mega_terracotta_waxed_botany_pot",
+   "icon": "minecraft:copper_ingot",
    "quests": [
     {
      "kind": "entry",
@@ -30,1334 +30,8 @@
      "depends_on": [
       "a03_start"
      ],
-     "icon": "botanypotstiers:mega_terracotta_waxed_botany_pot",
+     "icon": "minecraft:copper_ingot",
      "depth": -1
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_bricks_waxed_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_bricks_waxed_botany_pot",
-     "title": "Craft: Elite Brick Waxed Botany Pot",
-     "title_it": "Crea: Elite Mattone Waxed Botany Pot",
-     "description": [
-      "Make Elite Brick Waxed Botany Pot (crafting).",
-      "From: Honeycomb, Elite Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Brick Waxed Botany Pot (fabbricazione).",
-      "Ingredienti: Favo, Elite Brick Botany Pot"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "minecraft:honeycomb",
-      "botanypotstiers:elite_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_bricks_waxed_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_honeycomb"
-     ],
-     "icon": "botanypotstiers:elite_bricks_waxed_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_deepslate_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_deepslate_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Deepslate Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Deepslate Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Deepslate Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Deepslate Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Deepslate Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Deepslate Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_deepslate_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_deepslate_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_deepslate_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_end_stone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_end_stone_bricks_hopper_botany_pot",
-     "title": "Craft: Elite End Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite End Pietra Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite End Stone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite End Stone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite End Stone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite End Stone Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_end_stone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_end_stone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_end_stone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_mossy_stone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_mossy_stone_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Mossy Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Mossy Pietra Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Mossy Stone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Mossy Stone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Mossy Stone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Mossy Stone Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_mossy_stone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_mossy_stone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_mossy_stone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_mud_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_mud_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Mud Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Mud Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Mud Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Mud Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Mud Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Mud Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_mud_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_mud_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_mud_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_nether_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_nether_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Nether Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Nether Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Nether Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Nether Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Nether Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Nether Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_nether_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_nether_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_nether_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_polished_blackstone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_polished_blackstone_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Polished Blackstone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Polished Blackstone Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Polished Blackstone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Polished Blackstone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Polished Blackstone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Polished Blackstone Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_polished_blackstone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_polished_blackstone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_polished_blackstone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_prismarine_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_prismarine_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Prismarine Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Prismarine Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Prismarine Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Prismarine Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Prismarine Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Prismarine Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_prismarine_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_prismarine_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_prismarine_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_quartz_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_quartz_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Quartz Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Quartz Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Quartz Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Quartz Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Quartz Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Quartz Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_quartz_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_quartz_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_quartz_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_red_concrete_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_red_concrete_hopper_botany_pot",
-     "title": "Craft: Elite Red Concrete Hopper Botany Pot",
-     "title_it": "Crea: Elite Red Concrete Hopper Botany Pot",
-     "description": [
-      "Make Elite Red Concrete Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Red Concrete Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Red Concrete Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Red Concrete Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_red_concrete_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_red_concrete_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_red_concrete_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_red_glazed_terracotta_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_red_glazed_terracotta_hopper_botany_pot",
-     "title": "Craft: Elite Red Glazed Hopper Botany Pot",
-     "title_it": "Crea: Elite Red Glazed Hopper Botany Pot",
-     "description": [
-      "Make Elite Red Glazed Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Red Glazed Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Red Glazed Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Red Glazed Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_red_glazed_terracotta_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_red_glazed_terracotta_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_red_glazed_terracotta_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_stone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_stone_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Pietra Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Stone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Stone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Stone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Stone Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_stone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_stone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_stone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_terracotta_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_terracotta_hopper_botany_pot",
-     "title": "Craft: Elite Hopper Botany Pot",
-     "title_it": "Crea: Elite Hopper Botany Pot",
-     "description": [
-      "Make Elite Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_terracotta_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_terracotta_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_terracotta_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_elite_tuff_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:elite_tuff_bricks_hopper_botany_pot",
-     "title": "Craft: Elite Tuff Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Tuff Mattone Hopper Botany Pot",
-     "description": [
-      "Make Elite Tuff Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Elite Tuff Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Elite Tuff Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Elite Tuff Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:elite_tuff_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:elite_tuff_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:elite_tuff_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_bricks_waxed_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_bricks_waxed_botany_pot",
-     "title": "Craft: Ultra Brick Waxed Botany Pot",
-     "title_it": "Crea: Ultra Mattone Waxed Botany Pot",
-     "description": [
-      "Make Ultra Brick Waxed Botany Pot (crafting).",
-      "From: Honeycomb, Ultra Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Brick Waxed Botany Pot (fabbricazione).",
-      "Ingredienti: Favo, Ultra Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:honeycomb",
-      "botanypotstiers:ultra_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_bricks_waxed_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_honeycomb"
-     ],
-     "icon": "botanypotstiers:ultra_bricks_waxed_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_deepslate_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_deepslate_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Deepslate Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Deepslate Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Deepslate Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Deepslate Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Deepslate Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Deepslate Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_deepslate_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_deepslate_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_deepslate_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_end_stone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_end_stone_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra End Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra End Pietra Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra End Stone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra End Stone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra End Stone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra End Stone Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_end_stone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_end_stone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_end_stone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_mossy_stone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_mossy_stone_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Mossy Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Mossy Pietra Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Mossy Stone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Mossy Stone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Mossy Stone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Mossy Stone Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_mossy_stone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_mossy_stone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_mossy_stone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_mud_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_mud_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Mud Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Mud Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Mud Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Mud Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Mud Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Mud Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_mud_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_mud_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_mud_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_nether_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_nether_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Nether Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Nether Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Nether Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Nether Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Nether Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Nether Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_nether_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_nether_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_nether_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_polished_blackstone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_polished_blackstone_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Polished Blackstone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Polished Blackstone Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Polished Blackstone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Polished Blackstone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Polished Blackstone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Polished Blackstone Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_polished_blackstone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_polished_blackstone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_polished_blackstone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_prismarine_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_prismarine_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Prismarine Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Prismarine Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Prismarine Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Prismarine Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Prismarine Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Prismarine Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_prismarine_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_prismarine_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_prismarine_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_quartz_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_quartz_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Quartz Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Quartz Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Quartz Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Quartz Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Quartz Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Quartz Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_quartz_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_quartz_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_quartz_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_red_concrete_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_red_concrete_hopper_botany_pot",
-     "title": "Craft: Ultra Red Concrete Hopper Botany Pot",
-     "title_it": "Crea: Ultra Red Concrete Hopper Botany Pot",
-     "description": [
-      "Make Ultra Red Concrete Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Red Concrete Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Red Concrete Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Red Concrete Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_red_concrete_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_red_concrete_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_red_concrete_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_red_glazed_terracotta_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_red_glazed_terracotta_hopper_botany_pot",
-     "title": "Craft: Ultra Red Glazed Hopper Botany Pot",
-     "title_it": "Crea: Ultra Red Glazed Hopper Botany Pot",
-     "description": [
-      "Make Ultra Red Glazed Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Red Glazed Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Red Glazed Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Red Glazed Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_red_glazed_terracotta_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_red_glazed_terracotta_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_red_glazed_terracotta_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_stone_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_stone_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Pietra Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Stone Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Stone Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Stone Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Stone Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_stone_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_stone_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_stone_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_terracotta_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_terracotta_hopper_botany_pot",
-     "title": "Craft: Ultra Hopper Botany Pot",
-     "title_it": "Crea: Ultra Hopper Botany Pot",
-     "description": [
-      "Make Ultra Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_terracotta_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_terracotta_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_terracotta_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_ultra_tuff_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:ultra_tuff_bricks_hopper_botany_pot",
-     "title": "Craft: Ultra Tuff Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Tuff Mattone Hopper Botany Pot",
-     "description": [
-      "Make Ultra Tuff Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Ultra Tuff Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Ultra Tuff Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Ultra Tuff Brick Botany Pot"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:ultra_tuff_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:ultra_tuff_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:ultra_tuff_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_mega_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:mega_bricks_hopper_botany_pot",
-     "title": "Craft: Mega Brick Hopper Botany Pot",
-     "title_it": "Crea: Mega Mattone Hopper Botany Pot",
-     "description": [
-      "Make Mega Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Mega Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Mega Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Mega Brick Botany Pot"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypotstiers:mega_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:mega_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypotstiers:mega_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_mega_bricks_waxed_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:mega_bricks_waxed_botany_pot",
-     "title": "Craft: Mega Brick Waxed Botany Pot",
-     "title_it": "Crea: Mega Mattone Waxed Botany Pot",
-     "description": [
-      "Make Mega Brick Waxed Botany Pot (crafting).",
-      "From: Honeycomb, Mega Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Mega Brick Waxed Botany Pot (fabbricazione).",
-      "Ingredienti: Favo, Mega Brick Botany Pot"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:honeycomb",
-      "botanypotstiers:mega_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:mega_bricks_waxed_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_honeycomb"
-     ],
-     "icon": "botanypotstiers:mega_bricks_waxed_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_mega_mud_bricks_waxed_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:mega_mud_bricks_waxed_botany_pot",
-     "title": "Craft: Mega Mud Brick Waxed Botany Pot",
-     "title_it": "Crea: Mega Mud Mattone Waxed Botany Pot",
-     "description": [
-      "Make Mega Mud Brick Waxed Botany Pot (crafting).",
-      "From: Honeycomb, Mega Mud Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Mega Mud Brick Waxed Botany Pot (fabbricazione).",
-      "Ingredienti: Favo, Mega Mud Brick Botany Pot"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:honeycomb",
-      "botanypotstiers:mega_mud_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:mega_mud_bricks_waxed_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_honeycomb"
-     ],
-     "icon": "botanypotstiers:mega_mud_bricks_waxed_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypotstiers_mega_terracotta_waxed_botany_pot",
-     "age": 3,
-     "ns": "botanypotstiers",
-     "item": "botanypotstiers:mega_terracotta_waxed_botany_pot",
-     "title": "Craft: Mega Waxed Botany Pot",
-     "title_it": "Crea: Mega Waxed Botany Pot",
-     "description": [
-      "Make Mega Waxed Botany Pot (crafting).",
-      "From: Honeycomb, Mega Botany Pot"
-     ],
-     "description_it": [
-      "Crea Mega Waxed Botany Pot (fabbricazione).",
-      "Ingredienti: Favo, Mega Botany Pot"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:honeycomb",
-      "botanypotstiers:mega_terracotta_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypotstiers:mega_terracotta_waxed_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_honeycomb"
-     ],
-     "icon": "botanypotstiers:mega_terracotta_waxed_botany_pot"
     }
    ]
   },
@@ -1630,17 +304,15 @@
      "title": "Craft: Prismarine Rod",
      "title_it": "Crea: Bastone di prismarino",
      "description": [
-      "Make Prismarine Rod (crafting).",
-      "From: Prismarine Rod Bundle"
+      "Obtain Prismarine Rod for your Copper Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Bastone di prismarino (fabbricazione).",
-      "Ingredienti: Fascio di bastoni di prismarino"
+      "Ottieni Bastone di prismarino per la tua officina dell'Età del Rame.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "upgrade_aquatic:prismarine_rod_bundle"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -1744,17 +416,15 @@
      "title": "Craft: Pickerelweed",
      "title_it": "Crea: Pontederia blu",
      "description": [
-      "Make Pickerelweed (crafting).",
-      "From: Pickerelweed Block"
+      "Obtain Pickerelweed for your Copper Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Pontederia blu (fabbricazione).",
-      "Ingredienti: Blocco di pontederia blu"
+      "Ottieni Pontederia blu per la tua officina dell'Età del Rame.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "upgrade_aquatic:pickerelweed_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -1858,17 +528,15 @@
      "title": "Craft: Thrasher Tooth",
      "title_it": "Crea: Zanna di divoratore del mare",
      "description": [
-      "Make Thrasher Tooth (crafting).",
-      "From: Tooth Block"
+      "Obtain Thrasher Tooth for your Copper Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Zanna di divoratore del mare (fabbricazione).",
-      "Ingredienti: Blocco di zanne"
+      "Ottieni Zanna di divoratore del mare per la tua officina dell'Età del Rame.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "upgrade_aquatic:tooth_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -2636,11 +1304,11 @@
      "title": "Craft: Turtle Scute Pavement",
      "title_it": "Crea: Pavimento di scuto",
      "description": [
-      "Make Turtle Scute Pavement (stonecutting).",
+      "Make Turtle Scute Pavement (crafting, or stonecutter in Age 5).",
       "From: Turtle Scute Shingles"
      ],
      "description_it": [
-      "Crea Pavimento di scuto (tagliapietre).",
+      "Crea Pavimento di scuto (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Scandole di scuto"
      ],
      "depth": 7,
@@ -2674,11 +1342,11 @@
      "title": "Craft: Tooth Tiles",
      "title_it": "Crea: Piastrelle di zanne",
      "description": [
-      "Make Tooth Tiles (stonecutting).",
+      "Make Tooth Tiles (crafting, or stonecutter in Age 5).",
       "From: Tooth Bricks"
      ],
      "description_it": [
-      "Crea Piastrelle di zanne (tagliapietre).",
+      "Crea Piastrelle di zanne (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni di zanne"
      ],
      "depth": 7,
@@ -2751,7 +1419,7 @@
      ],
      "description_it": [
       "Crea Cinnabar (fabbricazione).",
-      "Ingredienti: Block of Cinnabar"
+      "Ingredienti: Block di Cinnabar"
      ],
      "depth": 1,
      "ingredients": [
@@ -2784,11 +1452,11 @@
      "title": "Craft: Nephrite",
      "title_it": "Crea: Nephrite",
      "description": [
-      "Make Nephrite (stonecutting).",
+      "Make Nephrite (crafting, or stonecutter in Age 5).",
       "From: Raw Nephrite"
      ],
      "description_it": [
-      "Crea Nephrite (tagliapietre).",
+      "Crea Nephrite (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Raw Nephrite"
      ],
      "depth": 1,
@@ -2820,13 +1488,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:salt_block",
      "title": "Craft: Block of Salt",
-     "title_it": "Crea: Blocco of Salt",
+     "title_it": "Crea: Blocco di Salt",
      "description": [
       "Make Block of Salt (crafting).",
       "From: Salt"
      ],
      "description_it": [
-      "Crea Block of Salt (fabbricazione).",
+      "Crea Block di Salt (fabbricazione).",
       "Ingredienti: Salt"
      ],
      "depth": 1,
@@ -2858,13 +1526,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:cinnabar_block",
      "title": "Craft: Block of Cinnabar",
-     "title_it": "Crea: Blocco of Cinnabar",
+     "title_it": "Crea: Blocco di Cinnabar",
      "description": [
       "Make Block of Cinnabar (crafting).",
       "From: Cinnabar"
      ],
      "description_it": [
-      "Crea Block of Cinnabar (fabbricazione).",
+      "Crea Block di Cinnabar (fabbricazione).",
       "Ingredienti: Cinnabar"
      ],
      "depth": 2,
@@ -2896,13 +1564,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:dust_block",
      "title": "Craft: Block of Dust",
-     "title_it": "Crea: Blocco of Polvere",
+     "title_it": "Crea: Blocco di Polvere",
      "description": [
       "Make Block of Dust (crafting).",
       "From: Dust"
      ],
      "description_it": [
-      "Crea Block of Dust (fabbricazione).",
+      "Crea Block di Dust (fabbricazione).",
       "Ingredienti: Dust"
      ],
      "depth": 2,
@@ -2929,44 +1597,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_spelunkery_magma_pebble",
-     "age": 3,
-     "ns": "spelunkery",
-     "item": "spelunkery:magma_pebble",
-     "title": "Craft: Magma Pebble",
-     "title_it": "Crea: Magma Pebble",
-     "description": [
-      "Make Magma Pebble (crafting).",
-      "From: Magma Block"
-     ],
-     "description_it": [
-      "Crea Magma Pebble (fabbricazione).",
-      "Ingredienti: Blocco di magma"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:magma_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "spelunkery:magma_pebble",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_magma_block"
-     ],
-     "icon": "spelunkery:magma_pebble"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_spelunkery_polished_nephrite",
      "age": 3,
      "ns": "spelunkery",
@@ -2974,11 +1604,11 @@
      "title": "Craft: Polished Nephrite",
      "title_it": "Crea: Polished Nephrite",
      "description": [
-      "Make Polished Nephrite (stonecutting).",
+      "Make Polished Nephrite (crafting, or stonecutter in Age 5).",
       "From: Nephrite"
      ],
      "description_it": [
-      "Crea Polished Nephrite (tagliapietre).",
+      "Crea Polished Nephrite (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Nephrite"
      ],
      "depth": 2,
@@ -3012,11 +1642,11 @@
      "title": "Craft: Polished Nephrite Bricks",
      "title_it": "Crea: Polished Nephrite Mattoni",
      "description": [
-      "Make Polished Nephrite Bricks (stonecutting).",
+      "Make Polished Nephrite Bricks (crafting, or stonecutter in Age 5).",
       "From: Nephrite"
      ],
      "description_it": [
-      "Crea Polished Nephrite Bricks (tagliapietre).",
+      "Crea Polished Nephrite Bricks (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Nephrite"
      ],
      "depth": 2,
@@ -3086,13 +1716,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:sulfur_block",
      "title": "Craft: Block of Sulfur",
-     "title_it": "Crea: Blocco of Sulfur",
+     "title_it": "Crea: Blocco di Sulfur",
      "description": [
       "Make Block of Sulfur (crafting).",
       "From: Sulfur"
      ],
      "description_it": [
-      "Crea Block of Sulfur (fabbricazione).",
+      "Crea Block di Sulfur (fabbricazione).",
       "Ingredienti: Sulfur"
      ],
      "depth": 2,
@@ -3131,7 +1761,7 @@
      ],
      "description_it": [
       "Crea Tangle Roots (fabbricazione).",
-      "Ingredienti: Bramble of Tangle Roots"
+      "Ingredienti: Bramble di Tangle Roots"
      ],
      "depth": 2,
      "ingredients": [
@@ -3313,44 +1943,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_spelunkery_basalt_pebble",
-     "age": 3,
-     "ns": "spelunkery",
-     "item": "spelunkery:basalt_pebble",
-     "title": "Craft: Basalt Pebble",
-     "title_it": "Crea: Basalt Pebble",
-     "description": [
-      "Make Basalt Pebble (crafting).",
-      "From: Smooth Basalt"
-     ],
-     "description_it": [
-      "Crea Basalt Pebble (fabbricazione).",
-      "Ingredienti: Basalto liscio"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:smooth_basalt"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "spelunkery:basalt_pebble",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_smooth_basalt"
-     ],
-     "icon": "spelunkery:basalt_pebble"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_spelunkery_nephrite_siphon",
      "age": 3,
      "ns": "spelunkery",
@@ -3514,11 +2106,11 @@
      "title": "Craft: Rock Salt Bricks",
      "title_it": "Crea: Rock Salt Mattoni",
      "description": [
-      "Make Rock Salt Bricks (stonecutting).",
+      "Make Rock Salt Bricks (crafting, or stonecutter in Age 5).",
       "From: Polished Rock Salt"
      ],
      "description_it": [
-      "Crea Rock Salt Bricks (tagliapietre).",
+      "Crea Rock Salt Bricks (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Polished Rock Salt"
      ],
      "depth": 6,
@@ -3550,13 +2142,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:coal_lump",
      "title": "Craft: Lump of Coal",
-     "title_it": "Crea: Lump of Coal",
+     "title_it": "Crea: Lump di Coal",
      "description": [
       "Make Lump of Coal (crafting).",
       "From: Coal"
      ],
      "description_it": [
-      "Crea Lump of Coal (fabbricazione).",
+      "Crea Lump di Coal (fabbricazione).",
       "Ingredienti: Carbone"
      ],
      "depth": 17,
@@ -3776,86 +2368,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_botanypots_nether_bricks_botany_pot",
-     "age": 3,
-     "ns": "botanypots",
-     "item": "botanypots:nether_bricks_botany_pot",
-     "title": "Craft: Nether Brick Botany Pot",
-     "title_it": "Crea: Nether Mattone Botany Pot",
-     "description": [
-      "Make Nether Brick Botany Pot (crafting).",
-      "From: Nether Bricks, Flower Pot"
-     ],
-     "description_it": [
-      "Crea Nether Brick Botany Pot (fabbricazione).",
-      "Ingredienti: Mattoni del Nether, Vaso da fiori"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:nether_bricks",
-      "minecraft:flower_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypots:nether_bricks_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flower_pot",
-      "cx_w_minecraft_nether_bricks"
-     ],
-     "icon": "botanypots:nether_bricks_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypots_polished_blackstone_bricks_botany_pot",
-     "age": 3,
-     "ns": "botanypots",
-     "item": "botanypots:polished_blackstone_bricks_botany_pot",
-     "title": "Craft: Polished Blackstone Brick Botany Pot",
-     "title_it": "Crea: Polished Blackstone Mattone Botany Pot",
-     "description": [
-      "Make Polished Blackstone Brick Botany Pot (crafting).",
-      "From: Polished Blackstone Bricks, Flower Pot"
-     ],
-     "description_it": [
-      "Crea Polished Blackstone Brick Botany Pot (fabbricazione).",
-      "Ingredienti: Mattoni di pietranera levigata, Vaso da fiori"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:polished_blackstone_bricks",
-      "minecraft:flower_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypots:polished_blackstone_bricks_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flower_pot",
-      "cx_w_minecraft_polished_blackstone_bricks"
-     ],
-     "icon": "botanypots:polished_blackstone_bricks_botany_pot"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_botanypots_terracotta_botany_pot",
      "age": 3,
      "ns": "botanypots",
@@ -3933,86 +2445,6 @@
       "cx_w_minecraft_prismarine_bricks"
      ],
      "icon": "botanypots:prismarine_bricks_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypots_end_stone_bricks_botany_pot",
-     "age": 3,
-     "ns": "botanypots",
-     "item": "botanypots:end_stone_bricks_botany_pot",
-     "title": "Craft: End Stone Brick Botany Pot",
-     "title_it": "Crea: End Pietra Mattone Botany Pot",
-     "description": [
-      "Make End Stone Brick Botany Pot (crafting).",
-      "From: End Stone Bricks, Flower Pot"
-     ],
-     "description_it": [
-      "Crea End Stone Brick Botany Pot (fabbricazione).",
-      "Ingredienti: Mattoni di pietra dell'End, Vaso da fiori"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "minecraft:end_stone_bricks",
-      "minecraft:flower_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypots:end_stone_bricks_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_end_stone_bricks",
-      "cx_w_minecraft_flower_pot"
-     ],
-     "icon": "botanypots:end_stone_bricks_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypots_quartz_bricks_botany_pot",
-     "age": 3,
-     "ns": "botanypots",
-     "item": "botanypots:quartz_bricks_botany_pot",
-     "title": "Craft: Quartz Brick Botany Pot",
-     "title_it": "Crea: Quartz Mattone Botany Pot",
-     "description": [
-      "Make Quartz Brick Botany Pot (crafting).",
-      "From: Quartz Bricks, Flower Pot"
-     ],
-     "description_it": [
-      "Crea Quartz Brick Botany Pot (fabbricazione).",
-      "Ingredienti: Mattoni di quarzo, Vaso da fiori"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "minecraft:quartz_bricks",
-      "minecraft:flower_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypots:quartz_bricks_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flower_pot",
-      "cx_w_minecraft_quartz_bricks"
-     ],
-     "icon": "botanypots:quartz_bricks_botany_pot"
     },
     {
      "kind": "workshop",
@@ -4255,126 +2687,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_botanypots_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypots",
-     "item": "botanypots:bricks_hopper_botany_pot",
-     "title": "Craft: Brick Hopper Botany Pot",
-     "title_it": "Crea: Mattone Hopper Botany Pot",
-     "description": [
-      "Make Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypots:bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypots:bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_botanypots_bricks_botany_pot",
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypots:bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypots_mud_bricks_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypots",
-     "item": "botanypots:mud_bricks_hopper_botany_pot",
-     "title": "Craft: Mud Brick Hopper Botany Pot",
-     "title_it": "Crea: Mud Mattone Hopper Botany Pot",
-     "description": [
-      "Make Mud Brick Hopper Botany Pot (crafting).",
-      "From: Hopper, Mud Brick Botany Pot"
-     ],
-     "description_it": [
-      "Crea Mud Brick Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Mud Brick Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypots:mud_bricks_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypots:mud_bricks_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_botanypots_mud_bricks_botany_pot",
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypots:mud_bricks_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_botanypots_terracotta_hopper_botany_pot",
-     "age": 3,
-     "ns": "botanypots",
-     "item": "botanypots:terracotta_hopper_botany_pot",
-     "title": "Craft: Hopper Botany Pot",
-     "title_it": "Crea: Hopper Botany Pot",
-     "description": [
-      "Make Hopper Botany Pot (crafting).",
-      "From: Hopper, Botany Pot"
-     ],
-     "description_it": [
-      "Crea Hopper Botany Pot (fabbricazione).",
-      "Ingredienti: Tramoggia, Botany Pot"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:hopper",
-      "botanypots:terracotta_botany_pot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "botanypots:terracotta_hopper_botany_pot",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_botanypots_terracotta_botany_pot",
-      "cx_w_minecraft_hopper"
-     ],
-     "icon": "botanypots:terracotta_hopper_botany_pot"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_bronze_raw_tin_block",
      "age": 3,
      "ns": "bronze",
@@ -4386,7 +2698,7 @@
       "From: Raw Tin"
      ],
      "description_it": [
-      "Crea Block of Raw Tin (fabbricazione).",
+      "Crea Block di Raw Tin (fabbricazione).",
       "Ingredienti: Raw Tin"
      ],
      "depth": 1,
@@ -4418,13 +2730,13 @@
      "ns": "bronze",
      "item": "bronze:tin_block",
      "title": "Craft: Block of Tin",
-     "title_it": "Crea: Blocco of Tin",
+     "title_it": "Crea: Blocco di Tin",
      "description": [
       "Make Block of Tin (crafting).",
       "From: Tin Ingot"
      ],
      "description_it": [
-      "Crea Block of Tin (fabbricazione).",
+      "Crea Block di Tin (fabbricazione).",
       "Ingredienti: Tin Ingot"
      ],
      "depth": 22,
@@ -4536,12 +2848,12 @@
      "title": "Craft: Chiseled Tin",
      "title_it": "Crea: Chiseled Tin",
      "description": [
-      "Make Chiseled Tin (stonecutting).",
+      "Make Chiseled Tin (crafting, or stonecutter in Age 5).",
       "From: Block of Tin"
      ],
      "description_it": [
-      "Crea Chiseled Tin (tagliapietre).",
-      "Ingredienti: Block of Tin"
+      "Crea Chiseled Tin (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Block di Tin"
      ],
      "depth": 23,
      "ingredients": [
@@ -4579,7 +2891,7 @@
      ],
      "description_it": [
       "Crea Cut Tin (fabbricazione).",
-      "Ingredienti: Block of Tin"
+      "Ingredienti: Block di Tin"
      ],
      "depth": 23,
      "ingredients": [
@@ -4612,11 +2924,11 @@
      "title": "Craft: Tin Tiles",
      "title_it": "Crea: Tin Tiles",
      "description": [
-      "Make Tin Tiles (stonecutting).",
+      "Make Tin Tiles (crafting, or stonecutter in Age 5).",
       "From: Cut Tin"
      ],
      "description_it": [
-      "Crea Tin Tiles (tagliapietre).",
+      "Crea Tin Tiles (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Cut Tin"
      ],
      "depth": 24,
@@ -4640,45 +2952,6 @@
       "cx_w_bronze_cut_tin"
      ],
      "icon": "bronze:tin_tiles"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_cluttered_dynasty_door",
-     "age": 3,
-     "ns": "cluttered",
-     "item": "cluttered:dynasty_door",
-     "title": "Craft: Dynasty Door",
-     "title_it": "Crea: Dynasty Door",
-     "description": [
-      "Make Dynasty Door (crafting).",
-      "From: Warped Planks, Copper Ingot"
-     ],
-     "description_it": [
-      "Crea Dynasty Door (fabbricazione).",
-      "Ingredienti: Assi distorte, Lingotto di rame"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:warped_planks",
-      "minecraft:copper_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "cluttered:dynasty_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot"
-     ],
-     "icon": "cluttered:dynasty_door"
     },
     {
      "kind": "workshop",
@@ -4722,85 +2995,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_cluttered_mermaid_pearl",
-     "age": 3,
-     "ns": "cluttered",
-     "item": "cluttered:mermaid_pearl",
-     "title": "Craft: Mermaid Pearl",
-     "title_it": "Crea: Mermaid Pearl",
-     "description": [
-      "Make Mermaid Pearl (crafting).",
-      "From: Heart of the Sea, Copper Ingot"
-     ],
-     "description_it": [
-      "Crea Mermaid Pearl (fabbricazione).",
-      "Ingredienti: Cuore del mare, Lingotto di rame"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:heart_of_the_sea",
-      "minecraft:copper_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "cluttered:mermaid_pearl",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot"
-     ],
-     "icon": "cluttered:mermaid_pearl"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_cluttered_steampunk_lamp",
-     "age": 3,
-     "ns": "cluttered",
-     "item": "cluttered:steampunk_lamp",
-     "title": "Craft: Steampunk Lamp",
-     "title_it": "Crea: Steampunk Lamp",
-     "description": [
-      "Make Steampunk Lamp (crafting).",
-      "From: Copper Ingot, Soul Lantern"
-     ],
-     "description_it": [
-      "Crea Steampunk Lamp (fabbricazione).",
-      "Ingredienti: Lingotto di rame, Lanterna delle anime"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:copper_ingot",
-      "minecraft:soul_lantern"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "cluttered:steampunk_lamp",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot",
-      "cx_w_minecraft_soul_lantern"
-     ],
-     "icon": "cluttered:steampunk_lamp"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_cluttered_watering_can_copper",
      "age": 3,
      "ns": "cluttered",
@@ -4838,49 +3032,6 @@
       "cx_w_minecraft_bowl"
      ],
      "icon": "cluttered:watering_can_copper"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_cluttered_red_mushroom_tv",
-     "age": 3,
-     "ns": "cluttered",
-     "item": "cluttered:red_mushroom_tv",
-     "title": "Craft: Red Mushroom TV",
-     "title_it": "Crea: Red Mushroom TV",
-     "description": [
-      "Make Red Mushroom TV (crafting).",
-      "From: Lightning Rod, Red Mushroom Cap, Tinted Glass, Redstone Dust"
-     ],
-     "description_it": [
-      "Crea Red Mushroom TV (fabbricazione).",
-      "Ingredienti: Parafulmine, Red Mushroom Cap, Vetro oscurato, Polvere di redstone"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "minecraft:lightning_rod",
-      "cluttered:red_mushroom_cap",
-      "minecraft:tinted_glass",
-      "minecraft:redstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "cluttered:red_mushroom_tv",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_lightning_rod",
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_tinted_glass"
-     ],
-     "icon": "cluttered:red_mushroom_tv"
     },
     {
      "kind": "workshop",
@@ -4924,45 +3075,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_dndesires_fluid_gauge",
-     "age": 3,
-     "ns": "dndesires",
-     "item": "dndesires:fluid_gauge",
-     "title": "Craft: Fluid Gauge",
-     "title_it": "Crea: Fluid Gauge",
-     "description": [
-      "Make Fluid Gauge (crafting).",
-      "From: Copper Ingot, Compass"
-     ],
-     "description_it": [
-      "Crea Fluid Gauge (fabbricazione).",
-      "Ingredienti: Lingotto di rame, Bussola"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:copper_ingot",
-      "minecraft:compass"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:fluid_gauge",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot"
-     ],
-     "icon": "dndesires:fluid_gauge"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_dramaticdoors_short_river_door",
      "age": 3,
      "ns": "dramaticdoors",
@@ -4970,11 +3082,11 @@
      "title": "Craft: Short River Door",
      "title_it": "Crea: Short Fiume Door",
      "description": [
-      "Make Short River Door (stonecutting).",
+      "Make Short River Door (crafting, or stonecutter in Age 5).",
       "From: River Door"
      ],
      "description_it": [
-      "Crea Short River Door (tagliapietre).",
+      "Crea Short River Door (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Porta del fiume"
      ],
      "depth": 4,
@@ -5008,11 +3120,11 @@
      "title": "Craft: Short Tooth Door",
      "title_it": "Crea: Short Tooth Door",
      "description": [
-      "Make Short Tooth Door (stonecutting).",
+      "Make Short Tooth Door (crafting, or stonecutter in Age 5).",
       "From: Tooth Door"
      ],
      "description_it": [
-      "Crea Short Tooth Door (tagliapietre).",
+      "Crea Short Tooth Door (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Porta di zanne"
      ],
      "depth": 4,
@@ -5122,11 +3234,11 @@
      "title": "Craft: Short Driftwood Door",
      "title_it": "Crea: Short Driftwood Door",
      "description": [
-      "Make Short Driftwood Door (stonecutting).",
+      "Make Short Driftwood Door (crafting, or stonecutter in Age 5).",
       "From: Driftwood Door"
      ],
      "description_it": [
-      "Crea Short Driftwood Door (tagliapietre).",
+      "Crea Short Driftwood Door (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Porta di legno alla deriva"
      ],
      "depth": 5,
@@ -5346,133 +3458,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_ironfurnaces_augment_factory",
-     "age": 3,
-     "ns": "ironfurnaces",
-     "item": "ironfurnaces:augment_factory",
-     "title": "Craft: Augment: Factory",
-     "title_it": "Crea: Augment: Fabbrica",
-     "description": [
-      "Make Augment: Factory (crafting).",
-      "From: Andesite, Redstone Dust, Paper, Piston"
-     ],
-     "description_it": [
-      "Crea Augment: Factory (fabbricazione).",
-      "Ingredienti: Andesite, Polvere di redstone, Carta, Pistone"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:andesite",
-      "minecraft:redstone",
-      "minecraft:paper",
-      "minecraft:piston"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ironfurnaces:augment_factory",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_paper",
-      "cx_w_minecraft_piston"
-     ],
-     "icon": "ironfurnaces:augment_factory"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ironfurnaces_augment_generator",
-     "age": 3,
-     "ns": "ironfurnaces",
-     "item": "ironfurnaces:augment_generator",
-     "title": "Craft: Augment: Generator",
-     "title_it": "Crea: Augment: Generatore",
-     "description": [
-      "Make Augment: Generator (crafting).",
-      "From: Andesite, Redstone Dust, Paper, Redstone Repeater"
-     ],
-     "description_it": [
-      "Crea Augment: Generator (fabbricazione).",
-      "Ingredienti: Andesite, Polvere di redstone, Carta, Ripetitore di redstone"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:andesite",
-      "minecraft:redstone",
-      "minecraft:paper",
-      "minecraft:repeater"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ironfurnaces:augment_generator",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_paper",
-      "cx_w_minecraft_repeater"
-     ],
-     "icon": "ironfurnaces:augment_generator"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ironfurnaces_gold_furnace",
-     "age": 3,
-     "ns": "ironfurnaces",
-     "item": "ironfurnaces:gold_furnace",
-     "title": "Craft: Golden Furnace",
-     "title_it": "Crea: Dorato Fornace",
-     "description": [
-      "Make Golden Furnace (crafting).",
-      "From: Gold Ingot, Iron Furnace, Block of Gold"
-     ],
-     "description_it": [
-      "Crea Golden Furnace (fabbricazione).",
-      "Ingredienti: Lingotto d'oro, Iron Furnace, Blocco d'oro"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "ironfurnaces:iron_furnace",
-      "minecraft:gold_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ironfurnaces:gold_furnace",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_gold_block"
-     ],
-     "icon": "ironfurnaces:gold_furnace"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_ironfurnaces_copper_furnace",
      "age": 3,
      "ns": "ironfurnaces",
@@ -5513,45 +3498,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_ironfurnaces_emerald_furnace",
-     "age": 3,
-     "ns": "ironfurnaces",
-     "item": "ironfurnaces:emerald_furnace",
-     "title": "Craft: Emerald Furnace",
-     "title_it": "Crea: Smeraldo Fornace",
-     "description": [
-      "Make Emerald Furnace (crafting).",
-      "From: Emerald, Diamond Furnace"
-     ],
-     "description_it": [
-      "Crea Emerald Furnace (fabbricazione).",
-      "Ingredienti: Smeraldo, Diamond Furnace"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:emerald",
-      "ironfurnaces:diamond_furnace"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ironfurnaces:emerald_furnace",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_emerald"
-     ],
-     "icon": "ironfurnaces:emerald_furnace"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_ironfurnaces_upgrade_copper",
      "age": 3,
      "ns": "ironfurnaces",
@@ -5559,17 +3505,17 @@
      "title": "Craft: Stone to Copper Furnace Upgrade",
      "title_it": "Crea: Pietra to Rame Fornace Upgrade",
      "description": [
-      "Make Stone to Copper Furnace Upgrade (crafting).",
-      "From: Copper Ingot, Blackstone"
+      "Make Copper Furnace Upgrade (crafting).",
+      "From: Copper Ingot and Furnace."
      ],
      "description_it": [
-      "Crea Stone to Copper Furnace Upgrade (fabbricazione).",
-      "Ingredienti: Lingotto di rame, Pietranera"
+      "Crea Potenziamento fornace di rame (fabbricazione).",
+      "Ingredienti: Lingotto di rame e Fornace."
      ],
      "depth": 21,
      "ingredients": [
       "minecraft:copper_ingot",
-      "minecraft:blackstone"
+      "minecraft:furnace"
      ],
      "tasks": [
       {
@@ -5585,55 +3531,9 @@
       }
      ],
      "depends_on": [
-      "cx_g_minecraft_copper_ingot",
-      "cx_w_minecraft_blackstone"
+      "cx_g_minecraft_copper_ingot"
      ],
      "icon": "ironfurnaces:upgrade_copper"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ironfurnaces_rainbow_core",
-     "age": 3,
-     "ns": "ironfurnaces",
-     "item": "ironfurnaces:rainbow_core",
-     "title": "Craft: Rainbow Core",
-     "title_it": "Crea: Rainbow Nucleo",
-     "description": [
-      "Make Rainbow Core (crafting).",
-      "From: Red Stained Glass, Orange Stained Glass, Yellow Stained Glass, Netherite Furnace, Green Stained Glass, Blue Stained Glass"
-     ],
-     "description_it": [
-      "Crea Rainbow Core (fabbricazione).",
-      "Ingredienti: Vetro rosso, Vetro arancione, Vetro giallo, Netherite Furnace, Vetro verde, Vetro blu"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "minecraft:red_stained_glass",
-      "minecraft:orange_stained_glass",
-      "minecraft:yellow_stained_glass",
-      "ironfurnaces:netherite_furnace",
-      "minecraft:green_stained_glass",
-      "minecraft:blue_stained_glass",
-      "minecraft:purple_stained_glass",
-      "minecraft:magenta_stained_glass"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ironfurnaces:rainbow_core",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_red_stained_glass"
-     ],
-     "icon": "ironfurnaces:rainbow_core"
     },
     {
      "kind": "workshop",
@@ -5653,8 +3553,7 @@
      ],
      "depth": 25,
      "ingredients": [
-      "ironfurnaces:rainbow_plating",
-      "ironfurnaces:rainbow_core"
+      "ironfurnaces:rainbow_plating"
      ],
      "tasks": [
       {
@@ -5670,7 +3569,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_ironfurnaces_rainbow_core"
+      "cx_a03_w_misc_1_entry"
      ],
      "icon": "ironfurnaces:million_furnace"
     },
@@ -5926,17 +3825,15 @@
      "title": "Craft: Kelp",
      "title_it": "Crea: Alga",
      "description": [
-      "Make Kelp (crafting).",
-      "From: Kelp Block"
+      "Obtain Kelp for your Copper Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Alga (fabbricazione).",
-      "Ingredienti: Blocco di alghe"
+      "Ottieni Alga per la tua officina dell'Età del Rame.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "upgrade_aquatic:kelp_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -5964,17 +3861,15 @@
      "title": "Craft: Turtle Scute",
      "title_it": "Crea: Scuto di tartaruga",
      "description": [
-      "Make Turtle Scute (crafting).",
-      "From: Turtle Scute Block"
+      "Obtain Turtle Scute for your Copper Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Scuto di tartaruga (fabbricazione).",
-      "Ingredienti: Blocco di scuto"
+      "Ottieni Scuto di tartaruga per la tua officina dell'Età del Rame.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "upgrade_aquatic:scute_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -6041,17 +3936,15 @@
      "title": "Craft: Copper Door",
      "title_it": "Crea: Porta di rame",
      "description": [
-      "Make Copper Door (crafting).",
-      "From: Waxed Copper Door"
+      "Obtain Copper Door for your Copper Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Porta di rame (fabbricazione).",
-      "Ingredienti: Porta di rame cerato"
+      "Ottieni Porta di rame per la tua officina dell'Età del Rame.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 3,
-     "ingredients": [
-      "minecraft:waxed_copper_door"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -6458,46 +4351,6 @@
       "cx_g_minecraft_copper_ingot"
      ],
      "icon": "naturalist:whistle"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_naturescompass_naturescompass",
-     "age": 3,
-     "ns": "naturescompass",
-     "item": "naturescompass:naturescompass",
-     "title": "Craft: Nature's Compass",
-     "title_it": "Crea: Bussola della Natura",
-     "description": [
-      "Make Nature's Compass (crafting).",
-      "From: Oak Sapling, Dark Oak Log, Compass"
-     ],
-     "description_it": [
-      "Crea Bussola della Natura (fabbricazione).",
-      "Ingredienti: Arboscello di quercia, Tronco di quercia scura, Bussola"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:oak_sapling",
-      "minecraft:dark_oak_log",
-      "minecraft:compass"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "naturescompass:naturescompass",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_a03_w_misc_1_entry"
-     ],
-     "icon": "naturescompass:naturescompass"
     },
     {
      "kind": "workshop",
@@ -7094,6 +4947,1146 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:copper_shovel"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_oxidized_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_oxidized_copper",
+     "title": "Craft: Waxed Oxidized Copper",
+     "title_it": "Crea: Rame ossidato cerato",
+     "description": [
+      "Make Waxed Oxidized Copper (crafting).",
+      "From: Oxidized Copper, Honeycomb Block"
+     ],
+     "description_it": [
+      "Crea Rame ossidato cerato (fabbricazione).",
+      "Ingredienti: Rame ossidato, Blocco di favi"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:oxidized_copper",
+      "minecraft:honeycomb_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_oxidized_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_oxidized_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_weathered_copper_door",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_weathered_copper_door",
+     "title": "Craft: Waxed Weathered Copper Door",
+     "title_it": "Crea: Porta di rame corroso cerato",
+     "description": [
+      "Make Waxed Weathered Copper Door (crafting).",
+      "From: Weathered Copper Door, Honeycomb Block"
+     ],
+     "description_it": [
+      "Crea Porta di rame corroso cerato (fabbricazione).",
+      "Ingredienti: Porta di rame corroso, Blocco di favi"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:weathered_copper_door",
+      "minecraft:honeycomb_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_weathered_copper_door",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_weathered_copper_door"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_exposed_copper_bulb",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:exposed_copper_bulb",
+     "title": "Craft: Exposed Copper Bulb",
+     "title_it": "Crea: Lampada di rame esposto",
+     "description": [
+      "Obtain Exposed Copper Bulb for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Lampada di rame esposto per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:waxed_exposed_copper_bulb"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:exposed_copper_bulb",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:exposed_copper_bulb"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_oxidized_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:oxidized_copper",
+     "title": "Craft: Oxidized Copper",
+     "title_it": "Crea: Rame ossidato",
+     "description": [
+      "Obtain Oxidized Copper for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Rame ossidato per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:oxidized_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:oxidized_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_oxidized_copper_bulb",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:oxidized_copper_bulb",
+     "title": "Craft: Oxidized Copper Bulb",
+     "title_it": "Crea: Lampada di rame ossidato",
+     "description": [
+      "Obtain Oxidized Copper Bulb for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Lampada di rame ossidato per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:waxed_oxidized_copper_bulb"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:oxidized_copper_bulb",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:oxidized_copper_bulb"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_oxidized_copper_trapdoor",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:oxidized_copper_trapdoor",
+     "title": "Craft: Oxidized Copper Trapdoor",
+     "title_it": "Crea: Botola di rame ossidato",
+     "description": [
+      "Obtain Oxidized Copper Trapdoor for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Botola di rame ossidato per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:waxed_oxidized_copper_trapdoor"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:oxidized_copper_trapdoor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:oxidized_copper_trapdoor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_oxidized_copper_door",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_oxidized_copper_door",
+     "title": "Craft: Waxed Oxidized Copper Door",
+     "title_it": "Crea: Porta di rame ossidato cerato",
+     "description": [
+      "Make Waxed Oxidized Copper Door (crafting).",
+      "From: Oxidized Copper Door, Honeycomb"
+     ],
+     "description_it": [
+      "Crea Porta di rame ossidato cerato (fabbricazione).",
+      "Ingredienti: Porta di rame ossidato, Favo"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:oxidized_copper_door",
+      "minecraft:honeycomb"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_oxidized_copper_door",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_oxidized_copper_door"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_oxidized_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_oxidized_cut_copper",
+     "title": "Craft: Waxed Oxidized Cut Copper",
+     "title_it": "Crea: Rame inciso ossidato cerato",
+     "description": [
+      "Make Waxed Oxidized Cut Copper (crafting, or stonecutter in Age 3).",
+      "From: Waxed Oxidized Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso ossidato cerato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame ossidato cerato"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:waxed_oxidized_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_oxidized_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_oxidized_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_weathered_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_weathered_copper",
+     "title": "Craft: Waxed Weathered Copper",
+     "title_it": "Crea: Rame corroso cerato",
+     "description": [
+      "Make Waxed Weathered Copper (crafting).",
+      "From: Weathered Copper, Honeycomb"
+     ],
+     "description_it": [
+      "Crea Rame corroso cerato (fabbricazione).",
+      "Ingredienti: Rame corroso, Favo"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:weathered_copper",
+      "minecraft:honeycomb"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_weathered_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_weathered_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_weathered_copper_door",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:weathered_copper_door",
+     "title": "Craft: Weathered Copper Door",
+     "title_it": "Crea: Porta di rame corroso",
+     "description": [
+      "Obtain Weathered Copper Door for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Porta di rame corroso per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:weathered_copper_door",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:weathered_copper_door"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_dark_prismarine",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:dark_prismarine",
+     "title": "Craft: Dark Prismarine",
+     "title_it": "Crea: Prismarino scuro",
+     "description": [
+      "Make Dark Prismarine (crafting).",
+      "From: Prismarine Shard, Ink Sac"
+     ],
+     "description_it": [
+      "Crea Prismarino scuro (fabbricazione).",
+      "Ingredienti: Scheggia di prismarino, Sacca d'inchiostro"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:prismarine_shard",
+      "minecraft:ink_sac"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:dark_prismarine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:dark_prismarine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_exposed_copper_door",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:exposed_copper_door",
+     "title": "Craft: Exposed Copper Door",
+     "title_it": "Crea: Porta di rame esposto",
+     "description": [
+      "Obtain Exposed Copper Door for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Porta di rame esposto per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:weathered_copper_door"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:exposed_copper_door",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:exposed_copper_door"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_exposed_copper_trapdoor",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:exposed_copper_trapdoor",
+     "title": "Craft: Exposed Copper Trapdoor",
+     "title_it": "Crea: Botola di rame esposto",
+     "description": [
+      "Obtain Exposed Copper Trapdoor for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Botola di rame esposto per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:waxed_exposed_copper_trapdoor"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:exposed_copper_trapdoor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:exposed_copper_trapdoor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_oxidized_copper_door",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:oxidized_copper_door",
+     "title": "Craft: Oxidized Copper Door",
+     "title_it": "Crea: Porta di rame ossidato",
+     "description": [
+      "Obtain Oxidized Copper Door for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Porta di rame ossidato per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 4,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:oxidized_copper_door",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:oxidized_copper_door"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_oxidized_copper_grate",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:oxidized_copper_grate",
+     "title": "Craft: Oxidized Copper Grate",
+     "title_it": "Crea: Grata di rame ossidato",
+     "description": [
+      "Make Oxidized Copper Grate (crafting, or stonecutter in Age 3).",
+      "From: Waxed Oxidized Copper Grate"
+     ],
+     "description_it": [
+      "Crea Grata di rame ossidato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Grata di rame ossidato cerato"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:waxed_oxidized_copper_grate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:oxidized_copper_grate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:oxidized_copper_grate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_oxidized_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:oxidized_cut_copper",
+     "title": "Craft: Oxidized Cut Copper",
+     "title_it": "Crea: Rame inciso ossidato",
+     "description": [
+      "Make Oxidized Cut Copper (crafting, or stonecutter in Age 3).",
+      "From: Oxidized Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso ossidato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame ossidato"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:oxidized_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:oxidized_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:oxidized_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_prismarine",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:prismarine",
+     "title": "Craft: Prismarine",
+     "title_it": "Crea: Prismarino",
+     "description": [
+      "Make Prismarine (crafting).",
+      "From: Prismarine Shard"
+     ],
+     "description_it": [
+      "Crea Prismarino (fabbricazione).",
+      "Ingredienti: Scheggia di prismarino"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:prismarine_shard"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:prismarine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:prismarine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_prismarine_bricks",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:prismarine_bricks",
+     "title": "Craft: Prismarine Bricks",
+     "title_it": "Crea: Mattoni di prismarino",
+     "description": [
+      "Make Prismarine Bricks (crafting).",
+      "From: Prismarine Shard"
+     ],
+     "description_it": [
+      "Crea Mattoni di prismarino (fabbricazione).",
+      "Ingredienti: Scheggia di prismarino"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:prismarine_shard"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:prismarine_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:prismarine_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_sea_lantern",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:sea_lantern",
+     "title": "Craft: Sea Lantern",
+     "title_it": "Crea: Lanterna marina",
+     "description": [
+      "Make Sea Lantern (crafting).",
+      "From: Prismarine Shard, Prismarine Crystals"
+     ],
+     "description_it": [
+      "Crea Lanterna marina (fabbricazione).",
+      "Ingredienti: Scheggia di prismarino, Cristalli di prismarino"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:prismarine_shard",
+      "minecraft:prismarine_crystals"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:sea_lantern",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:sea_lantern"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_weathered_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_weathered_cut_copper",
+     "title": "Craft: Waxed Weathered Cut Copper",
+     "title_it": "Crea: Rame inciso corroso cerato",
+     "description": [
+      "Make Waxed Weathered Cut Copper (crafting, or stonecutter in Age 3).",
+      "From: Waxed Weathered Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso corroso cerato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame corroso cerato"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:waxed_weathered_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_weathered_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_weathered_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_weathered_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:weathered_copper",
+     "title": "Craft: Weathered Copper",
+     "title_it": "Crea: Rame corroso",
+     "description": [
+      "Obtain Weathered Copper for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Rame corroso per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 4,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:weathered_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:weathered_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_weathered_copper_bulb",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:weathered_copper_bulb",
+     "title": "Craft: Weathered Copper Bulb",
+     "title_it": "Crea: Lampada di rame corroso",
+     "description": [
+      "Obtain Weathered Copper Bulb for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Lampada di rame corroso per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:waxed_weathered_copper_bulb"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:weathered_copper_bulb",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:weathered_copper_bulb"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_weathered_copper_trapdoor",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:weathered_copper_trapdoor",
+     "title": "Craft: Weathered Copper Trapdoor",
+     "title_it": "Crea: Botola di rame corroso",
+     "description": [
+      "Obtain Weathered Copper Trapdoor for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Botola di rame corroso per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:oxidized_copper_trapdoor"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:weathered_copper_trapdoor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:weathered_copper_trapdoor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_exposed_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:exposed_copper",
+     "title": "Craft: Exposed Copper",
+     "title_it": "Crea: Rame esposto",
+     "description": [
+      "Obtain Exposed Copper for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Rame esposto per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:weathered_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:exposed_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:exposed_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_oxidized_chiseled_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:oxidized_chiseled_copper",
+     "title": "Craft: Oxidized Chiseled Copper",
+     "title_it": "Crea: Rame cesellato ossidato",
+     "description": [
+      "Make Oxidized Chiseled Copper (crafting, or stonecutter in Age 3).",
+      "From: Oxidized Cut Copper"
+     ],
+     "description_it": [
+      "Crea Rame cesellato ossidato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame inciso ossidato"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:oxidized_cut_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:oxidized_chiseled_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:oxidized_chiseled_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_exposed_copper_door",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_exposed_copper_door",
+     "title": "Craft: Waxed Exposed Copper Door",
+     "title_it": "Crea: Porta di rame esposto cerato",
+     "description": [
+      "Make Waxed Exposed Copper Door (crafting).",
+      "From: Exposed Copper Door, Honeycomb"
+     ],
+     "description_it": [
+      "Crea Porta di rame esposto cerato (fabbricazione).",
+      "Ingredienti: Porta di rame esposto, Favo"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:exposed_copper_door",
+      "minecraft:honeycomb"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_exposed_copper_door",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_exposed_copper_door"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_weathered_copper_grate",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:weathered_copper_grate",
+     "title": "Craft: Weathered Copper Grate",
+     "title_it": "Crea: Grata di rame corroso",
+     "description": [
+      "Make Weathered Copper Grate (crafting, or stonecutter in Age 3).",
+      "From: Oxidized Copper Grate"
+     ],
+     "description_it": [
+      "Crea Grata di rame corroso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Grata di rame ossidato"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:oxidized_copper_grate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:weathered_copper_grate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:weathered_copper_grate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_weathered_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:weathered_cut_copper",
+     "title": "Craft: Weathered Cut Copper",
+     "title_it": "Crea: Rame inciso corroso",
+     "description": [
+      "Make Weathered Cut Copper (crafting, or stonecutter in Age 3).",
+      "From: Waxed Weathered Cut Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso corroso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame inciso corroso cerato"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:waxed_weathered_cut_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:weathered_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:weathered_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_exposed_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:exposed_cut_copper",
+     "title": "Craft: Exposed Cut Copper",
+     "title_it": "Crea: Rame inciso esposto",
+     "description": [
+      "Make Exposed Cut Copper (crafting, or stonecutter in Age 3).",
+      "From: Weathered Cut Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso esposto (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame inciso corroso"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:weathered_cut_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:exposed_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:exposed_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_exposed_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_exposed_copper",
+     "title": "Craft: Waxed Exposed Copper",
+     "title_it": "Crea: Rame esposto cerato",
+     "description": [
+      "Make Waxed Exposed Copper (crafting).",
+      "From: Exposed Copper, Honeycomb Block"
+     ],
+     "description_it": [
+      "Crea Rame esposto cerato (fabbricazione).",
+      "Ingredienti: Rame esposto, Blocco di favi"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:exposed_copper",
+      "minecraft:honeycomb_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_exposed_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_1_entry"
+     ],
+     "icon": "minecraft:waxed_exposed_copper"
     }
    ]
   },
@@ -7211,84 +6204,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_smoking_upgrade",
-     "age": 3,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:smoking_upgrade",
-     "title": "Craft: Smoking Upgrade (Sophisticated Backpacks)",
-     "title_it": "Crea: Smoking Upgrade (Sophisticated Backpacks)",
-     "description": [
-      "Make Smoking Upgrade (crafting).",
-      "From: Dark Oak Log, Smelting Upgrade"
-     ],
-     "description_it": [
-      "Crea Smoking Upgrade (fabbricazione).",
-      "Ingredienti: Tronco di quercia scura, Smelting Upgrade"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:dark_oak_log",
-      "sophisticatedbackpacks:smelting_upgrade"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:smoking_upgrade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_a03_w_misc_2_entry"
-     ],
-     "icon": "sophisticatedbackpacks:smoking_upgrade"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_stack_upgrade_starter_tier",
-     "age": 3,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:stack_upgrade_starter_tier",
-     "title": "Craft: Stack Upgrade Starter Tier",
-     "title_it": "Crea: Stack Upgrade Starter Tier",
-     "description": [
-      "Make Stack Upgrade Starter Tier (crafting).",
-      "From: Block of Copper, Upgrade Base"
-     ],
-     "description_it": [
-      "Crea Stack Upgrade Starter Tier (fabbricazione).",
-      "Ingredienti: Blocco di rame, Upgrade Base"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:copper_block",
-      "sophisticatedbackpacks:upgrade_base"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:stack_upgrade_starter_tier",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_copper_block"
-     ],
-     "icon": "sophisticatedbackpacks:stack_upgrade_starter_tier"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_sophisticatedbackpacks_copper_backpack",
      "age": 3,
      "ns": "sophisticatedbackpacks",
@@ -7329,86 +6244,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_supplementaries_altimeter",
-     "age": 3,
-     "ns": "supplementaries",
-     "item": "supplementaries:altimeter",
-     "title": "Craft: Altimeter",
-     "title_it": "Crea: Altimeter",
-     "description": [
-      "Make Altimeter (crafting).",
-      "From: Copper Ingot, Redstone Dust"
-     ],
-     "description_it": [
-      "Crea Altimeter (fabbricazione).",
-      "Ingredienti: Lingotto di rame, Polvere di redstone"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:copper_ingot",
-      "minecraft:redstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:altimeter",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot",
-      "cx_g_minecraft_redstone"
-     ],
-     "icon": "supplementaries:altimeter"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_cog_block",
-     "age": 3,
-     "ns": "supplementaries",
-     "item": "supplementaries:cog_block",
-     "title": "Craft: Cog Block",
-     "title_it": "Crea: Blocco di ingranaggi",
-     "description": [
-      "Make Cog Block (crafting).",
-      "From: Copper Ingot, Block of Redstone"
-     ],
-     "description_it": [
-      "Crea Blocco di ingranaggi (fabbricazione).",
-      "Ingredienti: Lingotto di rame, Blocco di redstone"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:copper_ingot",
-      "minecraft:redstone_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:cog_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot",
-      "cx_w_minecraft_redstone_block"
-     ],
-     "icon": "supplementaries:cog_block"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_supplementaries_fire_pit",
      "age": 3,
      "ns": "supplementaries",
@@ -7445,49 +6280,6 @@
       "cx_g_minecraft_copper_ingot"
      ],
      "icon": "supplementaries:fire_pit"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_turn_table",
-     "age": 3,
-     "ns": "supplementaries",
-     "item": "supplementaries:turn_table",
-     "title": "Craft: Turn Table",
-     "title_it": "Crea: Piattaforma girevole",
-     "description": [
-      "Make Turn Table (crafting).",
-      "From: Oak Planks, Cobblestone, Copper Ingot, Redstone Dust"
-     ],
-     "description_it": [
-      "Crea Piattaforma girevole (fabbricazione).",
-      "Ingredienti: Assi di quercia, Pietrisco, Lingotto di rame, Polvere di redstone"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:oak_planks",
-      "minecraft:cobblestone",
-      "minecraft:copper_ingot",
-      "minecraft:redstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:turn_table",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 10
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot",
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_oak_planks"
-     ],
-     "icon": "supplementaries:turn_table"
     },
     {
      "kind": "workshop",
@@ -7607,44 +6399,384 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_torchmaster_dreadlamp",
+     "key": "cx_w_minecraft_weathered_chiseled_copper",
      "age": 3,
-     "ns": "torchmaster",
-     "item": "torchmaster:dreadlamp",
-     "title": "Craft: Dread Lamp",
-     "title_it": "Crea: Lampada Terrorizzata",
+     "ns": "minecraft",
+     "item": "minecraft:weathered_chiseled_copper",
+     "title": "Craft: Weathered Chiseled Copper",
+     "title_it": "Crea: Rame cesellato corroso",
      "description": [
-      "Make Dread Lamp (crafting).",
-      "From: Obsidian, Glass Pane, Glowstone, Black Dye"
+      "Make Weathered Chiseled Copper (crafting, or stonecutter in Age 3).",
+      "From: Weathered Cut Copper"
      ],
      "description_it": [
-      "Crea Lampada Terrorizzata (fabbricazione).",
-      "Ingredienti: Ossidiana, Pannello di vetro, Luminite, Colorante nero"
+      "Crea Rame cesellato corroso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame inciso corroso"
      ],
-     "depth": 9,
+     "depth": 6,
      "ingredients": [
-      "minecraft:obsidian",
-      "minecraft:glass_pane",
-      "minecraft:glowstone",
-      "minecraft:black_dye"
+      "minecraft:weathered_cut_copper"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "torchmaster:dreadlamp",
+       "item": "minecraft:weathered_chiseled_copper",
        "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 10
+       "amount": 6
       }
      ],
      "depends_on": [
-      "cx_w_minecraft_obsidian"
+      "cx_a03_w_misc_2_entry"
      ],
-     "icon": "torchmaster:dreadlamp"
+     "icon": "minecraft:weathered_chiseled_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:cut_copper",
+     "title": "Craft: Cut Copper",
+     "title_it": "Crea: Rame inciso",
+     "description": [
+      "Obtain Cut Copper for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Rame inciso per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:exposed_cut_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "minecraft:cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_exposed_chiseled_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:exposed_chiseled_copper",
+     "title": "Craft: Exposed Chiseled Copper",
+     "title_it": "Crea: Rame cesellato esposto",
+     "description": [
+      "Make Exposed Chiseled Copper (crafting, or stonecutter in Age 3).",
+      "From: Weathered Chiseled Copper"
+     ],
+     "description_it": [
+      "Crea Rame cesellato esposto (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame cesellato corroso"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:weathered_chiseled_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:exposed_chiseled_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "minecraft:exposed_chiseled_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_exposed_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_exposed_cut_copper",
+     "title": "Craft: Waxed Exposed Cut Copper",
+     "title_it": "Crea: Rame inciso esposto cerato",
+     "description": [
+      "Make Waxed Exposed Cut Copper (crafting, or stonecutter in Age 3).",
+      "From: Waxed Exposed Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso esposto cerato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Rame esposto cerato"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:waxed_exposed_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_exposed_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "minecraft:waxed_exposed_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_exposed_copper_grate",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:exposed_copper_grate",
+     "title": "Craft: Exposed Copper Grate",
+     "title_it": "Crea: Grata di rame esposto",
+     "description": [
+      "Make Exposed Copper Grate (crafting, or stonecutter in Age 3).",
+      "From: Waxed Exposed Copper Grate"
+     ],
+     "description_it": [
+      "Crea Grata di rame esposto (fabbricazione, o tagliapietre nell'Età 5).",
+      "Ingredienti: Grata di rame esposto cerato"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:waxed_exposed_copper_grate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:exposed_copper_grate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "minecraft:exposed_copper_grate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_waxed_cut_copper",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:waxed_cut_copper",
+     "title": "Craft: Waxed Cut Copper",
+     "title_it": "Crea: Rame inciso cerato",
+     "description": [
+      "Make Waxed Cut Copper (crafting).",
+      "From: Waxed Block of Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso cerato (fabbricazione).",
+      "Ingredienti: Blocco di rame cerato"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:cut_copper",
+      "minecraft:honeycomb"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:waxed_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 6
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "minecraft:waxed_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_quark_raw_copper_bricks",
+     "age": 3,
+     "ns": "quark",
+     "item": "quark:raw_copper_bricks",
+     "title": "Craft: Raw Copper Bricks",
+     "title_it": "Crea: Mattoni di rame grezzo",
+     "description": [
+      "Make Raw Copper Bricks (crafting).",
+      "From: Block of Raw Copper"
+     ],
+     "description_it": [
+      "Crea Mattoni di rame grezzo (fabbricazione).",
+      "Ingredienti: Blocco di rame grezzo"
+     ],
+     "depth": 18,
+     "ingredients": [
+      "minecraft:raw_copper_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "quark:raw_copper_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "quark:raw_copper_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oceansdelight_elder_guardian_slice",
+     "age": 3,
+     "ns": "oceansdelight",
+     "item": "oceansdelight:elder_guardian_slice",
+     "title": "Craft: Slice of Elder Guardian",
+     "title_it": "Crea: Fetta di Guardiano Antico",
+     "description": [
+      "Make Slice of Elder Guardian (cutting).",
+      "From: Slab of Elder Guardian"
+     ],
+     "description_it": [
+      "Crea Fetta di Elder Guardian (taglio).",
+      "Ingredienti: Slab di Elder Guardian"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "oceansdelight:elder_guardian_slab"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oceansdelight:elder_guardian_slice",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "oceansdelight:elder_guardian_slice"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oceansdelight_guardian_tail",
+     "age": 3,
+     "ns": "oceansdelight",
+     "item": "oceansdelight:guardian_tail",
+     "title": "Craft: Guardian Tail",
+     "title_it": "Crea: Guardiano Tail",
+     "description": [
+      "Make Guardian Tail (cutting).",
+      "From: Guardian"
+     ],
+     "description_it": [
+      "Crea Guardian Tail (taglio).",
+      "Ingredienti: Guardian"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "oceansdelight:guardian"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oceansdelight:guardian_tail",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "oceansdelight:guardian_tail"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oceansdelight_cooked_elder_guardian_slice",
+     "age": 3,
+     "ns": "oceansdelight",
+     "item": "oceansdelight:cooked_elder_guardian_slice",
+     "title": "Craft: Cooked Slice of Elder Guardian",
+     "title_it": "Crea: Fetta di guardiano antico cotta",
+     "description": [
+      "Make Cooked Slice of Elder Guardian (smoking).",
+      "From: Slice of Elder Guardian"
+     ],
+     "description_it": [
+      "Crea Cooked Fetta di Elder Guardian (affumicatura).",
+      "Ingredienti: Fetta di Elder Guardian"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "oceansdelight:elder_guardian_slice"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oceansdelight:cooked_elder_guardian_slice",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a03_w_misc_2_entry"
+     ],
+     "icon": "oceansdelight:cooked_elder_guardian_slice"
     }
    ]
   },
@@ -7934,78 +7066,6 @@
     },
     {
      "kind": "resources",
-     "key": "cx_g_spelunkery_rough_diamond",
-     "age": 3,
-     "ns": "spelunkery",
-     "item": "spelunkery:rough_diamond",
-     "title": "Gather: Rough Diamond",
-     "title_it": "Raccogli: Rough Diamond",
-     "description": [
-      "Collect 8 Rough Diamond.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Rough Diamond.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "spelunkery:rough_diamond",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 11
-      }
-     ],
-     "depends_on": [
-      "cx_a03_resources_0_entry"
-     ],
-     "icon": "minecraft:copper_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_spelunkery_rough_emerald",
-     "age": 3,
-     "ns": "spelunkery",
-     "item": "spelunkery:rough_emerald",
-     "title": "Gather: Rough Emerald",
-     "title_it": "Raccogli: Rough Smeraldo",
-     "description": [
-      "Collect 8 Rough Emerald.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Rough Emerald.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "spelunkery:rough_emerald",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 11
-      }
-     ],
-     "depends_on": [
-      "cx_a03_resources_0_entry"
-     ],
-     "icon": "minecraft:copper_ingot"
-    },
-    {
-     "kind": "resources",
      "key": "cx_g_spelunkery_rough_lazurite",
      "age": 3,
      "ns": "spelunkery",
@@ -8111,6 +7171,78 @@
       "cx_a03_resources_0_entry"
      ],
      "icon": "minecraft:copper_ingot"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_minecraft_prismarine_crystals",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:prismarine_crystals",
+     "title": "Gather: Prismarine Crystals",
+     "title_it": "Raccogli: Cristalli di prismarino",
+     "description": [
+      "Collect 4 Prismarine Crystals.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 4 Cristalli di prismarino.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:prismarine_crystals",
+       "count": 4
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 7
+      }
+     ],
+     "depends_on": [
+      "cx_a03_resources_0_entry"
+     ],
+     "icon": "minecraft:flint"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_minecraft_prismarine_shard",
+     "age": 3,
+     "ns": "minecraft",
+     "item": "minecraft:prismarine_shard",
+     "title": "Gather: Prismarine Shard",
+     "title_it": "Raccogli: Scheggia di prismarino",
+     "description": [
+      "Collect 8 Prismarine Shard.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Scheggia di prismarino.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:prismarine_shard",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 7
+      }
+     ],
+     "depends_on": [
+      "cx_a03_resources_0_entry"
+     ],
+     "icon": "minecraft:flint"
     }
    ]
   },
@@ -8148,43 +7280,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_minecraft_elder_guardian",
-     "age": 3,
-     "ns": "minecraft",
-     "entity": "minecraft:elder_guardian",
-     "boss": true,
-     "title": "Defeat Elder Guardian",
-     "title_it": "Sconfiggi Guardiano antico",
-     "description": [
-      "Defeat Elder Guardian.",
-      "Prepare armor and food before you go."
-     ],
-     "description_it": [
-      "Sconfiggi Guardiano antico.",
-      "Prepara armatura e cibo prima di partire."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "minecraft:elder_guardian",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 90
-      }
-     ],
-     "depends_on": [
-      "cx_a03_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_upgrade_aquatic_flare",
      "age": 3,
      "ns": "upgrade_aquatic",
@@ -8193,11 +7288,11 @@
      "title": "Hunt: Flare",
      "title_it": "Caccia: Flare",
      "description": [
-      "Defeat 5 Flare.",
+      "Defeat 3 Flare.",
       "Hostile creatures guard the best resources."
      ],
      "description_it": [
-      "Sconfiggi 5 Flare.",
+      "Sconfiggi 3 Flare.",
       "Le creature ostili sorvegliano le risorse migliori."
      ],
      "depth": 0,
@@ -8206,44 +7301,7 @@
       {
        "type": "kill",
        "entity": "upgrade_aquatic:flare",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 17
-      }
-     ],
-     "depends_on": [
-      "cx_a03_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_upgrade_aquatic_great_thrasher",
-     "age": 3,
-     "ns": "upgrade_aquatic",
-     "entity": "upgrade_aquatic:great_thrasher",
-     "boss": false,
-     "title": "Hunt: Great Thrasher",
-     "title_it": "Caccia: Divoratore del mare grande",
-     "description": [
-      "Defeat 5 Great Thrasher.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Divoratore del mare grande.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "upgrade_aquatic:great_thrasher",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -8267,11 +7325,11 @@
      "title": "Hunt: Thrasher",
      "title_it": "Caccia: Divoratore del mare",
      "description": [
-      "Defeat 5 Thrasher.",
+      "Defeat 3 Thrasher.",
       "Hostile creatures guard the best resources."
      ],
      "description_it": [
-      "Sconfiggi 5 Divoratore del mare.",
+      "Sconfiggi 3 Divoratore del mare.",
       "Le creature ostili sorvegliano le risorse migliori."
      ],
      "depth": 0,
@@ -8280,7 +7338,7 @@
       {
        "type": "kill",
        "entity": "upgrade_aquatic:thrasher",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -8293,6 +7351,43 @@
       "cx_a03_bestiary_0_entry"
      ],
      "icon": "minecraft:stone_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_minecraft_witch",
+     "age": 3,
+     "ns": "minecraft",
+     "entity": "minecraft:witch",
+     "boss": false,
+     "title": "Hunt: Witch",
+     "title_it": "Caccia: Strega",
+     "description": [
+      "Defeat 3 Witch.",
+      "Hostile creatures guard the best resources."
+     ],
+     "description_it": [
+      "Sconfiggi 3 Strega.",
+      "Le creature ostili sorvegliano le risorse migliori."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "minecraft:witch",
+       "count": 3
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 11
+      }
+     ],
+     "depends_on": [
+      "cx_a03_bestiary_0_entry"
+     ],
+     "icon": "minecraft:wooden_sword"
     }
    ]
   },
@@ -8300,7 +7395,7 @@
    "slug": "landmarks_0",
    "title": "Landmarks",
    "title_it": "Luoghi notevoli",
-   "icon": "minecraft:map",
+   "icon": "minecraft:paper",
    "quests": [
     {
      "kind": "entry",
@@ -8325,7 +7420,7 @@
      "depends_on": [
       "a03_start"
      ],
-     "icon": "minecraft:map",
+     "icon": "minecraft:paper",
      "depth": -1
     },
     {
@@ -8361,7 +7456,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8396,7 +7491,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8431,7 +7526,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8466,7 +7561,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8501,7 +7596,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8536,7 +7631,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8571,7 +7666,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8606,7 +7701,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8641,7 +7736,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8676,7 +7771,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8711,7 +7806,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8746,7 +7841,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8781,7 +7876,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8816,7 +7911,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8851,7 +7946,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8886,7 +7981,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8921,42 +8016,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_betteroceanmonuments_ocean_monument",
-     "age": 3,
-     "ns": "betteroceanmonuments",
-     "structure": "betteroceanmonuments:ocean_monument",
-     "title": "Locate: Monument (YUNG's Better Ocean Monuments)",
-     "title_it": "Trova: Monumento (YUNG's Better Ocean Monuments)",
-     "description": [
-      "Find a Monument (YUNG's Better Ocean Monuments).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Monument (YUNG's Better Ocean Monuments).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "betteroceanmonuments:ocean_monument"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -8991,77 +8051,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_minecraft_monument",
-     "age": 3,
-     "ns": "minecraft",
-     "structure": "minecraft:monument",
-     "title": "Locate: Monument (Minecraft)",
-     "title_it": "Trova: Monumento (Minecraft)",
-     "description": [
-      "Find a Monument (Minecraft).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Monument (Minecraft).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "minecraft:monument"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_minecraft_trial_chambers",
-     "age": 3,
-     "ns": "minecraft",
-     "structure": "minecraft:trial_chambers",
-     "title": "Locate: Trial Chambers",
-     "title_it": "Trova: Camere della Prova",
-     "description": [
-      "Find a Trial Chambers (Minecraft).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Trial Chambers (Minecraft).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "minecraft:trial_chambers"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9096,7 +8086,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9131,7 +8121,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9166,7 +8156,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9201,42 +8191,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_nova_structures_trident_trial_monument",
-     "age": 3,
-     "ns": "nova_structures",
-     "structure": "nova_structures:trident_trial_monument",
-     "title": "Locate: Trident Trial Monument",
-     "title_it": "Trova: Trident Trial Monumento",
-     "description": [
-      "Find a Trident Trial Monument (Nova Structures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Trident Trial Monument (Nova Structures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "nova_structures:trident_trial_monument"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9271,7 +8226,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9306,7 +8261,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9341,7 +8296,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9376,77 +8331,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_philipsruins_ocean_fortress",
-     "age": 3,
-     "ns": "philipsruins",
-     "structure": "philipsruins:ocean_fortress",
-     "title": "Locate: Fortress (Philip's Ruins)",
-     "title_it": "Trova: Fortezza (Philip's Ruins)",
-     "description": [
-      "Find a Fortress (Philip's Ruins).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Fortress (Philip's Ruins).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "philipsruins:ocean_fortress"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_repurposed_structures_monument_icy",
-     "age": 3,
-     "ns": "repurposed_structures",
-     "structure": "repurposed_structures:monument_icy",
-     "title": "Locate: Monument (Repurposed Structures)",
-     "title_it": "Trova: Monumento (Repurposed Structures)",
-     "description": [
-      "Find a Monument (Repurposed Structures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Monument (Repurposed Structures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "repurposed_structures:monument_icy"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9481,7 +8366,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9516,7 +8401,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9551,7 +8436,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9586,7 +8471,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9621,7 +8506,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9656,7 +8541,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9691,7 +8576,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9726,42 +8611,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_trek_overworld_rare_pillager_mansion",
-     "age": 3,
-     "ns": "trek",
-     "structure": "trek:overworld/rare/pillager_mansion",
-     "title": "Locate: Rare Pillager Mansion",
-     "title_it": "Trova: Rare Pillager Magione",
-     "description": [
-      "Find a Rare Pillager Mansion (Trek).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Rare Pillager Mansion (Trek).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "trek:overworld/rare/pillager_mansion"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9796,7 +8646,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9831,7 +8681,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9866,42 +8716,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_trek_overworld_rare_sunken_city",
-     "age": 3,
-     "ns": "trek",
-     "structure": "trek:overworld/rare/sunken_city",
-     "title": "Locate: Rare Sunken City",
-     "title_it": "Trova: Rare Sommerso Città",
-     "description": [
-      "Find a Rare Sunken City (Trek).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Rare Sunken City (Trek).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "trek:overworld/rare/sunken_city"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9936,7 +8751,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -9971,42 +8786,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_trek_overworld_rare_villager_fortress",
-     "age": 3,
-     "ns": "trek",
-     "structure": "trek:overworld/rare/villager_fortress",
-     "title": "Locate: Rare Villager Fortress",
-     "title_it": "Trova: Rare Villager Fortezza",
-     "description": [
-      "Find a Rare Villager Fortress (Trek).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Rare Villager Fortress (Trek).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "trek:overworld/rare/villager_fortress"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 37
-      }
-     ],
-     "depends_on": [
-      "cx_a03_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -10041,7 +8821,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -10076,7 +8856,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -10111,7 +8891,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -10146,7 +8926,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -10181,7 +8961,7 @@
      "depends_on": [
       "cx_a03_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     }
    ]
   }

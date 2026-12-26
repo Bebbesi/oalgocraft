@@ -11,11 +11,11 @@ item_ids:
   - minecraft:glass
 ---
 
-# Pietra Temprata e Pietra Liscia
+# Pietra Fusa e Pietra Liscia
 
-In OalgoCraft l'equipaggiamento **di Pietra** si forgia con **<ItemLink id="minecraft:stone" /> cotta in fornace**, non con semplice pietrisco. Prepara subito una batteria di fornaci.
+In OalgoCraft l'equipaggiamento **di Pietra** si forgia con **<ItemLink id="minecraft:stone" /> cotta in fornace**, non con semplice pietrisco. Alimenta subito una batteria di fornaci.
 
-## Ottieni la pietra temprata
+## Fondi la pietra
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:stone" scale="1.5" />
@@ -25,10 +25,10 @@ In OalgoCraft l'equipaggiamento **di Pietra** si forgia con **<ItemLink id="mine
   </Column>
 </Row>
 
-Scava <ItemLink id="minecraft:cobblestone" /> e fondilo in una <ItemLink id="minecraft:furnace" /> per ottenere <ItemLink id="minecraft:stone" /> temprata. I **16 pezzi di carbone** di **Accendi i falò** bastano per cuocere più di due stack completi!
+Fondi il <ItemLink id="minecraft:cobblestone" /> nella tua <ItemLink id="minecraft:furnace" /> per ottenere <ItemLink id="minecraft:stone" /> compatta. Ora che hai la fornace puoi anche trasformare tronchi di scorta in <ItemLink id="minecraft:charcoal" /> se finisce il carbone — e i **16 pezzi di carbone** di **Estrai pietrisco** bastano per cuocere più di due stack completi!
 
-- **Quanta cuocerne:** utensili, spada, armatura e <ItemLink id="oalgocraft:relic_stone" /> richiedono **39 blocchi di pietra** (**40** con la lancia facoltativa), più quelli per ricerca e mattoni. Cuocine subito uno stack da 64.
-- **Tagliapietre:** affianca un <ItemLink id="minecraft:stonecutter" /> alla fornace per scale, muretti e lastre senza sprechi.
+- **Quanta cuocerne:** utensili, spada, armatura e <ItemLink id="oalgocraft:relic_stone" /> richiedono **39 blocchi di pietra fusa** (**40** con la lancia facoltativa), più quelli per **Cuoci la pietra liscia** e **Posa fondamenta di pietra**. Cuocine subito uno stack da 64.
+- **Nota muratura:** crea i mattoni di pietra direttamente sul banco da lavoro (2x2 di pietra fusa danno 4 mattoni) — il tagliapietre richiede ferro dell'Età 5.
 
 ## Cuoci la pietra liscia
 
@@ -40,7 +40,7 @@ Scava <ItemLink id="minecraft:cobblestone" /> e fondilo in una <ItemLink id="min
   </Column>
 </Row>
 
-Rifondi una seconda volta la <ItemLink id="minecraft:stone" /> per ricavare <ItemLink id="minecraft:smooth_stone" />. Questo passo sblocca i 5 obiettivi delle officine in [4. Officine del Villaggio e Nutrizione](04_workshops.md) e il tavolo da cartografia.
+Rifondi una seconda volta la <ItemLink id="minecraft:stone" /> per ricavare <ItemLink id="minecraft:smooth_stone" />. Conservane una scorta per supporti per armature, pavimenti puliti e futuri altiforni quando si sbloccherà il ferro.
 
 <RecipeFor id="minecraft:smooth_stone" />
 

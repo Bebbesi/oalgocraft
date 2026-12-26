@@ -33,9 +33,9 @@ Riscatta **Completa l'Età della Pietra** tenendo la reliquia nell'inventario: v
 ## Cosa si sblocca nell'Età 3 (Età del Rame)
 
 - **Rame e Stagno:** fondi il rame grezzo e cerca le vene di **stagno** per preparare la lega di bronzo dell'Età 4.
-- **Grotte e oceani:** **Spelunkery** (scale di corda, glowstick, misuratore di profondità, bussola magnetica), **Upgrade Aquatic**, **Awesome Dungeon Ocean** e **Lios Seafaring Dungeons**.
-- **Fornaci e utility:** **Iron Furnaces** (fornace di rame), **Botany Pots**, **Trash Cans** e lo zaino di rame *(XP Tome e Item Collectors si sbloccano nell'Età 4; Torchmaster e Nature's Compass nell'Età 5).*
-- **Prossimo boss:** il **Guardiano antico** nel **Monumento oceanico**.
+- **Grotte e oceani:** **Spelunkery** (scale di corda, glowstick, misuratore di profondità, bussola magnetica), equipaggiamento di prismarino di **Upgrade Aquatic** *(legno di deriva e di fiume sono già aperti dall'Età 1)*, **Awesome Dungeon Ocean** e **Lios Seafaring Dungeons**.
+- **Fornaci e utility:** **Iron Furnaces** (fornace di rame), **Botany Pots**, **Trash Cans** e lo zaino di rame *(Explorer's Compass si sblocca nell'Età 3 e Nature's Compass nell'Età 2 — entrambe richiedono però una bussola col ferro dell'Età 5 per la creazione; XP Tome e Item Collectors si sbloccano nell'Età 4; Torchmaster nell'Età 5).*
+- **Prossima prova di combattimento:** **Scaccia gli Annegati Costieri** — sconfiggi 5 Annegati lungo fiumi, spiagge o coste basse.
 
 Dopo **Completa l'Età della Pietra**, la missione **Entra nell'Età del Rame** ti consegnerà la guida dell'**Età del Rame**.
 

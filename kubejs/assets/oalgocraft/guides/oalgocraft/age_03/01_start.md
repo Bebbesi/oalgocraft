@@ -8,7 +8,6 @@ item_ids:
   - spelunkery:rope_ladder
   - spelunkery:tangle_roots
   - minecraft:emerald
-  - spelunkery:magnetic_compass
   - trashcans:item_trash_can
 ---
 
@@ -30,9 +29,11 @@ Tick the checkmark quest **Enter the Copper Age** after completing **Complete th
   </Column>
 </Row>
 
-Craft rope ladders from **<ItemLink id="spelunkery:tangle_roots" />** (found hanging across cave ceilings) and **<ItemLink id="minecraft:stick" />**. Unlike wooden ladders, rope ladders drop downward automatically when you right-click the top piece — perfect for rappelling into deep copper ravines and pulling them back up afterward!
+Craft rope ladders from **2 <ItemLink id="spelunkery:tangle_roots" />** (found hanging across underground cave ceilings) and **2 <ItemLink id="minecraft:stick" />**. Drop them down steep shafts and ravines so you always have a safe climb back out.
 
 <RecipeFor id="spelunkery:rope_ladder" />
+
+Completing **Pack caving rope ladders** immediately opens two main tracks: **Mine raw copper ore** ([2. Copper & Tin Veins](02_resources.md)) and **Enrich farm soil** ([4. Workshops & Soil](04_workshops.md)).
 
 ## High-Value Age 3 Utilities
 
@@ -46,7 +47,7 @@ Craft rope ladders from **<ItemLink id="spelunkery:tangle_roots" />** (found han
 </ItemGrid>
 
 - **Safe caves:** Combine <ItemLink id="spelunkery:depth_gauge" /> (reads exact Y-level) with throwable <ItemLink id="spelunkery:glowstick" /> lights to inspect drops safely.
-- **Clean inventory:** Pair a <ItemLink id="sophisticatedbackpacks:copper_backpack" /> with a <ItemLink id="trashcans:item_trash_can" /> to clear cobble and junk on long digs while keeping ore drops organized.
-- **Navigation & future tools:** Use a <ItemLink id="spelunkery:magnetic_compass" /> (powered by magnetite) and follow coastlines or minimap markers toward dripstone caves (huge copper veins!) and deep oceans. *(**XP Tome** and **Item Collectors** unlock in Age 4; **Torchmaster** and **Nature's Compass** unlock in Age 5.)*
+- **Clean inventory & future-Age finds:** Pair a <ItemLink id="sophisticatedbackpacks:copper_backpack" /> with a <ItemLink id="trashcans:item_trash_can" /> to clear cobble and junk on long digs. You can **pick up and store** locked future-Age loot (like iron or diamonds) in chests, barrels, or backpacks with real names and Age tooltips intact — just open containers with an empty or unlocked hand!
+- **Navigation & utility unlocks:** Craft a magnetite-powered <ItemLink id="spelunkery:magnetic_compass" /> for caves (see [5. Exploration & Boss](05_exploration_boss.md)). **Nature's Compass** (Age 2) and **Explorer's Compass** (Age 3) are unlocked early, though their standard compass core still requires iron from Age 5 if crafted directly. **XP Tome** and **Basic Item Collector** unlock in Age 4; **Mega Torch** unlocks in Age 5.
 
 **Next:** [2. Copper Veins & Early Tin Prospecting](02_resources.md)

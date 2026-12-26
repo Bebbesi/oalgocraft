@@ -3,8 +3,8 @@
   "key": "oblivion",
   "chapter_title": "Age of Oblivion",
   "chapter_title_it": "Età dell'Oblio",
-  "chapter_subtitle": "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
-  "chapter_subtitle_it": "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
+  "chapter_subtitle": "Abyssal metal endures Cataclysm bosses and Goety's darkest rituals.",
+  "chapter_subtitle_it": "Il metallo abissale sfida i boss di Cataclysm e i rituali oscuri di Goety.",
   "icon": "oalgocraft:abyssal_ingot",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Age of Oblivion",
       "subtitle_it": "Inizio Capitolo · Età dell'Oblio",
       "description": [
-        "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
-        "Mark the Age of Oblivion as your active frontier to unlock its quests."
+        "Cataclysm's ancient arenas and Goety's soul rituals define the Age of Oblivion.",
+        "Start by gathering Abyssal Ingots, Goety Dark Fabric, and a Flame Eye before hunting the Chapter bosses."
       ],
       "description_it": [
-        "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
-        "Conferma l'Età dell'Oblio come frontiera attiva per sbloccare le missioni."
+        "Le antiche arene di Cataclysm e i rituali d'anima di Goety definiscono l'Età dell'Oblio.",
+        "Inizia accumulando Lingotti Abissali, Stoffa Oscura e un Occhio di Fiamma prima di affrontare i boss."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,71 +52,30 @@
       "shape": "hexagon"
     },
     {
-      "key": "a15_field_kit",
-      "title": "Attune a flame eye",
-      "title_it": "Sintonizza un occhio di fiamma",
-      "subtitle": "Field Prep · Age of Oblivion",
-      "subtitle_it": "Preparazione · Età dell'Oblio",
-      "description": [
-        "Every expedition in the Age of Oblivion starts with reliable field gear.",
-        "Keep these supplies ready across cataclysmic arenas and shadowed keeps."
-      ],
-      "description_it": [
-        "Ogni spedizione nell'Età dell'Oblio inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra arene cataclismatiche e fortezze d'ombra."
-      ],
-      "category": "Survival",
-      "mandatory": true,
-      "depends_on": [
-        "a15_start"
-      ],
-      "icon": "cataclysm:flame_eye",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Attune a flame eye",
-          "title_it": "Sintonizza un occhio di fiamma",
-          "item": "cataclysm:flame_eye",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "goety:ectoplasm",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 170
-        }
-      ]
-    },
-    {
       "key": "a15_signature_material",
-      "title": "Secure abyssal alloy",
-      "title_it": "Ottieni la lega abissale",
+      "title": "Forge Abyssal Ingots",
+      "title_it": "Forgia i Lingotti Abissali",
       "subtitle": "Key Material · Age of Oblivion",
       "subtitle_it": "Materiale Chiave · Età dell'Oblio",
       "description": [
-        "Abyssal alloy is the defining material of the Age of Oblivion.",
-        "Stockpile abyssal alloy to outfit your workshops across cataclysmic arenas and shadowed keeps."
+        "Craft each Abyssal Ingot from 4 Netherite Scrap, 4 Soul Sand, and 1 Wither Skeleton Skull.",
+        "Stockpile enough ingots to forge your Abyssal tools, armor, Attunement Sigil, and Oblivion Relic."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età dell'Oblio: la lega abissale.",
-        "Accumula la lega abissale per equipaggiare le officine tra arene cataclismatiche e fortezze d'ombra."
+        "Forgia ogni Lingotto Abissale con 4 Frammenti di Netherite, 4 Sabbie delle Anime e 1 Teschio di Scheletro Wither.",
+        "Accumula abbastanza lingotti per utensili, armatura abissale, Sigillo di Sintonia e Reliquia dell'Oblio."
       ],
       "category": "Mining",
       "mandatory": true,
       "depends_on": [
-        "a15_field_kit"
+        "a15_start"
       ],
       "icon": "oalgocraft:abyssal_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x abyssal alloy",
-          "title_it": "Raccogli 4 lingotti di lega abissale",
+          "title": "Craft 4 Abyssal Ingots",
+          "title_it": "Forgia 4 Lingotti Abissali",
           "item": "oalgocraft:abyssal_ingot",
           "count": 4
         }
@@ -134,18 +93,100 @@
       ]
     },
     {
+      "key": "a15_field_kit",
+      "title": "Craft a Flame Eye",
+      "title_it": "Forgia un Occhio di Fiamma",
+      "subtitle": "Boss Locator · Age of Oblivion",
+      "subtitle_it": "Localizzatore · Età dell'Oblio",
+      "description": [
+        "Combine 3 Blaze Powder, 2 Netherite Scrap, 3 Soul Sand, and an Eye of Ender to craft a Flame Eye.",
+        "Throw it inside the Nether to trace the path to Ignis inside Cataclysm's Burning Arena."
+      ],
+      "description_it": [
+        "Combina 3 Polveri di Blaze, 2 Frammenti di Netherite, 3 Sabbie delle Anime e un Occhio di Ender per l'Occhio di Fiamma.",
+        "Lancialo nel Nether per trovare l'Arena Ardente di Ignis."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a15_start"
+      ],
+      "icon": "cataclysm:flame_eye",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Flame Eye",
+          "title_it": "Forgia un Occhio di Fiamma",
+          "item": "cataclysm:flame_eye",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:ectoplasm",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ]
+    },
+    {
+      "key": "a15_step_dark_fabric",
+      "title": "Weave Dark Fabric",
+      "title_it": "Tessi Stoffa Oscura",
+      "subtitle": "Step 1/5 · Age of Oblivion",
+      "subtitle_it": "Passo 1/5 · Età dell'Oblio",
+      "description": [
+        "Craft Goety Dark Fabric on a crafting table using 2 String, 1 Lapis Lazuli, and 1 Amethyst Shard.",
+        "Dark Fabric is the foundation for Goety's occult robes, focuses, and soul-forged gear."
+      ],
+      "description_it": [
+        "Forgia la Stoffa Oscura di Goety al banco da lavoro con 2 Cordicelle, 1 Lapislazzuli e 1 Frammento d'Ametista.",
+        "La Stoffa Oscura è la base per vesti occulte, focus e attrezzatura d'anima di Goety."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a15_start"
+      ],
+      "icon": "goety:dark_fabric",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 Dark Fabric",
+          "title_it": "Tessi 4 Stoffe Oscure",
+          "item": "goety:dark_fabric",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 205
+        }
+      ]
+    },
+    {
       "key": "a15_pickaxe",
       "title": "Abyssal Pickaxe",
       "title_it": "Piccone Abissale",
       "subtitle": "Tools · Age of Oblivion",
       "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
-        "Forge the Abyssal pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for cataclysmic arenas and shadowed keeps."
+        "Shape 3 Abyssal Ingots and 2 Sticks into the Abyssal Pickaxe.",
+        "It clears hardened fortress stone inside Cataclysm structures quickly and unlocks your Abyssal Sword."
       ],
       "description_it": [
-        "Forgia il Piccone Abissale per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per arene cataclismatiche e fortezze d'ombra."
+        "Combina 3 Lingotti Abissali e 2 Bastoni per forgiare il Piccone Abissale.",
+        "Scava rapidamente la pietra fortificata delle strutture di Cataclysm e sblocca la Spada Abissale."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -156,7 +197,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal pickaxe",
+          "title": "Craft the Abyssal Pickaxe",
           "title_it": "Forgia il Piccone Abissale",
           "item": "oalgocraft:abyssal_pickaxe"
         }
@@ -180,12 +221,12 @@
       "subtitle": "Tools · Age of Oblivion",
       "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
-        "The Abyssal axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Abyssal armor line and storage upgrades."
+        "Craft the Abyssal Axe from 3 Abyssal Ingots and 2 Sticks.",
+        "It fells timber swiftly, hits hard against armored tomb guards, and opens the Abyssal armor line."
       ],
       "description_it": [
-        "L'Ascia Abissale abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura Abissale e il potenziamento dei depositi."
+        "Forgia l'Ascia Abissale con 3 Lingotti Abissali e 2 Bastoni.",
+        "Abbatte il legno in fretta, colpisce duro i guardiani corazzati e apre il ramo dell'armatura abissale."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -196,7 +237,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal axe",
+          "title": "Craft the Abyssal Axe",
           "title_it": "Forgia l'Ascia Abissale",
           "item": "oalgocraft:abyssal_axe"
         }
@@ -220,12 +261,12 @@
       "subtitle": "Tools · Age of Oblivion",
       "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
-        "Use the Abyssal shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around cataclysmic arenas and shadowed keeps."
+        "Craft the Abyssal Shovel with 1 Abyssal Ingot and 2 Sticks.",
+        "Use it to dig into buried desert temples, sand dunes, and soul sand valleys around boss arenas."
       ],
       "description_it": [
-        "Usa la Pala Abissale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra arene cataclismatiche e fortezze d'ombra."
+        "Forgia la Pala Abissale con 1 Lingotto Abissale e 2 Bastoni.",
+        "Usala per scavare tra dune di sabbia, piramidi sepolte e valli delle anime vicino alle arene."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -236,7 +277,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal shovel",
+          "title": "Craft the Abyssal Shovel",
           "title_it": "Forgia la Pala Abissale",
           "item": "oalgocraft:abyssal_shovel"
         }
@@ -260,12 +301,12 @@
       "subtitle": "Farming · Age of Oblivion",
       "subtitle_it": "Agricoltura · Età dell'Oblio",
       "description": [
-        "Till productive farmland and clear leaves with the Abyssal hoe.",
-        "Steady harvests keep your Age of Oblivion food reserves varied and healthy."
+        "Craft the Abyssal Hoe with 2 Abyssal Ingots and 2 Sticks.",
+        "Clear wart blocks, sculk, and leaves swiftly while maintaining endgame potion-ingredient farms."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa Abissale.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età dell'Oblio."
+        "Forgia la Zappa Abissale con 2 Lingotti Abissali e 2 Bastoni.",
+        "Sgombera rapidamente blocchi di verruche, sculk e foglie mantenendo attive le tue colture per pozioni."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -276,7 +317,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal hoe",
+          "title": "Craft the Abyssal Hoe",
           "title_it": "Forgia la Zappa Abissale",
           "item": "oalgocraft:abyssal_hoe"
         }
@@ -300,12 +341,12 @@
       "subtitle": "Combat · Age of Oblivion",
       "subtitle_it": "Combattimento · Età dell'Oblio",
       "description": [
-        "A sharp Abyssal blade is essential before facing ancient titans and oblivion lords.",
-        "Pair it with Abyssal armor and potions before challenging the Age guardian."
+        "Forge the Abyssal Sword from 2 Abyssal Ingots and 1 Stick.",
+        "Enchant it with Sharpness and Fire Aspect or Looting before entering Cataclysm boss dungeons."
       ],
       "description_it": [
-        "Una lama Abissale affilata è indispensabile contro titani antichi e signori dell'Oblio.",
-        "Abbinala all'armatura Abissale e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada Abissale con 2 Lingotti Abissali e 1 Bastone.",
+        "Incantala con Affilatezza prima di affrontare i dungeon dei boss di Cataclysm."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -316,7 +357,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal sword",
+          "title": "Craft the Abyssal Sword",
           "title_it": "Forgia la Spada Abissale",
           "item": "oalgocraft:abyssal_sword"
         }
@@ -340,12 +381,12 @@
       "subtitle": "Optional Weapon · Age of Oblivion",
       "subtitle_it": "Arma Facoltativa · Età dell'Oblio",
       "description": [
-        "The Abyssal spear trades sweeping cuts for safer reach against ancient titans and oblivion lords.",
-        "Use its extended range to control chokepoints across cataclysmic arenas and shadowed keeps."
+        "Craft the Abyssal Spear from 1 Abyssal Ingot and 2 Sticks for extra melee reach.",
+        "Its longer thrust helps keep Ignis, Maledictus, and construct guards at a safer distance."
       ],
       "description_it": [
-        "La Lancia Abissale offre portata superiore per tenere a distanza titani antichi e signori dell'Oblio.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra arene cataclismatiche e fortezze d'ombra."
+        "Forgia la Lancia Abissale con 1 Lingotto Abissale e 2 Bastoni per ottenere portata extra.",
+        "Il suo allungo aiuta a tenere a distanza Ignis, Maledictus e i guardiani costrutto."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -356,7 +397,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal spear",
+          "title": "Craft the Abyssal Spear",
           "title_it": "Forgia la Lancia Abissale",
           "item": "oalgocraft:abyssal_spear"
         }
@@ -375,12 +416,12 @@
       "subtitle": "Armor 1/4 · Age of Oblivion",
       "subtitle_it": "Armatura 1/4 · Età dell'Oblio",
       "description": [
-        "Start the Abyssal armor set by shielding your head against ancient titans and oblivion lords.",
-        "Completing all four Abyssal pieces prepares you for the chapter trial."
+        "Forge the Abyssal Helmet with 5 Abyssal Ingots to begin your Chapter armor set.",
+        "Complete all four pieces before stepping into Ignis's Burning Arena."
       ],
       "description_it": [
-        "Inizia il set d'armatura Abissale proteggendo la testa contro titani antichi e signori dell'Oblio.",
-        "Completare tutti e quattro i pezzi Abissali prepara alla prova del capitolo."
+        "Forgia l'Elmo Abissale con 5 Lingotti Abissali per iniziare il set d'armatura del capitolo.",
+        "Completa tutti e quattro i pezzi prima di entrare nell'Arena Ardente di Ignis."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -391,7 +432,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal helmet",
+          "title": "Craft the Abyssal Helmet",
           "title_it": "Forgia l'Elmo Abissale",
           "item": "oalgocraft:abyssal_helmet"
         }
@@ -410,12 +451,12 @@
       "subtitle": "Armor 2/4 · Age of Oblivion",
       "subtitle_it": "Armatura 2/4 · Età dell'Oblio",
       "description": [
-        "The Abyssal chestplate supplies the core defense of your Age of Oblivion kit.",
-        "Consider enchanting it before pushing deep into cataclysmic arenas and shadowed keeps."
+        "Forge the Abyssal Chestplate with 8 Abyssal Ingots for core burst mitigation.",
+        "Add Protection IV and Unbreaking III to survive Ignis's leaping flames and Witherite salvos."
       ],
       "description_it": [
-        "La Corazza Abissale fornisce la difesa principale del tuo kit dell'Età dell'Oblio.",
-        "Valuta di incantarla prima di spingerti a fondo tra arene cataclismatiche e fortezze d'ombra."
+        "Forgia la Corazza Abissale con 8 Lingotti Abissali per la difesa principale.",
+        "Aggiungi Protezione IV e Indistruttibilità III per reggere le fiamme di Ignis e i colpi di Witherite."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -426,7 +467,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal chestplate",
+          "title": "Craft the Abyssal Chestplate",
           "title_it": "Forgia la Corazza Abissale",
           "item": "oalgocraft:abyssal_chestplate"
         }
@@ -450,12 +491,12 @@
       "subtitle": "Armor 3/4 · Age of Oblivion",
       "subtitle_it": "Armatura 3/4 · Età dell'Oblio",
       "description": [
-        "Reinforce your stance with Abyssal leggings before confronting ancient titans and oblivion lords.",
-        "Only the Abyssal boots remain to finish the full defensive set."
+        "Forge the Abyssal Leggings with 7 Abyssal Ingots to bolster lower-body defense.",
+        "Only the Abyssal Boots remain before your full Chapter armor set is ready."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali Abissali prima di affrontare titani antichi e signori dell'Oblio.",
-        "Mancano solo gli Stivali Abissali per completare l'intera armatura."
+        "Forgia i Gambali Abissali con 7 Lingotti Abissali per completare quasi tutta la difesa.",
+        "Mancano solo gli Stivali Abissali per finire il set d'armatura del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -466,7 +507,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal leggings",
+          "title": "Craft the Abyssal Leggings",
           "title_it": "Forgia i Gambali Abissali",
           "item": "oalgocraft:abyssal_leggings"
         }
@@ -485,12 +526,12 @@
       "subtitle": "Armor 4/4 · Age of Oblivion",
       "subtitle_it": "Armatura 4/4 · Età dell'Oblio",
       "description": [
-        "Complete the Abyssal armor set to stand firm against ancient titans and oblivion lords.",
-        "Together with your Abyssal sword, this unlocks the Age of Oblivion boss encounter."
+        "Forge the Abyssal Boots with 4 Abyssal Ingots to finish the full Abyssal armor set.",
+        "Together with the Abyssal Sword and Flame Eye, this prepares you to challenge Ignis."
       ],
       "description_it": [
-        "Completa il set d'armatura Abissale per resistere contro titani antichi e signori dell'Oblio.",
-        "Insieme alla Spada Abissale, sblocca lo scontro col guardiano dell'Età dell'Oblio."
+        "Forgia gli Stivali Abissali con 4 Lingotti Abissali per completare l'intero set.",
+        "Insieme alla Spada Abissale e all'Occhio di Fiamma, ti prepara a sfidare Ignis."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -501,7 +542,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Abyssal boots",
+          "title": "Craft the Abyssal Boots",
           "title_it": "Forgia gli Stivali Abissali",
           "item": "oalgocraft:abyssal_boots"
         }
@@ -519,30 +560,108 @@
       ]
     },
     {
-      "key": "a15_research",
-      "title": "Temper cursium",
-      "title_it": "Tempra il cursium",
-      "subtitle": "Research · Age of Oblivion",
-      "subtitle_it": "Ricerca · Età dell'Oblio",
+      "key": "a15_step_ancient_metal",
+      "title": "Recover Ancient Metal",
+      "title_it": "Recupera Metallo Antico",
+      "subtitle": "Step 2/5 · Age of Oblivion",
+      "subtitle_it": "Passo 2/5 · Età dell'Oblio",
       "description": [
-        "Hunt Maledictus inside Cataclysm's Frosted Prison (located with a Cursed Eye) to claim cursium.",
-        "This unlocks the core Age of Oblivion mod progression line."
+        "Locate Cataclysm's Cursed Pyramid in deserts (craft a Desert Eye to track it) and clear its tomb guardians.",
+        "Ancient Metal opens the next Cataclysm boss tiers: The Harbinger and Maledictus."
       ],
       "description_it": [
-        "Sconfiggi Maledictus nella Prigione Gelata di Cataclysm (trovata con un Occhio Maledetto) per ottenere cursium.",
-        "Sblocca il percorso principale delle mod dell'Età dell'Oblio."
+        "Trova la Piramide Maledetta di Cataclysm nei deserti (puoi forgiare un Occhio del Deserto) e sconfiggi i guardiani.",
+        "Il Metallo Antico apre la strada verso gli scontri con l'Harbinger e Maledictus."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
+        "a15_step_dark_fabric",
         "a15_signature_material"
+      ],
+      "icon": "cataclysm:ancient_metal_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 4 Ancient Metal Ingots",
+          "title_it": "Recupera 4 lingotti di Metallo Antico",
+          "item": "cataclysm:ancient_metal_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 202
+        }
+      ]
+    },
+    {
+      "key": "a15_step_witherite",
+      "title": "Claim Witherite",
+      "title_it": "Ottieni la Witherite",
+      "subtitle": "Step 3/5 · Age of Oblivion",
+      "subtitle_it": "Passo 3/5 · Età dell'Oblio",
+      "description": [
+        "Track the Ancient Factory with a Mech Eye and activate The Harbinger using a Nether Star.",
+        "Defeat it to collect 4 Witherite Ingots for high-tier Cataclysm artillery and war gear."
+      ],
+      "description_it": [
+        "Rintraccia l'Antica Fabbrica con un Occhio Meccanico e attiva l'Harbinger con una Stella del Nether.",
+        "Sconfiggilo per ottenere 4 lingotti di Witherite destinati alle armi avanzate di Cataclysm."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a15_step_ancient_metal"
+      ],
+      "icon": "cataclysm:witherite_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 4 Witherite Ingots",
+          "title_it": "Ottieni 4 lingotti di Witherite",
+          "item": "cataclysm:witherite_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 202
+        }
+      ]
+    },
+    {
+      "key": "a15_research",
+      "title": "Temper Cursium",
+      "title_it": "Tempra il Cursium",
+      "subtitle": "Boss Drop · Age of Oblivion",
+      "subtitle_it": "Bottino Boss · Età dell'Oblio",
+      "description": [
+        "Craft a Cursed Eye (gold, bone, phantom membrane, rotten flesh, and an Eye of Ender) to find the Frosted Prison.",
+        "Defeat Maledictus inside to claim 2 Cursium Ingots for spectral armor and weapons."
+      ],
+      "description_it": [
+        "Forgia un Occhio Maledetto (oro, osso, membrana di phantom, carne marcia e Occhio di Ender) per trovare la Prigione Gelata.",
+        "Sconfiggi Maledictus all'interno per ottenere 2 lingotti di Cursium per armi e armature spettrali."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a15_step_ancient_metal"
       ],
       "icon": "cataclysm:cursium_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Temper cursium",
-          "title_it": "Tempra il cursium",
+          "title": "Gather 2 Cursium Ingots",
+          "title_it": "Ottieni 2 lingotti di Cursium",
           "item": "cataclysm:cursium_ingot",
           "count": 2
         }
@@ -560,30 +679,200 @@
       ]
     },
     {
-      "key": "a15_farm",
-      "title": "Bind a void core",
-      "title_it": "Vincola un nucleo del vuoto",
-      "subtitle": "Optional Supplies · Age of Oblivion",
-      "subtitle_it": "Scorte Facoltative · Età dell'Oblio",
+      "key": "a15_ignis_trial",
+      "title": "Defeat Ignis",
+      "title_it": "Sconfiggi Ignis",
+      "subtitle": "Age Boss · Age of Oblivion",
+      "subtitle_it": "Boss dell'Età · Età dell'Oblio",
       "description": [
-        "Hunt an Ender Golem inside Cataclysm's Ruined Citadel (in the End) to claim a Void Core.",
-        "Void Cores are key components for crafting Cataclysm's void-forged weaponry."
+        "Follow your Flame Eye in the Nether to reach the Burning Arena and summon Ignis at the altar.",
+        "Bring Fire Resistance potions, spare Totems of Undying, and full Abyssal gear to outlast his sweeping flame strikes.",
+        "Defeating Ignis drops the Ignitium Ingots needed for the final Chapter steps."
       ],
       "description_it": [
-        "Sconfiggi un Ender Golem nella Cittadella in Rovina di Cataclysm (nell'End) per ottenere un Nucleo del Vuoto.",
-        "I Nuclei del Vuoto servono a forgiare le armi del vuoto di Cataclysm."
+        "Segui l'Occhio di Fiamma nel Nether fino all'Arena Ardente ed evoca Ignis all'altare.",
+        "Porta pozioni di Resistenza al Fuoco, Totem della Non Morte e armatura abissale completa contro i suoi fendenti infuocati.",
+        "Sconfiggere Ignis fornisce i lingotti di Ignitium necessari agli ultimi passi del capitolo."
       ],
-      "category": "Farming",
+      "category": "Bosses",
+      "mandatory": true,
+      "depends_on": [
+        "a15_sword",
+        "a15_boots",
+        "a15_field_kit"
+      ],
+      "icon": "cataclysm:the_incinerator",
+      "tasks": [
+        {
+          "type": "kill",
+          "title": "Defeat Ignis in the Burning Arena",
+          "title_it": "Sconfiggi Ignis nell'Arena Ardente",
+          "entity": "cataclysm:ignis",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 7
+        }
+      ],
+      "shape": "gear"
+    },
+    {
+      "key": "a15_step_ignitium",
+      "title": "Claim Ignitium",
+      "title_it": "Ottieni l'Ignitium",
+      "subtitle": "Step 4/5 · Age of Oblivion",
+      "subtitle_it": "Passo 4/5 · Età dell'Oblio",
+      "description": [
+        "Collect 3 Ignitium Ingots dropped by Ignis in the Burning Arena.",
+        "Ignitium upgrades Netherite gear into fireproof endgame armor and blades."
+      ],
+      "description_it": [
+        "Raccogli 3 lingotti di Ignitium lasciati da Ignis nell'Arena Ardente.",
+        "L'Ignitium potenzia l'equipaggiamento in Netherite in armature e lame ignifughe finali."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a15_ignis_trial"
+      ],
+      "icon": "cataclysm:ignitium_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Collect 3 Ignitium Ingots",
+          "title_it": "Raccogli 3 lingotti di Ignitium",
+          "item": "cataclysm:ignitium_ingot",
+          "count": 3
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 202
+        }
+      ]
+    },
+    {
+      "key": "a15_step_abyssal_stock",
+      "title": "Craft the Abyssal Attunement Sigil",
+      "title_it": "Forgia il Sigillo di Sintonia Abissale",
+      "subtitle": "Step 5/5 · Age of Oblivion",
+      "subtitle_it": "Passo 5/5 · Età dell'Oblio",
+      "description": [
+        "Combine 4 Abyssal Ingots and 1 Soul Sand to forge the Abyssal Attunement Sigil.",
+        "Right-click it in the Overworld to travel to Oblivion, and right-click inside Oblivion to return home."
+      ],
+      "description_it": [
+        "Combina 4 Lingotti Abissali e 1 Sabbia delle Anime per forgiare il Sigillo di Sintonia Abissale.",
+        "Usa il clic destro nell'Overworld per entrare nell'Oblio e clic destro nell'Oblio per rientrare."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a15_signature_material",
+        "a15_step_ignitium"
+      ],
+      "icon": "oalgocraft:attunement_age15",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft the Abyssal Attunement Sigil",
+          "title_it": "Forgia il Sigillo di Sintonia Abissale",
+          "item": "oalgocraft:attunement_age15",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 202
+        }
+      ]
+    },
+    {
+      "key": "a15_automation",
+      "title": "Craft a Mech Eye",
+      "title_it": "Forgia un Occhio Meccanico",
+      "subtitle": "Optional Locator · Age of Oblivion",
+      "subtitle_it": "Localizzatore Facoltativo · Età dell'Oblio",
+      "description": [
+        "Craft a Mech Eye from 4 Redstone Blocks, 4 Iron Ingots, and 1 Eye of Ender.",
+        "Throw it in the Overworld to pinpoint the Harbinger's Ancient Factory before your Witherite hunt."
+      ],
+      "description_it": [
+        "Forgia un Occhio Meccanico con 4 Blocchi di Pietrarossa, 4 Lingotti di Ferro e 1 Occhio di Ender.",
+        "Lancialo nell'Overworld per individuare l'Antica Fabbrica dell'Harbinger prima della caccia alla Witherite."
+      ],
+      "category": "Exploration",
       "mandatory": false,
       "depends_on": [
-        "a15_hoe"
+        "a15_step_ancient_metal"
+      ],
+      "icon": "cataclysm:mech_eye",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Mech Eye",
+          "title_it": "Forgia un Occhio Meccanico",
+          "item": "cataclysm:mech_eye",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "cataclysm:ancient_metal_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ]
+    },
+    {
+      "key": "a15_farm",
+      "title": "Bind a Void Core",
+      "title_it": "Vincola un Nucleo del Vuoto",
+      "subtitle": "Optional Trophy · Age of Oblivion",
+      "subtitle_it": "Trofeo Facoltativo · Età dell'Oblio",
+      "description": [
+        "Hunt an Ender Golem inside Cataclysm's Ruined Citadel in the End to claim a Void Core.",
+        "Void Cores are rare combat trophies used to forge Cataclysm's void-infused weapons."
+      ],
+      "description_it": [
+        "Sconfiggi un Ender Golem nella Cittadella in Rovina di Cataclysm nell'End per ottenere un Nucleo del Vuoto.",
+        "È un trofeo da combattimento raro usato per forgiare le armi del vuoto di Cataclysm."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a15_sword"
       ],
       "icon": "cataclysm:void_core",
       "tasks": [
         {
           "type": "item",
-          "title": "Bind a void core",
-          "title_it": "Vincola un nucleo del vuoto",
+          "title": "Obtain a Void Core",
+          "title_it": "Ottieni un Nucleo del Vuoto",
           "item": "cataclysm:void_core",
           "count": 1
         }
@@ -602,29 +891,29 @@
     },
     {
       "key": "a15_storage",
-      "title": "Raise a night beacon",
-      "title_it": "Innalza un faro notturno",
-      "subtitle": "Optional Logistics · Age of Oblivion",
-      "subtitle_it": "Logistica Facoltativa · Età dell'Oblio",
+      "title": "Claim a Night Beacon",
+      "title_it": "Conquista un Faro Notturno",
+      "subtitle": "Optional Boss Trophy · Age of Oblivion",
+      "subtitle_it": "Trofeo Boss Facoltativo · Età dell'Oblio",
       "description": [
-        "Defeat Goety's Apostle boss to earn a Night Beacon, a secret occult artifact.",
-        "Place it atop a Nether Portal frame to summon perpetual night when desired."
+        "Perform Goety's Nether summoning ritual to challenge and defeat the Apostle boss for a Night Beacon.",
+        "Place it atop a Nether Portal frame when you want to summon perpetual night."
       ],
       "description_it": [
-        "Sconfiggi l'Apostolo di Goety per ottenere un Faro Notturno, antico manufatto occulto.",
-        "Posizionalo sopra una cornice del Portale del Nether per invocare la notte perpetua."
+        "Esegui il rituale d'evocazione nel Nether di Goety per sconfiggere l'Apostolo e ottenere un Faro Notturno.",
+        "Posizionalo sopra la cornice di un Portale del Nether quando desideri evocare la notte perpetua."
       ],
-      "category": "Storage",
+      "category": "Bosses",
       "mandatory": false,
       "depends_on": [
-        "a15_axe"
+        "a15_step_dark_fabric"
       ],
       "icon": "goety:night_beacon",
       "tasks": [
         {
           "type": "item",
-          "title": "Raise a night beacon",
-          "title_it": "Innalza un faro notturno",
+          "title": "Obtain a Night Beacon",
+          "title_it": "Ottieni un Faro Notturno",
           "item": "goety:night_beacon",
           "count": 1
         }
@@ -642,65 +931,23 @@
       ]
     },
     {
-      "key": "a15_automation",
-      "title": "Track ancient constructs",
-      "title_it": "Rintraccia costrutti antichi",
-      "subtitle": "Optional Automation · Age of Oblivion",
-      "subtitle_it": "Automazione Facoltativa · Età dell'Oblio",
-      "description": [
-        "Craft a Mech Eye from redstone blocks, iron ingots, and an Eye of Ender.",
-        "Follow it to locate the Harbinger's Ancient Factory and farm Witherite."
-      ],
-      "description_it": [
-        "Forgia un Occhio Meccanico con blocchi di pietrarossa, lingotti di ferro e un Occhio di Ender.",
-        "Seguilo per trovare l'Antica Fabbrica dell'Harbinger e recuperare la Witherite."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a15_research"
-      ],
-      "icon": "cataclysm:mech_eye",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Track ancient constructs",
-          "title_it": "Rintraccia costrutti antichi",
-          "item": "cataclysm:mech_eye",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "cataclysm:ancient_metal_ingot",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 255
-        }
-      ]
-    },
-    {
       "key": "a15_frontier",
       "title": "Enter Oblivion",
       "title_it": "Entra nell'Oblio",
       "subtitle": "Dimension · Age of Oblivion",
       "subtitle_it": "Dimensione · Età dell'Oblio",
       "description": [
-        "Cross into Oblivion once your gear is ready for ancient titans and oblivion lords.",
-        "Scout resources and landmarks unique to this Age of Oblivion dimension."
+        "Right-click your Abyssal Attunement Sigil in the Overworld to step into the Oblivion dimension.",
+        "Scout the Abyssal Wastes and Void Corruption biomes; right-click the sigil again to return safely."
       ],
       "description_it": [
-        "Attraversa il portale verso l'Oblio quando sei pronto contro titani antichi e signori dell'Oblio.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età dell'Oblio."
+        "Usa il clic destro sul Sigillo di Sintonia Abissale nell'Overworld per raggiungere la dimensione dell'Oblio.",
+        "Esplora le Lande Abissali e la Corruzione del Vuoto; riusa il sigillo per tornare a casa."
       ],
-      "category": "Exploration",
+      "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a15_sword",
-        "a15_research"
+        "a15_step_abyssal_stock"
       ],
       "icon": "cataclysm:abyss_eye",
       "tasks": [
@@ -725,271 +972,26 @@
       "shape": "diamond"
     },
     {
-      "key": "a15_step_ancient_metal",
-      "title": "Recover ancient metal",
-      "title_it": "Recupera metallo antico",
-      "subtitle": "Step 1/5 · Age of Oblivion",
-      "subtitle_it": "Passo 1/5 · Età dell'Oblio",
-      "description": [
-        "Explore Cataclysm's Cursed Pyramids to salvage Ancient Metal from tomb guardians.",
-        "Ancient Metal forges resilient weapons and ritual catalysts for Oblivion."
-      ],
-      "description_it": [
-        "Esplora le Piramidi Maledette di Cataclysm per recuperare Metallo Antico dai guardiani.",
-        "Il Metallo Antico forgia armi resistenti e catalizzatori rituali dell'Oblio."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a15_research"
-      ],
-      "icon": "cataclysm:ancient_metal_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Recover ancient metal",
-          "title_it": "Recupera metallo antico",
-          "item": "cataclysm:ancient_metal_ingot",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 202
-        }
-      ]
-    },
-    {
-      "key": "a15_step_witherite",
-      "title": "Forge witherite",
-      "title_it": "Forgia la witherite",
-      "subtitle": "Step 2/5 · Age of Oblivion",
-      "subtitle_it": "Passo 2/5 · Età dell'Oblio",
-      "description": [
-        "Claim Witherite from the Harbinger's Ancient Factory to craft devastating war gear.",
-        "Its raw power bridges Cataclysm boss encounters and Abyssal metallurgy."
-      ],
-      "description_it": [
-        "Recupera la Witherite dall'Antica Fabbrica dell'Harbinger per forgiare armi potenti.",
-        "La sua potenza collega gli scontri di Cataclysm alla metallurgia abissale."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a15_step_ancient_metal"
-      ],
-      "icon": "cataclysm:witherite_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Forge witherite",
-          "title_it": "Forgia la witherite",
-          "item": "cataclysm:witherite_ingot",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "goety:shadow_essence",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 202
-        }
-      ]
-    },
-    {
-      "key": "a15_step_ignitium",
-      "title": "Claim ignitium",
-      "title_it": "Ottieni l'ignitium",
-      "subtitle": "Step 3/5 · Age of Oblivion",
-      "subtitle_it": "Passo 3/5 · Età dell'Oblio",
-      "description": [
-        "Defeat Ignis in the Burning Arena to claim 3 heat-proof Ignitium ingots.",
-        "Ignitium armor and blades withstand the fiercest assaults of the Oblivion Age."
-      ],
-      "description_it": [
-        "Sconfiggi Ignis nell'Arena Ardente per ottenere 3 lingotti di Ignitium resistenti al calore.",
-        "Armature e lame in Ignitium resistono agli assalti più feroci dell'Età dell'Oblio."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a15_step_witherite",
-        "a15_ignis_trial"
-      ],
-      "icon": "cataclysm:ignitium_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Claim ignitium",
-          "title_it": "Ottieni l'ignitium",
-          "item": "cataclysm:ignitium_ingot",
-          "count": 3
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "goety:shadow_essence",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 202
-        }
-      ]
-    },
-    {
-      "key": "a15_step_abyssal_stock",
-      "title": "Attune to Oblivion",
-      "title_it": "Sintonizzati con l'Oblio",
-      "subtitle": "Step 4/5 · Age of Oblivion",
-      "subtitle_it": "Passo 4/5 · Età dell'Oblio",
-      "description": [
-        "Craft the Age 15 Attunement to breach the shadowed horizon of Oblivion.",
-        "Bring full Abyssal armor, totems, and recall scrolls before stepping through."
-      ],
-      "description_it": [
-        "Forgia la Sintonizzazione dell'Età 15 per varcare l'orizzonte oscuro dell'Oblio.",
-        "Porta armatura abissale completa, totem e pergamene di ritorno prima di entrare."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a15_step_ignitium"
-      ],
-      "icon": "oalgocraft:attunement_age15",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Attune to Oblivion",
-          "title_it": "Sintonizzati con l'Oblio",
-          "item": "oalgocraft:attunement_age15",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "goety:shadow_essence",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 202
-        }
-      ]
-    },
-    {
-      "key": "a15_step_dark_fabric",
-      "title": "Weave dark fabric",
-      "title_it": "Tessi stoffa oscura",
-      "subtitle": "Step 5/5 · Age of Oblivion",
-      "subtitle_it": "Passo 5/5 · Età dell'Oblio",
-      "description": [
-        "Weave Goety Dark Fabric from string, lapis lazuli, and amethyst for cursed robes.",
-        "Dark robes amplify soul-energy spells and protect against necrotic bosses."
-      ],
-      "description_it": [
-        "Tessi la Stoffa Oscura di Goety con cordicella, lapislazzuli e ametista per vesti maledette.",
-        "Le vesti oscure potenziano gli incantesimi d'anima e proteggono dai boss necrotici."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a15_step_abyssal_stock"
-      ],
-      "icon": "goety:dark_fabric",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Weave dark fabric",
-          "title_it": "Tessi stoffa oscura",
-          "item": "goety:dark_fabric",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "goety:shadow_essence",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 205
-        }
-      ]
-    },
-    {
-      "key": "a15_ignis_trial",
-      "title": "Defeat Ignis",
-      "title_it": "Sconfiggi Ignis",
-      "subtitle": "Age Boss · Age of Oblivion",
-      "subtitle_it": "Boss dell'Età · Età dell'Oblio",
-      "description": [
-        "Enter the Burning Arena prepared for fire resistance and sweeping blade strikes.",
-        "Defeat this guardian to prove mastery of the Age.",
-        "Follow a Flame Eye in the Nether to locate the Burning Arena and summon Ignis."
-      ],
-      "description_it": [
-        "Entra nell'Arena Ardente con resistenza al fuoco e pronta mobilità.",
-        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età.",
-        "Segui un Occhio di Fiamma nel Nether per trovare l'Arena Ardente ed evocare Ignis."
-      ],
-      "category": "Bosses",
-      "mandatory": true,
-      "depends_on": [
-        "a15_sword",
-        "a15_boots"
-      ],
-      "icon": "cataclysm:the_incinerator",
-      "tasks": [
-        {
-          "type": "kill",
-          "title": "Defeat Ignis in the Oblivion Age",
-          "title_it": "Sconfiggi Ignis nell'Età dell'Oblio",
-          "entity": "cataclysm:ignis",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:nether_star",
-          "count": 2
-        },
-        {
-          "type": "xp_levels",
-          "amount": 7
-        }
-      ],
-      "shape": "gear"
-    },
-    {
       "key": "a15_complete",
       "title": "Complete the Age of Oblivion",
       "title_it": "Completa l'Età dell'Oblio",
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Oblivion Age Relic from 4 Abyssal Ingots and 1 Wither Skeleton Skull.",
+        "Present the relic (kept, not consumed) at the seal to unlock the Age of Singularity and earn 2 class points."
       ],
       "description_it": [
-        "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Forgia la Reliquia dell'Oblio con 4 Lingotti Abissali e 1 Teschio di Scheletro Wither.",
+        "Mostra la reliquia (non viene consumata) al sigillo per sbloccare l'Età della Singolarità e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a15_start",
-        "a15_field_kit",
         "a15_signature_material",
+        "a15_field_kit",
+        "a15_step_dark_fabric",
         "a15_pickaxe",
         "a15_axe",
         "a15_shovel",
@@ -999,20 +1001,19 @@
         "a15_chestplate",
         "a15_leggings",
         "a15_boots",
-        "a15_research",
         "a15_step_ancient_metal",
         "a15_step_witherite",
+        "a15_research",
+        "a15_ignis_trial",
         "a15_step_ignitium",
-        "a15_step_abyssal_stock",
-        "a15_step_dark_fabric",
-        "a15_ignis_trial"
+        "a15_step_abyssal_stock"
       ],
       "icon": "oalgocraft:relic_oblivion",
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age of Oblivion relic",
-          "title_it": "Consegna la reliquia dell'Età dell'Oblio",
+          "title": "Present the Oblivion Age Relic",
+          "title_it": "Mostra la Reliquia dell'Oblio",
           "item": "oalgocraft:relic_oblivion",
           "count": 1
         }

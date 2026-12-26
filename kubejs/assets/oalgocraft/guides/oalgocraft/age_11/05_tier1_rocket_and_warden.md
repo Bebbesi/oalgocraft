@@ -14,13 +14,14 @@ item_ids:
   - minecraft:echo_shard
   - deeperdarker:heart_of_the_deep
   - deeperdarker:gloomslate
+  - deeperdarker:reinforced_echo_shard
 ---
 
 # 5. Tier 1 Rocket, Moon & Warden
 
-## Mandatory Milestone — Build a tier 1 rocket
+## Mandatory Milestone — Build a Tier 1 Rocket
 
-Assemble **1x <ItemLink id="ad_astra:tier_1_rocket" />** inside the **<ItemLink id="ad_astra:nasa_workbench" />** using steel plates, <ItemLink id="ad_astra:rocket_nose_cone" />, <ItemLink id="ad_astra:rocket_fin" />, <ItemLink id="ad_astra:steel_tank" />, and <ItemLink id="ad_astra:steel_engine" />. Rewards **4x <ItemLink id="ad_astra:launch_pad" />**!
+After **Seal a Space Helmet**, assemble **1x <ItemLink id="ad_astra:tier_1_rocket" />** inside the **<ItemLink id="ad_astra:nasa_workbench" />** using steel plates, <ItemLink id="ad_astra:rocket_nose_cone" />, <ItemLink id="ad_astra:rocket_fin" />, <ItemLink id="ad_astra:steel_tank" />, and <ItemLink id="ad_astra:steel_engine" />. Rewards **4x <ItemLink id="ad_astra:launch_pad" />** and **1x <ItemLink id="ad_astra:fuel_bucket" />**!
 
 ### First Launch Checklist
 
@@ -31,22 +32,22 @@ Assemble **1x <ItemLink id="ad_astra:tier_1_rocket" />** inside the **<ItemLink 
 
 ### Optional Age 11 Space Surveys
 
-- **Chart Earth Orbit:** Build an orbital refueling station in **Earth Orbit** above Earth.
-- **Chart the Moon:** Mine **<ItemLink id="ad_astra:desh_ingot" />** ore deep in **<ItemLink id="ad_astra:moon_stone" />** and loot lunar villages for <ItemLink id="ad_astra:cheese" />.
-- **Chart Moon Orbit:** Visit **Moon Orbit** to complete your Tier 1 survey—each of these three quests rewards **4x <ItemLink id="ad_astra:desh_ingot" />**!
+- **Chart Earth Orbit:** Build an orbital refueling station in **Earth Orbit** above Earth (no oxygen or gravity).
+- **Land on the Moon:** Mine **<ItemLink id="ad_astra:desh_ingot" />** ore deep in **<ItemLink id="ad_astra:moon_stone" />** (you need it for the Tier 2 Rocket in Age 12!) and loot lunar villages for <ItemLink id="ad_astra:cheese" />.
+- **Chart Moon Orbit:** Visit **Moon Orbit** to complete your Tier 1 survey — each of these three quests rewards **4x <ItemLink id="ad_astra:desh_ingot" />**!
 
 ## Mandatory Boss — Defeat the Warden
 
 <Row gap="8" alignItems="center">
   <ItemImage id="minecraft:sculk_catalyst" scale="2.0" />
   <Column>
-    Equip your <ItemLink id="oalgocraft:titanium_sword" /> and full Titanium armor (including **Titanium Boots**), then locate an **Ancient City** deep underground (around **Y -51**). Trigger a Sculk Shrieker three times to summon the **Warden**.
+    Equip your <ItemLink id="oalgocraft:titanium_sword" /> and full Titanium armor (including **Titanium Boots**), then track an **Ancient City** deep underground (around **Y -51**) with an Explorer's Compass. Trigger a Sculk Shrieker three times to summon the **Warden**.
   </Column>
 </Row>
 
-- **Strategy:** Never fight it in a flat dark hallway! Build an elevated wool/cobblestone perch at least **20 blocks above** its sonic boom range (or circle pillar-to-pillar with ranged/burst weapons and Golden Apples).
-- **Rewards:** **8x <ItemLink id="minecraft:echo_shard" />** + **5 XP levels** (plus <ItemLink id="deeperdarker:heart_of_the_deep" />!).
+- **Strategy:** Never fight it in a flat dark hallway! Build an elevated wool/cobblestone perch at least **20 blocks above** its sonic boom range (or move behind wool-lined cover with Golden Apples and ranged/burst weapons).
+- **Rewards:** **8x <ItemLink id="minecraft:echo_shard" />** + **5 XP levels** (plus <ItemLink id="deeperdarker:heart_of_the_deep" /> from the Warden!).
 
-## Optional Dimension — Chart the Otherside
+## Optional Dimension — Enter the Otherside
 
-Clear sculk veins off the giant Ancient City central frame and right-click it with a **<ItemLink id="deeperdarker:heart_of_the_deep" />** to light the portal to **The Otherside** (rewards 4x <ItemLink id="ad_astra:desh_ingot" />). Scout <ItemLink id="deeperdarker:gloomslate" /> and echo upgrades safely.
+After **Defeat the Warden**, clear sculk veins off the giant Ancient City central frame and right-click it with the **<ItemLink id="deeperdarker:heart_of_the_deep" />** to light the portal to **The Otherside** (rewards **4x <ItemLink id="deeperdarker:reinforced_echo_shard" />**!). Scout <ItemLink id="deeperdarker:gloomslate" /> and echo/Resonarium materials safely.

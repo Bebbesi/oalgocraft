@@ -19,7 +19,7 @@ item_ids:
 
 # 3. Tools, Shield & Armor
 
-Your Wrought Iron equipment unlocks reliable obsidian-prep mining (alongside vanilla diamond), high melee durability, and enough protection to survive the **Aether** and the **Frostmaw**.
+Your Wrought Iron equipment unlocks reliable iron-tier mining (diamond, redstone, emerald, and gold veins), high melee durability, and enough protection to survive the **Aether** and the **Frostmaw**.
 
 ## Mandatory Tools
 
@@ -34,13 +34,13 @@ Craft all four core tools (plus the hoe from Chapter 1):
 
 <RecipeFor id="oalgocraft:wrought_iron_pickaxe" />
 
-> **Tip:** Crafting the **Wrought Iron Pickaxe** branches straight into combat gear and rewards extra iron ingots to keep momentum moving. Keep a spare **vanilla diamond pickaxe** in your pack once you reach Y = -58 so you can mine obsidian as soon as Age 6 opens.
+> **Tip:** Crafting the **Wrought Iron Pickaxe** branches straight into combat gear and rewards **6** extra iron ingots to keep momentum moving. Keep a spare **vanilla diamond pickaxe** in your pack once you reach Y = -58 so you can mine obsidian as soon as Age 6 opens.
 
 ## Weapons & Shield
 
-- **Mandatory — Wrought Iron Sword:** Craft the <ItemLink id="oalgocraft:wrought_iron_sword" /> — balanced swing speed and durability for cave ambushes and boss fights.
-- **Optional — Wrought Iron Spear:** Craft the <ItemLink id="oalgocraft:wrought_iron_spear" /> for extra reach when poking dangerous mobs around corners or off narrow sky bridges.
-- **Mandatory — Raise a shield:** Build a <ItemLink id="minecraft:shield" />! Blocking heavy Frostmaw sweeps and skeleton volleys keeps you alive without burning golden apples.
+- **Mandatory — Wrought Iron Sword:** Craft the <ItemLink id="oalgocraft:wrought_iron_sword" /> (branches from your pickaxe, rewards **2** golden apples) — balanced swing speed and durability for cave ambushes and boss fights.
+- **Optional — Wrought Iron Spear:** Craft the <ItemLink id="oalgocraft:wrought_iron_spear" /> (1 ingot + 2 sticks diagonally) for extra reach when poking dangerous mobs around corners or off narrow sky bridges.
+- **Mandatory — Raise a shield:** Step 5/5 — build a <ItemLink id="minecraft:shield" /> (**6** planks + **1** iron ingot)! Blocking heavy Frostmaw sweeps and skeleton volleys keeps you alive without burning golden apples. Make a spare later for the Age 6 relic.
 
 <RecipeFor id="minecraft:shield" />
 
@@ -48,7 +48,7 @@ Other optional Wrought Iron weapons you can craft with the same ingot pattern in
 
 ## Full Wrought Iron Armor Set
 
-All four armor slots are **mandatory** before challenging the Frostmaw (**Defeat the Frostmaw** unlocks once you forge both your **Wrought Iron Sword** and **Wrought Iron Boots**):
+All four armor slots are **mandatory** and branch off your **Wrought Iron Axe** (**Defeat the Frostmaw** unlocks once you forge your **Wrought Iron Sword**, **Wrought Iron Boots**, and **Shield**):
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:wrought_iron_helmet" />
@@ -58,9 +58,9 @@ All four armor slots are **mandatory** before challenging the Frostmaw (**Defeat
 </ItemGrid>
 
 - **Wrought Iron Helmet** — <ItemLink id="oalgocraft:wrought_iron_helmet" /> (5 ingots)
-- **Wrought Iron Chestplate** — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 ingots)
+- **Wrought Iron Chestplate** — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 ingots, rewards **1** golden apple)
 - **Wrought Iron Leggings** — <ItemLink id="oalgocraft:wrought_iron_leggings" /> (7 ingots)
-- **Wrought Iron Boots** — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 ingots)
+- **Wrought Iron Boots** — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 ingots, rewards **2** diamonds)
 
 <RecipeFor id="oalgocraft:wrought_iron_chestplate" />
 

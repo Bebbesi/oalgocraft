@@ -1,20 +1,19 @@
 ---
 navigation:
-  title: 5. Exploration & Boss
+  title: 5. Exploration & Trial
   parent: index.md
   position: 50
-  icon: minecraft:saddle
+  icon: minecraft:rotten_flesh
 item_ids:
   - minecraft:oak_boat
   - minecraft:lead
-  - minecraft:ominous_bottle
-  - minecraft:saddle
+  - minecraft:rotten_flesh
   - minecraft:emerald
 ---
 
-# Exploration & the Ravager Trial
+# Exploration & the Night Horde
 
-With your camp stocked and full Primitive armor equipped, chart nearby waterways and prepare for your first Age guardian.
+With your camp lit, tools forged, and full Primitive armor equipped, chart nearby rivers and face your first combat trial.
 
 ## Launch a Riverboat (Optional)
 
@@ -26,33 +25,32 @@ With your camp stocked and full Primitive armor equipped, chart nearby waterways
   </Column>
 </Row>
 
-Water travel is the safest way to explore in Age 1. Rivers expose clay banks, gravel shoals, beaches with **Ecologics** coconut crabs (grab an <ItemLink id="ecologics:crab_claw" /> now if you see one — it will save you trouble in Age 4!), and coastal villages with free hay bales and loot barrels.
+Water travel is the safest way to explore in Age 1. Rivers expose clay banks, gravel shoals, flat plains for building, and beaches with **Ecologics** coconut crabs — grab an <ItemLink id="ecologics:crab_claw" /> if you see one, since it helps later before vanilla iron shears unlock!
 
 <RecipeFor id="minecraft:oak_boat" />
 
 ### Landmarks Worth Marking in Your Atlas
 
-- **Villages (CTOV & Vanilla):** Free crafting stations, beds, potatoes for campfires, and villagers for trading.
-- **Ruins & Camps (Structory / Repurposed Structures):** Occasional leather, saddles, bones, and emeralds before you descend underground.
-- **Pillager Patrols & Outposts:** Keep track of the nearest outpost — you need a Pillager Captain to summon your Age 1 boss.
+- **Villages (CTOV & Vanilla):** Free crafting stations, beds, hay bales, potatoes for campfires, and villagers for trading.
+- **Ruins & Camps (Structory / Repurposed Structures):** Occasional leather, bones, food, and emeralds — plus future-Age loot you can safely store back at camp.
+- **Wild Orchards & Groves:** Pick up overworld fruits, bananas, pineapples, berries, and biome saplings as you travel — natural overworld foods and woods are usable from Day 1.
 
-## Defeat a Ravager
+## Clear the Night Horde
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:saddle" scale="1.5" />
+  <ItemImage id="minecraft:rotten_flesh" scale="1.5" />
   <Column>
-    **Target:** Kill 1x **Ravager**<br />
+    **Target:** Defeat **5 zombies**<br />
     **Rewards:** 8x <ItemLink id="minecraft:emerald" /> + 2 XP levels
   </Column>
 </Row>
 
-> **How to Spawn a Ravager in Age 1:** Defeat a banner-carrying **Pillager Captain** (patrols or Pillager Outposts) to claim an <ItemLink id="minecraft:ominous_bottle" /> (unlocked in Age 1). Drink it inside a village to start a **Raid** — Ravagers spawn starting from **Wave 3** (and later waves on Normal/Hard).
+Once **Primitive Sword**, **Primitive Boots**, and **Craft camp torches** are complete, step out after dusk (or peer inside unlit shallow caves) to defeat **5 zombies**.
 
-### Practical Fight Strategy
+### Practical Combat Strategy
 
-- **Terrain control:** Ravagers hit hard and knock you back far. Dig a 2-block-wide doorway or stand behind a low wooden fence ring — Ravagers cannot squeeze through narrow gaps.
-- **Pack healing:** Bring plenty of <ItemLink id="minecraft:cooked_beef" />, <ItemLink id="minecraft:baked_potato" />, and <ItemLink id="minecraft:apple" /> on your hotbar. You do not have iron shields yet (shields unlock in Age 5), so movement and pillars matter most.
-- **Reach advantage:** If you crafted the optional <ItemLink id="oalgocraft:primitive_spear" />, weave hits from just outside the Ravager's bite radius, or strafe around village wells and roofs.
-- **Protect villagers:** Trigger the raid at a remote outpost village if you want to keep your main trading hall untouched.
+- **Control the ground:** Keep torches placed behind you so you always have a lit retreat lane and never get boxed in from the dark.
+- **Pace your swings:** Full Primitive armor handles single hits comfortably. Step back between sweeping swings with your <ItemLink id="oalgocraft:primitive_sword" />, or poke from farther away with the optional <ItemLink id="oalgocraft:primitive_spear" />.
+- **Pack simple healing:** Keep <ItemLink id="minecraft:cooked_beef" />, <ItemLink id="minecraft:baked_potato" />, and <ItemLink id="minecraft:apple" /> on your hotbar (vanilla shields unlock in Age 5, so footwork matters most).
 
 **Next:** [6. Relic Seal & Entering the Stone Age](06_advancement.md)

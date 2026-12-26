@@ -54,56 +54,16 @@
       ]
     },
     {
-      "id": "1E8C48911B339D4A",
-      "x": 2.2,
-      "y": 0.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "rftoolsutility:charged_porter",
-        "count": 1
-      },
-      "dependencies": [
-        "7E8BD298124682F3"
-      ],
-      "tasks": [
-        {
-          "id": "2A72B2F8E758CD8D",
-          "type": "item",
-          "item": {
-            "id": "rftoolsutility:charged_porter",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6DCD00042DA7DCE8",
-          "type": "item",
-          "item": {
-            "id": "rftoolsbase:dimensionalshard",
-            "count": 1
-          },
-          "count": 16
-        },
-        {
-          "id": "47281BAFC0880E76",
-          "type": "xp",
-          "xp": 160
-        }
-      ]
-    },
-    {
       "id": "00D54E7E98062781",
-      "x": 4.4,
-      "y": 0.0,
+      "x": 2.6,
+      "y": -0.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_alloy_ingot",
         "count": 1
       },
       "dependencies": [
-        "1E8C48911B339D4A"
+        "7E8BD298124682F3"
       ],
       "tasks": [
         {
@@ -135,9 +95,131 @@
       ]
     },
     {
+      "id": "40EDDA7B9B025B63",
+      "x": 2.6,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "rftoolsbase:dimensionalshard",
+        "count": 1
+      },
+      "dependencies": [
+        "7E8BD298124682F3"
+      ],
+      "tasks": [
+        {
+          "id": "770AFFF9C2AB3D79",
+          "type": "item",
+          "item": {
+            "id": "rftoolsbase:dimensionalshard",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7CA8626DE10C3BEA",
+          "type": "item",
+          "item": {
+            "id": "rftoolsbase:infused_diamond",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "27D9C12C676CCA2C",
+          "type": "xp",
+          "xp": 245
+        }
+      ]
+    },
+    {
+      "id": "1E8C48911B339D4A",
+      "x": 6.6,
+      "y": 10.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "rftoolsutility:charged_porter",
+        "count": 1
+      },
+      "dependencies": [
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "2A72B2F8E758CD8D",
+          "type": "item",
+          "item": {
+            "id": "rftoolsutility:charged_porter",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6DCD00042DA7DCE8",
+          "type": "item",
+          "item": {
+            "id": "rftoolsbase:dimensionalshard",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "47281BAFC0880E76",
+          "type": "xp",
+          "xp": 160
+        }
+      ]
+    },
+    {
+      "id": "2C1EB5D0390CE569",
+      "x": 6.6,
+      "y": 5.0,
+      "shape": "circle",
+      "icon": {
+        "id": "rftoolsutility:crafter1",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "1CD090AD12A2993C",
+          "type": "item",
+          "item": {
+            "id": "rftoolsutility:crafter1",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "331F46B840241D85",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "5ADBB6B00B1C8BFD",
+          "type": "xp",
+          "xp": 160
+        }
+      ]
+    },
+    {
       "id": "4EB73D3347161672",
       "x": 6.6,
-      "y": 2.0,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_pickaxe",
@@ -177,7 +259,7 @@
     {
       "id": "20BE92F39295C978",
       "x": 6.6,
-      "y": -3.0,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_axe",
@@ -216,7 +298,7 @@
     {
       "id": "1F36A25C1B536AF7",
       "x": 6.6,
-      "y": 0.0,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_shovel",
@@ -255,8 +337,8 @@
     },
     {
       "id": "6053A7C645072082",
-      "x": 4.4,
-      "y": -6.0,
+      "x": 6.6,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_hoe",
@@ -295,8 +377,8 @@
     },
     {
       "id": "58730A24183E0B00",
-      "x": 8.8,
-      "y": 2.0,
+      "x": 9.0,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_sword",
@@ -334,8 +416,8 @@
     },
     {
       "id": "698B9A36FA835C9B",
-      "x": 11.0,
-      "y": 0.0,
+      "x": 12.75,
+      "y": -4.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:dimensional_spear",
@@ -365,9 +447,50 @@
       ]
     },
     {
+      "id": "437C030EC1CDF84B",
+      "x": 12.75,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "minecraft:enchanted_golden_apple",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "58730A24183E0B00"
+      ],
+      "tasks": [
+        {
+          "id": "2103E0F05DD6FA31",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "56D9750F2053157E",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:supremium_essence",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "51B0B68E243B47A3",
+          "type": "xp",
+          "xp": 160
+        }
+      ]
+    },
+    {
       "id": "62926F832C02A99F",
-      "x": 8.8,
-      "y": -2.0,
+      "x": 9.0,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_helmet",
@@ -397,8 +520,8 @@
     },
     {
       "id": "6C05DE8D032068A2",
-      "x": 11.0,
-      "y": -2.0,
+      "x": 12.75,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_chestplate",
@@ -436,8 +559,8 @@
     },
     {
       "id": "70F0CBF2A1B0DA87",
-      "x": 13.2,
-      "y": -2.0,
+      "x": 15.15,
+      "y": -4.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_leggings",
@@ -467,7 +590,7 @@
     },
     {
       "id": "703FA717A64C4422",
-      "x": 15.4,
+      "x": 17.55,
       "y": -2.0,
       "shape": "rsquare",
       "icon": {
@@ -506,217 +629,16 @@
       ]
     },
     {
-      "id": "40EDDA7B9B025B63",
-      "x": 6.6,
-      "y": 5.5,
-      "shape": "rsquare",
-      "icon": {
-        "id": "rftoolsbase:dimensionalshard",
-        "count": 1
-      },
-      "dependencies": [
-        "00D54E7E98062781"
-      ],
-      "tasks": [
-        {
-          "id": "770AFFF9C2AB3D79",
-          "type": "item",
-          "item": {
-            "id": "rftoolsbase:dimensionalshard",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7CA8626DE10C3BEA",
-          "type": "item",
-          "item": {
-            "id": "rftoolsbase:infused_diamond",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "27D9C12C676CCA2C",
-          "type": "xp",
-          "xp": 245
-        }
-      ]
-    },
-    {
-      "id": "437C030EC1CDF84B",
-      "x": 6.6,
-      "y": -6.0,
-      "shape": "circle",
-      "icon": {
-        "id": "minecraft:enchanted_golden_apple",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "6053A7C645072082"
-      ],
-      "tasks": [
-        {
-          "id": "2103E0F05DD6FA31",
-          "type": "item",
-          "item": {
-            "id": "minecraft:enchanted_golden_apple",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "56D9750F2053157E",
-          "type": "item",
-          "item": {
-            "id": "mysticalagriculture:supremium_essence",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "51B0B68E243B47A3",
-          "type": "xp",
-          "xp": 160
-        }
-      ]
-    },
-    {
-      "id": "2C1EB5D0390CE569",
-      "x": 8.8,
-      "y": -4.0,
-      "shape": "circle",
-      "icon": {
-        "id": "rftoolsutility:crafter1",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "20BE92F39295C978"
-      ],
-      "tasks": [
-        {
-          "id": "1CD090AD12A2993C",
-          "type": "item",
-          "item": {
-            "id": "rftoolsutility:crafter1",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "331F46B840241D85",
-          "type": "item",
-          "item": {
-            "id": "minecraft:netherite_ingot",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "5ADBB6B00B1C8BFD",
-          "type": "xp",
-          "xp": 160
-        }
-      ]
-    },
-    {
-      "id": "00A3F83814AA923D",
-      "x": 8.8,
-      "y": 8.2,
-      "shape": "circle",
-      "icon": {
-        "id": "draconicevolution:wyvern_energy_core",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "40EDDA7B9B025B63"
-      ],
-      "tasks": [
-        {
-          "id": "22FCC7A090BA0914",
-          "type": "item",
-          "item": {
-            "id": "draconicevolution:wyvern_energy_core",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6BD4523911DF4A95",
-          "type": "item",
-          "item": {
-            "id": "draconicevolution:wyvern_core",
-            "count": 1
-          }
-        },
-        {
-          "id": "2B168FD1239AA245",
-          "type": "xp",
-          "xp": 240
-        }
-      ]
-    },
-    {
-      "id": "639234699D59F1A9",
-      "x": 11.0,
-      "y": 3.2,
-      "shape": "diamond",
-      "icon": {
-        "id": "rftoolsbase:infused_diamond",
-        "count": 1
-      },
-      "size": 1.15,
-      "optional": true,
-      "dependencies": [
-        "58730A24183E0B00",
-        "40EDDA7B9B025B63"
-      ],
-      "tasks": [
-        {
-          "id": "7BF0B45E79D59CE4",
-          "type": "dimension",
-          "dimension": "oalgocraft:age14"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1ADBDD3756D69E59",
-          "type": "item",
-          "item": {
-            "id": "minecraft:enchanted_golden_apple",
-            "count": 1
-          }
-        },
-        {
-          "id": "017EB19A6E55A0DC",
-          "type": "xp",
-          "xp": 330
-        }
-      ]
-    },
-    {
       "id": "7C0619057A299424",
-      "x": 8.8,
-      "y": 5.8,
+      "x": 2.6,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:draconium_ingot",
         "count": 1
       },
       "dependencies": [
-        "40EDDA7B9B025B63"
+        "7E8BD298124682F3"
       ],
       "tasks": [
         {
@@ -740,8 +662,8 @@
     },
     {
       "id": "59B9E72096743D55",
-      "x": 11.0,
-      "y": 5.8,
+      "x": 6.6,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:draconium_core",
@@ -781,8 +703,8 @@
     },
     {
       "id": "77546ECBAFD0E52E",
-      "x": 13.2,
-      "y": 5.8,
+      "x": 9.0,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:crafting_core",
@@ -821,15 +743,15 @@
     },
     {
       "id": "5E8F94996855D7E8",
-      "x": 15.4,
-      "y": 5.8,
+      "x": 9.0,
+      "y": -14.0,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:wyvern_core",
         "count": 1
       },
       "dependencies": [
-        "77546ECBAFD0E52E"
+        "59B9E72096743D55"
       ],
       "tasks": [
         {
@@ -860,16 +782,57 @@
       ]
     },
     {
+      "id": "00A3F83814AA923D",
+      "x": 9.0,
+      "y": -5.5,
+      "shape": "circle",
+      "icon": {
+        "id": "draconicevolution:wyvern_energy_core",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "59B9E72096743D55"
+      ],
+      "tasks": [
+        {
+          "id": "22FCC7A090BA0914",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:wyvern_energy_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6BD4523911DF4A95",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:wyvern_core",
+            "count": 1
+          }
+        },
+        {
+          "id": "2B168FD1239AA245",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
       "id": "71AFCFDB871EEC98",
-      "x": 17.6,
-      "y": 5.8,
+      "x": 9.0,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:attunement_age14",
         "count": 1
       },
       "dependencies": [
-        "5E8F94996855D7E8"
+        "1E8C48911B339D4A",
+        "00D54E7E98062781"
       ],
       "tasks": [
         {
@@ -900,9 +863,47 @@
       ]
     },
     {
+      "id": "639234699D59F1A9",
+      "x": 12.75,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "rftoolsbase:infused_diamond",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "71AFCFDB871EEC98",
+        "58730A24183E0B00"
+      ],
+      "tasks": [
+        {
+          "id": "7BF0B45E79D59CE4",
+          "type": "dimension",
+          "dimension": "oalgocraft:age14"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1ADBDD3756D69E59",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        },
+        {
+          "id": "017EB19A6E55A0DC",
+          "type": "xp",
+          "xp": 330
+        }
+      ]
+    },
+    {
       "id": "143F1CC6D7BEBC75",
-      "x": 17.6,
-      "y": 0.0,
+      "x": 19.95,
+      "y": -0.5,
       "shape": "gear",
       "icon": {
         "id": "draconicevolution:dragon_heart",
@@ -911,7 +912,9 @@
       "size": 1.35,
       "dependencies": [
         "58730A24183E0B00",
-        "703FA717A64C4422"
+        "703FA717A64C4422",
+        "5E8F94996855D7E8",
+        "1E8C48911B339D4A"
       ],
       "tasks": [
         {
@@ -940,8 +943,8 @@
     },
     {
       "id": "446090E4F9E98223",
-      "x": 11.0,
-      "y": 8.2,
+      "x": 12.75,
+      "y": -2.5,
       "shape": "diamond",
       "icon": {
         "id": "arphex:abyssal_crystal",
@@ -950,7 +953,7 @@
       "size": 1.15,
       "optional": true,
       "dependencies": [
-        "40EDDA7B9B025B63"
+        "58730A24183E0B00"
       ],
       "tasks": [
         {
@@ -977,8 +980,8 @@
     },
     {
       "id": "5ED3A107C405591E",
-      "x": 13.2,
-      "y": 8.2,
+      "x": 12.75,
+      "y": -0.25,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:cobweb",
@@ -987,7 +990,7 @@
       "size": 1.15,
       "optional": true,
       "dependencies": [
-        "40EDDA7B9B025B63"
+        "58730A24183E0B00"
       ],
       "tasks": [
         {
@@ -1014,8 +1017,8 @@
     },
     {
       "id": "3028B26511698791",
-      "x": 20.2,
-      "y": 0.5,
+      "x": 22.55,
+      "y": -0.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_dimensional",
@@ -1025,8 +1028,9 @@
       "hide_dependency_lines": true,
       "dependencies": [
         "7E8BD298124682F3",
-        "1E8C48911B339D4A",
         "00D54E7E98062781",
+        "40EDDA7B9B025B63",
+        "1E8C48911B339D4A",
         "4EB73D3347161672",
         "20BE92F39295C978",
         "1F36A25C1B536AF7",
@@ -1036,7 +1040,6 @@
         "6C05DE8D032068A2",
         "70F0CBF2A1B0DA87",
         "703FA717A64C4422",
-        "40EDDA7B9B025B63",
         "7C0619057A299424",
         "59B9E72096743D55",
         "77546ECBAFD0E52E",

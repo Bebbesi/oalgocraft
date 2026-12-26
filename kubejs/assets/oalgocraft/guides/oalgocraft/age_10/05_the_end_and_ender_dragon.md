@@ -17,7 +17,7 @@ item_ids:
 
 ## Optional Frontier — Enter The End
 
-Follow <ItemLink id="minecraft:ender_eye" /> pearls to a Stronghold (Age 6+) and light the End Portal once you hold your full **Irradiated Alloy** gear (including **Irradiated Alloy Boots** and **Irradiated Alloy Sword**). Stepping into **The End** rewards **2x <ItemLink id="mekanism:alloy_reinforced" />** + **250 XP**.
+Unlocks after **Irradiated Alloy Sword** and **Store energy in a cube** (which grants 2 bonus Eyes of Ender). Throw <ItemLink id="minecraft:ender_eye" /> pearls (or use an Explorer's Compass, available since Age 3) to track an underground Stronghold and fill the End Portal frame. Stepping into **The End** rewards **2x <ItemLink id="mekanism:alloy_reinforced" />** + **250 XP**.
 
 ### Expedition Prep
 
@@ -28,6 +28,8 @@ Follow <ItemLink id="minecraft:ender_eye" /> pearls to a Stronghold (Age 6+) and
 
 ## Mandatory Boss — Defeat the Ender Dragon
 
+Craft your full **Irradiated Alloy** armor (including **Irradiated Alloy Boots**) alongside your sword to unlock this fight.
+
 <Row gap="8" alignItems="center">
   <ItemImage id="minecraft:dragon_head" scale="2.0" />
   <Column>
@@ -36,4 +38,4 @@ Follow <ItemLink id="minecraft:ender_eye" /> pearls to a Stronghold (Age 6+) and
 </Row>
 
 - **Rewards:** **8x <ItemLink id="minecraft:dragon_breath" />** + **5 XP levels**.
-- **After the dragon falls:** Jump into the small End Gateway portal to explore **Nullscape's** dramatic outer End islands, loot **End Cities** for an **<ItemLink id="minecraft:elytra" />** and **<ItemLink id="minecraft:shulker_shell" />**s, and scout **Draconium** veins (save them for Age 14!).
+- **After the dragon falls:** Jump into the small End Gateway portal to explore **Nullscape's** dramatic outer End islands, loot **End Cities** for an **<ItemLink id="minecraft:elytra" />** and **<ItemLink id="minecraft:shulker_shell" />**s, and scout **Draconium** veins (mining unlocks in Age 14; any drops you find can already be picked up and stored in chests!).

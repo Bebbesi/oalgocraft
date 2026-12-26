@@ -12,6 +12,9 @@ item_ids:
   - occultism:datura
   - occultism:datura_seeds
   - occultism:chalk_white
+  - occultism:chalk_orange
+  - occultism:chalk_lime
+  - occultism:chalk_gray
   - occultism:chalk_yellow
   - occultism:chalk_purple
   - occultism:chalk_red
@@ -37,30 +40,33 @@ item_ids:
 
 # 4. Occultism e Aura Sacra
 
-Avviate le colture mistiche, passa al vincolo spirituale di Occultism e alla metallurgia avanzata di Nature's Aura. Consulta il <ItemLink id="occultism:dictionary_of_spirits" /> per gli schemi esatti dei pentacoli.
+Occultism parte direttamente da **Entra nell'Età Divina** e alimenta sia l'archivio dimensionale spirituale sia il rituale del boss **Afrit Scatenato**. Consulta il <ItemLink id="occultism:dictionary_of_spirits" /> per gli schemi esatti dei pentacoli.
 
-## Passo 3/5: Ciotola sacrificale — **Prepara una ciotola sacrificale**
+## Occultism 1/2 — **Prepara una ciotola sacrificale**
 
-Forgia una <ItemLink id="occultism:sacrificial_bowl" /> ricavata dall'<ItemLink id="occultism:otherstone" />.
+Forgia una <ItemLink id="occultism:sacrificial_bowl" /> ricavata dall'<ItemLink id="occultism:otherstone" /> (ricompensa: **2×** <ItemLink id="occultism:iesnium_ingot" /> e 178 XP).
 
-- Per ottenere l'Otherstone, rompi l'erba finché trovi <ItemLink id="occultism:datura_seeds" />, coltiva il frutto <ItemLink id="occultism:datura" />, gettalo a terra e incendialo con l'acciarino per accendere lo **Spiritfire**.
+- Rompi l'erba finché trovi <ItemLink id="occultism:datura_seeds" />, coltiva il frutto <ItemLink id="occultism:datura" />, gettane uno a terra e incendialo con l'acciarino per accendere lo **Spiritfire**.
 - Getta **Andesite** nello Spiritfire per ricavare Otherstone e tronchi di quercia per i tronchi dell'Altrove.
-- Posiziona la <ItemLink id="occultism:golden_sacrificial_bowl" /> al centro del pentacolo di gesso e circondala di Ciotole Sacrificali.
+- Posiziona la <ItemLink id="occultism:golden_sacrificial_bowl" /> al centro del pentacolo di gesso e circondala di Ciotole Sacrificali per le offerte rituali.
 
 <RecipeFor id="occultism:sacrificial_bowl" fallbackText="Realizzata con Otherstone di Occultism." />
 
-## Passo 4/5: Gemme spirituali — **Sintonizza una gemma spirituale**
+## Occultism 2/2 — **Sintonizza una gemma spirituale**
 
-Crea **2×** <ItemLink id="occultism:spirit_attuned_gem" /> gettando diamanti nello Spiritfire: non distrugge gli oggetti!
+Crea **2×** <ItemLink id="occultism:spirit_attuned_gem" /> gettando diamanti nello Spiritfire: trasforma gli oggetti senza bruciarli (ricompensa: **2×** <ItemLink id="occultism:iesnium_ingot" /> e 178 XP). Sblocca sia l'archivio spirituale opzionale sia il boss **Afrit Scatenato**!
 
-- *Percorso alternativo Ars Ocultas:* Puoi crearle anche tramite l'Enchanting Apparatus di Ars Nouveau insieme alle ricette di <ItemLink id="ars_ocultas:altar" />.
+- *Percorso alternativo Ars Ocultas:* puoi crearle anche tramite l'Enchanting Apparatus di Ars Nouveau insieme alle ricette di <ItemLink id="ars_ocultas:altar" />.
 
 ## Gessi rituali e Iesnium
 
-Sblocca spiriti sempre più potenti seguendo l'ordine dei gessi:
+Prepara i gessi in ordine per i rituali più potenti — **Apertura di Abras** (per l'Afrit Scatenato nel Capitolo 6) usa <ItemLink id="occultism:chalk_white" />, <ItemLink id="occultism:chalk_orange" />, <ItemLink id="occultism:chalk_lime" /> e <ItemLink id="occultism:chalk_gray" />, mentre i cerchi avanzati aggiungono <ItemLink id="occultism:chalk_yellow" />, <ItemLink id="occultism:chalk_purple" /> e <ItemLink id="occultism:chalk_red" />:
 
 <ItemGrid>
   <ItemIcon id="occultism:chalk_white" />
+  <ItemIcon id="occultism:chalk_orange" />
+  <ItemIcon id="occultism:chalk_lime" />
+  <ItemIcon id="occultism:chalk_gray" />
   <ItemIcon id="occultism:chalk_yellow" />
   <ItemIcon id="occultism:chalk_purple" />
   <ItemIcon id="occultism:chalk_red" />
@@ -73,7 +79,7 @@ Sblocca spiriti sempre più potenti seguendo l'ordine dei gessi:
 
 ## Archivio spirituale facoltativo — **Vincola un archivio spirituale**
 
-Collega un <ItemLink id="occultism:storage_controller" /> sormontato da una <ItemLink id="occultism:dimensional_matrix" /> per ottenere un archivio compatto accessibile a distanza tramite <ItemLink id="occultism:storage_remote" />. Aggiungi <ItemLink id="occultism:storage_stabilizer_tier1" /> sui lati per moltiplicare la capienza.
+Unisci una <ItemLink id="occultism:dimensional_matrix" /> alla Base dell'Attuatore per creare uno <ItemLink id="occultism:storage_controller" /> (ricompensa: **4×** <ItemLink id="occultism:iesnium_ingot" /> e 150 XP). Aggiungi <ItemLink id="occultism:storage_stabilizer_tier1" /> sui lati per ampliare la capienza e usa <ItemLink id="occultism:storage_remote" /> per accedervi da qualsiasi dimensione.
 
 ## Nature's Aura e Summoning Rituals
 

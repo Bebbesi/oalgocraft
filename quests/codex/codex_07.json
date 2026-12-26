@@ -270,17 +270,15 @@
      "title": "Craft: Basic Spell Turret",
      "title_it": "Crea: Torretta degli incantesimi di base",
      "description": [
-      "Make Basic Spell Turret (crafting).",
-      "From: Adjustable Spell Turret"
+      "Obtain Basic Spell Turret for your Renaissance Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Torretta degli incantesimi di base (fabbricazione).",
-      "Ingredienti: Torretta magica regolabile"
+      "Ottieni Torretta degli incantesimi di base per la tua officina dell'Età del Rinascimento.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "ars_nouveau:rotating_spell_turret"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -384,17 +382,15 @@
      "title": "Craft: Sourcestone",
      "title_it": "Crea: Sourcestone",
      "description": [
-      "Make Sourcestone (crafting).",
-      "From: Sourcestone: Alternating"
+      "Obtain Sourcestone for your Renaissance Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Sourcestone (fabbricazione).",
-      "Ingredienti: Sourcestone: alternato"
+      "Ottieni Sourcestone per la tua officina dell'Età del Rinascimento.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "ars_nouveau:sourcestone_alternating"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -1918,13 +1914,13 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:jump_ring",
      "title": "Craft: Ring of Jumping",
-     "title_it": "Crea: Anello of Jumping",
+     "title_it": "Crea: Anello di Jumping",
      "description": [
       "Make Ring of Jumping (enchanting apparatus).",
       "From: Ring of Potential, Wilden Wing, Air Essence"
      ],
      "description_it": [
-      "Crea Ring of Jumping (apparato di incantamento).",
+      "Crea Ring di Jumping (apparato di incantamento).",
       "Ingredienti: Anello del Potenziale, Ala Wilden, Essenza dell'Aria"
      ],
      "depth": 5,
@@ -2130,7 +2126,6 @@
      ],
      "depth": 6,
      "ingredients": [
-      "ars_nouveau:scryers_crystal",
       "minecraft:blaze_powder",
       "minecraft:ender_pearl"
      ],
@@ -3590,7 +3585,7 @@
      ],
      "description_it": [
       "Crea Astral Weave (fabbricazione).",
-      "Ingredienti: Block of Astral Weave"
+      "Ingredienti: Block di Astral Weave"
      ],
      "depth": 1,
      "ingredients": [
@@ -3818,7 +3813,7 @@
      ],
      "description_it": [
       "Crea Rotting Essence (fabbricazione).",
-      "Ingredienti: Block of Rotting Essence"
+      "Ingredienti: Block di Rotting Essence"
      ],
      "depth": 1,
      "ingredients": [
@@ -4236,7 +4231,7 @@
      ],
      "description_it": [
       "Crea Warp Flux (fabbricazione).",
-      "Ingredienti: Block of Warp Flux"
+      "Ingredienti: Block di Warp Flux"
      ],
      "depth": 1,
      "ingredients": [
@@ -4274,7 +4269,7 @@
      ],
      "description_it": [
       "Crea Blighted Gunk (fabbricazione).",
-      "Ingredienti: Mass of Blighted Gunk"
+      "Ingredienti: Mass di Blighted Gunk"
      ],
      "depth": 2,
      "ingredients": [
@@ -4350,7 +4345,7 @@
      ],
      "description_it": [
       "Crea Grim Talc (fabbricazione).",
-      "Ingredienti: Block of Grim Talc"
+      "Ingredienti: Block di Grim Talc"
      ],
      "depth": 2,
      "ingredients": [
@@ -4388,7 +4383,7 @@
      ],
      "description_it": [
       "Crea Hex Ash (fabbricazione).",
-      "Ingredienti: Block of Hex Ash"
+      "Ingredienti: Block di Hex Ash"
      ],
      "depth": 2,
      "ingredients": [
@@ -4421,17 +4416,15 @@
      "title": "Craft: Runewood Boards",
      "title_it": "Crea: Runewood Boards",
      "description": [
-      "Make Runewood Boards (crafting).",
-      "From: Vertical Runewood Boards"
+      "Obtain Runewood Boards for your Renaissance Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Runewood Boards (fabbricazione).",
-      "Ingredienti: Vertical Runewood Boards"
+      "Ottieni Runewood Boards per la tua officina dell'Età del Rinascimento.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "malum:vertical_runewood_boards"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -4687,17 +4680,15 @@
      "title": "Craft: Soulwood Boards",
      "title_it": "Crea: Soulwood Boards",
      "description": [
-      "Make Soulwood Boards (crafting).",
-      "From: Vertical Soulwood Boards"
+      "Obtain Soulwood Boards for your Renaissance Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Soulwood Boards (fabbricazione).",
-      "Ingredienti: Vertical Soulwood Boards"
+      "Ottieni Soulwood Boards per la tua officina dell'Età del Rinascimento.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "malum:vertical_soulwood_boards"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -6014,7 +6005,7 @@
      ],
      "description_it": [
       "Crea Elaborate Brooch (fabbricazione).",
-      "Ingredienti: Cuoio, Soulstained Steel Ingot, Block of Soulstained Steel"
+      "Ingredienti: Cuoio, Soulstained Steel Ingot, Block di Soulstained Steel"
      ],
      "depth": 6,
      "ingredients": [
@@ -6173,7 +6164,7 @@
      ],
      "description_it": [
       "Crea Runic Brooch (fabbricazione).",
-      "Ingredienti: Cuoio, Hallowed Gold Ingot, Block of Hallowed Gold"
+      "Ingredienti: Cuoio, Hallowed Gold Ingot, Block di Hallowed Gold"
      ],
      "depth": 6,
      "ingredients": [
@@ -6720,16 +6711,15 @@
      "title": "Craft: Blank Runestone",
      "title_it": "Crea: Pietra runica vuota",
      "description": [
-      "Make Blank Runestone (crafting).",
-      "From: Fire Rune, Shriving Stone"
+      "Obtain Blank Runestone for your Renaissance Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Pietra runica vuota (fabbricazione).",
-      "Ingredienti: Runa del fuoco, Pietra Shriving"
+      "Ottieni Pietra runica vuota per la tua officina dell'Età del Rinascimento.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 4,
      "ingredients": [
-      "irons_spellbooks:fire_rune",
       "irons_spellbooks:shriving_stone"
      ],
      "tasks": [
@@ -7403,13 +7393,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:expulsion_ring",
      "title": "Craft: Ring of Expulsion",
-     "title_it": "Crea: Anello of Expulsion",
+     "title_it": "Crea: Anello di Expulsion",
      "description": [
       "Make Ring of Expulsion (crafting).",
       "From: Wind Charge, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Ring of Expulsion (fabbricazione).",
+      "Crea Ring di Expulsion (fabbricazione).",
       "Ingredienti: Raffica di vento, Mithril Scrap"
      ],
      "depth": 5,
@@ -8739,13 +8729,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:speed_boots",
      "title": "Craft: Boots of Speed",
-     "title_it": "Crea: Stivali of Speed",
+     "title_it": "Crea: Stivali di Speed",
      "description": [
       "Make Boots of Speed (crafting).",
       "From: Mithril Weave, Feather, Archevoker Boots, Divine Soulshard"
      ],
      "description_it": [
-      "Crea Boots of Speed (fabbricazione).",
+      "Crea Boots di Speed (fabbricazione).",
       "Ingredienti: Mithril Weave, Piuma, Stivali dell'Archevocatore, Divine Soulshard"
      ],
      "depth": 19,
@@ -8861,13 +8851,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:visibility_ring",
      "title": "Craft: Ring of Visibility",
-     "title_it": "Crea: Anello of Visibility",
+     "title_it": "Crea: Anello di Visibility",
      "description": [
       "Make Ring of Visibility (crafting).",
       "From: Spyglass, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Ring of Visibility (fabbricazione).",
+      "Crea Ring di Visibility (fabbricazione).",
       "Ingredienti: Cannocchiale, Mithril Scrap"
      ],
      "depth": 22,
@@ -8978,7 +8968,7 @@
       "From: Raw Silver"
      ],
      "description_it": [
-      "Crea Block of Raw Silver (fabbricazione).",
+      "Crea Block di Raw Silver (fabbricazione).",
       "Ingredienti: Raw Silver"
      ],
      "depth": 1,
@@ -9201,13 +9191,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:bone_pile",
      "title": "Craft: Pile of Bones",
-     "title_it": "Crea: Pile of Bones",
+     "title_it": "Crea: Pile di Bones",
      "description": [
       "Make Pile of Bones (crafting).",
       "From: Bone"
      ],
      "description_it": [
-      "Crea Pile of Bones (fabbricazione).",
+      "Crea Pile di Bones (fabbricazione).",
       "Ingredienti: Osso"
      ],
      "depth": 3,
@@ -9437,13 +9427,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:death_essence",
      "title": "Craft: Essence of Death",
-     "title_it": "Crea: Essence of Death",
+     "title_it": "Crea: Essence di Death",
      "description": [
       "Make Essence of Death (crucible).",
       "From: Withered Heart, Rotten Flesh, Bone Meal, Charcoal"
      ],
      "description_it": [
-      "Crea Essence of Death (crogiolo).",
+      "Crea Essence di Death (crogiolo).",
       "Ingredienti: Withered Heart, Carne marcia, Farina d'ossa, Carbonella"
      ],
      "depth": 4,
@@ -9480,13 +9470,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:ender_calx",
      "title": "Craft: Calx of End",
-     "title_it": "Crea: Calx of End",
+     "title_it": "Crea: Calx di End",
      "description": [
       "Make Calx of End (crucible).",
       "From: Ender Pearl, Enchanted Ash"
      ],
      "description_it": [
-      "Crea Calx of End (crogiolo).",
+      "Crea Calx di End (crogiolo).",
       "Ingredienti: Perla di ender, Enchanted Ash"
      ],
      "depth": 4,
@@ -10071,7 +10061,7 @@
      ],
      "description_it": [
       "Crea Soulbone Amulet (tavolo da lavoro).",
-      "Ingredienti: Osso, Basic Amulet, Wraith Heart, Shadow Gem, Calx of End, Essence of Death"
+      "Ingredienti: Osso, Basic Amulet, Wraith Heart, Shadow Gem, Calx di End, Essence di Death"
      ],
      "depth": 5,
      "ingredients": [
@@ -10609,7 +10599,7 @@
      ],
      "description_it": [
       "Crea Prestigious Palm (tavolo da lavoro).",
-      "Ingredienti: Wicked Weave, Lesser Soul Gem, Warped Sprouts, Calx of End, Soul Shard"
+      "Ingredienti: Wicked Weave, Lesser Soul Gem, Warped Sprouts, Calx di End, Soul Shard"
      ],
      "depth": 18,
      "ingredients": [
@@ -10816,13 +10806,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:cleaving_axe",
      "title": "Craft: Axe of Cleaving",
-     "title_it": "Crea: Ascia of Cleaving",
+     "title_it": "Crea: Ascia di Cleaving",
      "description": [
       "Make Axe of Cleaving (worktable).",
       "From: Pewter Ingot, Stick, Holy Symbol, Pewter Inlay"
      ],
      "description_it": [
-      "Crea Axe of Cleaving (tavolo da lavoro).",
+      "Crea Axe di Cleaving (tavolo da lavoro).",
       "Ingredienti: Pewter Ingot, Bastone, Holy Symbol, Pewter Inlay"
      ],
      "depth": 20,
@@ -10866,7 +10856,7 @@
      ],
      "description_it": [
       "Crea Deathbringer's Scythe (tavolo da lavoro).",
-      "Ingredienti: Osso, Teschio di scheletro di Wither, Reaper's Scythe, Teschio di scheletro, Shadow Gem, Essence of Death"
+      "Ingredienti: Osso, Teschio di scheletro di Wither, Reaper's Scythe, Teschio di scheletro, Shadow Gem, Essence di Death"
      ],
      "depth": 20,
      "ingredients": [
@@ -10911,7 +10901,7 @@
      ],
      "description_it": [
       "Crea Gravity Belt (tavolo da lavoro).",
-      "Ingredienti: Perla di ender, Piuma, Basic Belt, Lesser Soul Gem, Calx of End, Pewter Inlay"
+      "Ingredienti: Perla di ender, Piuma, Basic Belt, Lesser Soul Gem, Calx di End, Pewter Inlay"
      ],
      "depth": 20,
      "ingredients": [
@@ -10949,13 +10939,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:reversal_pick",
      "title": "Craft: Pickaxe of Inversion",
-     "title_it": "Crea: Piccone of Inversion",
+     "title_it": "Crea: Piccone di Inversion",
      "description": [
       "Make Pickaxe of Inversion (worktable).",
       "From: Obsidian, Crying Obsidian, Pewter Ingot, Pewter Inlay, Ender Pearl, Soul Shard"
      ],
      "description_it": [
-      "Crea Pickaxe of Inversion (tavolo da lavoro).",
+      "Crea Pickaxe di Inversion (tavolo da lavoro).",
       "Ingredienti: Ossidiana, Ossidiana piangente, Pewter Ingot, Pewter Inlay, Perla di ender, Soul Shard"
      ],
      "depth": 20,
@@ -14426,13 +14416,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:water_breathing_charm",
      "title": "Craft: Charm of Ocean's Breath",
-     "title_it": "Crea: Talismano of Oceano's Breath",
+     "title_it": "Crea: Talismano di Oceano's Breath",
      "description": [
       "Make Charm of Ocean's Breath (enchanting apparatus).",
       "From: Glass Bottle, Pufferfish, Ink Sac, Kelp"
      ],
      "description_it": [
-      "Crea Charm of Ocean's Breath (apparato di incantamento).",
+      "Crea Charm di Ocean's Breath (apparato di incantamento).",
       "Ingredienti: Ampolla, Pesce palla, Sacca d'inchiostro, Alga"
      ],
      "depth": 3,
@@ -14468,20 +14458,19 @@
      "ns": "ars_additions",
      "item": "ars_additions:ender_mask_charm",
      "title": "Craft: Charm of Ender Serenity",
-     "title_it": "Crea: Talismano of Ender Serenity",
+     "title_it": "Crea: Talismano di Ender Serenity",
      "description": [
       "Make Charm of Ender Serenity (enchanting apparatus).",
       "From: Glass Bottle, Pumpkin, Chorus Fruit"
      ],
      "description_it": [
-      "Crea Charm of Ender Serenity (apparato di incantamento).",
+      "Crea Charm di Ender Serenity (apparato di incantamento).",
       "Ingredienti: Ampolla, Zucca, Coro"
      ],
      "depth": 4,
      "ingredients": [
       "minecraft:glass_bottle",
-      "minecraft:pumpkin",
-      "minecraft:chorus_fruit"
+      "minecraft:pumpkin"
      ],
      "tasks": [
       {
@@ -14497,7 +14486,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_minecraft_chorus_fruit",
       "cx_w_minecraft_glass_bottle"
      ],
      "icon": "ars_additions:ender_mask_charm"
@@ -14509,13 +14497,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:undying_charm",
      "title": "Craft: Charm of Second Wind",
-     "title_it": "Crea: Talismano of Second Wind",
+     "title_it": "Crea: Talismano di Second Wind",
      "description": [
       "Make Charm of Second Wind (enchanting apparatus).",
       "From: Glass Bottle, Totem of Undying, Crying Obsidian, Glowstone"
      ],
      "description_it": [
-      "Crea Charm of Second Wind (apparato di incantamento).",
+      "Crea Charm di Second Wind (apparato di incantamento).",
       "Ingredienti: Ampolla, Totem dell'immortalità, Ossidiana piangente, Luminite"
      ],
      "depth": 4,
@@ -14551,13 +14539,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:wither_protection_charm",
      "title": "Craft: Charm of Decay's End",
-     "title_it": "Crea: Talismano of Decay's End",
+     "title_it": "Crea: Talismano di Decay's End",
      "description": [
       "Make Charm of Decay's End (enchanting apparatus).",
       "From: Glass Bottle, Wither Rose, Wither Skeleton Skull, Milk Bucket"
      ],
      "description_it": [
-      "Crea Charm of Decay's End (apparato di incantamento).",
+      "Crea Charm di Decay's End (apparato di incantamento).",
       "Ingredienti: Ampolla, Rosa di Wither, Teschio di scheletro di Wither, Secchio di latte"
      ],
      "depth": 4,
@@ -14634,13 +14622,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:golden_charm",
      "title": "Craft: Charm of Gilded Friendship",
-     "title_it": "Crea: Talismano of Gilded Friendship",
+     "title_it": "Crea: Talismano di Gilded Friendship",
      "description": [
       "Make Charm of Gilded Friendship (enchanting apparatus).",
       "From: Glass Bottle, Golden Helmet, Golden Chestplate, Golden Leggings, Golden Boots, Gilded Blackstone"
      ],
      "description_it": [
-      "Crea Charm of Gilded Friendship (apparato di incantamento).",
+      "Crea Charm di Gilded Friendship (apparato di incantamento).",
       "Ingredienti: Ampolla, Elmo d'oro, Corazza d'oro, Gambiere d'oro, Stivali d'oro, Pietranera dorata"
      ],
      "depth": 6,
@@ -14679,20 +14667,19 @@
      "ns": "ars_additions",
      "item": "ars_additions:void_protection_charm",
      "title": "Craft: Charm of Void's Salvation",
-     "title_it": "Crea: Talismano of Vuoto's Salvation",
+     "title_it": "Crea: Talismano di Vuoto's Salvation",
      "description": [
       "Make Charm of Void's Salvation (enchanting apparatus).",
       "From: Glass Bottle, Stabilized Warp Scroll, End Stone Bricks"
      ],
      "description_it": [
-      "Crea Charm of Void's Salvation (apparato di incantamento).",
+      "Crea Charm di Void's Salvation (apparato di incantamento).",
       "Ingredienti: Ampolla, Pergamena Warp stabilizzata, Mattoni di pietra dell'End"
      ],
      "depth": 6,
      "ingredients": [
       "minecraft:glass_bottle",
-      "ars_nouveau:stable_warp_scroll",
-      "minecraft:end_stone_bricks"
+      "ars_nouveau:stable_warp_scroll"
      ],
      "tasks": [
       {
@@ -14709,7 +14696,6 @@
      ],
      "depends_on": [
       "cx_w_ars_nouveau_stable_warp_scroll",
-      "cx_w_minecraft_end_stone_bricks",
       "cx_w_minecraft_glass_bottle"
      ],
      "icon": "ars_additions:void_protection_charm"
@@ -14721,13 +14707,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:fall_prevention_charm",
      "title": "Craft: Charm of Featherlight",
-     "title_it": "Crea: Talismano of Featherlight",
+     "title_it": "Crea: Talismano di Featherlight",
      "description": [
       "Make Charm of Featherlight (enchanting apparatus).",
       "From: Glass Bottle, Feather, Phantom Membrane"
      ],
      "description_it": [
-      "Crea Charm of Featherlight (apparato di incantamento).",
+      "Crea Charm di Featherlight (apparato di incantamento).",
       "Ingredienti: Ampolla, Piuma, Membrana di fantasma"
      ],
      "depth": 7,
@@ -14762,13 +14748,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:powdered_snow_walk_charm",
      "title": "Craft: Charm of Snowstride",
-     "title_it": "Crea: Talismano of Snowstride",
+     "title_it": "Crea: Talismano di Snowstride",
      "description": [
       "Make Charm of Snowstride (enchanting apparatus).",
       "From: Glass Bottle, Leather Boots, Powder Snow Bucket"
      ],
      "description_it": [
-      "Crea Charm of Snowstride (apparato di incantamento).",
+      "Crea Charm di Snowstride (apparato di incantamento).",
       "Ingredienti: Ampolla, Stivali di cuoio, Secchio di neve polverosa"
      ],
      "depth": 7,
@@ -14817,7 +14803,6 @@
      "ingredients": [
       "ars_nouveau:mundane_belt",
       "ars_nouveau:enchanters_eye",
-      "ars_nouveau:scryers_crystal",
       "ars_nouveau:starbuncle_charm",
       "ars_nouveau:bookwyrm_charm"
      ],
@@ -14847,13 +14832,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:fire_resistance_charm",
      "title": "Craft: Charm of Emberward",
-     "title_it": "Crea: Talismano of Emberward",
+     "title_it": "Crea: Talismano di Emberward",
      "description": [
       "Make Charm of Emberward (enchanting apparatus).",
       "From: Glass Bottle, Magma Cream, Lava Bucket, Flint and Steel"
      ],
      "description_it": [
-      "Crea Charm of Emberward (apparato di incantamento).",
+      "Crea Charm di Emberward (apparato di incantamento).",
       "Ingredienti: Ampolla, Crema di magma, Secchio di lava, Acciarino"
      ],
      "depth": 8,
@@ -14890,13 +14875,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:dispel_protection_charm",
      "title": "Craft: Charm of Unyielding Magic",
-     "title_it": "Crea: Talismano of Unyielding Magic",
+     "title_it": "Crea: Talismano di Unyielding Magic",
      "description": [
       "Make Charm of Unyielding Magic (enchanting apparatus).",
       "From: Glass Bottle, Milk Bucket, Shield, Spider Eye, Wither Rose"
      ],
      "description_it": [
-      "Crea Charm of Unyielding Magic (apparato di incantamento).",
+      "Crea Charm di Unyielding Magic (apparato di incantamento).",
       "Ingredienti: Ampolla, Secchio di latte, Scudo, Occhio di ragno, Rosa di Wither"
      ],
      "depth": 18,
@@ -14933,13 +14918,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:sonic_boom_protection_charm",
      "title": "Craft: Charm of Resonant Shield",
-     "title_it": "Crea: Talismano of Resonant Scudo",
+     "title_it": "Crea: Talismano di Resonant Scudo",
      "description": [
       "Make Charm of Resonant Shield (enchanting apparatus).",
       "From: Glass Bottle, Sculk, Shield, White Wool"
      ],
      "description_it": [
-      "Crea Charm of Resonant Shield (apparato di incantamento).",
+      "Crea Charm di Resonant Shield (apparato di incantamento).",
       "Ingredienti: Ampolla, Sculk, Scudo, Lana bianca"
      ],
      "depth": 18,
@@ -14976,13 +14961,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:night_vision_charm",
      "title": "Craft: Charm of Darkvision",
-     "title_it": "Crea: Talismano of Darkvision",
+     "title_it": "Crea: Talismano di Darkvision",
      "description": [
       "Make Charm of Darkvision (enchanting apparatus).",
       "From: Glass Bottle, Lantern, Torch"
      ],
      "description_it": [
-      "Crea Charm of Darkvision (apparato di incantamento).",
+      "Crea Charm di Darkvision (apparato di incantamento).",
       "Ingredienti: Ampolla, Lanterna, Torcia"
      ],
      "depth": 19,
@@ -15059,7 +15044,7 @@
    "slug": "w_misc_1",
    "title": "Workshop: Miscellany 1",
    "title_it": "Officina: Varie 1",
-   "icon": "arseng:source_acceptor",
+   "icon": "ars_nouveau:source_gem",
    "quests": [
     {
      "kind": "entry",
@@ -15084,84 +15069,8 @@
      "depends_on": [
       "a07_start"
      ],
-     "icon": "arseng:source_acceptor",
+     "icon": "ars_nouveau:source_gem",
      "depth": -1
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_arseng_source_acceptor",
-     "age": 7,
-     "ns": "arseng",
-     "item": "arseng:source_acceptor",
-     "title": "Craft: ME Source Converter (Ars Énergistique)",
-     "title_it": "Crea: ME Source Converter (Ars Énergistique)",
-     "description": [
-      "Make ME Source Converter (crafting).",
-      "From: ME Source Converter"
-     ],
-     "description_it": [
-      "Crea ME Source Converter (fabbricazione).",
-      "Ingredienti: ME Source Converter"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "arseng:cable_source_acceptor"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "arseng:source_acceptor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_a07_w_misc_1_entry"
-     ],
-     "icon": "arseng:source_acceptor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_arseng_cable_source_acceptor",
-     "age": 7,
-     "ns": "arseng",
-     "item": "arseng:cable_source_acceptor",
-     "title": "Craft: ME Source Converter (Ars Énergistique)",
-     "title_it": "Crea: ME Source Converter (Ars Énergistique)",
-     "description": [
-      "Make ME Source Converter (crafting).",
-      "From: ME Source Converter"
-     ],
-     "description_it": [
-      "Crea ME Source Converter (fabbricazione).",
-      "Ingredienti: ME Source Converter"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "arseng:source_acceptor"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "arseng:cable_source_acceptor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_w_arseng_source_acceptor"
-     ],
-     "icon": "arseng:cable_source_acceptor"
     },
     {
      "kind": "workshop",
@@ -17078,6 +16987,165 @@
       "cx_g_minecraft_emerald"
      ],
      "icon": "waystones:warp_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_meadow_amethyst_cheese_wheel",
+     "age": 7,
+     "ns": "meadow",
+     "item": "meadow:amethyst_cheese_wheel",
+     "title": "Craft: Amethyst Cheese Wheel",
+     "title_it": "Crea: Forma di formaggio all'ametista",
+     "description": [
+      "Make Amethyst Cheese Wheel (cheese).",
+      "From: Wooden Bucket of Amethyst Milk, Rennet"
+     ],
+     "description_it": [
+      "Crea Forma di formaggio all'ametista (caseificazione).",
+      "Ingredienti: Secchio di legno con latte all'ametista, Caglio"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "meadow:wooden_amethyst_milk_bucket",
+      "meadow:rennet"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "meadow:amethyst_cheese_wheel",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a07_w_misc_1_entry"
+     ],
+     "icon": "meadow:amethyst_cheese_wheel"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_waystones_warp_scroll",
+     "age": 7,
+     "ns": "waystones",
+     "item": "waystones:warp_scroll",
+     "title": "Craft: Warp Scroll (Waystones)",
+     "title_it": "Crea: Pergamena del teletrasporto (Waystones)",
+     "description": [
+      "Make Warp Scroll (crafting).",
+      "Requires amethyst shards (Age 7) to craft; looted waystones work earlier."
+     ],
+     "description_it": [
+      "Crea Pergamena del teletrasporto (fabbricazione).",
+      "Richiede frammenti di ametista (Età 7); le pietre teletrasporto dei villaggi funzionano prima."
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:gold_nugget",
+      "minecraft:ink_sac",
+      "minecraft:amethyst_shard",
+      "minecraft:paper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "waystones:warp_scroll",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a07_w_misc_1_entry"
+     ],
+     "icon": "waystones:warp_scroll"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_waystones_dormant_shard",
+     "age": 7,
+     "ns": "waystones",
+     "item": "waystones:dormant_shard",
+     "title": "Craft: Dormant Shard",
+     "title_it": "Crea: Dormant Frammento",
+     "description": [
+      "Make Dormant Shard (crafting).",
+      "Requires amethyst shards (Age 7) to craft; looted waystones work earlier."
+     ],
+     "description_it": [
+      "Crea Frammento dormiente (fabbricazione).",
+      "Richiede frammenti di ametista (Età 7); le pietre teletrasporto dei villaggi funzionano prima."
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:amethyst_shard",
+      "minecraft:flint"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "waystones:dormant_shard",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a07_w_misc_1_entry"
+     ],
+     "icon": "waystones:dormant_shard"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_waystones_warp_plate",
+     "age": 7,
+     "ns": "waystones",
+     "item": "waystones:warp_plate",
+     "title": "Craft: Warp Plate",
+     "title_it": "Crea: Placca del teletrasporto",
+     "description": [
+      "Make Warp Plate (crafting).",
+      "Requires amethyst shards (Age 7) to craft; looted waystones work earlier."
+     ],
+     "description_it": [
+      "Crea Piastra di teletrasporto (fabbricazione).",
+      "Richiede frammenti di ametista (Età 7); le pietre teletrasporto dei villaggi funzionano prima."
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:stone_bricks",
+      "minecraft:amethyst_shard",
+      "minecraft:flint"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "waystones:warp_plate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a07_w_misc_1_entry"
+     ],
+     "icon": "waystones:warp_plate"
     }
    ]
   },
@@ -18311,7 +18379,7 @@
      "entity": "eidolon_repraised:giant_skeleton",
      "boss": false,
      "title": "Hunt: Giant Skeleton",
-     "title_it": "Caccia: Gigante Scheletro",
+     "title_it": "Caccia: Scheletro gigante",
      "description": [
       "Defeat 5 Giant Skeleton.",
       "Hostile creatures guard the best resources."
@@ -18533,7 +18601,7 @@
      "entity": "irons_spellbooks:catacombs_zombie",
      "boss": false,
      "title": "Hunt: Catacombs Zombie",
-     "title_it": "Caccia: Catacombe Zombi",
+     "title_it": "Caccia: Zombi delle catacombe",
      "description": [
       "Defeat 5 Catacombs Zombie.",
       "Hostile creatures guard the best resources."
@@ -18681,14 +18749,14 @@
      "entity": "irons_spellbooks:cursed_armor_stand",
      "boss": false,
      "title": "Hunt: Cursed Armor Stand",
-     "title_it": "Caccia: Maledetto Armatura Stand",
+     "title_it": "Caccia: Supporto per armature maledetto",
      "description": [
-      "Defeat 5 Cursed Armor Stand.",
-      "Hostile creatures guard the best resources."
+      "Defeat 2 Cursed Armor Stands inside Iron's Spells dungeons and citadels.",
+      "Optional combat trial; watch out for swift melee ambushes."
      ],
      "description_it": [
-      "Sconfiggi 5 Cursed Armor Stand.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi 2 Supporti per armature maledetti nelle cittadelle e dungeon di Iron's Spells.",
+      "Prova di combattimento facoltativa; attento agli agguati rapidi."
      ],
      "depth": 0,
      "ingredients": [],
@@ -18696,7 +18764,7 @@
       {
        "type": "kill",
        "entity": "irons_spellbooks:cursed_armor_stand",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -18755,13 +18823,13 @@
      "entity": "irons_spellbooks:fire_boss",
      "boss": true,
      "title": "Defeat Echo of Tyros, First Flamebearer",
-     "title_it": "Sconfiggi Echo of Tyros, First Flamebearer",
+     "title_it": "Sconfiggi Echo di Tyros, First Flamebearer",
      "description": [
       "Defeat Echo of Tyros, First Flamebearer.",
       "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi Echo of Tyros, First Flamebearer.",
+      "Sconfiggi Echo di Tyros, First Flamebearer.",
       "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
@@ -18792,7 +18860,7 @@
      "entity": "irons_spellbooks:ice_spider",
      "boss": false,
      "title": "Hunt: Ice Spider",
-     "title_it": "Caccia: Ghiaccio Ragno",
+     "title_it": "Caccia: Ragno di ghiaccio",
      "description": [
       "Defeat 5 Ice Spider.",
       "Hostile creatures guard the best resources."
@@ -18965,42 +19033,6 @@
      ],
      "icon": "minecraft:compass",
      "depth": -1
-    },
-    {
-     "kind": "atlas",
-     "key": "cx_b_irons_spellbooks_pocket_dimension_minecraft_the_void",
-     "age": 7,
-     "ns": "minecraft",
-     "biome": "minecraft:the_void",
-     "dimension": "irons_spellbooks:pocket_dimension",
-     "title": "Discover: The Void",
-     "title_it": "Scopri: Il vuoto",
-     "description": [
-      "Find the The Void biome (Pocket Dimension).",
-      "Nature's Compass can point the way."
-     ],
-     "description_it": [
-      "Trova il bioma Il vuoto (Dimensione Tascabile).",
-      "La Bussola della Natura può indicarti la strada."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "biome",
-       "biome": "minecraft:the_void"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 36
-      }
-     ],
-     "depends_on": [
-      "cx_a07_atlas_0_entry"
-     ],
-     "icon": "minecraft:compass"
     },
     {
      "kind": "atlas",

@@ -27,15 +27,15 @@ item_ids:
 
 # 6. All 16 Relics & Final Boss
 
-You have reached the climax of OalgoCraft. Bring every relic gathered across the entire journey to seal the Age of Singularity and awaken its final guardian!
+You have reached the climax of OalgoCraft. Bring every relic gathered across the entire journey to seal the Age of Singularity and unlock the optional final battle!
 
 ## Chapter Seal: All 16 Relics — **Complete the Age of Singularity**
 
-First, craft <ItemLink id="oalgocraft:relic_singularity" /> (requires Singularity Cores and an Infinity Ingot):
+First, craft <ItemLink id="oalgocraft:relic_singularity" /> from **4× Singularity Cores** and **1× Infinity Ingot**:
 
-<RecipeFor id="oalgocraft:relic_singularity" fallbackText="Singularity Cores around an Infinity Ingot." />
+<RecipeFor id="oalgocraft:relic_singularity" fallbackText="4 Singularity Cores and 1 Infinity Ingot." />
 
-Hold **all 16 Age relics** in your inventory simultaneously to complete **Complete the Age of Singularity** (**non-consuming** at the quest seal!):
+Hold **all 16 Age relics** in your inventory simultaneously (after completing the 18 preceding mandatory quests) to finish **Complete the Age of Singularity** (**non-consuming** at the quest seal!):
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:relic_primitive" />
@@ -58,13 +58,13 @@ Hold **all 16 Age relics** in your inventory simultaneously to complete **Comple
 
 **Quest rewards:**
 - <ItemLink id="oalgocraft:singularity_catalyst" />
-- Automatically unlocks the final boss encounter
+- Unlocks the optional final boss encounter
 - **+2 class skill points** and **11 XP levels**
 
-## Final Encounter: The Singularity — **Defeat the Singularity Guardian**
+## Optional Final Encounter — **Defeat the Singularity Guardian**
 
-> **WARNING — Summoning CONSUMES your relics!**
-> While **Complete the Age of Singularity** does **not** consume relics, **right-clicking** <ItemLink id="oalgocraft:singularity_catalyst" /> inside **The Singularity** **consumes all 16 relics and the catalyst** to awaken the boss! Trigger it only when your whole squad is buffed and geared!
+> **WARNING — Summoning CONSUMES all 16 relics!**
+> While **Complete the Age of Singularity** does **not** consume relics, **right-clicking** <ItemLink id="oalgocraft:singularity_catalyst" /> inside **The Singularity** **consumes all 16 relics and the catalyst** to awaken **The Singularity**! Trigger it only when your whole squad is buffed and geared!
 
 ### Boss Profile (**Ender Guardian** — *"The Singularity"*)
 

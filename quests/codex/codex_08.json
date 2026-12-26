@@ -346,17 +346,15 @@
      "title": "Craft: Item Vault",
      "title_it": "Crea: Container",
      "description": [
-      "Make Item Vault (crafting).",
-      "From: Item Silo"
+      "Obtain Item Vault for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Container (fabbricazione).",
-      "Ingredienti: Silo per oggetti"
+      "Ottieni Container per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "create_connected:item_silo"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -427,7 +425,7 @@
      ],
      "description_it": [
       "Crea Nichel grezzo frantumato (frantumazione).",
-      "Ingredienti: Block of Raw Nickel"
+      "Ingredienti: Block di Raw Nickel"
      ],
      "depth": 2,
      "ingredients": [
@@ -465,7 +463,7 @@
      ],
      "description_it": [
       "Crea Stagno grezzo frantumato (frantumazione).",
-      "Ingredienti: Block of Raw Tin"
+      "Ingredienti: Block di Raw Tin"
      ],
      "depth": 2,
      "ingredients": [
@@ -764,17 +762,15 @@
      "title": "Craft: Fluid Tank (Create)",
      "title_it": "Crea: Serbatoio per fluidi (Create)",
      "description": [
-      "Make Fluid Tank (crafting).",
-      "From: Fluid Vessel"
+      "Obtain Fluid Tank (Create) for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Serbatoio per fluidi (fabbricazione).",
-      "Ingredienti: Serbatoio orizzontale per fluidi"
+      "Ottieni Serbatoio per fluidi (Create) per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "create_connected:fluid_vessel"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -2061,17 +2057,15 @@
      "title": "Craft: Weathered Copper Shingles",
      "title_it": "Crea: Tegole di rame corroso",
      "description": [
-      "Make Weathered Copper Shingles (sandpaper polishing).",
-      "From: Waxed Weathered Copper Shingles"
+      "Obtain Weathered Copper Shingles for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Tegole di rame corroso (levigatura).",
-      "Ingredienti: Tegole di rame corroso cerato"
+      "Ottieni Tegole di rame corroso per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 3,
-     "ingredients": [
-      "create:waxed_weathered_copper_shingles"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -2370,17 +2364,15 @@
      "title": "Craft: Copper Shingles",
      "title_it": "Crea: Tegole di rame",
      "description": [
-      "Make Copper Shingles (sandpaper polishing).",
-      "From: Waxed Copper Shingles"
+      "Obtain Copper Shingles for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Tegole di rame (levigatura).",
-      "Ingredienti: Tegole di rame cerato"
+      "Ottieni Tegole di rame per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 4,
-     "ingredients": [
-      "create:waxed_copper_shingles"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -2641,17 +2633,15 @@
      "title": "Craft: Oxidized Copper Shingles",
      "title_it": "Crea: Tegole di rame ossidato",
      "description": [
-      "Make Oxidized Copper Shingles (sandpaper polishing).",
-      "From: Waxed Oxidized Copper Shingles"
+      "Obtain Oxidized Copper Shingles for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Tegole di rame ossidato (levigatura).",
-      "Ingredienti: Tegole di rame ossidato cerato"
+      "Ottieni Tegole di rame ossidato per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 4,
-     "ingredients": [
-      "create:waxed_oxidized_copper_shingles"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -2679,17 +2669,15 @@
      "title": "Craft: Oxidized Copper Tiles",
      "title_it": "Crea: Mattonelle di rame ossidato",
      "description": [
-      "Make Oxidized Copper Tiles (sandpaper polishing).",
-      "From: Waxed Oxidized Copper Tiles"
+      "Obtain Oxidized Copper Tiles for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Mattonelle di rame ossidato (levigatura).",
-      "Ingredienti: Mattonelle di rame ossidato cerato"
+      "Ottieni Mattonelle di rame ossidato per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 4,
-     "ingredients": [
-      "create:waxed_oxidized_copper_tiles"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -3922,7 +3910,7 @@
      ],
      "description_it": [
       "Crea Pressa meccanica (fabbricazione).",
-      "Ingredienti: Asta, Rivestimento di andesite, Block of Cast Iron"
+      "Ingredienti: Asta, Rivestimento di andesite, Blocco di ferro fuso"
      ],
      "depth": 18,
      "ingredients": [
@@ -4827,7 +4815,7 @@
       "From: Raw Nickel"
      ],
      "description_it": [
-      "Crea Block of Raw Nickel (fabbricazione).",
+      "Crea Block di Raw Nickel (fabbricazione).",
       "Ingredienti: Raw Nickel"
      ],
      "depth": 1,
@@ -4851,44 +4839,6 @@
       "cx_g_immersiveengineering_raw_nickel"
      ],
      "icon": "immersiveengineering:raw_block_nickel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_immersiveengineering_raw_block_uranium",
-     "age": 8,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:raw_block_uranium",
-     "title": "Craft: Block of Raw Uranium",
-     "title_it": "Crea: Blocco di uranio grezzo",
-     "description": [
-      "Make Block of Raw Uranium (crafting).",
-      "From: Raw Uranium"
-     ],
-     "description_it": [
-      "Crea Block of Raw Uranium (fabbricazione).",
-      "Ingredienti: Raw Uranium"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "immersiveengineering:raw_uranium"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:raw_block_uranium",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_g_immersiveengineering_raw_uranium"
-     ],
-     "icon": "immersiveengineering:raw_block_uranium"
     },
     {
      "kind": "workshop",
@@ -5090,17 +5040,15 @@
      "title": "Craft: Hempcrete",
      "title_it": "Crea: Calcestruzzo canapa",
      "description": [
-      "Make Hempcrete (stonecutting).",
-      "From: Hempcrete Brick"
+      "Obtain Hempcrete for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Calcestruzzo canapa (tagliapietre).",
-      "Ingredienti: Hempcrete Brick"
+      "Ottieni Calcestruzzo canapa per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "immersiveengineering:hempcrete_brick"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -6787,13 +6735,13 @@
      "ns": "immersiveengineering",
      "item": "immersiveengineering:redstone_acid_bucket",
      "title": "Craft: Bucket of Redstone Acid",
-     "title_it": "Crea: Bucket of Redstone Acid",
+     "title_it": "Crea: Bucket di Redstone Acid",
      "description": [
       "Make Bucket of Redstone Acid (crafting).",
       "From: Redstone Dust, Water Bucket"
      ],
      "description_it": [
-      "Crea Bucket of Redstone Acid (fabbricazione).",
+      "Crea Bucket di Redstone Acid (fabbricazione).",
       "Ingredienti: Polvere di redstone, Secchio d'acqua"
      ],
      "depth": 17,
@@ -6911,7 +6859,7 @@
      ],
      "description_it": [
       "Crea Condensatore HV (fabbricazione).",
-      "Ingredienti: Lingotto di alluminio, Bucket of Redstone Acid, Piastra di alluminio, Basic Engineering Block, HOP Graphite Plate"
+      "Ingredienti: Lingotto di alluminio, Bucket di Redstone Acid, Piastra di alluminio, Basic Engineering Block, HOP Graphite Plate"
      ],
      "depth": 18,
      "ingredients": [
@@ -7844,7 +7792,7 @@
       "From: Compressed Iron Ingot"
      ],
      "description_it": [
-      "Crea Block of Compressed Iron (fabbricazione).",
+      "Crea Block di Compressed Iron (fabbricazione).",
       "Ingredienti: Compressed Iron Ingot"
      ],
      "depth": 1,
@@ -8151,7 +8099,7 @@
      ],
      "description_it": [
       "Crea Speed Upgrade (fabbricazione).",
-      "Ingredienti: Lapislazzuli, Drop of Glycerol, Lubricant Bucket"
+      "Ingredienti: Lapislazzuli, Drop di Glycerol, Lubricant Bucket"
      ],
      "depth": 3,
      "ingredients": [
@@ -12983,7 +12931,6 @@
      "depth": 3,
      "ingredients": [
       "minecraft:stick",
-      "minecraft:shulker_shell",
       "storagedrawers:upgrade_template"
      ],
      "tasks": [
@@ -13667,17 +13614,15 @@
      "title": "Craft: Metro Panel",
      "title_it": "Crea: Metro Panel",
      "description": [
-      "Make Metro Panel (crafting).",
-      "From: Corrugated Metro Panel"
+      "Obtain Metro Panel for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Metro Panel (fabbricazione).",
-      "Ingredienti: Corrugated Metro Panel"
+      "Ottieni Metro Panel per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "bellsandwhistles:corrugated_metro_panel"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -14284,17 +14229,15 @@
      "title": "Craft: Copycat Slice",
      "title_it": "Crea: Copycat Slice",
      "description": [
-      "Make Copycat Slice (crafting).",
-      "From: Copycat Vertical Slice"
+      "Obtain Copycat Slice for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Copycat Slice (fabbricazione).",
-      "Ingredienti: Copycat Vertical Slice"
+      "Ottieni Copycat Slice per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "copycats:copycat_vertical_slice"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -14322,17 +14265,15 @@
      "title": "Craft: Copycat Slope",
      "title_it": "Crea: Copycat Slope",
      "description": [
-      "Make Copycat Slope (crafting).",
-      "From: Copycat Vertical Slope"
+      "Obtain Copycat Slope for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Copycat Slope (fabbricazione).",
-      "Ingredienti: Copycat Vertical Slope"
+      "Ottieni Copycat Slope per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "copycats:copycat_vertical_slope"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -15007,17 +14948,15 @@
      "title": "Craft: Empty Fan Catalyst",
      "title_it": "Crea: Catalizzatore Di Ventilatori Vuoto",
      "description": [
-      "Make Empty Fan Catalyst (crafting).",
-      "From: Fan Smoking Catalyst"
+      "Obtain Empty Fan Catalyst for your Industrial Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Catalizzatore Di Ventilatori Vuoto (fabbricazione).",
-      "Ingredienti: Fan Fumatore Catalizzatore"
+      "Ottieni Catalizzatore Di Ventilatori Vuoto per la tua officina dell'Età Industriale.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 4,
-     "ingredients": [
-      "create_connected:fan_smoking_catalyst"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -15243,14 +15182,14 @@
      "ns": "create_enchantment_industry",
      "item": "create_enchantment_industry:super_experience_nugget",
      "title": "Craft: Nugget of Super Experience",
-     "title_it": "Crea: Pepita of Super Experience",
+     "title_it": "Crea: Pepita di Super Experience",
      "description": [
       "Make Nugget of Super Experience (mixing).",
       "From: Block of Super Experience"
      ],
      "description_it": [
-      "Crea Pepita of Super Experience (miscelazione).",
-      "Ingredienti: Block of Super Experience"
+      "Crea Pepita di Super Experience (miscelazione).",
+      "Ingredienti: Block di Super Experience"
      ],
      "depth": 1,
      "ingredients": [
@@ -15325,8 +15264,8 @@
       "From: Nugget of Super Experience"
      ],
      "description_it": [
-      "Crea Block of Super Experience (fabbricazione).",
-      "Ingredienti: Nugget of Super Experience"
+      "Crea Block di Super Experience (fabbricazione).",
+      "Ingredienti: Nugget di Super Experience"
      ],
      "depth": 2,
      "ingredients": [
@@ -16930,6 +16869,425 @@
       "cx_w_minecraft_chain"
      ],
      "icon": "createdieselgenerators:pumpjack_hole"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_cut_breccia",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:cut_breccia",
+     "title": "Craft: Cut Breccia",
+     "title_it": "Crea: Cut Breccia",
+     "description": [
+      "Make Cut Breccia (crafting).",
+      "From: Cut Breccia Slab"
+     ],
+     "description_it": [
+      "Crea Cut Breccia (fabbricazione).",
+      "Ingredienti: Cut Breccia Slab"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "dndesires:cut_breccia_slab"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:cut_breccia",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:cut_breccia"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_breccia",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:breccia",
+     "title": "Craft: Breccia",
+     "title_it": "Crea: Breccia",
+     "description": [
+      "Make Breccia (stonecutting).",
+      "From: Cut Breccia"
+     ],
+     "description_it": [
+      "Crea Breccia (tagliapietre).",
+      "Ingredienti: Cut Breccia"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "dndesires:cut_breccia"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:breccia",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:breccia"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_cut_breccia_bricks",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:cut_breccia_bricks",
+     "title": "Craft: Cut Breccia Bricks",
+     "title_it": "Crea: Cut Breccia Mattoni",
+     "description": [
+      "Make Cut Breccia Bricks (stonecutting).",
+      "From: Cut Breccia"
+     ],
+     "description_it": [
+      "Crea Cut Breccia Bricks (tagliapietre).",
+      "Ingredienti: Cut Breccia"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "dndesires:cut_breccia"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:cut_breccia_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:cut_breccia_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_polished_cut_breccia",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:polished_cut_breccia",
+     "title": "Craft: Polished Cut Breccia",
+     "title_it": "Crea: Polished Cut Breccia",
+     "description": [
+      "Make Polished Cut Breccia (stonecutting).",
+      "From: Cut Breccia"
+     ],
+     "description_it": [
+      "Crea Polished Cut Breccia (tagliapietre).",
+      "Ingredienti: Cut Breccia"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "dndesires:cut_breccia"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:polished_cut_breccia",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:polished_cut_breccia"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_pumpkin_milkshake",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:pumpkin_milkshake",
+     "title": "Craft: Pumpkin Milkshake",
+     "title_it": "Crea: Pumpkin Milkshake",
+     "description": [
+      "Obtain Pumpkin Milkshake for your Age 8 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Pumpkin Milkshake per la tua officina dell'Età Industriale.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:glass_bottle"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:pumpkin_milkshake",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:pumpkin_milkshake"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_small_breccia_bricks",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:small_breccia_bricks",
+     "title": "Craft: Small Breccia Bricks",
+     "title_it": "Crea: Small Breccia Mattoni",
+     "description": [
+      "Make Small Breccia Bricks (stonecutting).",
+      "From: Cut Breccia"
+     ],
+     "description_it": [
+      "Crea Small Breccia Bricks (tagliapietre).",
+      "Ingredienti: Cut Breccia"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "dndesires:cut_breccia"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:small_breccia_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:small_breccia_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_vanilla_milkshake",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:vanilla_milkshake",
+     "title": "Craft: Vanilla Milkshake",
+     "title_it": "Crea: Vanilla Milkshake",
+     "description": [
+      "Obtain Vanilla Milkshake for your Age 8 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Vanilla Milkshake per la tua officina dell'Età Industriale.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:glass_bottle"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:vanilla_milkshake",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:vanilla_milkshake"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_lapis_lazuli_shard",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:lapis_lazuli_shard",
+     "title": "Craft: Lapis Lazuli Shard",
+     "title_it": "Crea: Lapis Lazuli Frammento",
+     "description": [
+      "Make Lapis Lazuli Shard (crafting).",
+      "From: Calcite"
+     ],
+     "description_it": [
+      "Crea Lapis Lazuli Frammento (fabbricazione).",
+      "Ingredienti: Calcite"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:calcite"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:lapis_lazuli_shard",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:lapis_lazuli_shard"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_coal_piece",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:coal_piece",
+     "title": "Craft: Coal Piece",
+     "title_it": "Crea: Coal Piece",
+     "description": [
+      "Make Coal Piece (crafting).",
+      "From: Coal"
+     ],
+     "description_it": [
+      "Crea Coal Piece (fabbricazione).",
+      "Ingredienti: Carbone"
+     ],
+     "depth": 17,
+     "ingredients": [
+      "minecraft:coal"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:coal_piece",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:coal_piece"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_diamond_shard",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:diamond_shard",
+     "title": "Craft: Diamond Shard (Create: Dreams n' Desires)",
+     "title_it": "Crea: Diamond Frammento (Create: Dreams n' Desires)",
+     "description": [
+      "Obtain Diamond Shard (Create: Dreams n' Desires) for your Age 8 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Diamond Frammento (Create: Dreams n' Desires) per la tua officina dell'Età Industriale.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 18,
+     "ingredients": [
+      "minecraft:coal_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:diamond_shard",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 8
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:diamond_shard"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dndesires_fluid_gauge",
+     "age": 8,
+     "ns": "dndesires",
+     "item": "dndesires:fluid_gauge",
+     "title": "Craft: Fluid Gauge",
+     "title_it": "Crea: Fluid Gauge",
+     "description": [
+      "Make Fluid Gauge (crafting).",
+      "From: Copper Ingot, Compass"
+     ],
+     "description_it": [
+      "Crea Fluid Gauge (fabbricazione).",
+      "Ingredienti: Lingotto di rame, Bussola"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:copper_ingot",
+      "minecraft:compass"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dndesires:fluid_gauge",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 10
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "dndesires:fluid_gauge"
     }
    ]
   },
@@ -17801,9 +18159,7 @@
       "Ingredienti: Pietra dell'End"
      ],
      "depth": 5,
-     "ingredients": [
-      "minecraft:end_stone"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -17818,7 +18174,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_minecraft_end_stone"
+      "cx_a08_w_misc_2_entry"
      ],
      "icon": "createsifter:crushed_end_stone"
     },
@@ -21581,42 +21937,6 @@
     },
     {
      "kind": "resources",
-     "key": "cx_g_immersiveengineering_raw_uranium",
-     "age": 8,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:raw_uranium",
-     "title": "Gather: Raw Uranium (Immersive Engineering)",
-     "title_it": "Raccogli: Grezzo Uranium (Immersive Engineering)",
-     "description": [
-      "Collect 8 Raw Uranium.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Uranium.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:raw_uranium",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 21
-      }
-     ],
-     "depends_on": [
-      "cx_a08_resources_0_entry"
-     ],
-     "icon": "immersiveengineering:raw_uranium"
-    },
-    {
-     "kind": "resources",
      "key": "cx_g_pneumaticcraft_ingot_iron_compressed",
      "age": 8,
      "ns": "pneumaticcraft",
@@ -21789,6 +22109,43 @@
       {
        "type": "xp",
        "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_a08_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_mowziesmobs_ferrous_wroughtnaut",
+     "age": 8,
+     "ns": "mowziesmobs",
+     "entity": "mowziesmobs:ferrous_wroughtnaut",
+     "boss": true,
+     "title": "Defeat Ferrous Wroughtnaut",
+     "title_it": "Sconfiggi Ferrous Wroughtnaut",
+     "description": [
+      "Defeat the Ferrous Wroughtnaut in its underground chamber.",
+      "Wait for its overhead slam to strike the exposed spot on its back."
+     ],
+     "description_it": [
+      "Sconfiggi il Ferrous Wroughtnaut nella sua camera sotterranea.",
+      "Attendi il suo colpo dall'alto per colpire il punto debole sulla schiena."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "mowziesmobs:ferrous_wroughtnaut",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 110
       }
      ],
      "depends_on": [

@@ -16,12 +16,12 @@ item_ids:
 
 Before sealing the chapter, double-check all **23 prerequisite mandatory quests**:
 
-- **Enter the Cosmic Age**, **Gather entro crystals**, and **Secure quantum crystal** (4x Quantum Crystals).
+- **Enter the Cosmic Age**, **Grow Entro Crystals**, and **Forge Quantum Crystals** (4x Quantum Crystals).
 - All 5 tools: **Quantum Pickaxe**, **Quantum Axe**, **Quantum Shovel**, **Quantum Hoe**, and **Quantum Sword**.
 - All 4 armor pieces: **Quantum Helmet**, **Quantum Chestplate**, **Quantum Leggings**, and **Quantum Boots**.
-- Research & aerospace/quantum steps: **Refine calorite alloy**, **Refine desh**, **Build a tier 2 rocket**, **Refine ostrum**, **Gather starlit diamonds**, and **Forge quantum alloy**.
-- Mandatory planet surveys: **Chart Mars**, **Chart Venus**, **Chart Mercury**, and **Chart Glacio**.
-- Boss victory: **Confront the Sun Spirit**.
+- Planetary ladder: **Refine Lunar Desh**, **Build a Tier 2 Rocket**, **Land on Mars**, **Refine Martian Ostrum**, **Land on Venus**, **Land on Mercury**, **Refine Calorite Alloy**, and **Land on Glacio**.
+- Starlight & quantum tracks: **Mine Starlit Diamonds** and **Forge Quantum Alloy**.
+- Boss victory: **Defeat the Starlight Golem**.
 
 ### Crafting the Cosmic Age Relic
 
@@ -32,7 +32,7 @@ Craft **1x <ItemLink id="oalgocraft:relic_cosmic" />** using **4x <ItemLink id="
 <Row gap="8" alignItems="center">
   <ItemImage id="oalgocraft:relic_cosmic" scale="2.2" />
   <Column>
-    **Relic Kept Safely (12 / 16 Secured!):** Presenting the Cosmic Relic does **NOT** consume it. Place it safely beside your previous 11 relics—only four Ages remain before the final Singularity seal!
+    **Relic Kept Safely (12 / 16 Secured!):** Presenting the Cosmic Relic does **NOT** consume it. Place it safely beside your previous 11 relics — only four Ages remain before the final Singularity seal!
   </Column>
 </Row>
 
@@ -44,6 +44,6 @@ Craft **1x <ItemLink id="oalgocraft:relic_cosmic" />** using **4x <ItemLink id="
 
 ## Prep Checklist for the Divine Age
 
-- **<ItemLink id="minecraft:gold_ingot" /> & <ItemLink id="minecraft:nether_star" />:** Age 13's Celestial Gold costs **8 gold ingots + 1 Nether Star** per ingot—consider automating Wither fights now!
-- **Aether Silver Dungeon:** Collect **10 Victory Medals** from Valkyries in Age 13 to challenge the **Valkyrie Queen**.
+- **<ItemLink id="minecraft:gold_ingot" /> & <ItemLink id="minecraft:nether_star" />:** Age 13's Celestial Gold costs **8 gold ingots + 1 Nether Star** per ingot — consider automating Wither fights now!
+- **Occultism ritual prep:** Age 13 challenges you to **Banish the Unbound Afrit** via the *Abras' Open Conjure* pentacle (orange, lime, white, and gray chalks, 8 candles, 8 skeleton skulls, sacrificial bowls with netherrack, an iesnium ingot, flint and steel, gunpowder, a bound Afrit book, and a cow sacrifice). Pack Fire Resistance! *(For an extra challenge, Macabre's Pit hides Baal.)*
 - **Magic & farming prep:** Clear flat space for **Nature's Aura**, **Occultism** chalk pentacles, and **Mystical Agriculture** essence crops.

@@ -27,10 +27,10 @@ Disponi **4** <ItemLink id="oalgocraft:wrought_iron_ingot" /> a croce attorno a 
 
 Prima che **Completa l'Età del Ferro** si sblocchi, verifica che siano tutte completate:
 
-- **Entra nell'Età del Ferro**, **Porta mele d'oro**, **Ottieni il ferro battuto**, **Raffina barre di ferro**
+- **Entra nell'Età del Ferro**, **Raffina barre di ferro**, **Forgia il ferro battuto**, **Porta mele d'oro**
+- Passi della Fucina (1–5): **Costruisci un altoforno**, **Accumula blocchi di ferro**, **Costruisci un'incudine**, **Forgia secchi di ferro**, **Alza uno scudo**
 - Utensili: **Piccone di Ferro Battuto**, **Ascia di Ferro Battuto**, **Pala di Ferro Battuto**, **Zappa di Ferro Battuto**
 - Armi e Armatura: **Spada di Ferro Battuto**, **Elmo di Ferro Battuto**, **Corazza di Ferro Battuto**, **Gambali di Ferro Battuto**, **Stivali di Ferro Battuto**
-- Passi della Fucina: **Accumula blocchi di ferro**, **Costruisci un'incudine**, **Trasporta acqua e lava**, **Alza uno scudo**, **Costruisci un altoforno**
 - Prova dell'Età: **Sconfiggi il Frostmaw**
 
 ## Ricompense allo Sblocco dell'Età 6
@@ -43,7 +43,7 @@ Prima che **Completa l'Età del Ferro** si sblocchi, verifica che siano tutte co
 
 Prima di avanzare, raccogli:
 - **Almeno 10 Ossidiane** (scavate con un piccone di diamante!)
-- Scorte di ferro e carbone per l'**acciaio unificato** e l'ingresso nel **Nether**
-- Cibo, frecce e uno <ItemLink id="minecraft:shield" /> di riserva
+- Scorte di lingotti di ferro da fondere nell'altoforno per l'**acciaio unificato** e l'ingresso nel **Nether**
+- Cibo, frecce e uno <ItemLink id="minecraft:shield" /> di riserva (serve per la reliquia dell'Età 6!)
 
 Apri la guida dell'**Età 06 — Età Medievale** non appena sblocchi **Entra nell'Età Medievale**!

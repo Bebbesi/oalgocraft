@@ -3,8 +3,8 @@
   "key": "singularity",
   "chapter_title": "Age of Singularity",
   "chapter_title_it": "Età della Singolarità",
-  "chapter_subtitle": "Singularity matter converges every Age relic into infinity crafting.",
-  "chapter_subtitle_it": "La materia della singolarità converge ogni reliquia verso l'infinito.",
+  "chapter_subtitle": "Converge every Age relic and Avaritia's infinity grid into the final trial.",
+  "chapter_subtitle_it": "Riunisci tutte le reliquie e la griglia infinita di Avaritia verso la prova finale.",
   "icon": "avaritia:infinity_ingot",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Age of Singularity",
       "subtitle_it": "Inizio Capitolo · Età della Singolarità",
       "description": [
-        "Singularity matter converges every Age relic into infinity crafting.",
-        "Mark the Age of Singularity as your active frontier to unlock its quests."
+        "Welcome to the final Age of OalgoCraft: Avaritia's tiered crafting tables, neutronium, and Infinity.",
+        "Start three lines at once: Singularity Cores, Diamond Lattices, and Double Compressed Crafting Tables."
       ],
       "description_it": [
-        "La materia della singolarità converge ogni reliquia verso l'infinito.",
-        "Conferma l'Età della Singolarità come frontiera attiva per sbloccare le missioni."
+        "Benvenuto nell'ultima Età di OalgoCraft: i tavoli avanzati di Avaritia, il neutronio e l'Infinito.",
+        "Avvia subito tre filoni: Nuclei di Singolarità, Reticoli di Diamante e Banchi da Lavoro a Doppia Compressione."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,71 +52,30 @@
       "shape": "hexagon"
     },
     {
-      "key": "a16_field_kit",
-      "title": "Weave diamond lattices",
-      "title_it": "Intreccia reticoli di diamante",
-      "subtitle": "Field Prep · Age of Singularity",
-      "subtitle_it": "Preparazione · Età della Singolarità",
-      "description": [
-        "Every expedition in the Age of Singularity starts with reliable field gear.",
-        "Keep these supplies ready across singularity tables and infinity arrays."
-      ],
-      "description_it": [
-        "Ogni spedizione nell'Età della Singolarità inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra banchi della singolarità e matrici infinite."
-      ],
-      "category": "Survival",
-      "mandatory": true,
-      "depends_on": [
-        "a16_start"
-      ],
-      "icon": "avaritia:diamond_lattice",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Weave diamond lattices",
-          "title_it": "Intreccia reticoli di diamante",
-          "item": "avaritia:diamond_lattice",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "avaritia:neutron_pile",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 180
-        }
-      ]
-    },
-    {
       "key": "a16_signature_material",
-      "title": "Secure singularity core",
-      "title_it": "Ottieni il nucleo della singolarità",
+      "title": "Forge Singularity Cores",
+      "title_it": "Forgia i Nuclei di Singolarità",
       "subtitle": "Key Material · Age of Singularity",
       "subtitle_it": "Materiale Chiave · Età della Singolarità",
       "description": [
-        "Singularity core is the defining material of the Age of Singularity.",
-        "Stockpile singularity core to outfit your workshops across singularity tables and infinity arrays."
+        "Craft each Singularity Core from 4 Netherite Ingots, 4 Dragon's Breath, and 1 Nether Star.",
+        "Stockpile cores for your Singularity tools, armor, Attunement Sigil, and final Age relic."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età della Singolarità: il nucleo della singolarità.",
-        "Accumula il nucleo della singolarità per equipaggiare le officine tra banchi della singolarità e matrici infinite."
+        "Forgia ogni Nucleo di Singolarità con 4 Lingotti di Netherite, 4 Soffi di Drago e 1 Stella del Nether.",
+        "Accumula nuclei per utensili, armatura della Singolarità, Sigillo di Sintonia e Reliquia finale."
       ],
       "category": "Mining",
       "mandatory": true,
       "depends_on": [
-        "a16_field_kit"
+        "a16_start"
       ],
       "icon": "oalgocraft:singularity_core",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x singularity core",
-          "title_it": "Raccogli 4 nuclei della singolarità",
+          "title": "Craft 4 Singularity Cores",
+          "title_it": "Forgia 4 Nuclei di Singolarità",
           "item": "oalgocraft:singularity_core",
           "count": 4
         }
@@ -134,18 +93,100 @@
       ]
     },
     {
+      "key": "a16_field_kit",
+      "title": "Weave Diamond Lattices",
+      "title_it": "Intreccia Reticoli di Diamante",
+      "subtitle": "Avaritia Base · Age of Singularity",
+      "subtitle_it": "Base Avaritia · Età della Singolarità",
+      "description": [
+        "Surround 1 Netherite Scrap with 8 Diamonds on a normal 3x3 table to craft a Diamond Lattice (cheaper on tiered Avaritia tables).",
+        "You will need dozens of lattices for Crystal Matrix Ingots and the Extreme Crafting Table."
+      ],
+      "description_it": [
+        "Circonda 1 Frammento di Netherite con 8 Diamanti sul banco 3x3 per ottenere un Reticolo di Diamante (meno costoso sui tavoli Avaritia).",
+        "Te ne serviranno molti per i Lingotti di Matrice Cristallina e il Tavolo da Lavoro Estremo."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a16_start"
+      ],
+      "icon": "avaritia:diamond_lattice",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 Diamond Lattices",
+          "title_it": "Forgia 2 Reticoli di Diamante",
+          "item": "avaritia:diamond_lattice",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:neutron_pile",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
+    },
+    {
+      "key": "a16_research",
+      "title": "Compress Crafting Tables",
+      "title_it": "Comprimi i Banchi da Lavoro",
+      "subtitle": "Avaritia Base · Age of Singularity",
+      "subtitle_it": "Base Avaritia · Età della Singolarità",
+      "description": [
+        "Compress 9 Crafting Tables into a Compressed Crafting Table, then compress 9 of those (81 total) into a Double Compressed Crafting Table.",
+        "This core block feeds Avaritia's tiered Sculk, Nether, End, and Extreme Crafting Tables — check JEI for each tier."
+      ],
+      "description_it": [
+        "Comprimi 9 Banchi da Lavoro in uno Compresso, poi 9 di questi (81 totali) in uno a Doppia Compressione.",
+        "Questo blocco alimenta i tavoli avanzati di Avaritia (Sculk, Nether, End ed Estremo): controlla JEI per ogni livello."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a16_start"
+      ],
+      "icon": "avaritia:double_compressed_crafting_table",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Double Compressed Crafting Table",
+          "title_it": "Crea un Banco a Doppia Compressione",
+          "item": "avaritia:double_compressed_crafting_table",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:beacon",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 275
+        }
+      ]
+    },
+    {
       "key": "a16_pickaxe",
       "title": "Singularity Pickaxe",
       "title_it": "Piccone della Singolarità",
       "subtitle": "Tools · Age of Singularity",
       "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
-        "Forge the Singularity pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for singularity tables and infinity arrays."
+        "Craft the Singularity Pickaxe with 3 Singularity Cores and 2 Sticks.",
+        "Mine massive deepslate reserves for Neutron Compressor bedrock production and unlock the Singularity Sword."
       ],
       "description_it": [
-        "Forgia il Piccone della Singolarità per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per banchi della singolarità e matrici infinite."
+        "Forgia il Piccone della Singolarità con 3 Nuclei di Singolarità e 2 Bastoni.",
+        "Scava grandi riserve di ardesia profonda per comprimere la bedrock e sblocca la Spada della Singolarità."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -156,7 +197,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity pickaxe",
+          "title": "Craft the Singularity Pickaxe",
           "title_it": "Forgia il Piccone della Singolarità",
           "item": "oalgocraft:singularity_pickaxe"
         }
@@ -180,12 +221,12 @@
       "subtitle": "Tools · Age of Singularity",
       "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
-        "The Singularity axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Singularity armor line and storage upgrades."
+        "Craft the Singularity Axe with 3 Singularity Cores and 2 Sticks.",
+        "It clears wood rapidly for compressed crafting tables and opens the Singularity armor chain."
       ],
       "description_it": [
-        "L'Ascia della Singolarità abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura della Singolarità e il potenziamento dei depositi."
+        "Forgia l'Ascia della Singolarità con 3 Nuclei di Singolarità e 2 Bastoni.",
+        "Raccoglie rapidamente legname per i banchi compressi e apre il ramo dell'armatura della Singolarità."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -196,7 +237,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity axe",
+          "title": "Craft the Singularity Axe",
           "title_it": "Forgia l'Ascia della Singolarità",
           "item": "oalgocraft:singularity_axe"
         }
@@ -220,12 +261,12 @@
       "subtitle": "Tools · Age of Singularity",
       "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
-        "Use the Singularity shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around singularity tables and infinity arrays."
+        "Craft the Singularity Shovel with 1 Singularity Core and 2 Sticks.",
+        "Clear large build pads quickly for your Neutron Collector arrays and AE2 autocrafting tower."
       ],
       "description_it": [
-        "Usa la Pala della Singolarità per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra banchi della singolarità e matrici infinite."
+        "Forgia la Pala della Singolarità con 1 Nucleo di Singolarità e 2 Bastoni.",
+        "Spiana velocemente vaste aree per le batterie di Collettori di Neutroni e la torre AE2."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -236,7 +277,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity shovel",
+          "title": "Craft the Singularity Shovel",
           "title_it": "Forgia la Pala della Singolarità",
           "item": "oalgocraft:singularity_shovel"
         }
@@ -260,12 +301,12 @@
       "subtitle": "Farming · Age of Singularity",
       "subtitle_it": "Agricoltura · Età della Singolarità",
       "description": [
-        "Till productive farmland and clear leaves with the Singularity hoe.",
-        "Steady harvests keep your Age of Singularity food reserves varied and healthy."
+        "Craft the Singularity Hoe with 2 Singularity Cores and 2 Sticks.",
+        "Harvest crops swiftly if you plan to gather all 26 ingredients for Avaritia's Ultimate Stew."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa della Singolarità.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età della Singolarità."
+        "Forgia la Zappa della Singolarità con 2 Nuclei di Singolarità e 2 Bastoni.",
+        "Raccogli rapidamente le colture se punti a preparare i 26 ingredienti dello Stufato Supremo."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -276,7 +317,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity hoe",
+          "title": "Craft the Singularity Hoe",
           "title_it": "Forgia la Zappa della Singolarità",
           "item": "oalgocraft:singularity_hoe"
         }
@@ -300,12 +341,12 @@
       "subtitle": "Combat · Age of Singularity",
       "subtitle_it": "Combattimento · Età della Singolarità",
       "description": [
-        "A sharp Singularity blade is essential before facing the final guardian of OalgoCraft.",
-        "Pair it with Singularity armor and potions before challenging the Age guardian."
+        "Forge the Singularity Sword from 2 Singularity Cores and 1 Stick.",
+        "Pair it with full Singularity armor (or Infinity gear) before awakening the final guardian."
       ],
       "description_it": [
-        "Una lama della Singolarità affilata è indispensabile contro il guardiano finale di OalgoCraft.",
-        "Abbinala all'armatura della Singolarità e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada della Singolarità con 2 Nuclei di Singolarità e 1 Bastone.",
+        "Abbinala all'armatura della Singolarità completa (o a quella dell'Infinito) prima di risvegliare il guardiano finale."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -316,7 +357,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity sword",
+          "title": "Craft the Singularity Sword",
           "title_it": "Forgia la Spada della Singolarità",
           "item": "oalgocraft:singularity_sword"
         }
@@ -340,12 +381,12 @@
       "subtitle": "Optional Weapon · Age of Singularity",
       "subtitle_it": "Arma Facoltativa · Età della Singolarità",
       "description": [
-        "The Singularity spear trades sweeping cuts for safer reach against the final guardian of OalgoCraft.",
-        "Use its extended range to control chokepoints across singularity tables and infinity arrays."
+        "Craft the Singularity Spear from 1 Singularity Core and 2 Sticks for extended melee reach.",
+        "Extra spacing helps you dodge sweeping shockwaves inside the Singularity arena."
       ],
       "description_it": [
-        "La Lancia della Singolarità offre portata superiore per tenere a distanza il guardiano finale di OalgoCraft.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra banchi della singolarità e matrici infinite."
+        "Forgia la Lancia della Singolarità con 1 Nucleo di Singolarità e 2 Bastoni per ottenere portata extra.",
+        "La maggiore distanza aiuta a schivare le onde d'urto nell'arena della Singolarità."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -356,7 +397,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity spear",
+          "title": "Craft the Singularity Spear",
           "title_it": "Forgia la Lancia della Singolarità",
           "item": "oalgocraft:singularity_spear"
         }
@@ -375,12 +416,12 @@
       "subtitle": "Armor 1/4 · Age of Singularity",
       "subtitle_it": "Armatura 1/4 · Età della Singolarità",
       "description": [
-        "Start the Singularity armor set by shielding your head against the final guardian of OalgoCraft.",
-        "Completing all four Singularity pieces prepares you for the chapter trial."
+        "Forge the Singularity Helmet with 5 Singularity Cores to start the final Chapter armor set.",
+        "Complete all four pieces to prepare for the 4000-HP Singularity encounter."
       ],
       "description_it": [
-        "Inizia il set d'armatura della Singolarità proteggendo la testa contro il guardiano finale di OalgoCraft.",
-        "Completare tutti e quattro i pezzi della Singolarità prepara alla prova del capitolo."
+        "Forgia l'Elmo della Singolarità con 5 Nuclei di Singolarità per iniziare il set finale.",
+        "Completa tutti e quattro i pezzi per prepararti allo scontro finale da 4000 HP."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -391,7 +432,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity helmet",
+          "title": "Craft the Singularity Helmet",
           "title_it": "Forgia l'Elmo della Singolarità",
           "item": "oalgocraft:singularity_helmet"
         }
@@ -410,12 +451,12 @@
       "subtitle": "Armor 2/4 · Age of Singularity",
       "subtitle_it": "Armatura 2/4 · Età della Singolarità",
       "description": [
-        "The Singularity chestplate supplies the core defense of your Age of Singularity kit.",
-        "Consider enchanting it before pushing deep into singularity tables and infinity arrays."
+        "Forge the Singularity Chestplate with 8 Singularity Cores for heavy damage absorption.",
+        "Enchant it before stepping into The Singularity arena alongside your squad."
       ],
       "description_it": [
-        "La Corazza della Singolarità fornisce la difesa principale del tuo kit dell'Età della Singolarità.",
-        "Valuta di incantarla prima di spingerti a fondo tra banchi della singolarità e matrici infinite."
+        "Forgia la Corazza della Singolarità con 8 Nuclei di Singolarità per assorbire i colpi più pesanti.",
+        "Incantala prima di scendere nell'arena della Singolarità insieme alla tua squadra."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -426,7 +467,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity chestplate",
+          "title": "Craft the Singularity Chestplate",
           "title_it": "Forgia la Corazza della Singolarità",
           "item": "oalgocraft:singularity_chestplate"
         }
@@ -450,12 +491,12 @@
       "subtitle": "Armor 3/4 · Age of Singularity",
       "subtitle_it": "Armatura 3/4 · Età della Singolarità",
       "description": [
-        "Reinforce your stance with Singularity leggings before confronting the final guardian of OalgoCraft.",
-        "Only the Singularity boots remain to finish the full defensive set."
+        "Forge the Singularity Leggings with 7 Singularity Cores to reinforce your endgame defense.",
+        "Only the Singularity Boots remain to complete the full armor set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali della Singolarità prima di affrontare il guardiano finale di OalgoCraft.",
-        "Mancano solo gli Stivali della Singolarità per completare l'intera armatura."
+        "Forgia i Gambali della Singolarità con 7 Nuclei di Singolarità per rinforzare la difesa finale.",
+        "Mancano solo gli Stivali della Singolarità per completare il set completo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -466,7 +507,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity leggings",
+          "title": "Craft the Singularity Leggings",
           "title_it": "Forgia i Gambali della Singolarità",
           "item": "oalgocraft:singularity_leggings"
         }
@@ -485,12 +526,12 @@
       "subtitle": "Armor 4/4 · Age of Singularity",
       "subtitle_it": "Armatura 4/4 · Età della Singolarità",
       "description": [
-        "Complete the Singularity armor set to stand firm against the final guardian of OalgoCraft.",
-        "Together with your Singularity sword, this unlocks the Age of Singularity boss encounter."
+        "Forge the Singularity Boots with 4 Singularity Cores to finish your Chapter armor set.",
+        "Keep Feather Falling ready for high knockback battles in the Singularity dimension."
       ],
       "description_it": [
-        "Completa il set d'armatura della Singolarità per resistere contro il guardiano finale di OalgoCraft.",
-        "Insieme alla Spada della Singolarità, sblocca lo scontro col guardiano dell'Età della Singolarità."
+        "Forgia gli Stivali della Singolarità con 4 Nuclei di Singolarità per completare l'armatura.",
+        "Aggiungi Atterraggio Morbido per affrontare i potenti contraccolpi nella dimensione della Singolarità."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -501,7 +542,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Singularity boots",
+          "title": "Craft the Singularity Boots",
           "title_it": "Forgia gli Stivali della Singolarità",
           "item": "oalgocraft:singularity_boots"
         }
@@ -519,71 +560,231 @@
       ]
     },
     {
-      "key": "a16_research",
-      "title": "Compress crafting tables",
-      "title_it": "Comprimi banchi da lavoro",
-      "subtitle": "Research · Age of Singularity",
-      "subtitle_it": "Ricerca · Età della Singolarità",
+      "key": "a16_step_crystal_matrix",
+      "title": "Forge Crystal Matrix Ingots",
+      "title_it": "Forgia Lingotti di Matrice Cristallina",
+      "subtitle": "Step 1/5 · Age of Singularity",
+      "subtitle_it": "Passo 1/5 · Età della Singolarità",
       "description": [
-        "Compressing crafting tables twice prepares the core of Avaritia's Extreme Crafting Table (crafted on an End Crafting Table).",
-        "This unlocks the core Age of Singularity mod progression line."
+        "Combine 6 Diamond Lattices and 3 Nether Stars on a normal 3x3 table first (cheaper 4+2 recipe on tiered Avaritia tables).",
+        "Crystal Matrix Ingots and Blocks are required to build the Extreme Crafting Table and Neutron Collectors."
       ],
       "description_it": [
-        "Comprimere due volte i banchi da lavoro prepara il nucleo del Tavolo Estremo di Avaritia (creato sul Tavolo dell'End).",
-        "Sblocca il percorso principale delle mod dell'Età della Singolarità."
+        "Combina 6 Reticoli di Diamante e 3 Stelle del Nether sul banco 3x3 (ricetta ridotta 4+2 sui tavoli avanzati di Avaritia).",
+        "Lingotti e Blocchi di Matrice Cristallina servono a costruire il Tavolo Estremo e i Collettori di Neutroni."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
-        "a16_signature_material"
+        "a16_field_kit"
       ],
-      "icon": "avaritia:double_compressed_crafting_table",
+      "icon": "avaritia:crystal_matrix_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Compress crafting tables",
-          "title_it": "Comprimi banchi da lavoro",
-          "item": "avaritia:double_compressed_crafting_table",
+          "title": "Craft 4 Crystal Matrix Ingots",
+          "title_it": "Forgia 4 Lingotti di Matrice Cristallina",
+          "item": "avaritia:crystal_matrix_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 214
+        }
+      ]
+    },
+    {
+      "key": "a16_step_extreme_table",
+      "title": "Build the Extreme Crafting Table",
+      "title_it": "Costruisci il Tavolo da Lavoro Estremo",
+      "subtitle": "Step 2/5 · Age of Singularity",
+      "subtitle_it": "Passo 2/5 · Età della Singolarità",
+      "description": [
+        "Climb Avaritia's tiered table path: Double Compressed Table to the End Crafting Table (check JEI for Sculk, Nether, and End recipes).",
+        "Obtain End Portal Frames for the End Table via Mekanism's Nucleosynthesizing recipe from End Crystals, then craft the 9x9 Extreme Table on the End Table."
+      ],
+      "description_it": [
+        "Segui la scala dei tavoli Avaritia fino al Tavolo dell'End (controlla in JEI le ricette Sculk, Nether ed End).",
+        "Ottieni i Telai del Portale dell'End con il Nucleosintetizzatore di Mekanism dai Cristalli dell'End, poi crea il Tavolo Estremo 9x9 sul Tavolo dell'End."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a16_research",
+        "a16_step_crystal_matrix"
+      ],
+      "icon": "avaritia:extreme_crafting_table",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft the Extreme Crafting Table",
+          "title_it": "Costruisci il Tavolo da Lavoro Estremo",
+          "item": "avaritia:extreme_crafting_table",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 214
+        }
+      ]
+    },
+    {
+      "key": "a16_step_neutron_collector",
+      "title": "Build a Neutron Collector",
+      "title_it": "Costruisci un Collettore di Neutroni",
+      "subtitle": "Step 3/5 · Age of Singularity",
+      "subtitle_it": "Passo 3/5 · Età della Singolarità",
+      "description": [
+        "Assemble a Neutron Collector on the 9x9 Extreme Table using Iron Blocks, Quartz Blocks, Redstone Blocks, and Crystal Matrix Ingots.",
+        "Place several collectors early so they passively condense Neutron Piles while you gather catalysts."
+      ],
+      "description_it": [
+        "Assembla un Collettore di Neutroni sul Tavolo Estremo 9x9 con Blocchi di Ferro, Quarzo, Pietrarossa e Matrice Cristallina.",
+        "Piazzane più di uno presto affinché condensino Cumuli di Neutroni mentre prepari i catalizzatori."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a16_step_extreme_table"
+      ],
+      "icon": "avaritia:neutron_collector",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Neutron Collector",
+          "title_it": "Costruisci un Collettore di Neutroni",
+          "item": "avaritia:neutron_collector",
           "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:beacon",
+          "item": "minecraft:nether_star",
           "count": 1
         },
         {
           "type": "xp",
-          "amount": 275
+          "amount": 214
+        }
+      ]
+    },
+    {
+      "key": "a16_step_neutronium",
+      "title": "Compress Neutronium",
+      "title_it": "Comprimi il Neutronio",
+      "subtitle": "Step 4/5 · Age of Singularity",
+      "subtitle_it": "Passo 4/5 · Età della Singolarità",
+      "description": [
+        "Compact 9 Neutron Piles into a Neutron Nugget and 9 nuggets into a Neutronium Ingot.",
+        "Neutronium powers Endest Pearls, Neutron Gears, and the Infinity Ingot grid."
+      ],
+      "description_it": [
+        "Compatta 9 Cumuli di Neutroni in 1 Pepita di Neutronio e 9 pepite in 1 Lingotto di Neutronio.",
+        "Il neutronio è essenziale per Perle Supreme, Ingranaggi di Neutronio e Lingotti dell'Infinito."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a16_step_neutron_collector"
+      ],
+      "icon": "avaritia:neutron_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 Neutronium Ingots",
+          "title_it": "Forgia 4 Lingotti di Neutronio",
+          "item": "avaritia:neutron_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 214
+        }
+      ]
+    },
+    {
+      "key": "a16_step_infinity",
+      "title": "Forge an Infinity Ingot",
+      "title_it": "Forgia un Lingotto dell'Infinito",
+      "subtitle": "Step 5/5 · Age of Singularity",
+      "subtitle_it": "Passo 5/5 · Età della Singolarità",
+      "description": [
+        "Craft Infinity Catalysts on the Extreme Table using compressed singularities, Ultimate Stew, Cosmic Meatballs, an Endest Pearl, and Bedrock (compress Deepslate in a Neutron Compressor).",
+        "Unite Neutronium Ingots, Crystal Matrix Ingots, and Infinity Catalysts on the 9x9 grid to forge an Infinity Ingot."
+      ],
+      "description_it": [
+        "Crea i Catalizzatori dell'Infinito sul Tavolo Estremo con singolarità compresse, Stufato Supremo, Polpette Cosmiche, Perla Suprema e Bedrock (comprimi l'Ardesia Profonda nel Compressore di Neutroni).",
+        "Unisci Lingotti di Neutronio, Matrice Cristallina e Catalizzatori dell'Infinito sulla griglia 9x9 per forgiare un Lingotto dell'Infinito."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a16_step_neutronium"
+      ],
+      "icon": "avaritia:infinity_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge an Infinity Ingot",
+          "title_it": "Forgia un Lingotto dell'Infinito",
+          "item": "avaritia:infinity_ingot",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 32
+        },
+        {
+          "type": "xp",
+          "amount": 217
         }
       ]
     },
     {
       "key": "a16_farm",
-      "title": "Cook the ultimate stew",
-      "title_it": "Cucina lo stufato supremo",
-      "subtitle": "Optional Supplies · Age of Singularity",
-      "subtitle_it": "Scorte Facoltative · Età della Singolarità",
+      "title": "Cook the Ultimate Stew",
+      "title_it": "Cucina lo Stufato Supremo",
+      "subtitle": "Optional Catalyst Part · Age of Singularity",
+      "subtitle_it": "Parte del Catalizzatore · Età della Singolarità",
       "description": [
-        "Stock proper Age of Singularity rations to sustain long outings through singularity tables and infinity arrays.",
-        "Balanced meals grant stronger Nourished buffs when facing the final guardian of OalgoCraft."
+        "Combine 26 vanilla crops, fruits, mushrooms, and fungi with 1 Neutron Nugget on the Extreme Crafting Table.",
+        "Ultimate Stew is a required component of Avaritia's Infinity Catalyst recipe."
       ],
       "description_it": [
-        "Prepara provviste dell'Età della Singolarità per sostenere lunghe uscite tra banchi della singolarità e matrici infinite.",
-        "Pasti variati potenziano i bonus di Nourished contro il guardiano finale di OalgoCraft."
+        "Combina 26 colture, frutti e funghi vanilla con 1 Pepita di Neutronio sul Tavolo da Lavoro Estremo.",
+        "Lo Stufato Supremo è un ingrediente richiesto per il Catalizzatore dell'Infinito."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
-        "a16_hoe"
+        "a16_step_neutron_collector"
       ],
       "icon": "avaritia:ultimate_stew",
       "tasks": [
         {
           "type": "item",
-          "title": "Cook the ultimate stew",
-          "title_it": "Cucina lo stufato supremo",
+          "title": "Craft Ultimate Stew",
+          "title_it": "Prepara lo Stufato Supremo",
           "item": "avaritia:ultimate_stew",
           "count": 1
         }
@@ -602,29 +803,29 @@
     },
     {
       "key": "a16_storage",
-      "title": "Hold an endest pearl",
-      "title_it": "Crea una perla suprema",
-      "subtitle": "Optional Logistics · Age of Singularity",
-      "subtitle_it": "Logistica Facoltativa · Età della Singolarità",
+      "title": "Forge an Endest Pearl",
+      "title_it": "Forgia una Perla Suprema",
+      "subtitle": "Optional Catalyst Part · Age of Singularity",
+      "subtitle_it": "Parte del Catalizzatore · Età della Singolarità",
       "description": [
-        "Craft an Endest Pearl from end stone, ender pearls, neutronium, and a Nether Star.",
-        "It is a key ingredient for the Infinity Catalyst and collapses nearby targets when thrown."
+        "Assemble an Endest Pearl on the Extreme Crafting Table using End Stone, Ender Pearls, 4 Neutronium Ingots, and a Nether Star.",
+        "It fuels the Infinity Catalyst recipe and creates a black-hole vortex when thrown."
       ],
       "description_it": [
-        "Forgia una Perla Suprema con pietra dell'End, perle di ender, neutronio e una Stella del Nether.",
-        "È un ingrediente chiave del Catalizzatore dell'Infinito e attira i bersagli vicini quando viene lanciata."
+        "Assembla una Perla Suprema sul Tavolo Estremo con Pietra dell'End, Perle di Ender, 4 Lingotti di Neutronio e una Stella del Nether.",
+        "Serve alla ricetta del Catalizzatore dell'Infinito e genera un vortice quando viene lanciata."
       ],
-      "category": "Storage",
+      "category": "Endgame",
       "mandatory": false,
       "depends_on": [
-        "a16_axe"
+        "a16_step_neutronium"
       ],
       "icon": "avaritia:endest_pearl",
       "tasks": [
         {
           "type": "item",
-          "title": "Hold an endest pearl",
-          "title_it": "Crea una perla suprema",
+          "title": "Craft an Endest Pearl",
+          "title_it": "Forgia una Perla Suprema",
           "item": "avaritia:endest_pearl",
           "count": 1
         }
@@ -643,29 +844,29 @@
     },
     {
       "key": "a16_automation",
-      "title": "Craft a neutron gear",
-      "title_it": "Forgia un ingranaggio di neutronio",
-      "subtitle": "Optional Automation · Age of Singularity",
-      "subtitle_it": "Automazione Facoltativa · Età della Singolarità",
+      "title": "Craft a Neutron Gear",
+      "title_it": "Forgia un Ingranaggio di Neutronio",
+      "subtitle": "Optional Upgrade · Age of Singularity",
+      "subtitle_it": "Potenziamento Facoltativo · Età della Singolarità",
       "description": [
-        "Set up repeatable Age of Singularity production to cut manual grinding.",
-        "Automating singularity core workflows pays off across singularity tables and infinity arrays."
+        "Craft a Neutron Gear from 4 Neutronium Ingots surrounding 1 Crystal Matrix Ingot.",
+        "Use Neutron Gears to scale high-tier Avaritia upgrades and late compression machines."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età della Singolarità per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati al nucleo della singolarità ripaga subito tra banchi della singolarità e matrici infinite."
+        "Forgia un Ingranaggio di Neutronio con 4 Lingotti di Neutronio attorno a 1 Lingotto di Matrice Cristallina.",
+        "Gli Ingranaggi di Neutronio servono per potenziamenti e compressori avanzati di Avaritia."
       ],
       "category": "Automation",
       "mandatory": false,
       "depends_on": [
-        "a16_research"
+        "a16_step_neutronium"
       ],
       "icon": "avaritia:neutron_gear",
       "tasks": [
         {
           "type": "item",
-          "title": "Craft a neutron gear",
-          "title_it": "Forgia un ingranaggio di neutronio",
+          "title": "Craft a Neutron Gear",
+          "title_it": "Forgia un Ingranaggio di Neutronio",
           "item": "avaritia:neutron_gear",
           "count": 1
         }
@@ -685,22 +886,22 @@
     {
       "key": "a16_frontier",
       "title": "Enter The Singularity",
-      "title_it": "Esplora la Singolarità",
+      "title_it": "Entra nella Singolarità",
       "subtitle": "Dimension · Age of Singularity",
       "subtitle_it": "Dimensione · Età della Singolarità",
       "description": [
-        "Cross into The Singularity once your gear is ready for the final guardian of OalgoCraft.",
-        "Scout resources and landmarks unique to this Age of Singularity dimension."
+        "Craft a Singularity Attunement Sigil from 4 Singularity Cores and 1 Dragon's Breath.",
+        "Right-click it in the Overworld to visit the Singularity Core arena, and right-click inside to return home."
       ],
       "description_it": [
-        "Attraversa il portale verso la Singolarità quando sei pronto contro il guardiano finale di OalgoCraft.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età della Singolarità."
+        "Forgia un Sigillo di Sintonia della Singolarità con 4 Nuclei di Singolarità e 1 Soffio di Drago.",
+        "Clic destro nell'Overworld per raggiungere l'arena della Singolarità e clic destro all'interno per rientrare."
       ],
-      "category": "Exploration",
+      "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a16_sword",
-        "a16_research"
+        "a16_boots"
       ],
       "icon": "minecraft:end_crystal",
       "tasks": [
@@ -725,268 +926,26 @@
       "shape": "diamond"
     },
     {
-      "key": "a16_step_extreme_table",
-      "title": "Build an extreme crafting table",
-      "title_it": "Costruisci un tavolo da lavoro estremo",
-      "subtitle": "Step 1/5 · Age of Singularity",
-      "subtitle_it": "Passo 1/5 · Età della Singolarità",
-      "description": [
-        "Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities (Crystal Matrix Ingots can be crafted on a normal 3x3 table first).",
-        "Set up an ME terminal right beside it to feed massive ingredient grids smoothly."
-      ],
-      "description_it": [
-        "Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali (i Lingotti di Matrice Cristallina si creano prima sul banco 3x3).",
-        "Affiancagli un terminale ME per gestire agevolmente gli ingredienti massivi."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a16_research"
-      ],
-      "icon": "avaritia:extreme_crafting_table",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Build an extreme crafting table",
-          "title_it": "Costruisci un tavolo da lavoro estremo",
-          "item": "avaritia:extreme_crafting_table",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 214
-        }
-      ]
-    },
-    {
-      "key": "a16_step_crystal_matrix",
-      "title": "Forge crystal matrix ingots",
-      "title_it": "Forgia lingotti di matrice cristallina",
-      "subtitle": "Step 2/5 · Age of Singularity",
-      "subtitle_it": "Passo 2/5 · Età della Singolarità",
-      "description": [
-        "Combine diamond lattices and Nether Stars into shimmering Crystal Matrix Ingots.",
-        "They frame Neutron Collectors and anchor every Infinity recipe ahead."
-      ],
-      "description_it": [
-        "Combina reticoli di diamante e Stelle del Nether in Lingotti di Matrice Cristallina.",
-        "Costituiscono il telaio dei Collettori di Neutroni e delle ricette dell'Infinito."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a16_step_extreme_table"
-      ],
-      "icon": "avaritia:crystal_matrix_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Forge crystal matrix ingots",
-          "title_it": "Forgia lingotti di matrice cristallina",
-          "item": "avaritia:crystal_matrix_ingot",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:nether_star",
-          "count": 1
-        },
-        {
-          "type": "xp",
-          "amount": 214
-        }
-      ]
-    },
-    {
-      "key": "a16_step_neutron_collector",
-      "title": "Collect neutrons",
-      "title_it": "Costruisci un collettore di neutroni",
-      "subtitle": "Step 3/5 · Age of Singularity",
-      "subtitle_it": "Passo 3/5 · Età della Singolarità",
-      "description": [
-        "Place Neutron Collectors to passively condense neutron piles out of ambient space.",
-        "Build an array of collectors early so neutronium never bottlenecks your finale."
-      ],
-      "description_it": [
-        "Posiziona i Collettori di Neutroni per condensare passivamente cumuli di neutroni.",
-        "Costruiscine una batteria presto così il neutronio non rallenti il gran finale."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a16_step_crystal_matrix"
-      ],
-      "icon": "avaritia:neutron_collector",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Collect neutrons",
-          "title_it": "Costruisci un collettore di neutroni",
-          "item": "avaritia:neutron_collector",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:nether_star",
-          "count": 1
-        },
-        {
-          "type": "xp",
-          "amount": 214
-        }
-      ]
-    },
-    {
-      "key": "a16_step_neutronium",
-      "title": "Compress neutronium",
-      "title_it": "Comprimi il neutronio",
-      "subtitle": "Step 4/5 · Age of Singularity",
-      "subtitle_it": "Passo 4/5 · Età della Singolarità",
-      "description": [
-        "Compress collected neutron piles and nuggets into ultra-dense Neutronium Ingots.",
-        "Neutronium holds Infinity Catalysts together under unimaginable energy."
-      ],
-      "description_it": [
-        "Comprimi cumuli e pepite di neutroni in lingotti di Neutronio ultra-denso.",
-        "Il neutronio tiene uniti i Catalizzatori dell'Infinito sotto energie immense."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a16_step_neutron_collector"
-      ],
-      "icon": "avaritia:neutron_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Compress neutronium",
-          "title_it": "Comprimi il neutronio",
-          "item": "avaritia:neutron_ingot",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:nether_star",
-          "count": 1
-        },
-        {
-          "type": "xp",
-          "amount": 214
-        }
-      ]
-    },
-    {
-      "key": "a16_step_infinity",
-      "title": "Forge an infinity ingot",
-      "title_it": "Forgia un lingotto dell'infinito",
-      "subtitle": "Step 5/5 · Age of Singularity",
-      "subtitle_it": "Passo 5/5 · Età della Singolarità",
-      "description": [
-        "Crown your workshop by forging a true Avaritia Infinity Ingot on the 9x9 grid.",
-        "With Infinity mastered, unite all sixteen Age relics at the Singularity seal."
-      ],
-      "description_it": [
-        "Corona la tua officina forgiando un vero Lingotto dell'Infinito sulla griglia 9x9.",
-        "Padroneggiato l'Infinito, riunisci le sedici reliquie al sigillo della Singolarità."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a16_step_neutronium"
-      ],
-      "icon": "avaritia:infinity_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Forge an infinity ingot",
-          "title_it": "Forgia un lingotto dell'infinito",
-          "item": "avaritia:infinity_ingot",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:experience_bottle",
-          "count": 32
-        },
-        {
-          "type": "xp",
-          "amount": 217
-        }
-      ]
-    },
-    {
-      "key": "a16_boss_victory",
-      "title": "Defeat the Singularity Guardian",
-      "title_it": "Sconfiggi il Guardiano della Singolarità",
-      "subtitle": "Final Encounter",
-      "subtitle_it": "Scontro Finale",
-      "description": [
-        "The Singularity Catalyst opens the final encounter of OalgoCraft.",
-        "Defeat the summoned guardian to complete the pack's ultimate challenge."
-      ],
-      "description_it": [
-        "Il Catalizzatore della Singolarità apre lo scontro finale di OalgoCraft.",
-        "Sconfiggi il guardiano evocato per completare la sfida suprema."
-      ],
-      "category": "Endgame",
-      "mandatory": false,
-      "depends_on": [
-        "a16_complete"
-      ],
-      "icon": "avaritia:infinity_catalyst",
-      "tasks": [
-        {
-          "type": "kill",
-          "title": "Defeat the Ender Guardian in the Singularity",
-          "title_it": "Sconfiggi il Guardiano dell'End nella Singolarità",
-          "entity": "cataclysm:ender_guardian",
-          "custom_name": "The Singularity",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:enchanted_golden_apple",
-          "count": 8
-        },
-        {
-          "type": "xp_levels",
-          "amount": 25
-        }
-      ],
-      "shape": "gear"
-    },
-    {
       "key": "a16_complete",
       "title": "Complete the Age of Singularity",
       "title_it": "Completa l'Età della Singolarità",
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Singularity matter converges every Age relic into infinity crafting.",
-        "Gather all 16 relics (kept, not consumed) at the final seal to claim the Singularity Catalyst and 2 class points."
+        "Craft the Singularity Age Relic from 4 Singularity Cores and 1 Infinity Ingot.",
+        "Present all 16 Age relics (kept, not consumed) at the final seal to earn the Singularity Catalyst and 2 class points."
       ],
       "description_it": [
-        "La materia della singolarità converge ogni reliquia verso l'infinito.",
-        "Riunisci tutte le 16 reliquie (non vengono consumate) al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe."
+        "Forgia la Reliquia della Singolarità con 4 Nuclei di Singolarità e 1 Lingotto dell'Infinito.",
+        "Mostra tutte le 16 reliquie (non vengono consumate) al sigillo finale per ricevere il Catalizzatore della Singolarità e 2 punti classe."
       ],
       "category": "Endgame",
       "mandatory": true,
       "depends_on": [
         "a16_start",
-        "a16_field_kit",
         "a16_signature_material",
+        "a16_field_kit",
+        "a16_research",
         "a16_pickaxe",
         "a16_axe",
         "a16_shovel",
@@ -996,9 +955,8 @@
         "a16_chestplate",
         "a16_leggings",
         "a16_boots",
-        "a16_research",
-        "a16_step_extreme_table",
         "a16_step_crystal_matrix",
+        "a16_step_extreme_table",
         "a16_step_neutron_collector",
         "a16_step_neutronium",
         "a16_step_infinity"
@@ -1007,113 +965,113 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age of Singularity relic",
-          "title_it": "Consegna la reliquia dell'Età della Singolarità",
+          "title": "Present the Singularity Age Relic",
+          "title_it": "Mostra la Reliquia della Singolarità",
           "item": "oalgocraft:relic_singularity",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Primitive Age relic",
-          "title_it": "Porta la reliquia dell'Età Primitiva",
+          "title": "Bring the Primitive Age Relic",
+          "title_it": "Porta la Reliquia Primitiva",
           "item": "oalgocraft:relic_primitive",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Stone Age relic",
-          "title_it": "Porta la reliquia dell'Età della Pietra",
+          "title": "Bring the Stone Age Relic",
+          "title_it": "Porta la Reliquia della Pietra",
           "item": "oalgocraft:relic_stone",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Copper Age relic",
-          "title_it": "Porta la reliquia dell'Età del Rame",
+          "title": "Bring the Copper Age Relic",
+          "title_it": "Porta la Reliquia del Rame",
           "item": "oalgocraft:relic_copper",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Bronze Age relic",
-          "title_it": "Porta la reliquia dell'Età del Bronzo",
+          "title": "Bring the Bronze Age Relic",
+          "title_it": "Porta la Reliquia del Bronzo",
           "item": "oalgocraft:relic_bronze",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Iron Age relic",
-          "title_it": "Porta la reliquia dell'Età del Ferro",
+          "title": "Bring the Iron Age Relic",
+          "title_it": "Porta la Reliquia del Ferro",
           "item": "oalgocraft:relic_iron",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Medieval Age relic",
-          "title_it": "Porta la reliquia dell'Età Medievale",
+          "title": "Bring the Medieval Age Relic",
+          "title_it": "Porta la Reliquia Medievale",
           "item": "oalgocraft:relic_medieval",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Renaissance Age relic",
-          "title_it": "Porta la reliquia dell'Età del Rinascimento",
+          "title": "Bring the Renaissance Age Relic",
+          "title_it": "Porta la Reliquia del Rinascimento",
           "item": "oalgocraft:relic_renaissance",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Industrial Age relic",
-          "title_it": "Porta la reliquia dell'Età Industriale",
+          "title": "Bring the Industrial Age Relic",
+          "title_it": "Porta la Reliquia Industriale",
           "item": "oalgocraft:relic_industrial",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Electrical Age relic",
-          "title_it": "Porta la reliquia dell'Età Elettrica",
+          "title": "Bring the Electrical Age Relic",
+          "title_it": "Porta la Reliquia Elettrica",
           "item": "oalgocraft:relic_electrical",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Atomic Age relic",
-          "title_it": "Porta la reliquia dell'Età Atomica",
+          "title": "Bring the Atomic Age Relic",
+          "title_it": "Porta la Reliquia Atomica",
           "item": "oalgocraft:relic_atomic",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Futuristic Age relic",
-          "title_it": "Porta la reliquia dell'Età Futuristica",
+          "title": "Bring the Futuristic Age Relic",
+          "title_it": "Porta la Reliquia Futuristica",
           "item": "oalgocraft:relic_futuristic",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Cosmic Age relic",
-          "title_it": "Porta la reliquia dell'Età Cosmica",
+          "title": "Bring the Cosmic Age Relic",
+          "title_it": "Porta la Reliquia Cosmica",
           "item": "oalgocraft:relic_cosmic",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Divine Age relic",
-          "title_it": "Porta la reliquia dell'Età Divina",
+          "title": "Bring the Divine Age Relic",
+          "title_it": "Porta la Reliquia Divina",
           "item": "oalgocraft:relic_divine",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Dimensional Age relic",
-          "title_it": "Porta la reliquia dell'Età Dimensionale",
+          "title": "Bring the Dimensional Age Relic",
+          "title_it": "Porta la Reliquia Dimensionale",
           "item": "oalgocraft:relic_dimensional",
           "count": 1
         },
         {
           "type": "item",
-          "title": "Bring the Age of Oblivion relic",
-          "title_it": "Porta la reliquia dell'Età dell'Oblio",
+          "title": "Bring the Oblivion Age Relic",
+          "title_it": "Porta la Reliquia dell'Oblio",
           "item": "oalgocraft:relic_oblivion",
           "count": 1
         }
@@ -1139,6 +1097,51 @@
         }
       ],
       "shape": "octagon"
+    },
+    {
+      "key": "a16_boss_victory",
+      "title": "Defeat the Singularity Guardian",
+      "title_it": "Sconfiggi il Guardiano della Singolarità",
+      "subtitle": "Optional Final Encounter",
+      "subtitle_it": "Scontro Finale Facoltativo",
+      "description": [
+        "Travel to The Singularity with your Singularity Attunement Sigil carrying all 16 relics and the Singularity Catalyst.",
+        "WARNING: right-clicking the Singularity Catalyst in The Singularity CONSUMES all 16 relics and the catalyst to summon The Singularity (4000 HP, 60 attack damage).",
+        "Gear up with full buffs, totems, and friends if playing co-op, then slay the guardian to conquer OalgoCraft."
+      ],
+      "description_it": [
+        "Raggiungi la Singolarità con il Sigillo di Sintonia portando tutte le 16 reliquie e il Catalizzatore della Singolarità.",
+        "ATTENZIONE: il clic destro sul Catalizzatore nella Singolarità CONSUMA tutte le 16 reliquie e il catalizzatore per evocare The Singularity (4000 HP, 60 danni).",
+        "Preparati con potenziamenti, totem e compagni se giochi in cooperativa, poi abbatti il guardiano per completare OalgoCraft."
+      ],
+      "category": "Endgame",
+      "mandatory": false,
+      "depends_on": [
+        "a16_complete"
+      ],
+      "icon": "avaritia:infinity_catalyst",
+      "tasks": [
+        {
+          "type": "kill",
+          "title": "Defeat The Singularity",
+          "title_it": "Sconfiggi The Singularity",
+          "entity": "cataclysm:ender_guardian",
+          "custom_name": "The Singularity",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 8
+        },
+        {
+          "type": "xp_levels",
+          "amount": 25
+        }
+      ],
+      "shape": "gear"
     }
   ]
 }

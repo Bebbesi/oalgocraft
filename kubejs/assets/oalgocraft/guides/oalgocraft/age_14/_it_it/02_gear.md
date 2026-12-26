@@ -37,12 +37,14 @@ La Lega Dimensionale incrementa durabilità, velocità, punti armatura e resiste
 
 ## Utensili e armi obbligatorie
 
-- **Piccone in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_pickaxe" /> (danno 6,55).
-- **Ascia in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_axe" /> (apre la linea d'armatura).
-- **Pala in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_shovel" />.
-- **Zappa in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_hoe" /> (parte da **Carica un portatore dimensionale**).
-- **Spada in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_sword" /> (danno 8,55, velocità 1,925; premia con una <ItemLink id="minecraft:enchanted_golden_apple" />!).
-- *(Facoltativa)* **Lancia in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_spear" /> (danno 7,75).
+Tutti e quattro gli utensili base partono direttamente da **Ottieni la lega dimensionale**:
+
+- **Piccone in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_pickaxe" /> (danno 6,55; ricompensa: **12×** polvere di draconio). Apre la linea della spada.
+- **Ascia in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_axe" /> (ricompensa: **1×** lingotto di Netherite). Apre la linea d'armatura.
+- **Pala in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_shovel" /> (ricompensa: **12×** frammenti dimensionali). Ottima per spianare l'area degli iniettori di fusione.
+- **Zappa in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_hoe" /> (ricompensa: **6×** frammenti dimensionali). Mantiene ricche le colture mistiche per la lega.
+- **Spada in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_sword" /> (danno 8,55, velocità 1,925; richiede Piccone; premia con una <ItemLink id="minecraft:enchanted_golden_apple" />!). Apre le esplorazioni del Regno Fratturato e di Arphex.
+- *(Facoltativa)* **Lancia in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_spear" /> (danno 7,75; richiede Spada). Allungo sicuro nei corridoi delle Stanze delle Ragnatele.
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:dimensional_pickaxe" />
@@ -60,7 +62,7 @@ Forgia in sequenza a partire da **Ascia in Lega Dimensionale**:
 1. **Elmo in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_helmet" />
 2. **Corazza in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_chestplate" /> (premia con una <ItemLink id="minecraft:enchanted_golden_apple" />)
 3. **Gambali in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_leggings" />
-4. **Stivali in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_boots" /> (con la spada sblocca **Sconfiggi il Guardiano del Caos**!)
+4. **Stivali in Lega Dimensionale** — <ItemLink id="oalgocraft:dimensional_boots" /> (ricompensa: **4×** Diamante Infuso; con Spada, **Nucleo Viverna** e **Portatore Carico** sblocca **Sconfiggi il Guardiano del Caos**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:dimensional_helmet" />
@@ -69,7 +71,8 @@ Forgia in sequenza a partire da **Ascia in Lega Dimensionale**:
   <ItemIcon id="oalgocraft:dimensional_boots" />
 </ItemGrid>
 
-## Note aggiuntive (Scorte Facoltative e Advanced Netherite)
+## Scorta lingotti e note opzionali
 
-- *(Facoltativa)* **Prepara riserve da frattura** richiede una <ItemLink id="minecraft:enchanted_golden_apple" /> (ne ottieni già completando **Spada in Lega Dimensionale** e **Corazza in Lega Dimensionale**!) e assegna **2×** essenza Supremium.
-- Anche **Advanced Netherite** (<ItemLink id="advancednetherite:netherite_emerald_ingot" />, <ItemLink id="advancednetherite:netherite_diamond_ingot" />) si sblocca qui, utile per set specializzati con bonus passivi contro enderman o phantom.
+- I 9 pezzi obbligatori richiedono **35 lingotti di Lega Dimensionale**, più **3** per il Sigillo di Sintonizzazione e **3** per la Reliquia Dimensionale (**41 totali** se forgiati da zero senza riutilizzare i 4 lingotti mostrati per **Ottieni la lega dimensionale**).
+- *(Facoltativa)* **Prepara scorte contro il Caos** (richiede Spada) chiede una <ItemLink id="minecraft:enchanted_golden_apple" /> (ne ottieni già da **Spada in Lega Dimensionale** e **Corazza in Lega Dimensionale**!) e assegna **2×** essenza Supremium e 160 XP.
+- Anche **Advanced Netherite** (<ItemLink id="advancednetherite:netherite_emerald_ingot" />, <ItemLink id="advancednetherite:netherite_diamond_ingot" />) si sblocca qui per bonus passivi contro enderman, phantom o piglin.

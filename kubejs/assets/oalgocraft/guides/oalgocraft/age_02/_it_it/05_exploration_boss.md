@@ -1,22 +1,21 @@
 ---
 navigation:
-  title: 5. Esplorazione e Boss
+  title: 5. Esplorazione e Prova
   parent: index.md
   position: 50
-  icon: minecraft:totem_of_undying
+  icon: minecraft:arrow
 item_ids:
   - minecraft:cartography_table
-  - minecraft:map
-  - minecraft:totem_of_undying
+  - minecraft:arrow
   - minecraft:emerald
   - minecraft:golden_carrot
 ---
 
-# Mappe e Prova dell'Evocatore
+# Mappe e Raffica d'Ossa
 
-Traccia rotte sicure prima di entrare nei santuari degli illager e affrontare il loro incantatore.
+Amplia le mappe attorno al tuo insediamento di pietra, poi affronta i nemici a distanza nelle pianure notturne o nelle grotte buie.
 
-## Traccia mappe al tavolo da cartografia (Facoltativa)
+## Costruisci un tavolo da cartografia (Facoltativa)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:cartography_table" scale="1.5" />
@@ -26,30 +25,26 @@ Traccia rotte sicure prima di entrare nei santuari degli illager e affrontare il
   </Column>
 </Row>
 
-Usa il tavolo da cartografia per ampliare le <ItemLink id="minecraft:map" /> con un solo foglio di carta per livello, duplicarle per i compagni o bloccarle con pannelli di vetro.
+Crea un tavolo da cartografia con **2 fogli di carta** e **4 assi**. Usalo per ampliare, copiare e bloccare le mappe del terreno man mano che esplori i biomi vicini.
 
 <RecipeFor id="minecraft:cartography_table" />
 
-## Sconfiggi un Evocatore
+## Spezza la Raffica d'Ossa
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:totem_of_undying" scale="1.5" />
+  <ItemImage id="minecraft:arrow" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi 1x **Evocatore**<br />
+    **Obiettivo:** sconfiggi **5 scheletri**<br />
     **Ricompense:** 12x <ItemLink id="minecraft:emerald" /> + 2 livelli XP
   </Column>
 </Row>
 
-### Dove Trovare un Evocatore
-
-- **Magioni della foresta e forti illager:** le magioni oscure e i forti delle mod ospitano sempre almeno un Evocatore (con ottimo bottino).
-- **Raid di villaggio (ondata 5+):** in difficoltà Normale o Difficile, bevi una <ItemLink id="minecraft:ominous_bottle" /> presso un villaggio e supera fino alla quinta ondata.
+Completate **Spada di Pietra** e **Stivali di Pietra**, dai la caccia a **5 scheletri** nelle pianure notturne o nelle grotte buie.
 
 ### Strategia di Combattimento
 
-- **Evita le zanne magiche:** quando l'Evocatore solleva le braccia con scintille gialle, scatta di lato fuori dalla linea delle mascelle.
-- **Priorità ai Vex:** con le braccia luminose bianche evoca i **Vex**, che attraversano i muri. Combatti in cortili o sale ampie per non essere colpito alle spalle.
-- **Chiudi subito la distanza:** mangia le **4 <ItemLink id="minecraft:golden_carrot" />** ricevute da **Stivali di Pietra** prima di entrare e pressalo con la <ItemLink id="oalgocraft:stone_sword" /> (o la <ItemLink id="oalgocraft:stone_spear" />).
-- **Bottino prezioso:** rilascia un <ItemLink id="minecraft:totem_of_undying" /> — tienilo nella mano secondaria per lo scontro sottomarino dell'Età 3!
+- **Usa i ripari per avvicinarti:** muoviti di lato e sfrutta angoli di roccia, alberi o pilastri di pietra tra un tiro e l'altro per bloccare le frecce mentre riduci le distanze.
+- **Sfrutta la pressione:** mangia le **4 <ItemLink id="minecraft:golden_carrot" />** ottenute da **Stivali di Pietra** prima di entrare in grotta, poi attacca con la <ItemLink id="oalgocraft:stone_sword" /> (o la <ItemLink id="oalgocraft:stone_spear" /> facoltativa nei tunnel stretti).
+- **Conserva il bottino:** le ossa ti forniscono farina d'ossa e le frecce tornano utili nelle spedizioni successive.
 
 **Avanti:** [6. Reliquia e Passaggio all'Età del Rame](06_advancement.md)

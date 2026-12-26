@@ -3,9 +3,10 @@ navigation:
   title: 1. Inizio e Kit da Campo
   parent: index.md
   position: 10
-  icon: minecraft:campfire
+  icon: minecraft:furnace
 item_ids:
-  - minecraft:campfire
+  - minecraft:cobblestone
+  - minecraft:furnace
   - minecraft:coal
   - ceramics:empty_clay_bucket
   - sophisticatedbackpacks:backpack
@@ -13,27 +14,41 @@ item_ids:
 
 # Inizio e Kit da Campo
 
-L'Età della Pietra porta cucine affidabili, illuminazione stabile e recipienti per liquidi molto prima dell'arrivo del ferro.
+L'Età della Pietra porta la base oltre il solo legno e apre la cava, le fornaci, i secchi d'argilla e il tuo primo zaino portatile.
 
 ## Entra nell'Età della Pietra
 
 Spunta **Entra nell'Età della Pietra** dopo aver concluso **Completa l'Età Primitiva** per ricevere **50 XP** e questa guida.
 
-## Accendi i falò
+## Estrai pietrisco
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:campfire" scale="1.5" />
+  <ItemImage id="minecraft:cobblestone" scale="1.5" />
   <Column>
-    **Requisito:** 2x <ItemLink id="minecraft:campfire" /><br />
+    **Requisito:** 16x <ItemLink id="minecraft:cobblestone" /><br />
     **Ricompense:** 16x <ItemLink id="minecraft:coal" /> + 40 XP
   </Column>
 </Row>
 
-Posiziona i falò sotto il portico dell'insediamento per cucinare senza carburante e, in futuro, sotto gli alveari per calmare le api.
+Scava affioramenti di roccia o colline con il <ItemLink id="oalgocraft:primitive_pickaxe" /> per raccogliere **16 blocchi di pietrisco**. I **16 pezzi di carbone** in premio alimentano subito la tua prima fornace!
 
-<RecipeFor id="minecraft:campfire" />
+## Passo 1/5: Accendi una fornace
+
+<Row gap="6" alignItems="center">
+  <ItemImage id="minecraft:furnace" scale="1.5" />
+  <Column>
+    **Requisito:** 1x <ItemLink id="minecraft:furnace" /><br />
+    **Ricompense:** 46 XP
+  </Column>
+</Row>
+
+Disponi **8 <ItemLink id="minecraft:cobblestone" />** (o ardesia profonda spezzata) ad anello sul banco da lavoro per costruire una fornace. Preparane subito 3 o 4 affiancate così pietra, vetro, argilla e cibo non si bloccano a vicenda.
+
+<RecipeFor id="minecraft:furnace" />
 
 ## Strumenti Utili dell'Età 2
+
+I secchi di ferro e gli zaini avanzati arrivano più avanti, ma qui hai già ottime alternative:
 
 <ItemGrid>
   <ItemIcon id="ceramics:unfired_clay_bucket" />
@@ -43,8 +58,8 @@ Posiziona i falò sotto il portico dell'insediamento per cucinare senza carburan
   <ItemIcon id="farmingforblockheads:market" />
 </ItemGrid>
 
-- **Secchi d'argilla (Ceramics):** cuoci un <ItemLink id="ceramics:unfired_clay_bucket" /> per ottenere un <ItemLink id="ceramics:empty_clay_bucket" /> e trasportare acqua e latte ben quattro Età prima del secchio di ferro!
-- **Primo zaino:** crea uno <ItemLink id="sophisticatedbackpacks:backpack" /> (pelle, spago e baule) per raddoppiare la capienza nelle spedizioni.
+- **Secchi d'argilla (Ceramics):** cuoci un <ItemLink id="ceramics:unfired_clay_bucket" /> per ottenere <ItemLink id="ceramics:empty_clay_bucket" /> e trasportare acqua e latte tre Età prima del secchio di ferro!
+- **Primo zaino:** crea uno <ItemLink id="sophisticatedbackpacks:backpack" /> (pelle, spago e baule) per trasportare pietrisco — e conservare oggetti di Età future — durante le spedizioni.
 - **Stagioni (Serene Seasons):** appendi un <ItemLink id="sereneseasons:calendar" /> vicino ai campi per seminare sempre nella stagione giusta.
 
-**Avanti:** [2. Pietra Temprata e Pietra Liscia](02_resources.md)
+**Avanti:** [2. Pietra Fusa e Pietra Liscia](02_resources.md)

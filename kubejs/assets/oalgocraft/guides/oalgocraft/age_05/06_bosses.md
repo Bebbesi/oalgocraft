@@ -16,25 +16,25 @@ Age 5 features **one optional sky boss** (the Aether Slider) and **one mandatory
 
 ## Optional Boss — Defeat the Aether Slider
 
-Found inside **Bronze Dungeons** carved into the sides of Aether islands. Enter the carved stone corridor, defeat or pass the sentry rooms, and awaken the giant cube inside the boss chamber.
+Unlocks after **Enter The Aether**. Found inside **Bronze Dungeons** carved into the sides of Aether islands. Enter the carved stone corridor, defeat or pass the sentry rooms, and awaken the giant cube inside the boss chamber.
 
 - **Key Mechanic:** Swords and arrows bounce off harmlessly! **Strike the Slider with a PICKAXE** (your <ItemLink id="oalgocraft:wrought_iron_pickaxe" /> or Zanite/Skyroot pickaxe works great!).
 - **Tactics:** Stay near pillars so its charge slams into rock instead of pinning you against a wall. After it turns red below half health, dodge diagonally — it charges faster and summons extra bursts.
-- **Loot:** Drops a <ItemLink id="aether:bronze_dungeon_key" /> to unlock the treasure chest behind the arena (possible <ItemLink id="aether:valkyrie_cape" />, Neptune gear, or Cloud Staff).
+- **Loot & Reward:** Drops a <ItemLink id="aether:bronze_dungeon_key" /> to unlock the treasure chest behind the arena (possible <ItemLink id="aether:valkyrie_cape" />, Neptune gear, or Cloud Staff), and the quest grants **6** <ItemLink id="aether:ambrosium_shard" /> and **110** XP.
 
 ## Mandatory Age Boss — Defeat the Frostmaw
 
 <ItemImage id="mowziesmobs:ice_crystal" scale="2.5" />
 
-Defeating the **Frostmaw** is **mandatory** to complete Age 5 (unlocks after crafting your **Wrought Iron Sword** and **Wrought Iron Boots**).
+Defeating the **Frostmaw** is **mandatory** to complete Age 5 (unlocks after crafting your **Wrought Iron Sword**, **Wrought Iron Boots**, and **Shield**).
 
 ### Finding It
 
-Frostmaws spawn asleep in **cold, snowy Overworld biomes** inside a **Frostmaw Spawn**. Use your <ItemLink id="explorerscompass:explorerscompass" /> to locate it directly, or search snowy plains and frozen peaks with <ItemLink id="naturescompass:naturescompass" />.
+Frostmaws spawn asleep in **cold, snowy Overworld biomes** inside a **Frostmaw Spawn**. Use your <ItemLink id="explorerscompass:explorerscompass" /> (iron compass, cobwebs, cracked stone bricks) to locate it directly, or search snowy plains and frozen peaks with <ItemLink id="naturescompass:naturescompass" />.
 
 ### Combat Preparation
 
-- Full **Wrought Iron Armor** (ideally Enchanted at low levels if you have an anvil/loot books)
+- Full **Wrought Iron Armor** (ideally Enchanted at low levels if you have an anvil and loot books)
 - <ItemLink id="oalgocraft:wrought_iron_sword" /> + <ItemLink id="minecraft:shield" />
 - At least **2** <ItemLink id="minecraft:golden_apple" /> and hearty food
 - Blocks on your hotbar to pillar slightly or recover terrain after ice spikes

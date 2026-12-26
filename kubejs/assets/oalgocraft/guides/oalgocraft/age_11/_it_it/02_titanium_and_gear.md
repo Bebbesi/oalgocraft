@@ -20,7 +20,7 @@ item_ids:
 
 # 2. Titanio ed Equipaggiamento
 
-## Ottieni il titanio
+## Forgia Lingotti di Titanio
 
 Raccogli **4x <ItemLink id="oalgocraft:titanium_ingot" />** (premia con **12x <ItemLink id="ae2:fluix_crystal" />**). Ogni lingotto usa **4 lingotti d'acciaio** (qualsiasi acciaio unificato), **4 diamanti** e **1 polvere di pietrarossa**.
 
@@ -32,10 +32,10 @@ Raccogli **4x <ItemLink id="oalgocraft:titanium_ingot" />** (premia con **12x <I
 
 | Missione | Oggetto | Note |
 | --- | --- | --- |
-| **Piccone di Titanio** | <ItemLink id="oalgocraft:titanium_pickaxe" /> | Sblocca la spada; premia con 12 quarzo certus |
-| **Ascia di Titanio** | <ItemLink id="oalgocraft:titanium_axe" /> | Apre armatura e **Formatta una cella ME 4k**; premia con 4 processori logici |
-| **Pala di Titanio** | <ItemLink id="oalgocraft:titanium_shovel" /> | Scavo veloce; premia con 8 cristalli fluix |
-| **Zappa di Titanio** | <ItemLink id="oalgocraft:titanium_hoe" /> | Cura dei campi; premia con 4 cristalli fluix |
+| **Piccone di Titanio** | <ItemLink id="oalgocraft:titanium_pickaxe" /> | Sblocca la spada; premia con **8x <ItemLink id="ae2:sky_stone_block" />** |
+| **Ascia di Titanio** | <ItemLink id="oalgocraft:titanium_axe" /> | Apre la linea dell'armatura di Titanio; premia con 4 processori logici |
+| **Pala di Titanio** | <ItemLink id="oalgocraft:titanium_shovel" /> | Scavo veloce e regolite lunare; premia con 8 cristalli fluix |
+| **Zappa di Titanio** | <ItemLink id="oalgocraft:titanium_hoe" /> | Apre **Conserva Formaggio Lunare**; premia con 4 cristalli fluix |
 | **Spada di Titanio** | <ItemLink id="oalgocraft:titanium_sword" /> | Richiesta per il Warden; premia con 8 formaggio lunare |
 
 <ItemGrid>
@@ -62,5 +62,5 @@ Costruisci tutti e quattro i pezzi dopo **Ascia di Titanio**:
 
 - **Elmo di Titanio:** <ItemLink id="oalgocraft:titanium_helmet" />
 - **Corazza di Titanio:** <ItemLink id="oalgocraft:titanium_chestplate" /> — premia con 4 formaggio lunare
-- **Gambali di Titanio:** <ItemLink id="oalgocraft:titanium_leggings" />
+- **Gambali di Titanio:** <ItemLink id="oalgocraft:titanium_leggings" /> *(Passo Furtivo rende molto più sicure le Città Antiche!)*
 - **Stivali di Titanio:** <ItemLink id="oalgocraft:titanium_boots" /> — premia con **4x <ItemLink id="ae2:logic_processor" />** per accelerare l'avvio di AE2!

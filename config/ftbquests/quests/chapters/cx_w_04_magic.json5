@@ -67,8 +67,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -108,8 +109,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -149,8 +151,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -190,8 +193,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -231,8 +235,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -272,8 +277,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -313,8 +319,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -354,8 +361,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -395,8 +403,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -436,8 +445,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -477,8 +487,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -518,8 +529,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -559,8 +571,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -600,8 +613,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -641,8 +655,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -682,8 +697,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -723,8 +739,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -764,8 +781,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -805,8 +823,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -846,8 +865,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -887,8 +907,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -928,8 +949,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -969,8 +991,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1010,8 +1033,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1051,8 +1075,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1092,8 +1117,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1133,8 +1159,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1174,8 +1201,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1215,56 +1243,16 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "490D55362113D654",
-      "x": 20.0,
-      "y": 4.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "irons_spellbooks:diamond_spell_book",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "760331EC1F42389B"
-      ],
-      "tasks": [
-        {
-          "id": "1C4542C6BA080750",
-          "type": "item",
-          "item": {
-            "id": "irons_spellbooks:diamond_spell_book",
             "count": 1
           },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "11ABE2485E08CC0E",
-          "type": "xp",
-          "xp": 18
-        },
-        {
-          "id": "76DEBF4B1FDCA271",
-          "type": "item",
-          "item": {
-            "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+          "count": 6
         }
       ]
     },
     {
       "id": "29F3BDE8FF97192A",
-      "x": 2.0,
-      "y": 6.0,
+      "x": 20.0,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "irons_spellbooks:visibility_ring",
@@ -1297,14 +1285,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "282C37A03461889D",
-      "x": 4.0,
+      "x": 2.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1338,14 +1327,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
       "id": "6CAC5ECFB851E4B7",
-      "x": 6.0,
+      "x": 4.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1379,14 +1369,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "768EB76C5A1E2393",
-      "x": 8.0,
+      "x": 6.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1420,14 +1411,15 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
     {
       "id": "20F1BA01DA927ED6",
-      "x": 10.0,
+      "x": 8.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1461,14 +1453,15 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
     {
       "id": "7A2B04DCCE83E164",
-      "x": 12.0,
+      "x": 10.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1502,14 +1495,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "31301EF7C30BF1D7",
-      "x": 14.0,
+      "x": 12.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1543,8 +1537,51 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "46F84BCD30DAC1E7",
+      "x": 14.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "meadow:amethyst_cheese_wheel",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "4FF850A69953536F",
+          "type": "item",
+          "item": {
+            "id": "meadow:amethyst_cheese_wheel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1190D6E0EB1C0D2C",
+          "type": "xp",
+          "xp": 8
+        },
+        {
+          "id": "02611E97EC623101",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1584,8 +1621,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1625,8 +1663,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1666,8 +1705,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1707,8 +1747,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1748,8 +1789,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1789,8 +1831,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1830,8 +1873,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1871,8 +1915,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1912,8 +1957,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1953,18 +1999,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
-      "id": "009BDE3373B5F2A9",
+      "id": "7D73AE58B0D4A26F",
       "x": 16.0,
       "y": 8.0,
       "shape": "rsquare",
       "icon": {
-        "id": "waystones:epitaph",
+        "id": "waystones:dormant_shard",
         "count": 1
       },
       "optional": true,
@@ -1974,10 +2021,10 @@
       ],
       "tasks": [
         {
-          "id": "045489B8A884FECA",
+          "id": "603BC8C0A23D90A1",
           "type": "item",
           "item": {
-            "id": "waystones:epitaph",
+            "id": "waystones:dormant_shard",
             "count": 1
           },
           "consume_items": false
@@ -1985,27 +2032,28 @@
       ],
       "rewards": [
         {
-          "id": "49A1C10DD9F9C804",
+          "id": "49DB096214A9E3A9",
           "type": "xp",
-          "xp": 18
+          "xp": 16
         },
         {
-          "id": "08DD3355F1B1FBDA",
+          "id": "56B46B49DAB5A7C0",
           "type": "item",
           "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
-      "id": "023AF2EB53C0756B",
+      "id": "4FEBA326D6A7BEAB",
       "x": 18.0,
       "y": 8.0,
       "shape": "rsquare",
       "icon": {
-        "id": "waystones:twinbound_feather",
+        "id": "waystones:warp_plate",
         "count": 1
       },
       "optional": true,
@@ -2015,10 +2063,10 @@
       ],
       "tasks": [
         {
-          "id": "46DA0B4443195F5D",
+          "id": "344353FB63456062",
           "type": "item",
           "item": {
-            "id": "waystones:twinbound_feather",
+            "id": "waystones:warp_plate",
             "count": 1
           },
           "consume_items": false
@@ -2026,17 +2074,18 @@
       ],
       "rewards": [
         {
-          "id": "2A84174EBEEAC2F5",
+          "id": "6BAFFB849DB23C0C",
           "type": "xp",
-          "xp": 18
+          "xp": 16
         },
         {
-          "id": "5D6CE035CFB2FD29",
+          "id": "6E1B99555686BD29",
           "type": "item",
           "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -2076,8 +2125,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     }

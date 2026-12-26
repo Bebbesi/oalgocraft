@@ -12,12 +12,14 @@ Magic, alchemy, and high scholarship take center stage in **Age 7**. **Arcane St
 
 ## Era Goals
 
-- Craft <ItemLink id="oalgocraft:arcane_steel_ingot" /> and complete the **full Arcane Steel tool and armor set**.
+- **Forge arcane steel** (<ItemLink id="oalgocraft:arcane_steel_ingot" />) and complete the **full Arcane Steel tool and armor set**.
 - Set up a tier-30 <ItemLink id="minecraft:enchanting_table" /> ringed by **15** <ItemLink id="minecraft:bookshelf" />.
-- Build an **Ars Nouveau** <ItemLink id="ars_nouveau:imbuement_chamber" />, charge <ItemLink id="ars_nouveau:source_gem" />s, and open a <ItemLink id="ars_nouveau:novice_spell_book" />.
-- Place an **Iron's Spellbooks** <ItemLink id="irons_spellbooks:inscription_table" /> and slot combat/mobility scrolls.
+- Build an **Ars Nouveau** <ItemLink id="ars_nouveau:imbuement_chamber" />, charge <ItemLink id="ars_nouveau:source_gem" />s, bake <ItemLink id="ars_nouveau:source_berry_pie" />s, and open a <ItemLink id="ars_nouveau:novice_spell_book" />.
+- Place an **Iron's Spellbooks** <ItemLink id="irons_spellbooks:inscription_table" /> and slot combat and mobility scrolls.
 - *(Optional)* Forge the <ItemLink id="oalgocraft:attunement_age07" /> sigil to visit **The Alchemist's Reach**.
-- Defeat the **Wilden Boss** and present <ItemLink id="oalgocraft:relic_renaissance" /> to unlock **Age 8 — Industrial Age**.
+- **Defeat the Wilden Chimera** and present <ItemLink id="oalgocraft:relic_renaissance" /> to unlock **Age 8 — Industrial Age**.
+
+> **Reminder — Sealed Future-Age Items:** You can freely **pick up, carry, and store** items from later Ages in chests, barrels, or backpacks with their real names and Age tooltips visible; crafting, equipping, using, and running their machines unlock once you reach that Age.
 
 ## Key Unlocked Mods
 
@@ -37,5 +39,9 @@ Magic, alchemy, and high scholarship take center stage in **Age 7**. **Arcane St
 - **Malum, Hexerei, Forbidden & Arcanus, Eidolon Repraised** — spirit alchemy, cauldron brewing, flying brooms, Hephaestus Forge, and ritual worktables.
 - **Building Wands** — fast large-scale construction helpers.
 - **Sophisticated Backpacks (Diamond Tier)** — Tier 4 stack upgrades, inception, and everlasting modules.
+
+## Recovering This Book
+
+If you ever misplace this guidebook, combine <ItemLink id="oalgocraft:age_guide" /> with **1** <ItemLink id="oalgocraft:arcane_steel_ingot" /> in any crafting grid to craft a fresh copy.
 
 <SubPages icons={true} />

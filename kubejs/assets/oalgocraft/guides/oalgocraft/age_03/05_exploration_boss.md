@@ -3,52 +3,54 @@ navigation:
   title: 5. Exploration & Boss
   parent: index.md
   position: 50
-  icon: minecraft:prismarine_crystals
+  icon: minecraft:nautilus_shell
 item_ids:
-  - supplementaries:altimeter
+  - spelunkery:magnetic_compass
   - aquaculture:box
-  - minecraft:prismarine_crystals
+  - minecraft:redstone
   - minecraft:nautilus_shell
-  - minecraft:totem_of_undying
+  - minecraft:cooked_salmon
 ---
 
-# Ocean Exploration & the Elder Guardian
+# Exploration & the Coastal Drowned
 
-The Copper Age turns your gaze from surface camps to deep ravines and sunken **Ocean Monuments**.
+Once your Copper kit is ready, map deep caverns with magnetite and patrol rivers and shorelines to clear coastal **Drowned** packs.
 
-## Survey Elevations with an Altimeter (Optional)
+## Craft a Magnetic Compass (Optional)
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="supplementaries:altimeter" scale="1.5" />
+  <ItemImage id="spelunkery:magnetic_compass" scale="1.5" />
   <Column>
-    **Requirement:** 1x <ItemLink id="supplementaries:altimeter" /><br />
+    **Requirement:** 1x <ItemLink id="spelunkery:magnetic_compass" /><br />
     **Rewards:** 2x <ItemLink id="aquaculture:box" /> + 80 XP
   </Column>
 </Row>
 
-In this modpack, the **Altimeter** is crafted with **4 copper ingots** and **1 <ItemLink id="minecraft:redstone" />**.
+Unlocking right after **Mine raw copper ore**, surround **1 <ItemLink id="minecraft:redstone" />** with the **4 <ItemLink id="spelunkery:raw_magnetite" />** reward from that quest — **no iron or silver needed**! It points toward magnetic north and nearby lodestones while you map cavern routes.
 
-> **Where to get redstone in Age 3:** Because your copper pickaxe is harvest tier **1** (iron-tier picks arrive in Age 4 Bronze), you cannot mine redstone ore blocks yet. Obtain redstone dust from **Witches**, **Cleric villagers**, or **dungeon / temple / mine chests**!
+<RecipeFor id="spelunkery:magnetic_compass" />
 
-Check your depth cleanly as you trace ravines and flooded coastal tunnels, and crack open the 2 reward <ItemLink id="aquaculture:box" /> crates for bonus fishing loot.
+> **Where to get redstone in Age 3:** Because your copper pickaxe is harvest tier **1** (iron-tier picks arrive in Age 4 Bronze), you cannot mine redstone ore blocks yet. Obtain redstone dust from **Witches**, **Cleric villager trades**, or **loot chests** until iron mining unlocks!
 
-## Defeat an Elder Guardian
+Crack open the 2 reward <ItemLink id="aquaculture:box" /> crates for bonus coastal fishing loot.
+
+## Clear the Coastal Drowned
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:prismarine_crystals" scale="1.5" />
+  <ItemImage id="minecraft:nautilus_shell" scale="1.5" />
   <Column>
-    **Target:** Kill 1x **Elder Guardian**<br />
+    **Target:** Defeat 5x **Drowned**<br />
     **Rewards:** 2x <ItemLink id="minecraft:nautilus_shell" /> + 3 XP levels
   </Column>
 </Row>
 
-Follow a coastline by boat (or scan your minimap) to locate a **Deep Ocean** biome, then sail across until the glowing prismarine silhouette of an **Ocean Monument** appears beneath the waves. (Each monument holds **3 Elder Guardians** — defeating just one completes the quest!)
+After crafting both **Copper Sword** and **Copper Boots**, patrol rivers, beaches, and shallow coastlines at dusk or night to defeat **5 Drowned**.
 
-### Practical Monument Tactics
+### Practical Coastal Tactics
 
-- **Air pocket trick:** Carry wooden **doors** and place one against the prismarine wall to create an instant breathing pocket inside the monument, and bring <ItemLink id="ceramics:milk_clay_bucket" /> to clear **Mining Fatigue** (clay buckets work long before vanilla iron buckets unlock in Age 5!).
-- **Block the laser beam:** Elder Guardians charge a glowing beam before dealing heavy damage. Duck behind prismarine pillars to break line of sight whenever the beam turns yellow/bright.
-- **Bring backup safety:** Carry the <ItemLink id="minecraft:totem_of_undying" /> looted from your Age 2 Evoker in your off-hand, plus plenty of <ItemLink id="minecraft:cooked_salmon" /> and <ItemLink id="minecraft:bread" />.
-- **Entry angle:** Swim straight through the top prismarine dome arch or doorway to reach the top Elder Guardian first without getting trapped by dozens of small Guardians.
+- **Hold the shoreline:** Fight from dry sand or shallow steps to keep your footing, dodge thrown tridents, and avoid drowning.
+- **Keep your reach:** Use your <ItemLink id="oalgocraft:copper_sword" /> for crisp swings, or swap to the optional <ItemLink id="oalgocraft:copper_spear" /> to poke wading Drowned before they close in.
+- **Stay topped up:** Wear your full **Copper armor** set and carry <ItemLink id="minecraft:cooked_salmon" /> plus bread to heal smoothly between skirmishes.
+- **Handy utility:** A <ItemLink id="ceramics:milk_clay_bucket" /> still clears stray potion effects long before vanilla iron buckets unlock in Age 5.
 
 **Next:** [6. Relic Seal & Entering the Bronze Age](06_advancement.md)

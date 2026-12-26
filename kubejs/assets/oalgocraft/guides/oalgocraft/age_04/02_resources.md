@@ -14,9 +14,9 @@ item_ids:
 
 # Tin Smelting & Bronze Alloying
 
-Combining **copper** and **tin** produces **Bronze** — your strongest metal before wrought iron and the first pickaxe tier that can break deep-cave ores like redstone and gold.
+Combining **copper** and **tin** produces **Bronze** — your strongest metal before wrought iron and the first pickaxe tier that can break deep-cave ores like gold, redstone, lapis, and diamonds.
 
-## Smelt Tin for Bronze
+## Smelt Tin Ingots
 
 <Row gap="6" alignItems="center">
   <ItemImage id="bronze:tin_ingot" scale="1.5" />
@@ -26,9 +26,9 @@ Combining **copper** and **tin** produces **Bronze** — your strongest metal be
   </Column>
 </Row>
 
-Mine <ItemLink id="bronze:tin_ore_block" /> or <ItemLink id="bronze:deepslate_tin_ore_block" /> underground (unlocked back in Age 3) and smelt <ItemLink id="bronze:raw_tin" /> inside your <ItemLink id="ironfurnaces:copper_furnace" />.
+Mine <ItemLink id="bronze:tin_ore_block" /> or <ItemLink id="bronze:deepslate_tin_ore_block" /> underground using your Copper pickaxe (unlocked back in Age 3) and smelt <ItemLink id="bronze:raw_tin" /> inside your <ItemLink id="ironfurnaces:copper_furnace" />.
 
-## Secure Bronze
+## Alloy Bronze Ingots
 
 <Row gap="6" alignItems="center">
   <ItemImage id="bronze:bronze_ingot" scale="1.5" />
@@ -38,7 +38,7 @@ Mine <ItemLink id="bronze:tin_ore_block" /> or <ItemLink id="bronze:deepslate_ti
   </Column>
 </Row>
 
-You have **two crafting paths** right on a normal workbench — choose whichever saves more copper:
+You have **two crafting paths** right on a normal crafting table — choose whichever saves more copper:
 
 | Recipe | Ingredients | Output | Best Use |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ You have **two crafting paths** right on a normal workbench — choose whichever
   <Column><RecipeFor id="bronze:bronze_ingot" /></Column>
 </Row>
 
-- **How much bronze to alloy:** Between tools, sword, full armor, 2 <ItemLink id="bronze:bronze_block" /> (18 ingots), and <ItemLink id="oalgocraft:relic_bronze" /> (4 ingots), plan for **57 bronze ingots** total (**58** with the optional spear).
-- **Big mining upgrade:** Your <ItemLink id="oalgocraft:bronze_pickaxe" /> hits **harvest tier 2 (iron level)** — meaning you can now mine redstone, gold, emerald, and lapis veins straight underground!
+- **How much bronze to alloy:** Mandatory tools (9), sword (2), full armor (24), 2 <ItemLink id="bronze:bronze_block" /> (18), and <ItemLink id="oalgocraft:relic_bronze" /> (4) require **57 bronze ingots** total (**58** with the optional spear).
+- **Big mining upgrade:** Your <ItemLink id="oalgocraft:bronze_pickaxe" /> hits **harvest tier 2 (iron level)** — unlocking gold, redstone, lapis, and diamond veins underground!
 
 **Next:** [3. Bronze Tools, Weapons & Armor](03_gear.md)

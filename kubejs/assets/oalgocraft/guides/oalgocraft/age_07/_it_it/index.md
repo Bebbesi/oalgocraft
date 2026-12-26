@@ -12,12 +12,14 @@ Magia, alchimia e sapienza arcana guidano l'**Età 7**. L'**Acciaio Arcano** fon
 
 ## Obiettivi dell'Età
 
-- Forgiare <ItemLink id="oalgocraft:arcane_steel_ingot" /> e completare l'**intero set di utensili e armatura d'Acciaio Arcano**.
-- Allestire un <ItemLink id="minecraft:enchanting_table" /> circondato da **15** <ItemLink id="minecraft:bookshelf" />.
-- Costruire la <ItemLink id="ars_nouveau:imbuement_chamber" /> di **Ars Nouveau**, caricare <ItemLink id="ars_nouveau:source_gem" /> e aprire un <ItemLink id="ars_nouveau:novice_spell_book" />.
-- Installare un <ItemLink id="irons_spellbooks:inscription_table" /> di **Iron's Spellbooks** e inscrivere pergamene nei tomi.
-- *(Facoltativo)* Forgiare il sigillo <ItemLink id="oalgocraft:attunement_age07" /> per viaggiare nelle **Terre dell'Alchimista**.
-- Sconfiggere il **Guardiano Wilden** e consegnare la <ItemLink id="oalgocraft:relic_renaissance" /> per sbloccare l'**Età 8 — Età Industriale**.
+- **Forgia l'acciaio arcano** (<ItemLink id="oalgocraft:arcane_steel_ingot" />) e completa l'**intero set di utensili e armatura d'Acciaio Arcano**.
+- Allestisci un <ItemLink id="minecraft:enchanting_table" /> circondato da **15** <ItemLink id="minecraft:bookshelf" />.
+- Costruisci la <ItemLink id="ars_nouveau:imbuement_chamber" /> di **Ars Nouveau**, carica <ItemLink id="ars_nouveau:source_gem" />, prepara le <ItemLink id="ars_nouveau:source_berry_pie" /> e apri un <ItemLink id="ars_nouveau:novice_spell_book" />.
+- Installa un <ItemLink id="irons_spellbooks:inscription_table" /> di **Iron's Spellbooks** e inscrivi pergamene magiche nei grimori.
+- *(Facoltativo)* Forgia il sigillo <ItemLink id="oalgocraft:attunement_age07" /> per viaggiare nelle **Terre dell'Alchimista**.
+- **Sconfiggi la Chimera Wilden** e mostra la <ItemLink id="oalgocraft:relic_renaissance" /> al sigillo per sbloccare l'**Età 8 — Età Industriale**.
+
+> **Promemoria — Oggetti Bloccati delle Età Future:** puoi **raccogliere, trasportare e conservare** gli oggetti delle Età successive nei bauli, nei barili o negli zaini con i loro nomi reali e il tooltip dell'Età visibili; creazione, equipaggiamento, utilizzo e macchinari si sbloccano raggiungendo quell'Età.
 
 ## Principali Mod Sbloccate
 
@@ -37,5 +39,9 @@ Magia, alchimia e sapienza arcana guidano l'**Età 7**. L'**Acciaio Arcano** fon
 - **Malum, Hexerei, Forbidden & Arcanus, Eidolon Repraised** — alchimia spirituale, calderoni, scope volanti, Forgia di Efesto e tavoli rituali.
 - **Building Wands** — bacchette edilizie per costruire piattaforme e mura rapidamente.
 - **Sophisticated Backpacks (Diamante)** — upgrade Tier 4, Inception ed Everlasting.
+
+## Recuperare questo Libro
+
+Se perdi questa guida, unisci <ItemLink id="oalgocraft:age_guide" /> con **1** <ItemLink id="oalgocraft:arcane_steel_ingot" /> in una griglia di fabbricazione per ottenerne una nuova copia.
 
 <SubPages icons={true} />

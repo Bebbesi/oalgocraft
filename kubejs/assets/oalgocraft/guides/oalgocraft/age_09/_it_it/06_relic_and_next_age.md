@@ -15,10 +15,10 @@ item_ids:
 
 Prima di consegnare la reliquia, verifica di aver completato tutte le **19 missioni obbligatorie precedenti**:
 
-- **Entra nell'Età Elettrica**, **Prepara cavi isolati** e **Ottieni la lega voltaica** (4 lingotti di Lega Voltaica).
+- Avvio e materiale chiave: **Entra nell'Età Elettrica**, **Accumula pietrarossa** e **Ottieni la lega voltaica** (4 lingotti di Lega Voltaica).
+- Rete energetica e archivio: **Brucia combustibile per energia**, **Accumula energia**, **Prepara cavi isolati**, **Forgia lega energetica**, **Cabla una rete di archiviazione** e **Cattura il sole**.
 - Tutti e 5 gli utensili: **Piccone in Lega Voltaica**, **Ascia in Lega Voltaica**, **Pala in Lega Voltaica**, **Zappa in Lega Voltaica** e **Spada in Lega Voltaica**.
 - Tutti e 4 i pezzi d'armatura: **Elmo in Lega Voltaica**, **Corazza in Lega Voltaica**, **Gambali in Lega Voltaica** e **Stivali in Lega Voltaica**.
-- Ricerca e linea energetica: **Forgia lega energetica**, **Accumula energia**, **Brucia combustibile per energia**, **Cabla una rete di archiviazione**, **Accumula pietrarossa** e **Cattura il sole**.
 - Vittoria contro il boss: **Sconfiggi il Guardiano Dimenticato**.
 
 ### Forgiare la Reliquia dell'Età Elettrica
@@ -42,9 +42,9 @@ Crea **1x <ItemLink id="oalgocraft:relic_electrical" />** con **4x <ItemLink id=
 
 ## Lista di Preparazione per l'Età Atomica
 
-Accumula questi materiali prima di tuffarti nell'Età 10:
+Accumula questi materiali prima di tuffarti nell'Età 10 (eventuali drop di Uranio o Osmio trovati in giro si possono già raccogliere e conservare nei bauli con i loro nomi reali visibili, ma estrarli e lavorarli richiede l'Età 10):
 
-- **Piombo e Uranio:** necessari per la Lega Irradiata (sbloccata nell'Età 10).
-- **Osmio:** il metallo cardine di Mekanism (usa un piccone con Fortuna).
+- **Piombo e Uranio:** necessari per la Lega Irradiata (il piombo è già disponibile dall'Età 7; l'uranio si sblocca nell'Età 10).
+- **Osmio:** il metallo cardine di Mekanism (porta un piccone con Fortuna quando entri nell'Età 10).
 - **<ItemLink id="minecraft:glowstone_dust" /> e pietrarossa:** servono per leghe e infusori metallurgici.
 - **Perle di Ender e polvere di blaze:** nell'Età 10 affronterai l'**Ender Dragon**!

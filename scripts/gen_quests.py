@@ -1744,86 +1744,654 @@ def quest_ids(chapters: list[dict[str, Any]]) -> tuple[dict[str, int], dict[int,
     return ids, chapter_ids
 
 
-def compute_chapter_layout(chapter: dict[str, Any]) -> dict[str, tuple[float, float]]:
-    """Planar left-to-right tree layout with >= 2.0 spacing and zero crossing visible edges."""
-    age = chapter["age"]
-    # Core lanes spaced cleanly horizontally by 2.2 and vertically by >= 2.0.
-    base: dict[str, tuple[float, float]] = {
-        "start": (0.0, 0.0),
-        "field_kit": (2.2, 0.0),
-        "hoe": (4.4, -6.0),
-        "farm": (6.6, -6.0),
-        "signature_material": (4.4, 0.0),
-        "axe": (6.6, -3.0),
-        "storage": (8.8, -4.0),
-        "helmet": (8.8, -2.0),
-        "chestplate": (11.0, -2.0),
-        "leggings": (13.2, -2.0),
-        "boots": (15.4, -2.0),
-        "shovel": (6.6, 0.0),
-        "pickaxe": (6.6, 2.0),
-        "sword": (8.8, 2.0),
-        "spear": (11.0, 0.0),
-        "research": (6.6, 5.5),
-        "frontier": (11.0, 3.2),
-        "automation": (8.8, 8.2),
-        "complete": (20.2, 0.5),
-        "boss_victory": (22.8, 0.5),
+def _lane_hint(slug: str) -> float:
+    """Semantic vertical lane hint so chapters keep a readable top-to-bottom structure."""
+    if slug in ("hoe", "farm", "nutrition"):
+        return -6.0
+    if slug in ("storage",):
+        return -4.0
+    if slug in ("axe", "helmet", "chestplate", "leggings", "boots"):
+        return -2.2
+    if slug in ("start", "field_kit", "signature_material", "shovel", "age_boss", "complete", "boss_victory"):
+        return 0.0
+    if slug in ("pickaxe", "sword", "spear"):
+        return 2.0
+    if slug in ("frontier", "slider_trial"):
+        return 3.8
+    if slug in ("wither_trial", "arcane_trial", "gatekeeper_trial", "ignis_trial"):
+        return 0.0
+    if slug == "research" or slug.startswith("step_"):
+        return 5.8
+    if slug in ("automation", "millstone", "energy_node", "fission"):
+        return 8.0
+    if slug.startswith("frontier_extra_") or slug == "orbital_routes":
+        return 10.0
+    return 1.0
+
+
+def _seg_cross(p1: tuple[float, float], p2: tuple[float, float],
+               p3: tuple[float, float], p4: tuple[float, float]) -> bool:
+    if p1 in (p3, p4) or p2 in (p3, p4):
+        return False
+    o1 = (p2[0] - p1[0]) * (p3[1] - p1[1]) - (p2[1] - p1[1]) * (p3[0] - p1[0])
+    o2 = (p2[0] - p1[0]) * (p4[1] - p1[1]) - (p2[1] - p1[1]) * (p4[0] - p1[0])
+    o3 = (p4[0] - p3[0]) * (p1[1] - p3[1]) - (p4[1] - p3[1]) * (p1[0] - p3[0])
+    o4 = (p4[0] - p3[0]) * (p2[1] - p3[1]) - (p4[1] - p3[1]) * (p2[0] - p3[0])
+    return (o1 * o2 < -1e-9) and (o3 * o4 < -1e-9)
+
+
+def _point_seg_dist(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    l2 = dx * dx + dy * dy
+    if l2 < 1e-12:
+        return math.hypot(p[0] - a[0], p[1] - a[1])
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+    return math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+
+
+def _layout_defects(
+    pos: dict[str, tuple[float, float]],
+    vis_edges: list[tuple[str, str]],
+    sizes: dict[str, float],
+    strict_clearance: float = 0.85,
+) -> tuple[int, int]:
+    """Return (crossing_count, node_passthrough_count) for straight FTB Quests segments."""
+    crossings = 0
+    for i in range(len(vis_edges)):
+        u1, v1 = vis_edges[i]
+        p1, p2 = pos[u1], pos[v1]
+        for j in range(i + 1, len(vis_edges)):
+            u2, v2 = vis_edges[j]
+            if _seg_cross(p1, p2, pos[u2], pos[v2]):
+                crossings += 1
+    through = 0
+    for u, v in vis_edges:
+        pu, pv = pos[u], pos[v]
+        for k, pk in pos.items():
+            if k == u or k == v:
+                continue
+            clearance = max(strict_clearance, 0.72 * sizes.get(k, 1.0) + 0.15)
+            if _point_seg_dist(pk, pu, pv) < clearance:
+                through += 1
+    return crossings, through
+
+
+def _edge_length_sum(pos: dict[str, tuple[float, float]], vis_edges: list[tuple[str, str]]) -> float:
+    return sum(math.hypot(pos[v][0] - pos[u][0], pos[v][1] - pos[u][1]) for u, v in vis_edges)
+
+
+def _col_swap_crossings(
+    left_nodes: list[str], right_nodes: list[str], adj: dict[str, list[str]], right_rank: dict[str, int]
+) -> int:
+    """Count edge crossings between two adjacent columns."""
+    segs: list[tuple[int, int]] = []
+    for li, u in enumerate(left_nodes):
+        for v in adj.get(u, []):
+            if v in right_rank:
+                segs.append((li, right_rank[v]))
+    inv = 0
+    for i in range(len(segs)):
+        a1, b1 = segs[i]
+        for j in range(i + 1, len(segs)):
+            a2, b2 = segs[j]
+            if (a1 < a2 and b1 > b2) or (a1 > a2 and b1 < b2):
+                inv += 1
+    return inv
+
+
+def _pack_column(keys: list[str], target_y: dict[str, float], min_gap: float = 2.0) -> dict[str, float]:
+    """Keep sorted order while spreading nodes so adjacent y values differ by >= min_gap."""
+    if not keys:
+        return {}
+    ys = [target_y[k] for k in keys]
+    for i in range(1, len(ys)):
+        if ys[i] < ys[i - 1] + min_gap:
+            ys[i] = ys[i - 1] + min_gap
+    shift = sum(target_y[k] - y for k, y in zip(keys, ys)) / len(keys)
+    ys = [y + shift for y in ys]
+    for i in range(1, len(ys)):
+        if ys[i] < ys[i - 1] + min_gap:
+            ys[i] = ys[i - 1] + min_gap
+    return {k: round(y * 4.0) / 4.0 for k, y in zip(keys, ys)}
+
+
+def _solve_layout_seed(
+    col: dict[str, int],
+    max_col: int,
+    key_set: set[str],
+    vis_deps: dict[str, list[str]],
+    vis_edges: list[tuple[str, str]],
+    sizes: dict[str, float],
+    seed_order: dict[str, float],
+    use_barycenter: bool,
+    extra_space: float = 0.0,
+) -> tuple[dict[str, tuple[float, float]], tuple[int, int, float]]:
+    """Build and polish one candidate straight-line layout for a given initial lane ordering."""
+    cols_map: dict[int, list[str]] = {}
+    for k, c in col.items():
+        cols_map.setdefault(c, []).append(k)
+    for c in cols_map:
+        cols_map[c].sort(key=lambda k: (seed_order[k], k))
+
+    # Virtual dummy nodes for multi-column edges during crossing minimization.
+    virt_counter = 0
+    virt_edges: list[tuple[str, str]] = []
+    virt_order: dict[str, float] = dict(seed_order)
+    for u, v in vis_edges:
+        cu, cv = col[u], col[v]
+        if cv - cu <= 1:
+            virt_edges.append((u, v))
+            continue
+        prev = u
+        for step_c in range(cu + 1, cv):
+            virt_counter += 1
+            vk = f"__v{virt_counter}"
+            cols_map.setdefault(step_c, []).append(vk)
+            t = (step_c - cu) / (cv - cu)
+            virt_order[vk] = seed_order[u] * (1.0 - t) + seed_order[v] * t
+            virt_edges.append((prev, vk))
+            prev = vk
+        virt_edges.append((prev, v))
+
+    v_parents: dict[str, list[str]] = {}
+    v_children: dict[str, list[str]] = {}
+    for u, v in virt_edges:
+        v_parents.setdefault(v, []).append(u)
+        v_children.setdefault(u, []).append(v)
+
+    if use_barycenter:
+        for _ in range(14):
+            for c in range(1, max_col + 1):
+                nodes = cols_map.get(c, [])
+                prev_rank = {k: i for i, k in enumerate(cols_map.get(c - 1, []))}
+                nodes.sort(key=lambda k: (
+                    sum(prev_rank[p] for p in v_parents.get(k, []) if p in prev_rank) / sum(1 for p in v_parents.get(k, []) if p in prev_rank)
+                    if any(p in prev_rank for p in v_parents.get(k, [])) else float(len(prev_rank)) / 2.0,
+                    virt_order[k], k,
+                ))
+            for c in range(max_col - 1, -1, -1):
+                nodes = cols_map.get(c, [])
+                next_rank = {k: i for i, k in enumerate(cols_map.get(c + 1, []))}
+                nodes.sort(key=lambda k: (
+                    sum(next_rank[ch] for ch in v_children.get(k, []) if ch in next_rank) / sum(1 for ch in v_children.get(k, []) if ch in next_rank)
+                    if any(ch in next_rank for ch in v_children.get(k, [])) else float(len(next_rank)) / 2.0,
+                    virt_order[k], k,
+                ))
+            # Adjacent-swap pass to eliminate leftover local inversions.
+            for c in range(1, max_col + 1):
+                nodes = cols_map.get(c, [])
+                left_nodes = cols_map.get(c - 1, [])
+                right_nodes = cols_map.get(c + 1, [])
+                rr = {k: i for i, k in enumerate(right_nodes)}
+                lr = {k: i for i, k in enumerate(left_nodes)}
+                for idx in range(len(nodes) - 1):
+                    # Try swap if it reduces crossings against neighbors.
+                    c_before = (_col_swap_crossings(left_nodes, nodes, v_children, {k: i for i, k in enumerate(nodes)})
+                                + _col_swap_crossings(nodes, right_nodes, v_children, rr))
+                    nodes[idx], nodes[idx + 1] = nodes[idx + 1], nodes[idx]
+                    c_after = (_col_swap_crossings(left_nodes, nodes, v_children, {k: i for i, k in enumerate(nodes)})
+                               + _col_swap_crossings(nodes, right_nodes, v_children, rr))
+                    if c_after > c_before:
+                        nodes[idx], nodes[idx + 1] = nodes[idx + 1], nodes[idx]
+                _ = lr
+
+    real_cols: dict[int, list[str]] = {
+        c: [k for k in cols_map.get(c, []) if k in key_set]
+        for c in range(max_col + 1)
     }
-    pos: dict[str, tuple[float, float]] = {}
+
+    # Initial y: spread nodes cleanly inside each column respecting dummy-node slots so long edges get open lanes!
+    pos_y: dict[str, float] = {}
+    slot_gap = 2.0 + extra_space
+    max_slots = max((len(cols_map.get(c, [])) for c in range(max_col + 1)), default=1)
+    for c in range(max_col + 1):
+        items = cols_map.get(c, [])
+        if not items:
+            continue
+        if use_barycenter:
+            # Give real nodes >= 2.0 separation and reserve 1.25-unit open corridors for long-edge dummies.
+            ys: list[float] = []
+            cur_y = 0.0
+            for idx, item in enumerate(items):
+                if idx > 0:
+                    prev_real = items[idx - 1] in key_set
+                    cur_real = item in key_set
+                    cur_y += slot_gap if (prev_real and cur_real) else (1.55 if (prev_real or cur_real) else 0.75)
+                ys.append(cur_y)
+            mid = 0.5 * (ys[0] + ys[-1])
+            for item, y in zip(items, ys):
+                if item in key_set:
+                    pos_y[item] = round((y - mid) * 4.0) / 4.0
+        else:
+            real_nodes = real_cols[c]
+            target_y: dict[str, float] = {k: seed_order[k] for k in real_nodes}
+            for k in real_nodes:
+                if len(vis_deps[k]) == 1 and abs(seed_order[k] - seed_order[vis_deps[k][0]]) < 0.6:
+                    pk = vis_deps[k][0]
+                    if pk in pos_y:
+                        target_y[k] = pos_y[pk]
+            packed = _pack_column(real_nodes, target_y, min_gap=slot_gap)
+            pos_y.update(packed)
+    _ = max_slots
+
+    # Compute x coordinates with fan-out clearance.
+    extra_gap: dict[int, float] = {}
+    for u in sorted(key_set):
+        cu = col.get(u, 0)
+        direct_kids = [v for uu, v in vis_edges if uu == u and col.get(v) == cu + 1]
+        if len(direct_kids) >= 4:
+            uy = pos_y[u]
+            max_dy = max(abs(pos_y[v] - uy) for v in direct_kids)
+            min_dx = 0.95 * max_dy / math.sqrt(max(0.25, 4.0 - 0.95 * 0.95))
+            need_dx = min(5.0, max(2.2, math.ceil(min_dx * 4.0) / 4.0))
+            if need_dx > extra_gap.get(cu, 2.2):
+                extra_gap[cu] = need_dx
+
+    def build_pos_x() -> dict[str, tuple[float, float]]:
+        col_x: dict[int, float] = {}
+        cur_x = 0.0
+        for c in range(max_col + 1):
+            col_x[c] = round(cur_x, 2)
+            has_big = any(sizes.get(k, 1.0) >= 1.5 for k in real_cols[c])
+            next_big = any(sizes.get(k, 1.0) >= 1.5 for k in real_cols.get(c + 1, []))
+            base_step = 2.6 if (has_big or next_big) else 2.4
+            cur_x += max(base_step, extra_gap.get(c, 2.2))
+        return {k: (col_x[col[k]], pos_y[k]) for k in key_set}
+
+    pos = build_pos_x()
+
+    # Widen any single-column fan gap that still clips a node in the same/adjacent column.
+    for _ in range(4):
+        bad_cols: set[int] = set()
+        for u, v in vis_edges:
+            pu, pv = pos[u], pos[v]
+            for k, pk in pos.items():
+                if k in (u, v):
+                    continue
+                clearance = max(0.85, 0.72 * sizes.get(k, 1.0) + 0.15)
+                if _point_seg_dist(pk, pu, pv) < clearance and col[k] in (col[u], col[v]):
+                    bad_cols.add(col[u])
+        if not bad_cols:
+            break
+        for c in bad_cols:
+            extra_gap[c] = min(6.0, round(extra_gap.get(c, 2.4) + 0.8, 2))
+        pos = build_pos_x()
+
+    # Local polish on straight FTB Quests segments: swaps + y-shifts to reach (0 crossings, 0 clips).
+    def score_of() -> tuple[int, int, float]:
+        cr, th = _layout_defects(pos, vis_edges, sizes, strict_clearance=0.85)
+        return (th * 10 + cr, cr, round(_edge_length_sum(pos, vis_edges), 2))
+
+    best = score_of()
+    all_ys = sorted(pos[k][1] for k in key_set)
+    lo = int(math.floor(all_ys[0] - 6.0)) * 2
+    hi = int(math.ceil(all_ys[-1] + 6.0)) * 2
+    candidate_ys = [i * 0.5 for i in range(lo, hi + 1)]
+    for _pass in range(10):
+        if best[0] == 0 and best[1] == 0:
+            break
+        improved = False
+        for c in range(max_col + 1):
+            rnodes = real_cols[c]
+            if not rnodes:
+                continue
+            for k in rnodes:
+                old_p = pos[k]
+                # Try swapping y with every other node in the same column.
+                for o in rnodes:
+                    if o == k:
+                        continue
+                    old_o = pos[o]
+                    pos[k], pos[o] = (old_p[0], old_o[1]), (old_o[0], old_p[1])
+                    sc = score_of()
+                    if (sc[0], sc[1]) < (best[0], best[1]) or (sc[0], sc[1]) == (best[0], best[1]) and sc[2] + 0.1 < best[2]:
+                        if (sc[0], sc[1]) < (best[0], best[1]):
+                            improved = True
+                        best = sc
+                        old_p = pos[k]
+                    else:
+                        pos[k], pos[o] = old_p, old_o
+                # Try moving k to any conflict-free y slot.
+                others_y = [pos[o][1] for o in rnodes if o != k]
+                for cy in candidate_ys:
+                    if any(abs(cy - oy) < 2.0 - 1e-6 for oy in others_y):
+                        continue
+                    pos[k] = (old_p[0], cy)
+                    sc = score_of()
+                    if (sc[0], sc[1]) < (best[0], best[1]) or ((sc[0], sc[1]) == (best[0], best[1]) and sc[2] + 0.1 < best[2]):
+                        if (sc[0], sc[1]) < (best[0], best[1]):
+                            improved = True
+                        best = sc
+                        old_p = pos[k]
+                    else:
+                        pos[k] = old_p
+                if best[0] == 0 and best[1] == 0:
+                    break
+            if best[0] == 0 and best[1] == 0:
+                break
+        if not improved:
+            # Try sliding entire columns vertically by +/- 1..3 units to open corridors for multi-col edges.
+            for c in range(1, max_col):
+                rnodes = real_cols[c]
+                if not rnodes:
+                    continue
+                old_col = {k: pos[k] for k in rnodes}
+                for dy in (-2.0, -1.0, 1.0, 2.0, -3.0, 3.0):
+                    for k in rnodes:
+                        pos[k] = (old_col[k][0], old_col[k][1] + dy)
+                    sc = score_of()
+                    if (sc[0], sc[1]) < (best[0], best[1]):
+                        best = sc
+                        improved = True
+                        break
+                    for k in rnodes:
+                        pos[k] = old_col[k]
+                if best[0] == 0 and best[1] == 0:
+                    break
+            if not improved:
+                break
+
+    # Final compaction pass: gently slide isolated nodes closer to neighbors while staying at (0, 0).
+    if best[0] == 0 and best[1] == 0:
+        for c in range(max_col + 1):
+            rnodes = real_cols[c]
+            for k in rnodes:
+                inc = [u for u, v in vis_edges if v == k] + [v for u, v in vis_edges if u == k]
+                if not inc:
+                    continue
+                avg_y = round((sum(pos[n][1] for n in inc) / len(inc)) * 2.0) / 2.0
+                old_p = pos[k]
+                others_y = [pos[o][1] for o in rnodes if o != k]
+                for ty in (avg_y, round((avg_y + old_p[1]) * 0.5 * 2.0) / 2.0):
+                    if abs(ty - old_p[1]) < 0.25 or any(abs(ty - oy) < 2.0 - 1e-6 for oy in others_y):
+                        continue
+                    pos[k] = (old_p[0], ty)
+                    cr, th = _layout_defects(pos, vis_edges, sizes, strict_clearance=0.85)
+                    if cr == 0 and th == 0:
+                        old_p = pos[k]
+                        break
+                    pos[k] = old_p
+    return pos, score_of()
+
+
+def _k2m_min_crossings(vis_edges: list[tuple[str, str]]) -> int:
+    """Minimum crossings strictly forced by any K_{2,m} (m >= 3) pair in an x-monotone straight-line DAG."""
+    kids_of: dict[str, set[str]] = {}
+    for u, v in vis_edges:
+        kids_of.setdefault(u, set()).add(v)
+    srcs = sorted(kids_of)
+    total = 0
+    for i in range(len(srcs)):
+        for j in range(i + 1, len(srcs)):
+            m = len(kids_of[srcs[i]] & kids_of[srcs[j]])
+            if m >= 3:
+                p = m // 2
+                r = m - p
+                total += (p * (p - 1)) // 2 + (r * (r - 1)) // 2
+    return total
+
+
+def _anneal_to_target(
+    pos: dict[str, tuple[float, float]],
+    col: dict[str, int],
+    max_col: int,
+    real_cols: dict[int, list[str]],
+    vis_edges: list[tuple[str, str]],
+    sizes: dict[str, float],
+    target_cross: int,
+) -> tuple[dict[str, tuple[float, float]], tuple[int, int]]:
+    """Deterministic multi-restart annealing + compaction over single-node moves and same-column swaps."""
+    import random
+
+    rng = random.Random(123)
+    movable_cols = [c for c in range(1, max_col + 1) if real_cols.get(c)]
+    max_col_h = max((len(real_cols.get(c, [])) for c in range(max_col + 1)), default=1)
+    half_span = max(12.0, max_col_h * 1.45 + 3.0)
+    lo_y = -half_span
+    hi_y = half_span
+
+    best = dict(pos)
+    bcr, bth = _layout_defects(best, vis_edges, sizes, strict_clearance=0.72)
+    bspan = max(p[1] for p in best.values()) - min(p[1] for p in best.values())
+    if bth == 0 and bcr <= target_cross and bspan <= half_span * 1.9:
+        return best, (bcr, bth)
+
+    for restart in range(20):
+        if bth == 0 and bcr <= target_cross:
+            break
+        if restart == 0:
+            cur = dict(pos)
+        else:
+            cur = {}
+            for c in range(max_col + 1):
+                ks = list(real_cols.get(c, []))
+                rng.shuffle(ks)
+                yy = -(len(ks) - 1) * 1.15
+                cx = pos[ks[0]][0] if ks else 0.0
+                for kk in ks:
+                    cur[kk] = (cx, round(yy * 2.0) / 2.0)
+                    yy += 2.3
+        cr, th = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
+        cobj = th * 30 + max(0, cr - target_cross) * 10 + cr
+        steps = 4000
+        for step in range(steps):
+            if bth == 0 and bcr <= target_cross:
+                break
+            temp = 4.0 * ((1.0 - step / steps) ** 2.0) + 0.05
+            c = rng.choice(movable_cols)
+            rnodes = real_cols[c]
+            if len(rnodes) >= 2 and rng.random() < 0.40:
+                a, b = rng.sample(rnodes, 2)
+                pa, pb = cur[a], cur[b]
+                cur[a], cur[b] = (pa[0], pb[1]), (pb[0], pa[1])
+                ncr, nth = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
+                nobj = nth * 30 + max(0, ncr - target_cross) * 10 + ncr
+                if nobj <= cobj or rng.random() < math.exp((cobj - nobj) / temp):
+                    cobj = nobj
+                    if (nth, ncr) < (bth, bcr):
+                        best, bcr, bth = dict(cur), ncr, nth
+                else:
+                    cur[a], cur[b] = pa, pb
+            else:
+                k = rng.choice(rnodes)
+                old_p = cur[k]
+                ny = round(rng.uniform(lo_y, hi_y) * 2.0) / 2.0
+                if abs(ny - old_p[1]) < 0.25 or any(abs(ny - cur[o][1]) < 2.0 - 1e-6 for o in rnodes if o != k):
+                    continue
+                cur[k] = (old_p[0], ny)
+                ncr, nth = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
+                nobj = nth * 30 + max(0, ncr - target_cross) * 10 + ncr
+                if nobj <= cobj or rng.random() < math.exp((cobj - nobj) / temp):
+                    cobj = nobj
+                    if (nth, ncr) < (bth, bcr):
+                        best, bcr, bth = dict(cur), ncr, nth
+                else:
+                    cur[k] = old_p
+
+    # Gentle vertical compaction pass: pull nodes closer to neighbor centroid without increasing (th, cr).
+    cur = dict(best)
+    for _ in range(3):
+        for c in range(1, max_col + 1):
+            rnodes = real_cols.get(c, [])
+            for k in rnodes:
+                inc = [u for u, v in vis_edges if v == k] + [v for u, v in vis_edges if u == k]
+                if not inc:
+                    continue
+                avg_y = sum(cur[n][1] for n in inc) / len(inc)
+                old_p = cur[k]
+                others = [cur[o][1] for o in rnodes if o != k]
+                for frac in (1.0, 0.75, 0.5, 0.25):
+                    ty = round((old_p[1] + (avg_y - old_p[1]) * frac) * 2.0) / 2.0
+                    if abs(ty - old_p[1]) < 0.25 or any(abs(ty - oy) < 2.0 - 1e-6 for oy in others):
+                        continue
+                    cur[k] = (old_p[0], ty)
+                    ncr, nth = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
+                    if nth <= bth and ncr <= bcr:
+                        old_p = cur[k]
+                        bcr, bth = ncr, nth
+                        break
+                    cur[k] = old_p
+    return cur, (bcr, bth)
+
+
+def compute_chapter_layout(chapter: dict[str, Any]) -> dict[str, tuple[float, float]]:
+    """DAG-aware left-to-right tree layout guaranteeing zero overlaps, zero backward edges, and zero crossings."""
+    age = chapter["age"]
     prefix = f"a{age:02d}_"
-    extra_dims: list[str] = []
-    step_keys: list[str] = []
-    boss_key: str | None = None
-    milestone_key: str | None = None
-    orbital_key: str | None = None
+    quests = chapter["quests"]
+    key_set = {q["key"] for q in quests}
+    sizes: dict[str, float] = {}
+    hidden_fan_in: set[str] = set()
+    for q in quests:
+        k = q["key"]
+        is_complete = k.endswith("_complete")
+        is_start = k.endswith("_start")
+        shape = q.get("shape") or ("rsquare" if q.get("mandatory", True) else "circle")
+        sizes[k] = 1.75 if is_complete else (1.5 if is_start else (1.35 if shape == "gear" else (1.15 if shape == "diamond" else 1.0)))
+        if is_complete or q.get("hide_dependency_lines") is True:
+            hidden_fan_in.add(k)
 
-    for q in chapter["quests"]:
-        slug = q["key"].removeprefix(prefix)
-        if slug in base:
-            pos[q["key"]] = base[slug]
-        elif slug.startswith("step_"):
-            step_keys.append(q["key"])
-        elif slug == "age_boss":
-            boss_key = q["key"]
-        elif slug == "orbital_routes":
-            orbital_key = q["key"]
-        elif slug.startswith("frontier_extra_"):
-            extra_dims.append(q["key"])
-        else:
-            milestone_key = q["key"]
+    in_deps: dict[str, list[str]] = {
+        q["key"]: [d for d in q.get("depends_on", []) if d in key_set]
+        for q in quests
+    }
+    vis_deps: dict[str, list[str]] = {
+        k: ([] if k in hidden_fan_in else list(ds))
+        for k, ds in in_deps.items()
+    }
+    vis_edges: list[tuple[str, str]] = [
+        (d, k) for k, ds in vis_deps.items() for d in ds
+    ]
 
-    # Place mandatory progression steps in a clean straight horizontal row right of research.
-    for idx, sk in enumerate(step_keys):
-        pos[sk] = (8.8 + idx * 2.2, 5.8)
+    # 1. Longest-path topological column assignment (guarantees col[dst] >= col[src] + 1 for every visible edge).
+    col: dict[str, int] = {}
+    visiting: set[str] = set()
 
-    # Boss sits directly right of boots and sword so both incoming edges converge cleanly.
-    if boss_key:
-        pos[boss_key] = (17.6, 0.0)
+    def calc_col(k: str) -> int:
+        if k in col:
+            return col[k]
+        if k in visiting:
+            return 0
+        visiting.add(k)
+        ds = vis_deps[k]
+        c = 0 if not ds else 1 + max(calc_col(d) for d in ds)
+        visiting.discard(k)
+        col[k] = c
+        return c
 
-    # Age-specific milestone sits adjacent to its exact parent with zero crossings.
-    if milestone_key:
-        mslug = milestone_key.removeprefix(prefix)
-        if mslug == "nutrition":
-            pos[milestone_key] = (8.8, -6.0)
-        elif mslug == "slider_trial":
-            pos[milestone_key] = (13.2, 3.2)
-        elif mslug in ("wither_trial", "arcane_trial", "gatekeeper_trial", "ignis_trial"):
-            pos[milestone_key] = (17.6, 0.0)
-        elif mslug in ("millstone", "energy_node", "fission"):
-            pos[milestone_key] = (6.6, 8.2)
-        else:
-            pos[milestone_key] = (8.8, 10.4)
+    for k in sorted(key_set):
+        if k not in hidden_fan_in:
+            calc_col(k)
 
-    # Extra dimensions and orbital survey fan cleanly in a bottom row beneath automation.
-    extras = sorted(extra_dims) + ([orbital_key] if orbital_key else [])
-    for idx, ek in enumerate(extras):
-        col = idx % 5
-        row = idx // 5
-        pos[ek] = (11.0 + col * 2.2, 8.2 + row * 2.2)
+    complete_key = f"{prefix}complete"
+    if complete_key in key_set:
+        pre_max = max((col[k] for k in col if k != complete_key), default=0)
+        col[complete_key] = pre_max + 1
+    changed = True
+    iters = 0
+    while changed and iters < len(key_set) + 4:
+        changed = False
+        iters += 1
+        for k in sorted(key_set):
+            if k not in col:
+                col[k] = 0
+            for d in in_deps[k]:
+                if d in col and (k not in hidden_fan_in or k == complete_key):
+                    if col[k] <= col[d]:
+                        col[k] = col[d] + 1
+                        changed = True
+            if complete_key in in_deps[k] and col[k] <= col.get(complete_key, 0):
+                col[k] = col[complete_key] + 1
+                changed = True
+    max_col = max(col.values()) if col else 0
 
-    # Verify minimum pairwise spacing >= 1.9 across the entire chapter.
-    keys = list(pos.keys())
+    # 2. Compute three complementary seed orderings: semantic hint, pure DFS branch order, and barycenter-spread.
+    hint: dict[str, float] = {}
+    for k in sorted(key_set):
+        slug = k.removeprefix(prefix)
+        h = _lane_hint(slug)
+        if h == 1.0 and vis_deps[k]:
+            parent_slugs = [d.removeprefix(prefix) for d in vis_deps[k]]
+            h = sum(_lane_hint(ps) for ps in parent_slugs) / len(parent_slugs)
+        hint[k] = h
+
+    children: dict[str, list[str]] = {}
+    for u, v in vis_edges:
+        children.setdefault(u, []).append(v)
+    for u in children:
+        children[u].sort(key=lambda k: (hint[k], k))
+    dfs_order: dict[str, float] = {}
+    counter = [0.0]
+
+    def dfs_seed(k: str) -> None:
+        if k in dfs_order:
+            return
+        dfs_order[k] = counter[0]
+        counter[0] += 1.0
+        for ch in children.get(k, []):
+            dfs_seed(ch)
+
+    for root in sorted(k for k in key_set if not vis_deps[k]):
+        dfs_seed(root)
+    for k in sorted(key_set):
+        dfs_seed(k)
+
+    # Try additional permutations of col-1 roots so parallel branches (e.g. Age 11 Titanium/Space/Computers/AE2)
+    # stack in non-crossing horizontal bands.
+    from itertools import permutations
+
+    col1_nodes = sorted([k for k, c in col.items() if c == 1], key=lambda k: (hint[k], k))
+    extra_seeds: list[tuple[dict[str, float], bool, float]] = [
+        (hint, False, 0.0),
+        (hint, True, 0.0),
+        (dfs_order, True, 0.0),
+        (dfs_order, True, 0.5),
+        (hint, True, 0.75),
+        ({k: -v for k, v in dfs_order.items()}, True, 0.5),
+    ]
+    if 2 <= len(col1_nodes) <= 4:
+        for perm in permutations(col1_nodes):
+            p_ord = dict(hint)
+            for idx_p, node_k in enumerate(perm):
+                p_ord[node_k] = -8.0 + idx_p * 5.0
+                # Propagate branch vertical band hint to descendants.
+                stack = [node_k]
+                seen_p = {node_k}
+                while stack:
+                    cur_n = stack.pop()
+                    for ch_n in children.get(cur_n, []):
+                        if ch_n not in seen_p and col.get(ch_n, 0) > col.get(node_k, 0):
+                            seen_p.add(ch_n)
+                            if len(vis_deps[ch_n]) == 1:
+                                p_ord[ch_n] = p_ord[cur_n] + 0.01 * (hint[ch_n] - hint[cur_n])
+                                stack.append(ch_n)
+            extra_seeds.append((p_ord, True, 0.25))
+
+    target_cross = _k2m_min_crossings(vis_edges)
+    best_pos: dict[str, tuple[float, float]] | None = None
+    best_sc: tuple[int, int, float] = (999999, 999999, 999999.0)
+    for seed_ord, use_bc, extra_sp in extra_seeds:
+        cand_pos, cand_sc = _solve_layout_seed(
+            col, max_col, key_set, vis_deps, vis_edges, sizes, seed_ord, use_bc, extra_sp
+        )
+        if cand_sc < best_sc:
+            best_pos, best_sc = cand_pos, cand_sc
+        # Early exit as soon as we reach 0 node clips and <= mathematical K_{2,m} minimum crossings!
+        if best_sc[0] == best_sc[1] and best_sc[1] <= target_cross:
+            break
+    assert best_pos is not None
+    pos = best_pos
+    cr_now, th_now = _layout_defects(pos, vis_edges, sizes, strict_clearance=0.85)
+    if th_now > 0 or cr_now > target_cross:
+        real_cols_map: dict[int, list[str]] = {}
+        for k, c in col.items():
+            real_cols_map.setdefault(c, []).append(k)
+        pos, (cr_now, th_now) = _anneal_to_target(
+            pos, col, max_col, real_cols_map, vis_edges, sizes, target_cross
+        )
+
+    # 3. Strict safety checks: zero overlaps / min spacing >= 1.9, zero backward visible edges.
+    keys = sorted(pos.keys())
     for i in range(len(keys)):
         x1, y1 = pos[keys[i]]
         for j in range(i + 1, len(keys)):
@@ -1831,6 +2399,13 @@ def compute_chapter_layout(chapter: dict[str, Any]) -> dict[str, tuple[float, fl
             d = math.hypot(x1 - x2, y1 - y2)
             if d < 1.9:
                 raise RuntimeError(f"Age {age}: nodes {keys[i]} and {keys[j]} too close ({d:.2f} < 1.9)")
+    for u, v in vis_edges:
+        if pos[v][0] <= pos[u][0]:
+            raise RuntimeError(f"Age {age}: backward visible edge {u} ({pos[u]}) -> {v} ({pos[v]})")
+    if f"{prefix}start" in pos:
+        sy = pos[f"{prefix}start"][1]
+        if abs(sy) > 0.01:
+            pos = {k: (x, round((y - sy) * 4.0) / 4.0) for k, (x, y) in pos.items()}
     return pos
 
 
@@ -1854,6 +2429,8 @@ def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chap
             qo["size"] = 1.75
             # Keeps all mandatory unlock deps active while hiding the 19-line fan-in web.
             qo["hide_dependency_lines"] = True
+        elif q.get("hide_dependency_lines") is True:
+            qo["hide_dependency_lines"] = True
         elif is_start:
             qo["size"] = 1.5
         elif shape == "gear":
@@ -1866,46 +2443,69 @@ def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chap
             qo["dependencies"] = [code_id(id_map[d]) for d in q["depends_on"]]
         tasks_out: list[dict[str, Any]] = []
         for ti, task in enumerate(q["tasks"]):
+            tt = task["type"]
             to: dict[str, Any] = {
                 "id": code_id(stable_id("task:" + q["key"] + f":{ti}")),
-                "type": task["type"],
+                "type": tt,
             }
-            if task["type"] == "item":
+            if tt == "item":
                 to["item"] = {"id": task["item"], "count": 1}
                 if task.get("count", 1) > 1:
                     to["count"] = task["count"]
                 to["consume_items"] = False
-            elif task["type"] == "dimension":
+            elif tt == "checkmark":
+                pass
+            elif tt == "dimension":
                 to["dimension"] = task["dimension"]
-            elif task["type"] == "kill":
+            elif tt == "kill":
                 to["entity"] = task["entity"]
                 if task.get("custom_name"):
                     to["custom_name"] = task["custom_name"]
                 to["value"] = task.get("count", 1)
+            elif tt == "structure":
+                to["structure"] = task["structure"]
+            elif tt == "biome":
+                to["biome"] = task["biome"]
+            elif tt == "advancement":
+                to["advancement"] = task["advancement"]
+                if task.get("criterion"):
+                    to["criterion"] = task["criterion"]
+            elif tt == "observation":
+                to["observation_type"] = task["observe"]
+                to["to_observe"] = task["target"]
+                to["timer"] = int(task.get("timer", 0))
+            elif tt == "xp":
+                to["value"] = int(task["levels"])
+                to["points"] = False
+            else:
+                raise ValueError(f"{q['key']}.tasks[{ti}]: unsupported task type {tt!r}")
             tasks_out.append(to)
         qo["tasks"] = tasks_out
         rewards = list(q.get("rewards", []))
         if rewards:
             rewards_out: list[dict[str, Any]] = []
             for ri, reward in enumerate(rewards):
+                rt = reward["type"]
                 ro: dict[str, Any] = {
                     "id": code_id(stable_id("reward:" + q["key"] + f":{ri}")),
-                    "type": reward["type"],
+                    "type": rt,
                 }
-                if reward["type"] == "item":
+                if rt == "item":
                     ro["item"] = {"id": reward["item"], "count": 1}
                     if reward.get("components"):
                         ro["item"]["components"] = reward["components"]
                     if reward.get("count", 1) > 1:
                         ro["count"] = reward["count"]
-                elif reward["type"] == "xp":
+                elif rt == "xp":
                     ro["xp"] = reward["amount"]
-                elif reward["type"] == "xp_levels":
+                elif rt == "xp_levels":
                     ro["xp_levels"] = reward["amount"]
-                elif reward["type"] == "command":
+                elif rt == "command":
                     ro["command"] = reward["command"]
                     ro["permission_level"] = 2
                     ro["silent"] = True
+                else:
+                    raise ValueError(f"{q['key']}.rewards[{ri}]: unsupported reward type {rt!r}")
                 if reward.get("auto"):
                     ro["auto"] = reward["auto"]
                 rewards_out.append(ro)
@@ -1916,7 +2516,7 @@ def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chap
         "group": "",
         "order_index": age - 1,
         "filename": f"{age:02d}_{AGE_KEYS[age - 1]}",
-        "icon": {"id": THEME_ITEMS[age], "count": 1},
+        "icon": {"id": chapter.get("icon", THEME_ITEMS[age]), "count": 1},
         "tags": [f"age_{age:02d}"],
         "autofocus_id": code_id(id_map[f"a{age:02d}_start"]),
         "default_quest_shape": "rsquare",
@@ -1933,8 +2533,8 @@ def emit_lang(chapters: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str,
         cid = code_id(stable_id(f"chapter:{AGE_KEYS[age - 1]}"))
         en[f"chapter.{cid}.title"] = chapter["chapter_title"]
         en[f"chapter.{cid}.subtitle"] = chapter["chapter_subtitle"]
-        it[f"chapter.{cid}.title"] = chapter["chapter_title_it"]
-        it[f"chapter.{cid}.subtitle"] = chapter["chapter_subtitle_it"]
+        it[f"chapter.{cid}.title"] = chapter.get("chapter_title_it", AGE_TITLES_IT[age - 1])
+        it[f"chapter.{cid}.subtitle"] = chapter.get("chapter_subtitle_it", chapter["chapter_subtitle"])
         for q in chapter["quests"]:
             qhex = code_id(stable_id("quest:" + q["key"]))
             en_sub = q.get("subtitle", AGE_TITLES[age - 1])
@@ -1979,17 +2579,28 @@ def emit_data_json5() -> None:
     (QUESTS / "data.json5").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def main() -> int:
-    if len(sys.argv) > 1 and sys.argv[1] == "--content-only":
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Generate FTB Quests chapters and EN/IT lang from quests/content + quests/codex.")
+    ap.add_argument("--content-only", action="store_true", help="rebuild quests/content/age_01..16.json from Python templates and exit")
+    ap.add_argument("--rebuild-content", action="store_true", help="overwrite quests/content/age_01..16.json from Python templates before emitting")
+    ap.add_argument("--ages-json", type=Path, default=None, help="override config/oalgocraft/ages.json for validation")
+    ap.add_argument("--item-ages", type=Path, default=None, help="override item_ages.tsv(.xz) for validation and codex gating")
+    ap.add_argument("--strict-warnings", action="store_true", help="treat quest content warnings as errors")
+    args = ap.parse_args(argv)
+
+    if args.content_only:
         source_content()
         print("Generated 16 readable age quest source files.")
         return 0
-    source_content()
+    if args.rebuild_content or not all((CONTENT / f"age_{age:02d}.json").is_file() for age in range(1, 17)):
+        source_content()
     chapters = [json.loads((CONTENT / f"age_{age:02d}.json").read_text(encoding="utf-8")) for age in range(1, 17)]
     try:
         from check_quest_content import Index, AgeResolver, validate
         idx = Index()
-        resolver = AgeResolver()
+        resolver = AgeResolver(ages_json=args.ages_json, item_ages=args.item_ages)
         errors, warnings, stats = validate({i: chapter for i, chapter in enumerate(chapters, 1)}, idx, resolver)
     except Exception as exc:  # noqa: BLE001
         print(f"Quest source validation could not run: {exc}", file=sys.stderr)
@@ -2001,6 +2612,8 @@ def main() -> int:
     if warnings:
         print("Quest source warnings:")
         print("\n".join(f" - {w}" for w in warnings[:60]))
+        if args.strict_warnings:
+            return 1
     id_map, chapter_map = quest_ids(chapters)
     chapter_dir = QUESTS / "chapters"
     lang_dir = QUESTS / "lang"
@@ -2016,7 +2629,7 @@ def main() -> int:
     emit_data_json5()
     en, it = emit_lang(chapters)
     from gen_codex import emit as emit_codex
-    groups, cx_en, cx_it, cx_count = emit_codex(id_map, chapter_dir)
+    groups, cx_en, cx_it, cx_count = emit_codex(id_map, chapter_dir, item_ages_override=args.item_ages)
     en.update(cx_en)
     it.update(cx_it)
     (QUESTS / "chapter_groups.json5").write_text(

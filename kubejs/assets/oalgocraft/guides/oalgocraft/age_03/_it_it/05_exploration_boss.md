@@ -1,54 +1,56 @@
 ---
 navigation:
-  title: 5. Oceani e Boss
+  title: 5. Esplorazione e Boss
   parent: index.md
   position: 50
-  icon: minecraft:prismarine_crystals
+  icon: minecraft:nautilus_shell
 item_ids:
-  - supplementaries:altimeter
+  - spelunkery:magnetic_compass
   - aquaculture:box
-  - minecraft:prismarine_crystals
+  - minecraft:redstone
   - minecraft:nautilus_shell
-  - minecraft:totem_of_undying
+  - minecraft:cooked_salmon
 ---
 
-# Oceani e Prova del Guardiano Antico
+# Esplorazione e Annegati Costieri
 
-L'Età del Rame sposta la frontiera verso i burroni più profondi e i **Monumenti oceanici** sommersi.
+Con il set di Rame pronto, mappa le caverne profonde con la magnetite e pattuglia fiumi e spiagge per respingere gli **Annegati** costieri.
 
-## Rileva le quote con un altimetro (Facoltativa)
+## Crea una bussola magnetica (Facoltativa)
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="supplementaries:altimeter" scale="1.5" />
+  <ItemImage id="spelunkery:magnetic_compass" scale="1.5" />
   <Column>
-    **Requisito:** 1x <ItemLink id="supplementaries:altimeter" /><br />
+    **Requisito:** 1x <ItemLink id="spelunkery:magnetic_compass" /><br />
     **Ricompense:** 2x <ItemLink id="aquaculture:box" /> + 80 XP
   </Column>
 </Row>
 
-In questo modpack, l'**Altimetro** si realizza con **4 lingotti di rame** e **1 <ItemLink id="minecraft:redstone" />**.
+Subito dopo **Estrai rame grezzo**, circonda **1 <ItemLink id="minecraft:redstone" />** con le **4 unità di <ItemLink id="spelunkery:raw_magnetite" />** ricevute in premio — **senza ferro né argento**! Indica il nord magnetico e i magnetiti vicini mentre tracci i percorsi in grotta.
 
-> **Dove trovare redstone nell'Età 3:** poiché il piccone di rame è di grado **1** (il grado ferro arriva nell'Età 4 con il bronzo), non puoi ancora scavare il minerale di redstone. Ottienila da **streghe**, **chierici** o **bauli di dungeon e templi**!
+<RecipeFor id="spelunkery:magnetic_compass" />
 
-Usa l'altimetro per controllare la profondità esatta nelle spedizioni in grotta, poi apri le 2 casse <ItemLink id="aquaculture:box" /> ricevute in premio.
+> **Dove trovare pietrarossa nell'Età 3:** poiché il piccone di rame è di grado **1** (il grado ferro arriva nell'Età 4 con il bronzo), non puoi ancora scavare il minerale di pietrarossa. Ottienila da **streghe**, **scambi coi chierici** o **bauli di bottino** prima di poterla estrarre!
 
-## Sconfiggi un Guardiano antico
+Apri poi le 2 casse <ItemLink id="aquaculture:box" /> ricevute in ricompensa per bottino di pesca bonus.
+
+## Scaccia gli Annegati Costieri
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:prismarine_crystals" scale="1.5" />
+  <ItemImage id="minecraft:nautilus_shell" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi 1x **Guardiano antico**<br />
+    **Obiettivo:** sconfiggi 5x **Annegati**<br />
     **Ricompense:** 2x <ItemLink id="minecraft:nautilus_shell" /> + 3 livelli XP
   </Column>
 </Row>
 
-Segui la costa in barca (o controlla la minimappa) per individuare un **Oceano profondo** e cerca il bagliore azzurro del **Monumento oceanico**. Ogni monumento ospita **3 Guardiani antichi**: ne basta uno per chiudere la missione!
+Dopo aver forgiato **Spada di Rame** e **Stivali di Rame**, pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere **5 Annegati**.
 
-### Tattiche Pratiche Sott'acqua
+### Tattiche Pratiche sulla Costa
 
-- **Bolle d'aria portatili:** porta delle **porte di legno** da piazzare lungo le pareti per creare sacche d'aria istantanee, e un paio di <ItemLink id="ceramics:milk_clay_bucket" /> per rimuovere l'Affaticamento da scavo quando serve.
-- **Spezza il raggio laser:** quando il Guardiano carica il raggio brillante, nasconditi subito dietro una colonna di prismarino per interrompere la linea visiva.
-- **Sicurezza extra:** tieni nella mano secondaria il <ItemLink id="minecraft:totem_of_undying" /> dell'Evocatore insieme a scorte di <ItemLink id="minecraft:cooked_salmon" /> e <ItemLink id="minecraft:bread" />.
-- **Accesso rapido:** entra dalla cupola superiore o dall'arco frontale per isolare subito il primo Guardiano senza farti circondare da quelli più piccoli.
+- **Tieni la riva:** combatti da terra o in acque basse per schivare i tridenti lanciati ed evitare di annegare.
+- **Gestisci la distanza:** usa la <ItemLink id="oalgocraft:copper_sword" /> per colpi rapidi, oppure passa alla <ItemLink id="oalgocraft:copper_spear" /> facoltativa per colpire gli Annegati prima che si avvicinino.
+- **Scorte pronte:** indossa l'armatura completa di **Rame** e porta <ItemLink id="minecraft:cooked_salmon" /> e pane per riprenderti tra uno scontro e l'altro.
+- **Utility utile:** un <ItemLink id="ceramics:milk_clay_bucket" /> rimuove eventuali effetti negativi ben prima dello sblocco dei secchi di ferro nell'Età 5.
 
 **Avanti:** [6. Reliquia e Passaggio all'Età del Bronzo](06_advancement.md)

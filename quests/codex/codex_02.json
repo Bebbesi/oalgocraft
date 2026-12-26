@@ -339,44 +339,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_fruitsdelight_chorus_jello",
-     "age": 2,
-     "ns": "fruitsdelight",
-     "item": "fruitsdelight:chorus_jello",
-     "title": "Craft: Chorus Jello",
-     "title_it": "Crea: Chorus Jello",
-     "description": [
-      "Make Chorus Jello (crafting).",
-      "From: Bowl"
-     ],
-     "description_it": [
-      "Crea Chorus Jello (fabbricazione).",
-      "Ingredienti: Ciotola"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:bowl"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "fruitsdelight:chorus_jello",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_bowl"
-     ],
-     "icon": "fruitsdelight:chorus_jello"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_fruitsdelight_cranberry",
      "age": 2,
      "ns": "fruitsdelight",
@@ -498,17 +460,15 @@
      "title": "Craft: Fig",
      "title_it": "Crea: Fig",
      "description": [
-      "Make Fig (crafting).",
-      "From: Fig Crate"
+      "Obtain Fig for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Fig (fabbricazione).",
-      "Ingredienti: Fig Crate"
+      "Ottieni Fig per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "fruitsdelight:fig_crate"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -612,17 +572,15 @@
      "title": "Craft: Hamimelon",
      "title_it": "Crea: Hamimelon",
      "description": [
-      "Make Hamimelon (crafting).",
-      "From: Hamimelon Slice"
+      "Obtain Hamimelon for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Hamimelon (fabbricazione).",
-      "Ingredienti: Hamimelon Slice"
+      "Ottieni Hamimelon per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "fruitsdelight:hamimelon_slice"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -1707,44 +1665,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_fruitsdelight_chorus_jam",
-     "age": 2,
-     "ns": "fruitsdelight",
-     "item": "fruitsdelight:chorus_jam",
-     "title": "Craft: Chorus Jam",
-     "title_it": "Crea: Chorus Jam",
-     "description": [
-      "Make Chorus Jam (cooking).",
-      "From: Glass Bottle"
-     ],
-     "description_it": [
-      "Crea Chorus Jam (cottura).",
-      "Ingredienti: Ampolla"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:glass_bottle"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "fruitsdelight:chorus_jam",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_glass_bottle"
-     ],
-     "icon": "fruitsdelight:chorus_jam"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_fruitsdelight_cranberry_jam",
      "age": 2,
      "ns": "fruitsdelight",
@@ -2663,7 +2583,7 @@
    "slug": "w_quark_0",
    "title": "Workshop: Quark",
    "title_it": "Officina: Quark",
-   "icon": "quark:rusty_iron_plate",
+   "icon": "minecraft:furnace",
    "quests": [
     {
      "kind": "entry",
@@ -2688,7 +2608,7 @@
      "depends_on": [
       "a02_start"
      ],
-     "icon": "quark:rusty_iron_plate",
+     "icon": "minecraft:furnace",
      "depth": -1
     },
     {
@@ -2929,11 +2849,11 @@
      "title": "Craft: Jasper Bricks",
      "title_it": "Crea: Mattoni di diaspro levigato",
      "description": [
-      "Make Jasper Bricks (stonecutting).",
+      "Make Jasper Bricks (crafting, or stonecutter in Age 5).",
       "From: Jasper"
      ],
      "description_it": [
-      "Crea Mattoni di diaspro levigato (tagliapietre).",
+      "Crea Mattoni di diaspro levigato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Diaspro"
      ],
      "depth": 1,
@@ -2967,11 +2887,11 @@
      "title": "Craft: Limestone Bricks (Quark)",
      "title_it": "Crea: Mattoni di calcere levigato (Quark)",
      "description": [
-      "Make Limestone Bricks (stonecutting).",
+      "Make Limestone Bricks (crafting, or stonecutter in Age 5).",
       "From: Limestone"
      ],
      "description_it": [
-      "Crea Mattoni di calcere levigato (tagliapietre).",
+      "Crea Mattoni di calcere levigato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Calcare"
      ],
      "depth": 1,
@@ -3005,11 +2925,11 @@
      "title": "Craft: Permafrost Bricks (Quark)",
      "title_it": "Crea: Mattoni di permafrost (Quark)",
      "description": [
-      "Make Permafrost Bricks (stonecutting).",
+      "Make Permafrost Bricks (crafting, or stonecutter in Age 5).",
       "From: Permafrost"
      ],
      "description_it": [
-      "Crea Mattoni di permafrost (tagliapietre).",
+      "Crea Mattoni di permafrost (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Permafrost"
      ],
      "depth": 1,
@@ -3043,11 +2963,11 @@
      "title": "Craft: Polished Jasper",
      "title_it": "Crea: Diaspro levigato",
      "description": [
-      "Make Polished Jasper (stonecutting).",
+      "Make Polished Jasper (crafting, or stonecutter in Age 5).",
       "From: Jasper"
      ],
      "description_it": [
-      "Crea Diaspro levigato (tagliapietre).",
+      "Crea Diaspro levigato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Diaspro"
      ],
      "depth": 1,
@@ -3081,11 +3001,11 @@
      "title": "Craft: Polished Limestone (Quark)",
      "title_it": "Crea: Calcare levigato (Quark)",
      "description": [
-      "Make Polished Limestone (stonecutting).",
+      "Make Polished Limestone (crafting, or stonecutter in Age 5).",
       "From: Limestone"
      ],
      "description_it": [
-      "Crea Calcare levigato (tagliapietre).",
+      "Crea Calcare levigato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Calcare"
      ],
      "depth": 1,
@@ -3119,11 +3039,11 @@
      "title": "Craft: Polished Myalite",
      "title_it": "Crea: Mialite levigata",
      "description": [
-      "Make Polished Myalite (stonecutting).",
+      "Make Polished Myalite (crafting, or stonecutter in Age 5).",
       "From: Myalite"
      ],
      "description_it": [
-      "Crea Mialite levigata (tagliapietre).",
+      "Crea Mialite levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mialite"
      ],
      "depth": 1,
@@ -3157,11 +3077,11 @@
      "title": "Craft: Polished Shale",
      "title_it": "Crea: Shale levigata",
      "description": [
-      "Make Polished Shale (stonecutting).",
+      "Make Polished Shale (crafting, or stonecutter in Age 5).",
       "From: Shale"
      ],
      "description_it": [
-      "Crea Shale levigata (tagliapietre).",
+      "Crea Shale levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Shale"
      ],
      "depth": 1,
@@ -3195,11 +3115,11 @@
      "title": "Craft: Shale Bricks",
      "title_it": "Crea: Mattoni di shale levigata",
      "description": [
-      "Make Shale Bricks (stonecutting).",
+      "Make Shale Bricks (crafting, or stonecutter in Age 5).",
       "From: Shale"
      ],
      "description_it": [
-      "Crea Mattoni di shale levigata (tagliapietre).",
+      "Crea Mattoni di shale levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Shale"
      ],
      "depth": 1,
@@ -3309,11 +3229,11 @@
      "title": "Craft: Andesite Bricks",
      "title_it": "Crea: Mattoni di andesite levigata",
      "description": [
-      "Make Andesite Bricks (stonecutting).",
+      "Make Andesite Bricks (crafting, or stonecutter in Age 5).",
       "From: Polished Andesite"
      ],
      "description_it": [
-      "Crea Mattoni di andesite levigata (tagliapietre).",
+      "Crea Mattoni di andesite levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Andesite levigata"
      ],
      "depth": 2,
@@ -3417,44 +3337,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_quark_blackstone_furnace",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:blackstone_furnace",
-     "title": "Craft: Blackstone Furnace",
-     "title_it": "Crea: Fornace di pietranera",
-     "description": [
-      "Make Blackstone Furnace (crafting).",
-      "From: Blackstone"
-     ],
-     "description_it": [
-      "Crea Fornace di pietranera (fabbricazione).",
-      "Ingredienti: Pietranera"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:blackstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:blackstone_furnace",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_blackstone"
-     ],
-     "icon": "quark:blackstone_furnace"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_quark_blossom_planks",
      "age": 2,
      "ns": "quark",
@@ -3500,11 +3382,11 @@
      "title": "Craft: Diorite Bricks",
      "title_it": "Crea: Mattoni di diorite levigata",
      "description": [
-      "Make Diorite Bricks (stonecutting).",
+      "Make Diorite Bricks (crafting, or stonecutter in Age 5).",
       "From: Polished Diorite"
      ],
      "description_it": [
-      "Crea Mattoni di diorite levigata (tagliapietre).",
+      "Crea Mattoni di diorite levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Diorite levigata"
      ],
      "depth": 2,
@@ -3538,11 +3420,11 @@
      "title": "Craft: Myalite Bricks",
      "title_it": "Crea: Mattoni di mialite levigata",
      "description": [
-      "Make Myalite Bricks (stonecutting).",
+      "Make Myalite Bricks (crafting, or stonecutter in Age 5).",
       "From: Polished Myalite"
      ],
      "description_it": [
-      "Crea Mattoni di mialite levigata (tagliapietre).",
+      "Crea Mattoni di mialite levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mialite levigata"
      ],
      "depth": 2,
@@ -4109,11 +3991,11 @@
      "title": "Craft: Granite Bricks",
      "title_it": "Crea: Mattoni di granito levigato",
      "description": [
-      "Make Granite Bricks (stonecutting).",
+      "Make Granite Bricks (crafting, or stonecutter in Age 5).",
       "From: Granite"
      ],
      "description_it": [
-      "Crea Mattoni di granito levigato (tagliapietre).",
+      "Crea Mattoni di granito levigato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Granito"
      ],
      "depth": 3,
@@ -4185,11 +4067,11 @@
      "title": "Craft: Mossy Cobblestone Bricks",
      "title_it": "Crea: Mattoni di pietrisco muschiosi",
      "description": [
-      "Make Mossy Cobblestone Bricks (stonecutting).",
+      "Make Mossy Cobblestone Bricks (crafting, or stonecutter in Age 5).",
       "From: Mossy Cobblestone"
      ],
      "description_it": [
-      "Crea Mattoni di pietrisco muschiosi (tagliapietre).",
+      "Crea Mattoni di pietrisco muschiosi (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Pietrisco muschioso"
      ],
      "depth": 3,
@@ -4254,82 +4136,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_quark_raw_iron_bricks",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:raw_iron_bricks",
-     "title": "Craft: Raw Iron Bricks",
-     "title_it": "Crea: Mattoni di ferro grezzo",
-     "description": [
-      "Make Raw Iron Bricks (crafting).",
-      "From: Block of Raw Iron"
-     ],
-     "description_it": [
-      "Crea Mattoni di ferro grezzo (fabbricazione).",
-      "Ingredienti: Blocco di ferro grezzo"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:raw_iron_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:raw_iron_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_quark_0_entry"
-     ],
-     "icon": "quark:raw_iron_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_soul_sandstone",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:soul_sandstone",
-     "title": "Craft: Soul Sandstone",
-     "title_it": "Crea: Arenaria delle anime",
-     "description": [
-      "Make Soul Sandstone (crafting).",
-      "From: Soul Sand"
-     ],
-     "description_it": [
-      "Crea Arenaria delle anime (fabbricazione).",
-      "Ingredienti: Sabbia delle anime"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:soul_sand"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:soul_sandstone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_soul_sand"
-     ],
-     "icon": "quark:soul_sandstone"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_quark_waxed_red_corundum",
      "age": 2,
      "ns": "quark",
@@ -4369,45 +4175,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_quark_blue_nether_bricks",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:blue_nether_bricks",
-     "title": "Craft: Blue Nether Bricks",
-     "title_it": "Crea: Mattoni del Nether blu",
-     "description": [
-      "Make Blue Nether Bricks (crafting).",
-      "From: Nether Bricks, Warped Wart Block"
-     ],
-     "description_it": [
-      "Crea Mattoni del Nether blu (fabbricazione).",
-      "Ingredienti: Mattoni del Nether, Blocco di verruche distorte"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:nether_bricks",
-      "minecraft:warped_wart_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:blue_nether_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_nether_bricks"
-     ],
-     "icon": "quark:blue_nether_bricks"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_quark_cobblestone_bricks",
      "age": 2,
      "ns": "quark",
@@ -4415,11 +4182,11 @@
      "title": "Craft: Cobblestone Bricks (Quark)",
      "title_it": "Crea: Mattoni di pietrisco (Quark)",
      "description": [
-      "Make Cobblestone Bricks (stonecutting).",
+      "Make Cobblestone Bricks (crafting, or stonecutter in Age 5).",
       "From: Cobblestone"
      ],
      "description_it": [
-      "Crea Mattoni di pietrisco (tagliapietre).",
+      "Crea Mattoni di pietrisco (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Pietrisco"
      ],
      "depth": 4,
@@ -4443,44 +4210,6 @@
       "cx_a02_w_quark_0_entry"
      ],
      "icon": "quark:cobblestone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_cut_soul_sandstone",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:cut_soul_sandstone",
-     "title": "Craft: Cut Soul Sandstone",
-     "title_it": "Crea: Arenaria delle anime incisa",
-     "description": [
-      "Make Cut Soul Sandstone (stonecutting).",
-      "From: Soul Sandstone"
-     ],
-     "description_it": [
-      "Crea Arenaria delle anime incisa (tagliapietre).",
-      "Ingredienti: Arenaria delle anime"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "quark:soul_sandstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:cut_soul_sandstone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_quark_soul_sandstone"
-     ],
-     "icon": "quark:cut_soul_sandstone"
     },
     {
      "kind": "workshop",
@@ -4529,11 +4258,11 @@
      "title": "Craft: Dripstone Bricks",
      "title_it": "Crea: Mattoni di speleotema levigato",
      "description": [
-      "Make Dripstone Bricks (stonecutting).",
+      "Make Dripstone Bricks (crafting, or stonecutter in Age 5).",
       "From: Polished Dripstone"
      ],
      "description_it": [
-      "Crea Mattoni di speleotema levigato (tagliapietre).",
+      "Crea Mattoni di speleotema levigato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Speleotema levigato"
      ],
      "depth": 4,
@@ -4605,11 +4334,11 @@
      "title": "Craft: Polished Calcite",
      "title_it": "Crea: Calcite levigata",
      "description": [
-      "Make Polished Calcite (stonecutting).",
+      "Make Polished Calcite (crafting, or stonecutter in Age 5).",
       "From: Calcite"
      ],
      "description_it": [
-      "Crea Calcite levigata (tagliapietre).",
+      "Crea Calcite levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Calcite"
      ],
      "depth": 4,
@@ -4681,11 +4410,11 @@
      "title": "Craft: Terracotta Shingles",
      "title_it": "Crea: Scandole di terracotta",
      "description": [
-      "Make Terracotta Shingles (stonecutting).",
+      "Make Terracotta Shingles (crafting, or stonecutter in Age 5).",
       "From: Terracotta"
      ],
      "description_it": [
-      "Crea Scandole di terracotta (tagliapietre).",
+      "Crea Scandole di terracotta (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Terracotta"
      ],
      "depth": 4,
@@ -4709,82 +4438,6 @@
       "cx_w_minecraft_terracotta"
      ],
      "icon": "quark:shingles"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_smooth_soul_sandstone",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:smooth_soul_sandstone",
-     "title": "Craft: Smooth Soul Sandstone",
-     "title_it": "Crea: Arenaria delle anime liscia",
-     "description": [
-      "Make Smooth Soul Sandstone (smelting).",
-      "From: Soul Sandstone"
-     ],
-     "description_it": [
-      "Crea Arenaria delle anime liscia (fusione).",
-      "Ingredienti: Arenaria delle anime"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "quark:soul_sandstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:smooth_soul_sandstone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_quark_soul_sandstone"
-     ],
-     "icon": "quark:smooth_soul_sandstone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_soul_sandstone_bricks",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:soul_sandstone_bricks",
-     "title": "Craft: Soul Sandstone Bricks",
-     "title_it": "Crea: Mattoni di arenaria delle anime",
-     "description": [
-      "Make Soul Sandstone Bricks (stonecutting).",
-      "From: Soul Sandstone"
-     ],
-     "description_it": [
-      "Crea Mattoni di arenaria delle anime (tagliapietre).",
-      "Ingredienti: Arenaria delle anime"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "quark:soul_sandstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:soul_sandstone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_quark_soul_sandstone"
-     ],
-     "icon": "quark:soul_sandstone_bricks"
     },
     {
      "kind": "workshop",
@@ -4827,46 +4480,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_quark_blackstone_bricks",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:blackstone_bricks",
-     "title": "Craft: Blackstone Bricks",
-     "title_it": "Crea: Mattoni di pietranera",
-     "description": [
-      "Make Blackstone Bricks (crafting).",
-      "From: Cobblestone Bricks, Blackstone"
-     ],
-     "description_it": [
-      "Crea Mattoni di pietranera (fabbricazione).",
-      "Ingredienti: Mattoni di pietrisco, Pietranera"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "quark:cobblestone_bricks",
-      "minecraft:blackstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:blackstone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_quark_cobblestone_bricks",
-      "cx_w_minecraft_blackstone"
-     ],
-     "icon": "quark:blackstone_bricks"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_quark_calcite_bricks",
      "age": 2,
      "ns": "quark",
@@ -4874,11 +4487,11 @@
      "title": "Craft: Calcite Bricks",
      "title_it": "Crea: Mattoni di calcite levigata",
      "description": [
-      "Make Calcite Bricks (stonecutting).",
+      "Make Calcite Bricks (crafting, or stonecutter in Age 5).",
       "From: Polished Calcite"
      ],
      "description_it": [
-      "Crea Mattoni di calcite levigata (tagliapietre).",
+      "Crea Mattoni di calcite levigata (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Calcite levigata"
      ],
      "depth": 5,
@@ -4902,85 +4515,6 @@
       "cx_w_quark_polished_calcite"
      ],
      "icon": "quark:calcite_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_netherrack_bricks",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:netherrack_bricks",
-     "title": "Craft: Netherrack Bricks",
-     "title_it": "Crea: Mattoni di netherrack",
-     "description": [
-      "Make Netherrack Bricks (crafting).",
-      "From: Cobblestone Bricks, Netherrack"
-     ],
-     "description_it": [
-      "Crea Mattoni di netherrack (fabbricazione).",
-      "Ingredienti: Mattoni di pietrisco, Netherrack"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "quark:cobblestone_bricks",
-      "minecraft:netherrack"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:netherrack_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_quark_cobblestone_bricks",
-      "cx_w_minecraft_netherrack"
-     ],
-     "icon": "quark:netherrack_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_duskbound_block",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:duskbound_block",
-     "title": "Craft: Duskbound Block",
-     "title_it": "Crea: Blocco di duskbound",
-     "description": [
-      "Make Duskbound Block (crafting).",
-      "From: Purpur Block, Dusky Myalite"
-     ],
-     "description_it": [
-      "Crea Blocco di duskbound (fabbricazione).",
-      "Ingredienti: Blocco di purpura, Mialite fosca"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "minecraft:purpur_block",
-      "quark:dusky_myalite"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:duskbound_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_purpur_block"
-     ],
-     "icon": "quark:duskbound_block"
     },
     {
      "kind": "workshop",
@@ -5030,11 +4564,11 @@
      "title": "Craft: Sandstone Bricks",
      "title_it": "Crea: Mattoni di arenaria",
      "description": [
-      "Make Sandstone Bricks (stonecutting).",
+      "Make Sandstone Bricks (crafting, or stonecutter in Age 5).",
       "From: Sandstone"
      ],
      "description_it": [
-      "Crea Mattoni di arenaria (tagliapietre).",
+      "Crea Mattoni di arenaria (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Arenaria"
      ],
      "depth": 8,
@@ -5058,159 +4592,6 @@
       "cx_w_minecraft_sandstone"
      ],
      "icon": "quark:sandstone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_red_crystal_lamp",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:red_crystal_lamp",
-     "title": "Craft: Red Crystal Lamp",
-     "title_it": "Crea: Lampada di cristallo rosso",
-     "description": [
-      "Make Red Crystal Lamp (crafting).",
-      "From: Redstone Dust, Red Corundum"
-     ],
-     "description_it": [
-      "Crea Lampada di cristallo rosso (fabbricazione).",
-      "Ingredienti: Polvere di redstone, Corindone rosso"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:redstone",
-      "quark:red_corundum"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:red_crystal_lamp",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone"
-     ],
-     "icon": "quark:red_crystal_lamp"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_raw_copper_bricks",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:raw_copper_bricks",
-     "title": "Craft: Raw Copper Bricks",
-     "title_it": "Crea: Mattoni di rame grezzo",
-     "description": [
-      "Make Raw Copper Bricks (crafting).",
-      "From: Block of Raw Copper"
-     ],
-     "description_it": [
-      "Crea Mattoni di rame grezzo (fabbricazione).",
-      "Ingredienti: Blocco di rame grezzo"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:raw_copper_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:raw_copper_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_quark_0_entry"
-     ],
-     "icon": "quark:raw_copper_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_raw_gold_bricks",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:raw_gold_bricks",
-     "title": "Craft: Raw Gold Bricks",
-     "title_it": "Crea: Mattoni d'oro grezzo",
-     "description": [
-      "Make Raw Gold Bricks (crafting).",
-      "From: Block of Raw Gold"
-     ],
-     "description_it": [
-      "Crea Mattoni d'oro grezzo (fabbricazione).",
-      "Ingredienti: Blocco d'oro grezzo"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:raw_gold_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:raw_gold_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_raw_gold_block"
-     ],
-     "icon": "quark:raw_gold_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_quark_rusty_iron_plate",
-     "age": 2,
-     "ns": "quark",
-     "item": "quark:rusty_iron_plate",
-     "title": "Craft: Rusty Iron Plate",
-     "title_it": "Crea: Piastra di ferro arrugginito",
-     "description": [
-      "Make Rusty Iron Plate (crafting).",
-      "From: Iron Plate"
-     ],
-     "description_it": [
-      "Crea Piastra di ferro arrugginito (fabbricazione).",
-      "Ingredienti: Piastra di ferro"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "quark:iron_plate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "quark:rusty_iron_plate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_quark_0_entry"
-     ],
-     "icon": "quark:rusty_iron_plate"
     }
    ]
   },
@@ -5483,17 +4864,15 @@
      "title": "Craft: Apple Pie",
      "title_it": "Crea: Torta di mele",
      "description": [
-      "Make Apple Pie (crafting).",
-      "From: Slice of Apple Pie"
+      "Obtain Apple Pie for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Torta di mele (fabbricazione).",
-      "Ingredienti: Fetta di torta di mele"
+      "Ottieni Torta di mele per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "farmersdelight:apple_pie_slice"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -5863,17 +5242,15 @@
      "title": "Craft: Sweet Berry Cheesecake",
      "title_it": "Crea: Cheesecake di bacche dolci",
      "description": [
-      "Make Sweet Berry Cheesecake (crafting).",
-      "From: Slice of Sweet Berry Cheesecake"
+      "Obtain Sweet Berry Cheesecake for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Cheesecake di bacche dolci (fabbricazione).",
-      "Ingredienti: Fetta di cheesecake di bacche dolci"
+      "Ottieni Cheesecake di bacche dolci per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "farmersdelight:sweet_berry_cheesecake_slice"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -6247,47 +5624,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_farmersdelight_nether_salad",
-     "age": 2,
-     "ns": "farmersdelight",
-     "item": "farmersdelight:nether_salad",
-     "title": "Craft: Nether Salad",
-     "title_it": "Crea: Insalata del Nether",
-     "description": [
-      "Make Nether Salad (crafting).",
-      "From: Crimson Fungus, Warped Fungus, Bowl"
-     ],
-     "description_it": [
-      "Crea Insalata del Nether (fabbricazione).",
-      "Ingredienti: Fungo cremisi, Fungo distorto, Ciotola"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:crimson_fungus",
-      "minecraft:warped_fungus",
-      "minecraft:bowl"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "farmersdelight:nether_salad",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_bowl",
-      "cx_w_minecraft_warped_fungus"
-     ],
-     "icon": "farmersdelight:nether_salad"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_farmersdelight_raw_pasta",
      "age": 2,
      "ns": "farmersdelight",
@@ -6585,7 +5921,6 @@
      ],
      "depth": 4,
      "ingredients": [
-      "minecraft:chain",
       "minecraft:dark_oak_log",
       "farmersdelight:canvas"
      ],
@@ -6603,8 +5938,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_farmersdelight_canvas",
-      "cx_w_minecraft_chain"
+      "cx_w_farmersdelight_canvas"
      ],
      "icon": "farmersdelight:hanging_canvas_sign"
     },
@@ -6892,13 +6226,13 @@
      "ns": "farmersdelight",
      "item": "farmersdelight:pumpkin_pie_slice",
      "title": "Craft: Slice of Pumpkin Pie",
-     "title_it": "Crea: Slice of Pumpkin Torta",
+     "title_it": "Crea: Fetta di torta di zucca",
      "description": [
       "Make Slice of Pumpkin Pie (cutting).",
       "From: Pumpkin Pie"
      ],
      "description_it": [
-      "Crea Slice of Pumpkin Pie (taglio).",
+      "Crea Fetta di Pumpkin Pie (taglio).",
       "Ingredienti: Torta di zucca"
      ],
      "depth": 5,
@@ -7011,7 +6345,7 @@
    "slug": "w_meadow_0",
    "title": "Workshop: [Let's Do] Meadow",
    "title_it": "Officina: [Let's Do] Meadow",
-   "icon": "meadow:camera",
+   "icon": "minecraft:furnace",
    "quests": [
     {
      "kind": "entry",
@@ -7036,7 +6370,7 @@
      "depends_on": [
       "a02_start"
      ],
-     "icon": "meadow:camera",
+     "icon": "minecraft:furnace",
      "depth": -1
     },
     {
@@ -7162,11 +6496,11 @@
      "title": "Craft: Chiseled Limestone",
      "title_it": "Crea: Calcare cesellato",
      "description": [
-      "Make Chiseled Limestone (stonecutting).",
+      "Make Chiseled Limestone (crafting, or stonecutter in Age 5).",
       "From: Limestone"
      ],
      "description_it": [
-      "Crea Calcare cesellato (tagliapietre).",
+      "Crea Calcare cesellato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Calcare"
      ],
      "depth": 2,
@@ -8005,45 +7339,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_meadow_amethyst_cheese_wheel",
-     "age": 2,
-     "ns": "meadow",
-     "item": "meadow:amethyst_cheese_wheel",
-     "title": "Craft: Amethyst Cheese Wheel",
-     "title_it": "Crea: Forma di formaggio all'ametista",
-     "description": [
-      "Make Amethyst Cheese Wheel (cheese).",
-      "From: Wooden Bucket of Amethyst Milk, Rennet"
-     ],
-     "description_it": [
-      "Crea Forma di formaggio all'ametista (caseificazione).",
-      "Ingredienti: Secchio di legno con latte all'ametista, Caglio"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "meadow:wooden_amethyst_milk_bucket",
-      "meadow:rennet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "meadow:amethyst_cheese_wheel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_meadow_rennet"
-     ],
-     "icon": "meadow:amethyst_cheese_wheel"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_meadow_cheese_slice",
      "age": 2,
      "ns": "meadow",
@@ -8318,46 +7613,6 @@
       "cx_w_minecraft_red_stained_glass"
      ],
      "icon": "meadow:ornate_glass_window"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_meadow_camera",
-     "age": 2,
-     "ns": "meadow",
-     "item": "meadow:camera",
-     "title": "Craft: Camera",
-     "title_it": "Crea: Macchina fotografica",
-     "description": [
-      "Make Camera (crafting).",
-      "From: Redstone Lamp, Stick"
-     ],
-     "description_it": [
-      "Crea Macchina fotografica (fabbricazione).",
-      "Ingredienti: Lampada a redstone, Bastone"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:redstone_lamp",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "meadow:camera",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_redstone_lamp",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "meadow:camera"
     }
    ]
   },
@@ -9160,11 +8415,11 @@
      "title": "Craft: Chocolate Tiles",
      "title_it": "Crea: Piastrelle di cioccolato",
      "description": [
-      "Make Chocolate Tiles (stonecutting).",
+      "Make Chocolate Tiles (crafting, or stonecutter in Age 5).",
       "From: Chocolate Bricks"
      ],
      "description_it": [
-      "Crea Piastrelle di cioccolato (tagliapietre).",
+      "Crea Piastrelle di cioccolato (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni di cioccolato"
      ],
      "depth": 4,
@@ -9437,17 +8692,15 @@
      "title": "Craft: Raw Calamari",
      "title_it": "Crea: Calamaro crudo",
      "description": [
-      "Make Raw Calamari (crafting).",
-      "From: Calamari Crate"
+      "Obtain Raw Calamari for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Raw Calamari (fabbricazione).",
-      "Ingredienti: Calamari Crate"
+      "Ottieni Calamaro crudo per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "rusticdelight:calamari_crate"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -9626,13 +8879,13 @@
      "ns": "rusticdelight",
      "item": "rusticdelight:coffee_beans_bag",
      "title": "Craft: Bag of Coffee Beans",
-     "title_it": "Crea: Bag of Coffee Beans",
+     "title_it": "Crea: Sacco di chicchi di caffè",
      "description": [
       "Make Bag of Coffee Beans (crafting).",
       "From: Coffee Beans"
      ],
      "description_it": [
-      "Crea Bag of Coffee Beans (fabbricazione).",
+      "Crea Sacco di chicchi di caffè (fabbricazione).",
       "Ingredienti: Coffee Beans"
      ],
      "depth": 2,
@@ -11113,16 +10366,15 @@
      "title": "Craft: Globe",
      "title_it": "Crea: Mappamondo",
      "description": [
-      "Make Globe (crafting).",
-      "From: Sepia Globe, Soap"
+      "Obtain Globe for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Mappamondo (fabbricazione).",
-      "Ingredienti: Mappamondo seppia, Sapone"
+      "Ottieni Mappamondo per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 3,
      "ingredients": [
-      "supplementaries:globe_sepia",
       "supplementaries:soap"
      ],
      "tasks": [
@@ -11143,158 +10395,6 @@
       "cx_w_supplementaries_soap"
      ],
      "icon": "supplementaries:globe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_gold_door",
-     "age": 2,
-     "ns": "supplementaries",
-     "item": "supplementaries:gold_door",
-     "title": "Craft: Gold Door",
-     "title_it": "Crea: Porta d'oro",
-     "description": [
-      "Make Gold Door (crafting).",
-      "From: Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Porta d'oro (fabbricazione).",
-      "Ingredienti: Lingotto d'oro"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:gold_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot"
-     ],
-     "icon": "supplementaries:gold_door"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_gold_trapdoor",
-     "age": 2,
-     "ns": "supplementaries",
-     "item": "supplementaries:gold_trapdoor",
-     "title": "Craft: Gold Trapdoor",
-     "title_it": "Crea: Botola d'oro",
-     "description": [
-      "Make Gold Trapdoor (crafting).",
-      "From: Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Botola d'oro (fabbricazione).",
-      "Ingredienti: Lingotto d'oro"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:gold_trapdoor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot"
-     ],
-     "icon": "supplementaries:gold_trapdoor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_lapis_bricks",
-     "age": 2,
-     "ns": "supplementaries",
-     "item": "supplementaries:lapis_bricks",
-     "title": "Craft: Lapis Bricks",
-     "title_it": "Crea: Lapis Mattoni",
-     "description": [
-      "Make Lapis Bricks (crafting).",
-      "From: Lapis Lazuli"
-     ],
-     "description_it": [
-      "Crea Lapis Bricks (fabbricazione).",
-      "Ingredienti: Lapislazzuli"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:lapis_lazuli"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:lapis_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_lapis_lazuli"
-     ],
-     "icon": "supplementaries:lapis_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_blackstone_tile",
-     "age": 2,
-     "ns": "supplementaries",
-     "item": "supplementaries:blackstone_tile",
-     "title": "Craft: Blackstone Tiles",
-     "title_it": "Crea: Piastrelle di pietranera",
-     "description": [
-      "Make Blackstone Tiles (stonecutting).",
-      "From: Polished Blackstone Bricks"
-     ],
-     "description_it": [
-      "Crea Piastrelle di pietranera (tagliapietre).",
-      "Ingredienti: Mattoni di pietranera levigata"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:polished_blackstone_bricks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:blackstone_tile",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_polished_blackstone_bricks"
-     ],
-     "icon": "supplementaries:blackstone_tile"
     },
     {
      "kind": "workshop",
@@ -11376,45 +10476,6 @@
       "cx_w_minecraft_sugar"
      ],
      "icon": "supplementaries:candy"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_checker_block",
-     "age": 2,
-     "ns": "supplementaries",
-     "item": "supplementaries:checker_block",
-     "title": "Craft: Checker Block",
-     "title_it": "Crea: Blocco a scacchiera",
-     "description": [
-      "Make Checker Block (crafting).",
-      "From: Blackstone, Cobblestone"
-     ],
-     "description_it": [
-      "Crea Blocco a scacchiera (fabbricazione).",
-      "Ingredienti: Pietranera, Pietrisco"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:blackstone",
-      "minecraft:cobblestone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:checker_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_blackstone"
-     ],
-     "icon": "supplementaries:checker_block"
     },
     {
      "kind": "workshop",
@@ -11540,87 +10601,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_supplementaries_blackboard",
-     "age": 2,
-     "ns": "supplementaries",
-     "item": "supplementaries:blackboard",
-     "title": "Craft: Blackboard",
-     "title_it": "Crea: Lavagna",
-     "description": [
-      "Make Blackboard (crafting).",
-      "From: Oak Slab, Blackstone, White Dye"
-     ],
-     "description_it": [
-      "Crea Lavagna (fabbricazione).",
-      "Ingredienti: Lastra di quercia, Pietranera, Colorante bianco"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "minecraft:oak_slab",
-      "minecraft:blackstone",
-      "minecraft:white_dye"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:blackboard",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_blackstone",
-      "cx_w_minecraft_white_dye"
-     ],
-     "icon": "supplementaries:blackboard"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_supplementaries_key",
-     "age": 2,
-     "ns": "supplementaries",
-     "item": "supplementaries:key",
-     "title": "Craft: Key",
-     "title_it": "Crea: Chiave",
-     "description": [
-      "Make Key (crafting).",
-      "From: Gold Ingot, Gold Nugget"
-     ],
-     "description_it": [
-      "Crea Chiave (fabbricazione).",
-      "Ingredienti: Lingotto d'oro, Pepita d'oro"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "minecraft:gold_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "supplementaries:key",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_gold_nugget"
-     ],
-     "icon": "supplementaries:key"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_supplementaries_stone_tile",
      "age": 2,
      "ns": "supplementaries",
@@ -11628,11 +10608,11 @@
      "title": "Craft: Stone Tiles",
      "title_it": "Crea: Piastrelle di pietra",
      "description": [
-      "Make Stone Tiles (stonecutting).",
+      "Make Stone Tiles (crafting, or stonecutter in Age 5).",
       "From: Stone Bricks"
      ],
      "description_it": [
-      "Crea Piastrelle di pietra (tagliapietre).",
+      "Crea Piastrelle di pietra (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni di pietra"
      ],
      "depth": 6,
@@ -13120,17 +12100,15 @@
      "title": "Craft: Cherry",
      "title_it": "Crea: Ciliegia",
      "description": [
-      "Make Cherry (crafting).",
-      "From: Cherry Bag"
+      "Obtain Cherry for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Ciliegia (fabbricazione).",
-      "Ingredienti: Sacco di ciliegie"
+      "Ottieni Ciliegia per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "vinery:cherry_bag"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -13234,17 +12212,15 @@
      "title": "Craft: Red Grape",
      "title_it": "Crea: Uva rossa",
      "description": [
-      "Make Red Grape (crafting).",
-      "From: Red Grape Bag"
+      "Obtain Red Grape for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Uva rossa (fabbricazione).",
-      "Ingredienti: Sacco di uva rossa"
+      "Ottieni Uva rossa per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "vinery:red_grape_bag"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -13272,17 +12248,15 @@
      "title": "Craft: Red Savanna Grapes",
      "title_it": "Crea: Uva rossa della savana",
      "description": [
-      "Make Red Savanna Grapes (crafting).",
-      "From: Red Savanna Grape Bag"
+      "Obtain Red Savanna Grapes for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Uva rossa della savana (fabbricazione).",
-      "Ingredienti: Sacco di uva rossa della savana"
+      "Ottieni Uva rossa della savana per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "vinery:red_savanna_grape_bag"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -13310,17 +12284,15 @@
      "title": "Craft: Red Taiga Grapes",
      "title_it": "Crea: Uva rossa della taiga",
      "description": [
-      "Make Red Taiga Grapes (crafting).",
-      "From: Red Taiga Grape Bag"
+      "Obtain Red Taiga Grapes for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Uva rossa della taiga (fabbricazione).",
-      "Ingredienti: Sacco di uva rossa della taiga"
+      "Ottieni Uva rossa della taiga per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "vinery:red_taiga_grape_bag"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -13924,13 +12896,13 @@
      "ns": "expandeddelight",
      "item": "expandeddelight:cheese_slice",
      "title": "Craft: Slice of Cheese",
-     "title_it": "Crea: Slice of Formaggio",
+     "title_it": "Crea: Fetta di formaggio",
      "description": [
       "Make Slice of Cheese (cutting).",
       "From: Cheese Wheel"
      ],
      "description_it": [
-      "Crea Slice of Cheese (taglio).",
+      "Crea Fetta di Cheese (taglio).",
       "Ingredienti: Cheese Wheel"
      ],
      "depth": 1,
@@ -14040,17 +13012,15 @@
      "title": "Craft: Cranberries",
      "title_it": "Crea: Cranberries",
      "description": [
-      "Make Cranberries (crafting).",
-      "From: Bag of Cranberries"
+      "Obtain Cranberries for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Cranberries (fabbricazione).",
-      "Ingredienti: Bag of Cranberries"
+      "Ottieni Cranberries per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "expandeddelight:cranberry_bag"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -14076,13 +13046,13 @@
      "ns": "expandeddelight",
      "item": "expandeddelight:goat_cheese_slice",
      "title": "Craft: Slice of Goat Cheese",
-     "title_it": "Crea: Slice of Goat Formaggio",
+     "title_it": "Crea: Fetta di Goat Formaggio",
      "description": [
       "Make Slice of Goat Cheese (cutting).",
       "From: Goat Cheese Wheel"
      ],
      "description_it": [
-      "Crea Slice of Goat Cheese (taglio).",
+      "Crea Fetta di Goat Cheese (taglio).",
       "Ingredienti: Goat Cheese Wheel"
      ],
      "depth": 1,
@@ -14192,17 +13162,15 @@
      "title": "Craft: Cinnamon Planks",
      "title_it": "Crea: Cinnamon Assi",
      "description": [
-      "Make Cinnamon Planks (cutting).",
-      "From: Cinnamon Trap Door"
+      "Obtain Cinnamon Planks for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Cinnamon Planks (taglio).",
-      "Ingredienti: Cinnamon Trap Door"
+      "Ottieni Cinnamon Assi per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "expandeddelight:cinnamon_trapdoor"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -14228,13 +13196,13 @@
      "ns": "expandeddelight",
      "item": "expandeddelight:cranberry_bag",
      "title": "Craft: Bag of Cranberries",
-     "title_it": "Crea: Bag of Cranberries",
+     "title_it": "Crea: Sacco di mirtilli rossi",
      "description": [
       "Make Bag of Cranberries (crafting).",
       "From: Cranberries"
      ],
      "description_it": [
-      "Crea Bag of Cranberries (fabbricazione).",
+      "Crea Sacco di mirtilli rossi (fabbricazione).",
       "Ingredienti: Cranberries"
      ],
      "depth": 2,
@@ -14273,7 +13241,7 @@
      ],
      "description_it": [
       "Crea Cranberry Cobbler (fabbricazione).",
-      "Ingredienti: Slice of Cranberry Cobbler"
+      "Ingredienti: Fetta di Cranberry Cobbler"
      ],
      "depth": 2,
      "ingredients": [
@@ -14311,7 +13279,7 @@
      ],
      "description_it": [
       "Crea Honeyed Goat Cheese Tart (fabbricazione).",
-      "Ingredienti: Slice of Honeyed Goat Cheese Tart"
+      "Ingredienti: Fetta di Honeyed Goat Cheese Tart"
      ],
      "depth": 2,
      "ingredients": [
@@ -14428,7 +13396,7 @@
      ],
      "description_it": [
       "Crea Cheese Sandwich (fabbricazione).",
-      "Ingredienti: Pane, Slice of Cheese"
+      "Ingredienti: Pane, Fetta di Cheese"
      ],
      "depth": 3,
      "ingredients": [
@@ -15109,44 +14077,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_alexsmobs_straddlite_block",
-     "age": 2,
-     "ns": "alexsmobs",
-     "item": "alexsmobs:straddlite_block",
-     "title": "Craft: Block of Straddlite",
-     "title_it": "Crea: Blocco di straddlite",
-     "description": [
-      "Make Block of Straddlite (crafting).",
-      "From: Straddlite"
-     ],
-     "description_it": [
-      "Crea Blocco di straddlite (fabbricazione).",
-      "Ingredienti: Straddlite"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "alexsmobs:straddlite"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "alexsmobs:straddlite_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_alexsmobs_0_entry"
-     ],
-     "icon": "alexsmobs:straddlite_block"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_alexsmobs_tarantula_hawk_wing",
      "age": 2,
      "ns": "alexsmobs",
@@ -15268,17 +14198,15 @@
      "title": "Craft: Bison Fur",
      "title_it": "Crea: Pelliccia di bisonte",
      "description": [
-      "Make Bison Fur (crafting).",
-      "From: Block of Bison Fur"
+      "Obtain Bison Fur for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Pelliccia di bisonte (fabbricazione).",
-      "Ingredienti: Blocco di pelliccia di bisonte"
+      "Ottieni Pelliccia di bisonte per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "alexsmobs:bison_fur_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -15296,44 +14224,6 @@
       "cx_w_alexsmobs_bison_fur_block"
      ],
      "icon": "alexsmobs:bison_fur"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_alexsmobs_straddlite",
-     "age": 2,
-     "ns": "alexsmobs",
-     "item": "alexsmobs:straddlite",
-     "title": "Craft: Straddlite",
-     "title_it": "Crea: Straddlite",
-     "description": [
-      "Make Straddlite (crafting).",
-      "From: Block of Straddlite"
-     ],
-     "description_it": [
-      "Crea Straddlite (fabbricazione).",
-      "Ingredienti: Blocco di straddlite"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "alexsmobs:straddlite_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "alexsmobs:straddlite",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_alexsmobs_straddlite_block"
-     ],
-     "icon": "alexsmobs:straddlite"
     },
     {
      "kind": "workshop",
@@ -15374,46 +14264,6 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "alexsmobs:tendon_whip"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_alexsmobs_blood_sprayer",
-     "age": 2,
-     "ns": "alexsmobs",
-     "item": "alexsmobs:blood_sprayer",
-     "title": "Craft: Blood Sprayer",
-     "title_it": "Crea: Spruzza-sangue",
-     "description": [
-      "Make Blood Sprayer (crafting).",
-      "From: Blood Sac, Nether Brick, Crimson Mosquito Proboscis"
-     ],
-     "description_it": [
-      "Crea Spruzza-sangue (fabbricazione).",
-      "Ingredienti: Sacca di sangue, Mattone del Nether, Proboscide di zanzara cremisi"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "alexsmobs:blood_sac",
-      "minecraft:nether_brick",
-      "alexsmobs:mosquito_proboscis"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "alexsmobs:blood_sprayer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_nether_brick"
-     ],
-     "icon": "alexsmobs:blood_sprayer"
     },
     {
      "kind": "workshop",
@@ -15922,17 +14772,15 @@
      "title": "Craft: Yak Hair",
      "title_it": "Crea: Pelliccia di yak",
      "description": [
-      "Make Yak Hair (crafting).",
-      "From: Yak Hair Block"
+      "Obtain Yak Hair for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Pelliccia di yak (fabbricazione).",
-      "Ingredienti: Blocco di pelliccia di yak"
+      "Ottieni Pelliccia di yak per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "environmental:yak_hair_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -16597,46 +15445,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_aquaculture_neptunium_axe",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_axe",
-     "title": "Craft: Neptunium Axe",
-     "title_it": "Crea: Ascia di nettunio",
-     "description": [
-      "Make Neptunium Axe (crafting).",
-      "From: Neptunium Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Ascia di nettunio (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio, Bastone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "aquaculture:neptunium_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_axe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "aquaculture:neptunium_axe"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_aquaculture_sushi",
      "age": 2,
      "ns": "aquaculture",
@@ -16674,282 +15482,6 @@
       "cx_w_minecraft_seagrass"
      ],
      "icon": "aquaculture:sushi"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_aquaculture_gold_fishing_rod",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:gold_fishing_rod",
-     "title": "Craft: Golden Fishing Rod",
-     "title_it": "Crea: Canna da pesca di oro",
-     "description": [
-      "Make Golden Fishing Rod (crafting).",
-      "From: Gold Ingot, String, Stick"
-     ],
-     "description_it": [
-      "Crea Canna da pesca di oro (fabbricazione).",
-      "Ingredienti: Lingotto d'oro, Cordicella, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "minecraft:string",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:gold_fishing_rod",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "aquaculture:gold_fishing_rod"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_aquaculture_neptunium_boots",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_boots",
-     "title": "Craft: Neptunium Boots",
-     "title_it": "Crea: Stivali di nettunio",
-     "description": [
-      "Make Neptunium Boots (crafting).",
-      "From: Neptunium Ingot"
-     ],
-     "description_it": [
-      "Crea Stivali di nettunio (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "aquaculture:neptunium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_boots",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot"
-     ],
-     "icon": "aquaculture:neptunium_boots"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_aquaculture_neptunium_bow",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_bow",
-     "title": "Craft: Neptunium Bow",
-     "title_it": "Crea: Arco di nettunio",
-     "description": [
-      "Make Neptunium Bow (crafting).",
-      "From: Neptunium Ingot, String"
-     ],
-     "description_it": [
-      "Crea Arco di nettunio (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio, Cordicella"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "aquaculture:neptunium_ingot",
-      "minecraft:string"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_bow",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot"
-     ],
-     "icon": "aquaculture:neptunium_bow"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_aquaculture_neptunium_helmet",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_helmet",
-     "title": "Craft: Neptunium Helmet",
-     "title_it": "Crea: Elmo di nettunio",
-     "description": [
-      "Make Neptunium Helmet (crafting).",
-      "From: Neptunium Ingot"
-     ],
-     "description_it": [
-      "Crea Elmo di nettunio (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "aquaculture:neptunium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_helmet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot"
-     ],
-     "icon": "aquaculture:neptunium_helmet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_aquaculture_neptunium_hoe",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_hoe",
-     "title": "Craft: Neptunium Hoe",
-     "title_it": "Crea: Zappa di nettunio",
-     "description": [
-      "Make Neptunium Hoe (crafting).",
-      "From: Neptunium Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Zappa di nettunio (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "aquaculture:neptunium_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_hoe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "aquaculture:neptunium_hoe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_aquaculture_neptunium_shovel",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_shovel",
-     "title": "Craft: Neptunium Shovel",
-     "title_it": "Crea: Pala di nettunio",
-     "description": [
-      "Make Neptunium Shovel (crafting).",
-      "From: Neptunium Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Pala di nettunio (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "aquaculture:neptunium_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_shovel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "aquaculture:neptunium_shovel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_aquaculture_neptunium_sword",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_sword",
-     "title": "Craft: Neptunium Sword",
-     "title_it": "Crea: Spada di nettunio",
-     "description": [
-      "Make Neptunium Sword (crafting).",
-      "From: Neptunium Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Spada di nettunio (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "aquaculture:neptunium_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_sword",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "aquaculture:neptunium_sword"
     },
     {
      "kind": "workshop",
@@ -17313,46 +15845,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_aquaculturedelight_neptunium_knife",
-     "age": 2,
-     "ns": "aquaculturedelight",
-     "item": "aquaculturedelight:neptunium_knife",
-     "title": "Craft: Neptunium Knife",
-     "title_it": "Crea: Neptunium Knife",
-     "description": [
-      "Make Neptunium Knife (crafting).",
-      "From: Neptunium Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Neptunium Knife (fabbricazione).",
-      "Ingredienti: Lingotto di nettunio, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "aquaculture:neptunium_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculturedelight:neptunium_knife",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_aquaculture_neptunium_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "aquaculturedelight:neptunium_knife"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_autumnity_snail_shell_bricks",
      "age": 2,
      "ns": "autumnity",
@@ -17400,11 +15892,11 @@
      "title": "Craft: Stone Textile Block",
      "title_it": "Crea: Pietra Textile Blocco",
      "description": [
-      "Make Stone Textile Block (stonecutting).",
+      "Make Stone Textile Block (crafting, or stonecutter in Age 5).",
       "From: Stone"
      ],
      "description_it": [
-      "Crea Stone Textile Block (tagliapietre).",
+      "Crea Stone Textile Block (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Pietra"
      ],
      "depth": 5,
@@ -17660,88 +16152,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_constructionstick_template_angel",
-     "age": 2,
-     "ns": "constructionstick",
-     "item": "constructionstick:template_angel",
-     "title": "Craft: Angel Stick Template",
-     "title_it": "Crea: Angelo Stick Template",
-     "description": [
-      "Make Angel Stick Template (crafting).",
-      "From: Glass, Gold Ingot, Feather"
-     ],
-     "description_it": [
-      "Crea Angel Stick Template (fabbricazione).",
-      "Ingredienti: Vetro, Lingotto d'oro, Piuma"
-     ],
-     "depth": 8,
-     "ingredients": [
-      "minecraft:glass",
-      "minecraft:gold_ingot",
-      "minecraft:feather"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "constructionstick:template_angel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_glass"
-     ],
-     "icon": "constructionstick:template_angel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_constructionstick_template_battery",
-     "age": 2,
-     "ns": "constructionstick",
-     "item": "constructionstick:template_battery",
-     "title": "Craft: Battery Template",
-     "title_it": "Crea: Batteria Template",
-     "description": [
-      "Make Battery Template (crafting).",
-      "From: Glass, Redstone Dust, Potato"
-     ],
-     "description_it": [
-      "Crea Battery Template (fabbricazione).",
-      "Ingredienti: Vetro, Polvere di redstone, Patata"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:glass",
-      "minecraft:redstone",
-      "minecraft:potato"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "constructionstick:template_battery",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_glass"
-     ],
-     "icon": "constructionstick:template_battery"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_cookingforblockheads_no_filter_edition",
      "age": 2,
      "ns": "cookingforblockheads",
@@ -17787,17 +16197,15 @@
      "title": "Craft: Cooking for Blockheads I",
      "title_it": "Crea: Cucina per Testequadrate I",
      "description": [
-      "Make Cooking for Blockheads I (smelting).",
-      "From: Cooking for Blockheads"
+      "Obtain Cooking for Blockheads I for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Cucina per Testequadrate I (fusione).",
-      "Ingredienti: Cucina per Testequadrate"
+      "Ottieni Cucina per Testequadrate I per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "cookingforblockheads:no_filter_edition"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -18521,345 +16929,41 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_dndesires_cut_breccia",
+     "key": "cx_w_spearsmod_stone_spear",
      "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:cut_breccia",
-     "title": "Craft: Cut Breccia",
-     "title_it": "Crea: Cut Breccia",
+     "ns": "spearsmod",
+     "item": "spearsmod:stone_spear",
+     "title": "Craft: Stone Spear",
+     "title_it": "Crea: Pietra Spear",
      "description": [
-      "Make Cut Breccia (crafting).",
-      "From: Cut Breccia Slab"
+      "Make Stone Spear (crafting).",
+      "From: Blackstone, Stick"
      ],
      "description_it": [
-      "Crea Cut Breccia (fabbricazione).",
-      "Ingredienti: Cut Breccia Slab"
+      "Crea Stone Spear (fabbricazione).",
+      "Ingredienti: Pietranera, Bastone"
      ],
      "depth": 2,
      "ingredients": [
-      "dndesires:cut_breccia_slab"
+      "minecraft:stick"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "dndesires:cut_breccia",
+       "item": "spearsmod:stone_spear",
        "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 8
+       "amount": 6
       }
      ],
      "depends_on": [
       "cx_a02_w_misc_1_entry"
      ],
-     "icon": "dndesires:cut_breccia"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_breccia",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:breccia",
-     "title": "Craft: Breccia",
-     "title_it": "Crea: Breccia",
-     "description": [
-      "Make Breccia (stonecutting).",
-      "From: Cut Breccia"
-     ],
-     "description_it": [
-      "Crea Breccia (tagliapietre).",
-      "Ingredienti: Cut Breccia"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "dndesires:cut_breccia"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:breccia",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_dndesires_cut_breccia"
-     ],
-     "icon": "dndesires:breccia"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_cut_breccia_bricks",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:cut_breccia_bricks",
-     "title": "Craft: Cut Breccia Bricks",
-     "title_it": "Crea: Cut Breccia Mattoni",
-     "description": [
-      "Make Cut Breccia Bricks (stonecutting).",
-      "From: Cut Breccia"
-     ],
-     "description_it": [
-      "Crea Cut Breccia Bricks (tagliapietre).",
-      "Ingredienti: Cut Breccia"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "dndesires:cut_breccia"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:cut_breccia_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_dndesires_cut_breccia"
-     ],
-     "icon": "dndesires:cut_breccia_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_polished_cut_breccia",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:polished_cut_breccia",
-     "title": "Craft: Polished Cut Breccia",
-     "title_it": "Crea: Polished Cut Breccia",
-     "description": [
-      "Make Polished Cut Breccia (stonecutting).",
-      "From: Cut Breccia"
-     ],
-     "description_it": [
-      "Crea Polished Cut Breccia (tagliapietre).",
-      "Ingredienti: Cut Breccia"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "dndesires:cut_breccia"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:polished_cut_breccia",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_dndesires_cut_breccia"
-     ],
-     "icon": "dndesires:polished_cut_breccia"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_pumpkin_milkshake",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:pumpkin_milkshake",
-     "title": "Craft: Pumpkin Milkshake",
-     "title_it": "Crea: Pumpkin Milkshake",
-     "description": [
-      "Obtain Pumpkin Milkshake for your Age 2 workshop.",
-      "Explore the world or check the recipe viewer for available routes."
-     ],
-     "description_it": [
-      "Ottieni Pumpkin Milkshake per la tua officina dell'Età della Pietra.",
-      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:glass_bottle"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:pumpkin_milkshake",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_glass_bottle"
-     ],
-     "icon": "dndesires:pumpkin_milkshake"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_small_breccia_bricks",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:small_breccia_bricks",
-     "title": "Craft: Small Breccia Bricks",
-     "title_it": "Crea: Small Breccia Mattoni",
-     "description": [
-      "Make Small Breccia Bricks (stonecutting).",
-      "From: Cut Breccia"
-     ],
-     "description_it": [
-      "Crea Small Breccia Bricks (tagliapietre).",
-      "Ingredienti: Cut Breccia"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "dndesires:cut_breccia"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:small_breccia_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_dndesires_cut_breccia"
-     ],
-     "icon": "dndesires:small_breccia_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_vanilla_milkshake",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:vanilla_milkshake",
-     "title": "Craft: Vanilla Milkshake",
-     "title_it": "Crea: Vanilla Milkshake",
-     "description": [
-      "Obtain Vanilla Milkshake for your Age 2 workshop.",
-      "Explore the world or check the recipe viewer for available routes."
-     ],
-     "description_it": [
-      "Ottieni Vanilla Milkshake per la tua officina dell'Età della Pietra.",
-      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:glass_bottle"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:vanilla_milkshake",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_glass_bottle"
-     ],
-     "icon": "dndesires:vanilla_milkshake"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_lapis_lazuli_shard",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:lapis_lazuli_shard",
-     "title": "Craft: Lapis Lazuli Shard",
-     "title_it": "Crea: Lapis Lazuli Frammento",
-     "description": [
-      "Make Lapis Lazuli Shard (crafting).",
-      "From: Calcite"
-     ],
-     "description_it": [
-      "Crea Lapis Lazuli Frammento (fabbricazione).",
-      "Ingredienti: Calcite"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:calcite"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:lapis_lazuli_shard",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_calcite"
-     ],
-     "icon": "dndesires:lapis_lazuli_shard"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_coal_piece",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:coal_piece",
-     "title": "Craft: Coal Piece",
-     "title_it": "Crea: Coal Piece",
-     "description": [
-      "Make Coal Piece (crafting).",
-      "From: Coal"
-     ],
-     "description_it": [
-      "Crea Coal Piece (fabbricazione).",
-      "Ingredienti: Carbone"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:coal"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:coal_piece",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_coal"
-     ],
-     "icon": "dndesires:coal_piece"
+     "icon": "spearsmod:stone_spear"
     }
    ]
   },
@@ -18867,7 +16971,7 @@
    "slug": "w_misc_2",
    "title": "Workshop: Miscellany 2",
    "title_it": "Officina: Varie 2",
-   "icon": "dndesires:diamond_shard",
+   "icon": "minecraft:furnace",
    "quests": [
     {
      "kind": "entry",
@@ -18892,46 +16996,8 @@
      "depends_on": [
       "a02_start"
      ],
-     "icon": "dndesires:diamond_shard",
+     "icon": "minecraft:furnace",
      "depth": -1
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_dndesires_diamond_shard",
-     "age": 2,
-     "ns": "dndesires",
-     "item": "dndesires:diamond_shard",
-     "title": "Craft: Diamond Shard (Create: Dreams n' Desires)",
-     "title_it": "Crea: Diamond Frammento (Create: Dreams n' Desires)",
-     "description": [
-      "Obtain Diamond Shard (Create: Dreams n' Desires) for your Age 2 workshop.",
-      "Explore the world or check the recipe viewer for available routes."
-     ],
-     "description_it": [
-      "Ottieni Diamond Frammento (Create: Dreams n' Desires) per la tua officina dell'Età della Pietra.",
-      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:coal_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dndesires:diamond_shard",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_coal_block"
-     ],
-     "icon": "dndesires:diamond_shard"
     },
     {
      "kind": "workshop",
@@ -18942,11 +17008,11 @@
      "title": "Craft: Short Flowering Azalea Door",
      "title_it": "Crea: Short Flowering Azalea Door",
      "description": [
-      "Make Short Flowering Azalea Door (stonecutting).",
+      "Make Short Flowering Azalea Door (crafting, or stonecutter in Age 5).",
       "From: Flowering Azalea Door"
      ],
      "description_it": [
-      "Crea Short Flowering Azalea Door (tagliapietre).",
+      "Crea Short Flowering Azalea Door (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Porta di azalea in fiore"
      ],
      "depth": 4,
@@ -19202,90 +17268,6 @@
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "farmingforblockheads:market"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_farmingforblockheads_red_fertilizer",
-     "age": 2,
-     "ns": "farmingforblockheads",
-     "item": "farmingforblockheads:red_fertilizer",
-     "title": "Craft: Red Fertilizer",
-     "title_it": "Crea: Red Fertilizer",
-     "description": [
-      "Make Red Fertilizer (crafting).",
-      "From: Red Dye, Gold Nugget, Wheat Seeds, Bone Meal"
-     ],
-     "description_it": [
-      "Crea Red Fertilizer (fabbricazione).",
-      "Ingredienti: Colorante rosso, Pepita d'oro, Semi di grano, Farina d'ossa"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "minecraft:red_dye",
-      "minecraft:gold_nugget",
-      "minecraft:wheat_seeds",
-      "minecraft:bone_meal"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "farmingforblockheads:red_fertilizer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_bone_meal",
-      "cx_w_minecraft_gold_nugget"
-     ],
-     "icon": "farmingforblockheads:red_fertilizer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_farmingforblockheads_feeding_trough",
-     "age": 2,
-     "ns": "farmingforblockheads",
-     "item": "farmingforblockheads:feeding_trough",
-     "title": "Craft: Feeding Trough",
-     "title_it": "Crea: Feeding Trough",
-     "description": [
-      "Make Feeding Trough (crafting).",
-      "From: Oak Planks, Golden Carrot, Hay Bale"
-     ],
-     "description_it": [
-      "Crea Feeding Trough (fabbricazione).",
-      "Ingredienti: Assi di quercia, Carota d'oro, Balla di fieno"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "minecraft:oak_planks",
-      "minecraft:golden_carrot",
-      "minecraft:hay_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "farmingforblockheads:feeding_trough",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_golden_carrot",
-      "cx_w_minecraft_hay_block",
-      "cx_w_minecraft_oak_planks"
-     ],
-     "icon": "farmingforblockheads:feeding_trough"
     },
     {
      "kind": "workshop",
@@ -19843,17 +17825,15 @@
      "title": "Craft: Green Tea Leaf",
      "title_it": "Crea: Foglia di tè verde",
      "description": [
-      "Make Green Tea Leaf (crafting).",
-      "From: Bag of Tea Leaves"
+      "Obtain Green Tea Leaf for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Foglia di tè verde (fabbricazione).",
-      "Ingredienti: Sacco di foglie di tè"
+      "Ottieni Foglia di tè verde per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 1,
-     "ingredients": [
-      "herbalbrews:tea_leaf_crate"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -20067,46 +18047,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_herbalbrews_witch_hat",
-     "age": 2,
-     "ns": "herbalbrews",
-     "item": "herbalbrews:witch_hat",
-     "title": "Craft: Witch Hat ([Let's Do] HerbalBrews)",
-     "title_it": "Crea: Cappello da strega ([Let's Do] HerbalBrews)",
-     "description": [
-      "Make Witch Hat (crafting).",
-      "From: White Wool, Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Cappello da strega (fabbricazione).",
-      "Ingredienti: Lana bianca, Lingotto d'oro"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:white_wool",
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "herbalbrews:witch_hat",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_white_wool"
-     ],
-     "icon": "herbalbrews:witch_hat"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_herbalbrews_jug",
      "age": 2,
      "ns": "herbalbrews",
@@ -20262,46 +18202,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_justhammers_gold_hammer",
-     "age": 2,
-     "ns": "justhammers",
-     "item": "justhammers:gold_hammer",
-     "title": "Craft: Gold Hammer",
-     "title_it": "Crea: Oro Martello",
-     "description": [
-      "Make Gold Hammer (crafting).",
-      "From: Gold Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Hammer (fabbricazione).",
-      "Ingredienti: Lingotto d'oro, Bastone"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "justhammers:gold_hammer"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_justhammers_stone_hammer",
      "age": 2,
      "ns": "justhammers",
@@ -20338,88 +18238,6 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "justhammers:stone_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_gold_impact_hammer",
-     "age": 2,
-     "ns": "justhammers",
-     "item": "justhammers:gold_impact_hammer",
-     "title": "Craft: Gold Impact Hammer",
-     "title_it": "Crea: Oro Impact Martello",
-     "description": [
-      "Make Gold Impact Hammer (crafting).",
-      "From: Block of Gold, Impact Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Impact Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Impact Core, Bastone"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:impact_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_impact_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_gold_block",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "justhammers:gold_impact_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_reinforced_core",
-     "age": 2,
-     "ns": "justhammers",
-     "item": "justhammers:reinforced_core",
-     "title": "Craft: Reinforced Core",
-     "title_it": "Crea: Reinforced Nucleo",
-     "description": [
-      "Make Reinforced Core (crafting).",
-      "From: Block of Redstone, Block of Gold, Impact Core"
-     ],
-     "description_it": [
-      "Crea Reinforced Core (fabbricazione).",
-      "Ingredienti: Blocco di redstone, Blocco d'oro, Impact Core"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:redstone_block",
-      "minecraft:gold_block",
-      "justhammers:impact_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:reinforced_core",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_gold_block",
-      "cx_w_minecraft_redstone_block"
-     ],
-     "icon": "justhammers:reinforced_core"
     },
     {
      "kind": "workshop",
@@ -20463,48 +18281,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_justhammers_gold_reinforced_hammer",
-     "age": 2,
-     "ns": "justhammers",
-     "item": "justhammers:gold_reinforced_hammer",
-     "title": "Craft: Gold Reinforced Hammer",
-     "title_it": "Crea: Oro Reinforced Martello",
-     "description": [
-      "Make Gold Reinforced Hammer (crafting).",
-      "From: Block of Gold, Reinforced Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Reinforced Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Reinforced Core, Bastone"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:reinforced_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_reinforced_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_justhammers_reinforced_core",
-      "cx_w_minecraft_gold_block",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "justhammers:gold_reinforced_hammer"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_justhammers_stone_reinforced_hammer",
      "age": 2,
      "ns": "justhammers",
@@ -20522,7 +18298,6 @@
      "depth": 21,
      "ingredients": [
       "minecraft:stone",
-      "justhammers:reinforced_core",
       "minecraft:stick"
      ],
      "tasks": [
@@ -20539,92 +18314,9 @@
       }
      ],
      "depends_on": [
-      "cx_w_justhammers_reinforced_core",
       "cx_w_minecraft_stick"
      ],
      "icon": "justhammers:stone_reinforced_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_gold_reinforced_impact_hammer",
-     "age": 2,
-     "ns": "justhammers",
-     "item": "justhammers:gold_reinforced_impact_hammer",
-     "title": "Craft: Gold Reinforced Impact Hammer",
-     "title_it": "Crea: Oro Reinforced Impact Martello",
-     "description": [
-      "Make Gold Reinforced Impact Hammer (crafting).",
-      "From: Block of Gold, Reinforced Impact Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Reinforced Impact Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Reinforced Impact Core, Bastone"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:reinforced_impact_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_reinforced_impact_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_gold_block",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "justhammers:gold_reinforced_impact_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_gold_destructor_hammer",
-     "age": 2,
-     "ns": "justhammers",
-     "item": "justhammers:gold_destructor_hammer",
-     "title": "Craft: Gold Destructor Hammer",
-     "title_it": "Crea: Oro Destructor Martello",
-     "description": [
-      "Make Gold Destructor Hammer (crafting).",
-      "From: Block of Gold, Destruction Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Destructor Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Destruction Core, Bastone"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:destructor_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_destructor_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_gold_block",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "justhammers:gold_destructor_hammer"
     },
     {
      "kind": "workshop",
@@ -20751,11 +18443,11 @@
      "title": "Craft: Granite Bridge",
      "title_it": "Crea: Granite Ponte",
      "description": [
-      "Make Granite Bridge (stonecutting).",
+      "Make Granite Bridge (crafting, or stonecutter in Age 5).",
       "From: Granite"
      ],
      "description_it": [
-      "Crea Granite Bridge (tagliapietre).",
+      "Crea Granite Bridge (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Granito"
      ],
      "depth": 3,
@@ -20894,84 +18586,6 @@
       "cx_w_minecraft_glass"
      ],
      "icon": "mcwbridges:glass_bridge"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mcwdoors_print_mystic",
-     "age": 2,
-     "ns": "mcwdoors",
-     "item": "mcwdoors:print_mystic",
-     "title": "Craft: Mystic Door Print",
-     "title_it": "Crea: Mistico Door Print",
-     "description": [
-      "Make Mystic Door Print (crafting).",
-      "From: Paper, Warped Door"
-     ],
-     "description_it": [
-      "Crea Mystic Door Print (fabbricazione).",
-      "Ingredienti: Carta, Porta distorta"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:paper",
-      "minecraft:warped_door"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mcwdoors:print_mystic",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_paper"
-     ],
-     "icon": "mcwdoors:print_mystic"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mcwdoors_print_nether",
-     "age": 2,
-     "ns": "mcwdoors",
-     "item": "mcwdoors:print_nether",
-     "title": "Craft: Nether Door Print",
-     "title_it": "Crea: Nether Door Print",
-     "description": [
-      "Make Nether Door Print (crafting).",
-      "From: Paper, Crimson Door"
-     ],
-     "description_it": [
-      "Crea Nether Door Print (fabbricazione).",
-      "Ingredienti: Carta, Porta cremisi"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:paper",
-      "minecraft:crimson_door"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mcwdoors:print_nether",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_paper"
-     ],
-     "icon": "mcwdoors:print_nether"
     },
     {
      "kind": "workshop",
@@ -21599,44 +19213,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_mcwlights_golden_chain",
-     "age": 2,
-     "ns": "mcwlights",
-     "item": "mcwlights:golden_chain",
-     "title": "Craft: Golden Chain",
-     "title_it": "Crea: Dorato Chain",
-     "description": [
-      "Make Golden Chain (crafting).",
-      "From: Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Golden Chain (fabbricazione).",
-      "Ingredienti: Lingotto d'oro"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mcwlights:golden_chain",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot"
-     ],
-     "icon": "mcwlights:golden_chain"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_mcwlights_oak_tiki_torch",
      "age": 2,
      "ns": "mcwlights",
@@ -21673,87 +19249,6 @@
       "cx_w_minecraft_torch"
      ],
      "icon": "mcwlights:oak_tiki_torch"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mcwlights_red_lamp",
-     "age": 2,
-     "ns": "mcwlights",
-     "item": "mcwlights:red_lamp",
-     "title": "Craft: Red Lamp",
-     "title_it": "Crea: Red Lamp",
-     "description": [
-      "Make Red Lamp (crafting).",
-      "From: Red Wool, Redstone Lamp, Oak Fence"
-     ],
-     "description_it": [
-      "Crea Red Lamp (fabbricazione).",
-      "Ingredienti: Lana rossa, Lampada a redstone, Staccionata di quercia"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:red_wool",
-      "minecraft:redstone_lamp",
-      "minecraft:oak_fence"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mcwlights:red_lamp",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_redstone_lamp"
-     ],
-     "icon": "mcwlights:red_lamp"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mcwlights_wall_lamp",
-     "age": 2,
-     "ns": "mcwlights",
-     "item": "mcwlights:wall_lamp",
-     "title": "Craft: Wall Lamp",
-     "title_it": "Crea: Wall Lamp",
-     "description": [
-      "Make Wall Lamp (crafting).",
-      "From: White Wool, Redstone Lamp, Oak Fence"
-     ],
-     "description_it": [
-      "Crea Wall Lamp (fabbricazione).",
-      "Ingredienti: Lana bianca, Lampada a redstone, Staccionata di quercia"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:white_wool",
-      "minecraft:redstone_lamp",
-      "minecraft:oak_fence"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mcwlights:wall_lamp",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_redstone_lamp",
-      "cx_w_minecraft_white_wool"
-     ],
-     "icon": "mcwlights:wall_lamp"
     },
     {
      "kind": "workshop",
@@ -21797,45 +19292,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_mcwlights_wall_lantern",
-     "age": 2,
-     "ns": "mcwlights",
-     "item": "mcwlights:wall_lantern",
-     "title": "Craft: Wall Lantern",
-     "title_it": "Crea: Wall Lantern",
-     "description": [
-      "Make Wall Lantern (crafting).",
-      "From: Oak Fence, Lantern"
-     ],
-     "description_it": [
-      "Crea Wall Lantern (fabbricazione).",
-      "Ingredienti: Staccionata di quercia, Lanterna"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:oak_fence",
-      "minecraft:lantern"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mcwlights:wall_lantern",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_lantern"
-     ],
-     "icon": "mcwlights:wall_lantern"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_mcwpaths_brick_flagstone",
      "age": 2,
      "ns": "mcwpaths",
@@ -21843,11 +19299,11 @@
      "title": "Craft: Brick Flagstone",
      "title_it": "Crea: Mattone Flagstone",
      "description": [
-      "Make Brick Flagstone (stonecutting).",
+      "Make Brick Flagstone (crafting, or stonecutter in Age 5).",
       "From: Bricks"
      ],
      "description_it": [
-      "Crea Brick Flagstone (tagliapietre).",
+      "Crea Brick Flagstone (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni"
      ],
      "depth": 3,
@@ -21881,11 +19337,11 @@
      "title": "Craft: Diorite Flagstone",
      "title_it": "Crea: Diorite Flagstone",
      "description": [
-      "Make Diorite Flagstone (stonecutting).",
+      "Make Diorite Flagstone (crafting, or stonecutter in Age 5).",
       "From: Diorite"
      ],
      "description_it": [
-      "Crea Diorite Flagstone (tagliapietre).",
+      "Crea Diorite Flagstone (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Diorite"
      ],
      "depth": 3,
@@ -21957,11 +19413,11 @@
      "title": "Craft: Stone Flagstone",
      "title_it": "Crea: Pietra Flagstone",
      "description": [
-      "Make Stone Flagstone (stonecutting).",
+      "Make Stone Flagstone (crafting, or stonecutter in Age 5).",
       "From: Stone Bricks"
      ],
      "description_it": [
-      "Crea Stone Flagstone (tagliapietre).",
+      "Crea Stone Flagstone (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni di pietra"
      ],
      "depth": 6,
@@ -21995,11 +19451,11 @@
      "title": "Craft: Sand Path Block",
      "title_it": "Crea: Sabbia Path Blocco",
      "description": [
-      "Make Sand Path Block (stonecutting).",
+      "Make Sand Path Block (crafting, or stonecutter in Age 5).",
       "From: Sand"
      ],
      "description_it": [
-      "Crea Sand Path Block (tagliapietre).",
+      "Crea Sand Path Block (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Sabbia"
      ],
      "depth": 7,
@@ -22067,11 +19523,11 @@
      "title": "Craft: Dirt Path Block",
      "title_it": "Crea: Dirt Path Blocco",
      "description": [
-      "Make Dirt Path Block (stonecutting).",
+      "Make Dirt Path Block (crafting, or stonecutter in Age 5).",
       "From: Dirt"
      ],
      "description_it": [
-      "Crea Dirt Path Block (tagliapietre).",
+      "Crea Dirt Path Block (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Terra"
      ],
      "depth": 8,
@@ -22220,11 +19676,11 @@
      "title": "Craft: Base Roof",
      "title_it": "Crea: Base Roof",
      "description": [
-      "Make Base Roof (stonecutting).",
+      "Make Base Roof (crafting, or stonecutter in Age 5).",
       "From: Terracotta"
      ],
      "description_it": [
-      "Crea Base Roof (tagliapietre).",
+      "Crea Base Roof (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Terracotta"
      ],
      "depth": 4,
@@ -22258,11 +19714,11 @@
      "title": "Craft: Stone Roof",
      "title_it": "Crea: Pietra Roof",
      "description": [
-      "Make Stone Roof (stonecutting).",
+      "Make Stone Roof (crafting, or stonecutter in Age 5).",
       "From: Stone"
      ],
      "description_it": [
-      "Crea Stone Roof (tagliapietre).",
+      "Crea Stone Roof (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Pietra"
      ],
      "depth": 5,
@@ -22296,11 +19752,11 @@
      "title": "Craft: Grass Roof",
      "title_it": "Crea: Grass Roof",
      "description": [
-      "Make Grass Roof (stonecutting).",
+      "Make Grass Roof (crafting, or stonecutter in Age 5).",
       "From: Grass Block"
      ],
      "description_it": [
-      "Crea Grass Roof (tagliapietre).",
+      "Crea Grass Roof (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Blocco d'erba"
      ],
      "depth": 9,
@@ -22334,11 +19790,11 @@
      "title": "Craft: Brick Balcony",
      "title_it": "Crea: Mattone Balcony",
      "description": [
-      "Make Brick Balcony (stonecutting).",
+      "Make Brick Balcony (crafting, or stonecutter in Age 5).",
       "From: Bricks"
      ],
      "description_it": [
-      "Crea Brick Balcony (tagliapietre).",
+      "Crea Brick Balcony (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni"
      ],
      "depth": 3,
@@ -22372,11 +19828,11 @@
      "title": "Craft: Brick Platform",
      "title_it": "Crea: Mattone Platform",
      "description": [
-      "Make Brick Platform (stonecutting).",
+      "Make Brick Platform (crafting, or stonecutter in Age 5).",
       "From: Bricks"
      ],
      "description_it": [
-      "Crea Brick Platform (tagliapietre).",
+      "Crea Brick Platform (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni"
      ],
      "depth": 3,
@@ -22410,11 +19866,11 @@
      "title": "Craft: Brick Railing",
      "title_it": "Crea: Mattone Railing",
      "description": [
-      "Make Brick Railing (stonecutting).",
+      "Make Brick Railing (crafting, or stonecutter in Age 5).",
       "From: Bricks"
      ],
      "description_it": [
-      "Crea Brick Railing (tagliapietre).",
+      "Crea Brick Railing (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Mattoni"
      ],
      "depth": 3,
@@ -22837,17 +20293,15 @@
      "title": "Craft: Window Half Pane Base",
      "title_it": "Crea: Window Half Pane Base",
      "description": [
-      "Make Window Half Pane Base (crafting).",
-      "From: Window Four Pane Base"
+      "Obtain Window Half Pane Base for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Window Half Pane Base (fabbricazione).",
-      "Ingredienti: Base finestra a griglia"
+      "Ottieni Window Half Pane Base per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "mcwwindows:window_centre_bar_base"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -23182,17 +20636,15 @@
      "title": "Craft: Sweet Berries",
      "title_it": "Crea: Bacche dolci",
      "description": [
-      "Make Sweet Berries (crafting).",
-      "From: Sweet Berry Sack"
+      "Obtain Sweet Berries for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Bacche dolci (fabbricazione).",
-      "Ingredienti: Sacco di bacche dolci"
+      "Ottieni Bacche dolci per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "quark:berry_sack"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -23220,17 +20672,15 @@
      "title": "Craft: Tinted Glass",
      "title_it": "Crea: Vetro oscurato",
      "description": [
-      "Make Tinted Glass (crafting).",
-      "From: Connecting Tinted Glass"
+      "Obtain Tinted Glass for your Stone Age workshop.",
+      "Gather in the world or check the recipe viewer for forward crafting routes."
      ],
      "description_it": [
-      "Crea Vetro oscurato (fabbricazione).",
-      "Ingredienti: Vetro colorato connesso"
+      "Ottieni Vetro oscurato per la tua officina dell'Età della Pietra.",
+      "Raccoglilo nel mondo o controlla il visualizzatore ricette per le ricette dirette."
      ],
      "depth": 2,
-     "ingredients": [
-      "connectedglass:tinted_borderless_glass"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -23251,46 +20701,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_minecraft_piston",
-     "age": 2,
-     "ns": "minecraft",
-     "item": "minecraft:piston",
-     "title": "Craft: Piston",
-     "title_it": "Crea: Pistone",
-     "description": [
-      "Make Piston (crafting).",
-      "From: Sticky Piston, Soap"
-     ],
-     "description_it": [
-      "Crea Pistone (fabbricazione).",
-      "Ingredienti: Pistone appiccicoso, Sapone"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:sticky_piston",
-      "supplementaries:soap"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "minecraft:piston",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_sticky_piston",
-      "cx_w_supplementaries_soap"
-     ],
-     "icon": "minecraft:piston"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_minecraft_chiseled_stone_bricks",
      "age": 2,
      "ns": "minecraft",
@@ -23298,11 +20708,11 @@
      "title": "Craft: Chiseled Stone Bricks",
      "title_it": "Crea: Mattoni di pietra cesellati",
      "description": [
-      "Make Chiseled Stone Bricks (stonecutting).",
+      "Make Chiseled Stone Bricks (crafting, or stonecutter in Age 5).",
       "From: Stone"
      ],
      "description_it": [
-      "Crea Mattoni di pietra cesellati (tagliapietre).",
+      "Crea Mattoni di pietra cesellati (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Pietra"
      ],
      "depth": 5,
@@ -23374,11 +20784,11 @@
      "title": "Craft: Stone Bricks",
      "title_it": "Crea: Mattoni di pietra",
      "description": [
-      "Make Stone Bricks (stonecutting).",
+      "Make Stone Bricks (crafting, or stonecutter in Age 5).",
       "From: Stone"
      ],
      "description_it": [
-      "Crea Mattoni di pietra (tagliapietre).",
+      "Crea Mattoni di pietra (fabbricazione, o tagliapietre nell'Età 5).",
       "Ingredienti: Pietra"
      ],
      "depth": 5,
@@ -23482,45 +20892,6 @@
       "cx_w_minecraft_stone_bricks"
      ],
      "icon": "minecraft:mossy_stone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_minecraft_flint_and_steel",
-     "age": 2,
-     "ns": "minecraft",
-     "item": "minecraft:flint_and_steel",
-     "title": "Craft: Flint and Steel",
-     "title_it": "Crea: Acciarino",
-     "description": [
-      "Make Flint and Steel (crafting).",
-      "From: Dropbear Claw, Flint"
-     ],
-     "description_it": [
-      "Crea Acciarino (fabbricazione).",
-      "Ingredienti: Artiglio di dropbear, Selce"
-     ],
-     "depth": 7,
-     "ingredients": [
-      "alexsmobs:dropbear_claw",
-      "minecraft:flint"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "minecraft:flint_and_steel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flint"
-     ],
-     "icon": "minecraft:flint_and_steel"
     },
     {
      "kind": "workshop",
@@ -24528,120 +21899,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_oceansdelight_elder_guardian_slice",
-     "age": 2,
-     "ns": "oceansdelight",
-     "item": "oceansdelight:elder_guardian_slice",
-     "title": "Craft: Slice of Elder Guardian",
-     "title_it": "Crea: Slice of Guardiano Antico",
-     "description": [
-      "Make Slice of Elder Guardian (cutting).",
-      "From: Slab of Elder Guardian"
-     ],
-     "description_it": [
-      "Crea Slice of Elder Guardian (taglio).",
-      "Ingredienti: Slab of Elder Guardian"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "oceansdelight:elder_guardian_slab"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "oceansdelight:elder_guardian_slice",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_misc_3_entry"
-     ],
-     "icon": "oceansdelight:elder_guardian_slice"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_oceansdelight_guardian_tail",
-     "age": 2,
-     "ns": "oceansdelight",
-     "item": "oceansdelight:guardian_tail",
-     "title": "Craft: Guardian Tail",
-     "title_it": "Crea: Guardiano Tail",
-     "description": [
-      "Make Guardian Tail (cutting).",
-      "From: Guardian"
-     ],
-     "description_it": [
-      "Crea Guardian Tail (taglio).",
-      "Ingredienti: Guardian"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "oceansdelight:guardian"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "oceansdelight:guardian_tail",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_misc_3_entry"
-     ],
-     "icon": "oceansdelight:guardian_tail"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_oceansdelight_cooked_elder_guardian_slice",
-     "age": 2,
-     "ns": "oceansdelight",
-     "item": "oceansdelight:cooked_elder_guardian_slice",
-     "title": "Craft: Cooked Slice of Elder Guardian",
-     "title_it": "Crea: Fetta di guardiano antico cotta",
-     "description": [
-      "Make Cooked Slice of Elder Guardian (smoking).",
-      "From: Slice of Elder Guardian"
-     ],
-     "description_it": [
-      "Crea Cooked Slice of Elder Guardian (affumicatura).",
-      "Ingredienti: Slice of Elder Guardian"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "oceansdelight:elder_guardian_slice"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "oceansdelight:cooked_elder_guardian_slice",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_oceansdelight_elder_guardian_slice"
-     ],
-     "icon": "oceansdelight:cooked_elder_guardian_slice"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_oceansdelight_fugu_slice",
      "age": 2,
      "ns": "oceansdelight",
@@ -24958,46 +22215,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_sereneseasons_calendar",
-     "age": 2,
-     "ns": "sereneseasons",
-     "item": "sereneseasons:calendar",
-     "title": "Craft: Calendar",
-     "title_it": "Crea: Calendario",
-     "description": [
-      "Make Calendar (crafting).",
-      "From: Paper, Clock"
-     ],
-     "description_it": [
-      "Crea Calendario (fabbricazione).",
-      "Ingredienti: Carta, Orologio"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:paper",
-      "minecraft:clock"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sereneseasons:calendar",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_clock",
-      "cx_w_minecraft_paper"
-     ],
-     "icon": "sereneseasons:calendar"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_sophisticatedbackpacks_backpack",
      "age": 2,
      "ns": "sophisticatedbackpacks",
@@ -25035,409 +22252,6 @@
       "cx_w_minecraft_chest"
      ],
      "icon": "sophisticatedbackpacks:backpack"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_filter_upgrade",
-     "age": 2,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:filter_upgrade",
-     "title": "Craft: Filter Upgrade (Sophisticated Backpacks)",
-     "title_it": "Crea: Filter Upgrade (Sophisticated Backpacks)",
-     "description": [
-      "Make Filter Upgrade (crafting).",
-      "From: Redstone Dust, String, Upgrade Base"
-     ],
-     "description_it": [
-      "Crea Filter Upgrade (fabbricazione).",
-      "Ingredienti: Polvere di redstone, Cordicella, Upgrade Base"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:redstone",
-      "minecraft:string",
-      "sophisticatedbackpacks:upgrade_base"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:filter_upgrade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone"
-     ],
-     "icon": "sophisticatedbackpacks:filter_upgrade"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_pickup_upgrade",
-     "age": 2,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:pickup_upgrade",
-     "title": "Craft: Pickup Upgrade (Sophisticated Backpacks)",
-     "title_it": "Crea: Pickup Upgrade (Sophisticated Backpacks)",
-     "description": [
-      "Make Pickup Upgrade (crafting).",
-      "From: Sticky Piston, String, Upgrade Base, Redstone Dust"
-     ],
-     "description_it": [
-      "Crea Pickup Upgrade (fabbricazione).",
-      "Ingredienti: Pistone appiccicoso, Cordicella, Upgrade Base, Polvere di redstone"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:sticky_piston",
-      "minecraft:string",
-      "sophisticatedbackpacks:upgrade_base",
-      "minecraft:redstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:pickup_upgrade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_sticky_piston"
-     ],
-     "icon": "sophisticatedbackpacks:pickup_upgrade"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_sleeping_upgrade",
-     "age": 2,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:sleeping_upgrade",
-     "title": "Craft: Sleeping Upgrade",
-     "title_it": "Crea: Sleeping Upgrade",
-     "description": [
-      "Make Sleeping Upgrade (crafting).",
-      "From: Upgrade Base, Yellow Sleeping Bag"
-     ],
-     "description_it": [
-      "Crea Sleeping Upgrade (fabbricazione).",
-      "Ingredienti: Upgrade Base, Yellow Sleeping Bag"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "sophisticatedbackpacks:upgrade_base",
-      "comforts:sleeping_bag_yellow"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:sleeping_upgrade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_misc_3_entry"
-     ],
-     "icon": "sophisticatedbackpacks:sleeping_upgrade"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_stack_downgrade_tier_1",
-     "age": 2,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:stack_downgrade_tier_1",
-     "title": "Craft: Stack Downgrade Tier 1",
-     "title_it": "Crea: Stack Downgrade Tier 1",
-     "description": [
-      "Make Stack Downgrade Tier 1 (crafting).",
-      "From: Stick, Flint, Upgrade Base"
-     ],
-     "description_it": [
-      "Crea Stack Downgrade Tier 1 (fabbricazione).",
-      "Ingredienti: Bastone, Selce, Upgrade Base"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:stick",
-      "minecraft:flint",
-      "sophisticatedbackpacks:upgrade_base"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:stack_downgrade_tier_1",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flint",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "sophisticatedbackpacks:stack_downgrade_tier_1"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_stack_downgrade_tier_2",
-     "age": 2,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:stack_downgrade_tier_2",
-     "title": "Craft: Stack Downgrade Tier 2",
-     "title_it": "Crea: Stack Downgrade Tier 2",
-     "description": [
-      "Make Stack Downgrade Tier 2 (crafting).",
-      "From: Flint, Stick, Upgrade Base"
-     ],
-     "description_it": [
-      "Crea Stack Downgrade Tier 2 (fabbricazione).",
-      "Ingredienti: Selce, Bastone, Upgrade Base"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:flint",
-      "minecraft:stick",
-      "sophisticatedbackpacks:upgrade_base"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:stack_downgrade_tier_2",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flint",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "sophisticatedbackpacks:stack_downgrade_tier_2"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedbackpacks_stack_downgrade_tier_3",
-     "age": 2,
-     "ns": "sophisticatedbackpacks",
-     "item": "sophisticatedbackpacks:stack_downgrade_tier_3",
-     "title": "Craft: Stack Downgrade Tier 3",
-     "title_it": "Crea: Stack Downgrade Tier 3",
-     "description": [
-      "Make Stack Downgrade Tier 3 (crafting).",
-      "From: Stick, Flint, Upgrade Base"
-     ],
-     "description_it": [
-      "Crea Stack Downgrade Tier 3 (fabbricazione).",
-      "Ingredienti: Bastone, Selce, Upgrade Base"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:stick",
-      "minecraft:flint",
-      "sophisticatedbackpacks:upgrade_base"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedbackpacks:stack_downgrade_tier_3",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flint",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "sophisticatedbackpacks:stack_downgrade_tier_3"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_suppsquared_gold_plaque",
-     "age": 2,
-     "ns": "suppsquared",
-     "item": "suppsquared:gold_plaque",
-     "title": "Craft: Gold Plaque",
-     "title_it": "Crea: Oro Plaque",
-     "description": [
-      "Make Gold Plaque (crafting).",
-      "From: Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Gold Plaque (fabbricazione).",
-      "Ingredienti: Lingotto d'oro"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "suppsquared:gold_plaque",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot"
-     ],
-     "icon": "suppsquared:gold_plaque"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_suppsquared_crimson_lantern",
-     "age": 2,
-     "ns": "suppsquared",
-     "item": "suppsquared:crimson_lantern",
-     "title": "Craft: Crimson Lantern",
-     "title_it": "Crea: Cremisi Lantern",
-     "description": [
-      "Make Crimson Lantern (crafting).",
-      "From: Paper, Gold Ingot, Shroomlight"
-     ],
-     "description_it": [
-      "Crea Crimson Lantern (fabbricazione).",
-      "Ingredienti: Carta, Lingotto d'oro, Fungilume"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:paper",
-      "minecraft:gold_ingot",
-      "minecraft:shroomlight"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "suppsquared:crimson_lantern",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_paper"
-     ],
-     "icon": "suppsquared:crimson_lantern"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_suppsquared_gold_candle_holder",
-     "age": 2,
-     "ns": "suppsquared",
-     "item": "suppsquared:gold_candle_holder",
-     "title": "Craft: Gold Candle Holder",
-     "title_it": "Crea: Oro Candle Holder",
-     "description": [
-      "Make Gold Candle Holder (crafting).",
-      "From: Candle, Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Gold Candle Holder (fabbricazione).",
-      "Ingredienti: Candela, Lingotto d'oro"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:candle",
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "suppsquared:gold_candle_holder",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_minecraft_candle"
-     ],
-     "icon": "suppsquared:gold_candle_holder"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_suppsquared_gold_candle_holder_soul",
-     "age": 2,
-     "ns": "suppsquared",
-     "item": "suppsquared:gold_candle_holder_soul",
-     "title": "Craft: Gold Soul Candle Holder",
-     "title_it": "Crea: Oro Soul Candle Holder",
-     "description": [
-      "Make Gold Soul Candle Holder (crafting).",
-      "From: Soul Candle, Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Gold Soul Candle Holder (fabbricazione).",
-      "Ingredienti: Candela delle anime, Lingotto d'oro"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "buzzier_bees:soul_candle",
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "suppsquared:gold_candle_holder_soul",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot",
-      "cx_w_buzzier_bees_soul_candle"
-     ],
-     "icon": "suppsquared:gold_candle_holder_soul"
     }
    ]
   },
@@ -25472,42 +22286,6 @@
      ],
      "icon": "minecraft:coal",
      "depth": -1
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_aquaculture_neptunium_ingot",
-     "age": 2,
-     "ns": "aquaculture",
-     "item": "aquaculture:neptunium_ingot",
-     "title": "Gather: Neptunium Ingot",
-     "title_it": "Raccogli: Lingotto di nettunio",
-     "description": [
-      "Collect 8 Neptunium Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Lingotto di nettunio.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "aquaculture:neptunium_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 9
-      }
-     ],
-     "depends_on": [
-      "cx_a02_resources_0_entry"
-     ],
-     "icon": "minecraft:coal"
     },
     {
      "kind": "resources",
@@ -25653,154 +22431,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_alexsmobs_bone_serpent",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:bone_serpent",
-     "boss": false,
-     "title": "Hunt: Bone Serpent",
-     "title_it": "Caccia: Serpente d'ossa",
-     "description": [
-      "Defeat 5 Bone Serpent.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Serpente d'ossa.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:bone_serpent",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_crimson_mosquito",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:crimson_mosquito",
-     "boss": false,
-     "title": "Hunt: Crimson Mosquito",
-     "title_it": "Caccia: Zanzara cremisi",
-     "description": [
-      "Defeat 5 Crimson Mosquito.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Zanzara cremisi.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:crimson_mosquito",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_dropbear",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:dropbear",
-     "boss": false,
-     "title": "Hunt: Dropbear",
-     "title_it": "Caccia: Dropbear",
-     "description": [
-      "Defeat 5 Dropbear.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Dropbear.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:dropbear",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_farseer",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:farseer",
-     "boss": false,
-     "title": "Hunt: Farseer",
-     "title_it": "Caccia: Lungimirante",
-     "description": [
-      "Defeat 5 Farseer.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Lungimirante.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:farseer",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_alexsmobs_guster",
      "age": 2,
      "ns": "alexsmobs",
@@ -25838,43 +22468,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_alexsmobs_mimicube",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:mimicube",
-     "boss": false,
-     "title": "Hunt: Mimicube",
-     "title_it": "Caccia: Mimicubo",
-     "description": [
-      "Defeat 5 Mimicube.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Mimicubo.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:mimicube",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_alexsmobs_murmur",
      "age": 2,
      "ns": "alexsmobs",
@@ -25883,11 +22476,11 @@
      "title": "Hunt: Murmur (Alex's Mobs Continued)",
      "title_it": "Caccia: Mormor (Alex's Mobs Continued)",
      "description": [
-      "Defeat 5 Murmur.",
+      "Defeat 3 Murmur.",
       "Hostile creatures guard the best resources."
      ],
      "description_it": [
-      "Sconfiggi 5 Mormor.",
+      "Sconfiggi 3 Mormor.",
       "Le creature ostili sorvegliano le risorse migliori."
      ],
      "depth": 0,
@@ -25896,7 +22489,7 @@
       {
        "type": "kill",
        "entity": "alexsmobs:murmur",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -25986,191 +22579,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_alexsmobs_skreecher",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:skreecher",
-     "boss": false,
-     "title": "Hunt: Skreecher",
-     "title_it": "Caccia: Stridio",
-     "description": [
-      "Defeat 5 Skreecher.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Stridio.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:skreecher",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_soul_vulture",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:soul_vulture",
-     "boss": false,
-     "title": "Hunt: Soul Vulture",
-     "title_it": "Caccia: Avvoltoio delle anime",
-     "description": [
-      "Defeat 5 Soul Vulture.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Avvoltoio delle anime.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:soul_vulture",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_straddler",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:straddler",
-     "boss": false,
-     "title": "Hunt: Straddler",
-     "title_it": "Caccia: Straddler",
-     "description": [
-      "Defeat 5 Straddler.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Straddler.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:straddler",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_void_worm",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:void_worm",
-     "boss": false,
-     "title": "Hunt: Void Worm (Alex's Mobs Continued)",
-     "title_it": "Caccia: Verme del void (Alex's Mobs Continued)",
-     "description": [
-      "Defeat 5 Void Worm.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Verme del void.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:void_worm",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_warped_mosco",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:warped_mosco",
-     "boss": false,
-     "title": "Hunt: Warped Mosco",
-     "title_it": "Caccia: Moscone Distorto",
-     "description": [
-      "Defeat 5 Warped Mosco.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Moscone Distorto.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:warped_mosco",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_friendsandfoes_barnacle",
      "age": 2,
      "ns": "friendsandfoes",
@@ -26179,11 +22587,11 @@
      "title": "Hunt: Barnacle",
      "title_it": "Caccia: Barnacle",
      "description": [
-      "Defeat 5 Barnacle.",
+      "Defeat 3 Barnacle.",
       "Hostile creatures guard the best resources."
      ],
      "description_it": [
-      "Sconfiggi 5 Barnacle.",
+      "Sconfiggi 3 Barnacle.",
       "Le creature ostili sorvegliano le risorse migliori."
      ],
      "depth": 0,
@@ -26192,7 +22600,7 @@
       {
        "type": "kill",
        "entity": "friendsandfoes:barnacle",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -26216,11 +22624,11 @@
      "title": "Hunt: Iceologer",
      "title_it": "Caccia: Iceologo",
      "description": [
-      "Defeat 5 Iceologer.",
+      "Defeat 3 Iceologer.",
       "Hostile creatures guard the best resources."
      ],
      "description_it": [
-      "Sconfiggi 5 Iceologo.",
+      "Sconfiggi 3 Iceologo.",
       "Le creature ostili sorvegliano le risorse migliori."
      ],
      "depth": 0,
@@ -26229,44 +22637,7 @@
       {
        "type": "kill",
        "entity": "friendsandfoes:iceologer",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_friendsandfoes_wildfire",
-     "age": 2,
-     "ns": "friendsandfoes",
-     "entity": "friendsandfoes:wildfire",
-     "boss": false,
-     "title": "Hunt: Wildfire (Friends and Foes)",
-     "title_it": "Caccia: Wildfire (Friends and Foes)",
-     "description": [
-      "Defeat 5 Wildfire.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Wildfire.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "friendsandfoes:wildfire",
-       "count": 5
+       "count": 3
       }
      ],
      "rewards": [
@@ -26303,43 +22674,6 @@
       {
        "type": "kill",
        "entity": "minecraft:bogged",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_minecraft_evoker",
-     "age": 2,
-     "ns": "minecraft",
-     "entity": "minecraft:evoker",
-     "boss": false,
-     "title": "Hunt: Evoker",
-     "title_it": "Caccia: Evocatore",
-     "description": [
-      "Defeat 5 Evoker.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Evocatore.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "minecraft:evoker",
        "count": 5
       }
      ],
@@ -26393,80 +22727,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_minecraft_vex",
-     "age": 2,
-     "ns": "minecraft",
-     "entity": "minecraft:vex",
-     "boss": false,
-     "title": "Hunt: Vex",
-     "title_it": "Caccia: Vessante",
-     "description": [
-      "Defeat 5 Vex.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Vessante.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "minecraft:vex",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_minecraft_vindicator",
-     "age": 2,
-     "ns": "minecraft",
-     "entity": "minecraft:vindicator",
-     "boss": false,
-     "title": "Hunt: Vindicator",
-     "title_it": "Caccia: Vendicatore",
-     "description": [
-      "Defeat 5 Vindicator.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Vendicatore.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "minecraft:vindicator",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_neapolitan_plantain_spider",
      "age": 2,
      "ns": "neapolitan",
@@ -26488,80 +22748,6 @@
       {
        "type": "kill",
        "entity": "neapolitan:plantain_spider",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_quark_forgotten",
-     "age": 2,
-     "ns": "quark",
-     "entity": "quark:forgotten",
-     "boss": false,
-     "title": "Hunt: Forgotten (Quark)",
-     "title_it": "Caccia: Dimenticato (Quark)",
-     "description": [
-      "Defeat 5 Forgotten.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Dimenticato.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "quark:forgotten",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:stone_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_quark_wraith",
-     "age": 2,
-     "ns": "quark",
-     "entity": "quark:wraith",
-     "boss": false,
-     "title": "Hunt: Wraith (Quark)",
-     "title_it": "Caccia: Spettro (Quark)",
-     "description": [
-      "Defeat 5 Wraith.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Spettro.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "quark:wraith",
        "count": 5
       }
      ],
@@ -26619,7 +22805,7 @@
    "slug": "landmarks_0",
    "title": "Landmarks",
    "title_it": "Luoghi notevoli",
-   "icon": "minecraft:map",
+   "icon": "minecraft:paper",
    "quests": [
     {
      "kind": "entry",
@@ -26644,43 +22830,8 @@
      "depends_on": [
       "a02_start"
      ],
-     "icon": "minecraft:map",
+     "icon": "minecraft:paper",
      "depth": -1
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_adorabuild_structures_dark_oak_mansion_medium_1",
-     "age": 2,
-     "ns": "adorabuild_structures",
-     "structure": "adorabuild_structures:dark_oak_mansion_medium_1",
-     "title": "Locate: Mansion (AdoraBuild: Structures)",
-     "title_it": "Trova: Magione (AdoraBuild: Structures)",
-     "description": [
-      "Find a Mansion (AdoraBuild: Structures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Mansion (AdoraBuild: Structures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "adorabuild_structures:dark_oak_mansion_medium_1"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 33
-      }
-     ],
-     "depends_on": [
-      "cx_a02_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
     },
     {
      "kind": "landmarks",
@@ -26715,7 +22866,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26750,7 +22901,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26785,7 +22936,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26820,7 +22971,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26855,7 +23006,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26890,7 +23041,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26925,7 +23076,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26960,7 +23111,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -26995,7 +23146,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27030,7 +23181,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27065,7 +23216,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27100,7 +23251,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27135,7 +23286,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27170,7 +23321,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27205,7 +23356,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27240,7 +23391,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27275,42 +23426,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_minecraft_mansion",
-     "age": 2,
-     "ns": "minecraft",
-     "structure": "minecraft:mansion",
-     "title": "Locate: Mansion (Minecraft)",
-     "title_it": "Trova: Magione (Minecraft)",
-     "description": [
-      "Find a Mansion (Minecraft).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Mansion (Minecraft).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "minecraft:mansion"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 33
-      }
-     ],
-     "depends_on": [
-      "cx_a02_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27345,7 +23461,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27380,7 +23496,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27415,7 +23531,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27450,7 +23566,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27485,42 +23601,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_repurposed_structures_mansion_oak",
-     "age": 2,
-     "ns": "repurposed_structures",
-     "structure": "repurposed_structures:mansion_oak",
-     "title": "Locate: Mansion (Repurposed Structures)",
-     "title_it": "Trova: Magione (Repurposed Structures)",
-     "description": [
-      "Find a Mansion (Repurposed Structures).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Mansion (Repurposed Structures).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "repurposed_structures:mansion_oak"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 33
-      }
-     ],
-     "depends_on": [
-      "cx_a02_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27555,7 +23636,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27590,7 +23671,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27625,7 +23706,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27660,7 +23741,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27695,7 +23776,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27730,7 +23811,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27765,7 +23846,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27800,7 +23881,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     },
     {
      "kind": "landmarks",
@@ -27835,7 +23916,7 @@
      "depends_on": [
       "cx_a02_landmarks_0_entry"
      ],
-     "icon": "minecraft:map"
+     "icon": "minecraft:paper"
     }
    ]
   }

@@ -34,12 +34,14 @@ L'Oro Celeste segna un netto salto in durabilità, incantabilità e tenacia risp
 
 ## Utensili e armi obbligatorie
 
-- **Piccone d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_pickaxe" /> (danno 6,2). Incantalo con Fortuna III prima di scavare Frammenti di Prosperità e minerali di Macabre.
-- **Ascia d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_axe" />. Abbattimento rapido e prerequisito del ramo armatura.
-- **Pala d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_shovel" />. Ottima per spianare cortili e piazzali rituali.
-- **Zappa d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_hoe" />. Si sblocca da **Carica una riserva d'aura** e prepara i campi di Mystical Agriculture.
-- **Spada d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_sword" /> (danno 8,2, velocità 1,9). Prerequisito per sfidare la Regina Valchiria.
-- *(Facoltativa)* **Lancia d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_spear" /> (danno 7,4). L'allungo superiore è comodissimo nei corridoi del Dungeon d'Argento.
+Tutti e quattro gli utensili base partono direttamente da **Ottieni l'oro celeste**:
+
+- **Piccone d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_pickaxe" /> (danno 6,2; ricompensa: **8×** Frammenti di Prosperità). Apre la linea della spada; incantalo con Fortuna III prima di scavare Iesnium, Prosperità e minerali di Macabre.
+- **Ascia d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_axe" /> (ricompensa: **4×** Foglia d'Oro). Abbattimento rapido e prerequisito del ramo armatura.
+- **Pala d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_shovel" /> (ricompensa: **6×** Ferro Infuso). Comoda per spianare cortili dei pentacoli senza spezzare i gessi.
+- **Zappa d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_hoe" /> (ricompensa: **3×** Ferro Infuso). Prepara aiuole fertili per i semi di Mystical Agriculture.
+- **Spada d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_sword" /> (danno 8,2, velocità 1,9; richiede Piccone; ricompensa: **16×** Ampolle d'Esperienza). Necessaria per lo scontro con l'Afrit Scatenato e per aprire le esplorazioni del Regno Celeste e di Macabre.
+- *(Facoltativa)* **Lancia d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_spear" /> (danno 7,4; richiede Spada). L'allungo superiore tiene lontani spiriti e imboscate di Macabre dal tuo pentacolo.
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:celestial_gold_pickaxe" />
@@ -55,9 +57,9 @@ L'Oro Celeste segna un netto salto in durabilità, incantabilità e tenacia risp
 Forgia in sequenza a partire da **Ascia d'Oro Celeste**:
 
 1. **Elmo d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_helmet" />
-2. **Corazza d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_chestplate" />
+2. **Corazza d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_chestplate" /> (ricompensa: **8×** Ampolle d'Esperienza)
 3. **Gambali d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_leggings" />
-4. **Stivali d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_boots" /> (insieme alla spada sblocca **Sconfiggi la Regina Valchiria**!)
+4. **Stivali d'Oro Celeste** — <ItemLink id="oalgocraft:celestial_gold_boots" /> (ricompensa: **4×** Lingotto Celeste; insieme alla spada e a **Sintonizza una gemma spirituale** sblocca **Sconfiggi l'Afrit Scatenato**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:celestial_gold_helmet" />
@@ -68,4 +70,4 @@ Forgia in sequenza a partire da **Ascia d'Oro Celeste**:
 
 ### Consiglio su incantesimi e scorte di Stelle
 
-Con un'incantabilità pari a **29** otterrai facilmente Protezione IV, Indistruttibilità III e Affilatezza alta. L'intero set (4 utensili + spada + 4 pezzi d'armatura) richiede **35 lingotti d'Oro Celeste**, più i 4 lingotti per **Ottieni l'oro celeste**: pianifica subito una buona riserva di Stelle del Nether o coltiva teschi/risorse con Mystical Agriculture!
+Con un'incantabilità pari a **29** otterrai facilmente Protezione, Protezione dal Fuoco, Indistruttibilità e Affilatezza. I 9 pezzi obbligatori richiedono **35 lingotti d'Oro Celeste**, più **4** per il Sigillo di Sintonizzazione e **4** per la Reliquia Divina (**43 totali** se forgiati da zero senza riutilizzare i 4 lingotti mostrati per **Ottieni l'oro celeste**). Pianifica subito una riserva di Stelle del Nether o coltiva semi Wither Skeleton!

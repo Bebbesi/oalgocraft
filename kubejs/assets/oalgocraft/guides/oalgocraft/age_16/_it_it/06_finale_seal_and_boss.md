@@ -27,15 +27,15 @@ item_ids:
 
 # 6. Le 16 Reliquie e il Boss Finale
 
-Hai raggiunto il culmine di OalgoCraft. Riunisci ogni reliquia raccolta lungo l'intero viaggio per sigillare l'Età della Singolarità e risvegliare il guardiano supremo!
+Hai raggiunto il culmine di OalgoCraft. Riunisci ogni reliquia raccolta lungo l'intero viaggio per sigillare l'Età della Singolarità e sbloccare lo scontro finale facoltativo!
 
 ## Sigillo del capitolo: Tutte le 16 Reliquie — **Completa l'Età della Singolarità**
 
-Per prima cosa forgia <ItemLink id="oalgocraft:relic_singularity" /> (Nuclei della Singolarità e un Lingotto dell'Infinito):
+Per prima cosa forgia <ItemLink id="oalgocraft:relic_singularity" /> con **4× Nuclei di Singolarità** e **1× Lingotto dell'Infinito**:
 
-<RecipeFor id="oalgocraft:relic_singularity" fallbackText="Nuclei della Singolarità attorno a un Lingotto dell'Infinito." />
+<RecipeFor id="oalgocraft:relic_singularity" fallbackText="4 Nuclei di Singolarità e 1 Lingotto dell'Infinito." />
 
-Tieni nell'inventario **tutte e 16 le reliquie** contemporaneamente per completare **Completa l'Età della Singolarità** (**non consumate** dalla missione!):
+Tieni nell'inventario **tutte e 16 le reliquie** contemporaneamente (dopo aver completato le 18 missioni obbligatorie precedenti) per chiudere **Completa l'Età della Singolarità** (**non consumate** dalla missione!):
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:relic_primitive" />
@@ -58,13 +58,13 @@ Tieni nell'inventario **tutte e 16 le reliquie** contemporaneamente per completa
 
 **Ricompense della missione:**
 - <ItemLink id="oalgocraft:singularity_catalyst" />
-- Sblocco automatico dello scontro finale
+- Sblocco dello scontro finale facoltativo
 - **+2 punti classe** e **11 livelli XP**
 
-## Scontro Finale: The Singularity — **Sconfiggi il Guardiano della Singolarità**
+## Scontro Finale Facoltativo — **Sconfiggi il Guardiano della Singolarità**
 
-> **ATTENZIONE — L'evocazione CONSUMA le reliquie!**
-> La missione **Completa l'Età della Singolarità** **non** consuma le reliquie, ma fare **clic destro** con il <ItemLink id="oalgocraft:singularity_catalyst" /> nella dimensione **La Singolarità** **consuma tutte e 16 le reliquie e il catalizzatore** per risvegliare il boss! Attivalo solo quando sei completamente pronto!
+> **ATTENZIONE — L'evocazione CONSUMA tutte e 16 le reliquie!**
+> La missione **Completa l'Età della Singolarità** **non** consuma le reliquie, ma fare **clic destro** con il <ItemLink id="oalgocraft:singularity_catalyst" /> nella dimensione **La Singolarità** **consuma tutte e 16 le reliquie e il catalizzatore** per risvegliare **The Singularity**! Attivalo solo quando sei completamente pronto!
 
 ### Profilo del boss (**Guardiano dell'End** — *"The Singularity"*)
 
@@ -78,6 +78,6 @@ Tieni nell'inventario **tutte e 16 le reliquie** contemporaneamente per completa
 ### Tattiche e bottino
 
 1. Raggiungi **La Singolarità** con <ItemLink id="oalgocraft:attunement_age16" /> portando con te le 16 reliquie e il <ItemLink id="oalgocraft:singularity_catalyst" />.
-2. Equipaggia volo, set Singolarità o **Infinito / Draconico**, Totem dell'Infinito o Totem dell'Immortalità, Cosmic Meatballs e mele d'oro incantate.
+2. Equipaggia volo, set Singolarità o **Infinito / Draconico**, Totem dell'Infinito o Totem dell'Immortalità, Cosmic Meatballs e Mele d'oro incantate.
 3. Resta mobile o in volo per evitare che gli urti gravitazionali ti spingano nel vuoto oltre il bordo dell'isola centrale.
 4. Sconfiggere **The Singularity** lascia un <ItemLink id="oalgocraft:singularity_core" /> senza scadenza e completa **Sconfiggi il Guardiano della Singolarità** (**8×** <ItemLink id="minecraft:enchanted_golden_apple" /> e **25 livelli XP**). Complimenti: hai conquistato OalgoCraft!

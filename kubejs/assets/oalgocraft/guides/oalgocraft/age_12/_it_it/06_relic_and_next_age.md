@@ -16,12 +16,12 @@ item_ids:
 
 Prima di consegnare la reliquia, verifica di aver completato tutte le **23 missioni obbligatorie precedenti**:
 
-- **Entra nell'Età Cosmica**, **Raccogli cristalli entro** e **Ottieni il cristallo quantico** (4 Cristalli Quantici).
+- **Entra nell'Età Cosmica**, **Ottieni Cristalli Entro** e **Forgia Cristalli Quantici** (4 Cristalli Quantici).
 - Tutti e 5 gli utensili: **Piccone Quantico**, **Ascia Quantica**, **Pala Quantica**, **Zappa Quantica** e **Spada Quantica**.
 - Tutti e 4 i pezzi d'armatura: **Elmo Quantico**, **Corazza Quantica**, **Gambali Quantici** e **Stivali Quantici**.
-- Ricerca e catena aerospaziale/quantica: **Raffina la calorite**, **Raffina il desh**, **Costruisci un razzo di livello 2**, **Raffina l'ostrum**, **Raccogli diamanti stellati** e **Forgia lega quantica**.
-- I quattro rilievi planetari obbligatori: **Esplora Marte**, **Esplora Venere**, **Esplora Mercurio** ed **Esplora Glacio**.
-- Vittoria contro il boss: **Affronta lo Spirito del Sole**.
+- Scala planetaria: **Raffina il Desh Lunare**, **Costruisci un Razzo di Livello 2**, **Atterra su Marte**, **Raffina l'Ostrum Marziano**, **Atterra su Venere**, **Atterra su Mercurio**, **Raffina la Calorite** e **Atterra su Glacio**.
+- Rami stellare e quantico: **Estrai Diamanti Stellati** e **Forgia Lega Quantica**.
+- Vittoria contro il boss: **Sconfiggi il Golem di Luce Stellare**.
 
 ### Forgiare la Reliquia dell'Età Cosmica
 
@@ -45,5 +45,5 @@ Crea **1x <ItemLink id="oalgocraft:relic_cosmic" />** con **4x <ItemLink id="oal
 ## Lista di Preparazione per l'Età Divina
 
 - **<ItemLink id="minecraft:gold_ingot" /> e <ItemLink id="minecraft:nether_star" />:** ogni lingotto d'Oro Celeste dell'Età 13 richiede **8 oro + 1 Stella del Nether** — conviene automatizzare il Wither!
-- **Dungeon d'Argento dell'Aether:** raccogli **10 Medaglie della Vittoria** dalle Valchirie per sfidare la **Regina Valchiria** nell'Età 13.
+- **Preparazione rituale Occultism:** nell'Età 13 dovrai **Sconfiggi l'Afrit Scatenato** con il pentacolo *Apertura di Abras* (gessi arancione, lime, bianco e grigio, 8 candele, 8 teschi di scheletro, ciotole con netherrack, lingotto di iesnium, acciarino, polvere da sparo, Libro di Vincolo: Afrit e sacrificio di una mucca). Porta Resistenza al Fuoco! *(Per una sfida extra, nella Fossa di Macabre ti attende Baal.)*
 - **Spazio per magia e colture:** prepara aree dedicate a **Nature's Aura**, pentacoli **Occultism** e campi di essenze **Mystical Agriculture**.

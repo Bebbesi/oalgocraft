@@ -16,25 +16,25 @@ L'Età 5 propone **un boss celeste facoltativo** (lo Slider dell'Aether) e **il 
 
 ## Boss Facoltativo — Sconfiggi lo Slider dell'Aether
 
-Si nasconde nei **Dungeon di Bronzo** scavati nei fianchi delle isole dell'Aether. Supera le stanze di guardia e risveglia il gigantesco blocco di pietra nella sala centrale.
+Si sblocca dopo **Entra nell'Aether**. Si nasconde nei **Dungeon di Bronzo** scavati nei fianchi delle isole dell'Aether. Supera le stanze di guardia e risveglia il gigantesco blocco di pietra nella sala centrale.
 
 - **Meccanica Chiave:** Spade e frecce non gli fanno nulla! **Colpisci lo Slider con un PICCONE** (va benissimo il <ItemLink id="oalgocraft:wrought_iron_pickaxe" /> o un piccone Zanite/Skyroot).
 - **Tattica:** Sfrutta i pilastri per fermare le cariche. Sotto metà vita diventa rosso e accelera: schiva sempre in diagonale.
-- **Bottino:** Lascia una <ItemLink id="aether:bronze_dungeon_key" /> per aprire il forziere dietro la sala (possibili <ItemLink id="aether:valkyrie_cape" />, equipaggiamento Neptune o Cloud Staff).
+- **Bottino e Ricompensa:** Lascia una <ItemLink id="aether:bronze_dungeon_key" /> per aprire il forziere dietro la sala (possibili <ItemLink id="aether:valkyrie_cape" />, equipaggiamento Neptune o Cloud Staff) e la missione regala **6** <ItemLink id="aether:ambrosium_shard" /> + **110** XP.
 
 ## Boss Obbligatorio — Sconfiggi il Frostmaw
 
 <ItemImage id="mowziesmobs:ice_crystal" scale="2.5" />
 
-Sconfiggere il **Frostmaw** è **obbligatorio** per chiudere l'Età 5 (si sblocca dopo aver forgiato la **Spada di Ferro Battuto** e gli **Stivali di Ferro Battuto**).
+Sconfiggere il **Frostmaw** è **obbligatorio** per chiudere l'Età 5 (si sblocca dopo aver forgiato la **Spada di Ferro Battuto**, gli **Stivali di Ferro Battuto** e lo **Scudo**).
 
 ### Dove Trovarlo
 
-Il Frostmaw dorme nei **biomi freddi e innevati dell'Overworld**, nella sua tana (**Frostmaw Spawn**). Usa l'<ItemLink id="explorerscompass:explorerscompass" /> per puntare dritto alla sua struttura, oppure cerca pianure e picchi ghiacciati con la <ItemLink id="naturescompass:naturescompass" />.
+Il Frostmaw dorme nei **biomi freddi e innevati dell'Overworld**, nella sua tana (**Frostmaw Spawn**). Usa l'<ItemLink id="explorerscompass:explorerscompass" /> (bussola di ferro, ragnatele e mattoni di pietra crepati) per puntare dritto alla sua struttura, oppure cerca pianure e picchi ghiacciati con la <ItemLink id="naturescompass:naturescompass" />.
 
 ### Preparazione Consigliata
 
-- **Armatura completa in Ferro Battuto**
+- **Armatura completa in Ferro Battuto** (meglio se incantata con libri e incudine)
 - <ItemLink id="oalgocraft:wrought_iron_sword" /> + <ItemLink id="minecraft:shield" />
 - Almeno **2** <ItemLink id="minecraft:golden_apple" /> e cibo sostanzioso
 - Blocchi sulla barra rapida per rialzarti dopo le eruzioni di ghiaccio

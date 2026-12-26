@@ -1,26 +1,25 @@
 ---
 navigation:
-  title: 5. Quantum AE2 & Sun Spirit
+  title: 5. Quantum AE2 & Starlight Golem
   parent: index.md
   position: 50
-  icon: advanced_ae:quantum_alloy
+  icon: eternal_starlight:golem_steel_ingot
 item_ids:
   - advanced_ae:quantum_alloy
   - advanced_ae:quantum_processor
   - advanced_ae:reaction_chamber
   - extendedae:ex_molecular_assembler
   - extendedae:ex_pattern_provider
-  - aether:gold_dungeon_key
-  - aether:sun_altar
+  - eternal_starlight:golem_steel_ingot
 ---
 
-# 5. Quantum AE2 & Sun Spirit
+# 5. Quantum AE2 & Starlight Golem
 
 ## ExtendedAE, Advanced AE & Late-Tech Scaling
 
-- **Forge quantum alloy (mandatory):** Produce **2x <ItemLink id="advanced_ae:quantum_alloy" />** inside an **<ItemLink id="advanced_ae:reaction_chamber" />** using copper, <ItemLink id="advanced_ae:shattered_singularity" />, <ItemLink id="ae2:singularity" />, and quantum infusion (rewards 2x <ItemLink id="ad_astra:calorite_ingot" />).
-- **Build an extended assembler (optional):** Craft **1x <ItemLink id="extendedae:ex_molecular_assembler" />** (rewards 1x <ItemLink id="ae2:item_storage_cell_64k" />). Extended assemblers hold multiple parallel crafts in a single block!
-- **Print quantum processors (optional):** Craft **2x <ItemLink id="advanced_ae:quantum_processor" />** (rewards 2x <ItemLink id="advanced_ae:quantum_alloy" />).
+- **Forge Quantum Alloy (mandatory):** After **Grow Entro Crystals**, synthesize **2x <ItemLink id="advanced_ae:quantum_alloy" />** inside an **<ItemLink id="advanced_ae:reaction_chamber" />** using copper, <ItemLink id="advanced_ae:shattered_singularity" />, <ItemLink id="ae2:singularity" />, and quantum infusion (rewards **2x <ItemLink id="advanced_ae:quantum_alloy_plate" />**).
+- **Build an Extended Assembler (optional):** After **Grow Entro Crystals**, craft **1x <ItemLink id="extendedae:ex_molecular_assembler" />** (rewards **1x <ItemLink id="ae2:item_storage_cell_64k" />**). Each Extended Assembler runs **8 parallel crafts** in a single block!
+- **Print Quantum Processors (optional):** After **Forge Quantum Alloy**, press **2x <ItemLink id="advanced_ae:quantum_processor" />** in an Inscriber (rewards **2x <ItemLink id="advanced_ae:quantum_alloy" />**).
 - **Endgame ME powerhouses:** Build an **Assembler Matrix** (<ItemLink id="extendedae:assembler_matrix_frame" />, <ItemLink id="extendedae:assembler_matrix_crafter" />, <ItemLink id="extendedae:assembler_matrix_speed" />), upgrade to a **Quantum Computer** (<ItemLink id="advanced_ae:quantum_core" />), craft Quantum Armor (<ItemLink id="advanced_ae:quantum_chestplate" />), store Mekanism gases via **AppMek** (<ItemLink id="appmek:chemical_storage_cell_4k" />), and expand Mekanism processing with **Mekanism Extras** (<ItemLink id="mekanism_extras:alloy_radiance" />).
 
 <ItemGrid>
@@ -34,19 +33,18 @@ item_ids:
   <ItemIcon id="mekanism_extras:alloy_radiance" />
 </ItemGrid>
 
-## Mandatory Boss — Confront the Sun Spirit
+## Mandatory Boss — Defeat the Starlight Golem
 
 <Row gap="8" alignItems="center">
-  <ItemImage id="aether:gold_dungeon_key" scale="2.0" />
+  <ItemImage id="eternal_starlight:golem_steel_ingot" scale="2.0" />
   <Column>
-    Return to the **Aether** (unlocked in Age 5) with your <ItemLink id="oalgocraft:quantum_sword" /> and full Quantum armor (including **Quantum Boots**). Locate a **Gold Dungeon** (hollow round sandstone hill island) and speak to the **Sun Spirit** to start the duel!
+    Equip your <ItemLink id="oalgocraft:quantum_sword" /> and full Quantum armor (including **Quantum Boots**), and finish **Mine Starlit Diamonds**. Enter **Eternal Starlight**, hold **redstone in your off-hand**, and use a **Seeking Eye** to locate the underground **Golem Forge** (typically around **Y -16**).
   </Column>
 </Row>
 
-### How to Defeat the Sun Spirit
+### How to Defeat the Starlight Golem
 
-1. **Direct attacks fail** while its fiery aura shield is active—stop swinging when it burns red!
-2. Wait for the Sun Spirit to throw **blue ice orbs** (ignore white crystal/fire orbs—dodge or run around the room!).
-3. **Punch or hit the ice orbs straight back** at the Sun Spirit to shatter its shield and freeze it briefly.
-4. While stunned and blue, unload fast melee hits with your Quantum Sword! Repeat across phases while clearing spawned minions.
-5. **Rewards:** **1x <ItemLink id="extendedae:ex_pattern_provider" />** + **6 XP levels** (plus <ItemLink id="aether:gold_dungeon_key" /> and <ItemLink id="aether:sun_altar" /> loot!).
+1. **Tracking tip:** If you activate a Seeking Eye without off-hand redstone, you can also pick **Golem Forge** directly from its star map interface.
+2. **Phase 1 (Shielded):** While encased in Golem Steel, the boss uses flames, laser beams, ground smashes, and recharging cycles. Stay mobile and chip away at its defenses during recovery windows.
+3. **Phase 2 (Exposed):** Once it breaks its Golem Steel shell, its shield disappears permanently — it stops recharging but turns much more aggressive with leaps, smashes, and lasers. Strafe laterally, heal with golden apples, and punish every landing!
+4. **Rewards:** **1x <ItemLink id="extendedae:ex_pattern_provider" />** + **6 XP levels**, plus **<ItemLink id="eternal_starlight:golem_steel_ingot" />** loot for forging Eternal Starlight alloys and Unrealium gear!

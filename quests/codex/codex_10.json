@@ -6299,616 +6299,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_deeperdarker_cooked_angler_fish",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:cooked_angler_fish",
-     "title": "Craft: Cooked Angler Fish",
-     "title_it": "Crea: Cotto Angler Fish",
-     "description": [
-      "Make Cooked Angler Fish (smelting).",
-      "From: Raw Angler Fish"
-     ],
-     "description_it": [
-      "Crea Cooked Angler Fish (fusione).",
-      "Ingredienti: Raw Angler Fish"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "deeperdarker:angler_fish"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:cooked_angler_fish",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:cooked_angler_fish"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_gloomslate_bricks",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:gloomslate_bricks",
-     "title": "Craft: Gloomslate Bricks",
-     "title_it": "Crea: Mattoni di ardesia tenebrosa",
-     "description": [
-      "Make Gloomslate Bricks (stonecutting).",
-      "From: Cobbled Gloomslate"
-     ],
-     "description_it": [
-      "Crea Mattoni di ardesia tenebrosa (tagliapietre).",
-      "Ingredienti: Pietrisco di ardesia tenebrosa"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "deeperdarker:cobbled_gloomslate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:gloomslate_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:gloomslate_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_polished_gloomslate",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:polished_gloomslate",
-     "title": "Craft: Polished Gloomslate",
-     "title_it": "Crea: Ardesia tenebrosa levigata",
-     "description": [
-      "Make Polished Gloomslate (stonecutting).",
-      "From: Cobbled Gloomslate"
-     ],
-     "description_it": [
-      "Crea Ardesia tenebrosa levigata (tagliapietre).",
-      "Ingredienti: Pietrisco di ardesia tenebrosa"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "deeperdarker:cobbled_gloomslate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:polished_gloomslate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:polished_gloomslate"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_polished_sculk_stone",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:polished_sculk_stone",
-     "title": "Craft: Polished Sculk Stone",
-     "title_it": "Crea: Polished Sculk Pietra",
-     "description": [
-      "Make Polished Sculk Stone (stonecutting).",
-      "From: Cobbled Sculk Stone"
-     ],
-     "description_it": [
-      "Crea Polished Sculk Stone (tagliapietre).",
-      "Ingredienti: Cobbled Sculk Stone"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "deeperdarker:cobbled_sculk_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:polished_sculk_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:polished_sculk_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_sculk_stone_bricks",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:sculk_stone_bricks",
-     "title": "Craft: Sculk Stone Bricks",
-     "title_it": "Crea: Sculk Pietra Mattoni",
-     "description": [
-      "Make Sculk Stone Bricks (stonecutting).",
-      "From: Cobbled Sculk Stone"
-     ],
-     "description_it": [
-      "Crea Sculk Stone Bricks (tagliapietre).",
-      "Ingredienti: Cobbled Sculk Stone"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "deeperdarker:cobbled_sculk_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:sculk_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:sculk_stone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_sculk_stone_tiles",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:sculk_stone_tiles",
-     "title": "Craft: Sculk Stone Tiles",
-     "title_it": "Crea: Piastrelle di pietra di sculk",
-     "description": [
-      "Make Sculk Stone Tiles (stonecutting).",
-      "From: Cobbled Sculk Stone"
-     ],
-     "description_it": [
-      "Crea Piastrelle di pietra di sculk (tagliapietre).",
-      "Ingredienti: Cobbled Sculk Stone"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "deeperdarker:cobbled_sculk_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:sculk_stone_tiles",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:sculk_stone_tiles"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_sonorous_staff",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:sonorous_staff",
-     "title": "Craft: Sonorous Staff",
-     "title_it": "Crea: Sonorous Bastone",
-     "description": [
-      "Make Sonorous Staff (crafting).",
-      "From: Soul Crystal, Heart of the Deep, Sculk Bone"
-     ],
-     "description_it": [
-      "Crea Sonorous Staff (fabbricazione).",
-      "Ingredienti: Cristallo delle anime, Heart of the Deep, Osso di sculk"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "deeperdarker:soul_crystal",
-      "deeperdarker:heart_of_the_deep",
-      "deeperdarker:sculk_bone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:sonorous_staff",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:sonorous_staff"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_bloom_planks",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:bloom_planks",
-     "title": "Craft: Bloom Planks",
-     "title_it": "Crea: Bloom Assi",
-     "description": [
-      "Make Bloom Planks (cutting).",
-      "From: Stripped Blooming Stem"
-     ],
-     "description_it": [
-      "Crea Bloom Planks (taglio).",
-      "Ingredienti: Stripped Blooming Stem"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "deeperdarker:stripped_blooming_stem"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:bloom_planks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:bloom_planks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_gloomslate_tiles",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:gloomslate_tiles",
-     "title": "Craft: Gloomslate Tiles",
-     "title_it": "Crea: Piastrelle di ardesia tenebrosa",
-     "description": [
-      "Make Gloomslate Tiles (stonecutting).",
-      "From: Polished Gloomslate"
-     ],
-     "description_it": [
-      "Crea Piastrelle di ardesia tenebrosa (tagliapietre).",
-      "Ingredienti: Ardesia tenebrosa levigata"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "deeperdarker:polished_gloomslate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:gloomslate_tiles",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_deeperdarker_polished_gloomslate"
-     ],
-     "icon": "deeperdarker:gloomslate_tiles"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_sculk_grime_bricks",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:sculk_grime_bricks",
-     "title": "Craft: Sculk Grime Bricks",
-     "title_it": "Crea: Sculk Grime Mattoni",
-     "description": [
-      "Make Sculk Grime Bricks (crafting).",
-      "From: Grime Brick"
-     ],
-     "description_it": [
-      "Crea Sculk Grime Bricks (fabbricazione).",
-      "Ingredienti: Grime Brick"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "deeperdarker:grime_brick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:sculk_grime_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:sculk_grime_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_smooth_gloomslate",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:smooth_gloomslate",
-     "title": "Craft: Smooth Gloomslate",
-     "title_it": "Crea: Ardesia tenebrosa liscia",
-     "description": [
-      "Make Smooth Gloomslate (smelting).",
-      "From: Gloomslate"
-     ],
-     "description_it": [
-      "Crea Ardesia tenebrosa liscia (fusione).",
-      "Ingredienti: Ardesia tenebrosa"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "deeperdarker:gloomslate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:smooth_gloomslate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:smooth_gloomslate"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_smooth_sculk_stone",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:smooth_sculk_stone",
-     "title": "Craft: Smooth Sculk Stone",
-     "title_it": "Crea: Pietra di sculk liscia",
-     "description": [
-      "Make Smooth Sculk Stone (smelting).",
-      "From: Sculk Stone"
-     ],
-     "description_it": [
-      "Crea Pietra di sculk liscia (fusione).",
-      "Ingredienti: Sculk Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "deeperdarker:sculk_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:smooth_sculk_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:smooth_sculk_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_cut_gloomslate",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:cut_gloomslate",
-     "title": "Craft: Cut Gloomslate",
-     "title_it": "Crea: Ardesia tenebrosa incisa",
-     "description": [
-      "Make Cut Gloomslate (crafting).",
-      "From: Smooth Gloomslate"
-     ],
-     "description_it": [
-      "Crea Ardesia tenebrosa incisa (fabbricazione).",
-      "Ingredienti: Ardesia tenebrosa liscia"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "deeperdarker:smooth_gloomslate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:cut_gloomslate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_deeperdarker_smooth_gloomslate"
-     ],
-     "icon": "deeperdarker:cut_gloomslate"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_cut_sculk_stone",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:cut_sculk_stone",
-     "title": "Craft: Cut Sculk Stone",
-     "title_it": "Crea: Cut Sculk Pietra",
-     "description": [
-      "Make Cut Sculk Stone (crafting).",
-      "From: Smooth Sculk Stone"
-     ],
-     "description_it": [
-      "Crea Cut Sculk Stone (fabbricazione).",
-      "Ingredienti: Pietra di sculk liscia"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "deeperdarker:smooth_sculk_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:cut_sculk_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_deeperdarker_smooth_sculk_stone"
-     ],
-     "icon": "deeperdarker:cut_sculk_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_echo_planks",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:echo_planks",
-     "title": "Craft: Echo Planks",
-     "title_it": "Crea: Echo Assi",
-     "description": [
-      "Make Echo Planks (cutting).",
-      "From: Echo Hanging Sign"
-     ],
-     "description_it": [
-      "Crea Echo Planks (taglio).",
-      "Ingredienti: Echo Hanging Sign"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "deeperdarker:echo_hanging_sign"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:echo_planks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "deeperdarker:echo_planks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_deeperdarker_echo_door",
-     "age": 10,
-     "ns": "deeperdarker",
-     "item": "deeperdarker:echo_door",
-     "title": "Craft: Echo Door",
-     "title_it": "Crea: Echo Door",
-     "description": [
-      "Make Echo Door (cutting).",
-      "From: Echo Planks"
-     ],
-     "description_it": [
-      "Crea Echo Door (taglio).",
-      "Ingredienti: Echo Planks"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "deeperdarker:echo_planks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "deeperdarker:echo_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_deeperdarker_echo_planks"
-     ],
-     "icon": "deeperdarker:echo_door"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_functionalstorage_ender_drawer",
      "age": 10,
      "ns": "functionalstorage",
@@ -6986,46 +6376,6 @@
       "cx_g_mekanism_ingot_uranium"
      ],
      "icon": "immersiveengineering:plate_uranium"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_immersiveengineering_resonanz_engineering",
-     "age": 10,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:resonanz_engineering",
-     "title": "Craft: Resonanz Engineering Block",
-     "title_it": "Crea: Resonanz Engineering Blocco",
-     "description": [
-      "Make Resonanz Engineering Block (crafting).",
-      "From: Lead Sheetmetal, Advanced Electronic Component, Echo Shard"
-     ],
-     "description_it": [
-      "Crea Resonanz Engineering Block (fabbricazione).",
-      "Ingredienti: Lamiera di piombo, Advanced Electronic Component, Scheggia di risonanza"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "immersiveengineering:sheetmetal_lead",
-      "immersiveengineering:component_electronic_adv",
-      "minecraft:echo_shard"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:resonanz_engineering",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_echo_shard"
-     ],
-     "icon": "immersiveengineering:resonanz_engineering"
     },
     {
      "kind": "workshop",
@@ -7866,121 +7216,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_minecraft_echo_shard",
-     "age": 10,
-     "ns": "minecraft",
-     "item": "minecraft:echo_shard",
-     "title": "Craft: Echo Shard",
-     "title_it": "Crea: Scheggia di risonanza",
-     "description": [
-      "Obtain Echo Shard for your Age 10 workshop.",
-      "Explore the world or check the recipe viewer for available routes."
-     ],
-     "description_it": [
-      "Ottieni Scheggia di risonanza per la tua officina dell'Età Atomica.",
-      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:sculk"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "minecraft:echo_shard",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_1_entry"
-     ],
-     "icon": "minecraft:echo_shard"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_minecraft_sculk_catalyst",
-     "age": 10,
-     "ns": "minecraft",
-     "item": "minecraft:sculk_catalyst",
-     "title": "Craft: Sculk Catalyst",
-     "title_it": "Crea: Catalizzatore di sculk",
-     "description": [
-      "Obtain Sculk Catalyst for your Age 10 workshop.",
-      "Explore the world or check the recipe viewer for available routes."
-     ],
-     "description_it": [
-      "Ottieni Catalizzatore di sculk per la tua officina dell'Età Atomica.",
-      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:sculk",
-      "minecraft:bone_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "minecraft:sculk_catalyst",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_bone_block"
-     ],
-     "icon": "minecraft:sculk_catalyst"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_minecraft_sculk_sensor",
-     "age": 10,
-     "ns": "minecraft",
-     "item": "minecraft:sculk_sensor",
-     "title": "Craft: Sculk Sensor",
-     "title_it": "Crea: Sensore di sculk",
-     "description": [
-      "Obtain Sculk Sensor for your Age 10 workshop.",
-      "Explore the world or check the recipe viewer for available routes."
-     ],
-     "description_it": [
-      "Ottieni Sensore di sculk per la tua officina dell'Età Atomica.",
-      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:echo_shard"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "minecraft:sculk_sensor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_echo_shard"
-     ],
-     "icon": "minecraft:sculk_sensor"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_minecraft_ender_eye",
      "age": 10,
      "ns": "minecraft",
@@ -8016,48 +7251,6 @@
       "cx_a10_w_misc_1_entry"
      ],
      "icon": "minecraft:ender_eye"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_minecraft_sculk_shrieker",
-     "age": 10,
-     "ns": "minecraft",
-     "item": "minecraft:sculk_shrieker",
-     "title": "Craft: Sculk Shrieker",
-     "title_it": "Crea: Sculk urlatore",
-     "description": [
-      "Obtain Sculk Shrieker for your Age 10 workshop.",
-      "Explore the world or check the recipe viewer for available routes."
-     ],
-     "description_it": [
-      "Ottieni Sculk urlatore per la tua officina dell'Età Atomica.",
-      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:bone_block",
-      "minecraft:sculk_catalyst",
-      "minecraft:sculk_sensor"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "minecraft:sculk_shrieker",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_sculk_catalyst",
-      "cx_w_minecraft_sculk_sensor",
-      "cx_w_minecraft_bone_block"
-     ],
-     "icon": "minecraft:sculk_shrieker"
     },
     {
      "kind": "workshop",
@@ -8678,8 +7871,7 @@
      "depth": 3,
      "ingredients": [
       "minecraft:lapis_lazuli",
-      "pneumaticcraft:ingot_iron_compressed",
-      "mekanism:module_radiation_shielding_unit"
+      "pneumaticcraft:ingot_iron_compressed"
      ],
      "tasks": [
       {
@@ -9655,6 +8847,365 @@
       "cx_w_storagenetwork_kabel"
      ],
      "icon": "storagenetwork:receiver"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritech_jetpack_exo_elytra",
+     "age": 10,
+     "ns": "oritech",
+     "item": "oritech:jetpack_exo_elytra",
+     "title": "Craft: Boosted Exo Elytra",
+     "title_it": "Crea: Eso Elytra Potenziata",
+     "description": [
+      "Make Boosted Exo Elytra (crafting).",
+      "From: Ion Thruster, Boosted Elytra, Portable Tank, Exo Chestplate"
+     ],
+     "description_it": [
+      "Crea Eso Elytra Potenziata (fabbricazione).",
+      "Ingredienti: Ion Thruster, Elytra Potenziata, Serbatoio Portatile, Eso Corazza"
+     ],
+     "depth": 25,
+     "ingredients": [
+      "oritech:ion_thruster",
+      "oritech:jetpack_elytra",
+      "oritech:portable_tank",
+      "oritech:exo_chestplate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritech:jetpack_exo_elytra",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "oritech:jetpack_exo_elytra"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_powah_ender_cell_basic",
+     "age": 10,
+     "ns": "powah",
+     "item": "powah:ender_cell_basic",
+     "title": "Craft: Ender Cell (Basic)",
+     "title_it": "Crea: Ender Cell (Basic)",
+     "description": [
+      "Make Ender Cell (Basic) (crafting).",
+      "From: Obsidian, Iron Ingot, Ender Core"
+     ],
+     "description_it": [
+      "Crea Ender Cell (Basic) (fabbricazione).",
+      "Ingredienti: Ossidiana, Lingotto di ferro, Ender Core"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:obsidian",
+      "minecraft:iron_ingot",
+      "powah:ender_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "powah:ender_cell_basic",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "powah:ender_cell_basic"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_powah_ender_cell_blazing",
+     "age": 10,
+     "ns": "powah",
+     "item": "powah:ender_cell_blazing",
+     "title": "Craft: Ender Cell (Blazing)",
+     "title_it": "Crea: Ender Cell (Blazing)",
+     "description": [
+      "Make Ender Cell (Blazing) (crafting).",
+      "From: Obsidian, Blazing Crystal, Ender Core"
+     ],
+     "description_it": [
+      "Crea Ender Cell (Blazing) (fabbricazione).",
+      "Ingredienti: Ossidiana, Blazing Crystal, Ender Core"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:obsidian",
+      "powah:crystal_blazing",
+      "powah:ender_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "powah:ender_cell_blazing",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "powah:ender_cell_blazing"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_powah_ender_cell_hardened",
+     "age": 10,
+     "ns": "powah",
+     "item": "powah:ender_cell_hardened",
+     "title": "Craft: Ender Cell (Hardened)",
+     "title_it": "Crea: Ender Cell (Hardened)",
+     "description": [
+      "Make Ender Cell (Hardened) (crafting).",
+      "From: Obsidian, Energized Steel, Ender Core"
+     ],
+     "description_it": [
+      "Crea Ender Cell (Hardened) (fabbricazione).",
+      "Ingredienti: Ossidiana, Energized Steel, Ender Core"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:obsidian",
+      "powah:steel_energized",
+      "powah:ender_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "powah:ender_cell_hardened",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "powah:ender_cell_hardened"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_powah_ender_cell_niotic",
+     "age": 10,
+     "ns": "powah",
+     "item": "powah:ender_cell_niotic",
+     "title": "Craft: Ender Cell (Niotic)",
+     "title_it": "Crea: Ender Cell (Niotic)",
+     "description": [
+      "Make Ender Cell (Niotic) (crafting).",
+      "From: Obsidian, Niotic Crystal, Ender Core"
+     ],
+     "description_it": [
+      "Crea Ender Cell (Niotic) (fabbricazione).",
+      "Ingredienti: Ossidiana, Niotic Crystal, Ender Core"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:obsidian",
+      "powah:crystal_niotic",
+      "powah:ender_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "powah:ender_cell_niotic",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "powah:ender_cell_niotic"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_powah_ender_cell_nitro",
+     "age": 10,
+     "ns": "powah",
+     "item": "powah:ender_cell_nitro",
+     "title": "Craft: Ender Cell (Nitro)",
+     "title_it": "Crea: Ender Cell (Nitro)",
+     "description": [
+      "Make Ender Cell (Nitro) (crafting).",
+      "From: Obsidian, Nitro Crystal, Ender Core"
+     ],
+     "description_it": [
+      "Crea Ender Cell (Nitro) (fabbricazione).",
+      "Ingredienti: Ossidiana, Nitro Crystal, Ender Core"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:obsidian",
+      "powah:crystal_nitro",
+      "powah:ender_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "powah:ender_cell_nitro",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "powah:ender_cell_nitro"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_powah_ender_cell_spirited",
+     "age": 10,
+     "ns": "powah",
+     "item": "powah:ender_cell_spirited",
+     "title": "Craft: Ender Cell (Spirited)",
+     "title_it": "Crea: Ender Cell (Spirited)",
+     "description": [
+      "Make Ender Cell (Spirited) (crafting).",
+      "From: Obsidian, Spirited Crystal, Ender Core"
+     ],
+     "description_it": [
+      "Crea Ender Cell (Spirited) (fabbricazione).",
+      "Ingredienti: Ossidiana, Spirited Crystal, Ender Core"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:obsidian",
+      "powah:crystal_spirited",
+      "powah:ender_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "powah:ender_cell_spirited",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "powah:ender_cell_spirited"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_powah_ender_cell_starter",
+     "age": 10,
+     "ns": "powah",
+     "item": "powah:ender_cell_starter",
+     "title": "Craft: Ender Cell (Starter)",
+     "title_it": "Crea: Ender Cell (Starter)",
+     "description": [
+      "Make Ender Cell (Starter) (crafting).",
+      "From: Obsidian, Iron Nugget, Ender Core"
+     ],
+     "description_it": [
+      "Crea Ender Cell (Starter) (fabbricazione).",
+      "Ingredienti: Ossidiana, Pepita di ferro, Ender Core"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:obsidian",
+      "minecraft:iron_nugget",
+      "powah:ender_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "powah:ender_cell_starter",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "powah:ender_cell_starter"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersiveengineering_raw_block_uranium",
+     "age": 10,
+     "ns": "immersiveengineering",
+     "item": "immersiveengineering:raw_block_uranium",
+     "title": "Craft: Block of Raw Uranium",
+     "title_it": "Crea: Blocco di uranio grezzo",
+     "description": [
+      "Make Block of Raw Uranium (crafting).",
+      "From: Raw Uranium"
+     ],
+     "description_it": [
+      "Crea Block di Raw Uranium (fabbricazione).",
+      "Ingredienti: Raw Uranium"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "immersiveengineering:raw_uranium"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersiveengineering:raw_block_uranium",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_2_entry"
+     ],
+     "icon": "immersiveengineering:raw_block_uranium"
     }
    ]
   },
@@ -10337,6 +9888,42 @@
       "cx_a10_resources_0_entry"
      ],
      "icon": "mekanism:sawdust"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_immersiveengineering_raw_uranium",
+     "age": 10,
+     "ns": "immersiveengineering",
+     "item": "immersiveengineering:raw_uranium",
+     "title": "Gather: Raw Uranium (Immersive Engineering)",
+     "title_it": "Raccogli: Grezzo Uranium (Immersive Engineering)",
+     "description": [
+      "Collect 8 Raw Uranium.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Raw Uranium.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersiveengineering:raw_uranium",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 25
+      }
+     ],
+     "depends_on": [
+      "cx_a10_resources_0_entry"
+     ],
+     "icon": "immersiveengineering:raw_uranium"
     }
    ]
   },
@@ -10602,7 +10189,7 @@
      "entity": "minecraft:ender_dragon",
      "boss": true,
      "title": "Defeat Ender Dragon",
-     "title_it": "Sconfiggi Enderdrago",
+     "title_it": "Sconfiggi il Drago dell'End",
      "description": [
       "Defeat Ender Dragon.",
       "Prepare armor and food before you go."
@@ -11029,13 +10616,13 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:obsidian_tree_1",
      "title": "Locate: Obsidian Tree",
-     "title_it": "Trova: Ossidiana Tree",
+     "title_it": "Trova: Albero di Ossidiana",
      "description": [
-      "Find a Obsidian Tree (Additional Structures).",
+      "Find an Obsidian Tree (Additional Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Obsidian Tree (Additional Structures).",
+      "Trova la struttura Albero di Ossidiana (Additional Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11134,13 +10721,13 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:ancient_palace_1",
      "title": "Locate: Ancient Palace",
-     "title_it": "Trova: Antico Palazzo",
+     "title_it": "Trova: Palazzo Antico",
      "description": [
-      "Find a Ancient Palace (AdoraBuild: Structures).",
+      "Find an Ancient Palace (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Palace (AdoraBuild: Structures).",
+      "Trova la struttura Palazzo Antico (AdoraBuild: Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -11307,7 +10894,7 @@
      "key": "cx_s_medievalend_castle",
      "age": 10,
      "ns": "medievalend",
-     "structure": "medievalend:castle",
+     "structure": "medieval_end:castle",
      "title": "Locate: Castle (Medieval Buildings [The End Edition])",
      "title_it": "Trova: Castello (Medieval Buildings [The End Edition])",
      "description": [
@@ -11342,7 +10929,7 @@
      "key": "cx_s_medievalend_house",
      "age": 10,
      "ns": "medievalend",
-     "structure": "medievalend:house",
+     "structure": "medieval_end:house",
      "title": "Locate: House (Medieval Buildings [The End Edition])",
      "title_it": "Trova: Casa (Medieval Buildings [The End Edition])",
      "description": [
@@ -11377,7 +10964,7 @@
      "key": "cx_s_medievalend_pyramid",
      "age": 10,
      "ns": "medievalend",
-     "structure": "medievalend:pyramid",
+     "structure": "medieval_end:pyramid",
      "title": "Locate: Pyramid (Medieval Buildings [The End Edition])",
      "title_it": "Trova: Piramide (Medieval Buildings [The End Edition])",
      "description": [
@@ -11412,7 +10999,7 @@
      "key": "cx_s_medievalend_shrine",
      "age": 10,
      "ns": "medievalend",
-     "structure": "medievalend:shrine",
+     "structure": "medieval_end:shrine",
      "title": "Locate: Shrine (Medieval Buildings [The End Edition])",
      "title_it": "Trova: Santuario (Medieval Buildings [The End Edition])",
      "description": [
@@ -11451,7 +11038,7 @@
      "title": "Locate: Astral Hideaway",
      "title_it": "Trova: Astrale Hideaway",
      "description": [
-      "Find a Astral Hideaway (Moog's End Structures).",
+      "Find an Astral Hideaway (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11486,7 +11073,7 @@
      "title": "Locate: Astral Meteorite",
      "title_it": "Trova: Astrale Meteorite",
      "description": [
-      "Find a Astral Meteorite (Moog's End Structures).",
+      "Find an Astral Meteorite (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11556,7 +11143,7 @@
      "title": "Locate: Ender Spire",
      "title_it": "Trova: Ender Spire",
      "description": [
-      "Find a Ender Spire (Moog's End Structures).",
+      "Find an Ender Spire (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11591,7 +11178,7 @@
      "title": "Locate: Enderbloom",
      "title_it": "Trova: Enderbloom",
      "description": [
-      "Find a Enderbloom (Moog's End Structures).",
+      "Find an Enderbloom (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11626,7 +11213,7 @@
      "title": "Locate: Enderkeep Courtyard",
      "title_it": "Trova: Enderkeep Courtyard",
      "description": [
-      "Find a Enderkeep Courtyard (Moog's End Structures).",
+      "Find an Enderkeep Courtyard (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11661,7 +11248,7 @@
      "title": "Locate: Enderpin Spikes",
      "title_it": "Trova: Enderpin Spikes",
      "description": [
-      "Find a Enderpin Spikes (Moog's End Structures).",
+      "Find an Enderpin Spikes (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11696,7 +11283,7 @@
      "title": "Locate: Enderskog",
      "title_it": "Trova: Enderskog",
      "description": [
-      "Find a Enderskog (Moog's End Structures).",
+      "Find an Enderskog (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11731,7 +11318,7 @@
      "title": "Locate: Enderwatch Tower",
      "title_it": "Trova: Enderwatch Torre",
      "description": [
-      "Find a Enderwatch Tower (Moog's End Structures).",
+      "Find an Enderwatch Tower (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -11766,7 +11353,7 @@
      "title": "Locate: Endscraps",
      "title_it": "Trova: Endscraps",
      "description": [
-      "Find a Endscraps (Moog's End Structures).",
+      "Find an Endscraps (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -12114,13 +11701,13 @@
      "ns": "mes",
      "structure": "mes:phantom_citadel",
      "title": "Locate: Phantom Citadel",
-     "title_it": "Trova: Fantasma Cittadella",
+     "title_it": "Trova: Cittadella Fantasma",
      "description": [
       "Find a Phantom Citadel (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Phantom Citadel (Moog's End Structures).",
+      "Trova la struttura Cittadella Fantasma (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12429,13 +12016,13 @@
      "ns": "nullscape",
      "structure": "nullscape:dragon_skeleton",
      "title": "Locate: Dragon Skeleton",
-     "title_it": "Trova: Drago Scheletro",
+     "title_it": "Trova: Scheletro di Drago",
      "description": [
       "Find a Dragon Skeleton (Nullscape).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Dragon Skeleton (Nullscape).",
+      "Trova la struttura Scheletro di Drago (Nullscape).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12536,7 +12123,7 @@
      "title": "Locate: Outpost (Repurposed Structures)",
      "title_it": "Trova: Avamposto (Repurposed Structures)",
      "description": [
-      "Find a Outpost (Repurposed Structures).",
+      "Find an Outpost (Repurposed Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [

@@ -15,10 +15,10 @@ item_ids:
 
 Before presenting the relic, double-check all **19 prerequisite mandatory quests**:
 
-- **Enter the Electrical Age**, **Bundle insulated cables**, and **Secure voltaic alloy** (4x Voltaic Alloy Ingots).
+- Start & signature metal: **Enter the Electrical Age**, **Stockpile redstone**, and **Secure voltaic alloy** (4x Voltaic Alloy Ingots).
+- Power & storage chain: **Burn fuel for power**, **Store energy**, **Bundle insulated cables**, **Alloy energetic metal**, **Wire a storage network**, and **Catch the sun**.
 - All 5 tools: **Voltaic Alloy Pickaxe**, **Voltaic Alloy Axe**, **Voltaic Alloy Shovel**, **Voltaic Alloy Hoe**, and **Voltaic Alloy Sword**.
 - All 4 armor pieces: **Voltaic Alloy Helmet**, **Voltaic Alloy Chestplate**, **Voltaic Alloy Leggings**, and **Voltaic Alloy Boots**.
-- Research & power chain: **Alloy energetic metal**, **Store energy**, **Burn fuel for power**, **Wire a storage network**, **Stockpile redstone**, and **Catch the sun**.
 - Boss victory: **Defeat the Forgotten Guardian**.
 
 ### Crafting the Electrical Age Relic
@@ -42,9 +42,9 @@ Craft **1x <ItemLink id="oalgocraft:relic_electrical" />** with **4x <ItemLink i
 
 ## Prep Checklist for the Atomic Age
 
-Gather these before cracking open Age 10:
+Gather these before cracking open Age 10 (any Uranium or Osmium drops you find can already be picked up and stored in chests with their real names visible, though mining and processing them wait until Age 10 unlocks):
 
-- **Lead & Uranium ingots:** Required for Irradiated Alloy (unlocked in Age 10).
-- **Osmium ore:** Mekanism's foundation metal—bring Fortune mining tools.
+- **Lead & Uranium ingots:** Required for Irradiated Alloy (Lead is already unlocked from Age 7; Uranium unlocks in Age 10).
+- **Osmium ore:** Mekanism's foundation metal—bring Fortune mining tools once Age 10 opens.
 - **<ItemLink id="minecraft:glowstone_dust" /> & redstone:** Feeds Irradiated Alloy and Mekanism Metallurgic Infusers.
 - **Ender Pearls & Blaze Powder:** You will hunt the **Ender Dragon** in Age 10!

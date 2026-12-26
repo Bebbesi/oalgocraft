@@ -23,9 +23,9 @@ item_ids:
 
 Refined Storage 2 elimina per sempre i bauli sparsi. Non ci sono limiti di canali: collega tutto con <ItemLink id="refinedstorage:cable" /> e alimenta il controller con energia FE stabile.
 
-1. **Obbligatoria (Cabla una rete di archiviazione):** Costruisci e alimenta **1x <ItemLink id="refinedstorage:controller" />** (premia con 2x <ItemLink id="powah:crystal_blazing" />).
+1. **Obbligatoria (Cabla una rete di archiviazione, Passo 4/5):** Si sblocca dopo **Accumula energia**. Crea Ferro Arricchito al Quarzo (3 ferro e 1 quarzo), fondi il quarzo in Silicio, circonda l'andesite con 8 pezzi per l'Involucro Macchina, poi unisci 4 Ferro Arricchito al Quarzo, 3 Silicio, 1 Involucro Macchina e 1 Processore Avanzato per **1x <ItemLink id="refinedstorage:controller" />** (premia con **2x <ItemLink id="powah:crystal_blazing" />** + **130 XP**).
 2. **Dischi di memoria:** Collega una **<ItemLink id="refinedstorage:disk_drive" />** e inserisci dischi <ItemLink id="refinedstorage:1k_storage_disk" />, <ItemLink id="refinedstorage:4k_storage_disk" />, <ItemLink id="refinedstorage:16k_storage_disk" /> o <ItemLink id="refinedstorage:64k_storage_disk" />.
-3. **Facoltativa (Installa una griglia di crafting):** Installa **1x <ItemLink id="refinedstorage:crafting_grid" />** sulla rete (ricompensa con 1x <ItemLink id="refinedstorage:4k_storage_disk" />!).
+3. **Facoltativa (Installa una griglia di crafting):** Si apre subito dopo **Cabla una rete di archiviazione**. Potenzia una Griglia Refined Storage con un Processore Avanzato e un tavolo da lavoro per creare **1x <ItemLink id="refinedstorage:crafting_grid" />** (premia con **1x <ItemLink id="refinedstorage:4k_storage_disk" />** + **110 XP**!).
 4. **Automazione I/O:** Connetti i macchinari con <ItemLink id="refinedstorage:importer" />, <ItemLink id="refinedstorage:exporter" /> ed <ItemLink id="refinedstorage:external_storage" />. Quando vorrai l'autocrafting, aggiungi <ItemLink id="refinedstorage:pattern_grid" /> e <ItemLink id="refinedstorage:autocrafter" />, più una <ItemLink id="refinedstorage:wireless_grid" /> per accedere ovunque in base.
 
 <ItemGrid>

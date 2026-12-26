@@ -27,7 +27,7 @@ item_ids:
 
 # 2. Equipaggiamento Singolarità e Infinito
 
-Il grado Singolarità è l'apice dell'equipaggiamento forgiato di OalgoCraft, e precede le armi divine dell'Infinito di Re-Avaritia.
+Il grado Singolarità è l'apice dell'equipaggiamento forgiato di OalgoCraft, e si affianca ai componenti opzionali per il catalizzatore e alle armi divine dell'Infinito di Re-Avaritia.
 
 ## Statistiche del grado
 
@@ -42,12 +42,14 @@ Il grado Singolarità è l'apice dell'equipaggiamento forgiato di OalgoCraft, e 
 
 ## Utensili e armi obbligatorie
 
-- **Piccone della Singolarità** — <ItemLink id="oalgocraft:singularity_pickaxe" /> (danno 7,25).
-- **Ascia della Singolarità** — <ItemLink id="oalgocraft:singularity_axe" /> (apre la linea d'armatura).
-- **Pala della Singolarità** — <ItemLink id="oalgocraft:singularity_shovel" />.
-- **Zappa della Singolarità** — <ItemLink id="oalgocraft:singularity_hoe" /> (parte da **Intreccia reticoli di diamante**).
-- **Spada della Singolarità** — <ItemLink id="oalgocraft:singularity_sword" /> (danno 9,25, velocità 1,975; premia con <ItemLink id="avaritia:cosmic_meatballs" />!).
-- *(Facoltativa)* **Lancia della Singolarità** — <ItemLink id="oalgocraft:singularity_spear" /> (danno 8,45).
+Tutti e quattro gli utensili base partono direttamente da **Forgia i Nuclei di Singolarità**:
+
+- **Piccone della Singolarità** — <ItemLink id="oalgocraft:singularity_pickaxe" /> (3 Nuclei + 2 Bastoni; sblocca **Spada della Singolarità**).
+- **Ascia della Singolarità** — <ItemLink id="oalgocraft:singularity_axe" /> (3 Nuclei + 2 Bastoni; apre la linea d'armatura).
+- **Pala della Singolarità** — <ItemLink id="oalgocraft:singularity_shovel" /> (1 Nucleo + 2 Bastoni; premia con **2×** Reticoli di Diamante).
+- **Zappa della Singolarità** — <ItemLink id="oalgocraft:singularity_hoe" /> (2 Nuclei + 2 Bastoni; premia con **1×** Reticolo di Diamante).
+- **Spada della Singolarità** — <ItemLink id="oalgocraft:singularity_sword" /> (2 Nuclei + 1 Bastone; premia con <ItemLink id="avaritia:cosmic_meatballs" /> e contribuisce a sbloccare **Entra nella Singolarità**!).
+- *(Facoltativa)* **Lancia della Singolarità** — <ItemLink id="oalgocraft:singularity_spear" /> (1 Nucleo + 2 Bastoni; portata extra per schivare le onde d'urto nell'arena).
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:singularity_pickaxe" />
@@ -62,10 +64,10 @@ Il grado Singolarità è l'apice dell'equipaggiamento forgiato di OalgoCraft, e 
 
 Forgia in sequenza a partire da **Ascia della Singolarità**:
 
-1. **Elmo della Singolarità** — <ItemLink id="oalgocraft:singularity_helmet" />
-2. **Corazza della Singolarità** — <ItemLink id="oalgocraft:singularity_chestplate" /> (premia con <ItemLink id="avaritia:cosmic_meatballs" />)
-3. **Gambali della Singolarità** — <ItemLink id="oalgocraft:singularity_leggings" />
-4. **Stivali della Singolarità** — <ItemLink id="oalgocraft:singularity_boots" /> (premia con **4×** Frammenti di Disco)
+1. **Elmo della Singolarità** — <ItemLink id="oalgocraft:singularity_helmet" /> (5 Nuclei)
+2. **Corazza della Singolarità** — <ItemLink id="oalgocraft:singularity_chestplate" /> (8 Nuclei; premia con <ItemLink id="avaritia:cosmic_meatballs" />)
+3. **Gambali della Singolarità** — <ItemLink id="oalgocraft:singularity_leggings" /> (7 Nuclei)
+4. **Stivali della Singolarità** — <ItemLink id="oalgocraft:singularity_boots" /> (4 Nuclei; premia con **4×** Frammenti di Disco e insieme a **Spada della Singolarità** sblocca **Entra nella Singolarità**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:singularity_helmet" />
@@ -74,8 +76,8 @@ Forgia in sequenza a partire da **Ascia della Singolarità**:
   <ItemIcon id="oalgocraft:singularity_boots" />
 </ItemGrid>
 
-## Oggetti facoltativi e grado Infinito
+## Parti del Catalizzatore e grado Infinito
 
-- *(Facoltativa)* **Cucina lo stufato supremo** — Cucina lo <ItemLink id="avaritia:ultimate_stew" /> (premia con Cosmic Meatballs).
-- *(Facoltativa)* **Crea una perla suprema** — Crea una <ItemLink id="avaritia:endest_pearl" />: non è un deposito, ma un **catalizzatore/granata gravitazionale** che crea una singolarità esplosiva — **non lanciarla vicino alla base!**
+- *(Facoltativa)* **Cucina lo Stufato Supremo** — Sbloccata da **Costruisci un Collettore di Neutroni**. Combina **26 colture, frutti e funghi vanilla** con **1× Pepita di Neutronio** sul Tavolo da Lavoro Estremo per preparare lo <ItemLink id="avaritia:ultimate_stew" /> (richiesto per il Catalizzatore dell'Infinito; premia con Cosmic Meatballs e **180 XP**).
+- *(Facoltativa)* **Forgia una Perla Suprema** — Sbloccata da **Comprimi il Neutronio**. Assembla una <ItemLink id="avaritia:endest_pearl" /> sul Tavolo Estremo con Pietra dell'End, Perle di Ender, **4× Lingotti di Neutronio** e una Stella del Nether (richiesta per il Catalizzatore dell'Infinito; premia con **2×** Stelle del Nether e **180 XP**). **Non lanciarla vicino alla base** — genera un vortice!
 - Quando la produzione di neutronio è avviata, punta a <ItemLink id="avaritia:infinity_sword" />, <ItemLink id="avaritia:infinity_pickaxe" />, <ItemLink id="avaritia:infinity_chestplate" />, <ItemLink id="avaritia:infinity_elytra" /> e <ItemLink id="avaritia:infinity_totem" />.

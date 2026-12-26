@@ -3,8 +3,8 @@
   "key": "cosmic",
   "chapter_title": "Cosmic Age",
   "chapter_title_it": "Età Cosmica",
-  "chapter_subtitle": "Quantum materials and alien planets push past familiar physics.",
-  "chapter_subtitle_it": "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
+  "chapter_subtitle": "Quantum materials, outer planets, and Eternal Starlight push past familiar physics.",
+  "chapter_subtitle_it": "Materiali quantici, pianeti esterni ed Eternal Starlight superano la fisica conosciuta.",
   "icon": "ad_astra:calorite_ingot",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Cosmic Age",
       "subtitle_it": "Inizio Capitolo · Età Cosmica",
       "description": [
-        "Quantum materials and alien planets push past familiar physics.",
-        "Mark the Cosmic Age as your active frontier to unlock its quests."
+        "Four cosmic tracks open here: Quantum gear, Extended/Advanced AE, outer planets, and Eternal Starlight.",
+        "Follow the rocket ladder from Moon Desh to Mars Ostrum, Venus/Mercury Calorite, and frozen Glacio."
       ],
       "description_it": [
-        "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
-        "Conferma l'Età Cosmica come frontiera attiva per sbloccare le missioni."
+        "Qui si aprono quattro rami: equipaggiamento Quantico, AE Esteso/Avanzato, pianeti esterni ed Eternal Starlight.",
+        "Segui la scala dei razzi: Desh lunare, Ostrum su Marte, Calorite su Venere/Mercurio e infine Glacio."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,71 +52,30 @@
       "shape": "hexagon"
     },
     {
-      "key": "a12_field_kit",
-      "title": "Gather entro crystals",
-      "title_it": "Raccogli cristalli entro",
-      "subtitle": "Field Prep · Cosmic Age",
-      "subtitle_it": "Preparazione · Età Cosmica",
-      "description": [
-        "Every expedition in the Cosmic Age starts with reliable field gear.",
-        "Keep these supplies ready across quantum assemblies and alien worlds."
-      ],
-      "description_it": [
-        "Ogni spedizione nell'Età Cosmica inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra impianti quantici e mondi alieni."
-      ],
-      "category": "Survival",
-      "mandatory": true,
-      "depends_on": [
-        "a12_start"
-      ],
-      "icon": "extendedae:entro_crystal",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Gather entro crystals",
-          "title_it": "Raccogli cristalli entro",
-          "item": "extendedae:entro_crystal",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "eternal_starlight:starlit_diamond",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 140
-        }
-      ]
-    },
-    {
       "key": "a12_signature_material",
-      "title": "Secure quantum crystal",
-      "title_it": "Ottieni il cristallo quantico",
+      "title": "Forge Quantum Crystals",
+      "title_it": "Forgia Cristalli Quantici",
       "subtitle": "Key Material · Cosmic Age",
       "subtitle_it": "Materiale Chiave · Età Cosmica",
       "description": [
-        "Quantum crystal is the defining material of the Cosmic Age.",
-        "Stockpile quantum crystal to outfit your workshops across quantum assemblies and alien worlds."
+        "Craft Quantum Crystals from 4 Diamonds, 4 Echo Shards, and 1 Amethyst Shard.",
+        "You need them for the full Quantum armor set, tools, and Cosmic Age relic."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Cosmica: il cristallo quantico.",
-        "Accumula il cristallo quantico per equipaggiare le officine tra impianti quantici e mondi alieni."
+        "Crea i Cristalli Quantici con 4 Diamanti, 4 Frammenti di Eco e 1 Frammento di Ametista.",
+        "Servono per l'armatura Quantica completa, gli utensili e la reliquia dell'Età Cosmica."
       ],
       "category": "Mining",
       "mandatory": true,
       "depends_on": [
-        "a12_field_kit"
+        "a12_start"
       ],
       "icon": "oalgocraft:quantum_crystal",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x quantum crystal",
-          "title_it": "Raccogli 4 cristalli quantici",
+          "title": "Craft 4x Quantum Crystal",
+          "title_it": "Forgia 4 Cristalli Quantici",
           "item": "oalgocraft:quantum_crystal",
           "count": 4
         }
@@ -124,8 +83,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:ostrum_ingot",
-          "count": 6
+          "item": "ad_astra:desh_plate",
+          "count": 4
         },
         {
           "type": "xp",
@@ -140,12 +99,12 @@
       "subtitle": "Tools · Cosmic Age",
       "subtitle_it": "Utensili · Età Cosmica",
       "description": [
-        "Forge the Quantum pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for quantum assemblies and alien worlds."
+        "Craft the Quantum Pickaxe from Quantum Crystals and sticks.",
+        "It tears cleanly through Martian Ostrum, Venusian Calorite, and Starlight stone."
       ],
       "description_it": [
-        "Forgia il Piccone Quantico per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per impianti quantici e mondi alieni."
+        "Forgia il Piccone Quantico con Cristalli Quantici e bastoni.",
+        "Scava senza sforzo Ostrum marziano, Calorite venusiana e roccia stellare."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -156,7 +115,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum pickaxe",
+          "title": "Craft the Quantum Pickaxe",
           "title_it": "Forgia il Piccone Quantico",
           "item": "oalgocraft:quantum_pickaxe"
         }
@@ -164,8 +123,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:ostrum_ingot",
-          "count": 6
+          "item": "ad_astra:steel_plate",
+          "count": 4
         },
         {
           "type": "xp",
@@ -180,12 +139,12 @@
       "subtitle": "Tools · Cosmic Age",
       "subtitle_it": "Utensili · Età Cosmica",
       "description": [
-        "The Quantum axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Quantum armor line and storage upgrades."
+        "Craft the Quantum Axe to fell alien timber and cleave tough foes.",
+        "Finishing it opens the Quantum armor set."
       ],
       "description_it": [
-        "L'Ascia Quantica abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura Quantica e il potenziamento dei depositi."
+        "Forgia l'Ascia Quantica per abbattere legname alieno e colpire nemici resistenti.",
+        "Completarla apre la linea dell'armatura Quantica."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -196,7 +155,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum axe",
+          "title": "Craft the Quantum Axe",
           "title_it": "Forgia l'Ascia Quantica",
           "item": "oalgocraft:quantum_axe"
         }
@@ -220,12 +179,12 @@
       "subtitle": "Tools · Cosmic Age",
       "subtitle_it": "Utensili · Età Cosmica",
       "description": [
-        "Use the Quantum shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around quantum assemblies and alien worlds."
+        "Craft the Quantum Shovel to clear Martian sand, Venusian ash, and Glacio snow fast.",
+        "Keep it on hand when carving space for rocket pads and planetary outposts."
       ],
       "description_it": [
-        "Usa la Pala Quantica per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra impianti quantici e mondi alieni."
+        "Forgia la Pala Quantica per sgomberare sabbia marziana, cenere di Venere e neve di Glacio.",
+        "Tienila pronta quando prepari basi planetarie e rampe di lancio."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -236,7 +195,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum shovel",
+          "title": "Craft the Quantum Shovel",
           "title_it": "Forgia la Pala Quantica",
           "item": "oalgocraft:quantum_shovel"
         }
@@ -244,7 +203,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "extendedae:entro_crystal",
+          "item": "extendedae:entro_seed",
           "count": 4
         },
         {
@@ -260,12 +219,12 @@
       "subtitle": "Farming · Cosmic Age",
       "subtitle_it": "Agricoltura · Età Cosmica",
       "description": [
-        "Till productive farmland and clear leaves with the Quantum hoe.",
-        "Steady harvests keep your Cosmic Age food reserves varied and healthy."
+        "Craft the Quantum Hoe to harvest alien flora and till farm plots swiftly.",
+        "It also speeds up gathering plants across Eternal Starlight."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa Quantica.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Cosmica."
+        "Forgia la Zappa Quantica per raccogliere flora aliena e preparare campi rapidamente.",
+        "Velocizza anche la raccolta delle piante in Eternal Starlight."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -276,7 +235,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum hoe",
+          "title": "Craft the Quantum Hoe",
           "title_it": "Forgia la Zappa Quantica",
           "item": "oalgocraft:quantum_hoe"
         }
@@ -284,8 +243,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "extendedae:entro_crystal",
-          "count": 2
+          "item": "ae2:fluix_dust",
+          "count": 4
         },
         {
           "type": "xp",
@@ -300,12 +259,12 @@
       "subtitle": "Combat · Cosmic Age",
       "subtitle_it": "Combattimento · Età Cosmica",
       "description": [
-        "A sharp Quantum blade is essential before facing solar guardians and starlit ruins.",
-        "Pair it with Quantum armor and potions before challenging the Age guardian."
+        "Craft the Quantum Sword for heavy damage against alien mobs and the Starlight Golem.",
+        "Enchant it before venturing into the Golem Forge in Eternal Starlight."
       ],
       "description_it": [
-        "Una lama Quantica affilata è indispensabile contro guardiani solari e rovine stellari.",
-        "Abbinala all'armatura Quantica e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada Quantica per infliggere danni elevati ai mob alieni e al Golem di Luce Stellare.",
+        "Incantala prima di entrare nella Forgia del Golem in Eternal Starlight."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -316,7 +275,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum sword",
+          "title": "Craft the Quantum Sword",
           "title_it": "Forgia la Spada Quantica",
           "item": "oalgocraft:quantum_sword"
         }
@@ -340,12 +299,12 @@
       "subtitle": "Optional Weapon · Cosmic Age",
       "subtitle_it": "Arma Facoltativa · Età Cosmica",
       "description": [
-        "The Quantum spear trades sweeping cuts for safer reach against solar guardians and starlit ruins.",
-        "Use its extended range to control chokepoints across quantum assemblies and alien worlds."
+        "Craft the Quantum Spear for extended reach when kiting Martian raptors or forge constructs.",
+        "Use its spacing advantage to dodge shockwaves and melee sweeps."
       ],
       "description_it": [
-        "La Lancia Quantica offre portata superiore per tenere a distanza guardiani solari e rovine stellari.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra impianti quantici e mondi alieni."
+        "Forgia la Lancia Quantica per maggiore portata contro i raptor marziani e i costrutti della forgia.",
+        "Sfrutta l'allungo per schivare onde d'urto e colpi ravvicinati."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -356,7 +315,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum spear",
+          "title": "Craft the Quantum Spear",
           "title_it": "Forgia la Lancia Quantica",
           "item": "oalgocraft:quantum_spear"
         }
@@ -375,12 +334,12 @@
       "subtitle": "Armor 1/4 · Cosmic Age",
       "subtitle_it": "Armatura 1/4 · Età Cosmica",
       "description": [
-        "Start the Quantum armor set by shielding your head against solar guardians and starlit ruins.",
-        "Completing all four Quantum pieces prepares you for the chapter trial."
+        "Forge the Quantum Helmet to start your Cosmic armor set.",
+        "Keep your Ad Astra Space Suit for vacuum worlds and switch to Quantum armor for boss fights."
       ],
       "description_it": [
-        "Inizia il set d'armatura Quantico proteggendo la testa contro guardiani solari e rovine stellari.",
-        "Completare tutti e quattro i pezzi Quantici prepara alla prova del capitolo."
+        "Forgia l'Elmo Quantico per iniziare il set d'armatura dell'Età Cosmica.",
+        "Usa la tuta Ad Astra nei pianeti senza aria e passa all'armatura Quantica contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -391,7 +350,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum helmet",
+          "title": "Craft the Quantum Helmet",
           "title_it": "Forgia l'Elmo Quantico",
           "item": "oalgocraft:quantum_helmet"
         }
@@ -410,12 +369,12 @@
       "subtitle": "Armor 2/4 · Cosmic Age",
       "subtitle_it": "Armatura 2/4 · Età Cosmica",
       "description": [
-        "The Quantum chestplate supplies the core defense of your Cosmic Age kit.",
-        "Consider enchanting it before pushing deep into quantum assemblies and alien worlds."
+        "Forge the Quantum Chestplate for your strongest core defense this Age.",
+        "Enchant it with Protection before challenging the Starlight Golem."
       ],
       "description_it": [
-        "La Corazza Quantica fornisce la difesa principale del tuo kit dell'Età Cosmica.",
-        "Valuta di incantarla prima di spingerti a fondo tra impianti quantici e mondi alieni."
+        "Forgia la Corazza Quantica per la difesa centrale più robusta di questa Età.",
+        "Incantala con Protezione prima di sfidare il Golem di Luce Stellare."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -426,7 +385,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum chestplate",
+          "title": "Craft the Quantum Chestplate",
           "title_it": "Forgia la Corazza Quantica",
           "item": "oalgocraft:quantum_chestplate"
         }
@@ -450,12 +409,12 @@
       "subtitle": "Armor 3/4 · Cosmic Age",
       "subtitle_it": "Armatura 3/4 · Età Cosmica",
       "description": [
-        "Reinforce your stance with Quantum leggings before confronting solar guardians and starlit ruins.",
-        "Only the Quantum boots remain to finish the full defensive set."
+        "Forge the Quantum Leggings to stay durable during prolonged arena fights.",
+        "Only the Quantum Boots remain to complete the full set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali Quantici prima di affrontare guardiani solari e rovine stellari.",
-        "Mancano solo gli Stivali Quantici per completare l'intera armatura."
+        "Forgia i Gambali Quantici per reggere a lungo negli scontri nelle arene.",
+        "Mancano solo gli Stivali Quantici per completare l'intero set."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -466,7 +425,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum leggings",
+          "title": "Craft the Quantum Leggings",
           "title_it": "Forgia i Gambali Quantici",
           "item": "oalgocraft:quantum_leggings"
         }
@@ -485,12 +444,12 @@
       "subtitle": "Armor 4/4 · Cosmic Age",
       "subtitle_it": "Armatura 4/4 · Età Cosmica",
       "description": [
-        "Complete the Quantum armor set to stand firm against solar guardians and starlit ruins.",
-        "Together with your Quantum sword, this unlocks the Cosmic Age boss encounter."
+        "Complete the full Quantum armor set with these boots.",
+        "Together with your Quantum Sword and Starlit Diamonds, this unlocks the Starlight Golem trial."
       ],
       "description_it": [
-        "Completa il set d'armatura Quantico per resistere contro guardiani solari e rovine stellari.",
-        "Insieme alla Spada Quantica, sblocca lo scontro col guardiano dell'Età Cosmica."
+        "Completa l'armatura Quantica con questi stivali.",
+        "Insieme alla Spada Quantica e ai Diamanti Stellati, sblocca la prova del Golem di Luce Stellare."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -501,7 +460,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Quantum boots",
+          "title": "Craft the Quantum Boots",
           "title_it": "Forgia gli Stivali Quantici",
           "item": "oalgocraft:quantum_boots"
         }
@@ -509,7 +468,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:calorite_ingot",
+          "item": "minecraft:echo_shard",
           "count": 4
         },
         {
@@ -519,80 +478,39 @@
       ]
     },
     {
-      "key": "a12_research",
-      "title": "Refine calorite alloy",
-      "title_it": "Raffina la calorite",
-      "subtitle": "Research · Cosmic Age",
-      "subtitle_it": "Ricerca · Età Cosmica",
+      "key": "a12_field_kit",
+      "title": "Grow Entro Crystals",
+      "title_it": "Ottieni Cristalli Entro",
+      "subtitle": "Quantum AE 1/2 · Cosmic Age",
+      "subtitle_it": "AE Quantico 1/2 · Età Cosmica",
       "description": [
-        "Calorite resists extreme heat and unlocks the farthest cosmic routes.",
-        "This unlocks the core Cosmic Age mod progression line."
+        "Produce Entro Crystals in the Advanced AE Reaction Chamber (check JEI for exact ratios).",
+        "You can also apply an Entro Seed onto a Fluix Block to grow buds and harvest crystals manually."
       ],
       "description_it": [
-        "La calorite resiste al calore estremo e apre le rotte cosmiche più lontane.",
-        "Sblocca il percorso principale delle mod dell'Età Cosmica."
+        "Produci Cristalli Entro nella Camera di Reazione di Advanced AE (controlla JEI per le dosi esatte).",
+        "In alternativa, usa un Seme Entro su un Blocco Fluix per far crescere gemme da raccogliere."
       ],
-      "category": "Research",
+      "category": "Technology",
       "mandatory": true,
       "depends_on": [
-        "a12_signature_material"
+        "a12_start"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "extendedae:entro_crystal",
       "tasks": [
         {
           "type": "item",
-          "title": "Refine calorite alloy",
-          "title_it": "Raffina la calorite",
-          "item": "ad_astra:calorite_ingot",
+          "title": "Gather 4x Entro Crystal",
+          "title_it": "Ottieni 4 Cristalli Entro",
+          "item": "extendedae:entro_crystal",
           "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "ae2:item_storage_cell_16k",
-          "count": 1
-        },
-        {
-          "type": "xp",
-          "amount": 215
-        }
-      ]
-    },
-    {
-      "key": "a12_farm",
-      "title": "Harvest starlight blooms",
-      "title_it": "Raccogli fiori stellari",
-      "subtitle": "Optional Supplies · Cosmic Age",
-      "subtitle_it": "Scorte Facoltative · Età Cosmica",
-      "description": [
-        "Stock proper Cosmic Age rations to sustain long outings through quantum assemblies and alien worlds.",
-        "Balanced meals grant stronger Nourished buffs when facing solar guardians and starlit ruins."
-      ],
-      "description_it": [
-        "Prepara provviste dell'Età Cosmica per sostenere lunghe uscite tra impianti quantici e mondi alieni.",
-        "Pasti variati potenziano i bonus di Nourished contro guardiani solari e rovine stellari."
-      ],
-      "category": "Farming",
-      "mandatory": false,
-      "depends_on": [
-        "a12_hoe"
-      ],
-      "icon": "eternal_starlight:starlight_flower",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Harvest starlight blooms",
-          "title_it": "Raccogli fiori stellari",
-          "item": "eternal_starlight:starlight_flower",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:calorite_ingot",
-          "count": 4
+          "item": "ae2:fluix_crystal",
+          "count": 8
         },
         {
           "type": "xp",
@@ -601,30 +519,71 @@
       ]
     },
     {
+      "key": "a12_step_quantum",
+      "title": "Forge Quantum Alloy",
+      "title_it": "Forgia Lega Quantica",
+      "subtitle": "Quantum AE 2/2 · Cosmic Age",
+      "subtitle_it": "AE Quantico 2/2 · Età Cosmica",
+      "description": [
+        "Synthesize Quantum Alloy inside the Advanced AE Reaction Chamber.",
+        "It unlocks quantum processors, extended crafting matrices, and massive parallel autocrafting."
+      ],
+      "description_it": [
+        "Sintetizza la Lega Quantica nella Camera di Reazione di Advanced AE.",
+        "Sblocca processori quantici, matrici estese e autocrafting parallelo su larga scala."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a12_field_kit"
+      ],
+      "icon": "advanced_ae:quantum_alloy",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x Quantum Alloy",
+          "title_it": "Forgia 2 lingotti di Lega Quantica",
+          "item": "advanced_ae:quantum_alloy",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "advanced_ae:quantum_alloy_plate",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 169
+        }
+      ]
+    },
+    {
       "key": "a12_storage",
-      "title": "Build an extended assembler",
-      "title_it": "Costruisci un assemblatore esteso",
+      "title": "Build an Extended Assembler",
+      "title_it": "Costruisci un Assemblatore Esteso",
       "subtitle": "Optional Logistics · Cosmic Age",
       "subtitle_it": "Logistica Facoltativa · Età Cosmica",
       "description": [
-        "Upgrade your workshop logistics with Cosmic Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across quantum assemblies and alien worlds."
+        "Upgrade standard Molecular Assemblers using Entro Crystals and AE2 components.",
+        "Each Extended Assembler executes 8 crafting jobs at once to shrink factory footprints."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Cosmica.",
-        "Un archivio ordinato mantiene fluide le risorse tra impianti quantici e mondi alieni."
+        "Potenzia gli Assemblatori Molecolari usando Cristalli Entro e componenti AE2.",
+        "Ogni Assemblatore Esteso gestisce 8 lavorazioni simultanee riducendo gli ingombri."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
-        "a12_axe"
+        "a12_field_kit"
       ],
       "icon": "extendedae:ex_molecular_assembler",
       "tasks": [
         {
           "type": "item",
-          "title": "Build an extended assembler",
-          "title_it": "Costruisci un assemblatore esteso",
+          "title": "Craft an Extended Molecular Assembler",
+          "title_it": "Costruisci un Assemblatore Molecolare Esteso",
           "item": "extendedae:ex_molecular_assembler",
           "count": 1
         }
@@ -643,29 +602,29 @@
     },
     {
       "key": "a12_automation",
-      "title": "Print quantum processors",
-      "title_it": "Stampa processori quantici",
+      "title": "Print Quantum Processors",
+      "title_it": "Stampa Processori Quantici",
       "subtitle": "Optional Automation · Cosmic Age",
       "subtitle_it": "Automazione Facoltativa · Età Cosmica",
       "description": [
-        "Set up repeatable Cosmic Age production to cut manual grinding.",
-        "Automating quantum crystal workflows pays off across quantum assemblies and alien worlds."
+        "Press Quantum Processors in an AE2 Inscriber using Quantum Alloy inputs.",
+        "They drive Advanced AE Quantum Computers for ultra-fast late-game autocrafting."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età Cosmica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati al cristallo quantico ripaga subito tra impianti quantici e mondi alieni."
+        "Stampa i Processori Quantici nell'Inscriber AE2 usando Lega Quantica.",
+        "Alimentano i Computer Quantici di Advanced AE per l'autocrafting di fine gioco."
       ],
       "category": "Automation",
       "mandatory": false,
       "depends_on": [
-        "a12_research"
+        "a12_step_quantum"
       ],
       "icon": "advanced_ae:quantum_processor",
       "tasks": [
         {
           "type": "item",
-          "title": "Print quantum processors",
-          "title_it": "Stampa processori quantici",
+          "title": "Craft 2x Quantum Processor",
+          "title_it": "Stampa 2 Processori Quantici",
           "item": "advanced_ae:quantum_processor",
           "count": 2
         }
@@ -683,78 +642,45 @@
       ]
     },
     {
-      "key": "a12_frontier",
-      "title": "Seek the Eternal Starlight portal",
-      "title_it": "Cerca il portale di Eternal Starlight",
-      "subtitle": "Exploration · Cosmic Age",
-      "subtitle_it": "Esplorazione · Età Cosmica",
-      "description": [
-        "The Orb of Prophecy resonates with ancient starlight ruins hidden in the Overworld.",
-        "Follow its guidance alongside your interplanetary routes across Mars and beyond."
-      ],
-      "description_it": [
-        "La Sfera della Profezia risuona con le antiche rovine stellari nascoste nell'Overworld.",
-        "Seguila mentre tracci le rotte interplanetarie verso Marte e oltre."
-      ],
-      "category": "Exploration",
-      "mandatory": false,
-      "depends_on": [
-        "a12_sword",
-        "a12_research"
-      ],
-      "icon": "eternal_starlight:orb_of_prophecy",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Attune an Orb of Prophecy",
-          "title_it": "Sintonizza una Sfera della Profezia",
-          "item": "eternal_starlight:orb_of_prophecy",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:cheese",
-          "count": 12
-        },
-        {
-          "type": "xp",
-          "amount": 215
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
       "key": "a12_step_desh",
-      "title": "Refine desh",
-      "title_it": "Raffina il desh",
-      "subtitle": "Step 1/5 · Cosmic Age",
-      "subtitle_it": "Passo 1/5 · Età Cosmica",
+      "title": "Refine Lunar Desh",
+      "title_it": "Raffina il Desh Lunare",
+      "subtitle": "Planets 1/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 1/7 · Età Cosmica",
       "description": [
-        "Mine lunar Desh ore across the Moon's craters and smelt it into aerospace ingots.",
-        "Desh unlocks Tier 2 spacecraft and upgraded orbital machinery."
+        "Mine Desh ore beneath the craters of the Moon (unlocked in Age 11) and smelt it into ingots.",
+        "Desh plates are the hull material required to build your Tier 2 Rocket."
       ],
       "description_it": [
-        "Estrai il minerale di Desh nei crateri lunari e fondilo in lingotti aerospaziali.",
-        "Il Desh sblocca i razzi di livello 2 e i macchinari orbitali potenziati."
+        "Estrai il minerale di Desh sotto i crateri della Luna (sbloccata nell'Età 11) e fondilo in lingotti.",
+        "Le piastre di Desh formano lo scafo necessario per costruire il Razzo di Livello 2."
       ],
-      "category": "Research",
+      "category": "Mining",
       "mandatory": true,
       "depends_on": [
-        "a12_research"
+        "a12_start"
       ],
       "icon": "ad_astra:desh_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Refine desh",
-          "title_it": "Raffina il desh",
+          "title": "Smelt 8x Desh Ingot",
+          "title_it": "Fondi 8 Lingotti di Desh",
           "item": "ad_astra:desh_ingot",
           "count": 8
         }
       ],
       "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:launch_pad",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "ad_astra:fuel_bucket",
+          "count": 1
+        },
         {
           "type": "xp",
           "amount": 166
@@ -763,19 +689,19 @@
     },
     {
       "key": "a12_step_rocket_2",
-      "title": "Build a tier 2 rocket",
-      "title_it": "Costruisci un razzo di livello 2",
-      "subtitle": "Step 2/5 · Cosmic Age",
-      "subtitle_it": "Passo 2/5 · Età Cosmica",
+      "title": "Build a Tier 2 Rocket",
+      "title_it": "Costruisci un Razzo di Livello 2",
+      "subtitle": "Planets 2/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 2/7 · Età Cosmica",
       "description": [
-        "Upgrade to a Desh-plated Tier 2 Rocket capable of reaching Mars and its orbit.",
-        "Double-check oxygen canisters and thermal protection before interplanetary launch."
+        "Assemble a Desh-plated Tier 2 Rocket in the NASA Workbench to reach Mars.",
+        "Load fuel, full oxygen canisters, and a spare Launch Pad for the return trip."
       ],
       "description_it": [
-        "Costruisci un Razzo di Livello 2 rivestito in Desh per raggiungere Marte e la sua orbita.",
-        "Controlla bombole d'ossigeno e protezioni prima del lancio interplanetario."
+        "Assembla un Razzo di Livello 2 in Desh nel Banco NASA per raggiungere Marte.",
+        "Carica carburante, bombole d'ossigeno piene e una rampa di scorta per il rientro."
       ],
-      "category": "Research",
+      "category": "Technology",
       "mandatory": true,
       "depends_on": [
         "a12_step_desh"
@@ -784,8 +710,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Build a tier 2 rocket",
-          "title_it": "Costruisci un razzo di livello 2",
+          "title": "Craft a Tier 2 Rocket",
+          "title_it": "Costruisci un Razzo di Livello 2",
           "item": "ad_astra:tier_2_rocket",
           "count": 1
         }
@@ -793,8 +719,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "eternal_starlight:starlit_diamond",
-          "count": 2
+          "item": "ad_astra:cryo_fuel_bucket",
+          "count": 1
         },
         {
           "type": "xp",
@@ -803,30 +729,71 @@
       ]
     },
     {
-      "key": "a12_step_ostrum",
-      "title": "Refine ostrum",
-      "title_it": "Raffina l'ostrum",
-      "subtitle": "Step 3/5 · Cosmic Age",
-      "subtitle_it": "Passo 3/5 · Età Cosmica",
+      "key": "a12_frontier_extra_ad_astra_mars",
+      "title": "Land on Mars",
+      "title_it": "Atterra su Marte",
+      "subtitle": "Planets 3/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 3/7 · Età Cosmica",
       "description": [
-        "Excavate Ostrum deep beneath Mars to forge Tier 3 hulls and cryo-fuel systems.",
-        "Bring pressurized reserves—Martian caves run far deeper than lunar craters."
+        "Fly your Tier 2 Rocket to Mars and watch for Martian Raptors across the red dunes.",
+        "Dig beneath the surface rock to locate deep Ostrum ore veins."
       ],
       "description_it": [
-        "Estrai l'Ostrum nel sottosuolo di Marte per forgiare scafi di livello 3 e sistemi criogenici.",
-        "Porta scorte d'ossigeno extra: le grotte marziane sono molto profonde."
+        "Vola su Marte col Razzo di Livello 2 e fai attenzione ai Raptor marziani tra le dune rosse.",
+        "Scava sotto la superficie rocciosa per trovare le vene profonde di Ostrum."
       ],
-      "category": "Research",
+      "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
         "a12_step_rocket_2"
+      ],
+      "icon": "ad_astra:mars_stone",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to Mars",
+          "title_it": "Raggiungi Marte",
+          "dimension": "ad_astra:mars"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a12_step_ostrum",
+      "title": "Refine Martian Ostrum",
+      "title_it": "Raffina l'Ostrum Marziano",
+      "subtitle": "Planets 4/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 4/7 · Età Cosmica",
+      "description": [
+        "Smelt Ostrum mined under Mars into ingots and press them into Ostrum Plates.",
+        "Ostrum unlocks the Tier 3 Rocket, which reaches both Venus and Mercury."
+      ],
+      "description_it": [
+        "Fondi l'Ostrum estratto su Marte in lingotti e trasformali in piastre di Ostrum.",
+        "L'Ostrum sblocca il Razzo di Livello 3 per raggiungere Venere e Mercurio."
+      ],
+      "category": "Mining",
+      "mandatory": true,
+      "depends_on": [
+        "a12_frontier_extra_ad_astra_mars"
       ],
       "icon": "ad_astra:ostrum_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Refine ostrum",
-          "title_it": "Raffina l'ostrum",
+          "title": "Smelt 8x Ostrum Ingot",
+          "title_it": "Fondi 8 Lingotti di Ostrum",
           "item": "ad_astra:ostrum_ingot",
           "count": 8
         }
@@ -834,8 +801,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "eternal_starlight:starlit_diamond",
-          "count": 2
+          "item": "ad_astra:ostrum_plate",
+          "count": 4
         },
         {
           "type": "xp",
@@ -844,145 +811,141 @@
       ]
     },
     {
-      "key": "a12_step_starlit",
-      "title": "Gather starlit diamonds",
-      "title_it": "Raccogli diamanti stellati",
-      "subtitle": "Step 4/5 · Cosmic Age",
-      "subtitle_it": "Passo 4/5 · Età Cosmica",
+      "key": "a12_frontier_extra_ad_astra_venus",
+      "title": "Land on Venus",
+      "title_it": "Atterra su Venere",
+      "subtitle": "Planets 5/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 5/7 · Età Cosmica",
       "description": [
-        "Venture into Eternal Starlight to mine luminous Starlit Diamonds.",
-        "These cosmic gems power late-game starlight gear and crystalline alloys."
+        "Craft an Ostrum-plated Tier 3 Rocket in the NASA Workbench and launch to Venus.",
+        "Wear heat-resistant Netherite Space Suit gear against extreme temperatures while hunting Calorite."
       ],
       "description_it": [
-        "Avventurati in Eternal Starlight per estrarre i luminosi Diamanti Stellati.",
-        "Queste gemme cosmiche alimentano equipaggiamenti e leghe avanzate."
+        "Costruisci un Razzo di Livello 3 in Ostrum nel Banco NASA e raggiungi Venere.",
+        "Indossa una tuta resistente al calore contro le temperature estreme mentre cerchi la Calorite."
       ],
-      "category": "Research",
+      "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
         "a12_step_ostrum"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:venus_stone",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to Venus",
+          "title_it": "Raggiungi Venere",
+          "dimension": "ad_astra:venus"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a12_frontier_extra_ad_astra_mercury",
+      "title": "Land on Mercury",
+      "title_it": "Atterra su Mercurio",
+      "subtitle": "Planets 5/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 5/7 · Età Cosmica",
+      "description": [
+        "Use your Tier 3 Rocket to land on scorching Mercury as well.",
+        "Bring oxygen, heat protection, and a spare Launch Pad; Calorite also generates underground here."
+      ],
+      "description_it": [
+        "Usa il Razzo di Livello 3 per atterrare anche sull'infuocato Mercurio.",
+        "Porta ossigeno, protezione termica e una rampa di scorta; la Calorite si trova anche qui sotto terra."
+      ],
+      "category": "Dimensions",
+      "mandatory": true,
+      "depends_on": [
+        "a12_step_ostrum"
+      ],
+      "icon": "ad_astra:mercury_stone",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to Mercury",
+          "title_it": "Raggiungi Mercurio",
+          "dimension": "ad_astra:mercury"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:golden_apple",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a12_research",
+      "title": "Refine Calorite Alloy",
+      "title_it": "Raffina la Calorite",
+      "subtitle": "Planets 6/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 6/7 · Età Cosmica",
+      "description": [
+        "Mine Calorite ore beneath Venus (or Mercury) and smelt it into heatproof ingots.",
+        "Press Calorite Plates to build the Tier 4 Rocket required to reach Glacio."
+      ],
+      "description_it": [
+        "Estrai il minerale di Calorite sotto Venere (o Mercurio) e fondilo in lingotti ignifughi.",
+        "Crea piastre di Calorite per costruire il Razzo di Livello 4 necessario per raggiungere Glacio."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a12_frontier_extra_ad_astra_venus"
+      ],
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather starlit diamonds",
-          "title_it": "Raccogli diamanti stellati",
-          "item": "eternal_starlight:starlit_diamond",
+          "title": "Smelt 4x Calorite Ingot",
+          "title_it": "Fondi 4 Lingotti di Calorite",
+          "item": "ad_astra:calorite_ingot",
           "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:experience_bottle",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 166
-        }
-      ]
-    },
-    {
-      "key": "a12_step_quantum",
-      "title": "Forge quantum alloy",
-      "title_it": "Forgia lega quantica",
-      "subtitle": "Step 5/5 · Cosmic Age",
-      "subtitle_it": "Passo 5/5 · Età Cosmica",
-      "description": [
-        "Synthesize Advanced AE Quantum Alloy to build quantum computers and reaction chambers.",
-        "Quantum crafting unlocks massive parallel autocrafting for endgame Ages."
-      ],
-      "description_it": [
-        "Sintetizza la Lega Quantica di Advanced AE per computer quantici e camere di reazione.",
-        "La lavorazione quantica sblocca l'autocrafting parallelo per le Età finali."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a12_step_starlit"
-      ],
-      "icon": "advanced_ae:quantum_alloy",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Forge quantum alloy",
-          "title_it": "Forgia lega quantica",
-          "item": "advanced_ae:quantum_alloy",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:calorite_ingot",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 169
-        }
-      ]
-    },
-    {
-      "key": "a12_gatekeeper_trial",
-      "title": "Confront the Sun Spirit",
-      "title_it": "Affronta lo Spirito del Sole",
-      "subtitle": "Age Boss · Cosmic Age",
-      "subtitle_it": "Boss dell'Età · Età Cosmica",
-      "description": [
-        "Speak to the Sun Spirit and deflect its ice orbs to break its shield.",
-        "Defeat this guardian to prove mastery of the Age.",
-        "The Sun Spirit rules the Gold Dungeon in the Aether; reflect its ice balls to damage it."
-      ],
-      "description_it": [
-        "Parla allo Spirito del Sole e respingi le sfere di ghiaccio per spezzare il suo scudo.",
-        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età.",
-        "Lo Spirito del Sole domina il Dungeon d'Oro nell'Aether; respingi le sue sfere di ghiaccio per colpirlo."
-      ],
-      "category": "Bosses",
-      "mandatory": true,
-      "depends_on": [
-        "a12_sword",
-        "a12_boots"
-      ],
-      "icon": "aether:gold_dungeon_key",
-      "tasks": [
-        {
-          "type": "kill",
-          "title": "Defeat the Sun Spirit in the Aether Gold Dungeon",
-          "title_it": "Sconfiggi lo Spirito del Sole nel Dungeon d'Oro dell'Aether",
-          "entity": "aether:sun_spirit",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "extendedae:ex_pattern_provider",
+          "item": "ae2:item_storage_cell_16k",
           "count": 1
         },
         {
-          "type": "xp_levels",
-          "amount": 6
+          "type": "xp",
+          "amount": 215
         }
-      ],
-      "shape": "gear"
+      ]
     },
     {
       "key": "a12_frontier_extra_ad_astra_glacio",
-      "title": "Chart Glacio",
-      "title_it": "Esplora Glacio",
-      "subtitle": "Dimension · Cosmic Age",
-      "subtitle_it": "Dimensione · Età Cosmica",
+      "title": "Land on Glacio",
+      "title_it": "Atterra su Glacio",
+      "subtitle": "Planets 7/7 · Cosmic Age",
+      "subtitle_it": "Pianeti 7/7 · Età Cosmica",
       "description": [
-        "Chart a safe landing or portal route to Glacio.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Assemble a Calorite-plated Tier 4 Rocket in the NASA Workbench and fly out to frozen Glacio.",
+        "Survey its icy valleys and deep caves packed with late-game ores and alien permafrost."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso Glacio.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Assembla un Razzo di Livello 4 in Calorite nel Banco NASA e vola verso il gelido Glacio.",
+        "Esplora le sue valli ghiacciate e grotte ricche di minerali avanzati."
       ],
       "category": "Dimensions",
       "mandatory": true,
@@ -1012,187 +975,23 @@
       "shape": "diamond"
     },
     {
-      "key": "a12_frontier_extra_ad_astra_mars",
-      "title": "Chart Mars",
-      "title_it": "Esplora Marte",
-      "subtitle": "Dimension · Cosmic Age",
-      "subtitle_it": "Dimensione · Età Cosmica",
-      "description": [
-        "Chart a safe landing or portal route to Mars.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso Marte.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": true,
-      "depends_on": [
-        "a12_research"
-      ],
-      "icon": "ad_astra:mars_stone",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to Mars",
-          "title_it": "Raggiungi Marte",
-          "dimension": "ad_astra:mars"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:cheese",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 225
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
-      "key": "a12_frontier_extra_ad_astra_mercury",
-      "title": "Chart Mercury",
-      "title_it": "Esplora Mercurio",
-      "subtitle": "Dimension · Cosmic Age",
-      "subtitle_it": "Dimensione · Età Cosmica",
-      "description": [
-        "Chart a safe landing or portal route to Mercury.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso Mercurio.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": true,
-      "depends_on": [
-        "a12_research"
-      ],
-      "icon": "ad_astra:mercury_stone",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to Mercury",
-          "title_it": "Raggiungi Mercurio",
-          "dimension": "ad_astra:mercury"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:cheese",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 225
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
-      "key": "a12_frontier_extra_ad_astra_venus",
-      "title": "Chart Venus",
-      "title_it": "Esplora Venere",
-      "subtitle": "Dimension · Cosmic Age",
-      "subtitle_it": "Dimensione · Età Cosmica",
-      "description": [
-        "Chart a safe landing or portal route to Venus.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso Venere.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": true,
-      "depends_on": [
-        "a12_research"
-      ],
-      "icon": "ad_astra:venus_stone",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to Venus",
-          "title_it": "Raggiungi Venere",
-          "dimension": "ad_astra:venus"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:cheese",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 225
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
-      "key": "a12_frontier_extra_eternal_starlight_starlight",
-      "title": "Chart Eternal Starlight",
-      "title_it": "Esplora Eternal Starlight",
-      "subtitle": "Dimension · Cosmic Age",
-      "subtitle_it": "Dimensione · Età Cosmica",
-      "description": [
-        "Chart a safe landing or portal route to Eternal Starlight.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
-      ],
-      "description_it": [
-        "Traccia una rotta sicura verso Eternal Starlight.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
-      ],
-      "category": "Dimensions",
-      "mandatory": false,
-      "depends_on": [
-        "a12_research"
-      ],
-      "icon": "eternal_starlight:seeking_eye",
-      "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to Eternal Starlight",
-          "title_it": "Raggiungi Eternal Starlight",
-          "dimension": "eternal_starlight:starlight"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "ad_astra:cheese",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 225
-        }
-      ],
-      "shape": "diamond"
-    },
-    {
       "key": "a12_orbital_routes",
-      "title": "Map the orbital routes",
-      "title_it": "Mappa le rotte orbitali",
-      "subtitle": "Orbital Survey · Cosmic Age",
-      "subtitle_it": "Rilievo Orbitale · Età Cosmica",
+      "title": "Map the Orbital Routes",
+      "title_it": "Mappa le Rotte Orbitali",
+      "subtitle": "Optional Survey · Cosmic Age",
+      "subtitle_it": "Rilievo Facoltativo · Età Cosmica",
       "description": [
-        "Survey each planetary orbit before committing to a surface landing.",
-        "Build safe orbital stations for refueling and beacons."
+        "Visit the orbits of Mars, Venus, Mercury, and Glacio as your rockets climb each tier.",
+        "Orbital platforms make convenient refueling stations and teleport waypoints."
       ],
       "description_it": [
-        "Esplora ogni orbita planetaria prima di scendere sulla superficie.",
-        "Costruisci stazioni orbitali sicure per rifornimenti e punti di riferimento."
+        "Visita le orbite di Marte, Venere, Mercurio e Glacio man mano che potenzi i razzi.",
+        "Le piattaforme orbitali sono ottime stazioni di rifornimento e teletrasporto."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a12_research"
+        "a12_step_rocket_2"
       ],
       "icon": "ad_astra:mars_globe",
       "tasks": [
@@ -1235,24 +1034,235 @@
       "shape": "diamond"
     },
     {
+      "key": "a12_frontier",
+      "title": "Claim an Orb of Prophecy",
+      "title_it": "Ottieni una Sfera della Profezia",
+      "subtitle": "Optional Starlight 1/2 · Cosmic Age",
+      "subtitle_it": "Starlight Facoltativo 1/2 · Età Cosmica",
+      "description": [
+        "Find Overworld Starlight Portal Ruins and challenge The Gatekeeper to earn an Orb of Prophecy.",
+        "Alternatively, craft it from glass and Blue Starlight Crystal Shards, then activate the portal."
+      ],
+      "description_it": [
+        "Trova le rovine del portale di Eternal Starlight nell'Overworld e sfida il Custode per la Sfera della Profezia.",
+        "In alternativa, creala con vetro e frammenti di cristallo stellare blu, poi attiva il portale."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a12_start"
+      ],
+      "icon": "eternal_starlight:orb_of_prophecy",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Obtain an Orb of Prophecy",
+          "title_it": "Ottieni una Sfera della Profezia",
+          "item": "eternal_starlight:orb_of_prophecy",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 215
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a12_frontier_extra_eternal_starlight_starlight",
+      "title": "Enter Eternal Starlight",
+      "title_it": "Entra in Eternal Starlight",
+      "subtitle": "Optional Starlight 2/2 · Cosmic Age",
+      "subtitle_it": "Starlight Facoltativo 2/2 · Età Cosmica",
+      "description": [
+        "Step through the activated Starlight portal into this nocturnal realm of glowing forests.",
+        "Gather Starlight Flowers to craft Seeking Eyes—you will need them to track the Golem Forge."
+      ],
+      "description_it": [
+        "Attraversa il portale stellare per raggiungere questo regno notturno di foreste luminose.",
+        "Raccogli Fiori Stellari per creare gli Occhi Cercatori necessari a trovare la Forgia del Golem."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a12_frontier"
+      ],
+      "icon": "eternal_starlight:seeking_eye",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to Eternal Starlight",
+          "title_it": "Raggiungi Eternal Starlight",
+          "dimension": "eternal_starlight:starlight"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a12_step_starlit",
+      "title": "Mine Starlit Diamonds",
+      "title_it": "Estrai Diamanti Stellati",
+      "subtitle": "Starlight · Cosmic Age",
+      "subtitle_it": "Starlight · Età Cosmica",
+      "description": [
+        "Enter Eternal Starlight via an Orb of Prophecy (from The Gatekeeper at Overworld Portal Ruins).",
+        "Mine Starlit Diamonds underground—they forge the Cosmic Age relic and unlock the Golem trial."
+      ],
+      "description_it": [
+        "Entra in Eternal Starlight con una Sfera della Profezia (ottenuta dal Custode alle rovine del portale).",
+        "Estrai Diamanti Stellati nel sottosuolo: forgiano la reliquia dell'Età Cosmica e aprono la prova del Golem."
+      ],
+      "category": "Mining",
+      "mandatory": true,
+      "depends_on": [
+        "a12_start"
+      ],
+      "icon": "eternal_starlight:starlit_diamond",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 4x Starlit Diamond",
+          "title_it": "Raccogli 4 Diamanti Stellati",
+          "item": "eternal_starlight:starlit_diamond",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 166
+        }
+      ]
+    },
+    {
+      "key": "a12_farm",
+      "title": "Harvest Starlight Flowers",
+      "title_it": "Raccogli Fiori Stellari",
+      "subtitle": "Optional Supplies · Cosmic Age",
+      "subtitle_it": "Scorte Facoltative · Età Cosmica",
+      "description": [
+        "Pick Starlight Flowers across Eternal Starlight's glowing biomes.",
+        "Surround an Ender Pearl with 8 Starlight Flowers to craft Seeking Eyes for dungeon tracking."
+      ],
+      "description_it": [
+        "Raccogli Fiori Stellari nei biomi luminosi di Eternal Starlight.",
+        "Circonda una Perla di Ender con 8 Fiori Stellari per creare Occhi Cercatori e trovare i dungeon."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a12_hoe",
+        "a12_step_starlit"
+      ],
+      "icon": "eternal_starlight:starlight_flower",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 4x Starlight Flower",
+          "title_it": "Raccogli 4 Fiori Stellari",
+          "item": "eternal_starlight:starlight_flower",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:cheese",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a12_gatekeeper_trial",
+      "title": "Defeat the Starlight Golem",
+      "title_it": "Sconfiggi il Golem di Luce Stellare",
+      "subtitle": "Age Boss · Cosmic Age",
+      "subtitle_it": "Boss dell'Età · Età Cosmica",
+      "description": [
+        "Enter Eternal Starlight (beat The Gatekeeper at Overworld Portal Ruins for the Orb of Prophecy, or craft one).",
+        "Hold Redstone in your off-hand and use a Seeking Eye to track the Golem Forge underground.",
+        "Break the Starlight Golem's armor cycles inside its chamber to claim victory over the Cosmic Age."
+      ],
+      "description_it": [
+        "Entra in Eternal Starlight (sconfiggi il Custode alle rovine nell'Overworld per la Sfera della Profezia, o creala).",
+        "Tieni della Pietrarossa nella mano secondaria e usa un Occhio Cercatore per trovare la Forgia del Golem.",
+        "Spezza le fasi corazzate del Golem di Luce Stellare nella sua camera per conquistare l'Età Cosmica."
+      ],
+      "category": "Bosses",
+      "mandatory": true,
+      "depends_on": [
+        "a12_sword",
+        "a12_boots",
+        "a12_step_starlit"
+      ],
+      "icon": "eternal_starlight:golem_steel_ingot",
+      "tasks": [
+        {
+          "type": "kill",
+          "title": "Defeat the Starlight Golem in the Golem Forge",
+          "title_it": "Sconfiggi il Golem di Luce Stellare nella Forgia del Golem",
+          "entity": "eternal_starlight:starlight_golem",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "extendedae:ex_pattern_provider",
+          "count": 1
+        },
+        {
+          "type": "xp_levels",
+          "amount": 6
+        }
+      ],
+      "shape": "gear"
+    },
+    {
       "key": "a12_complete",
       "title": "Complete the Cosmic Age",
       "title_it": "Completa l'Età Cosmica",
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Quantum materials and alien planets push past familiar physics.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Cosmic Relic from 4 Quantum Crystals surrounding 1 Starlit Diamond.",
+        "Present the relic (kept, not consumed) to unlock the Divine Age and earn 2 class points."
       ],
       "description_it": [
-        "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la Reliquia Cosmica con 4 Cristalli Quantici attorno a 1 Diamante Stellato.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età Divina e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a12_start",
-        "a12_field_kit",
         "a12_signature_material",
         "a12_pickaxe",
         "a12_axe",
@@ -1263,17 +1273,18 @@
         "a12_chestplate",
         "a12_leggings",
         "a12_boots",
-        "a12_research",
+        "a12_field_kit",
+        "a12_step_quantum",
         "a12_step_desh",
         "a12_step_rocket_2",
-        "a12_step_ostrum",
-        "a12_step_starlit",
-        "a12_step_quantum",
-        "a12_gatekeeper_trial",
-        "a12_frontier_extra_ad_astra_glacio",
         "a12_frontier_extra_ad_astra_mars",
+        "a12_step_ostrum",
+        "a12_frontier_extra_ad_astra_venus",
         "a12_frontier_extra_ad_astra_mercury",
-        "a12_frontier_extra_ad_astra_venus"
+        "a12_research",
+        "a12_frontier_extra_ad_astra_glacio",
+        "a12_step_starlit",
+        "a12_gatekeeper_trial"
       ],
       "icon": "oalgocraft:relic_cosmic",
       "tasks": [

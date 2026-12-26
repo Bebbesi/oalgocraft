@@ -25,19 +25,19 @@ L'**Età 7** unisce due grandi sistemi magici complementari: **Ars Nouveau** (in
 
 ### Passo — Apri un libro degli incantesimi
 
-Crea il <ItemLink id="ars_nouveau:novice_spell_book" /> e tieni vicino il <ItemLink id="ars_nouveau:worn_notebook" /> per schemi di rituali e macchinari.
+Sbloccato dopo **Carica gemme della Fonte**: crea il <ItemLink id="ars_nouveau:novice_spell_book" /> (libro o Worn Notebook più pala, piccone, ascia e spada in ferro) e tieni vicino il <ItemLink id="ars_nouveau:worn_notebook" /> per schemi di rituali e macchinari.
 
 <RecipeFor id="ars_nouveau:novice_spell_book" />
 
-- **Primo incantesimo utile:** Combina **Touch** (o **Projectile**) + **Break** (o **Light**) per scavare o illuminare grotte senza consumare picconi o torce.
-- **Crescita:** Costruisci uno <ItemLink id="ars_nouveau:scribes_table" /> per i nuovi glifi, poi posiziona l'<ItemLink id="ars_nouveau:enchanting_apparatus" /> sopra un <ItemLink id="ars_nouveau:arcane_core" /> circondato da <ItemLink id="ars_nouveau:arcane_pedestal" /> per forgiare il <ItemLink id="ars_nouveau:apprentice_spell_book" /> e vesti da mago (<ItemLink id="ars_nouveau:magebloom_fiber" />)!
-- **Più Fonte:** Affianca al nodo agronomico un <ItemLink id="ars_nouveau:volcanic_sourcelink" /> alimentato a carbone o legna Archwood per ricariche veloci.
+- **Primo incantesimo utile:** Apri la ruota dei glifi e combina **Tocco** (o **Proiettile**) + **Rompi** (o **Luce**) per scavare o illuminare grotte senza consumare picconi o torce.
+- **Crescita e Magebloom:** Costruisci uno <ItemLink id="ars_nouveau:scribes_table" /> per i nuovi glifi, poi posiziona l'<ItemLink id="ars_nouveau:enchanting_apparatus" /> sopra un <ItemLink id="ars_nouveau:arcane_core" /> circondato da <ItemLink id="ars_nouveau:arcane_pedestal" />: infondi semi di barbabietola con **4 Gemme della Fonte** per coltivare **Magebloom** (utile per le **Torte della Fonte** e per le vesti <ItemLink id="ars_nouveau:magebloom_fiber" />!) e forgiare il <ItemLink id="ars_nouveau:apprentice_spell_book" />.
+- **Più Fonte:** Affianca al <ItemLink id="ars_nouveau:agronomic_sourcelink" /> un <ItemLink id="ars_nouveau:volcanic_sourcelink" /> alimentato a carbone o legna Archwood per ricariche veloci.
 
 ## Iron's Spells 'n Spellbooks
 
-### Passo — Iscrivi incantesimi
+### Passo — Iscrivi pergamene magiche
 
-Crea **1** <ItemLink id="irons_spellbooks:inscription_table" /> per inserire le pergamene trovate nei tuoi libri magici.
+Sbloccato dopo **Apri un libro degli incantesimi**: crea **1** <ItemLink id="irons_spellbooks:inscription_table" /> (**1 libro**, **3 lastre di quercia** e **2 staccionate di quercia**) per inserire pergamene trovate o forgiate nei tuoi libri magici.
 
 <RecipeFor id="irons_spellbooks:inscription_table" />
 
@@ -57,7 +57,7 @@ Altre stazioni consigliate:
   <ItemIcon id="irons_spellbooks:iron_spell_book" />
 </ItemGrid>
 
-> **Consiglio da Combattimento:** Mescola sempre le scuole: **1 magia di mobilità** (Teletrasporto/Scatto), **1 di difesa/cura** e **1 di danno rapido** per i boss!
+> **Consiglio da Combattimento:** Mescola sempre le scuole: **1 magia di mobilità** (Teletrasporto/Scatto), **1 di difesa/cura** e **1 di danno rapido** per la Chimera Wilden!
 
 ## Prossimo Passo
 

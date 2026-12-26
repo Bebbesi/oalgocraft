@@ -18,35 +18,40 @@ item_ids:
 
 # 3. Caccia ai Boss Cataclysm
 
-Il ramo di ricerca obbligatorio dell'Età 15 ti porta a raccogliere trofei da tre arene storiche di Cataclysm prima dell'Ignitium di Ignis.
+Dopo aver tessuto la Stoffa Oscura (**Passo 1/5**) e forgiato i Lingotti Abissali, segui la progressione dei boss di Cataclysm tra tre grandi arene dell'Overworld prima di raccogliere l'Ignitium da Ignis.
 
-## Ricerca: Cursium — **Tempra il cursium**
+## Passo 2/5: Metallo Antico — **Recupera Metallo Antico**
 
-Ottieni **2×** <ItemLink id="cataclysm:cursium_ingot" /> (ricompensa: **4×** lingotti maledetti di Goety).
+Recupera **4×** <ItemLink id="cataclysm:ancient_metal_ingot" /> (ricompensa: **202 XP**).
 
-- Forgia un <ItemLink id="cataclysm:cursed_eye" /> e seguilo nell'Overworld fino alla **Prigione Gelata**.
+- Forgia un <ItemLink id="cataclysm:desert_eye" /> per trovare una **Piramide Maledetta** nel deserto e sconfiggere i guardiani delle tombe (attenzione a trappole e Koboleton).
+- Il Metallo Antico sblocca **entrambi** i rami seguenti: **Ottieni la Witherite** e **Tempra il Cursium**, oltre alla missione facoltativa **Forgia un Occhio Meccanico**.
+
+<RecipeFor id="cataclysm:desert_eye" fallbackText="Controlla in JEI la ricetta dell'Occhio del Deserto." />
+
+## Passo 3/5: Witherite e Occhio Meccanico — **Ottieni la Witherite**
+
+- *(Facoltativa)* **Forgia un Occhio Meccanico** — Unisci **4× Blocchi di Pietrarossa**, **4× Lingotti di Ferro** e **1× Occhio di Ender** per creare un <ItemLink id="cataclysm:mech_eye" /> (premia con **4×** Lingotti di Metallo Antico!). Lancialo nell'Overworld per individuare l'**Antica Fabbrica** sotterranea di Cataclysm.
+- **Ottieni la Witherite** — Attiva **The Harbinger** nell'Antica Fabbrica con una **Stella del Nether**, sconfiggilo e raccogli **4×** <ItemLink id="cataclysm:witherite_ingot" /> (ricompensa: **2×** Essenza d'Ombra e **202 XP**). Libera prima la visuale e porta latte o cure contro l'effetto Wither!
+
+<RecipeFor id="cataclysm:mech_eye" fallbackText="4 Blocchi di Pietrarossa, 4 Lingotti di Ferro e 1 Occhio di Ender." />
+
+## Bottino Boss: Cursium — **Tempra il Cursium**
+
+Sbloccata da **Recupera Metallo Antico**. Ottieni **2×** <ItemLink id="cataclysm:cursium_ingot" /> (ricompensa: **4×** Lingotti Maledetti di Goety e **260 XP**).
+
+- Forgia un <ItemLink id="cataclysm:cursed_eye" /> (**Lingotti d'Oro**, **Osso**, **Membrana di Phantom**, **Carne Marcia** e **Occhio di Ender**) e seguilo nell'Overworld fino alla **Prigione Gelata**.
 - Affronta **Maledictus** restando agile: schiva gli affondi d'alabarda e le onde d'urto in salto. Il boss rilascia direttamente lingotti di Cursium.
 
-<RecipeFor id="cataclysm:cursed_eye" fallbackText="Controlla in JEI la ricetta dell'Occhio Maledetto." />
+<RecipeFor id="cataclysm:cursed_eye" fallbackText="Oro, osso, membrana di phantom, carne marcia e Occhio di Ender." />
 
-## Passo 1/5: Metallo Antico — **Recupera metallo antico**
+## Trofeo facoltativo: Nucleo del Vuoto — **Vincola un Nucleo del Vuoto**
 
-Recupera **4×** <ItemLink id="cataclysm:ancient_metal_ingot" />. Segui un <ItemLink id="cataclysm:desert_eye" /> fino a una **Piramide Maledetta** e razzia guardiani delle tombe e forzieri (attenzione a trappole e Koboleton).
-
-## Passo 2/5: Witherite e Occhio Meccanico
-
-- *(Facoltativa)* **Rintraccia costrutti antichi** — Forgia un <ItemLink id="cataclysm:mech_eye" />: è un **oggetto localizzatore** che ti guida verso l'**Antica Fabbrica** sotterranea di Cataclysm (premia con **4×** Metallo Antico!).
-- **Forgia la witherite** — Raccogli **4×** <ItemLink id="cataclysm:witherite_ingot" /> risvegliando e sconfiggendo **The Harbinger** nell'Antica Fabbrica. Porta latte o cure contro l'effetto Wither e libera gli ostacoli prima di attivarlo.
-
-<RecipeFor id="cataclysm:mech_eye" fallbackText="Controlla in JEI la ricetta dell'Occhio Meccanico." />
-
-## Trofeo facoltativo: Nucleo del Vuoto — **Vincola un nucleo del vuoto**
-
-Sconfiggi l'**Ender Guardian** nella **Cittadella in Rovina** nell'End (tracciata con <ItemLink id="cataclysm:void_eye" />) per recuperare un <ItemLink id="cataclysm:void_core" />. Non è un cibo: è un componente rituale di Cataclysm per armi gravitazionali come <ItemLink id="cataclysm:gauntlet_of_guard" /> (la missione premia con **2×** mele d'oro incantate!).
+Sbloccata da **Spada Abissale**. Dai la caccia a un **Ender Golem** nella **Cittadella in Rovina** nell'End (tracciata con <ItemLink id="cataclysm:void_eye" />) per recuperare un <ItemLink id="cataclysm:void_core" />. Nota: sono gli **Ender Golem** a lasciare i Nuclei del Vuoto (mentre il boss della cittadella, **Ender Guardian**, lascia <ItemLink id="cataclysm:gauntlet_of_guard" />). È un raro catalizzatore per armi del vuoto — la missione premia con **2×** Mele d'oro incantate e **170 XP**!
 
 <ItemGrid>
-  <ItemIcon id="cataclysm:cursium_ingot" />
   <ItemIcon id="cataclysm:ancient_metal_ingot" />
   <ItemIcon id="cataclysm:witherite_ingot" />
+  <ItemIcon id="cataclysm:cursium_ingot" />
   <ItemIcon id="cataclysm:void_core" />
 </ItemGrid>

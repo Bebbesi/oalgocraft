@@ -38,7 +38,7 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 
 | Capitolo | Tema | Tappe Principali |
 | --- | --- | --- |
-| [1. Basi di Mekanism](01_start_and_mekanism_basics.md) | Cavi, infusori e minerali | Cavi universali, Osmio, Infusore, 2 Involucri d'Acciaio, Arricchimento, Cubo Energetico |
+| [1. Basi di Mekanism](01_start_and_mekanism_basics.md) | Infusori, circuiti e cavi | Osmio, Infusore, Involucri d'Acciaio, Circuiti Base, cavi, Arricchimento, Cubo Energetico |
 | [2. Lega Irradiata ed Equipaggiamento](02_irradiated_alloy_and_gear.md) | Metallo nucleare e armatura | 4 Lingotti di Lega Irradiata, 5 utensili, armatura completa, Lancia e razioni |
 | [3. Reattori e Sicurezza Nucleare](03_nuclear_power_and_reactors.md) | Fissione e schermature | Porta del Reattore, Tuta Anti-Radiazioni, Extreme Reactors, Create Nuclear |
 | [4. Impianti e Industrial Foregoing](04_industrial_foregoing_and_processing.md) | Fabbriche avanzate | Catene 2x–5x, Digital Miner, Lattice e Dissolution Chamber |
@@ -48,5 +48,9 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 ## Nota sulle Reliquie
 
 La <ItemLink id="oalgocraft:relic_atomic" /> **non viene consumata** quando completi **Completa l'Età Atomica**. Riponila al sicuro insieme alle prime 9 reliquie: ti serviranno **tutte e 16** per sigillare l'Età 16.
+
+## Recuperare questo Libro
+
+Hai smarrito la tua copia? Combina <ItemLink id="oalgocraft:age_guide" /> con <ItemLink id="oalgocraft:irradiated_alloy_ingot" /> in qualsiasi griglia di crafting per riottenere questa guida.
 
 <SubPages icons={true} />

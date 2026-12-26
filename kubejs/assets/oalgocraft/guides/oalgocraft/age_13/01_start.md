@@ -16,29 +16,29 @@ item_ids:
 
 # 1. Aura, Stars & Celestial Gold
 
-Start the Divine Age by confirming the chapter entry quest (**Enter the Divine Age**). Before diving into crops or spirit summoning, establish a clean supply of ambient Aura and Nether Stars — both power everything else in this era.
+Start the Divine Age by confirming the chapter entry quest (**Enter the Divine Age**). Right from the start you can branch into Nature's Aura and Nether Stars — both support the rest of the era.
 
 ## Field Kit: Aura Cache — **Charge an aura cache**
 
-Craft and charge a <ItemLink id="naturesaura:aura_cache" /> (requires infused stone and <ItemLink id="naturesaura:infused_iron" /> from Nature's Aura).
+Craft and charge an <ItemLink id="naturesaura:aura_cache" /> from **4× Infused Stone**, **4×** <ItemLink id="naturesaura:infused_iron" />, and a **Bucket** (rewards **8×** <ItemLink id="naturesaura:infused_iron" /> and 150 XP).
 
-- Spread <ItemLink id="naturesaura:gold_fiber" /> on regular oak/birch leaves to slowly turn them golden, then harvest shimmering <ItemLink id="naturesaura:gold_leaf" />.
-- Grind leaves into <ItemLink id="naturesaura:gold_powder" /> to draw the ritual circle around a Tree of Rituals — that converts iron into <ItemLink id="naturesaura:infused_iron" /> and stone into infused stone.
-- Carry the charged Aura Cache in your inventory so aura-powered tools and charms recharge while you explore.
+- Spread <ItemLink id="naturesaura:gold_fiber" /> on regular oak or birch leaves to slowly turn them golden, then harvest shimmering <ItemLink id="naturesaura:gold_leaf" />.
+- Grind leaves into <ItemLink id="naturesaura:gold_powder" /> to draw the ritual circle around a Tree of Rituals — that converts iron into <ItemLink id="naturesaura:infused_iron" /> and stone into Infused Stone.
+- Keep the charged Aura Cache in your inventory so aura-powered tools and charms keep working away from sacred groves.
 
 <RecipeFor id="naturesaura:aura_cache" fallbackText="Check JEI for Nature's Aura Aura Cache." />
 
 ## Nether Stars — **Claim a nether star**
 
-Claim a <ItemLink id="minecraft:nether_star" /> to unlock the core Divine Age research tree.
+Claim a <ItemLink id="minecraft:nether_star" /> to unlock the Celestial Gold line (rewards **2×** <ItemLink id="occultism:spirit_attuned_crystal" /> and 230 XP).
 
-- Nether Stars come from the **Wither** (unlocked back in Age 6). Build a reinforced killing room or use a blast-proof obsidian/deepslate bunker in the Nether roof or Overworld caves.
-- Save extra stars: **every single** <ItemLink id="oalgocraft:celestial_gold_ingot" /> consumes one Nether Star, and Age 13 also opens <ItemLink id="minecraft:beacon" /> crafting!
+- Nether Stars drop from the **Wither** (4 Soul Sand and 3 Wither Skeleton Skulls, unlocked back in Age 6). Fight it inside a reinforced obsidian or deepslate bunker.
+- Save extra stars: **every** <ItemLink id="oalgocraft:celestial_gold_ingot" /> consumes one Nether Star, the Attunement Sigil and Divine Relic each take another, and Age 13 also opens <ItemLink id="minecraft:beacon" /> crafting!
 - Later in this chapter you can automate Nether Stars with <ItemLink id="mysticalagradditions:nether_star_crux" /> beneath Mystical Agriculture crops.
 
 ## Signature Material: Celestial Gold — **Secure celestial gold**
 
-Forge **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" />. Each ingot wraps **1×** <ItemLink id="minecraft:nether_star" /> in **8×** <ItemLink id="minecraft:gold_ingot" />, so plan for at least **4 Nether Stars and 32 gold ingots** right away — plus more if you forge the full gear set and relic.
+After claiming a Nether Star, forge **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" /> (rewards **4×** <ItemLink id="naturesaura:sky_ingot" /> and 225 XP). Each ingot wraps **1×** <ItemLink id="minecraft:nether_star" /> in **8×** <ItemLink id="minecraft:gold_ingot" />, so prepare at least **4 Nether Stars and 32 gold ingots** right away — plus more for your tools, armor, sigil, and relic.
 
 <RecipeFor id="oalgocraft:celestial_gold_ingot" fallbackText="8 gold ingots surrounding 1 Nether Star." />
 

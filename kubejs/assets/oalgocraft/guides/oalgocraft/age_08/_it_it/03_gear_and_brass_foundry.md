@@ -55,14 +55,14 @@ L'ottone sblocca la metà intelligente di Create: imbuti filtrati, deployer, ass
 
 ## Passi Obbligatori per l'Ottone
 
-### Passo — Cattura un bruciatore blaze
+### Passo — Cattura un bruciatore blaze (Create 5/6)
 
-1. Crea un <ItemLink id="create:empty_blaze_burner" /> con fogli di ferro e netherrack.
+1. Sbloccato dopo la **Pressa Meccanica**: crea un <ItemLink id="create:empty_blaze_burner" /> con **4 fogli di ferro laminati** e **1 blocco di netherrack**.
    <RecipeFor id="create:empty_blaze_burner" />
-2. Vai nel **Nether** e fai **Tasto destro** su un **Blaze** (o sul suo spawner!) per catturare un <ItemLink id="create:blaze_burner" />.
-3. Posizionalo sotto un <ItemLink id="create:basin" /> con un <ItemLink id="create:mechanical_mixer" /> montato 2 blocchi sopra.
+2. Vai nel **Nether** e fai **Tasto destro** su un **Blaze** in una Fortezza del Nether (o sul suo spawner!) per catturare un <ItemLink id="create:blaze_burner" />.
+3. Posizionalo sotto un <ItemLink id="create:basin" /> (**5 Lega di Andesite**) con un <ItemLink id="create:mechanical_mixer" /> motorizzato montato 2 blocchi sopra.
 
-### Passo — Crea l'ottone
+### Passo — Cola lingotti d'ottone (Create 6/6)
 
 Alimenta il bruciatore con carbone (fiamma arancione, **riscaldato**), inserisci quantità uguali di <ItemLink id="minecraft:copper_ingot" /> e <ItemLink id="create:zinc_ingot" /> nel bacino e aziona il miscelatore per ottenere **8** <ItemLink id="create:brass_ingot" />!
 

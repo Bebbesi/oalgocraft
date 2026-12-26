@@ -16,10 +16,12 @@ item_ids:
 
 Controlla di aver completato tutte le **19 missioni obbligatorie precedenti**:
 
-- **Entra nell'Età Futuristica**, **Sigilla un casco spaziale** e **Ottieni il titanio** (4 lingotti di Titanio).
+- **Entra nell'Età Futuristica** e **Forgia Lingotti di Titanio** (4 lingotti di Titanio).
 - Tutti e 5 gli utensili: **Piccone di Titanio**, **Ascia di Titanio**, **Pala di Titanio**, **Zappa di Titanio** e **Spada di Titanio**.
 - Tutti e 4 i pezzi d'armatura: **Elmo di Titanio**, **Corazza di Titanio**, **Gambali di Titanio** e **Stivali di Titanio**.
-- Catena tecnologica e lancio: **Avvia un computer da campo**, **Coltiva quarzo certus**, **Alimenta una rete ME**, **Installa un'unità ME**, **Programma una tartaruga** e **Costruisci un razzo di livello 1**.
+- Ramo AE2: **Raccogli Quarzo Certus**, **Costruisci un Controller ME** e **Installa un'Unità ME**.
+- Ramo informatica: **Avvia un Computer** e **Programma una Tartaruga**.
+- Ramo spaziale: **Sigilla un Casco Spaziale** e **Costruisci un Razzo di Livello 1**.
 - Vittoria contro il boss: **Sconfiggi il Warden**.
 
 ### Forgiare la Reliquia dell'Età Futuristica
@@ -44,6 +46,6 @@ Crea **1x <ItemLink id="oalgocraft:relic_futuristic" />** con **4x <ItemLink id=
 ## Lista di Preparazione per l'Età Cosmica
 
 - **<ItemLink id="minecraft:diamond" />, <ItemLink id="minecraft:echo_shard" /> e <ItemLink id="minecraft:amethyst_shard" />:** servono subito per creare i Cristalli Quantici dell'Età 12!
-- **Desh lunare extra (<ItemLink id="ad_astra:desh_ingot" />):** necessario per il Razzo di Livello 2 verso Marte.
-- **Ritorno nell'Aether:** nell'Età 12 sfiderai lo **Spirito del Sole** nel **Dungeon d'Oro dell'Aether**.
-- **Processori AE2:** potenzia l'autocrafting prima di passare a ExtendedAE e AdvancedAE.
+- **Desh lunare extra (<ItemLink id="ad_astra:desh_ingot" />):** necessario per il Razzo di Livello 2 verso Marte (Ostrum → Livello 3 → Venere/Mercurio Calorite → Livello 4 → Glacio).
+- **Preparazione per Eternal Starlight:** nell'Età 12 sfiderai il **Golem di Luce Stellare** nella **Forgia del Golem** sotterranea in Eternal Starlight — porta armatura robusta, cure, una Perla di Ender e pietrarossa per trovarla.
+- **Processori AE2:** potenzia l'autocrafting prima di passare a ExtendedAE e Advanced AE.

@@ -54,9 +54,50 @@
       ]
     },
     {
+      "id": "6E56728C8E689B08",
+      "x": 2.6,
+      "y": -1.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "bronze:tin_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "2194586097F58338"
+      ],
+      "tasks": [
+        {
+          "id": "7E467FAF0CC3CB3F",
+          "type": "item",
+          "item": {
+            "id": "bronze:tin_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1AF1DB1989D562E9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:book",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "74D280FE6DBAEC58",
+          "type": "xp",
+          "xp": 95
+        }
+      ]
+    },
+    {
       "id": "7929E21FC215877C",
-      "x": 2.2,
-      "y": 0.0,
+      "x": 2.6,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:honey_bottle",
@@ -96,15 +137,15 @@
     },
     {
       "id": "3835712EDD9F6DA6",
-      "x": 4.4,
-      "y": 0.0,
+      "x": 5.0,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "bronze:bronze_ingot",
         "count": 1
       },
       "dependencies": [
-        "7929E21FC215877C"
+        "6E56728C8E689B08"
       ],
       "tasks": [
         {
@@ -136,9 +177,41 @@
       ]
     },
     {
+      "id": "49FD25D1F0D74EA2",
+      "x": 8.25,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "bronze:bronze_block",
+        "count": 1
+      },
+      "dependencies": [
+        "3835712EDD9F6DA6"
+      ],
+      "tasks": [
+        {
+          "id": "3AE103A697894E7E",
+          "type": "item",
+          "item": {
+            "id": "bronze:bronze_block",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "29C4F60E6C3B9417",
+          "type": "xp",
+          "xp": 70
+        }
+      ]
+    },
+    {
       "id": "74215586DB9E1A75",
-      "x": 6.6,
-      "y": 2.0,
+      "x": 8.25,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_pickaxe",
@@ -177,7 +250,7 @@
     },
     {
       "id": "78ED2122567ADAC3",
-      "x": 6.6,
+      "x": 8.25,
       "y": -3.0,
       "shape": "rsquare",
       "icon": {
@@ -217,8 +290,8 @@
     },
     {
       "id": "3F028419DB39CCFB",
-      "x": 6.6,
-      "y": 0.0,
+      "x": 8.25,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_shovel",
@@ -243,10 +316,10 @@
           "id": "4C74D762393BCD50",
           "type": "item",
           "item": {
-            "id": "minecraft:honeycomb",
+            "id": "minecraft:clay_ball",
             "count": 1
           },
-          "count": 8
+          "count": 16
         },
         {
           "id": "6CD3F25A8040A4B4",
@@ -257,8 +330,8 @@
     },
     {
       "id": "7237170061E2B06D",
-      "x": 4.4,
-      "y": -6.0,
+      "x": 8.25,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_hoe",
@@ -283,10 +356,10 @@
           "id": "30D6321AAB7C5B30",
           "type": "item",
           "item": {
-            "id": "minecraft:honeycomb",
+            "id": "minecraft:sugar_cane",
             "count": 1
           },
-          "count": 4
+          "count": 8
         },
         {
           "id": "671A150D607A1C3B",
@@ -297,8 +370,8 @@
     },
     {
       "id": "0328F2559D734435",
-      "x": 8.8,
-      "y": 2.0,
+      "x": 10.65,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_sword",
@@ -337,8 +410,8 @@
     },
     {
       "id": "1EF32BDC9B390CBA",
-      "x": 11.0,
-      "y": 0.0,
+      "x": 13.05,
+      "y": 1.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:bronze_spear",
@@ -369,8 +442,8 @@
     },
     {
       "id": "1DC250C64C13E05A",
-      "x": 8.8,
-      "y": -2.0,
+      "x": 10.65,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_helmet",
@@ -400,8 +473,8 @@
     },
     {
       "id": "64FAA5F7791FDFE2",
-      "x": 11.0,
-      "y": -2.0,
+      "x": 13.05,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_chestplate",
@@ -440,8 +513,8 @@
     },
     {
       "id": "3900DE57F318B869",
-      "x": 13.2,
-      "y": -2.0,
+      "x": 15.45,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_leggings",
@@ -471,7 +544,7 @@
     },
     {
       "id": "4E10B03D807EBD64",
-      "x": 15.4,
+      "x": 17.85,
       "y": -2.0,
       "shape": "rsquare",
       "icon": {
@@ -510,50 +583,257 @@
       ]
     },
     {
-      "id": "6E56728C8E689B08",
-      "x": 6.6,
-      "y": 5.5,
-      "shape": "rsquare",
+      "id": "09615A259B43290F",
+      "x": 20.25,
+      "y": 0.0,
+      "shape": "gear",
       "icon": {
-        "id": "bronze:tin_ingot",
+        "id": "minecraft:ender_pearl",
         "count": 1
       },
+      "size": 1.35,
       "dependencies": [
-        "3835712EDD9F6DA6"
+        "0328F2559D734435",
+        "4E10B03D807EBD64"
       ],
       "tasks": [
         {
-          "id": "7E467FAF0CC3CB3F",
+          "id": "309D745FA339EC80",
+          "type": "kill",
+          "entity": "minecraft:enderman",
+          "value": 3
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6FF24775F5610032",
           "type": "item",
           "item": {
-            "id": "bronze:tin_ingot",
+            "id": "minecraft:ender_pearl",
             "count": 1
           },
-          "count": 4,
+          "count": 4
+        },
+        {
+          "id": "08BAE33106EE9ECE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gold_ingot",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "15AA198CD3DEDB6F",
+          "type": "xp_levels",
+          "xp_levels": 3
+        }
+      ]
+    },
+    {
+      "id": "2527DBB00D15D558",
+      "x": 24.25,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "09615A259B43290F"
+      ],
+      "tasks": [
+        {
+          "id": "77A464DE8F5A3C1A",
+          "type": "dimension",
+          "dimension": "the_bumblezone:the_bumblezone"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "67C65DAF06CECA46",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4E9343C2ACAB3EFE",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
+      "id": "10EC4AC4319E118E",
+      "x": 24.25,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:honeycomb",
+        "count": 1
+      },
+      "dependencies": [
+        "09615A259B43290F"
+      ],
+      "tasks": [
+        {
+          "id": "04CA9E05669E5574",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honeycomb",
+            "count": 1
+          },
+          "count": 8,
           "consume_items": false
         }
       ],
       "rewards": [
         {
-          "id": "1AF1DB1989D562E9",
+          "id": "1BD1FCCF2B64243B",
           "type": "item",
           "item": {
-            "id": "minecraft:book",
+            "id": "minecraft:emerald",
             "count": 1
           },
           "count": 6
         },
         {
-          "id": "74D280FE6DBAEC58",
+          "id": "281E60B2E60A13FE",
           "type": "xp",
-          "xp": 95
+          "xp": 70
+        }
+      ]
+    },
+    {
+      "id": "54B12880E25240B7",
+      "x": 26.65,
+      "y": 3.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:beehive",
+        "count": 1
+      },
+      "dependencies": [
+        "10EC4AC4319E118E"
+      ],
+      "tasks": [
+        {
+          "id": "46D07A6BA256CD45",
+          "type": "item",
+          "item": {
+            "id": "minecraft:beehive",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7F5169B90D25088D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3A643DCEE302F6D8",
+          "type": "xp",
+          "xp": 70
+        }
+      ]
+    },
+    {
+      "id": "06BB11F225FEBE05",
+      "x": 29.05,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "productivebees:advanced_oak_beehive",
+        "count": 1
+      },
+      "dependencies": [
+        "54B12880E25240B7"
+      ],
+      "tasks": [
+        {
+          "id": "7A9054EAEE88900C",
+          "type": "item",
+          "item": {
+            "id": "productivebees:advanced_oak_beehive",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0187F282901E2EE3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "12896A8C5F55CC05",
+          "type": "xp",
+          "xp": 70
+        }
+      ]
+    },
+    {
+      "id": "76D84FEB3B00BC93",
+      "x": 26.65,
+      "y": 5.75,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:candle",
+        "count": 1
+      },
+      "dependencies": [
+        "10EC4AC4319E118E"
+      ],
+      "tasks": [
+        {
+          "id": "1BD8CBA9FF1CE4E5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:candle",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1E90583761D8E83B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honeycomb_block",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "52E2C128B0352043",
+          "type": "xp",
+          "xp": 73
         }
       ]
     },
     {
       "id": "173939461E7F0FE0",
-      "x": 6.6,
-      "y": -6.0,
+      "x": 10.65,
+      "y": -7.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:pumpkin_pie",
@@ -594,8 +874,8 @@
     },
     {
       "id": "106BA343D5E800BC",
-      "x": 8.8,
-      "y": -4.0,
+      "x": 10.65,
+      "y": -5.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:barrel",
@@ -622,7 +902,7 @@
           "id": "4E98A1E124353B4A",
           "type": "item",
           "item": {
-            "id": "minecraft:honeycomb",
+            "id": "minecraft:oak_planks",
             "count": 1
           },
           "count": 16
@@ -636,8 +916,8 @@
     },
     {
       "id": "7E0C763B72B47CAE",
-      "x": 8.8,
-      "y": 8.2,
+      "x": 31.45,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "productivebees:expansion_box_oak",
@@ -645,7 +925,7 @@
       },
       "optional": true,
       "dependencies": [
-        "6E56728C8E689B08"
+        "06BB11F225FEBE05"
       ],
       "tasks": [
         {
@@ -676,281 +956,9 @@
       ]
     },
     {
-      "id": "2527DBB00D15D558",
-      "x": 11.0,
-      "y": 3.2,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:honey_block",
-        "count": 1
-      },
-      "size": 1.15,
-      "optional": true,
-      "dependencies": [
-        "0328F2559D734435",
-        "6E56728C8E689B08"
-      ],
-      "tasks": [
-        {
-          "id": "77A464DE8F5A3C1A",
-          "type": "dimension",
-          "dimension": "the_bumblezone:the_bumblezone"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "67C65DAF06CECA46",
-          "type": "item",
-          "item": {
-            "id": "minecraft:ender_pearl",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "4E9343C2ACAB3EFE",
-          "type": "xp",
-          "xp": 130
-        }
-      ]
-    },
-    {
-      "id": "49FD25D1F0D74EA2",
-      "x": 8.8,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "bronze:bronze_block",
-        "count": 1
-      },
-      "dependencies": [
-        "6E56728C8E689B08"
-      ],
-      "tasks": [
-        {
-          "id": "3AE103A697894E7E",
-          "type": "item",
-          "item": {
-            "id": "bronze:bronze_block",
-            "count": 1
-          },
-          "count": 2,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "29C4F60E6C3B9417",
-          "type": "xp",
-          "xp": 70
-        }
-      ]
-    },
-    {
-      "id": "54B12880E25240B7",
-      "x": 11.0,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:beehive",
-        "count": 1
-      },
-      "dependencies": [
-        "49FD25D1F0D74EA2"
-      ],
-      "tasks": [
-        {
-          "id": "46D07A6BA256CD45",
-          "type": "item",
-          "item": {
-            "id": "minecraft:beehive",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7F5169B90D25088D",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 1
-          },
-          "count": 6
-        },
-        {
-          "id": "3A643DCEE302F6D8",
-          "type": "xp",
-          "xp": 70
-        }
-      ]
-    },
-    {
-      "id": "10EC4AC4319E118E",
-      "x": 13.2,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:honeycomb",
-        "count": 1
-      },
-      "dependencies": [
-        "54B12880E25240B7"
-      ],
-      "tasks": [
-        {
-          "id": "04CA9E05669E5574",
-          "type": "item",
-          "item": {
-            "id": "minecraft:honeycomb",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1BD1FCCF2B64243B",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 1
-          },
-          "count": 6
-        },
-        {
-          "id": "281E60B2E60A13FE",
-          "type": "xp",
-          "xp": 70
-        }
-      ]
-    },
-    {
-      "id": "06BB11F225FEBE05",
-      "x": 15.4,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "productivebees:advanced_oak_beehive",
-        "count": 1
-      },
-      "dependencies": [
-        "10EC4AC4319E118E"
-      ],
-      "tasks": [
-        {
-          "id": "7A9054EAEE88900C",
-          "type": "item",
-          "item": {
-            "id": "productivebees:advanced_oak_beehive",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0187F282901E2EE3",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 1
-          },
-          "count": 6
-        },
-        {
-          "id": "12896A8C5F55CC05",
-          "type": "xp",
-          "xp": 70
-        }
-      ]
-    },
-    {
-      "id": "76D84FEB3B00BC93",
-      "x": 17.6,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:candle",
-        "count": 1
-      },
-      "dependencies": [
-        "06BB11F225FEBE05"
-      ],
-      "tasks": [
-        {
-          "id": "1BD8CBA9FF1CE4E5",
-          "type": "item",
-          "item": {
-            "id": "minecraft:candle",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1E90583761D8E83B",
-          "type": "item",
-          "item": {
-            "id": "minecraft:honeycomb_block",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "52E2C128B0352043",
-          "type": "xp",
-          "xp": 73
-        }
-      ]
-    },
-    {
-      "id": "09615A259B43290F",
-      "x": 17.6,
-      "y": 0.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:sunflower",
-        "count": 1
-      },
-      "size": 1.35,
-      "dependencies": [
-        "0328F2559D734435",
-        "4E10B03D807EBD64"
-      ],
-      "tasks": [
-        {
-          "id": "309D745FA339EC80",
-          "type": "kill",
-          "entity": "mowziesmobs:umvuthi",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6FF24775F5610032",
-          "type": "item",
-          "item": {
-            "id": "minecraft:gold_ingot",
-            "count": 1
-          },
-          "count": 12
-        },
-        {
-          "id": "08BAE33106EE9ECE",
-          "type": "xp_levels",
-          "xp_levels": 3
-        }
-      ]
-    },
-    {
       "id": "4270FF2D7EA4EC8B",
-      "x": 20.2,
-      "y": 0.5,
+      "x": 34.05,
+      "y": -1.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_bronze",
@@ -960,8 +968,10 @@
       "hide_dependency_lines": true,
       "dependencies": [
         "2194586097F58338",
+        "6E56728C8E689B08",
         "7929E21FC215877C",
         "3835712EDD9F6DA6",
+        "49FD25D1F0D74EA2",
         "74215586DB9E1A75",
         "78ED2122567ADAC3",
         "3F028419DB39CCFB",
@@ -971,13 +981,11 @@
         "64FAA5F7791FDFE2",
         "3900DE57F318B869",
         "4E10B03D807EBD64",
-        "6E56728C8E689B08",
-        "49FD25D1F0D74EA2",
-        "54B12880E25240B7",
+        "09615A259B43290F",
         "10EC4AC4319E118E",
+        "54B12880E25240B7",
         "06BB11F225FEBE05",
-        "76D84FEB3B00BC93",
-        "09615A259B43290F"
+        "76D84FEB3B00BC93"
       ],
       "tasks": [
         {

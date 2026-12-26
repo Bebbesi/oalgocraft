@@ -11,7 +11,7 @@ item_ids:
 <Row gap="8" alignItems="center">
   <ItemImage id="minecraft:copper_ingot" scale="2.0" />
   <Column>
-    **Era III di XVI · Tema:** *Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.*<br />
+    **Era III di XVI · Tema:** *Fondi il rame, esplora caverne più profonde e difendi la costa.*<br />
     **Materiale simbolo:** <ItemLink id="minecraft:copper_ingot" /> con manici in <ItemLink id="minecraft:stick" /><br />
     **Reliquia dell'Età:** <ItemLink id="oalgocraft:relic_copper" /> *(conservata, non viene consumata)*
   </Column>
@@ -24,9 +24,9 @@ Benvenuto nell'**Età del Rame**, la tua prima vera era metallurgica. Il rame ve
 ## Obiettivi dell'Età
 
 1. Conferma **Entra nell'Età del Rame** e completa **Prepara scale di corda**.
-2. Fondi il <ItemLink id="minecraft:copper_ingot" /> (**Ottieni il rame lavorato**) e realizza utensili e armatura **di Rame** (da **Piccone di Rame** a **Stivali di Rame**).
-3. Completa **Esplora vene di rame grezzo** e i 5 passi di officina e suolo (da **Accumula blocchi di rame** a **Arricchisci il terreno**).
-4. Preparati al combattimento sottomarino e completa **Sconfiggi un Guardiano antico** in un Monumento oceanico.
+2. Dirama verso **Arricchisci il terreno** ed **Estrai rame grezzo** (aprendo **Compatta blocchi di rame grezzo** e la facoltativa **Crea una bussola magnetica**).
+3. Fondi il <ItemLink id="minecraft:copper_ingot" /> (**Fondi lingotti di rame**) per sbloccare **Accumula blocchi di rame**, **Doma il fulmine**, **Riporta alla luce il passato**, la facoltativa **Passa alla fornace di rame** e tutto il set **di Rame** (da **Piccone di Rame** a **Stivali di Rame**).
+4. Equipaggiati e completa **Scaccia gli Annegati Costieri** lungo fiumi, spiagge e coste basse.
 5. Mostra <ItemLink id="oalgocraft:relic_copper" /> in **Completa l'Età del Rame** per sbloccare l'**Età del Bronzo (Età 4)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate
@@ -37,8 +37,8 @@ Benvenuto nell'**Età del Rame**, la tua prima vera era metallurgica. Il rame ve
 | **Iron Furnaces** | <ItemLink id="ironfurnaces:copper_furnace" /> — molto più veloce delle fornaci in pietra |
 | **Botany Pots** | <ItemLink id="botanypots:terracotta_botany_pot" /> e versioni a tramoggia per colture compatte |
 | **Stoccaggio e rifiuti** | <ItemLink id="sophisticatedbackpacks:copper_backpack" /> e <ItemLink id="trashcans:item_trash_can" /> per lunghe spedizioni in grotta |
-| **Utility e viaggio** | <ItemLink id="spelunkery:glowstick" />, <ItemLink id="ceramics:milk_clay_bucket" />, <ItemLink id="minecraft:lightning_rod" /> e <ItemLink id="minecraft:brush" /> *(Nota: **XP Tome** e **Item Collectors** si sbloccano nell'Età 4; **Torchmaster** e **Nature's Compass** nell'Età 5.)* |
-| **Oceani e stagno** | **Upgrade Aquatic**, **Awesome Dungeon Ocean**, **Lios Seafaring Dungeons** e giacimenti di stagno (**Bronze**) |
+| **Utility e viaggio** | <ItemLink id="spelunkery:glowstick" />, <ItemLink id="ceramics:milk_clay_bucket" />, <ItemLink id="minecraft:lightning_rod" /> e <ItemLink id="minecraft:brush" /> *(Nota: **Nature's Compass** si sblocca nell'Età 2 e **Explorer's Compass** nell'Età 3 — la bussola interna richiede comunque ferro dell'Età 5. **XP Tome** e **Item Collectors** arrivano nell'Età 4; **Mega Torch** nell'Età 5.)* |
+| **Oceani e stagno** | Varianti di prismarino di **Upgrade Aquatic** (legni alla deriva e di fiume sono già utilizzabili dall'Età 1), **Awesome Dungeon Ocean**, **Lios Seafaring Dungeons** e giacimenti di stagno (**Bronze**) |
 
 ## Recuperare questo Libro
 

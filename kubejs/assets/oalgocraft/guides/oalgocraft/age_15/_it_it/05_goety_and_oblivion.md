@@ -27,34 +27,34 @@ item_ids:
 
 # 5. Goety e la Dimensione dell'Oblio
 
-Con l'Ignitium in tasca, sintonizzati con l'Oblio e tessi le stoffe occulte di Goety.
+Tessi subito le stoffe occulte di Goety (**Passo 1/5**), poi torna dopo aver sconfitto Ignis per sintonizzarti con l'**Oblio** (**Passo 5/5**).
 
-## Passo 4/5: Sintonizzati con l'Oblio
+## Passo 1/5: Tessi Stoffa Oscura
 
-Forgia <ItemLink id="oalgocraft:attunement_age15" /> per teletrasportarti direttamente nell'**Oblio**. Clic destro nell'Overworld per entrare, clic destro nell'Oblio per rientrare (con piattaforma di ossidiana automatica se arrivi sul vuoto).
+Disponibile subito dopo **Entra nell'Età dell'Oblio** — **non** serve battere Ignis o Maledictus prima! Crea **4×** <ItemLink id="goety:dark_fabric" /> (ricompensa: **2×** Essenza d'Ombra e **205 XP**).
 
-<RecipeFor id="oalgocraft:attunement_age15" fallbackText="Controlla in JEI la ricetta della Sintonizzazione dell'Età 15." />
-
-## Passo 5/5: Tessi stoffa oscura
-
-Crea **4×** <ItemLink id="goety:dark_fabric" />.
-
-- **Ricetta reale verificata:** la Stoffa Oscura si realizza con <ItemLink id="minecraft:string" />, <ItemLink id="minecraft:lapis_lazuli" /> e <ItemLink id="minecraft:amethyst_shard" /> — **non** con ectoplasma!
+- **Ricetta reale verificata:** **2×** <ItemLink id="minecraft:string" />, **1×** <ItemLink id="minecraft:lapis_lazuli" /> e **1×** <ItemLink id="minecraft:amethyst_shard" /> — **non** ectoplasma!
 - È la base di vesti occulte come <ItemLink id="goety:dark_robe" /> e <ItemLink id="goety:necro_cape" />.
 
-<RecipeFor id="goety:dark_fabric" fallbackText="Filo, lapislazzuli e frammento d'ametista." />
+<RecipeFor id="goety:dark_fabric" fallbackText="2 Cordicelle, 1 Lapislazzuli e 1 Frammento d'Ametista." />
 
-## Energia delle Anime e Faro Notturno — **Innalza un faro notturno**
+## Energia delle Anime e Faro Notturno — **Conquista un Faro Notturno**
 
 - Carica un <ItemLink id="goety:totem_of_souls" /> eliminando non-morti, costruisci un'<ItemLink id="goety:arca" /> e circonda il <ItemLink id="goety:dark_altar" /> con <ItemLink id="goety:pedestal" /> per rituali e incantesimi della <ItemLink id="goety:dark_wand" />.
 - Ottieni <ItemLink id="goety:ectoplasm" /> dai non-morti di Goety e dai forzieri delle cripte, insieme a <ItemLink id="goety:cursed_ingot" /> e <ItemLink id="goety:shadow_essence" />.
-- *(Facoltativa)* **Innalza un faro notturno** — Innalza un <ItemLink id="goety:night_beacon" />: è uno speciale faro legato all'**Apostolo** di Goety (non un deposito!) che oscura il cielo. Ricompensa: un <ItemLink id="cataclysm:abyss_eye" />.
+- *(Facoltativa)* **Conquista un Faro Notturno** — Sbloccata da **Tessi Stoffa Oscura**. Esegui il rituale d'evocazione nel Nether di Goety per sconfiggere l'**Apostolo** e ottenere un <ItemLink id="goety:night_beacon" />. Posizionalo sopra la cornice di un Portale del Nether quando vuoi evocare la notte perpetua (non è un deposito!). Ricompensa: un <ItemLink id="cataclysm:abyss_eye" /> e **170 XP**.
 
-## Facoltativa: Entra nell'Oblio
+## Passo 5/5: Forgia il Sigillo di Sintonia Abissale
 
-Entra nell'**Oblio** solo ben equipaggiato — è la dimensione più ostile del pacchetto:
+Sbloccata da **Forgia i Lingotti Abissali** e **Ottieni l'Ignitium**. Combina **4× Lingotti Abissali** e **1× Sabbia delle Anime** per forgiare <ItemLink id="oalgocraft:attunement_age15" /> (ricompensa: **2×** Essenza d'Ombra e **202 XP**). Usa il clic destro nell'Overworld per entrare nell'**Oblio** e clic destro all'interno per rientrare a casa.
+
+<RecipeFor id="oalgocraft:attunement_age15" fallbackText="4 Lingotti Abissali e 1 Sabbia delle Anime." />
+
+## Frontiera facoltativa: **Entra nell'Oblio**
+
+Sbloccata da **Forgia il Sigillo di Sintonia Abissale**. Entra nell'**Oblio** solo ben equipaggiato — è la dimensione più ostile del pacchetto:
 
 - **Ostilità massima:** i mob compaiono anche in piena luce (livello **15**) — **le torce NON impediscono lo spawn dei mob**!
 - **Nessun respawn:** **Letti e ancore di rigenerazione falliscono entrambi**.
-- **Ambiente:** Oscurità totale (luce ambientale nulla), isole erose di blackstone e ardesia sopra il vuoto, sensori/urlatori di sculk (rischio Warden!), scheletri wither, ghast, blaze e phantom.
-- **Bottino:** Vene sparse di <ItemLink id="minecraft:ancient_debris" /> e monoliti d'ossidiana, oltre a **2×** Totem dell'Immortalità dalla missione!
+- **Ambiente:** Oscurità totale (luce ambientale nulla), biomi **Lande Abissali** e **Corruzione del Vuoto** con isole erose di blackstone e ardesia sopra il vuoto, sensori/urlatori di sculk (rischio Warden!), scheletri wither, ghast, blaze e phantom.
+- **Bottino:** Vene sparse di <ItemLink id="minecraft:ancient_debris" /> e monoliti d'ossidiana, oltre a **2×** Totem della Non Morte e **350 XP** dalla missione!

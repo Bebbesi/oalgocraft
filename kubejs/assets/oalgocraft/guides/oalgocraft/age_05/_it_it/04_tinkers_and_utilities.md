@@ -25,7 +25,7 @@ Inizia creando una <ItemLink id="tconstruct:crafting_station" /> (collegata al b
 
 Per costruire una prima **Smeltery** compatta, cuoci grout (argilla, sabbia e ghiaia) in <ItemLink id="tconstruct:seared_bricks" /> e assembla:
 
-- Un <ItemLink id="tconstruct:seared_heater" /> + <ItemLink id="tconstruct:seared_melter" /> per leghe veloci iniziali
+- Un <ItemLink id="tconstruct:seared_heater" /> o serbatoio di carburante + <ItemLink id="tconstruct:seared_melter" /> per leghe veloci iniziali
 - Oppure una vera <ItemLink id="tconstruct:smeltery_controller" /> con <ItemLink id="tconstruct:seared_faucet" />, <ItemLink id="tconstruct:seared_table" /> e <ItemLink id="tconstruct:seared_basin" />
 
 <RecipeFor id="tconstruct:seared_bricks" />
@@ -34,13 +34,15 @@ Per costruire una prima **Smeltery** compatta, cuoci grout (argilla, sabbia e gh
 
 ## Più Spazio e Fornaci Veloci
 
-- **Sophisticated Backpacks (Ferro):** Potenzia lo zaino in <ItemLink id="sophisticatedbackpacks:iron_backpack" /> per sbloccare potenziamenti magnete, raccolta, compattazione, fusione automatica e serbatoi.
+- **Sophisticated Backpacks (Ferro):** Potenzia lo zaino in <ItemLink id="sophisticatedbackpacks:iron_backpack" /> per sbloccare potenziamenti **Tier 2**, magnete, raccolta, compattazione, fusione automatica e serbatoi.
   <RecipeFor id="sophisticatedbackpacks:iron_backpack" />
 - **Iron Furnaces:** Tutti i livelli Ferro, Oro, Diamante e Smeraldo si sbloccano nell'Età 5. Una fornace di Diamante svuota intere casse in pochi secondi.
-- **Easy Villagers:** Il blocco <ItemLink id="easy_villagers:trader" /> ospita gli abitanti in sicurezza alla base, perfetto per cercare Ripristino (Mending) e libri incantati senza costruire enormi padiglioni.
+- **Easy Villagers:** Il blocco <ItemLink id="easy_villagers:trader" /> ospita gli abitanti in sicurezza alla base, perfetto per cercare Ripristino (Mending), Indistruttibilità o scambi di diamante senza costruire enormi padiglioni.
   <RecipeFor id="easy_villagers:trader" />
 
 ## Bussole da Esplorazione
+
+Il ferro rende subito realizzabile la Bussola vanilla, rendendo entrambe le bussole pronte per la caccia nell'Età 5:
 
 - <ItemLink id="explorerscompass:explorerscompass" /> — individua le **strutture sbloccate fino alla tua Età attuale** (come la tana del **Frostmaw**!). Le strutture di Età 6+ restano nascoste finché non avanzi.
 - <ItemLink id="naturescompass:naturescompass" /> — trova biomi specifici nell'Overworld (comodissima per le pianure innevate dove dorme il Frostmaw!).
@@ -57,9 +59,9 @@ Per costruire una prima **Smeltery** compatta, cuoci grout (argilla, sabbia e gh
 
 ## Altre Mod Sbloccate Qui
 
-- **Alex's Caves:** Grotte anomale sotterranee esplorabili con le Cave Tablets sulla <ItemLink id="alexscaves:spelunkery_table" /> (i contenuti nucleari restano bloccati fino all'Età 10!).
+- **Alex's Caves:** Grotte anomale sotterranee esplorabili con le Cave Tablets sulla <ItemLink id="alexscaves:spelunkery_table" /> (i contenuti nucleari e l'uranio restano bloccati fino all'Età 10!).
 - **Artifacts:** Cimeli rari nei dungeon come <ItemLink id="artifacts:umbrella" /> e <ItemLink id="artifacts:scarf_of_invisibility" />.
-- **Garnished:** Cibi ricchi e blocchi decorativi.
+- **Garnished:** Cibi ricchi e blocchi decorativi di noci e pietra.
 
 ## Prossimo Passo
 

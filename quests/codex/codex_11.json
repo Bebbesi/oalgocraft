@@ -5,7 +5,7 @@
    "slug": "w_ad_astra_0",
    "title": "Workshop: Ad Astra",
    "title_it": "Officina: Ad Astra",
-   "icon": "ad_astra:jet_suit",
+   "icon": "ad_astra:tier_1_rocket",
    "quests": [
     {
      "kind": "entry",
@@ -30,7 +30,7 @@
      "depends_on": [
       "a11_start"
      ],
-     "icon": "ad_astra:jet_suit",
+     "icon": "ad_astra:tier_1_rocket",
      "depth": -1
     },
     {
@@ -70,120 +70,6 @@
       "cx_a11_w_ad_astra_0_entry"
      ],
      "icon": "ad_astra:aeronos_planks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_glacio_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:glacio_stone",
-     "title": "Craft: Glacio Stone",
-     "title_it": "Crea: Glacio Pietra",
-     "description": [
-      "Make Glacio Stone (smelting).",
-      "From: Glacio Cobblestone"
-     ],
-     "description_it": [
-      "Crea Glacio Stone (fusione).",
-      "Ingredienti: Glacio Cobblestone"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "ad_astra:glacio_cobblestone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:glacio_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_a11_w_ad_astra_0_entry"
-     ],
-     "icon": "ad_astra:glacio_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_mars_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:mars_stone",
-     "title": "Craft: Mars Stone",
-     "title_it": "Crea: Mars Pietra",
-     "description": [
-      "Make Mars Stone (smelting).",
-      "From: Mars Cobblestone"
-     ],
-     "description_it": [
-      "Crea Mars Stone (fusione).",
-      "Ingredienti: Mars Cobblestone"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "ad_astra:mars_cobblestone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:mars_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_a11_w_ad_astra_0_entry"
-     ],
-     "icon": "ad_astra:mars_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_mercury_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:mercury_stone",
-     "title": "Craft: Mercury Stone",
-     "title_it": "Crea: Mercury Pietra",
-     "description": [
-      "Make Mercury Stone (smelting).",
-      "From: Mercury Cobblestone"
-     ],
-     "description_it": [
-      "Crea Mercury Stone (fusione).",
-      "Ingredienti: Mercury Cobblestone"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "ad_astra:mercury_cobblestone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:mercury_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_a11_w_ad_astra_0_entry"
-     ],
-     "icon": "ad_astra:mercury_stone"
     },
     {
      "kind": "workshop",
@@ -301,158 +187,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_ad_astra_venus_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:venus_stone",
-     "title": "Craft: Venus Stone",
-     "title_it": "Crea: Venus Pietra",
-     "description": [
-      "Make Venus Stone (smelting).",
-      "From: Venus Cobblestone"
-     ],
-     "description_it": [
-      "Crea Venus Stone (fusione).",
-      "Ingredienti: Venus Cobblestone"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "ad_astra:venus_cobblestone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:venus_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_a11_w_ad_astra_0_entry"
-     ],
-     "icon": "ad_astra:venus_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_calorite_block",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:calorite_block",
-     "title": "Craft: Calorite Block",
-     "title_it": "Crea: Calorite Blocco",
-     "description": [
-      "Make Calorite Block (crafting).",
-      "From: Calorite Ingot"
-     ],
-     "description_it": [
-      "Crea Calorite Block (fabbricazione).",
-      "Ingredienti: Calorite Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:calorite_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:calorite_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_g_ad_astra_calorite_ingot"
-     ],
-     "icon": "ad_astra:calorite_block"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_calorite_plate",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:calorite_plate",
-     "title": "Craft: Calorite Plate",
-     "title_it": "Crea: Calorite Piastra",
-     "description": [
-      "Make Calorite Plate (pressing).",
-      "From: Calorite Ingot"
-     ],
-     "description_it": [
-      "Crea Calorite Plate (pressatura).",
-      "Ingredienti: Calorite Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:calorite_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:calorite_plate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_g_ad_astra_calorite_ingot"
-     ],
-     "icon": "ad_astra:calorite_plate"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_chiseled_mercury_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:chiseled_mercury_stone_bricks",
-     "title": "Craft: Chiseled Mercury Stone Bricks",
-     "title_it": "Crea: Chiseled Mercury Pietra Mattoni",
-     "description": [
-      "Make Chiseled Mercury Stone Bricks (stonecutting).",
-      "From: Mercury Stone"
-     ],
-     "description_it": [
-      "Crea Chiseled Mercury Stone Bricks (tagliapietre).",
-      "Ingredienti: Mercury Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:mercury_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:chiseled_mercury_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_mercury_stone"
-     ],
-     "icon": "ad_astra:chiseled_mercury_stone_bricks"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_ad_astra_chiseled_permafrost_bricks",
      "age": 11,
      "ns": "ad_astra",
@@ -488,44 +222,6 @@
       "cx_w_ad_astra_permafrost_bricks"
      ],
      "icon": "ad_astra:chiseled_permafrost_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_chiseled_venus_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:chiseled_venus_stone_bricks",
-     "title": "Craft: Chiseled Venus Stone Bricks",
-     "title_it": "Crea: Chiseled Venus Pietra Mattoni",
-     "description": [
-      "Make Chiseled Venus Stone Bricks (stonecutting).",
-      "From: Venus Stone"
-     ],
-     "description_it": [
-      "Crea Chiseled Venus Stone Bricks (tagliapietre).",
-      "Ingredienti: Venus Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:venus_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:chiseled_venus_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_venus_stone"
-     ],
-     "icon": "ad_astra:chiseled_venus_stone_bricks"
     },
     {
      "kind": "workshop",
@@ -605,120 +301,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_ad_astra_glacio_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:glacio_stone_bricks",
-     "title": "Craft: Glacio Stone Bricks",
-     "title_it": "Crea: Glacio Pietra Mattoni",
-     "description": [
-      "Make Glacio Stone Bricks (stonecutting).",
-      "From: Glacio Stone"
-     ],
-     "description_it": [
-      "Crea Glacio Stone Bricks (tagliapietre).",
-      "Ingredienti: Glacio Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:glacio_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:glacio_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_glacio_stone"
-     ],
-     "icon": "ad_astra:glacio_stone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_mars_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:mars_stone_bricks",
-     "title": "Craft: Mars Stone Bricks",
-     "title_it": "Crea: Mars Pietra Mattoni",
-     "description": [
-      "Make Mars Stone Bricks (stonecutting).",
-      "From: Mars Stone"
-     ],
-     "description_it": [
-      "Crea Mars Stone Bricks (tagliapietre).",
-      "Ingredienti: Mars Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:mars_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:mars_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_mars_stone"
-     ],
-     "icon": "ad_astra:mars_stone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_mercury_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:mercury_stone_bricks",
-     "title": "Craft: Mercury Stone Bricks",
-     "title_it": "Crea: Mercury Pietra Mattoni",
-     "description": [
-      "Make Mercury Stone Bricks (stonecutting).",
-      "From: Mercury Stone"
-     ],
-     "description_it": [
-      "Crea Mercury Stone Bricks (tagliapietre).",
-      "Ingredienti: Mercury Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:mercury_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:mercury_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_mercury_stone"
-     ],
-     "icon": "ad_astra:mercury_stone_bricks"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_ad_astra_moon_stone_bricks",
      "age": 11,
      "ns": "ad_astra",
@@ -754,120 +336,6 @@
       "cx_w_ad_astra_moon_stone"
      ],
      "icon": "ad_astra:moon_stone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_ostrum_plate",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:ostrum_plate",
-     "title": "Craft: Ostrum Plate",
-     "title_it": "Crea: Ostrum Piastra",
-     "description": [
-      "Make Ostrum Plate (pressing).",
-      "From: Ostrum Ingot"
-     ],
-     "description_it": [
-      "Crea Ostrum Plate (pressatura).",
-      "Ingredienti: Ostrum Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:ostrum_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:ostrum_plate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_g_ad_astra_ostrum_ingot"
-     ],
-     "icon": "ad_astra:ostrum_plate"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_polished_glacio_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:polished_glacio_stone",
-     "title": "Craft: Polished Glacio Stone",
-     "title_it": "Crea: Polished Glacio Pietra",
-     "description": [
-      "Make Polished Glacio Stone (stonecutting).",
-      "From: Glacio Stone"
-     ],
-     "description_it": [
-      "Crea Polished Glacio Stone (tagliapietre).",
-      "Ingredienti: Glacio Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:glacio_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:polished_glacio_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_glacio_stone"
-     ],
-     "icon": "ad_astra:polished_glacio_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_polished_mars_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:polished_mars_stone",
-     "title": "Craft: Polished Mars Stone",
-     "title_it": "Crea: Polished Mars Pietra",
-     "description": [
-      "Make Polished Mars Stone (stonecutting).",
-      "From: Mars Stone"
-     ],
-     "description_it": [
-      "Crea Polished Mars Stone (tagliapietre).",
-      "Ingredienti: Mars Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:mars_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:polished_mars_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_mars_stone"
-     ],
-     "icon": "ad_astra:polished_mars_stone"
     },
     {
      "kind": "workshop",
@@ -944,236 +412,6 @@
       "cx_w_ad_astra_permafrost_bricks"
      ],
      "icon": "ad_astra:polished_permafrost"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_polished_venus_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:polished_venus_stone",
-     "title": "Craft: Polished Venus Stone",
-     "title_it": "Crea: Polished Venus Pietra",
-     "description": [
-      "Make Polished Venus Stone (stonecutting).",
-      "From: Venus Stone"
-     ],
-     "description_it": [
-      "Crea Polished Venus Stone (tagliapietre).",
-      "Ingredienti: Venus Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:venus_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:polished_venus_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_venus_stone"
-     ],
-     "icon": "ad_astra:polished_venus_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_venus_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:venus_stone_bricks",
-     "title": "Craft: Venus Stone Bricks",
-     "title_it": "Crea: Venus Pietra Mattoni",
-     "description": [
-      "Make Venus Stone Bricks (stonecutting).",
-      "From: Venus Stone"
-     ],
-     "description_it": [
-      "Crea Venus Stone Bricks (tagliapietre).",
-      "Ingredienti: Venus Stone"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "ad_astra:venus_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:venus_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_venus_stone"
-     ],
-     "icon": "ad_astra:venus_stone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_calorite_factory_block",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:calorite_factory_block",
-     "title": "Craft: Calorite Factory Block",
-     "title_it": "Crea: Calorite Fabbrica Blocco",
-     "description": [
-      "Make Calorite Factory Block (crafting).",
-      "From: Calorite Plate, Calorite Ingot"
-     ],
-     "description_it": [
-      "Crea Calorite Factory Block (fabbricazione).",
-      "Ingredienti: Calorite Plate, Calorite Ingot"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:calorite_plate",
-      "ad_astra:calorite_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:calorite_factory_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_plate",
-      "cx_g_ad_astra_calorite_ingot"
-     ],
-     "icon": "ad_astra:calorite_factory_block"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_calorite_plating",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:calorite_plating",
-     "title": "Craft: Calorite Plating",
-     "title_it": "Crea: Calorite Plating",
-     "description": [
-      "Make Calorite Plating (crafting).",
-      "From: Calorite Plate"
-     ],
-     "description_it": [
-      "Crea Calorite Plating (fabbricazione).",
-      "Ingredienti: Calorite Plate"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:calorite_plate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:calorite_plating",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_plate"
-     ],
-     "icon": "ad_astra:calorite_plating"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_chiseled_glacio_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:chiseled_glacio_stone_bricks",
-     "title": "Craft: Chiseled Glacio Stone Bricks",
-     "title_it": "Crea: Chiseled Glacio Pietra Mattoni",
-     "description": [
-      "Make Chiseled Glacio Stone Bricks (stonecutting).",
-      "From: Glacio Stone Bricks"
-     ],
-     "description_it": [
-      "Crea Chiseled Glacio Stone Bricks (tagliapietre).",
-      "Ingredienti: Glacio Stone Bricks"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:glacio_stone_bricks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:chiseled_glacio_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_glacio_stone_bricks"
-     ],
-     "icon": "ad_astra:chiseled_glacio_stone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_chiseled_mars_stone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:chiseled_mars_stone_bricks",
-     "title": "Craft: Chiseled Mars Stone Bricks",
-     "title_it": "Crea: Chiseled Mars Pietra Mattoni",
-     "description": [
-      "Make Chiseled Mars Stone Bricks (stonecutting).",
-      "From: Mars Stone Bricks"
-     ],
-     "description_it": [
-      "Crea Chiseled Mars Stone Bricks (tagliapietre).",
-      "Ingredienti: Mars Stone Bricks"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:mars_stone_bricks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:chiseled_mars_stone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_mars_stone_bricks"
-     ],
-     "icon": "ad_astra:chiseled_mars_stone_bricks"
     },
     {
      "kind": "workshop",
@@ -1290,409 +528,6 @@
       "cx_w_ad_astra_desh_plate"
      ],
      "icon": "ad_astra:desh_plating"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_netherite_space_boots",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:netherite_space_boots",
-     "title": "Craft: Netherite Space Boots",
-     "title_it": "Crea: Netherite Space Stivali",
-     "description": [
-      "Make Netherite Space Boots (crafting).",
-      "From: Netherite Boots, Desh Plate, Ostrum Plate"
-     ],
-     "description_it": [
-      "Crea Netherite Space Boots (fabbricazione).",
-      "Ingredienti: Stivali di netherite, Desh Plate, Ostrum Plate"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:netherite_boots",
-      "ad_astra:desh_plate",
-      "ad_astra:ostrum_plate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:netherite_space_boots",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_desh_plate",
-      "cx_w_ad_astra_ostrum_plate"
-     ],
-     "icon": "ad_astra:netherite_space_boots"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_netherite_space_pants",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:netherite_space_pants",
-     "title": "Craft: Netherite Space Pants",
-     "title_it": "Crea: Netherite Space Pants",
-     "description": [
-      "Make Netherite Space Pants (crafting).",
-      "From: Ostrum Plate, Netherite Leggings, Desh Plate"
-     ],
-     "description_it": [
-      "Crea Netherite Space Pants (fabbricazione).",
-      "Ingredienti: Ostrum Plate, Gambiere di netherite, Desh Plate"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:ostrum_plate",
-      "minecraft:netherite_leggings",
-      "ad_astra:desh_plate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:netherite_space_pants",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_desh_plate",
-      "cx_w_ad_astra_ostrum_plate"
-     ],
-     "icon": "ad_astra:netherite_space_pants"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_ostrum_factory_block",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:ostrum_factory_block",
-     "title": "Craft: Ostrum Factory Block",
-     "title_it": "Crea: Ostrum Fabbrica Blocco",
-     "description": [
-      "Make Ostrum Factory Block (crafting).",
-      "From: Ostrum Plate, Ostrum Ingot"
-     ],
-     "description_it": [
-      "Crea Ostrum Factory Block (fabbricazione).",
-      "Ingredienti: Ostrum Plate, Ostrum Ingot"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:ostrum_plate",
-      "ad_astra:ostrum_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:ostrum_factory_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_ostrum_plate",
-      "cx_g_ad_astra_ostrum_ingot"
-     ],
-     "icon": "ad_astra:ostrum_factory_block"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_ostrum_plating",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:ostrum_plating",
-     "title": "Craft: Ostrum Plating",
-     "title_it": "Crea: Ostrum Plating",
-     "description": [
-      "Make Ostrum Plating (crafting).",
-      "From: Ostrum Plate"
-     ],
-     "description_it": [
-      "Crea Ostrum Plating (fabbricazione).",
-      "Ingredienti: Ostrum Plate"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:ostrum_plate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:ostrum_plating",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_ostrum_plate"
-     ],
-     "icon": "ad_astra:ostrum_plating"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_polished_mercury_stone",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:polished_mercury_stone",
-     "title": "Craft: Polished Mercury Stone",
-     "title_it": "Crea: Polished Mercury Pietra",
-     "description": [
-      "Make Polished Mercury Stone (stonecutting).",
-      "From: Mercury Stone Bricks"
-     ],
-     "description_it": [
-      "Crea Polished Mercury Stone (tagliapietre).",
-      "Ingredienti: Mercury Stone Bricks"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:mercury_stone_bricks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:polished_mercury_stone",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_mercury_stone_bricks"
-     ],
-     "icon": "ad_astra:polished_mercury_stone"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_venus_sandstone_bricks",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:venus_sandstone_bricks",
-     "title": "Craft: Venus Sandstone Bricks",
-     "title_it": "Crea: Venus Sandstone Mattoni",
-     "description": [
-      "Make Venus Sandstone Bricks (stonecutting).",
-      "From: Venus Sandstone"
-     ],
-     "description_it": [
-      "Crea Venus Sandstone Bricks (tagliapietre).",
-      "Ingredienti: Venus Sandstone"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "ad_astra:venus_sandstone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:venus_sandstone_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_a11_w_ad_astra_0_entry"
-     ],
-     "icon": "ad_astra:venus_sandstone_bricks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_jet_suit_boots",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:jet_suit_boots",
-     "title": "Craft: Jet Suit Boots",
-     "title_it": "Crea: Jet Suit Stivali",
-     "description": [
-      "Make Jet Suit Boots (crafting).",
-      "From: Netherite Space Boots, Calorite Plate, Calorite Block"
-     ],
-     "description_it": [
-      "Crea Jet Suit Boots (fabbricazione).",
-      "Ingredienti: Netherite Space Boots, Calorite Plate, Calorite Block"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "ad_astra:netherite_space_boots",
-      "ad_astra:calorite_plate",
-      "ad_astra:calorite_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:jet_suit_boots",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_block",
-      "cx_w_ad_astra_calorite_plate",
-      "cx_w_ad_astra_netherite_space_boots"
-     ],
-     "icon": "ad_astra:jet_suit_boots"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_jet_suit_pants",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:jet_suit_pants",
-     "title": "Craft: Jet Suit Pants",
-     "title_it": "Crea: Jet Suit Pants",
-     "description": [
-      "Make Jet Suit Pants (crafting).",
-      "From: Calorite Block, Netherite Space Pants, Calorite Plate"
-     ],
-     "description_it": [
-      "Crea Jet Suit Pants (fabbricazione).",
-      "Ingredienti: Calorite Block, Netherite Space Pants, Calorite Plate"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "ad_astra:calorite_block",
-      "ad_astra:netherite_space_pants",
-      "ad_astra:calorite_plate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:jet_suit_pants",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_block",
-      "cx_w_ad_astra_calorite_plate",
-      "cx_w_ad_astra_netherite_space_pants"
-     ],
-     "icon": "ad_astra:jet_suit_pants"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_netherite_space_helmet",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:netherite_space_helmet",
-     "title": "Craft: Netherite Space Helmet",
-     "title_it": "Crea: Netherite Space Elmo",
-     "description": [
-      "Make Netherite Space Helmet (crafting).",
-      "From: Ostrum Plate, Netherite Helmet, Glass"
-     ],
-     "description_it": [
-      "Crea Netherite Space Helmet (fabbricazione).",
-      "Ingredienti: Ostrum Plate, Elmo di netherite, Vetro"
-     ],
-     "depth": 8,
-     "ingredients": [
-      "ad_astra:ostrum_plate",
-      "minecraft:netherite_helmet",
-      "minecraft:glass"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:netherite_space_helmet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_ostrum_plate",
-      "cx_w_minecraft_glass"
-     ],
-     "icon": "ad_astra:netherite_space_helmet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_jet_suit_helmet",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:jet_suit_helmet",
-     "title": "Craft: Jet Suit Helmet",
-     "title_it": "Crea: Jet Suit Elmo",
-     "description": [
-      "Make Jet Suit Helmet (crafting).",
-      "From: Calorite Plate, Netherite Space Helmet, Tinted Glass"
-     ],
-     "description_it": [
-      "Crea Jet Suit Helmet (fabbricazione).",
-      "Ingredienti: Calorite Plate, Netherite Space Helmet, Vetro oscurato"
-     ],
-     "depth": 9,
-     "ingredients": [
-      "ad_astra:calorite_plate",
-      "ad_astra:netherite_space_helmet",
-      "minecraft:tinted_glass"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:jet_suit_helmet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_plate",
-      "cx_w_ad_astra_netherite_space_helmet",
-      "cx_w_minecraft_tinted_glass"
-     ],
-     "icon": "ad_astra:jet_suit_helmet"
     },
     {
      "kind": "workshop",
@@ -2054,90 +889,6 @@
       "cx_w_ad_astra_steel_engine"
      ],
      "icon": "ad_astra:desh_engine"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_ostrum_engine",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:ostrum_engine",
-     "title": "Craft: Ostrum Engine",
-     "title_it": "Crea: Ostrum Motore",
-     "description": [
-      "Make Ostrum Engine (crafting).",
-      "From: Ostrum Plate, Desh Engine, Fan"
-     ],
-     "description_it": [
-      "Crea Ostrum Engine (fabbricazione).",
-      "Ingredienti: Ostrum Plate, Desh Engine, Fan"
-     ],
-     "depth": 16,
-     "ingredients": [
-      "ad_astra:ostrum_plate",
-      "ad_astra:desh_engine",
-      "ad_astra:fan"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:ostrum_engine",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_desh_engine",
-      "cx_w_ad_astra_fan",
-      "cx_w_ad_astra_ostrum_plate"
-     ],
-     "icon": "ad_astra:ostrum_engine"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_calorite_engine",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:calorite_engine",
-     "title": "Craft: Calorite Engine",
-     "title_it": "Crea: Calorite Motore",
-     "description": [
-      "Make Calorite Engine (crafting).",
-      "From: Calorite Plate, Ostrum Engine, Fan"
-     ],
-     "description_it": [
-      "Crea Calorite Engine (fabbricazione).",
-      "Ingredienti: Calorite Plate, Ostrum Engine, Fan"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "ad_astra:calorite_plate",
-      "ad_astra:ostrum_engine",
-      "ad_astra:fan"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:calorite_engine",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_plate",
-      "cx_w_ad_astra_fan",
-      "cx_w_ad_astra_ostrum_engine"
-     ],
-     "icon": "ad_astra:calorite_engine"
     },
     {
      "kind": "workshop",
@@ -2756,176 +1507,6 @@
       "cx_w_ad_astra_steel_tank"
      ],
      "icon": "ad_astra:desh_tank"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_netherite_space_suit",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:netherite_space_suit",
-     "title": "Craft: Netherite Space Suit",
-     "title_it": "Crea: Netherite Space Suit",
-     "description": [
-      "Make Netherite Space Suit (crafting).",
-      "From: Ostrum Plate, Large Gas Tank, Oxygen Gear, Netherite Chestplate"
-     ],
-     "description_it": [
-      "Crea Netherite Space Suit (fabbricazione).",
-      "Ingredienti: Ostrum Plate, Large Gas Tank, Oxygen Gear, Corazza di netherite"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "ad_astra:ostrum_plate",
-      "ad_astra:large_gas_tank",
-      "ad_astra:oxygen_gear",
-      "minecraft:netherite_chestplate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:netherite_space_suit",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_large_gas_tank",
-      "cx_w_ad_astra_ostrum_plate"
-     ],
-     "icon": "ad_astra:netherite_space_suit"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_ostrum_tank",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:ostrum_tank",
-     "title": "Craft: Ostrum Tank",
-     "title_it": "Crea: Ostrum Serbatoio",
-     "description": [
-      "Make Ostrum Tank (crafting).",
-      "From: Ostrum Plate, Desh Tank, Steel Rod"
-     ],
-     "description_it": [
-      "Crea Ostrum Tank (fabbricazione).",
-      "Ingredienti: Ostrum Plate, Desh Tank, Steel Rod"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "ad_astra:ostrum_plate",
-      "ad_astra:desh_tank",
-      "immersiveengineering:stick_steel"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:ostrum_tank",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_desh_tank",
-      "cx_w_ad_astra_ostrum_plate",
-      "cx_w_immersiveengineering_stick_steel"
-     ],
-     "icon": "ad_astra:ostrum_tank"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_calorite_tank",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:calorite_tank",
-     "title": "Craft: Calorite Tank",
-     "title_it": "Crea: Calorite Serbatoio",
-     "description": [
-      "Make Calorite Tank (crafting).",
-      "From: Calorite Plate, Ostrum Tank, Steel Rod"
-     ],
-     "description_it": [
-      "Crea Calorite Tank (fabbricazione).",
-      "Ingredienti: Calorite Plate, Ostrum Tank, Steel Rod"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "ad_astra:calorite_plate",
-      "ad_astra:ostrum_tank",
-      "immersiveengineering:stick_steel"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:calorite_tank",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_plate",
-      "cx_w_ad_astra_ostrum_tank",
-      "cx_w_immersiveengineering_stick_steel"
-     ],
-     "icon": "ad_astra:calorite_tank"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ad_astra_jet_suit",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:jet_suit",
-     "title": "Craft: Jet Suit",
-     "title_it": "Crea: Jet Suit",
-     "description": [
-      "Make Jet Suit (crafting).",
-      "From: Calorite Plate, Calorite Tank, Netherite Space Suit, Etrionic Capacitor, Calorite Engine"
-     ],
-     "description_it": [
-      "Crea Jet Suit (fabbricazione).",
-      "Ingredienti: Calorite Plate, Calorite Tank, Netherite Space Suit, Etrionic Capacitor, Calorite Engine"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "ad_astra:calorite_plate",
-      "ad_astra:calorite_tank",
-      "ad_astra:netherite_space_suit",
-      "ad_astra:etrionic_capacitor",
-      "ad_astra:calorite_engine"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:jet_suit",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_w_ad_astra_calorite_engine",
-      "cx_w_ad_astra_calorite_plate",
-      "cx_w_ad_astra_calorite_tank"
-     ],
-     "icon": "ad_astra:jet_suit"
     }
    ]
   },
@@ -2971,15 +1552,18 @@
      "title_it": "Crea: Interfaccia ME (Applied Energistics 2)",
      "description": [
       "Make ME Interface (crafting).",
-      "From: ME Interface"
+      "From: Iron Ingot, Glass, Annihilation Core, Formation Core"
      ],
      "description_it": [
       "Crea Interfaccia ME (fabbricazione).",
-      "Ingredienti: Interfaccia ME"
+      "Ingredienti: Lingotto di Ferro, Vetro, Nucleo di Annientamento, Nucleo di Formazione"
      ],
      "depth": 1,
      "ingredients": [
-      "ae2:cable_interface"
+      "minecraft:iron_ingot",
+      "minecraft:glass",
+      "ae2:annihilation_core",
+      "ae2:formation_core"
      ],
      "tasks": [
       {
@@ -6632,15 +5216,18 @@
      "title_it": "Crea: Source Blocco",
      "description": [
       "Make Source Block (crafting).",
-      "From: Target Block"
+      "From: Cut Asurine, Glass Pane, Rose Quartz Lamp, Redstone"
      ],
      "description_it": [
-      "Crea Source Block (fabbricazione).",
-      "Ingredienti: Target Block"
+      "Crea Blocco Sorgente (fabbricazione).",
+      "Ingredienti: Asurina Intagliata, Pannello di Vetro, Lampada al Quarzo Rosa, Redstone"
      ],
      "depth": 2,
      "ingredients": [
-      "cccbridge:target_block"
+      "create:cut_asurine",
+      "minecraft:glass_pane",
+      "create:rose_quartz_lamp",
+      "minecraft:redstone"
      ],
      "tasks": [
       {
@@ -8667,15 +7254,18 @@
      "title_it": "Crea: Inventory Cavo (Super Fabbrica Manager (SFM))",
      "description": [
       "Make Inventory Cable (crafting).",
-      "From: Fancy Inventory Cable"
+      "From: Black Dye, Light Weighted Pressure Plate, Iron Bars, Trapped Chest"
      ],
      "description_it": [
-      "Crea Inventory Cable (fabbricazione).",
-      "Ingredienti: Fancy Inventory Cable"
+      "Crea Cavo per Inventario (fabbricazione).",
+      "Ingredienti: Colorante Nero, Pedana a Pressione Leggera, Sbarre di Ferro, Cassa Trappola"
      ],
      "depth": 2,
      "ingredients": [
-      "sfm:fancy_cable"
+      "minecraft:black_dye",
+      "minecraft:light_weighted_pressure_plate",
+      "minecraft:iron_bars",
+      "minecraft:trapped_chest"
      ],
      "tasks": [
       {
@@ -8824,15 +7414,17 @@
      "title_it": "Crea: Fabbrica Manager",
      "description": [
       "Make Factory Manager (crafting).",
-      "From: Tunnelled Factory Manager"
+      "From: Trapped Chest, Inventory Cable, Redstone Repeater"
      ],
      "description_it": [
-      "Crea Factory Manager (fabbricazione).",
-      "Ingredienti: Tunnelled Factory Manager"
+      "Crea Gestore di Fabbrica (fabbricazione).",
+      "Ingredienti: Cassa Trappola, Cavo per Inventario, Ripetitore di Redstone"
      ],
      "depth": 6,
      "ingredients": [
-      "sfm:tunnelled_manager"
+      "minecraft:trapped_chest",
+      "sfm:cable",
+      "minecraft:repeater"
      ],
      "tasks": [
       {
@@ -8982,6 +7574,812 @@
       "cx_w_minecraft_piston"
      ],
      "icon": "sfm:printing_press"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_cooked_angler_fish",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:cooked_angler_fish",
+     "title": "Craft: Cooked Angler Fish",
+     "title_it": "Crea: Cotto Angler Fish",
+     "description": [
+      "Make Cooked Angler Fish (smelting).",
+      "From: Raw Angler Fish"
+     ],
+     "description_it": [
+      "Crea Cooked Angler Fish (fusione).",
+      "Ingredienti: Raw Angler Fish"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "deeperdarker:angler_fish"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:cooked_angler_fish",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:cooked_angler_fish"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_gloomslate_bricks",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:gloomslate_bricks",
+     "title": "Craft: Gloomslate Bricks",
+     "title_it": "Crea: Mattoni di ardesia tenebrosa",
+     "description": [
+      "Make Gloomslate Bricks (stonecutting).",
+      "From: Cobbled Gloomslate"
+     ],
+     "description_it": [
+      "Crea Mattoni di ardesia tenebrosa (tagliapietre).",
+      "Ingredienti: Pietrisco di ardesia tenebrosa"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "deeperdarker:cobbled_gloomslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:gloomslate_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:gloomslate_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_polished_gloomslate",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:polished_gloomslate",
+     "title": "Craft: Polished Gloomslate",
+     "title_it": "Crea: Ardesia tenebrosa levigata",
+     "description": [
+      "Make Polished Gloomslate (stonecutting).",
+      "From: Cobbled Gloomslate"
+     ],
+     "description_it": [
+      "Crea Ardesia tenebrosa levigata (tagliapietre).",
+      "Ingredienti: Pietrisco di ardesia tenebrosa"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "deeperdarker:cobbled_gloomslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:polished_gloomslate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:polished_gloomslate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_polished_sculk_stone",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:polished_sculk_stone",
+     "title": "Craft: Polished Sculk Stone",
+     "title_it": "Crea: Polished Sculk Pietra",
+     "description": [
+      "Make Polished Sculk Stone (stonecutting).",
+      "From: Cobbled Sculk Stone"
+     ],
+     "description_it": [
+      "Crea Polished Sculk Stone (tagliapietre).",
+      "Ingredienti: Cobbled Sculk Stone"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "deeperdarker:cobbled_sculk_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:polished_sculk_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:polished_sculk_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_sculk_stone_bricks",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:sculk_stone_bricks",
+     "title": "Craft: Sculk Stone Bricks",
+     "title_it": "Crea: Sculk Pietra Mattoni",
+     "description": [
+      "Make Sculk Stone Bricks (stonecutting).",
+      "From: Cobbled Sculk Stone"
+     ],
+     "description_it": [
+      "Crea Sculk Stone Bricks (tagliapietre).",
+      "Ingredienti: Cobbled Sculk Stone"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "deeperdarker:cobbled_sculk_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:sculk_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:sculk_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_sculk_stone_tiles",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:sculk_stone_tiles",
+     "title": "Craft: Sculk Stone Tiles",
+     "title_it": "Crea: Piastrelle di pietra di sculk",
+     "description": [
+      "Make Sculk Stone Tiles (stonecutting).",
+      "From: Cobbled Sculk Stone"
+     ],
+     "description_it": [
+      "Crea Piastrelle di pietra di sculk (tagliapietre).",
+      "Ingredienti: Cobbled Sculk Stone"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "deeperdarker:cobbled_sculk_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:sculk_stone_tiles",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:sculk_stone_tiles"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_sonorous_staff",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:sonorous_staff",
+     "title": "Craft: Sonorous Staff",
+     "title_it": "Crea: Sonorous Bastone",
+     "description": [
+      "Make Sonorous Staff (crafting).",
+      "From: Soul Crystal, Heart of the Deep, Sculk Bone"
+     ],
+     "description_it": [
+      "Crea Sonorous Staff (fabbricazione).",
+      "Ingredienti: Cristallo delle anime, Heart of the Deep, Osso di sculk"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "deeperdarker:soul_crystal",
+      "deeperdarker:heart_of_the_deep",
+      "deeperdarker:sculk_bone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:sonorous_staff",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:sonorous_staff"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_bloom_planks",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:bloom_planks",
+     "title": "Craft: Bloom Planks",
+     "title_it": "Crea: Bloom Assi",
+     "description": [
+      "Make Bloom Planks (cutting).",
+      "From: Stripped Blooming Stem"
+     ],
+     "description_it": [
+      "Crea Bloom Planks (taglio).",
+      "Ingredienti: Stripped Blooming Stem"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "deeperdarker:stripped_blooming_stem"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:bloom_planks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:bloom_planks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_gloomslate_tiles",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:gloomslate_tiles",
+     "title": "Craft: Gloomslate Tiles",
+     "title_it": "Crea: Piastrelle di ardesia tenebrosa",
+     "description": [
+      "Make Gloomslate Tiles (stonecutting).",
+      "From: Polished Gloomslate"
+     ],
+     "description_it": [
+      "Crea Piastrelle di ardesia tenebrosa (tagliapietre).",
+      "Ingredienti: Ardesia tenebrosa levigata"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "deeperdarker:polished_gloomslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:gloomslate_tiles",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_deeperdarker_polished_gloomslate"
+     ],
+     "icon": "deeperdarker:gloomslate_tiles"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_sculk_grime_bricks",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:sculk_grime_bricks",
+     "title": "Craft: Sculk Grime Bricks",
+     "title_it": "Crea: Sculk Grime Mattoni",
+     "description": [
+      "Make Sculk Grime Bricks (crafting).",
+      "From: Grime Brick"
+     ],
+     "description_it": [
+      "Crea Sculk Grime Bricks (fabbricazione).",
+      "Ingredienti: Grime Brick"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "deeperdarker:grime_brick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:sculk_grime_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:sculk_grime_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_smooth_gloomslate",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:smooth_gloomslate",
+     "title": "Craft: Smooth Gloomslate",
+     "title_it": "Crea: Ardesia tenebrosa liscia",
+     "description": [
+      "Make Smooth Gloomslate (smelting).",
+      "From: Gloomslate"
+     ],
+     "description_it": [
+      "Crea Ardesia tenebrosa liscia (fusione).",
+      "Ingredienti: Ardesia tenebrosa"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "deeperdarker:gloomslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:smooth_gloomslate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:smooth_gloomslate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_smooth_sculk_stone",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:smooth_sculk_stone",
+     "title": "Craft: Smooth Sculk Stone",
+     "title_it": "Crea: Pietra di sculk liscia",
+     "description": [
+      "Make Smooth Sculk Stone (smelting).",
+      "From: Sculk Stone"
+     ],
+     "description_it": [
+      "Crea Pietra di sculk liscia (fusione).",
+      "Ingredienti: Sculk Stone"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "deeperdarker:sculk_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:smooth_sculk_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:smooth_sculk_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_cut_gloomslate",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:cut_gloomslate",
+     "title": "Craft: Cut Gloomslate",
+     "title_it": "Crea: Ardesia tenebrosa incisa",
+     "description": [
+      "Make Cut Gloomslate (crafting).",
+      "From: Smooth Gloomslate"
+     ],
+     "description_it": [
+      "Crea Ardesia tenebrosa incisa (fabbricazione).",
+      "Ingredienti: Ardesia tenebrosa liscia"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "deeperdarker:smooth_gloomslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:cut_gloomslate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_deeperdarker_smooth_gloomslate"
+     ],
+     "icon": "deeperdarker:cut_gloomslate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_cut_sculk_stone",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:cut_sculk_stone",
+     "title": "Craft: Cut Sculk Stone",
+     "title_it": "Crea: Cut Sculk Pietra",
+     "description": [
+      "Make Cut Sculk Stone (crafting).",
+      "From: Smooth Sculk Stone"
+     ],
+     "description_it": [
+      "Crea Cut Sculk Stone (fabbricazione).",
+      "Ingredienti: Pietra di sculk liscia"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "deeperdarker:smooth_sculk_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:cut_sculk_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_deeperdarker_smooth_sculk_stone"
+     ],
+     "icon": "deeperdarker:cut_sculk_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_echo_planks",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:echo_planks",
+     "title": "Craft: Echo Planks",
+     "title_it": "Crea: Echo Assi",
+     "description": [
+      "Make Echo Planks (cutting).",
+      "From: Echo Hanging Sign"
+     ],
+     "description_it": [
+      "Crea Echo Planks (taglio).",
+      "Ingredienti: Echo Hanging Sign"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "deeperdarker:echo_hanging_sign"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:echo_planks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "deeperdarker:echo_planks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_deeperdarker_echo_door",
+     "age": 11,
+     "ns": "deeperdarker",
+     "item": "deeperdarker:echo_door",
+     "title": "Craft: Echo Door",
+     "title_it": "Crea: Echo Door",
+     "description": [
+      "Make Echo Door (cutting).",
+      "From: Echo Planks"
+     ],
+     "description_it": [
+      "Crea Echo Door (taglio).",
+      "Ingredienti: Echo Planks"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "deeperdarker:echo_planks"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "deeperdarker:echo_door",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_deeperdarker_echo_planks"
+     ],
+     "icon": "deeperdarker:echo_door"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersiveengineering_resonanz_engineering",
+     "age": 11,
+     "ns": "immersiveengineering",
+     "item": "immersiveengineering:resonanz_engineering",
+     "title": "Craft: Resonanz Engineering Block",
+     "title_it": "Crea: Resonanz Engineering Blocco",
+     "description": [
+      "Make Resonanz Engineering Block (crafting).",
+      "From: Lead Sheetmetal, Advanced Electronic Component, Echo Shard"
+     ],
+     "description_it": [
+      "Crea Resonanz Engineering Block (fabbricazione).",
+      "Ingredienti: Lamiera di piombo, Advanced Electronic Component, Scheggia di risonanza"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "immersiveengineering:sheetmetal_lead",
+      "immersiveengineering:component_electronic_adv",
+      "minecraft:echo_shard"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersiveengineering:resonanz_engineering",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_echo_shard"
+     ],
+     "icon": "immersiveengineering:resonanz_engineering"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_echo_shard",
+     "age": 11,
+     "ns": "minecraft",
+     "item": "minecraft:echo_shard",
+     "title": "Craft: Echo Shard",
+     "title_it": "Crea: Scheggia di risonanza",
+     "description": [
+      "Obtain Echo Shard for your Age 11 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Scheggia di risonanza per la tua officina dell'Età Futuristica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:sculk"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:echo_shard",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "minecraft:echo_shard"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_sculk_catalyst",
+     "age": 11,
+     "ns": "minecraft",
+     "item": "minecraft:sculk_catalyst",
+     "title": "Craft: Sculk Catalyst",
+     "title_it": "Crea: Catalizzatore di sculk",
+     "description": [
+      "Obtain Sculk Catalyst for your Age 11 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Catalizzatore di sculk per la tua officina dell'Età Futuristica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:sculk",
+      "minecraft:bone_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:sculk_catalyst",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_misc_1_entry"
+     ],
+     "icon": "minecraft:sculk_catalyst"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_sculk_sensor",
+     "age": 11,
+     "ns": "minecraft",
+     "item": "minecraft:sculk_sensor",
+     "title": "Craft: Sculk Sensor",
+     "title_it": "Crea: Sensore di sculk",
+     "description": [
+      "Obtain Sculk Sensor for your Age 11 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Sensore di sculk per la tua officina dell'Età Futuristica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:echo_shard"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:sculk_sensor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_echo_shard"
+     ],
+     "icon": "minecraft:sculk_sensor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_minecraft_sculk_shrieker",
+     "age": 11,
+     "ns": "minecraft",
+     "item": "minecraft:sculk_shrieker",
+     "title": "Craft: Sculk Shrieker",
+     "title_it": "Crea: Sculk urlatore",
+     "description": [
+      "Obtain Sculk Shrieker for your Age 11 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
+     ],
+     "description_it": [
+      "Ottieni Sculk urlatore per la tua officina dell'Età Futuristica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:bone_block",
+      "minecraft:sculk_catalyst",
+      "minecraft:sculk_sensor"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "minecraft:sculk_shrieker",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_sculk_catalyst",
+      "cx_w_minecraft_sculk_sensor"
+     ],
+     "icon": "minecraft:sculk_shrieker"
     }
    ]
   },
@@ -9016,42 +8414,6 @@
      ],
      "icon": "minecraft:raw_iron",
      "depth": -1
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_ad_astra_calorite_ingot",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:calorite_ingot",
-     "title": "Gather: Calorite Ingot",
-     "title_it": "Raccogli: Calorite Lingotto",
-     "description": [
-      "Collect 8 Calorite Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Calorite Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:calorite_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 27
-      }
-     ],
-     "depends_on": [
-      "cx_a11_resources_0_entry"
-     ],
-     "icon": "ad_astra:calorite_ingot"
     },
     {
      "kind": "resources",
@@ -9091,78 +8453,6 @@
     },
     {
      "kind": "resources",
-     "key": "cx_g_ad_astra_ostrum_ingot",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:ostrum_ingot",
-     "title": "Gather: Ostrum Ingot",
-     "title_it": "Raccogli: Ostrum Lingotto",
-     "description": [
-      "Collect 8 Ostrum Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Ostrum Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:ostrum_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 27
-      }
-     ],
-     "depends_on": [
-      "cx_a11_resources_0_entry"
-     ],
-     "icon": "ad_astra:ostrum_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_ad_astra_raw_calorite",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:raw_calorite",
-     "title": "Gather: Raw Calorite",
-     "title_it": "Raccogli: Grezzo Calorite",
-     "description": [
-      "Collect 8 Raw Calorite.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Calorite.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:raw_calorite",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 27
-      }
-     ],
-     "depends_on": [
-      "cx_a11_resources_0_entry"
-     ],
-     "icon": "ad_astra:raw_calorite"
-    },
-    {
-     "kind": "resources",
      "key": "cx_g_ad_astra_raw_desh",
      "age": 11,
      "ns": "ad_astra",
@@ -9196,42 +8486,6 @@
       "cx_a11_resources_0_entry"
      ],
      "icon": "ad_astra:raw_desh"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_ad_astra_raw_ostrum",
-     "age": 11,
-     "ns": "ad_astra",
-     "item": "ad_astra:raw_ostrum",
-     "title": "Gather: Raw Ostrum",
-     "title_it": "Raccogli: Grezzo Ostrum",
-     "description": [
-      "Collect 8 Raw Ostrum.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Ostrum.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ad_astra:raw_ostrum",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 27
-      }
-     ],
-     "depends_on": [
-      "cx_a11_resources_0_entry"
-     ],
-     "icon": "ad_astra:raw_ostrum"
     },
     {
      "kind": "resources",
@@ -9558,154 +8812,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_ad_astra_martian_raptor",
-     "age": 11,
-     "ns": "ad_astra",
-     "entity": "ad_astra:martian_raptor",
-     "boss": false,
-     "title": "Hunt: Martian Raptor",
-     "title_it": "Caccia: Martian Raptor",
-     "description": [
-      "Defeat 5 Martian Raptor.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Martian Raptor.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "ad_astra:martian_raptor",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a11_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_ad_astra_mogler",
-     "age": 11,
-     "ns": "ad_astra",
-     "entity": "ad_astra:mogler",
-     "boss": false,
-     "title": "Hunt: Mogler",
-     "title_it": "Caccia: Mogler",
-     "description": [
-      "Defeat 5 Mogler.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Mogler.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "ad_astra:mogler",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a11_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_ad_astra_pygro",
-     "age": 11,
-     "ns": "ad_astra",
-     "entity": "ad_astra:pygro",
-     "boss": false,
-     "title": "Hunt: Pygro",
-     "title_it": "Caccia: Pygro",
-     "description": [
-      "Defeat 5 Pygro.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Pygro.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "ad_astra:pygro",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a11_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_ad_astra_pygro_brute",
-     "age": 11,
-     "ns": "ad_astra",
-     "entity": "ad_astra:pygro_brute",
-     "boss": false,
-     "title": "Hunt: Pygro Brute",
-     "title_it": "Caccia: Pygro Bruto",
-     "description": [
-      "Defeat 5 Pygro Brute.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Pygro Brute.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "ad_astra:pygro_brute",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a11_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_ad_astra_star_crawler",
      "age": 11,
      "ns": "ad_astra",
@@ -9727,117 +8833,6 @@
       {
        "type": "kill",
        "entity": "ad_astra:star_crawler",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a11_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_ad_astra_sulfur_creeper",
-     "age": 11,
-     "ns": "ad_astra",
-     "entity": "ad_astra:sulfur_creeper",
-     "boss": false,
-     "title": "Hunt: Sulfur Creeper",
-     "title_it": "Caccia: Sulfur Creeper",
-     "description": [
-      "Defeat 5 Sulfur Creeper.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Sulfur Creeper.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "ad_astra:sulfur_creeper",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a11_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_ad_astra_zombified_mogler",
-     "age": 11,
-     "ns": "ad_astra",
-     "entity": "ad_astra:zombified_mogler",
-     "boss": false,
-     "title": "Hunt: Zombified Mogler",
-     "title_it": "Caccia: Zombified Mogler",
-     "description": [
-      "Defeat 5 Zombified Mogler.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Zombified Mogler.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "ad_astra:zombified_mogler",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 41
-      }
-     ],
-     "depends_on": [
-      "cx_a11_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_ad_astra_zombified_pygro",
-     "age": 11,
-     "ns": "ad_astra",
-     "entity": "ad_astra:zombified_pygro",
-     "boss": false,
-     "title": "Hunt: Zombified Pygro",
-     "title_it": "Caccia: Zombified Pygro",
-     "description": [
-      "Defeat 5 Zombified Pygro.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Zombified Pygro.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "ad_astra:zombified_pygro",
        "count": 5
       }
      ],
@@ -10230,7 +9225,7 @@
      "entity": "minecraft:warden",
      "boss": true,
      "title": "Defeat Warden",
-     "title_it": "Sconfiggi Sorvegliante",
+     "title_it": "Sconfiggi il Custode",
      "description": [
       "Defeat Warden.",
       "Prepare armor and food before you go."
@@ -10337,13 +9332,13 @@
      "biome": "ad_astra:lunar_wastelands",
      "dimension": "ad_astra:moon",
      "title": "Discover: Lunar Wastelands",
-     "title_it": "Scopri: Lunare Wastelands",
+     "title_it": "Scopri: Lande Lunari",
      "description": [
       "Find the Lunar Wastelands biome (Moon).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Lunar Wastelands (Luna).",
+      "Trova il bioma Lande Lunari (Luna).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10409,13 +9404,13 @@
      "biome": "deeperdarker:blooming_caverns",
      "dimension": "deeperdarker:otherside",
      "title": "Discover: Blooming Caverns",
-     "title_it": "Scopri: Blooming Caverns",
+     "title_it": "Scopri: Caverne in Fiore",
      "description": [
       "Find the Blooming Caverns biome (Otherside).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Blooming Caverns (Otherside).",
+      "Trova il bioma Caverne in Fiore (Otherside).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10445,13 +9440,13 @@
      "biome": "deeperdarker:deeplands",
      "dimension": "deeperdarker:otherside",
      "title": "Discover: Deeplands",
-     "title_it": "Scopri: Deeplands",
+     "title_it": "Scopri: Terre Profonde",
      "description": [
       "Find the Deeplands biome (Otherside).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Deeplands (Otherside).",
+      "Trova il bioma Terre Profonde (Otherside).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10481,13 +9476,13 @@
      "biome": "deeperdarker:echoing_forest",
      "dimension": "deeperdarker:otherside",
      "title": "Discover: Echoing Forest",
-     "title_it": "Scopri: Echoing Foresta",
+     "title_it": "Scopri: Foresta dell'Eco",
      "description": [
       "Find the Echoing Forest biome (Otherside).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Echoing Forest (Otherside).",
+      "Trova il bioma Foresta dell'Eco (Otherside).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10517,13 +9512,13 @@
      "biome": "deeperdarker:overcast_columns",
      "dimension": "deeperdarker:otherside",
      "title": "Discover: Overcast Columns",
-     "title_it": "Scopri: Overcast Columns",
+     "title_it": "Scopri: Colonne Coperte",
      "description": [
       "Find the Overcast Columns biome (Otherside).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Overcast Columns (Otherside).",
+      "Trova il bioma Colonne Coperte (Otherside).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10586,13 +9581,13 @@
      "ns": "ad_astra",
      "structure": "ad_astra:lunar_tower",
      "title": "Locate: Lunar Tower",
-     "title_it": "Trova: Lunare Torre",
+     "title_it": "Trova: Torre Lunare",
      "description": [
       "Find a Lunar Tower (Ad Astra).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lunar Tower (Ad Astra).",
+      "Trova la struttura Torre Lunare (Ad Astra).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10621,13 +9616,13 @@
      "ns": "ad_astra",
      "structure": "ad_astra:lunarian_village",
      "title": "Locate: Lunarian Village",
-     "title_it": "Trova: Lunarian Villaggio",
+     "title_it": "Trova: Villaggio Lunariano",
      "description": [
       "Find a Lunarian Village (Ad Astra).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lunarian Village (Ad Astra).",
+      "Trova la struttura Villaggio Lunariano (Ad Astra).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10656,13 +9651,13 @@
      "ns": "ad_astra",
      "structure": "ad_astra:moon_dungeon",
      "title": "Locate: Moon Dungeon",
-     "title_it": "Trova: Moon Dungeon",
+     "title_it": "Trova: Dungeon Lunare",
      "description": [
       "Find a Moon Dungeon (Ad Astra).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Moon Dungeon (Ad Astra).",
+      "Trova la struttura Dungeon Lunare (Ad Astra).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10728,7 +9723,7 @@
      "title": "Locate: Ancient Temple",
      "title_it": "Trova: Antico Tempio",
      "description": [
-      "Find a Ancient Temple (Deeper and Darker).",
+      "Find an Ancient Temple (Deeper and Darker).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -10763,7 +9758,7 @@
      "title": "Locate: Ancient City (Minecraft)",
      "title_it": "Trova: Città Antica (Minecraft)",
      "description": [
-      "Find a Ancient City (Minecraft).",
+      "Find an Ancient City (Minecraft).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
@@ -10798,7 +9793,7 @@
      "title": "Locate: Ancient City (Repurposed Structures)",
      "title_it": "Trova: Città Antica (Repurposed Structures)",
      "description": [
-      "Find a Ancient City (Repurposed Structures).",
+      "Find an Ancient City (Repurposed Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [

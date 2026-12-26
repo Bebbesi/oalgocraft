@@ -19,20 +19,18 @@ item_ids:
 
 # Utensili, Armi e Armatura di Bronzo
 
-L'equipaggiamento **di Bronzo** impiega **<ItemLink id="bronze:bronze_ingot" />** con manici in **<ItemLink id="minecraft:stick" />**, offrendo capacità di scavo pari al ferro e un'ottima protezione contro i guardiani della savana.
+L'equipaggiamento **di Bronzo** impiega **<ItemLink id="bronze:bronze_ingot" />** con manici in **<ItemLink id="minecraft:stick" />**, offrendo potenza di scavo pari al ferro e solidità ideale per la caccia notturna agli Enderman e le spedizioni negli alveari.
 
 ## Utensili Obbligatori
 
-Tutti e quattro partono da **Ottieni il bronzo**:
+Tutti e quattro partono da **Forgia lingotti di bronzo**:
 
 | Missione | Oggetto | Costo | Ricompensa |
 | --- | --- | --- | --- |
 | Piccone di Bronzo | <ItemLink id="oalgocraft:bronze_pickaxe" /> | 3 bronzo + 2 bastoni | 6x <ItemLink id="bronze:tin_ingot" />, 73 XP |
 | Ascia di Bronzo | <ItemLink id="oalgocraft:bronze_axe" /> | 3 bronzo + 2 bastoni | 2x <ItemLink id="minecraft:lead" />, 60 XP |
-| Pala di Bronzo | <ItemLink id="oalgocraft:bronze_shovel" /> | 1 bronzo + 2 bastoni | **8x <ItemLink id="minecraft:honeycomb" />**, 58 XP |
-| Zappa di Bronzo | <ItemLink id="oalgocraft:bronze_hoe" /> | 2 bronzo + 2 bastoni | **4x <ItemLink id="minecraft:honeycomb" />**, 58 XP |
-
-> **Favi subito pronti!** Forgiando **Pala di Bronzo** e **Zappa di Bronzo** ricevi **12 <ItemLink id="minecraft:honeycomb" />**, sufficienti sia per l'alveare sia per il passo dei favi finché le cesoie restano sigillate!
+| Pala di Bronzo | <ItemLink id="oalgocraft:bronze_shovel" /> | 1 bronzo + 2 bastoni | 16x <ItemLink id="minecraft:clay_ball" />, 58 XP |
+| Zappa di Bronzo | <ItemLink id="oalgocraft:bronze_hoe" /> | 2 bronzo + 2 bastoni | 8x <ItemLink id="minecraft:sugar_cane" />, 58 XP |
 
 <Row gap="8">
   <Column><RecipeFor id="oalgocraft:bronze_pickaxe" /></Column>
@@ -41,8 +39,8 @@ Tutti e quattro partono da **Ottieni il bronzo**:
 
 ## Armi: Spada e Lancia Facoltativa
 
-- **Spada di Bronzo (obbligatoria):** forgia <ItemLink id="oalgocraft:bronze_sword" /> (2 bronzo + 1 bastone) — ricompensa 4x <ItemLink id="minecraft:honey_bottle" /> + 90 XP.
-- **Lancia di Bronzo (facoltativa):** forgia <ItemLink id="oalgocraft:bronze_spear" /> (1 bronzo + 2 bastoni) per tenere a distanza i seguaci di Umvuthi.
+- **Spada di Bronzo (obbligatoria, dopo Piccone di Bronzo):** forgia <ItemLink id="oalgocraft:bronze_sword" /> (2 bronzo + 1 bastone) — ricompensa 4x <ItemLink id="minecraft:honey_bottle" /> + 90 XP.
+- **Lancia di Bronzo (facoltativa, dopo Spada di Bronzo):** forgia <ItemLink id="oalgocraft:bronze_spear" /> (1 bronzo + 2 bastoni) per maggiore portata nei tunnel stretti del **Bumblezone**.
 
 Varianti extra e utensili agricoli del bronzo:
 
@@ -66,6 +64,6 @@ In sequenza dopo **Ascia di Bronzo** (**24 lingotti di bronzo totali**):
 
 <RecipeFor id="oalgocraft:bronze_chestplate" />
 
-Tieni da parte 1 pepita d'oro (dai 6 lingotti ricevuti con **Stivali di Bronzo**) per forgiare <ItemLink id="oalgocraft:relic_bronze" />! Completare **Spada di Bronzo** e **Stivali di Bronzo** sblocca lo scontro con **Umvuthi** in [5. Il Bumblezone e Prova di Umvuthi](05_exploration_boss.md).
+Tieni da parte 1 pepita d'oro (dai 6 lingotti ricevuti con **Stivali di Bronzo**) per forgiare <ItemLink id="oalgocraft:relic_bronze" />! Completare **Spada di Bronzo** e **Stivali di Bronzo** sblocca **Conquista le Perle di Ender** in [5. Enderman e il Bumblezone](05_exploration_boss.md).
 
 **Avanti:** [4. Apiari, Bumblezone e Candele](04_workshops.md)

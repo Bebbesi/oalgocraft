@@ -20,31 +20,34 @@ Tutti gli utensili, le armi e le armature obbligatorie dell'Età 5 richiedono **
 
 ## Miniere di Ferro e Diamanti
 
-Nell'Età 5 si sbloccano il ferro e il diamante (<ItemLink id="minecraft:raw_iron" />, <ItemLink id="minecraft:iron_ingot" /> e <ItemLink id="minecraft:diamond" />). Cerca il ferro attorno a **Y = 16** (o sulle vette montane) e i diamanti nello strato profondo di ardesia attorno a **Y = -58**. Raccogli anche <ItemLink id="minecraft:redstone" /> e <ItemLink id="minecraft:lapis_lazuli" /> per la reliquia e gli incantamenti futuri.
+Nell'Età 5 si sbloccano il ferro e il diamante (<ItemLink id="minecraft:raw_iron" />, <ItemLink id="minecraft:iron_ingot" /> e <ItemLink id="minecraft:diamond" />). Cerca il ferro attorno a **Y = 16** (o sulle vette montane) usando un piccone di rame o bronzo, e i diamanti nello strato profondo di ardesia attorno a **Y = -58**. Raccogli anche <ItemLink id="minecraft:redstone" /> e <ItemLink id="minecraft:lapis_lazuli" /> per le bussole, la reliquia e gli incantamenti.
 
-## Materiale Simbolo — Ottieni il ferro battuto
+## Minerale Base — Raffina barre di ferro
 
-Raccogli **4** <ItemLink id="oalgocraft:wrought_iron_ingot" /> (si ottengono combinando **3** <ItemLink id="minecraft:iron_ingot" /> + **1** <ItemLink id="minecraft:coal" /> in griglia 2×2).
+Inizia subito con **Raffina barre di ferro** dopo l'ingresso nell'Età 5 fondendo **8** <ItemLink id="minecraft:iron_ingot" /> (ricompensa: **16** <ItemLink id="minecraft:redstone" />). Il ferro apre tutte le tappe della fucina qui sotto e permette di creare la Bussola base per la **Bussola Naturale** e la **Bussola dell'Esploratore**.
+
+## Materiale Simbolo — Forgia il ferro battuto
+
+Raccogli **4** <ItemLink id="oalgocraft:wrought_iron_ingot" /> disponendo **3** <ItemLink id="minecraft:iron_ingot" /> + **1** <ItemLink id="minecraft:coal" /> in un quadrato 2×2 (ricompensa: **16** <ItemLink id="minecraft:lapis_lazuli" />).
 
 <RecipeFor id="oalgocraft:wrought_iron_ingot" />
 
 Fondi molto ferro grezzo in anticipo: il set obbligatorio di utensili e armatura (**35** lingotti) più la **Reliquia dell'Età del Ferro** (**4** lingotti) richiedono **39** lingotti di ferro battuto (**40** con la lancia facoltativa).
 
-## Riserve e Fasi della Fucina
+## Cinque Passi Obbligatori della Fucina
 
-Inizia con **Raffina barre di ferro**, poi segui i **5 passi obbligatori** della fucina:
+Tutti e cinque i passi partono da **Raffina barre di ferro** (con l'incudine che segue i blocchi di ferro):
 
-1. **Raffina barre di ferro:** Mantieni una riserva di **8** <ItemLink id="minecraft:iron_ingot" />.
-2. **Accumula blocchi di ferro:** Compatta **2** <ItemLink id="minecraft:iron_block" /> (**18** lingotti), indispensabili per l'incudine.
-3. **Costruisci un'incudine:** Forgia **1** <ItemLink id="minecraft:anvil" /> per riparare l'equipaggiamento e applicare libri incantati.
-   <RecipeFor id="minecraft:anvil" />
-4. **Trasporta acqua e lava:** Forgia **2** <ItemLink id="minecraft:bucket" />. Usane uno per l'acqua (cadute sicure, ossidiana futura e attivazione del **portale dell'Aether**) e il secondo per trasportare lava.
-   <RecipeFor id="minecraft:bucket" />
-5. **Alza uno scudo:** Approfondito nel [Capitolo 3](03_tools_and_armor.md).
-6. **Costruisci un altoforno:** Crea **1** <ItemLink id="minecraft:blast_furnace" /> con pietra liscia, ferro e una fornace.
+1. **Passo 1/5 — Costruisci un altoforno:** Crea **1** <ItemLink id="minecraft:blast_furnace" /> con **5** lingotti di ferro, **1** fornace e **3** blocchi di pietra liscia alla base (ricompensa: **6** lingotti d'oro).
    <RecipeFor id="minecraft:blast_furnace" />
+2. **Passo 2/5 — Accumula blocchi di ferro:** Compatta **2** <ItemLink id="minecraft:iron_block" /> (**18** lingotti). Ti serviranno tre blocchi e quattro lingotti extra per costruire l'incudine.
+3. **Passo 3/5 — Costruisci un'incudine:** Forgia **1** <ItemLink id="minecraft:anvil" /> (**3** blocchi di ferro in alto + **4** lingotti sotto, **31** ferro totali) per riparare l'equipaggiamento e applicare libri incantati (ricompensa: **12** lapislazzuli).
+   <RecipeFor id="minecraft:anvil" />
+4. **Passo 4/5 — Forgia secchi di ferro:** Forgia **2** <ItemLink id="minecraft:bucket" /> (**6** lingotti di ferro a V). I secchi d'acqua attivano il **portale dell'Aether**, attutiscono le cadute e raffreddano la lava in ossidiana per l'Età 6 (ricompensa: **12** lapislazzuli).
+   <RecipeFor id="minecraft:bucket" />
+5. **Passo 5/5 — Alza uno scudo:** Crea **1** <ItemLink id="minecraft:shield" /> (**6** assi di legno + **1** lingotto di ferro; ricompensa: **12** lapislazzuli). Approfondito nel [Capitolo 3](03_tools_and_armor.md) — fanne uno di scorta per la reliquia dell'Età 6!
 
-> **Consiglio:** L'altoforno fonde i minerali a **velocità doppia**. Abbinalo a **4** <ItemLink id="minecraft:hopper" /> (missione facoltativa: **Collega tramogge di ferro**) per automatizzare il carico dei minerali e lo scarico nei bauli!
+> **Consiglio:** L'altoforno fonde i minerali a **velocità doppia**. Abbinalo a **4** <ItemLink id="minecraft:hopper" /> (missione facoltativa: **Collega tramogge di ferro**, sbloccata dopo **Raffina barre di ferro**, ricompensa **8** lingotti di ferro) per inserire minerali dall'alto, combustibile di lato e prelevare lingotti dal basso!
 
 ## Elementi Chiave della Fucina
 

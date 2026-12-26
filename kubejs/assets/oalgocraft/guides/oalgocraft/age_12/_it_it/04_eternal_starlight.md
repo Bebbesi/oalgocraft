@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: 4. Eternal Starlight
+  title: 4. Regno di Eternal Starlight
   parent: index.md
   position: 40
   icon: eternal_starlight:starlit_diamond
@@ -12,19 +12,19 @@ item_ids:
   - eternal_starlight:thermal_springstone_ingot
   - eternal_starlight:deepsilver_ingot
   - eternal_starlight:amaramber_ingot
-  - eternal_starlight:golem_steel_ingot
+  - eternal_starlight:blue_starlight_crystal_shard
 ---
 
-# 4. Eternal Starlight
+# 4. Regno di Eternal Starlight
 
 ## Trovare e Aprire il Portale
 
-- **Cerca il portale di Eternal Starlight (facoltativa):** Sintonizza **1x <ItemLink id="eternal_starlight:orb_of_prophecy" />** (premia con 12 formaggio lunare). Ti guida verso le antiche rovine stellari nell'Overworld.
-- **Esplora Eternal Starlight (facoltativa):** Attraversa il portale per **Eternal Starlight** (premia con 8 formaggio lunare). Una volta dentro, usa un **<ItemLink id="eternal_starlight:seeking_eye" />** per localizzare strutture e dungeon.
+- **Ottieni una Sfera della Profezia (facoltativa):** Trova le rovine del portale nell'Overworld e sfida il **Custode** per ricevere **1x <ItemLink id="eternal_starlight:orb_of_prophecy" />** (oppure creala con 4 vetro + 5 **<ItemLink id="eternal_starlight:blue_starlight_crystal_shard" />**; premia con 12 formaggio lunare). Usala per attivare il portale stellare.
+- **Entra in Eternal Starlight (facoltativa):** Attraversa il portale per raggiungere questo regno notturno di foreste luminose (premia con 8 formaggio lunare). Una volta dentro, crea un **<ItemLink id="eternal_starlight:seeking_eye" />** con 8 **<ItemLink id="eternal_starlight:starlight_flower" />** attorno a 1 <ItemLink id="minecraft:ender_pearl" /> per trovare dungeon come la **Forgia del Golem**.
 
-## Obbligatoria — Raccogli diamanti stellati
+## Obbligatoria — Estrai Diamanti Stellati
 
-Estrai **4x <ItemLink id="eternal_starlight:starlit_diamond" />** dentro Eternal Starlight (premia con 16x <ItemLink id="minecraft:experience_bottle" />). Porta un piccone con Fortuna III: un Diamante Stellato servirà anche al centro della **Reliquia Cosmica**!
+Estrai **4x <ItemLink id="eternal_starlight:starlit_diamond" />** nel sottosuolo di Eternal Starlight (premia con **16x <ItemLink id="minecraft:experience_bottle" />**). Porta un piccone con Fortuna III: i Diamanti Stellati forgiano la **Reliquia Cosmica** e aprono la prova del **Golem di Luce Stellare**!
 
 <ItemGrid>
   <ItemIcon id="eternal_starlight:orb_of_prophecy" />
@@ -34,11 +34,11 @@ Estrai **4x <ItemLink id="eternal_starlight:starlit_diamond" />** dentro Eternal
   <ItemIcon id="eternal_starlight:thermal_springstone_ingot" />
   <ItemIcon id="eternal_starlight:deepsilver_ingot" />
   <ItemIcon id="eternal_starlight:amaramber_ingot" />
-  <ItemIcon id="eternal_starlight:golem_steel_ingot" />
+  <ItemIcon id="eternal_starlight:blue_starlight_crystal_shard" />
 </ItemGrid>
 
 ## Risorse e Sfide Extra
 
-- **Raccogli fiori stellari (facoltativa):** Ottieni **4x <ItemLink id="eternal_starlight:starlight_flower" />** (premia con **4x <ItemLink id="ad_astra:calorite_ingot" />**!).
-- **Metalli speciali:** esplora grotte e torri per <ItemLink id="eternal_starlight:thermal_springstone_ingot" />, <ItemLink id="eternal_starlight:deepsilver_ingot" />, <ItemLink id="eternal_starlight:amaramber_ingot" />, <ItemLink id="eternal_starlight:golem_steel_ingot" /> e <ItemLink id="eternal_starlight:unrealium_ingot" />.
+- **Raccogli Fiori Stellari (facoltativa):** Dopo **Zappa Quantica** ed **Estrai Diamanti Stellati**, ottieni **4x <ItemLink id="eternal_starlight:starlight_flower" />** (premia con **8x <ItemLink id="ad_astra:cheese" />**) per fabbricare gli Occhi Cercatori.
+- **Metalli speciali:** esplora grotte e torri per <ItemLink id="eternal_starlight:thermal_springstone_ingot" />, <ItemLink id="eternal_starlight:deepsilver_ingot" />, <ItemLink id="eternal_starlight:amaramber_ingot" /> e <ItemLink id="eternal_starlight:unrealium_ingot" />.
 - **Bosses of Mass Destruction:** disponibili come sfide opzionali dell'Età 12 usando <ItemLink id="bosses_of_mass_destruction:void_lily" /> o <ItemLink id="bosses_of_mass_destruction:soul_star" /> per localizzare le arene di Void Blossom e Night Lich (nota: la struttura Lich Tower si sblocca all'Età 13).

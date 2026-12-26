@@ -15,11 +15,11 @@ item_ids:
 
 # 4. Ignis & Ignitium
 
-Ignis is the signature mandatory boss of Age 15 — and defeating him is the **only** source of Ignitium ingots for Step 3/5!
+Ignis is the signature mandatory boss of Age 15 — and defeating him is the **only** source of Ignitium ingots for **Step 4/5: Claim Ignitium**!
 
 ## Age Boss: Ignis — **Defeat Ignis**
 
-Unlocked by crafting <ItemLink id="oalgocraft:abyssal_sword" /> and <ItemLink id="oalgocraft:abyssal_boots" />.
+Unlocked by **Abyssal Sword**, **Abyssal Boots**, and **Craft a Flame Eye**.
 
 1. Follow your <ItemLink id="cataclysm:flame_eye" /> inside **The Nether** to reach the monumental **Burning Arena**.
 2. Bring **Fire Resistance potions**, multiple <ItemLink id="minecraft:totem_of_undying" /> spares, golden apples, and a sturdy shield (or Draconic shield chestplate!).
@@ -29,12 +29,12 @@ Unlocked by crafting <ItemLink id="oalgocraft:abyssal_sword" /> and <ItemLink id
    - When Ignis enters his blue **Soul Flame phase**, damage ramps sharply and his arena-wide slams ignite more intensely — save your golden apples for this phase.
 5. Quest reward: **2×** <ItemLink id="minecraft:nether_star" /> and **7 XP levels**.
 
-## Step 3/5: Claim ignitium
+## Step 4/5: Claim Ignitium
 
-Collect **3×** <ItemLink id="cataclysm:ignitium_ingot" />.
+Unlocked by **Defeat Ignis**. Collect **3×** <ItemLink id="cataclysm:ignitium_ingot" /> (rewards **2×** Shadow Essence and **202 XP**).
 
-- **Important:** There is **no crafting/smelting recipe** to forge Ignitium ingots from ore — Ignis drops **exactly 3 ingots per kill**!
-- Save your ingots if you want to craft legendary weapons later like <ItemLink id="cataclysm:the_incinerator" /> or <ItemLink id="cataclysm:bulwark_of_the_flame" /> (or kill Ignis again with Burning Ashes!).
+- **Important:** Ignitium cannot be smelted from ore — you must claim it from **Ignis** in the Burning Arena!
+- Save your ingots if you want to craft legendary fireproof gear later like <ItemLink id="cataclysm:the_incinerator" /> or <ItemLink id="cataclysm:bulwark_of_the_flame" /> (or re-summon Ignis with more Burning Ashes).
 
 <ItemGrid>
   <ItemIcon id="cataclysm:burning_ashes" />

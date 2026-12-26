@@ -19,7 +19,7 @@ item_ids:
 
 # 3. Utensili, Scudo e Armatura
 
-L'equipaggiamento in Ferro Battuto garantisce scavo affidabile, ottima durabilità e protezione adeguata per esplorare l'**Aether** e affrontare il **Frostmaw**.
+L'equipaggiamento in Ferro Battuto garantisce scavo affidabile di grado ferro (diamanti, pietrarossa, smeraldi e oro), ottima durabilità e protezione adeguata per esplorare l'**Aether** e affrontare il **Frostmaw**.
 
 ## Utensili Obbligatori
 
@@ -34,13 +34,13 @@ Forgia tutti e quattro gli utensili base (oltre alla zappa del Capitolo 1):
 
 <RecipeFor id="oalgocraft:wrought_iron_pickaxe" />
 
-> **Consiglio:** Tieni da parte anche un **piccone di diamante** vanilla quando scendi a Y = -58, così potrai scavare subito ossidiana appena si aprirà l'Età 6.
+> **Consiglio:** Forgiare il **Piccone di Ferro Battuto** apre subito le armi e regala **6** lingotti di ferro extra per mantenere il ritmo. Tieni da parte anche un **piccone di diamante** vanilla quando scendi a Y = -58, così potrai scavare subito ossidiana appena si aprirà l'Età 6.
 
 ## Armi e Scudo
 
-- **Obbligatoria — Spada di Ferro Battuto:** Forgia la <ItemLink id="oalgocraft:wrought_iron_sword" />, solida e veloce per scontri in grotta e boss.
-- **Facoltativa — Lancia di Ferro Battuto:** Crea la <ItemLink id="oalgocraft:wrought_iron_spear" /> per tenere a distanza nemici pericolosi sui ponti stretti.
-- **Obbligatoria — Alza uno scudo:** Costruisci uno <ItemLink id="minecraft:shield" />! Parare i colpi pesanti del Frostmaw e le frecce risparmia mele d'oro e pozioni.
+- **Obbligatoria — Spada di Ferro Battuto:** Forgia la <ItemLink id="oalgocraft:wrought_iron_sword" /> (segue il piccone, ricompensa **2** mele d'oro), solida e veloce per scontri in grotta e boss.
+- **Facoltativa — Lancia di Ferro Battuto:** Crea la <ItemLink id="oalgocraft:wrought_iron_spear" /> (1 lingotto + 2 bastoni in diagonale) per tenere a distanza nemici pericolosi sui ponti stretti.
+- **Obbligatoria — Alza uno scudo:** Passo 5/5 — costruisci uno <ItemLink id="minecraft:shield" /> (**6** assi + **1** lingotto di ferro)! Parare i colpi pesanti del Frostmaw e le frecce risparmia mele d'oro e pozioni. Fanne uno di scorta per la reliquia dell'Età 6.
 
 <RecipeFor id="minecraft:shield" />
 
@@ -48,7 +48,7 @@ Con gli stessi lingotti puoi forgiare anche pugnale, spadone, alabarda e ascia d
 
 ## Armatura Completa in Ferro Battuto
 
-Tutti e quattro i pezzi sono **obbligatori** prima della sfida col Frostmaw (**Sconfiggi il Frostmaw** si sblocca forgiando sia la **Spada di Ferro Battuto** che gli **Stivali di Ferro Battuto**):
+Tutti e quattro i pezzi sono **obbligatori** e partono dall'**Ascia di Ferro Battuto** (**Sconfiggi il Frostmaw** si sblocca forgiando la **Spada di Ferro Battuto**, gli **Stivali di Ferro Battuto** e lo **Scudo**):
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:wrought_iron_helmet" />
@@ -58,9 +58,9 @@ Tutti e quattro i pezzi sono **obbligatori** prima della sfida col Frostmaw (**S
 </ItemGrid>
 
 - **Elmo di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_helmet" /> (5 lingotti)
-- **Corazza di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 lingotti)
+- **Corazza di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 lingotti, ricompensa **1** mela d'oro)
 - **Gambali di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_leggings" /> (7 lingotti)
-- **Stivali di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 lingotti)
+- **Stivali di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 lingotti, ricompensa **2** diamanti)
 
 <RecipeFor id="oalgocraft:wrought_iron_chestplate" />
 

@@ -21,9 +21,9 @@ Oltre al Nether, l'**Età 6** apre una cupa dimensione sotterranea ricca di nuov
 
 ## L'Undergarden
 
-Missione facoltativa: **Esplora l'Undergarden**.
+Missione facoltativa: **Entra nell'Undergarden** (si sblocca dopo **Raccogli perle di ender**; ricompensa: **2** pergamene del ritorno e **135** XP).
 
-Costruisci una cornice tipo portale del Nether in **Mattoni di Pietra** e attivala con un <ItemLink id="undergarden:catalyst" />.
+Crea un <ItemLink id="undergarden:catalyst" /> con **4** lingotti di rame, **4** andesite e **1** perla di ender al centro. Costruisci una cornice tipo portale del Nether in **Mattoni di Pietra** e attivala con il tasto destro usando il Catalizzatore.
 
 <RecipeFor id="undergarden:catalyst" />
 

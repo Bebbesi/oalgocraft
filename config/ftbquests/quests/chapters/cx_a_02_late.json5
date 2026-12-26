@@ -63,8 +63,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:quartz",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -100,8 +101,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -137,8 +139,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -174,8 +177,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:quartz",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -211,8 +215,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:quartz",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -248,8 +253,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:glowstone_dust",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -285,8 +291,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -322,8 +329,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:quartz",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -348,45 +356,8 @@
       ]
     },
     {
-      "id": "1C69EE649C9856A1",
-      "x": 2.0,
-      "y": 3.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:oak_sapling",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "718B3866E77FF360"
-      ],
-      "tasks": [
-        {
-          "id": "749B0E21D8F2CC94",
-          "type": "biome",
-          "biome": "minecraft:the_void"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "670352BF2C47F688",
-          "type": "xp",
-          "xp": 36
-        },
-        {
-          "id": "1A89FEA6B2B3E380",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
       "id": "0ABFB991EB18EC01",
-      "x": 4.0,
+      "x": 2.0,
       "y": 3.0,
       "shape": "diamond",
       "icon": {
@@ -416,14 +387,15 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
     {
       "id": "4B9AE9FCD3DA0FE1",
-      "x": 6.0,
+      "x": 4.0,
       "y": 3.0,
       "shape": "diamond",
       "icon": {
@@ -453,8 +425,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -510,8 +483,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -547,8 +521,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -604,8 +579,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -678,8 +654,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_osmium",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -715,8 +692,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -772,8 +750,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -809,8 +788,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -846,8 +826,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -883,8 +864,9 @@
           "type": "item",
           "item": {
             "id": "oalgocraft:titanium_ingot",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -920,8 +902,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -957,8 +940,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -994,8 +978,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:desh_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1051,8 +1036,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1125,8 +1111,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:netherite_scrap",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1162,8 +1149,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:calorite_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1199,8 +1187,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1236,8 +1225,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1273,8 +1263,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1310,8 +1301,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:calorite_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1347,8 +1339,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:calorite_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1384,8 +1377,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1421,8 +1415,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1458,8 +1453,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1532,8 +1528,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1606,8 +1603,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1643,8 +1641,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1680,8 +1679,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1717,8 +1717,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:calorite_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1754,8 +1755,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:netherite_scrap",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1791,8 +1793,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1865,8 +1868,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:netherite_scrap",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1902,8 +1906,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:calorite_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1939,8 +1944,47 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "403EC9AB4361C9AE",
+      "x": 12.0,
+      "y": 19.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "eternal_starlight:starlight_flower",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "469B88ABF0A2954C"
+      ],
+      "tasks": [
+        {
+          "id": "681E6849E703DFA6",
+          "type": "biome",
+          "biome": "eternal_starlight:starlight_dense_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "402210D20BF60596",
+          "type": "xp",
+          "xp": 51
+        },
+        {
+          "id": "6A4E4FBF2CC2C51E",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1996,8 +2040,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 12
-          }
+            "count": 1
+          },
+          "count": 12
         }
       ]
     },
@@ -2033,8 +2078,9 @@
           "type": "item",
           "item": {
             "id": "oalgocraft:celestial_gold_ingot",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -2090,8 +2136,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 16
-          }
+            "count": 1
+          },
+          "count": 16
         }
       ]
     },
@@ -2184,8 +2231,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 16
-          }
+            "count": 1
+          },
+          "count": 16
         }
       ]
     },
@@ -2221,8 +2269,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:echo_shard",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -2278,8 +2327,9 @@
           "type": "item",
           "item": {
             "id": "oalgocraft:abyssal_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     }

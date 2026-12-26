@@ -63,4 +63,4 @@ Witchcraft, swamp huts, herbal mixing, and **early flight**:
 
 ## Next Step
 
-Forge the **Age 7 Attunement Sigil**, step onto the crystal islands of **The Alchemist's Reach**, and defeat the **Wilden Boss** in [Alchemist's Reach & Wilden Boss](06_alchemists_reach_and_wilden.md).
+Forge the **Age 7 Attunement Sigil**, step onto the crystal islands of **The Alchemist's Reach**, and defeat the **Wilden Chimera** in [Alchemist's Reach & Wilden Chimera](06_alchemists_reach_and_wilden.md).

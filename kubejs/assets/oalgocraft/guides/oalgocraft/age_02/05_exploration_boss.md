@@ -1,22 +1,21 @@
 ---
 navigation:
-  title: 5. Exploration & Boss
+  title: 5. Exploration & Trial
   parent: index.md
   position: 50
-  icon: minecraft:totem_of_undying
+  icon: minecraft:arrow
 item_ids:
   - minecraft:cartography_table
-  - minecraft:map
-  - minecraft:totem_of_undying
+  - minecraft:arrow
   - minecraft:emerald
   - minecraft:golden_carrot
 ---
 
-# Mapping Caves & the Evoker Trial
+# Mapping & the Bone Volley
 
-Chart your surroundings properly before challenging the spell-casting leader of the illagers.
+Expand your maps around the stone settlement, then step into night plains or dark caves to prove your Stone gear against ranged foes.
 
-## Draft Maps at a Cartography Table (Optional)
+## Build a Cartography Table (Optional)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:cartography_table" scale="1.5" />
@@ -26,30 +25,26 @@ Chart your surroundings properly before challenging the spell-casting leader of 
   </Column>
 </Row>
 
-Use a cartography table to expand <ItemLink id="minecraft:map" /> sheets cheaply (1 paper per zoom level), clone backups for friends, or lock finished region maps with glass panes.
+Craft a cartography table from **2 paper** and **4 planks**. Use it to expand, clone, and lock terrain maps as your stone settlement grows across nearby biomes.
 
 <RecipeFor id="minecraft:cartography_table" />
 
-## Defeat an Evoker
+## Break the Bone Volley
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:totem_of_undying" scale="1.5" />
+  <ItemImage id="minecraft:arrow" scale="1.5" />
   <Column>
-    **Target:** Kill 1x **Evoker**<br />
+    **Target:** Defeat **5 skeletons**<br />
     **Rewards:** 12x <ItemLink id="minecraft:emerald" /> + 2 XP levels
   </Column>
 </Row>
 
-### Where to Find an Evoker
-
-- **Woodland Mansions & Illager Forts:** Dark forest mansions and mod-added illager forts house guaranteed Evokers (plus rich library loot!).
-- **Village Raids (Wave 5+):** On Normal or Hard difficulty, drink an <ItemLink id="minecraft:ominous_bottle" /> near a village and clear up through Wave 5 where Evokers enter the fight.
+Once **Stone Sword** and **Stone Boots** are complete, hunt **5 skeletons** across night plains or dark caves.
 
 ### Practical Combat Strategy
 
-- **Keep moving against Fangs:** When the Evoker raises its arms and glows yellow, sprint sideways out of the line of snapping jaws.
-- **Rush down the Vex summons:** White glowing arms mean flying **Vexes** are incoming — they phase straight through walls! Fight in open courtyards or wide halls so they cannot ambush you from behind stone.
-- **Close the gap fast:** Evokers cannot cast continuously if pressured. Eat the **4 <ItemLink id="minecraft:golden_carrot" />** rewarded by **Stone Boots** right before pulling, and rush with your <ItemLink id="oalgocraft:stone_sword" /> (or <ItemLink id="oalgocraft:stone_spear" /> for quick pokes).
-- **Bonus prize:** Slain Evokers drop a <ItemLink id="minecraft:totem_of_undying" /> — hold it in your off-hand for safety in the Ocean Monument boss fight next Age!
+- **Close the gap using cover:** Strafe sideways and hug rock corners, trees, or stone pillars between shots so arrows land harmlessly while you advance.
+- **Press the advantage:** Eat the **4 <ItemLink id="minecraft:golden_carrot" />** rewarded by **Stone Boots** before clearing a cave mouth, then rush in with your <ItemLink id="oalgocraft:stone_sword" /> (or use the optional <ItemLink id="oalgocraft:stone_spear" /> in tight tunnels).
+- **Save every drop:** Skeletons drop bones for bone meal and arrows for future expeditions ahead.
 
 **Next:** [6. Relic Seal & Entering the Copper Age](06_advancement.md)

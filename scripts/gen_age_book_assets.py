@@ -8,6 +8,7 @@ Usage:  py -3.14 scripts/gen_age_book_assets.py
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -182,6 +183,12 @@ def update_lang(path: Path, updates: dict[str, str]) -> None:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Generate OalgoCraft Age GuideME book icons, models, descriptors, and lang entries.")
+    ap.add_argument("--quest-dir", type=Path, default=QUEST_DIR,
+                    help="Override directory containing age_01..16.json quest sources (defaults to quests/content).")
+    args = ap.parse_args()
+    quest_dir = args.quest_dir
+
     for d in (TEX_DIR, MODEL_DIR, ITEM_DEF_DIR, GUIDE_DEF_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
@@ -190,7 +197,7 @@ def main() -> None:
 
     for age in range(1, 17):
         nn = f"{age:02d}"
-        quest_path = QUEST_DIR / f"age_{nn}.json"
+        quest_path = quest_dir / f"age_{nn}.json"
         quest_data = json.loads(quest_path.read_text(encoding="utf-8"))
         title_en = quest_data["chapter_title"]
         title_it = quest_data["chapter_title_it"]

@@ -46,7 +46,7 @@ Sconfiggere il **Ferrous Wroughtnaut** è **obbligatorio** per completare l'Età
 
 ### Trovare la Camera di Ferro
 
-Cerca una **Camera di Ferro** sottoterra (**ora visibile nella Explorer's Compass!**, di solito attorno a Y = 30..50). Avvicinati al cavaliere immobile nella sala di pietra per risvegliarlo.
+Usa la **Bussola dell'Esploratore** per trovare una **Camera di Ferro** sotterranea (biomi terrestri, **Y = 20–50**). Avvicinati al cavaliere immobile nella sala di pietra per risvegliarlo. Se hai già ripulito una camera in precedenza, cercane una nuova per riscattare i Meccanismi di Precisione!
 
 ### Meccanica Chiave — Invulnerabilità Frontale!
 

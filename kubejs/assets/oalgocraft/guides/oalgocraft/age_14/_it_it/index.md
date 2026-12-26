@@ -27,16 +27,22 @@ In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 
 *(Nota: **Compact Machines** è già sbloccata fin dall'Età 11 — è un ottimo alleato qui, anche se non è una novità dell'Età 14.)*
 
+> **Promemoria sui limiti d'Età:** puoi raccogliere, trasportare e conservare oggetti delle Età future (15–16) nell'inventario, nei bauli, nei barili o negli zaini — nomi reali e tooltip dell'Età restano visibili. Creazione, equipaggiamento, uso e macchinari restano vincolati alla rispettiva Età, mentre JEI continua a nascondere le ricette future.
+
 ## Percorso obbligatorio (20 missioni)
 
-1. Carica un <ItemLink id="rftoolsutility:charged_porter" />, forgia **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" /> ed estrai **8×** <ItemLink id="rftoolsbase:dimensionalshard" />.
-2. Completa l'intera serie di utensili, spada e armatura in Lega Dimensionale.
-3. Fondi **16×** <ItemLink id="draconicevolution:draconium_ingot" /> e crea **2×** <ItemLink id="draconicevolution:draconium_core" />.
-4. Costruisci un <ItemLink id="draconicevolution:crafting_core" /> e forgia un <ItemLink id="draconicevolution:wyvern_core" />.
-5. Forgia <ItemLink id="oalgocraft:attunement_age14" /> per stabilizzare il varco verso il Regno Fratturato.
-6. Sconfiggi il **Guardiano del Caos** nell'End Esterno, poi presenta <ItemLink id="oalgocraft:relic_dimensional" /> al sigillo del capitolo.
+Dopo aver confermato **Entra nell'Età Dimensionale**, avanza lungo tre rami paralleli:
+
+1. **Lega Dimensionale e Gear:** forgia **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" />, poi completa utensili, spada e armatura da 4 pezzi.
+2. **RFTools (1/2 → 2/2) e Sigillo del Portale:** raccogli **8×** <ItemLink id="rftoolsbase:dimensionalshard" /> (scavo o crafting), carica un <ItemLink id="rftoolsutility:charged_porter" />, poi uniscilo alla Lega Dimensionale per creare <ItemLink id="oalgocraft:attunement_age14" />.
+3. **Draconico (1/4 → 4/4):** fondi **16×** <ItemLink id="draconicevolution:draconium_ingot" />, forgia **2×** <ItemLink id="draconicevolution:draconium_core" />, poi costruisci sia un <ItemLink id="draconicevolution:crafting_core" /> sia un <ItemLink id="draconicevolution:wyvern_core" />.
+4. **Boss e Sigillo:** con Spada, Stivali, Nucleo Viverna e Portatore Carico pronti, **Sconfiggi il Guardiano del Caos** nell'End Esterno, poi presenta <ItemLink id="oalgocraft:relic_dimensional" /> al sigillo del capitolo.
 
 > **Conservazione delle reliquie:** Completare **Completa l'Età Dimensionale** **non consuma** <ItemLink id="oalgocraft:relic_dimensional" />. Custodiscila con le altre 13 reliquie in vista del sigillo dell'Età 16.
+
+## Recuperare questo Libro
+
+Se perdi questa guida, ricreala senza forma combinando <ItemLink id="oalgocraft:age_guide" /> con <ItemLink id="oalgocraft:dimensional_alloy_ingot" />.
 
 <ItemGrid>
   <ItemIcon id="rftoolsutility:charged_porter" />

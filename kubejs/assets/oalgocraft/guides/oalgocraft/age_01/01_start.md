@@ -3,52 +3,38 @@ navigation:
   title: 1. Start & Field Kit
   parent: index.md
   position: 10
-  icon: minecraft:torch
+  icon: oalgocraft:age_guide
 item_ids:
-  - minecraft:torch
-  - minecraft:campfire
-  - minecraft:cooked_beef
   - antiqueatlas:antique_atlas
+  - nourished:nourished_book
+  - gravestone:obituary
 ---
 
 # Starting Out & Field Kit
 
-Your first day in OalgoCraft sets the pace for the entire run. Before mining or wandering far, claim the chapter start and secure light, warmth, and a safe camp marker.
+Your first day in OalgoCraft sets the pace for the entire run. Before wandering into caves or far biomes, confirm the chapter start, learn how Age locks treat loot, and pack a clean survival toolkit.
 
 ## Enter the Primitive Age
 
-Open the FTB Quests chapter for the **Primitive Age** and tick the checkmark quest **Enter the Primitive Age**. Completing it confirms the frontier and grants this codex alongside your initial **35 XP**.
+Open the **Primitive Age** chapter in FTB Quests and tick the checkmark quest **Enter the Primitive Age**. Completing it confirms the frontier and grants this codex alongside your initial **35 XP**.
 
-## Carry Camp Torches
+## Understanding Age Locks & Day-One Resources
 
-<Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:torch" scale="1.5" />
-  <Column>
-    **Requirement:** 8x <ItemLink id="minecraft:torch" /><br />
-    **Rewards:** 8x <ItemLink id="minecraft:cooked_beef" /> + 30 XP
-  </Column>
-</Row>
-
-Dark caves and forest shadows spawn raiders fast when you only have primitive armor. Craft **8 torches** as soon as you find surface coal or burn logs into <ItemLink id="minecraft:charcoal" /> on a <ItemLink id="minecraft:campfire" />.
-
-- **Coal shortcut:** Your <ItemLink id="oalgocraft:primitive_pickaxe" /> (once crafted) mines surface <ItemLink id="minecraft:coal_ore" /> directly, giving fast torches without waiting for stone furnaces.
-- **Keep your spawn readable:** Place torches along river crossings and mark your shelter with a <ItemLink id="minecraft:campfire" /> so smoke is visible from afar.
-- **Cooking before Age 2:** Stone furnaces are locked until the Stone Age, so rely on campfires to cook raw meat, fish, and potatoes.
-
-<RecipeFor id="minecraft:torch" />
+- **Pickup & storage are open:** If you find iron, ender pearls, or magic loot in ruins or chests, pick them up freely and store them inside chests, barrels, or backpacks for later. Their **real names** stay visible with a tooltip naming the Age that unlocks them.
+- **Usage stays gated:** You cannot craft, equip, eat, throw, or operate locked items and machines before their Age — trying to put on locked armor safely returns it to your inventory. **JEI** hides future-Age recipes so you can focus on what is usable now.
+- **Natural overworld bounty works immediately:** Wild fruits, bananas, pineapples, berries, seeds, raw fish, basic meats, and overworld biome woods are all usable from Day 1 (specialized cooking stations still unlock in Age 2 and later).
 
 ## Early Survival Toolkit
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:age_guide" />
-  <ItemIcon id="minecraft:campfire" />
   <ItemIcon id="antiqueatlas:antique_atlas" />
   <ItemIcon id="nourished:nourished_book" />
   <ItemIcon id="gravestone:obituary" />
 </ItemGrid>
 
-- **Food diversity (Nourished):** Check <ItemLink id="nourished:nourished_book" /> early — mixing meats, fruits, vegetables, grains, and sweets grants steady bonuses.
-- **Mapping:** Craft or carry an <ItemLink id="antiqueatlas:antique_atlas" /> to mark villages, beaches, and gravel beds before setting out.
-- **No lost items:** If you fall, **Gravestone** preserves your inventory safely and gives you an obituary noting the coordinates.
+- **Cartography:** Carry an <ItemLink id="antiqueatlas:antique_atlas" /> to mark villages, rivers, gravel shoals, and caves before roaming far.
+- **Varied diet (Nourished):** Open <ItemLink id="nourished:nourished_book" /> early — rotating meats, fruits, vegetables, grains, and sweets grants useful health and movement bonuses.
+- **Safe death recovery:** If you fall, **Gravestone** holds your items securely and leaves an obituary listing the exact coordinates.
 
-**Next:** [2. Flint, Bone & Core Resources](02_resources.md)
+**Next:** [2. Timber, Flint, Bones & Hides](02_resources.md)

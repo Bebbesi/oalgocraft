@@ -14,19 +14,19 @@
       "subtitle": "Chapter Start · Stone Age",
       "subtitle_it": "Inizio Capitolo · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "Mark the Stone Age as your active frontier to unlock its quests."
+        "Stone walls, furnaces, and dependable tools turn a camp into a lasting settlement.",
+        "Mark the Stone Age active to claim your guide book and begin quarrying."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
-        "Conferma l'Età della Pietra come frontiera attiva per sbloccare le missioni."
+        "Mura di pietra, fornaci e utensili affidabili trasformano il campo in un insediamento duraturo.",
+        "Conferma l'Età della Pietra come attiva per ricevere la guida e avviare la cava."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a01_complete"
       ],
-      "icon": "minecraft:cobblestone",
+      "icon": "minecraft:cobblestone_wall",
       "tasks": [
         {
           "type": "checkmark",
@@ -53,31 +53,31 @@
     },
     {
       "key": "a02_field_kit",
-      "title": "Light campfires",
-      "title_it": "Accendi i falò",
+      "title": "Quarry cobblestone",
+      "title_it": "Estrai pietrisco",
       "subtitle": "Field Prep · Stone Age",
       "subtitle_it": "Preparazione · Età della Pietra",
       "description": [
-        "Every expedition in the Stone Age starts with reliable field gear.",
-        "Keep these supplies ready across walled stone settlements and early quarries."
+        "Mine rock outcrops or shallow hillsides with your Primitive Pickaxe to gather cobblestone.",
+        "Cobblestone builds your first furnace and smelts into hardened stone for tools and armor."
       ],
       "description_it": [
-        "Ogni spedizione nell'Età della Pietra inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra insediamenti in pietra e prime cave."
+        "Scava affioramenti di roccia o colline con il Piccone Primitivo per ottenere pietrisco.",
+        "Il pietrisco serve a costruire la fornace e si fonde in pietra per utensili e armature."
       ],
-      "category": "Survival",
+      "category": "Mining",
       "mandatory": true,
       "depends_on": [
         "a02_start"
       ],
-      "icon": "minecraft:campfire",
+      "icon": "minecraft:cobblestone",
       "tasks": [
         {
           "type": "item",
-          "title": "Light campfires",
-          "title_it": "Accendi i falò",
-          "item": "minecraft:campfire",
-          "count": 2
+          "title": "Gather 16x cobblestone",
+          "title_it": "Raccogli 16 blocchi di pietrisco",
+          "item": "minecraft:cobblestone",
+          "count": 16
         }
       ],
       "rewards": [
@@ -93,30 +93,66 @@
       ]
     },
     {
+      "key": "a02_step_furnace",
+      "title": "Light a furnace",
+      "title_it": "Accendi una fornace",
+      "subtitle": "Step 1/5 · Stone Age",
+      "subtitle_it": "Passo 1/5 · Età della Pietra",
+      "description": [
+        "Arrange eight cobblestone (or cobbled deepslate) in a ring to craft a furnace.",
+        "Fuel it with coal or charcoal to smelt stone, glass, and hearty cooked rations."
+      ],
+      "description_it": [
+        "Disponi otto blocchi di pietrisco (o ardesia profonda spezzata) ad anello per creare una fornace.",
+        "Alimentala con carbone o carbonella per fondere pietra, vetro e pasti caldi."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a02_field_kit"
+      ],
+      "icon": "minecraft:furnace",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a furnace",
+          "title_it": "Crea una fornace",
+          "item": "minecraft:furnace",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 46
+        }
+      ]
+    },
+    {
       "key": "a02_signature_material",
-      "title": "Secure hardened stone",
-      "title_it": "Ottieni la pietra temprata",
+      "title": "Smelt hardened stone",
+      "title_it": "Fondi la pietra",
       "subtitle": "Key Material · Stone Age",
       "subtitle_it": "Materiale Chiave · Età della Pietra",
       "description": [
-        "Hardened stone is the defining material of the Stone Age.",
-        "Stockpile hardened stone to outfit your workshops across walled stone settlements and early quarries."
+        "Smelt cobblestone inside your furnace to produce solid stone blocks.",
+        "OalgoCraft Stone tools, armor, and the Age relic all use smelted stone, not raw cobblestone."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età della Pietra: la pietra temprata.",
-        "Accumula la pietra temprata per equipaggiare le officine tra insediamenti in pietra e prime cave."
+        "Fondi il pietrisco nella fornace per ottenere blocchi di pietra compatta.",
+        "Utensili, armatura e reliquia di Pietra richiedono pietra fusa, non pietrisco grezzo."
       ],
       "category": "Mining",
       "mandatory": true,
       "depends_on": [
-        "a02_field_kit"
+        "a02_step_furnace"
       ],
       "icon": "minecraft:stone",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x hardened stone",
-          "title_it": "Raccogli 4 blocchi di pietra temprata",
+          "title": "Smelt 4x stone",
+          "title_it": "Fondi 4 blocchi di pietra",
           "item": "minecraft:stone",
           "count": 4
         }
@@ -134,18 +170,223 @@
       ]
     },
     {
+      "key": "a02_research",
+      "title": "Fire smooth stone",
+      "title_it": "Cuoci la pietra liscia",
+      "subtitle": "Research · Stone Age",
+      "subtitle_it": "Ricerca · Età della Pietra",
+      "description": [
+        "Smelt regular stone a second time to create smooth stone.",
+        "Save a stack for armor stands, clean floors, and blast furnaces once iron unlocks."
+      ],
+      "description_it": [
+        "Fondi una seconda volta la pietra normale per ottenere pietra liscia.",
+        "Conservane una scorta per supporti per armature, pavimenti e altiforni quando si sbloccherà il ferro."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a02_signature_material"
+      ],
+      "icon": "minecraft:smooth_stone",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Smelt 4x smooth stone",
+          "title_it": "Fondi 4 blocchi di pietra liscia",
+          "item": "minecraft:smooth_stone",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:glass",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 65
+        }
+      ]
+    },
+    {
+      "key": "a02_step_bricks",
+      "title": "Lay stone foundations",
+      "title_it": "Posa fondamenta di pietra",
+      "subtitle": "Step 2/5 · Stone Age",
+      "subtitle_it": "Passo 2/5 · Età della Pietra",
+      "description": [
+        "Place four smelted stone blocks in a 2x2 square to craft four stone bricks.",
+        "Stone bricks turn a timber shelter into sturdy, fireproof walls."
+      ],
+      "description_it": [
+        "Disponi quattro blocchi di pietra fusa in un quadrato 2x2 per ottenere quattro mattoni di pietra.",
+        "I mattoni di pietra trasformano un rifugio di legno in mura resistenti e ignifughe."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a02_signature_material"
+      ],
+      "icon": "minecraft:stone_bricks",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 32x stone bricks",
+          "title_it": "Crea 32 mattoni di pietra",
+          "item": "minecraft:stone_bricks",
+          "count": 32
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:torch",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "key": "a02_step_barrel",
+      "title": "Store your supplies",
+      "title_it": "Conserva le provviste",
+      "subtitle": "Step 3/5 · Stone Age",
+      "subtitle_it": "Passo 3/5 · Età della Pietra",
+      "description": [
+        "Craft two barrels from planks and slabs to organize quarry stone, fuel, and tools.",
+        "Barrels stack cleanly along masonry walls and stay accessible beneath stairs or roofs."
+      ],
+      "description_it": [
+        "Crea due barili con assi e lastre per ordinare pietra, combustibile e utensili.",
+        "I barili si impilano bene lungo le mura e si aprono anche sotto scale o soffitti."
+      ],
+      "category": "Storage",
+      "mandatory": true,
+      "depends_on": [
+        "a02_start"
+      ],
+      "icon": "minecraft:barrel",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x barrel",
+          "title_it": "Crea 2 barili",
+          "item": "minecraft:barrel",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:torch",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "key": "a02_step_composter",
+      "title": "Start a compost heap",
+      "title_it": "Avvia un compostaggio",
+      "subtitle": "Step 4/5 · Stone Age",
+      "subtitle_it": "Passo 4/5 · Età della Pietra",
+      "description": [
+        "Shape seven wooden slabs into a U to build a composter for spare seeds and saplings.",
+        "Fill it with plant trimmings to produce steady bone meal without hunting skeletons."
+      ],
+      "description_it": [
+        "Disponi sette lastre di legno a U per costruire una compostiera per semi e alberelli.",
+        "Riempila con scarti vegetali per produrre farina d'ossa senza dover cacciare scheletri."
+      ],
+      "category": "Farming",
+      "mandatory": true,
+      "depends_on": [
+        "a02_step_barrel"
+      ],
+      "icon": "minecraft:composter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a composter",
+          "title_it": "Crea una compostiera",
+          "item": "minecraft:composter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:torch",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "key": "a02_step_cooking_pot",
+      "title": "Prepare a cutting board",
+      "title_it": "Prepara un tagliere",
+      "subtitle": "Step 5/5 · Stone Age",
+      "subtitle_it": "Passo 5/5 · Età della Pietra",
+      "description": [
+        "Craft a cutting board from four planks and two sticks for Farmer's Delight food prep.",
+        "Pair it with a flint knife (one flint and one stick) to slice meats and salvage leather."
+      ],
+      "description_it": [
+        "Crea un tagliere con quattro assi e due bastoni per le preparazioni di Farmer's Delight.",
+        "Abbinalo a un coltello di selce (una selce e un bastone) per affettare carne e recuperare pelle."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a02_step_furnace"
+      ],
+      "icon": "farmersdelight:cutting_board",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a cutting board",
+          "title_it": "Crea un tagliere",
+          "item": "farmersdelight:cutting_board",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:oak_planks",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 49
+        }
+      ]
+    },
+    {
       "key": "a02_pickaxe",
       "title": "Stone Pickaxe",
       "title_it": "Piccone di Pietra",
       "subtitle": "Tools · Stone Age",
       "subtitle_it": "Utensili · Età della Pietra",
       "description": [
-        "Forge the Stone pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for walled stone settlements and early quarries."
+        "Craft the Stone Pickaxe from three smelted stone and two sticks.",
+        "It mines faster than flint and raises your harvest tier to open upcoming copper veins."
       ],
       "description_it": [
-        "Forgia il Piccone di Pietra per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per insediamenti in pietra e prime cave."
+        "Crea il Piccone di Pietra con tre blocchi di pietra fusa e due bastoni.",
+        "Scava più veloce della selce e alza il grado di raccolta verso le future vene di rame."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -156,8 +397,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone pickaxe",
-          "title_it": "Forgia il Piccone di Pietra",
+          "title": "Craft the Stone Pickaxe",
+          "title_it": "Crea il Piccone di Pietra",
           "item": "oalgocraft:stone_pickaxe"
         }
       ],
@@ -180,12 +421,12 @@
       "subtitle": "Tools · Stone Age",
       "subtitle_it": "Utensili · Età della Pietra",
       "description": [
-        "The Stone axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Stone armor line and storage upgrades."
+        "Craft the Stone Axe from three smelted stone and two sticks.",
+        "Use it to clear timber rapidly and split tough shields or heavy targets."
       ],
       "description_it": [
-        "L'Ascia di Pietra abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura di Pietra e il potenziamento dei depositi."
+        "Crea l'Ascia di Pietra con tre blocchi di pietra fusa e due bastoni.",
+        "Usala per tagliare legname velocemente e infliggere colpi pesanti in mischia."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -196,8 +437,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone axe",
-          "title_it": "Forgia l'Ascia di Pietra",
+          "title": "Craft the Stone Axe",
+          "title_it": "Crea l'Ascia di Pietra",
           "item": "oalgocraft:stone_axe"
         }
       ],
@@ -220,12 +461,12 @@
       "subtitle": "Tools · Stone Age",
       "subtitle_it": "Utensili · Età della Pietra",
       "description": [
-        "Use the Stone shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around walled stone settlements and early quarries."
+        "Craft the Stone Shovel from one smelted stone and two sticks.",
+        "Level dirt, gravel, and sand quickly while laying out settlement foundations."
       ],
       "description_it": [
-        "Usa la Pala di Pietra per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra insediamenti in pietra e prime cave."
+        "Crea la Pala di Pietra con un blocco di pietra fusa e due bastoni.",
+        "Spiana terra, ghiaia e sabbia in fretta mentre tracci le fondamenta dell'insediamento."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -236,8 +477,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone shovel",
-          "title_it": "Forgia la Pala di Pietra",
+          "title": "Craft the Stone Shovel",
+          "title_it": "Crea la Pala di Pietra",
           "item": "oalgocraft:stone_shovel"
         }
       ],
@@ -260,12 +501,12 @@
       "subtitle": "Farming · Stone Age",
       "subtitle_it": "Agricoltura · Età della Pietra",
       "description": [
-        "Till productive farmland and clear leaves with the Stone hoe.",
-        "Steady harvests keep your Stone Age food reserves varied and healthy."
+        "Craft the Stone Hoe from two smelted stone and two sticks.",
+        "Expand irrigated wheat, vegetable, and root plots to feed your growing camp."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa di Pietra.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età della Pietra."
+        "Crea la Zappa di Pietra con due blocchi di pietra fusa e due bastoni.",
+        "Amplia i campi irrigati di grano, verdure e tuberi per rifornire la base."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -276,8 +517,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone hoe",
-          "title_it": "Forgia la Zappa di Pietra",
+          "title": "Craft the Stone Hoe",
+          "title_it": "Crea la Zappa di Pietra",
           "item": "oalgocraft:stone_hoe"
         }
       ],
@@ -300,12 +541,12 @@
       "subtitle": "Combat · Stone Age",
       "subtitle_it": "Combattimento · Età della Pietra",
       "description": [
-        "A sharp Stone blade is essential before facing cavern ambushes and illager scouts.",
-        "Pair it with Stone armor and potions before challenging the Age guardian."
+        "Craft the Stone Sword from two smelted stone and one stick.",
+        "Bring it with full Stone armor when facing archers in dark caves and night plains."
       ],
       "description_it": [
-        "Una lama di Pietra affilata è indispensabile contro imboscate in caverna ed esploratori illager.",
-        "Abbinala all'armatura di Pietra e alle provviste prima del guardiano dell'Età."
+        "Crea la Spada di Pietra con due blocchi di pietra fusa e un bastone.",
+        "Portala con l'armatura completa per affrontare gli arcieri in grotte e pianure notturne."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -316,8 +557,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone sword",
-          "title_it": "Forgia la Spada di Pietra",
+          "title": "Craft the Stone Sword",
+          "title_it": "Crea la Spada di Pietra",
           "item": "oalgocraft:stone_sword"
         }
       ],
@@ -340,12 +581,12 @@
       "subtitle": "Optional Weapon · Stone Age",
       "subtitle_it": "Arma Facoltativa · Età della Pietra",
       "description": [
-        "The Stone spear trades sweeping cuts for safer reach against cavern ambushes and illager scouts.",
-        "Use its extended range to control chokepoints across walled stone settlements and early quarries."
+        "Craft the Stone Spear from one smelted stone and two sticks for extra reach.",
+        "Control narrow cave tunnels safely while backing out of enemy swings."
       ],
       "description_it": [
-        "La Lancia di Pietra offre portata superiore per tenere a distanza imboscate in caverna ed esploratori illager.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra insediamenti in pietra e prime cave."
+        "Crea la Lancia di Pietra con un blocco di pietra fusa e due bastoni per maggiore portata.",
+        "Controlla in sicurezza i tunnel stretti tenendo i nemici fuori dalla tua portata."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -356,8 +597,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone spear",
-          "title_it": "Forgia la Lancia di Pietra",
+          "title": "Craft the Stone Spear",
+          "title_it": "Crea la Lancia di Pietra",
           "item": "oalgocraft:stone_spear"
         }
       ],
@@ -375,12 +616,12 @@
       "subtitle": "Armor 1/4 · Stone Age",
       "subtitle_it": "Armatura 1/4 · Età della Pietra",
       "description": [
-        "Start the Stone armor set by shielding your head against cavern ambushes and illager scouts.",
-        "Completing all four Stone pieces prepares you for the chapter trial."
+        "Shape five smelted stone into the Stone Helmet to start your upgraded set.",
+        "Higher durability and toughness help shrug off arrow shots in caves."
       ],
       "description_it": [
-        "Inizia il set d'armatura di Pietra proteggendo la testa contro imboscate in caverna ed esploratori illager.",
-        "Completare tutti e quattro i pezzi di Pietra prepara alla prova del capitolo."
+        "Modella cinque blocchi di pietra fusa nell'Elmo di Pietra per avviare il nuovo set.",
+        "Maggiore resistenza e durezza aiutano ad assorbire le frecce nelle grotte."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -391,8 +632,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone helmet",
-          "title_it": "Forgia l'Elmo di Pietra",
+          "title": "Craft the Stone Helmet",
+          "title_it": "Crea l'Elmo di Pietra",
           "item": "oalgocraft:stone_helmet"
         }
       ],
@@ -410,12 +651,12 @@
       "subtitle": "Armor 2/4 · Stone Age",
       "subtitle_it": "Armatura 2/4 · Età della Pietra",
       "description": [
-        "The Stone chestplate supplies the core defense of your Stone Age kit.",
-        "Consider enchanting it before pushing deep into walled stone settlements and early quarries."
+        "Shape eight smelted stone into the Stone Chestplate.",
+        "It anchors your Stone Age defense through deeper quarries and night raids."
       ],
       "description_it": [
-        "La Corazza di Pietra fornisce la difesa principale del tuo kit dell'Età della Pietra.",
-        "Valuta di incantarla prima di spingerti a fondo tra insediamenti in pietra e prime cave."
+        "Modella otto blocchi di pietra fusa nella Corazza di Pietra.",
+        "Sostiene la tua difesa nelle cave profonde e durante le notti all'aperto."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -426,8 +667,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone chestplate",
-          "title_it": "Forgia la Corazza di Pietra",
+          "title": "Craft the Stone Chestplate",
+          "title_it": "Crea la Corazza di Pietra",
           "item": "oalgocraft:stone_chestplate"
         }
       ],
@@ -450,12 +691,12 @@
       "subtitle": "Armor 3/4 · Stone Age",
       "subtitle_it": "Armatura 3/4 · Età della Pietra",
       "description": [
-        "Reinforce your stance with Stone leggings before confronting cavern ambushes and illager scouts.",
-        "Only the Stone boots remain to finish the full defensive set."
+        "Shape seven smelted stone into Stone Leggings.",
+        "Only the boots remain to finish the full Stone armor set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali di Pietra prima di affrontare imboscate in caverna ed esploratori illager.",
-        "Mancano solo gli Stivali di Pietra per completare l'intera armatura."
+        "Modella sette blocchi di pietra fusa nei Gambali di Pietra.",
+        "Mancano solo gli stivali per completare l'intera armatura di Pietra."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -466,8 +707,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone leggings",
-          "title_it": "Forgia i Gambali di Pietra",
+          "title": "Craft the Stone Leggings",
+          "title_it": "Crea i Gambali di Pietra",
           "item": "oalgocraft:stone_leggings"
         }
       ],
@@ -485,12 +726,12 @@
       "subtitle": "Armor 4/4 · Stone Age",
       "subtitle_it": "Armatura 4/4 · Età della Pietra",
       "description": [
-        "Complete the Stone armor set to stand firm against cavern ambushes and illager scouts.",
-        "Together with your Stone sword, this unlocks the Stone Age boss encounter."
+        "Shape four smelted stone into Stone Boots to finish the armor set.",
+        "With your Stone Sword ready, you are set to challenge the bone volley trial."
       ],
       "description_it": [
-        "Completa il set d'armatura di Pietra per resistere contro imboscate in caverna ed esploratori illager.",
-        "Insieme alla Spada di Pietra, sblocca lo scontro col guardiano dell'Età della Pietra."
+        "Modella quattro blocchi di pietra fusa negli Stivali di Pietra per completare il set.",
+        "Con la Spada di Pietra pronta puoi affrontare la prova della raffica d'ossa."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -501,8 +742,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Stone boots",
-          "title_it": "Forgia gli Stivali di Pietra",
+          "title": "Craft the Stone Boots",
+          "title_it": "Crea gli Stivali di Pietra",
           "item": "oalgocraft:stone_boots"
         }
       ],
@@ -519,71 +760,30 @@
       ]
     },
     {
-      "key": "a02_research",
-      "title": "Fire smooth stone",
-      "title_it": "Cuoci la pietra liscia",
-      "subtitle": "Research · Stone Age",
-      "subtitle_it": "Ricerca · Età della Pietra",
-      "description": [
-        "Re-smelt regular stone to produce smooth stone for blast furnaces and masonry.",
-        "This unlocks the core Stone Age mod progression line."
-      ],
-      "description_it": [
-        "Rifondi la pietra comune per ottenere pietra liscia per altiforni e muratura.",
-        "Sblocca il percorso principale delle mod dell'Età della Pietra."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a02_signature_material"
-      ],
-      "icon": "minecraft:smooth_stone",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Fire smooth stone",
-          "title_it": "Cuoci la pietra liscia",
-          "item": "minecraft:smooth_stone",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:glass",
-          "count": 12
-        },
-        {
-          "type": "xp",
-          "amount": 65
-        }
-      ]
-    },
-    {
       "key": "a02_farm",
       "title": "Cook beef patties",
       "title_it": "Cuoci hamburger di manzo",
       "subtitle": "Optional Supplies · Stone Age",
       "subtitle_it": "Scorte Facoltative · Età della Pietra",
       "description": [
-        "Slice raw beef on a cutting board with a flint knife, then sear the minced beef on a campfire, furnace, or smoker.",
-        "Balanced meals grant stronger Nourished buffs when facing cavern ambushes and illager scouts."
+        "Slice raw beef on your cutting board with a flint knife to get two minced beef per cut.",
+        "Sear the minced beef on a campfire, furnace, or smoker for compact travel rations."
       ],
       "description_it": [
-        "Taglia il manzo crudo sul tagliere con un coltello di selce, poi cuoci il macinato su falò, fornace o affumicatore.",
-        "Pasti variati potenziano i bonus di Nourished contro imboscate in caverna ed esploratori illager."
+        "Taglia il manzo crudo sul tagliere con un coltello di selce per ottenere due porzioni di carne macinata.",
+        "Cuoci il macinato su falò, fornace o affumicatore per scorte pratiche da viaggio."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
-        "a02_hoe"
+        "a02_step_cooking_pot"
       ],
       "icon": "farmersdelight:beef_patty",
       "tasks": [
         {
           "type": "item",
-          "title": "Cook beef patties",
-          "title_it": "Cuoci hamburger di manzo",
+          "title": "Cook 4x beef patty",
+          "title_it": "Cuoci 4 hamburger di manzo",
           "item": "farmersdelight:beef_patty",
           "count": 4
         }
@@ -601,18 +801,59 @@
       ]
     },
     {
+      "key": "a02_nutrition",
+      "title": "Craft the Nourished guide",
+      "title_it": "Crea la guida Nourished",
+      "subtitle": "Optional Nutrition · Stone Age",
+      "subtitle_it": "Nutrizione Facoltativa · Età della Pietra",
+      "description": [
+        "Combine one book and one wheat to craft the Nourished diet guide.",
+        "Track all five food groups to earn steady nutrition bonuses as your pantry grows."
+      ],
+      "description_it": [
+        "Combina un libro e una spiga di grano per creare la guida alimentare Nourished.",
+        "Tieni equilibrati i cinque gruppi alimentari per ottenere bonus costanti man mano che ampli la dispensa."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a02_farm"
+      ],
+      "icon": "nourished:nourished_book",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft the Nourished guide book",
+          "title_it": "Crea il libro guida Nourished",
+          "item": "nourished:nourished_book"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 65
+        }
+      ],
+      "shape": "circle"
+    },
+    {
       "key": "a02_storage",
       "title": "Expand village chests",
       "title_it": "Espandi i bauli del villaggio",
       "subtitle": "Optional Logistics · Stone Age",
       "subtitle_it": "Logistica Facoltativa · Età della Pietra",
       "description": [
-        "Upgrade your workshop logistics with Stone Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across walled stone settlements and early quarries."
+        "Craft four wooden chests and pair them side by side for double storage capacity.",
+        "Label separate rows for stone, crops, and sealed future-Age drops saved for later."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età della Pietra.",
-        "Un archivio ordinato mantiene fluide le risorse tra insediamenti in pietra e prime cave."
+        "Crea quattro bauli di legno e affiancali a coppie per raddoppiarne la capienza.",
+        "Dedica file separate a pietra, raccolti e oggetti di Età future messi da parte."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -623,8 +864,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Expand village chests",
-          "title_it": "Espandi i bauli del villaggio",
+          "title": "Craft 4x chest",
+          "title_it": "Crea 4 bauli",
           "item": "minecraft:chest",
           "count": 4
         }
@@ -645,27 +886,27 @@
       "key": "a02_automation",
       "title": "Build a fast smoker",
       "title_it": "Costruisci un affumicatore",
-      "subtitle": "Optional Automation · Stone Age",
-      "subtitle_it": "Automazione Facoltativa · Età della Pietra",
+      "subtitle": "Optional Kitchen · Stone Age",
+      "subtitle_it": "Cucina Facoltativa · Età della Pietra",
       "description": [
-        "Set up repeatable Stone Age production to cut manual grinding.",
-        "Automating hardened stone workflows pays off across walled stone settlements and early quarries."
+        "Surround a furnace with four logs to craft a smoker.",
+        "It cooks meats, fish, and potatoes twice as fast so your regular furnace stays free for stone."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età della Pietra per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati alla pietra temprata ripaga subito tra insediamenti in pietra e prime cave."
+        "Circonda una fornace con quattro tronchi per costruire un affumicatore.",
+        "Cuoce carne, pesce e patate al doppio della velocità lasciando libera la fornace per la pietra."
       ],
-      "category": "Automation",
+      "category": "Crafting",
       "mandatory": false,
       "depends_on": [
-        "a02_research"
+        "a02_step_furnace"
       ],
       "icon": "minecraft:smoker",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a fast smoker",
-          "title_it": "Costruisci un affumicatore",
+          "title": "Craft a smoker",
+          "title_it": "Crea un affumicatore",
           "item": "minecraft:smoker",
           "count": 1
         }
@@ -684,23 +925,22 @@
     },
     {
       "key": "a02_frontier",
-      "title": "Draft maps at a cartography table",
-      "title_it": "Traccia mappe al tavolo da cartografia",
-      "subtitle": "Exploration · Stone Age",
-      "subtitle_it": "Esplorazione · Età della Pietra",
+      "title": "Build a cartography table",
+      "title_it": "Costruisci un tavolo da cartografia",
+      "subtitle": "Optional Exploration · Stone Age",
+      "subtitle_it": "Esplorazione Facoltativa · Età della Pietra",
       "description": [
-        "Clone, expand, and lock terrain maps before venturing deep into Stone Age caves.",
-        "Pair mapped routes with torches and campfires around your expanding settlement."
+        "Craft a cartography table from two paper and four planks.",
+        "Use it to expand, clone, and lock terrain maps as your stone settlement grows."
       ],
       "description_it": [
-        "Copia, amplia e blocca le mappe del terreno prima di scendere nelle grotte.",
-        "Abbina le rotte tracciate a torce e falò attorno al tuo insediamento."
+        "Crea un tavolo da cartografia con due fogli di carta e quattro assi.",
+        "Usalo per ampliare, copiare e bloccare le mappe del terreno attorno al tuo insediamento."
       ],
       "category": "Exploration",
       "mandatory": false,
       "depends_on": [
-        "a02_sword",
-        "a02_research"
+        "a02_step_furnace"
       ],
       "icon": "minecraft:cartography_table",
       "tasks": [
@@ -726,261 +966,20 @@
       "shape": "diamond"
     },
     {
-      "key": "a02_step_furnace",
-      "title": "Light a furnace",
-      "title_it": "Accendi una fornace",
-      "subtitle": "Step 1/5 · Stone Age",
-      "subtitle_it": "Passo 1/5 · Età della Pietra",
-      "description": [
-        "Smelt cobblestone into smooth stone, glass, and early charcoal reserves.",
-        "Pair your furnace with a smoker once meat and stews become staples."
-      ],
-      "description_it": [
-        "Fondi il pietrisco in pietra liscia, vetro e scorte di carbonella.",
-        "Affiancale un affumicatore quando carne e stufati diventano quotidiani."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a02_research"
-      ],
-      "icon": "minecraft:furnace",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Light a furnace",
-          "title_it": "Accendi una fornace",
-          "item": "minecraft:furnace",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 46
-        }
-      ]
-    },
-    {
-      "key": "a02_step_bricks",
-      "title": "Lay stone foundations",
-      "title_it": "Posa fondamenta di pietra",
-      "subtitle": "Step 2/5 · Stone Age",
-      "subtitle_it": "Passo 2/5 · Età della Pietra",
-      "description": [
-        "Cut stone bricks turn a fragile timber camp into a fireproof settlement.",
-        "Use a stonecutter to shape walls, stairs, and slabs with zero waste."
-      ],
-      "description_it": [
-        "I mattoni di pietra trasformano il campo di legno in un insediamento sicuro.",
-        "Usa il tagliapietre per ricavare mura, scale e lastre senza sprechi."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a02_step_furnace"
-      ],
-      "icon": "minecraft:stone_bricks",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Lay stone foundations",
-          "title_it": "Posa fondamenta di pietra",
-          "item": "minecraft:stone_bricks",
-          "count": 32
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:torch",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 46
-        }
-      ]
-    },
-    {
-      "key": "a02_step_barrel",
-      "title": "Store your supplies",
-      "title_it": "Conserva le provviste",
-      "subtitle": "Step 3/5 · Stone Age",
-      "subtitle_it": "Passo 3/5 · Età della Pietra",
-      "description": [
-        "Barrels stack neatly under roofs and open even with solid blocks above them.",
-        "Separate ores, timber, and rations early so workshops stay tidy."
-      ],
-      "description_it": [
-        "I barili si impilano sotto i tetti e si aprono anche con blocchi sopra.",
-        "Separa subito minerali, legname e razioni per tenere ordinata l'officina."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a02_step_bricks"
-      ],
-      "icon": "minecraft:barrel",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Store your supplies",
-          "title_it": "Conserva le provviste",
-          "item": "minecraft:barrel",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:torch",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 46
-        }
-      ]
-    },
-    {
-      "key": "a02_step_composter",
-      "title": "Start a compost heap",
-      "title_it": "Avvia un compostaggio",
-      "subtitle": "Step 4/5 · Stone Age",
-      "subtitle_it": "Passo 4/5 · Età della Pietra",
-      "description": [
-        "Turn spare seeds, saplings, and crop trimmings into steady bone meal.",
-        "Composting keeps Stone Age farms productive without hunting skeletons."
-      ],
-      "description_it": [
-        "Trasforma semi, alberelli e scarti agricoli in farina d'ossa costante.",
-        "Il compost mantiene produttivi i campi senza dover cacciare scheletri."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a02_step_barrel"
-      ],
-      "icon": "minecraft:composter",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Start a compost heap",
-          "title_it": "Avvia un compostaggio",
-          "item": "minecraft:composter",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:torch",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 46
-        }
-      ]
-    },
-    {
-      "key": "a02_step_cooking_pot",
-      "title": "Prepare a cutting board",
-      "title_it": "Prepara un tagliere",
-      "subtitle": "Step 5/5 · Stone Age",
-      "subtitle_it": "Passo 5/5 · Età della Pietra",
-      "description": [
-        "Place a Farmer's Delight cutting board to slice meats, vegetables, and hides cleanly.",
-        "Chopping ingredients on the board improves meal prep and unlocks early recipes."
-      ],
-      "description_it": [
-        "Posiziona un tagliere di Farmer's Delight per affettare carne, verdure e pelli.",
-        "Preparare gli ingredienti sul tagliere migliora le provviste e sblocca ricette base."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a02_step_composter"
-      ],
-      "icon": "farmersdelight:cutting_board",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Prepare a cutting board",
-          "title_it": "Prepara un tagliere",
-          "item": "farmersdelight:cutting_board",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:oak_planks",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 49
-        }
-      ]
-    },
-    {
-      "key": "a02_nutrition",
-      "title": "Read the Nourished diet guide",
-      "title_it": "Apri la guida alimentare Nourished",
-      "subtitle": "Optional Milestone · Stone Age",
-      "subtitle_it": "Tappa Facoltativa · Età della Pietra",
-      "description": [
-        "Balance all five food groups to unlock steady nutrition bonuses.",
-        "Optional highlight showcasing a signature mechanic of the Stone Age."
-      ],
-      "description_it": [
-        "Equilibra tutti e cinque i gruppi alimentari per ottenere bonus costanti.",
-        "Tappa facoltativa che introduce una meccanica chiave dell'Età della Pietra."
-      ],
-      "category": "Farming",
-      "mandatory": false,
-      "depends_on": [
-        "a02_farm"
-      ],
-      "icon": "nourished:nourished_book",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Read the five-group diet guide",
-          "title_it": "Leggi la guida alle cinque categorie alimentari",
-          "item": "nourished:nourished_book"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:emerald",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 65
-        }
-      ],
-      "shape": "circle"
-    },
-    {
       "key": "a02_age_boss",
-      "title": "Defeat an Evoker",
-      "title_it": "Sconfiggi un Evocatore",
-      "subtitle": "Age Boss · Stone Age",
-      "subtitle_it": "Boss dell'Età · Età della Pietra",
+      "title": "Break the Bone Volley",
+      "title_it": "Spezza la Raffica d'Ossa",
+      "subtitle": "Combat Trial · Stone Age",
+      "subtitle_it": "Prova di Combattimento · Età della Pietra",
       "description": [
-        "The Stone Age concludes with a trial of strength against an Evoker.",
-        "Bring your full armor set, weapon, and healing supplies.",
-        "Evokers join raids from wave five on Normal or Hard, and guard woodland mansions and illager forts."
+        "Defeat five skeletons across night plains or dark caves using your Stone Sword and armor.",
+        "Strafe sideways and hug rock corners to close the gap between arrows.",
+        "Their dropped bones supply bone meal and arrows for future expeditions."
       ],
       "description_it": [
-        "L'Età della Pietra si chiude con una prova di forza contro un Evocatore.",
-        "Porta armatura completa, arma e scorte di cura.",
-        "Gli Evocatori arrivano nei raid dalla quinta ondata (Normale/Difficile) e presidiano magioni e forti illager."
+        "Sconfiggi cinque scheletri in pianure notturne o grotte buie con Spada e armatura di Pietra.",
+        "Muoviti di lato e sfrutta gli angoli di roccia per accorciare le distanze tra una freccia e l'altra.",
+        "Le ossa raccolte ti forniranno farina d'ossa e frecce per le spedizioni future."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -988,14 +987,14 @@
         "a02_sword",
         "a02_boots"
       ],
-      "icon": "minecraft:totem_of_undying",
+      "icon": "minecraft:arrow",
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat an Evoker",
-          "title_it": "Sconfiggi un Evocatore",
-          "entity": "minecraft:evoker",
-          "count": 1
+          "title": "Defeat 5 skeletons",
+          "title_it": "Sconfiggi 5 scheletri",
+          "entity": "minecraft:skeleton",
+          "count": 5
         }
       ],
       "rewards": [
@@ -1018,19 +1017,25 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Stone Relic from four smelted stone surrounding one flint.",
+        "Show the relic (kept, not consumed) to unlock the Copper Age and earn 2 class points."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la Reliquia di Pietra con quattro blocchi di pietra fusa attorno a una selce.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età del Rame e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a02_start",
         "a02_field_kit",
+        "a02_step_furnace",
         "a02_signature_material",
+        "a02_research",
+        "a02_step_bricks",
+        "a02_step_barrel",
+        "a02_step_composter",
+        "a02_step_cooking_pot",
         "a02_pickaxe",
         "a02_axe",
         "a02_shovel",
@@ -1040,12 +1045,6 @@
         "a02_chestplate",
         "a02_leggings",
         "a02_boots",
-        "a02_research",
-        "a02_step_furnace",
-        "a02_step_bricks",
-        "a02_step_barrel",
-        "a02_step_composter",
-        "a02_step_cooking_pot",
         "a02_age_boss"
       ],
       "icon": "oalgocraft:relic_stone",
@@ -1053,7 +1052,7 @@
         {
           "type": "item",
           "title": "Present the Stone Age relic",
-          "title_it": "Consegna la reliquia dell'Età della Pietra",
+          "title_it": "Mostra la reliquia dell'Età della Pietra",
           "item": "oalgocraft:relic_stone",
           "count": 1
         }

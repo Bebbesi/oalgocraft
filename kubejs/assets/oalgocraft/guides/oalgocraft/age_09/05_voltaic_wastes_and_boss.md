@@ -15,7 +15,7 @@ item_ids:
 
 ## Optional Frontier — Enter The Voltaic Wastes
 
-Craft the **<ItemLink id="oalgocraft:attunement_age09" />** sigil (4 Voltaic Alloy ingots around 1 redstone dust) to link your portal to **The Voltaic Wastes**, a custom storm-swept mining realm (**Y -64 to 319**, beds work, dynamic day/night).
+After completing **Voltaic Alloy Sword** and **Alloy energetic metal**, craft the **<ItemLink id="oalgocraft:attunement_age09" />** sigil (4 Voltaic Alloy ingots around 1 redstone dust) to open your portal to **The Voltaic Wastes**, a storm-swept mining realm (**Y -64 to 319**, beds work, dynamic day/night).
 
 <RecipeFor id="oalgocraft:attunement_age09" fallbackText="Craft Age 9 Attunement with 4 Voltaic Alloy ingots around 1 redstone dust." />
 
@@ -31,12 +31,12 @@ Reward for visiting (**Enter The Voltaic Wastes**): **8x <ItemLink id="minecraft
 
 ## Mandatory Boss — Defeat the Forgotten Guardian
 
-To finish the Electrical Age combat trial, you need your <ItemLink id="oalgocraft:voltaic_sword" /> and full Voltaic Alloy armor (including **Voltaic Alloy Boots**), then **defeat the Forgotten Guardian** inside the **Undergarden's Catacombs**.
+To finish the Electrical Age combat trial, craft your <ItemLink id="oalgocraft:voltaic_sword" /> and full Voltaic Alloy armor (including **Voltaic Alloy Boots**), then **defeat the Forgotten Guardian** inside the **Undergarden's Catacombs**.
 
 <Row gap="8" alignItems="center">
   <ItemImage id="undergarden:forgotten_nugget" scale="2.0" />
   <Column>
-    **Finding the Catacombs:** Re-enter the **Undergarden** (unlocked at Age 6 with <ItemLink id="undergarden:catalyst" /> on a stone brick portal frame) and use an Explorer's Compass or underground scouting to locate a **Catacombs** structure.
+    **Finding the Catacombs:** Re-enter the **Undergarden** (unlocked at Age 6 with <ItemLink id="undergarden:catalyst" /> on a stone brick portal frame) and use an Explorer's Compass (unlocked since Age 3) inside it to locate a **Catacombs** structure.
   </Column>
 </Row>
 

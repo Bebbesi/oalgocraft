@@ -14,13 +14,19 @@ item_ids:
 
 # 1. Flame Eyes & Abyssal Metal
 
-Confirm chapter entry (**Enter the Age of Oblivion**) and craft your first Cataclysm tracking Eye before building Abyssal metallurgy.
+Confirm chapter entry (**Enter the Age of Oblivion**). Three mandatory lines open immediately from the start: **Forge Abyssal Ingots**, **Craft a Flame Eye**, and **Weave Dark Fabric** (Step 1/5, covered in Chapter 5).
 
-## Field Kit: Flame Eye — **Attune a flame eye**
+## Signature Material: Abyssal Ingot — **Forge Abyssal Ingots**
 
-Craft and carry a <ItemLink id="cataclysm:flame_eye" /> (uses Blaze Powder, Netherite Scrap, and an Eye of Ender). Right-click it inside **The Nether** to float toward Cataclysm's **Burning Arena**, where Ignis waits.
+Forge **4×** <ItemLink id="oalgocraft:abyssal_ingot" /> (rewards **4×** <ItemLink id="goety:shadow_essence" /> and **255 XP**). Each ingot fuses **4× Netherite Scrap**, **4× Soul Sand**, and **1× Wither Skeleton Skull** — stockpile skulls before crafting your full tools, armor, Attunement Sigil, and Oblivion Relic.
 
-<RecipeFor id="cataclysm:flame_eye" fallbackText="Check JEI for Flame Eye." />
+<RecipeFor id="oalgocraft:abyssal_ingot" fallbackText="4 Netherite Scrap, 4 Soul Sand, and 1 Wither Skeleton Skull." />
+
+## Boss Locator: Flame Eye — **Craft a Flame Eye**
+
+Combine **3× Blaze Powder**, **2× Netherite Scrap**, **3× Soul Sand**, and an **Eye of Ender** to craft a <ItemLink id="cataclysm:flame_eye" /> (rewards **8×** <ItemLink id="goety:ectoplasm" /> and **170 XP**). Throw it inside **The Nether** to trace the path to **Ignis** inside Cataclysm's **Burning Arena**.
+
+<RecipeFor id="cataclysm:flame_eye" fallbackText="3 Blaze Powder, 2 Netherite Scrap, 3 Soul Sand, and 1 Eye of Ender." />
 
 ## Cataclysm Tracking Eyes Overview
 
@@ -37,13 +43,7 @@ Every major Cataclysm dungeon has its own Eye — keep them organized in a boss 
   <ItemIcon id="cataclysm:monstrous_eye" />
 </ItemGrid>
 
-- <ItemLink id="cataclysm:cursed_eye" /> -> Frosted Prison (**Maledictus**, source of Cursium).
-- <ItemLink id="cataclysm:mech_eye" /> -> Ancient Factory (**The Harbinger**, source of Witherite).
 - <ItemLink id="cataclysm:desert_eye" /> -> Cursed Pyramid (**Ancient Remnant** & Ancient Metal).
-- <ItemLink id="cataclysm:void_eye" /> -> Ruined Citadel in the End (**Ender Guardian**, drops Void Core).
-
-## Signature Material: Abyssal Ingot — **Secure abyssal alloy**
-
-Forge **4×** <ItemLink id="oalgocraft:abyssal_ingot" /> (rewards **4×** <ItemLink id="goety:shadow_essence" />). Each ingot fuses **Netherite Scrap**, **Soul Sand**, and a **Wither Skeleton Skull** — farm Wither Skeletons (or Mystical Agriculture seeds) before gearing up the whole set!
-
-<RecipeFor id="oalgocraft:abyssal_ingot" fallbackText="Netherite scrap, soul sand, and wither skeleton skull." />
+- <ItemLink id="cataclysm:mech_eye" /> -> Ancient Factory (**The Harbinger**, source of Witherite).
+- <ItemLink id="cataclysm:cursed_eye" /> -> Frosted Prison (**Maledictus**, source of Cursium).
+- <ItemLink id="cataclysm:void_eye" /> -> Ruined Citadel in the End (**Ender Golem** drops Void Core; **Ender Guardian** is the citadel boss and drops Gauntlet of Guard).

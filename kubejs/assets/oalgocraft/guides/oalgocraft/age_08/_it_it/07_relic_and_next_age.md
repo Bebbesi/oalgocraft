@@ -26,10 +26,10 @@ Disponi **4** <ItemLink id="oalgocraft:industrial_steel_ingot" /> a croce attorn
 
 Prima che **Completa l'Età Industriale** si sblocchi, verifica che siano tutte completate:
 
-- **Entra nell'Età Industriale**, **Cola lega di andesite**, **Ottieni l'acciaio industriale**, **Costruisci una pressa meccanica**
+- **Entra nell'Età Industriale**, **Cola lega di andesite**, **Forgia l'acciaio industriale**
+- Passi Cinetici e Ottone: **Taglia ingranaggi**, **Sfrutta una ruota idraulica**, **Costruisci una pressa meccanica**, **Forgia una chiave inglese**, **Cattura un bruciatore blaze**, **Cola lingotti d'ottone**
 - Utensili: **Piccone d'Acciaio Industriale**, **Ascia d'Acciaio Industriale**, **Pala d'Acciaio Industriale**, **Zappa d'Acciaio Industriale**
 - Armi e Armatura: **Spada d'Acciaio Industriale**, **Elmo d'Acciaio Industriale**, **Corazza d'Acciaio Industriale**, **Gambali d'Acciaio Industriale**, **Stivali d'Acciaio Industriale**
-- Passi Industriali: **Taglia ingranaggi**, **Sfrutta una ruota idraulica**, **Forgia una chiave inglese**, **Cattura un bruciatore blaze**, **Crea l'ottone**
 - Boss dell'Età: **Sconfiggi il Ferrous Wroughtnaut**
 
 ## Ricompense allo Sblocco dell'Età 9

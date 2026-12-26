@@ -12,9 +12,9 @@ Il ferro battuto segna il passaggio dall'artigianato del bronzo alle miniere pro
 
 ## Obiettivi dell'Età
 
-- Forgiare riserve di <ItemLink id="oalgocraft:wrought_iron_ingot" /> e completare l'**intero set di utensili e armatura in Ferro Battuto**.
-- Allestire una fucina con <ItemLink id="minecraft:anvil" />, <ItemLink id="minecraft:bucket" /> per acqua e lava, <ItemLink id="minecraft:shield" /> e <ItemLink id="minecraft:blast_furnace" />.
-- Costruire la prima fonderia di **Tinkers' Construct** e migliorare logistica, fornaci e zaini.
+- Fondere **8** <ItemLink id="minecraft:iron_ingot" /> e forgiare riserve di <ItemLink id="oalgocraft:wrought_iron_ingot" /> per l'**intero set di utensili e armatura in Ferro Battuto**.
+- Allestire una fucina con un <ItemLink id="minecraft:blast_furnace" />, blocchi di ferro, un'<ItemLink id="minecraft:anvil" />, <ItemLink id="minecraft:bucket" /> per acqua e lava e uno <ItemLink id="minecraft:shield" />.
+- Costruire la prima fonderia di **Tinkers' Construct** e migliorare logistica, fornaci, zaini e bussole.
 - Entrare nell'**Aether** (e facoltativamente nella **Foresta del Crepuscolo** e nel **Regno dell'Avventura**).
 - Sconfiggere il **Frostmaw** (e opzionalmente lo **Slider dell'Aether** nel Dungeon di Bronzo).
 - Presentare la <ItemLink id="oalgocraft:relic_iron" /> al sigillo del capitolo per sbloccare l'**Età 6 — Età Medievale**.
@@ -37,6 +37,12 @@ Il ferro battuto segna il passaggio dall'artigianato del bronzo alle miniere pro
 - **Tinkers' Construct** — utensili modulari, banchi per componenti e fonderie per metalli fusi.
 - **Alex's Caves** — biomi sotterranei unici esplorabili con le Cave Tablets e la Spelunkery Table.
 - **Iron Furnaces, Sophisticated Backpacks, Easy Villagers, Artifacts, Garnished** — fornaci veloci, zaini capienti, scambi compatti e reliquie rare.
-- **Explorer's Compass & Nature's Compass** — localizzano strutture (fino all'Età 5) e biomi.
+- **Explorer's Compass & Nature's Compass** — già sbloccate in precedenza, e ora facili da creare usando una Bussola di ferro per localizzare biomi e strutture fino all'Età 5 (come la tana del Frostmaw).
+
+> **Consiglio Deposito:** Puoi raccogliere e conservare in sicurezza nell'inventario, nei bauli o negli zaini il bottino delle Età future (come uranio o ametista): i loro nomi reali e i tooltip dell'Età restano visibili, mentre creazione, equipaggiamento e uso si sbloccano quando raggiungi l'Età richiesta.
+
+## Recuperare questo Libro
+
+Combina una <ItemLink id="oalgocraft:age_guide" /> con un <ItemLink id="oalgocraft:wrought_iron_ingot" /> in qualsiasi griglia di creazione per sostituire una copia smarrita.
 
 <SubPages icons={true} />

@@ -40,7 +40,7 @@
      "ns": "goety",
      "item": "goety:chorus_planks",
      "title": "Craft: Chorus Planks (Goety)",
-     "title_it": "Crea: Chorus Assi (Goety)",
+     "title_it": "Crea: Assi di Chorus (Goety)",
      "description": [
       "Make Chorus Planks (crafting).",
       "From: Chorus Log"
@@ -2038,7 +2038,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_minecraft_end_stone"
+      "cx_a15_w_goety_0_entry"
      ],
      "icon": "goety:end_stone_tiles"
     },
@@ -2433,7 +2433,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_minecraft_end_stone"
+      "cx_a15_w_goety_0_entry"
      ],
      "icon": "goety:smooth_end_stone"
     },
@@ -4310,17 +4310,15 @@
      "title": "Craft: Black Steel Ingot",
      "title_it": "Crea: Lingotto di Acciaio Nero",
      "description": [
-      "Make Black Steel Ingot (crafting).",
-      "From: Black Steel Block"
+      "Obtain Black Steel Ingot from Cataclysm structures and foes.",
+      "Can also be unpacked from a Black Steel Block or crafted from 9 Black Steel Nuggets."
      ],
      "description_it": [
-      "Crea Lingotto di Acciaio Nero (fabbricazione).",
-      "Ingredienti: Blocco di acciaio scuro"
+      "Ottieni il Lingotto di Acciaio Nero dalle strutture e dai nemici di Cataclysm.",
+      "Si ottiene anche scomponendo un Blocco di Acciaio Nero o combinando 9 Pepite di Acciaio Nero."
      ],
      "depth": 1,
-     "ingredients": [
-      "cataclysm:black_steel_nugget"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -4463,17 +4461,15 @@
      "title": "Craft: Cursium Ingot",
      "title_it": "Crea: Lingotto di Cursium",
      "description": [
-      "Make Cursium Ingot (crafting).",
-      "From: Block of Cursium"
+      "Obtain Cursium Ingot by defeating Maledictus in the Frosted Prison.",
+      "Locate the Frosted Prison using the Eye of Curse."
      ],
      "description_it": [
-      "Crea Lingotto di Cursium (fabbricazione).",
-      "Ingredienti: Blocco di Cursium"
+      "Ottieni il Lingotto di Cursium sconfiggendo Maledictus nella Prigione Ghiacciata.",
+      "Localizza la Prigione Ghiacciata con l'Occhio della Maledizione."
      ],
      "depth": 1,
-     "ingredients": [
-      "cataclysm:cursium_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -4501,17 +4497,15 @@
      "title": "Craft: Ignitium Ingot",
      "title_it": "Crea: Lingotto di Ignitium",
      "description": [
-      "Make Ignitium Ingot (crafting).",
-      "From: Block of Ignitium"
+      "Obtain Ignitium Ingot by defeating Ignis in the Burning Arena.",
+      "Locate the Nether Burning Arena using the Flame Eye."
      ],
      "description_it": [
-      "Crea Lingotto di Ignitium (fabbricazione).",
-      "Ingredienti: Blocco di Ignitium"
+      "Ottieni il Lingotto di Ignitium sconfiggendo Ignis nell'Arena Ardente.",
+      "Localizza l'Arena Ardente nel Nether con l'Occhio della Fiamma."
      ],
      "depth": 1,
-     "ingredients": [
-      "cataclysm:ignitium_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -4539,17 +4533,15 @@
      "title": "Craft: Witherite Ingot",
      "title_it": "Crea: Lingotto di Witherite",
      "description": [
-      "Make Witherite Ingot (crafting).",
-      "From: Block of Witherite"
+      "Obtain Witherite Ingot by defeating The Harbinger in the Ancient Factory.",
+      "Locate the Ancient Factory using the Mech Eye."
      ],
      "description_it": [
-      "Crea Lingotto di Witherite (fabbricazione).",
-      "Ingredienti: Blocco di Witherite"
+      "Ottieni il Lingotto di Witherite sconfiggendo The Harbinger nella Fabbrica Antica.",
+      "Localizza la Fabbrica Antica con l'Occhio Meccanico."
      ],
      "depth": 1,
-     "ingredients": [
-      "cataclysm:witherite_block"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -5384,7 +5376,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_minecraft_chorus_fruit"
+      "cx_a15_w_cataclysm_0_entry"
      ],
      "icon": "cataclysm:chorus_stem"
     },
@@ -5697,7 +5689,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_minecraft_purpur_block"
+      "cx_a15_w_cataclysm_0_entry"
      ],
      "icon": "cataclysm:purpur_tiles"
     },
@@ -6741,7 +6733,7 @@
      "ns": "goety",
      "item": "goety:magic_emerald",
      "title": "Gather: Awakened Emerald",
-     "title_it": "Raccogli: Awakened Smeraldo",
+     "title_it": "Raccogli: Smeraldo Risvegliato",
      "description": [
       "Collect 4 Awakened Emerald.",
       "Raw materials feed every recipe of this Age."
@@ -6849,14 +6841,14 @@
      "entity": "cataclysm:ancient_remnant",
      "boss": true,
      "title": "Defeat Ancient Remnant",
-     "title_it": "Sconfiggi Antico Rimasuglio",
+     "title_it": "Sconfiggi l'Antico Resto",
      "description": [
-      "Defeat Ancient Remnant.",
-      "Prepare armor and food before you go."
+      "Defeat the Ancient Remnant.",
+      "Awaken inside the Cursed Pyramid (locate with Desert Eye) using the Necklace of the Desert."
      ],
      "description_it": [
-      "Sconfiggi Antico Rimasuglio.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi l'Antico Resto.",
+      "Risveglialo nella Piramide Maledetta (trovabile con l'Occhio del Deserto) usando la Collana del Deserto."
      ],
      "depth": 0,
      "ingredients": [],
@@ -7404,14 +7396,14 @@
      "entity": "cataclysm:ender_guardian",
      "boss": true,
      "title": "Defeat Ender Guardian",
-     "title_it": "Sconfiggi Guardiano di Ender",
+     "title_it": "Sconfiggi il Guardiano dell'End",
      "description": [
-      "Defeat Ender Guardian.",
-      "Prepare armor and food before you go."
+      "Defeat the Ender Guardian.",
+      "Found in the End Ruined Citadel (locate with Void Eye), or summoned via the Singularity Catalyst in Age 16."
      ],
      "description_it": [
-      "Sconfiggi Guardiano di Ender.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Guardiano dell'End.",
+      "Si trova nella Cittadella in Rovina nell'End (Occhio del Vuoto), oppure evocato col Catalizzatore della Singolarità nell'Età 16."
      ],
      "depth": 0,
      "ingredients": [],
@@ -7518,11 +7510,11 @@
      "title_it": "Sconfiggi Ignis",
      "description": [
       "Defeat Ignis.",
-      "Prepare armor and food before you go."
+      "Summon inside the Nether Burning Arena (locate with Flame Eye). Drops Ignitium Ingots."
      ],
      "description_it": [
       "Sconfiggi Ignis.",
-      "Prepara armatura e cibo prima di partire."
+      "Evocalo nell'Arena Ardente del Nether (trovabile con l'Occhio della Fiamma). Rilascia Lingotti di Ignitium."
      ],
      "depth": 0,
      "ingredients": [],
@@ -7740,11 +7732,11 @@
      "title_it": "Sconfiggi Maledictus",
      "description": [
       "Defeat Maledictus.",
-      "Prepare armor and food before you go."
+      "Challenge inside the Frosted Prison (locate with Eye of Curse). Drops Cursium Ingots."
      ],
      "description_it": [
       "Sconfiggi Maledictus.",
-      "Prepara armatura e cibo prima di partire."
+      "Sfidalo nella Prigione Ghiacciata (trovabile con l'Occhio della Maledizione). Rilascia Lingotti di Cursium."
      ],
      "depth": 0,
      "ingredients": [],
@@ -7774,14 +7766,14 @@
      "entity": "cataclysm:netherite_monstrosity",
      "boss": true,
      "title": "Defeat Netherite Monstrosity",
-     "title_it": "Sconfiggi Mostro di Netherite",
+     "title_it": "Sconfiggi la Mostruosità di Netherite",
      "description": [
-      "Defeat Netherite Monstrosity.",
-      "Prepare armor and food before you go."
+      "Defeat the Netherite Monstrosity.",
+      "Found in the Nether Soul Blacksmith (locate with Monstrous Eye)."
      ],
      "description_it": [
-      "Sconfiggi Mostro di Netherite.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi la Mostruosità di Netherite.",
+      "Si trova nella Fucina delle Anime nel Nether (trovabile con l'Occhio Mostruoso)."
      ],
      "depth": 0,
      "ingredients": [],
@@ -7851,11 +7843,11 @@
      "title_it": "Sconfiggi Scylla",
      "description": [
       "Defeat Scylla.",
-      "Prepare armor and food before you go."
+      "Found in the ocean Acropolis (locate with Storm Eye). Bring shock resistance and ranged options."
      ],
      "description_it": [
       "Sconfiggi Scylla.",
-      "Prepara armatura e cibo prima di partire."
+      "Si trova nell'Acropoli oceanica (trovabile con l'Occhio della Tempesta). Porta difese contro i fulmini."
      ],
      "depth": 0,
      "ingredients": [],
@@ -7925,11 +7917,11 @@
      "title_it": "Sconfiggi L'Araldo",
      "description": [
       "Defeat The Harbinger.",
-      "Prepare armor and food before you go."
+      "Awaken with a Nether Star inside the Ancient Factory (locate with Mech Eye). Drops Witherite Ingots."
      ],
      "description_it": [
-      "Sconfiggi L'Araldo.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi The Harbinger.",
+      "Risveglialo con una Stella del Nether nella Fabbrica Antica (trovabile con l'Occhio Meccanico). Rilascia Lingotti di Witherite."
      ],
      "depth": 0,
      "ingredients": [],
@@ -7959,14 +7951,14 @@
      "entity": "cataclysm:the_leviathan",
      "boss": true,
      "title": "Defeat The Leviathan",
-     "title_it": "Sconfiggi Il Leviatano",
+     "title_it": "Sconfiggi il Leviatano",
      "description": [
       "Defeat The Leviathan.",
-      "Prepare armor and food before you go."
+      "Summon inside the Sunken City (locate with Abyss Eye) using the Abyssal Sacrifice."
      ],
      "description_it": [
-      "Sconfiggi Il Leviatano.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Leviatano.",
+      "Evocalo nella Città Sommersa (trovabile con l'Occhio dell'Abisso) usando il Sacrificio Abissale."
      ],
      "depth": 0,
      "ingredients": [],
@@ -8138,50 +8130,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_cataclysm_spellbooks_phantom_ancient_remnant",
-     "age": 15,
-     "ns": "cataclysm_spellbooks",
-     "entity": "cataclysm_spellbooks:phantom_ancient_remnant",
-     "boss": false,
-     "title": "Hunt: Phantom Remnant",
-     "title_it": "Caccia: Fantasma Remnant",
-     "description": [
-      "Defeat 5 Phantom Remnant.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Phantom Remnant.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "cataclysm_spellbooks:phantom_ancient_remnant",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_goety_apostle",
      "age": 15,
      "ns": "goety",
      "entity": "goety:apostle",
      "boss": true,
      "title": "Defeat Apostle",
-     "title_it": "Sconfiggi Apostle",
+     "title_it": "Sconfiggi l'Apostolo",
      "description": [
       "Defeat Apostle.",
       "Prepare armor and food before you go."
@@ -8220,12 +8175,12 @@
      "title": "Hunt: Ravager (Goety)",
      "title_it": "Caccia: Ravager (Goety)",
      "description": [
-      "Defeat 5 Ravager.",
-      "Hostile creatures guard the best resources."
+      "Defeat 2 Armored Ravagers.",
+      "Heavy raiders patrolling Goety raids and dark structures."
      ],
      "description_it": [
-      "Sconfiggi 5 Ravager.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi 2 Ravager Corazzati.",
+      "Pesanti predoni dei raid e delle strutture oscure di Goety."
      ],
      "depth": 0,
      "ingredients": [],
@@ -8233,7 +8188,7 @@
       {
        "type": "kill",
        "entity": "goety:armored_ravager",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -8418,228 +8373,6 @@
       {
        "type": "kill",
        "entity": "goety:border_wraith",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_bound_cryologer",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:bound_cryologer",
-     "boss": false,
-     "title": "Hunt: Bound Cryologer",
-     "title_it": "Caccia: Bound Cryologer",
-     "description": [
-      "Defeat 5 Bound Cryologer.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bound Cryologer.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:bound_cryologer",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_bound_evoker",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:bound_evoker",
-     "boss": false,
-     "title": "Hunt: Bound Evoker",
-     "title_it": "Caccia: Bound Evoker",
-     "description": [
-      "Defeat 5 Bound Evoker.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bound Evoker.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:bound_evoker",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_bound_geomancer",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:bound_geomancer",
-     "boss": false,
-     "title": "Hunt: Bound Geomancer",
-     "title_it": "Caccia: Bound Geomancer",
-     "description": [
-      "Defeat 5 Bound Geomancer.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bound Geomancer.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:bound_geomancer",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_bound_iceologer",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:bound_iceologer",
-     "boss": false,
-     "title": "Hunt: Bound Iceologer",
-     "title_it": "Caccia: Bound Iceologer",
-     "description": [
-      "Defeat 5 Bound Iceologer.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bound Iceologer.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:bound_iceologer",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_bound_storm_caster",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:bound_storm_caster",
-     "boss": false,
-     "title": "Hunt: Bound Storm Caster",
-     "title_it": "Caccia: Bound Storm Caster",
-     "description": [
-      "Defeat 5 Bound Storm Caster.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bound Storm Caster.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:bound_storm_caster",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_bound_wind_caller",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:bound_wind_caller",
-     "boss": false,
-     "title": "Hunt: Bound Wind Caller",
-     "title_it": "Caccia: Bound Wind Caller",
-     "description": [
-      "Defeat 5 Bound Wind Caller.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bound Wind Caller.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:bound_wind_caller",
        "count": 5
       }
      ],
@@ -9106,7 +8839,7 @@
      "entity": "goety:ender_keeper",
      "boss": true,
      "title": "Defeat Ender Keeper",
-     "title_it": "Sconfiggi Ender Keeper",
+     "title_it": "Sconfiggi il Custode dell'End",
      "description": [
       "Defeat Ender Keeper.",
       "Prepare armor and food before you go."
@@ -9269,43 +9002,6 @@
       {
        "type": "kill",
        "entity": "goety:frayed",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_glacial_wall",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:glacial_wall",
-     "boss": false,
-     "title": "Hunt: Glacial Wall",
-     "title_it": "Caccia: Glacial Wall",
-     "description": [
-      "Defeat 5 Glacial Wall.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Glacial Wall.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:glacial_wall",
        "count": 5
       }
      ],
@@ -9737,12 +9433,12 @@
      "title": "Hunt: Redstone Golem (Goety)",
      "title_it": "Caccia: Redstone Golem (Goety)",
      "description": [
-      "Defeat 5 Redstone Golem.",
-      "Hostile creatures guard the best resources."
+      "Defeat 2 Redstone Golems.",
+      "Formidable mini-boss constructs spawned in Goety raids and dark fortresses."
      ],
      "description_it": [
-      "Sconfiggi 5 Redstone Golem.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi 2 Golem di Redstone.",
+      "Temibili mini-boss presenti nei raid e nelle fortezze oscure di Goety."
      ],
      "depth": 0,
      "ingredients": [],
@@ -9750,7 +9446,7 @@
       {
        "type": "kill",
        "entity": "goety:hostile_redstone_golem",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -9772,7 +9468,7 @@
      "entity": "goety:hostile_redstone_monstrosity",
      "boss": true,
      "title": "Defeat Redstone Monstrosity",
-     "title_it": "Sconfiggi Redstone Monstrosity",
+     "title_it": "Sconfiggi la Mostruosità di Redstone",
      "description": [
       "Defeat Redstone Monstrosity.",
       "Prepare armor and food before you go."
@@ -10511,12 +10207,12 @@
      "title": "Hunt: Obsidian Monolith",
      "title_it": "Caccia: Ossidiana Monolith",
      "description": [
-      "Defeat 5 Obsidian Monolith.",
-      "Hostile creatures guard the best resources."
+      "Destroy 2 Obsidian Monoliths.",
+      "Dark Nether-spreading pillars guarded by Heretics in Black Assemblies."
      ],
      "description_it": [
-      "Sconfiggi 5 Obsidian Monolith.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Distruggi 2 Monoliti di Ossidiana.",
+      "Pilastri oscuri che diffondono il Nether, sorvegliati dagli Eretici nelle Assemblee Nere."
      ],
      "depth": 0,
      "ingredients": [],
@@ -10524,7 +10220,7 @@
       {
        "type": "kill",
        "entity": "goety:obsidian_monolith",
-       "count": 5
+       "count": 2
       }
      ],
      "rewards": [
@@ -10577,80 +10273,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_goety_poison_anemone",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:poison_anemone",
-     "boss": false,
-     "title": "Hunt: Poison Anemone",
-     "title_it": "Caccia: Poison Anemone",
-     "description": [
-      "Defeat 5 Poison Anemone.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Poison Anemone.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:poison_anemone",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_poison_quill_vine",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:poison_quill_vine",
-     "boss": false,
-     "title": "Hunt: Poison-Quill Vine",
-     "title_it": "Caccia: Poison-Quill Vine",
-     "description": [
-      "Defeat 5 Poison-Quill Vine.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Poison-Quill Vine.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:poison_quill_vine",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_goety_preacher",
      "age": 15,
      "ns": "goety",
@@ -10672,80 +10294,6 @@
       {
        "type": "kill",
        "entity": "goety:preacher",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_quick_growing_kelp",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:quick_growing_kelp",
-     "boss": false,
-     "title": "Hunt: Quick Growing Kelp",
-     "title_it": "Caccia: Quick Growing Kelp",
-     "description": [
-      "Defeat 5 Quick Growing Kelp.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Quick Growing Kelp.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:quick_growing_kelp",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_quick_growing_vine",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:quick_growing_vine",
-     "boss": false,
-     "title": "Hunt: Quick Growing Vine",
-     "title_it": "Caccia: Quick Growing Vine",
-     "description": [
-      "Defeat 5 Quick Growing Vine.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Quick Growing Vine.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:quick_growing_vine",
        "count": 5
       }
      ],
@@ -10820,43 +10368,6 @@
       {
        "type": "kill",
        "entity": "goety:ravaged",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_ravager",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:ravager",
-     "boss": false,
-     "title": "Hunt: Ravager (Goety)",
-     "title_it": "Caccia: Ravager (Goety)",
-     "description": [
-      "Defeat 5 Ravager.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Ravager.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:ravager",
        "count": 5
       }
      ],
@@ -10984,43 +10495,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_goety_redstone_monstrosity",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:redstone_monstrosity",
-     "boss": false,
-     "title": "Hunt: Redstone Monstrosity",
-     "title_it": "Caccia: Redstone Monstrosity",
-     "description": [
-      "Defeat 5 Redstone Monstrosity.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Redstone Monstrosity.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:redstone_monstrosity",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_goety_reprobate",
      "age": 15,
      "ns": "goety",
@@ -11116,43 +10590,6 @@
       {
        "type": "kill",
        "entity": "goety:skeletal_warg",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_skeleton_pillager",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:skeleton_pillager",
-     "boss": false,
-     "title": "Hunt: Skeleton Pillager Servant",
-     "title_it": "Caccia: Scheletro Pillager Servant",
-     "description": [
-      "Defeat 5 Skeleton Pillager Servant.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Skeleton Pillager Servant.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:skeleton_pillager",
        "count": 5
       }
      ],
@@ -11338,43 +10775,6 @@
       {
        "type": "kill",
        "entity": "goety:sorcerer",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_spider_egg",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:spider_egg",
-     "boss": false,
-     "title": "Hunt: Spider Egg",
-     "title_it": "Caccia: Ragno Egg",
-     "description": [
-      "Defeat 5 Spider Egg.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Spider Egg.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:spider_egg",
        "count": 5
       }
      ],
@@ -11730,7 +11130,7 @@
      "entity": "goety:vizier",
      "boss": true,
      "title": "Defeat Vizier",
-     "title_it": "Sconfiggi Vizier",
+     "title_it": "Sconfiggi il Visir",
      "description": [
       "Defeat Vizier.",
       "Prepare armor and food before you go."
@@ -12202,80 +11602,6 @@
       "cx_a15_bestiary_1_entry"
      ],
      "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_zombie_ravager",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:zombie_ravager",
-     "boss": false,
-     "title": "Hunt: Zombie Ravager",
-     "title_it": "Caccia: Zombi Ravager",
-     "description": [
-      "Defeat 5 Zombie Ravager.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Zombie Ravager.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:zombie_ravager",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_zombie_vindicator",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:zombie_vindicator",
-     "boss": false,
-     "title": "Hunt: Zombie Vindicator Servant",
-     "title_it": "Caccia: Zombi Vindicator Servant",
-     "description": [
-      "Defeat 5 Zombie Vindicator Servant.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Zombie Vindicator Servant.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:zombie_vindicator",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
     }
    ]
   },
@@ -12424,13 +11750,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:abandoned_spire",
      "title": "Locate: Abandoned Spire",
-     "title_it": "Trova: Abandoned Spire",
+     "title_it": "Trova: Guglia Abbandonata",
      "description": [
-      "Find a Abandoned Spire (Cataclysm).",
+      "Find an Abandoned Spire (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Spire (Cataclysm).",
+      "Trova la struttura Guglia Abbandonata (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12459,13 +11785,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:abandoned_temple",
      "title": "Locate: Abandoned Temple (Cataclysm)",
-     "title_it": "Trova: Abandoned Tempio (Cataclysm)",
+     "title_it": "Trova: Tempio Abbandonato (Cataclysm)",
      "description": [
-      "Find a Abandoned Temple (Cataclysm).",
+      "Find an Abandoned Temple (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Temple (Cataclysm).",
+      "Trova la struttura Tempio Abbandonato (Cataclysm) (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12494,13 +11820,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:abandoned_village",
      "title": "Locate: Abandoned Village",
-     "title_it": "Trova: Abandoned Villaggio",
+     "title_it": "Trova: Villaggio Abbandonato",
      "description": [
-      "Find a Abandoned Village (Cataclysm).",
+      "Find an Abandoned Village (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Village (Cataclysm).",
+      "Trova la struttura Villaggio Abbandonato (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12529,13 +11855,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:acropolis",
      "title": "Locate: Acropolis",
-     "title_it": "Trova: Acropolis",
+     "title_it": "Trova: Acropoli",
      "description": [
-      "Find a Acropolis (Cataclysm).",
+      "Find an Acropolis (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Acropolis (Cataclysm).",
+      "Trova la struttura Acropoli (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12564,13 +11890,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:amethyst_nest",
      "title": "Locate: Amethyst Nest",
-     "title_it": "Trova: Amethyst Nido",
+     "title_it": "Trova: Nido di Ametista",
      "description": [
-      "Find a Amethyst Nest (Cataclysm).",
+      "Find an Amethyst Nest (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Amethyst Nest (Cataclysm).",
+      "Trova la struttura Nido di Ametista (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12599,13 +11925,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:ancient_factory",
      "title": "Locate: Ancient Factory",
-     "title_it": "Trova: Antico Fabbrica",
+     "title_it": "Trova: Fabbrica Antica",
      "description": [
-      "Find a Ancient Factory (Cataclysm).",
+      "Find an Ancient Factory (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Factory (Cataclysm).",
+      "Trova la struttura Fabbrica Antica (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12634,13 +11960,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:burning_arena",
      "title": "Locate: Burning Arena",
-     "title_it": "Trova: Ardente Arena",
+     "title_it": "Trova: Arena Ardente",
      "description": [
       "Find a Burning Arena (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Burning Arena (Cataclysm).",
+      "Trova la struttura Arena Ardente (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12669,13 +11995,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:cursed_pyramid",
      "title": "Locate: Cursed Pyramid",
-     "title_it": "Trova: Maledetto Piramide",
+     "title_it": "Trova: Piramide Maledetta",
      "description": [
       "Find a Cursed Pyramid (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cursed Pyramid (Cataclysm).",
+      "Trova la struttura Piramide Maledetta (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12704,13 +12030,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:desert_occupied_village",
      "title": "Locate: Occupied Village",
-     "title_it": "Trova: Occupied Villaggio",
+     "title_it": "Trova: Villaggio Occupato",
      "description": [
-      "Find a Occupied Village (Cataclysm).",
+      "Find an Occupied Village (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Occupied Village (Cataclysm).",
+      "Trova la struttura Villaggio Occupato (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12739,13 +12065,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:desert_site",
      "title": "Locate: Site",
-     "title_it": "Trova: Site",
+     "title_it": "Trova: Sito nel Deserto",
      "description": [
       "Find a Site (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Site (Cataclysm).",
+      "Trova la struttura Sito nel Deserto (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12809,13 +12135,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:frosted_prison",
      "title": "Locate: Frosted Prison",
-     "title_it": "Trova: Frosted Prigione",
+     "title_it": "Trova: Prigione Ghiacciata",
      "description": [
       "Find a Frosted Prison (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Frosted Prison (Cataclysm).",
+      "Trova la struttura Prigione Ghiacciata (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12879,13 +12205,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:soul_black_smith",
      "title": "Locate: Black Smith",
-     "title_it": "Trova: Black Smith",
+     "title_it": "Trova: Fucina delle Anime",
      "description": [
       "Find a Black Smith (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Black Smith (Cataclysm).",
+      "Trova la struttura Fucina delle Anime (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12914,13 +12240,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:sunken_city",
      "title": "Locate: Sunken City",
-     "title_it": "Trova: Sommerso Città",
+     "title_it": "Trova: Città Sommersa",
      "description": [
       "Find a Sunken City (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sunken City (Cataclysm).",
+      "Trova la struttura Città Sommersa (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12949,13 +12275,13 @@
      "ns": "goety",
      "structure": "goety:black_assembly",
      "title": "Locate: Black Assembly",
-     "title_it": "Trova: Black Assembly",
+     "title_it": "Trova: Assemblea Nera",
      "description": [
       "Find a Black Assembly (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Black Assembly (Goety).",
+      "Trova la struttura Assemblea Nera (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12984,13 +12310,13 @@
      "ns": "goety",
      "structure": "goety:blighted_shack",
      "title": "Locate: Blighted Shack",
-     "title_it": "Trova: Blighted Shack",
+     "title_it": "Trova: Capanna Corrotta",
      "description": [
       "Find a Blighted Shack (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Blighted Shack (Goety).",
+      "Trova la struttura Capanna Corrotta (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13019,13 +12345,13 @@
      "ns": "goety",
      "structure": "goety:buried_ritual",
      "title": "Locate: Buried Ritual",
-     "title_it": "Trova: Buried Ritual",
+     "title_it": "Trova: Rituale Sepolto",
      "description": [
       "Find a Buried Ritual (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Buried Ritual (Goety).",
+      "Trova la struttura Rituale Sepolto (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13089,13 +12415,13 @@
      "ns": "goety",
      "structure": "goety:crypt_boss",
      "title": "Locate: Crypt Boss",
-     "title_it": "Trova: Cripta Boss",
+     "title_it": "Trova: Sala del Boss della Cripta",
      "description": [
       "Find a Crypt Boss (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Crypt Boss (Goety).",
+      "Trova la struttura Sala del Boss della Cripta (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13124,13 +12450,13 @@
      "ns": "goety",
      "structure": "goety:crypt_vault",
      "title": "Locate: Crypt Vault",
-     "title_it": "Trova: Cripta Camera Blindata",
+     "title_it": "Trova: Camera Blindata della Cripta",
      "description": [
       "Find a Crypt Vault (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Crypt Vault (Goety).",
+      "Trova la struttura Camera Blindata della Cripta (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13404,13 +12730,13 @@
      "ns": "goety",
      "structure": "goety:final_terminal",
      "title": "Locate: Final Terminal",
-     "title_it": "Trova: Final Terminal",
+     "title_it": "Trova: Terminale Finale",
      "description": [
       "Find a Final Terminal (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Final Terminal (Goety).",
+      "Trova la struttura Terminale Finale (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13509,13 +12835,13 @@
      "ns": "goety",
      "structure": "goety:ominous_blacksmith",
      "title": "Locate: Ominous Blacksmith",
-     "title_it": "Trova: Ominous Fucina",
+     "title_it": "Trova: Fucina Infausta",
      "description": [
-      "Find a Ominous Blacksmith (Goety).",
+      "Find an Ominous Blacksmith (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ominous Blacksmith (Goety).",
+      "Trova la struttura Fucina Infausta (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13544,13 +12870,13 @@
      "ns": "goety",
      "structure": "goety:royal_tribute",
      "title": "Locate: Royal Tribute",
-     "title_it": "Trova: Royal Tribute",
+     "title_it": "Trova: Tributo Reale",
      "description": [
       "Find a Royal Tribute (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Royal Tribute (Goety).",
+      "Trova la struttura Tributo Reale (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13614,13 +12940,13 @@
      "ns": "goety",
      "structure": "goety:secluded_igloo",
      "title": "Locate: Secluded Igloo",
-     "title_it": "Trova: Secluded Igloo",
+     "title_it": "Trova: Igloo Isolato",
      "description": [
       "Find a Secluded Igloo (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Secluded Igloo (Goety).",
+      "Trova la struttura Igloo Isolato (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13649,13 +12975,13 @@
      "ns": "goety",
      "structure": "goety:sorcerous_keep",
      "title": "Locate: Sorcerous Keep",
-     "title_it": "Trova: Sorcerous Mastio",
+     "title_it": "Trova: Mastio Stregato",
      "description": [
       "Find a Sorcerous Keep (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sorcerous Keep (Goety).",
+      "Trova la struttura Mastio Stregato (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13684,13 +13010,13 @@
      "ns": "goety",
      "structure": "goety:spider_den",
      "title": "Locate: Spider Den (Goety)",
-     "title_it": "Trova: Ragno Tana (Goety)",
+     "title_it": "Trova: Tana dei Ragni (Goety)",
      "description": [
       "Find a Spider Den (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Spider Den (Goety).",
+      "Trova la struttura Tana dei Ragni (Goety) (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13719,13 +13045,13 @@
      "ns": "goety",
      "structure": "goety:wind_shrine",
      "title": "Locate: Wind Shrine",
-     "title_it": "Trova: Wind Santuario",
+     "title_it": "Trova: Santuario del Vento",
      "description": [
       "Find a Wind Shrine (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Wind Shrine (Goety).",
+      "Trova la struttura Santuario del Vento (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -14034,13 +13360,13 @@
      "ns": "goety",
      "structure": "goety:wrecked_mansion",
      "title": "Locate: Wrecked Mansion",
-     "title_it": "Trova: Wrecked Magione",
+     "title_it": "Trova: Magione in Rovina",
      "description": [
       "Find a Wrecked Mansion (Goety).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Wrecked Mansion (Goety).",
+      "Trova la struttura Magione in Rovina (Goety).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

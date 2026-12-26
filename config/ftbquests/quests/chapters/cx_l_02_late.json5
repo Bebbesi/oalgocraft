@@ -63,8 +63,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -100,8 +101,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:blaze_powder",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -137,8 +139,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -174,8 +177,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -211,8 +215,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -248,14 +253,53 @@
           "type": "item",
           "item": {
             "id": "minecraft:blaze_powder",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "07E902570FC39626",
+      "x": 14.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:prismarine",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "72208B123498F753",
+          "type": "structure",
+          "structure": "bloxysstructures:mothership"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6E6E81B01D37AAA1",
+          "type": "xp",
+          "xp": 45
+        },
+        {
+          "id": "58638D3A0DB87446",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
     {
       "id": "61B84297684587F8",
-      "x": 14.0,
+      "x": 16.0,
       "y": 0.0,
       "shape": "diamond",
       "icon": {
@@ -285,14 +329,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:quartz",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
     {
       "id": "0541052D388F7B66",
-      "x": 16.0,
+      "x": 18.0,
       "y": 0.0,
       "shape": "diamond",
       "icon": {
@@ -322,45 +367,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:glowstone_dust",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "200AA54D74E02C2E",
-      "x": 18.0,
-      "y": 0.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:mossy_cobblestone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "269FCB9C3DF8525C"
-      ],
-      "tasks": [
-        {
-          "id": "764E51BB3D56E706",
-          "type": "structure",
-          "structure": "explorify:black_spiral"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3CD9A0551F0097C3",
-          "type": "xp",
-          "xp": 49
-        },
-        {
-          "id": "26BDCC2C5ED297BC",
-          "type": "item",
-          "item": {
-            "id": "minecraft:blaze_powder",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -433,8 +442,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:glowstone_dust",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -470,8 +480,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -507,8 +518,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:quartz",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -564,8 +576,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -601,8 +614,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:amethyst_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -638,8 +652,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -675,8 +690,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -712,8 +728,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -749,8 +766,9 @@
           "type": "item",
           "item": {
             "id": "ars_nouveau:source_gem",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -786,8 +804,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -823,8 +842,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -880,8 +900,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -917,8 +938,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:redstone",
-            "count": 12
-          }
+            "count": 1
+          },
+          "count": 12
         }
       ]
     },
@@ -954,8 +976,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -991,8 +1014,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:redstone",
-            "count": 12
-          }
+            "count": 1
+          },
+          "count": 12
         }
       ]
     },
@@ -1085,8 +1109,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1122,8 +1147,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1196,8 +1222,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1233,8 +1260,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1270,8 +1298,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1327,8 +1356,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:desh_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1364,8 +1394,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1401,8 +1432,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1438,8 +1470,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1475,8 +1508,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 10
-          }
+            "count": 1
+          },
+          "count": 10
         }
       ]
     },
@@ -1512,8 +1546,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:desh_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1549,8 +1584,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1606,8 +1642,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1643,8 +1680,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:calorite_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1680,8 +1718,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1717,8 +1756,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1754,8 +1794,9 @@
           "type": "item",
           "item": {
             "id": "ae2:certus_quartz_crystal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1791,8 +1832,9 @@
           "type": "item",
           "item": {
             "id": "ad_astra:calorite_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1828,8 +1870,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:netherite_scrap",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1979,8 +2022,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:echo_shard",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -2053,8 +2097,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:echo_shard",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -2090,8 +2135,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:echo_shard",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -2127,8 +2173,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:echo_shard",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -2164,8 +2211,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:echo_shard",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -2201,8 +2249,9 @@
           "type": "item",
           "item": {
             "id": "oalgocraft:abyssal_ingot",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -2238,8 +2287,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:echo_shard",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     }

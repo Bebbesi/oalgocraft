@@ -25,16 +25,22 @@ In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 - **Summoning Rituals e Ars Ocultas** — Altari rituali (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) che integrano Ars Nouveau (Età 7) con gli spiriti di Occultism.
 - **Macabre** — Dimensioni opzionali ad alto rischio con Luna di Sangue (**Limbo** e **la Fossa**).
 
+> **Promemoria sui limiti d'Età:** puoi raccogliere, trasportare e conservare oggetti delle Età future (14–16) nell'inventario, nei bauli, nei barili o negli zaini — nomi reali e tooltip dell'Età restano visibili. Creazione, equipaggiamento, uso e macchinari restano vincolati alla rispettiva Età, mentre JEI continua a nascondere le ricette future.
+
 ## Percorso obbligatorio (20 missioni)
 
-1. Carica una <ItemLink id="naturesaura:aura_cache" />, forgia **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" /> e ottieni una <ItemLink id="minecraft:nether_star" />.
-2. Completa l'intera dotazione in Oro Celeste (piccone, ascia, pala, zappa, spada e 4 pezzi d'armatura).
-3. Coltiva **32×** <ItemLink id="mysticalagriculture:inferium_essence" /> e raccogli **8×** <ItemLink id="mysticalagriculture:prosperity_shard" />.
-4. Prepara una <ItemLink id="occultism:sacrificial_bowl" /> e sintonizza **2×** <ItemLink id="occultism:spirit_attuned_gem" /> nello Spiritfire.
-5. Forgia la sintonizzazione <ItemLink id="oalgocraft:attunement_age13" /> per collegarti al Regno Celeste.
-6. Sconfiggi la **Regina Valchiria** nel Dungeon d'Argento dell'Aether, poi mostra <ItemLink id="oalgocraft:relic_divine" /> al sigillo del capitolo.
+Dopo aver confermato **Entra nell'Età Divina**, avanza lungo tre rami paralleli:
+
+1. **Aura, Stelle e Oro Celeste:** carica una <ItemLink id="naturesaura:aura_cache" />, ottieni una <ItemLink id="minecraft:nether_star" />, forgia **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" />, poi completa utensili, spada, armatura da 4 pezzi e il sigillo <ItemLink id="oalgocraft:attunement_age13" />.
+2. **Agricoltura Mistica (1/2 → 2/2):** raccogli **32×** <ItemLink id="mysticalagriculture:inferium_essence" />, poi estrai **8×** <ItemLink id="mysticalagriculture:prosperity_shard" />.
+3. **Occultism (1/2 → 2/2):** prepara una <ItemLink id="occultism:sacrificial_bowl" />, poi sintonizza **2×** <ItemLink id="occultism:spirit_attuned_gem" /> nello Spiritfire.
+4. **Boss e Sigillo:** evoca e **Sconfiggi l'Afrit Scatenato** con il pentacolo *Apertura di Abras*, poi presenta <ItemLink id="oalgocraft:relic_divine" /> al sigillo del capitolo.
 
 > **Conservazione delle reliquie:** Completare l'Età Divina **non consuma** <ItemLink id="oalgocraft:relic_divine" />. Custodiscila insieme alle altre 12 reliquie: ti serviranno tutte e **16** al sigillo finale dell'Età 16.
+
+## Recuperare questo Libro
+
+Se perdi questa guida, ricreala senza forma combinando <ItemLink id="oalgocraft:age_guide" /> con <ItemLink id="oalgocraft:celestial_gold_ingot" />.
 
 <ItemGrid>
   <ItemIcon id="naturesaura:gold_leaf" />
@@ -42,7 +48,7 @@ In linea con la progressione di OalgoCraft, questo capitolo sblocca:
   <ItemIcon id="mysticalagriculture:inferium_essence" />
   <ItemIcon id="occultism:spirit_attuned_gem" />
   <ItemIcon id="oalgocraft:attunement_age13" />
-  <ItemIcon id="aether:victory_medal" />
+  <ItemIcon id="occultism:afrit_essence" />
   <ItemIcon id="oalgocraft:relic_divine" />
 </ItemGrid>
 
