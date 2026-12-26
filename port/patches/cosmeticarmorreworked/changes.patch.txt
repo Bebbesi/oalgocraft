@@ -1,0 +1,1286 @@
+diff --git a/build.gradle b/build.gradle
+index ad511e9..81ec722 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -2,7 +2,7 @@ plugins {
+     id 'java-library'
+     id 'eclipse'
+     id 'idea'
+-    id 'net.neoforged.gradle.userdev' version '7.0.145'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ version = mod_version
+@@ -15,12 +15,31 @@ base {
+     archivesName = mod_id
+ }
+ 
+-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
++
++neoForge {
++    version = project.neo_version
++
++    runs {
++        client {
++            client()
++        }
++        server {
++            server()
++            programArgument '--nogui'
++        }
++    }
++
++    mods {
++        "${mod_id}" {
++            sourceSet(sourceSets.main)
++        }
++    }
++}
+ 
+ sourceSets.main.resources { srcDir 'src/generated/resources' }
+ 
+ dependencies {
+-    implementation "net.neoforged:neoforge:${neo_version}"
+ }
+ 
+ tasks.withType(ProcessResources).configureEach {
+@@ -39,7 +58,7 @@ tasks.withType(ProcessResources).configureEach {
+     ]
+     inputs.properties replaceProperties
+ 
+-    filesMatching(['META-INF/neoforge.mods.toml']) {
++    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+         expand replaceProperties
+     }
+ }
+diff --git a/gradle.properties b/gradle.properties
+index 5cacc40..bc4be65 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,22 +1,18 @@
+ # Sets default memory used for gradle commands. Can be overridden by user or command line properties.
+-org.gradle.jvmargs=-Xmx1G
++org.gradle.jvmargs=-Xmx2G
+ org.gradle.daemon=false
+ org.gradle.debug=false
+-#read more on this at https://github.com/neoforged/NeoGradle/blob/NG_7.0/README.md#apply-parchment-mappings
+-# you can also find the latest versions at: https://parchmentmc.org/docs/getting-started
+-neogradle.subsystems.parchment.minecraftVersion=1.21.5
+-neogradle.subsystems.parchment.mappingsVersion=2025.04.19
+ ## Environment Properties
+ # The Minecraft version must agree with the Neo version to get a valid artifact
+-minecraft_version=1.21.5
++minecraft_version=26.4
+ # The Minecraft version range can use any release version of Minecraft as bounds.
+ # Snapshots, pre-releases, and release candidates are not guaranteed to sort properly
+ # as they do not follow standard versioning conventions.
+-minecraft_version_range=[1.21.5,1.22)
++minecraft_version_range=[26.4,26.5)
+ # The Neo version must agree with the Minecraft version to get a valid artifact
+-neo_version=21.5.56-beta
++neo_version=26.4.0.32-beta
+ # The Neo version range can use any version of Neo as bounds or match the loader version range
+-neo_version_range=[21.5,)
++neo_version_range=[26.4,)
+ # The loader version range can only use the major version of Neo/FML as bounds
+ loader_version_range=[4,)
+ ## Mod Properties
+@@ -28,7 +24,7 @@ mod_name=CosmeticArmorReworked
+ # The license of the mod. Review your options at https://choosealicense.com/. All Rights Reserved is the default.
+ mod_license=Minecraft Mod Public License 1.0.1
+ # The mod version. See https://semver.org/
+-mod_version=1.21.5-v1-neoforge
++mod_version=26.4-v1-neoforge
+ # The group ID for the mod. It is only important when publishing as an artifact to a Maven repository.
+ # This should match the base package used for the mod sources.
+ # See https://maven.apache.org/guides/mini/guide-naming-conventions.html
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index e18bc25..c61a118 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.12.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/settings.gradle b/settings.gradle
+index d95c95e..3a3e5b9 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -6,5 +6,5 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+diff --git a/src/main/java/lain/mods/cos/api/inventory/CAStacksBase.java b/src/main/java/lain/mods/cos/api/inventory/CAStacksBase.java
+index 3b41bb2..40e2b14 100644
+--- a/src/main/java/lain/mods/cos/api/inventory/CAStacksBase.java
++++ b/src/main/java/lain/mods/cos/api/inventory/CAStacksBase.java
+@@ -1,10 +1,14 @@
+ package lain.mods.cos.api.inventory;
+ 
++import com.mojang.serialization.DynamicOps;
+ import net.minecraft.core.HolderLookup;
++import net.minecraft.core.NonNullList;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.nbt.ListTag;
++import net.minecraft.nbt.NbtOps;
++import net.minecraft.nbt.Tag;
++import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.neoforged.neoforge.items.ItemStackHandler;
+ 
+ import java.util.*;
+ import java.util.function.BiConsumer;
+@@ -15,7 +19,7 @@ import java.util.stream.Collectors;
+  * Changes made to server side CAStacks will be sync to the clients. <br>
+  * Do not make changes to client side CAStacks, it is not expected, and can cause problems. <br>
+  * <br>
+- * This class extends {@link ItemStackHandler}. <br>
++ * This class provides a standalone replacement for the removed NeoForge {@code ItemStackHandler} API. <br>
+  * <br>
+  * CosmeticArmorReworked uses 4 slots. <br>
+  * Slot 0-3 are {@link net.minecraft.world.entity.EquipmentSlot#FEET FEET}, {@link net.minecraft.world.entity.EquipmentSlot#LEGS LEGS}, {@link net.minecraft.world.entity.EquipmentSlot#CHEST CHEST}, {@link net.minecraft.world.entity.EquipmentSlot#HEAD HEAD}. <br>
+@@ -23,7 +27,9 @@ import java.util.stream.Collectors;
+  * For toggling visibilities of other mods, use these methods: <br>
+  * {@link #setHidden(String, String, boolean) setHidden}, {@link #isHidden(String, String) isHidden}, {@link #forEachHidden(BiConsumer) forEachHidden}.
+  */
+-public class CAStacksBase extends ItemStackHandler {
++public class CAStacksBase {
++
++    protected NonNullList<ItemStack> stacks;
+ 
+     protected final Map<String, Set<String>> hidden = new HashMap<>();
+ 
+@@ -34,20 +40,126 @@ public class CAStacksBase extends ItemStackHandler {
+     }
+ 
+     public CAStacksBase(int size) {
+-        super(size);
++        this.stacks = NonNullList.withSize(size, ItemStack.EMPTY);
+         isSkinArmor = new boolean[stacks.size()];
+     }
+ 
+-    @Override
++    public int getSlots() {
++        return stacks.size();
++    }
++
++    public ItemStack getStackInSlot(int slot) {
++        validateSlotIndex(slot);
++        return stacks.get(slot);
++    }
++
++    public void setStackInSlot(int slot, ItemStack stack) {
++        validateSlotIndex(slot);
++        stacks.set(slot, stack);
++        onContentsChanged(slot);
++    }
++
++    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
++        if (stack.isEmpty())
++            return ItemStack.EMPTY;
++
++        if (!isItemValid(slot, stack))
++            return stack;
++
++        validateSlotIndex(slot);
++
++        ItemStack existing = stacks.get(slot);
++
++        int limit = getStackLimit(slot, stack);
++
++        if (!existing.isEmpty()) {
++            if (!ItemStack.isSameItemSameComponents(stack, existing))
++                return stack;
++
++            limit -= existing.getCount();
++        }
++
++        if (limit <= 0)
++            return stack;
++
++        boolean reachedLimit = stack.getCount() > limit;
++
++        if (!simulate) {
++            if (existing.isEmpty()) {
++                stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
++            } else {
++                existing.grow(reachedLimit ? limit : stack.getCount());
++            }
++            onContentsChanged(slot);
++        }
++
++        return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
++    }
++
++    public ItemStack extractItem(int slot, int amount, boolean simulate) {
++        if (amount == 0)
++            return ItemStack.EMPTY;
++
++        validateSlotIndex(slot);
++
++        ItemStack existing = stacks.get(slot);
++
++        if (existing.isEmpty())
++            return ItemStack.EMPTY;
++
++        int toExtract = Math.min(amount, existing.getMaxStackSize());
++
++        if (existing.getCount() <= toExtract) {
++            if (!simulate) {
++                stacks.set(slot, ItemStack.EMPTY);
++                onContentsChanged(slot);
++                return existing;
++            } else {
++                return existing.copy();
++            }
++        } else {
++            if (!simulate) {
++                stacks.set(slot, existing.copyWithCount(existing.getCount() - toExtract));
++                onContentsChanged(slot);
++            }
++
++            return existing.copyWithCount(toExtract);
++        }
++    }
++
++    public int getSlotLimit(int slot) {
++        return Item.ABSOLUTE_MAX_STACK_SIZE;
++    }
++
++    protected int getStackLimit(int slot, ItemStack stack) {
++        return Math.min(getSlotLimit(slot), stack.getMaxStackSize());
++    }
++
++    public boolean isItemValid(int slot, ItemStack stack) {
++        return true;
++    }
++
++    protected void validateSlotIndex(int slot) {
++        if (slot < 0 || slot >= stacks.size())
++            throw new RuntimeException("Slot " + slot + " not in valid range - [0," + stacks.size() + ")");
++    }
++
++    protected void onLoad() {
++    }
++
++    protected void onContentsChanged(int slot) {
++    }
++
+     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+         setSize(nbt.getInt("Size").orElse(stacks.size()));
++        DynamicOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
+         nbt.getList("Items").ifPresent(tagList -> {
+             for (int i = 0; i < tagList.size(); i++) {
+                 tagList.getCompound(i).ifPresent(itemTags -> {
+                     itemTags.getInt("Slot").ifPresent(slot -> {
+                         if (slot >= 0 && slot < stacks.size()) {
+                             if (itemTags.contains("id"))
+-                                ItemStack.parse(provider, itemTags).ifPresent(stack -> stacks.set(slot, stack));
++                                ItemStack.CODEC.parse(ops, itemTags).result().ifPresent(stack -> stacks.set(slot, stack));
+                             itemTags.getBoolean("isSkinArmor").ifPresent(b -> isSkinArmor[slot] = b);
+                         }
+                     });
+@@ -92,15 +204,18 @@ public class CAStacksBase extends ItemStackHandler {
+         return isSkinArmor[slot];
+     }
+ 
+-    @Override
+     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
++        DynamicOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
+         ListTag nbtTagList = new ListTag();
+         for (int i = 0; i < stacks.size(); i++) {
+             if (!stacks.get(i).isEmpty() || isSkinArmor[i]) {
+                 CompoundTag itemTag = new CompoundTag();
++                if (!stacks.get(i).isEmpty()) {
++                    Tag encoded = ItemStack.CODEC.encodeStart(ops, stacks.get(i)).result().orElse(null);
++                    if (encoded instanceof CompoundTag stackTag)
++                        itemTag.merge(stackTag);
++                }
+                 itemTag.putInt("Slot", i);
+-                if (!stacks.get(i).isEmpty())
+-                    itemTag = (CompoundTag) stacks.get(i).save(provider, itemTag);
+                 if (isSkinArmor[i])
+                     itemTag.putBoolean("isSkinArmor", true);
+                 nbtTagList.add(itemTag);
+@@ -129,9 +244,8 @@ public class CAStacksBase extends ItemStackHandler {
+             return hidden.getOrDefault(modid, Collections.emptySet()).remove(identifier);
+     }
+ 
+-    @Override
+     public void setSize(int size) {
+-        super.setSize(size);
++        stacks = NonNullList.withSize(size, ItemStack.EMPTY);
+         isSkinArmor = new boolean[stacks.size()];
+     }
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/InventoryManager.java b/src/main/java/lain/mods/cos/impl/InventoryManager.java
+index 8d0527f..29589ed 100644
+--- a/src/main/java/lain/mods/cos/impl/InventoryManager.java
++++ b/src/main/java/lain/mods/cos/impl/InventoryManager.java
+@@ -8,8 +8,10 @@ import lain.mods.cos.impl.inventory.ContainerCosArmor;
+ import lain.mods.cos.impl.inventory.InventoryCosArmor;
+ import lain.mods.cos.impl.network.payload.PayloadSyncCosArmor;
+ import lain.mods.cos.impl.network.payload.PayloadSyncHiddenFlags;
++import net.minecraft.commands.CommandPermissionLevels;
+ import net.minecraft.commands.Commands;
+ import net.minecraft.commands.arguments.EntityArgument;
++import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.nbt.NbtIo;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.server.MinecraftServer;
+@@ -20,7 +22,7 @@ import net.minecraft.world.entity.item.ItemEntity;
+ import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.level.GameRules;
++import net.minecraft.world.level.gamerules.GameRules;
+ import net.minecraft.world.level.storage.LevelResource;
+ import net.neoforged.fml.ModList;
+ import net.neoforged.neoforge.common.NeoForge;
+@@ -147,10 +149,10 @@ public class InventoryManager {
+     }
+ 
+     private void handlePlayerDrops(LivingDropsEvent event) {
+-        if (event.getEntity() instanceof Player) {
+-            if (event.getEntity().isEffectiveAi() && !((ServerLevel) event.getEntity().getCommandSenderWorld()).getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !ModConfigs.CosArmorKeepThroughDeath.get()) {
+-                InventoryCosArmor inv = getCosArmorInventory(event.getEntity().getUUID());
+-                if (NeoForge.EVENT_BUS.post(new CosArmorDeathDrops((Player) event.getEntity(), inv)).isCanceled())
++        if (event.getEntity() instanceof Player player && player.level() instanceof ServerLevel serverLevel) {
++            if (player.isEffectiveAi() && !serverLevel.getGameRules().get(GameRules.KEEP_INVENTORY) && !ModConfigs.CosArmorKeepThroughDeath.get()) {
++                InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
++                if (NeoForge.EVENT_BUS.post(new CosArmorDeathDrops(player, inv)).isCanceled())
+                     return;
+                 for (int i = 0; i < inv.getSlots(); i++) {
+                     ItemStack stack = inv.getStackInSlot(i).copy();
+@@ -161,7 +163,7 @@ public class InventoryManager {
+                     float fY = RANDOM.nextFloat() * 0.75F;
+                     float fZ = RANDOM.nextFloat() * 0.75F + 0.125F;
+                     while (!stack.isEmpty()) {
+-                        ItemEntity entity = new ItemEntity(event.getEntity().getCommandSenderWorld(), event.getEntity().getX() + (double) fX, event.getEntity().getY() + (double) fY, event.getEntity().getZ() + (double) fZ, stack.split(RANDOM.nextInt(21) + 10));
++                        ItemEntity entity = new ItemEntity(serverLevel, player.getX() + (double) fX, player.getY() + (double) fY, player.getZ() + (double) fZ, stack.split(RANDOM.nextInt(21) + 10));
+                         entity.setDeltaMovement(RANDOM.nextGaussian() * (double) 0.05F, RANDOM.nextGaussian() * (double) 0.05F + (double) 0.2F, RANDOM.nextGaussian() * (double) 0.05F);
+                         event.getDrops().add(entity);
+                     }
+@@ -200,9 +202,7 @@ public class InventoryManager {
+     }
+ 
+     private void handleRegisterCommands(RegisterCommandsEvent event) {
+-        event.getDispatcher().register(Commands.literal("clearcosarmor").requires(s -> {
+-            return s.hasPermission(2);
+-        }).executes(s -> {
++        event.getDispatcher().register(Commands.literal("clearcosarmor").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(s -> {
+             int count = 0;
+             ServerPlayer player = s.getSource().getPlayerOrException();
+             InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
+@@ -230,9 +230,7 @@ public class InventoryManager {
+         })));
+ 
+         if (!ModConfigs.CosArmorDisableCosHatCommand.get()) {
+-            event.getDispatcher().register(Commands.literal("coshat").requires(s -> {
+-                return s.hasPermission(0);
+-            }).executes(s -> {
++            event.getDispatcher().register(Commands.literal("coshat").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).executes(s -> {
+                 ServerPlayer player = s.getSource().getPlayerOrException();
+                 InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
+                 ItemStack stack1 = player.getItemBySlot(EquipmentSlot.MAINHAND);
+@@ -265,8 +263,11 @@ public class InventoryManager {
+             return;
+         try {
+             File file;
+-            if ((file = getDataFile(uuid)).exists())
+-                inventory.deserializeNBT(ServerLifecycleHooks.getCurrentServer().registryAccess(), NbtIo.read(file.toPath()));
++            if ((file = getDataFile(uuid)).exists()) {
++                CompoundTag tag = NbtIo.read(file.toPath());
++                if (tag != null)
++                    inventory.deserializeNBT(ServerLifecycleHooks.getCurrentServer().registryAccess(), tag);
++            }
+         } catch (Throwable t) {
+             ModObjects.logger.fatal("Failed to load CosmeticArmor data", t);
+         }
+diff --git a/src/main/java/lain/mods/cos/impl/ModConfigs.java b/src/main/java/lain/mods/cos/impl/ModConfigs.java
+index 21f8477..2949d29 100644
+--- a/src/main/java/lain/mods/cos/impl/ModConfigs.java
++++ b/src/main/java/lain/mods/cos/impl/ModConfigs.java
+@@ -1,6 +1,6 @@
+ package lain.mods.cos.impl;
+ 
+-import net.neoforged.fml.ModLoadingContext;
++import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.config.ModConfig;
+ import net.neoforged.neoforge.common.ModConfigSpec;
+ import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+@@ -21,8 +21,8 @@ public class ModConfigs {
+     public static BooleanValue CosArmorDisableRecipeBook;
+     public static BooleanValue CosArmorDisableCosHatCommand;
+ 
+-    public static void registerConfigs() {
+-        ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.CLIENT, new ModConfigSpec.Builder() {
++    public static void registerConfigs(ModContainer container) {
++        container.registerConfig(ModConfig.Type.CLIENT, new ModConfigSpec.Builder() {
+             {
+                 comment("These settings only affects client").push("Client");
+                 CosArmorGuiButton_Hidden = comment("Whether or not to hide the button for opening CosmeticArmorInventory")
+@@ -55,9 +55,9 @@ public class ModConfigs {
+                 pop();
+             }
+         }.build());
+-        ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.COMMON, new ModConfigSpec.Builder() {
++        container.registerConfig(ModConfig.Type.LOCAL, new ModConfigSpec.Builder() {
+             {
+-                comment("These settings affects both server and client").push("Common");
++                comment("These settings affects both server and client").push("Local");
+                 CosArmorKeepThroughDeath = comment("Whether or not to keep items in cosmetic armor slots in the event of player death")
+                         .translation("cos.config.CosArmorKeepThroughDeath")
+                         .define("CosArmorKeepThroughDeath", false);
+diff --git a/src/main/java/lain/mods/cos/impl/ModObjects.java b/src/main/java/lain/mods/cos/impl/ModObjects.java
+index 37a4dd1..1df118d 100644
+--- a/src/main/java/lain/mods/cos/impl/ModObjects.java
++++ b/src/main/java/lain/mods/cos/impl/ModObjects.java
+@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
+ public class ModObjects {
+ 
+     public static final Logger logger = LogManager.getLogger(NeoForgeCosmeticArmorReworked.class);
+-    public static final InventoryManager invMan = FMLEnvironment.dist.isClient() ? new InventoryManagerClient() : new InventoryManager();
++    public static final InventoryManager invMan = FMLEnvironment.getDist().isClient() ? new InventoryManagerClient() : new InventoryManager();
+ 
+     public static MenuType<ContainerCosArmor> getTypeContainerCosArmor() {
+         return NeoForgeCosmeticArmorReworked.typeContainerCosArmor.get();
+diff --git a/src/main/java/lain/mods/cos/impl/client/GuiHandler.java b/src/main/java/lain/mods/cos/impl/client/GuiHandler.java
+index 38a1568..8209884 100644
+--- a/src/main/java/lain/mods/cos/impl/client/GuiHandler.java
++++ b/src/main/java/lain/mods/cos/impl/client/GuiHandler.java
+@@ -2,18 +2,20 @@ package lain.mods.cos.impl.client;
+ 
+ import com.google.common.collect.ImmutableSet;
+ import lain.mods.cos.impl.ModConfigs;
+-import lain.mods.cos.impl.ModObjects;
+ import lain.mods.cos.impl.client.gui.*;
+ import lain.mods.cos.impl.network.payload.PayloadOpenCosArmorInventory;
+ import lain.mods.cos.impl.network.payload.PayloadOpenNormalInventory;
++import lain.mods.cos.init.ModConstants;
++import lain.mods.cos.init.neoforge.NeoForgeCosmeticArmorReworked;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+ import net.minecraft.network.chat.Component;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
++import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.client.event.ScreenEvent;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
++import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+ import net.neoforged.neoforge.common.NeoForge;
+-import net.neoforged.neoforge.network.PacketDistributor;
+ 
+ import java.util.Set;
+ 
+@@ -30,9 +32,9 @@ public enum GuiHandler {
+         if (event.getScreen() instanceof AbstractContainerScreen) {
+             AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) event.getScreen();
+ 
+-            if (lastLeft != screen.getGuiLeft()) {
+-                int diffLeft = screen.getGuiLeft() - lastLeft;
+-                lastLeft = screen.getGuiLeft();
++            if (lastLeft != screen.getLeftPos()) {
++                int diffLeft = screen.getLeftPos() - lastLeft;
++                lastLeft = screen.getLeftPos();
+                 screen.children().stream().filter(IShiftingWidget.class::isInstance).map(IShiftingWidget.class::cast).forEach(b -> b.shiftLeft(diffLeft));
+             }
+             if (event.getScreen() instanceof CreativeModeInventoryScreen) {
+@@ -49,7 +51,7 @@ public enum GuiHandler {
+         if (event.getScreen() instanceof AbstractContainerScreen) {
+             AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) event.getScreen();
+ 
+-            lastLeft = screen instanceof CreativeModeInventoryScreen ? 0 : screen.getGuiLeft();
++            lastLeft = screen instanceof CreativeModeInventoryScreen ? 0 : screen.getLeftPos();
+             lastInventoryOpen = true;
+         }
+ 
+@@ -58,8 +60,8 @@ public enum GuiHandler {
+ 
+             if (!ModConfigs.CosArmorGuiButton_Hidden.get()) {
+                 event.addListener(new GuiCosArmorButton(
+-                        screen.getGuiLeft() + ModConfigs.CosArmorGuiButton_Left.get()/* 65 */,
+-                        screen.getGuiTop() + ModConfigs.CosArmorGuiButton_Top.get()/* 67 */,
++                        screen.getLeftPos() + ModConfigs.CosArmorGuiButton_Left.get()/* 65 */,
++                        screen.getTopPos() + ModConfigs.CosArmorGuiButton_Top.get()/* 67 */,
+                         10, 10,
+                         event.getScreen() instanceof GuiCosArmorInventory ?
+                                 Component.translatable("cos.gui.buttonnormal") :
+@@ -67,20 +69,18 @@ public enum GuiHandler {
+                         button -> {
+                             if (screen instanceof GuiCosArmorInventory) {
+                                 InventoryScreen newGui = new InventoryScreen(screen.getMinecraft().player);
+-                                InventoryScreenAccess.setXMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseX);
+-                                InventoryScreenAccess.setYMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseY);
+-                                screen.getMinecraft().setScreen(newGui);
+-                                PacketDistributor.sendToServer(new PayloadOpenNormalInventory());
++                                screen.getMinecraft().gui.setScreen(newGui);
++                                ClientPacketDistributor.sendToServer(new PayloadOpenNormalInventory());
+                             } else {
+-                                PacketDistributor.sendToServer(new PayloadOpenCosArmorInventory());
++                                ClientPacketDistributor.sendToServer(new PayloadOpenCosArmorInventory());
+                             }
+                         },
+                         null));
+             }
+             if (!ModConfigs.CosArmorToggleButton_Hidden.get()) {
+                 event.addListener(new GuiCosArmorToggleButton(
+-                        screen.getGuiLeft() + ModConfigs.CosArmorToggleButton_Left.get()/* 59 */,
+-                        screen.getGuiTop() + ModConfigs.CosArmorToggleButton_Top.get()/* 72 */,
++                        screen.getLeftPos() + ModConfigs.CosArmorToggleButton_Left.get()/* 59 */,
++                        screen.getTopPos() + ModConfigs.CosArmorToggleButton_Top.get()/* 72 */,
+                         5, 5,
+                         Component.empty(),
+                         PlayerRenderHandler.Disabled ? 1 : 0,
+@@ -95,14 +95,14 @@ public enum GuiHandler {
+             if (!ModConfigs.CosArmorCreativeGuiButton_Hidden.get()) {
+                 event.addListener(new GuiCosArmorButton(
+                         /*screen.leftPos + */ModConfigs.CosArmorCreativeGuiButton_Left.get()/* 95 */,
+-                        screen.getGuiTop() + ModConfigs.CosArmorCreativeGuiButton_Top.get()/* 38 */,
++                        screen.getTopPos() + ModConfigs.CosArmorCreativeGuiButton_Top.get()/* 38 */,
+                         10, 10,
+                         Component.translatable("cos.gui.buttoncos"),
+                         button -> {
+-                            PacketDistributor.sendToServer(new PayloadOpenCosArmorInventory());
++                            ClientPacketDistributor.sendToServer(new PayloadOpenCosArmorInventory());
+                         },
+                         (button, isInventoryOpen) -> {
+-                            button.visible = isInventoryOpen;
++                            button.setVisible(isInventoryOpen);
+                         }));
+             }
+         }
+@@ -113,8 +113,10 @@ public enum GuiHandler {
+         NeoForge.EVENT_BUS.addListener(this::handleGuiInitPost);
+     }
+ 
+-    public void registerMenuScreens(RegisterMenuScreensEvent event) {
+-        event.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
++    public void registerMenuScreens(IEventBus bus) {
++        DependentDeferredRegister.MenuScreen menuScreens = DependentDeferredRegister.createMenuScreens(ModConstants.MODID);
++        menuScreens.registerScreen(NeoForgeCosmeticArmorReworked.typeContainerCosArmor, GuiCosArmorInventory::new);
++        menuScreens.register(bus);
+     }
+ 
+ }
+diff --git a/src/main/java/lain/mods/cos/impl/client/KeyHandler.java b/src/main/java/lain/mods/cos/impl/client/KeyHandler.java
+index b5de9c5..0e87eb0 100644
+--- a/src/main/java/lain/mods/cos/impl/client/KeyHandler.java
++++ b/src/main/java/lain/mods/cos/impl/client/KeyHandler.java
+@@ -6,8 +6,8 @@ import lain.mods.cos.impl.network.payload.PayloadOpenCosArmorInventory;
+ import net.minecraft.client.KeyMapping;
+ import net.minecraft.client.Minecraft;
+ import net.neoforged.neoforge.client.event.ClientTickEvent;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ import net.neoforged.neoforge.common.NeoForge;
+-import net.neoforged.neoforge.network.PacketDistributor;
+ 
+ import java.util.function.Consumer;
+ 
+@@ -15,14 +15,14 @@ public enum KeyHandler {
+ 
+     INSTANCE;
+ 
+-    public KeyMapping keyOpenCosArmorInventory = new KeyMapping("cos.key.opencosarmorinventory", InputConstants.UNKNOWN.getValue(), "key.categories.inventory");
++    public KeyMapping keyOpenCosArmorInventory = new KeyMapping("cos.key.opencosarmorinventory", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.INVENTORY);
+ 
+     private void handleClientTick(ClientTickEvent.Pre event) {
+         Minecraft mc = Minecraft.getInstance();
+         if (!mc.isWindowActive())
+             return;
+-        if (keyOpenCosArmorInventory.consumeClick() && !(mc.screen instanceof GuiCosArmorInventory))
+-            PacketDistributor.sendToServer(new PayloadOpenCosArmorInventory());
++        if (keyOpenCosArmorInventory.consumeClick() && !(mc.gui.screen() instanceof GuiCosArmorInventory))
++            ClientPacketDistributor.sendToServer(new PayloadOpenCosArmorInventory());
+     }
+ 
+     public void registerEvents() {
+diff --git a/src/main/java/lain/mods/cos/impl/client/PlayerRenderHandler.java b/src/main/java/lain/mods/cos/impl/client/PlayerRenderHandler.java
+index db8ece4..9b393b6 100644
+--- a/src/main/java/lain/mods/cos/impl/client/PlayerRenderHandler.java
++++ b/src/main/java/lain/mods/cos/impl/client/PlayerRenderHandler.java
+@@ -5,10 +5,11 @@ import com.google.common.cache.CacheLoader;
+ import com.google.common.cache.LoadingCache;
+ import lain.mods.cos.impl.ModObjects;
+ import lain.mods.cos.impl.inventory.InventoryCosArmor;
+-import net.minecraft.client.player.AbstractClientPlayer;
+-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
++import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.world.entity.Avatar;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.player.Inventory;
++import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+ import net.neoforged.neoforge.common.NeoForge;
+@@ -33,7 +34,9 @@ public enum PlayerRenderHandler {
+ 
+     });
+ 
+-    public void onExtractPlayerRenderState(AbstractClientPlayer player, PlayerRenderState state, float partialTicks) {
++    public void onExtractPlayerRenderState(Avatar avatar, AvatarRenderState state, float partialTicks) {
++        if (!(avatar instanceof Player player))
++            return;
+         Deque<Runnable> queue = cache.getUnchecked(player);
+         restoreItems(queue);
+         Inventory invPlayer = PlayerInventoryHelper.getPlayerInventory(player);
+@@ -60,7 +63,9 @@ public enum PlayerRenderHandler {
+         }
+     }
+ 
+-    public void onFinishPlayerRenderState(AbstractClientPlayer player, PlayerRenderState state, float partialTicks) {
++    public void onFinishPlayerRenderState(Avatar avatar, AvatarRenderState state, float partialTicks) {
++        if (!(avatar instanceof Player player))
++            return;
+         restoreItems(cache.getUnchecked(player));
+     }
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorButton.java b/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorButton.java
+index 26b9ec4..939ca27 100644
+--- a/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorButton.java
++++ b/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorButton.java
+@@ -1,9 +1,9 @@
+ package lain.mods.cos.impl.client.gui;
+ 
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.Button;
+-import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.network.chat.Component;
+ 
+ import java.util.function.BiConsumer;
+@@ -18,11 +18,11 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
+     }
+ 
+     @Override
+-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+-        boolean state = isHoveredOrFocused();
+-        graphics.blit(RenderType::guiTextured, GuiCosArmorInventory.TEXTURE, getX(), getY(), state ? 10 : 0, 166, 10, 10, 256, 256);
++    protected void extractContents(GuiGraphicsExtractor graphics) {
++        boolean state = isHovered() || isFocused();
++        graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.TEXTURE, getX(), getY(), state ? 10 : 0, 166, 10, 10, 256, 256);
+         if (state)
+-            graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + 5, getY() + height, 0xffffff);
++            graphics.centeredText(Minecraft.getInstance().font, getMessage(), getX() + 5, getY() + height, 0xFFFFFFFF);
+     }
+ 
+     @Override
+diff --git a/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorInventory.java b/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorInventory.java
+index f0b7955..8148e58 100644
+--- a/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorInventory.java
++++ b/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorInventory.java
+@@ -6,27 +6,25 @@ import lain.mods.cos.impl.inventory.ContainerCosArmor;
+ import lain.mods.cos.impl.inventory.InventoryCosArmor;
+ import lain.mods.cos.impl.network.payload.PayloadSetSkinArmor;
+ import lain.mods.cos.init.ModConstants;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.navigation.ScreenPosition;
+ import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
+-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+ import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
+-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+ import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
+-import net.minecraft.client.renderer.RenderType;
++import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
++import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Inventory;
+-import net.neoforged.neoforge.network.PacketDistributor;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ 
+ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosArmor> {
+ 
+-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "textures/gui/cosarmorinventory.png");
++    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(ModConstants.MODID, "textures/gui/cosarmorinventory.png");
+     private final EffectsInInventory effects;
+     public float oldMouseX;
+     public float oldMouseY;
+-    private boolean useMousePos;
+     private boolean buttonClicked;
+ 
+     public GuiCosArmorInventory(ContainerCosArmor container, Inventory invPlayer, Component displayName) {
+@@ -38,7 +36,6 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
+         }, invPlayer, Component.translatable("container.crafting"));
+         titleLabelX = 97;
+         effects = new EffectsInInventory(this);
+-        smoothTransition();
+     }
+ 
+     @Override
+@@ -51,7 +48,7 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
+                 InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(minecraft.player.getUUID());
+                 inv.setSkinArmor(j, !inv.isSkinArmor(j));
+                 ((GuiCosArmorToggleButton) button).state = inv.isSkinArmor(j) ? 1 : 0;
+-                PacketDistributor.sendToServer(new PayloadSetSkinArmor(j, inv.isSkinArmor(j)));
++                ClientPacketDistributor.sendToServer(new PayloadSetSkinArmor(j, inv.isSkinArmor(j)));
+             }));
+         }
+     }
+@@ -67,16 +64,16 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
+     }
+ 
+     @Override
+-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+-        graphics.drawString(font, title, titleLabelX, titleLabelY, 4210752, false);
++    protected void extractLabels(GuiGraphicsExtractor graphics) {
++        graphics.text(font, title, titleLabelX, titleLabelY, -12566464, false);
+     }
+ 
+     @Override
+-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+-        super.render(graphics, mouseX, mouseY, partialTicks);
+-        effects.render(graphics, mouseX, mouseY, partialTicks);
+-        oldMouseX = (float) mouseX;
+-        oldMouseY = (float) mouseY;
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        effects.extractRenderState(graphics);
++        super.extractRenderState(graphics);
++        oldMouseX = (float) graphics.mouseX();
++        oldMouseY = (float) graphics.mouseY();
+     }
+ 
+     @Override
+@@ -90,35 +87,21 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
+     }
+ 
+     @Override
+-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+         int i = leftPos;
+         int j = topPos;
+-        graphics.blit(RenderType::guiTextured, TEXTURE, i, j, 0, 0, imageWidth, imageHeight, 256, 256);
+-        if (useMousePos) {
+-            oldMouseX = (float) mouseX;
+-            oldMouseY = (float) mouseY;
+-            useMousePos = false;
+-        }
+-        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30, 0.0625F, oldMouseX, oldMouseY, minecraft.player);
++        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
++        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30.0F, 0.0625F, minecraft.player);
+     }
+ 
+     @Override
+-    public boolean mouseReleased(double mouseX, double mouseY, int buttonId) {
++    public boolean mouseReleased(MouseButtonEvent event) {
+         if (buttonClicked) {
+             buttonClicked = false;
+             return true;
+         } else {
+-            return super.mouseReleased(mouseX, mouseY, buttonId);
+-        }
+-    }
+-
+-    private void smoothTransition() {
+-        Minecraft mc = Minecraft.getInstance(); // "minecraft" is null before init(), so get one for now.
+-        if (mc.screen instanceof InventoryScreen) {
+-            oldMouseX = InventoryScreenAccess.getXMouse((InventoryScreen) mc.screen);
+-            oldMouseY = InventoryScreenAccess.getYMouse((InventoryScreen) mc.screen);
+-        } else if (mc.screen instanceof CreativeModeInventoryScreen) {
+-            useMousePos = true;
++            return super.mouseReleased(event);
+         }
+     }
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorToggleButton.java b/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorToggleButton.java
+index 74614d0..e9cd2cf 100644
+--- a/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorToggleButton.java
++++ b/src/main/java/lain/mods/cos/impl/client/gui/GuiCosArmorToggleButton.java
+@@ -1,8 +1,8 @@
+ package lain.mods.cos.impl.client.gui;
+ 
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.Button;
+-import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.network.chat.Component;
+ 
+ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
+@@ -15,8 +15,8 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
+     }
+ 
+     @Override
+-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+-        graphics.blit(RenderType::guiTextured, GuiCosArmorInventory.TEXTURE, getX(), getY(), 0 + 5 * state, 176, 5, 5, 256, 256);
++    protected void extractContents(GuiGraphicsExtractor graphics) {
++        graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.TEXTURE, getX(), getY(), 0 + 5 * state, 176, 5, 5, 256, 256);
+     }
+ 
+     @Override
+diff --git a/src/main/java/lain/mods/cos/impl/client/gui/InventoryScreenAccess.java b/src/main/java/lain/mods/cos/impl/client/gui/InventoryScreenAccess.java
+deleted file mode 100644
+index 3011ff1..0000000
+--- a/src/main/java/lain/mods/cos/impl/client/gui/InventoryScreenAccess.java
++++ /dev/null
+@@ -1,63 +0,0 @@
+-package lain.mods.cos.impl.client.gui;
+-
+-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+-
+-import java.lang.reflect.Field;
+-
+-public class InventoryScreenAccess {
+-
+-    private static final Field fXMouse = findField(InventoryScreen.class, "xMouse", "f_98831_");
+-    private static final Field fYMouse = findField(InventoryScreen.class, "yMouse", "f_98832_");
+-
+-    public static float getXMouse(InventoryScreen screen) {
+-        try {
+-            return fXMouse.getFloat(screen);
+-        } catch (IllegalAccessException e) {
+-            throw new RuntimeException(e);
+-        }
+-    }
+-
+-    public static float getYMouse(InventoryScreen screen) {
+-        try {
+-            return fYMouse.getFloat(screen);
+-        } catch (IllegalAccessException e) {
+-            throw new RuntimeException(e);
+-        }
+-    }
+-
+-    public static void setXMouse(InventoryScreen screen, float xMouse) {
+-        try {
+-            fXMouse.setFloat(screen, xMouse);
+-        } catch (IllegalAccessException e) {
+-            throw new RuntimeException(e);
+-        }
+-    }
+-
+-    public static void setYMouse(InventoryScreen screen, float yMouse) {
+-        try {
+-            fYMouse.setFloat(screen, yMouse);
+-        } catch (IllegalAccessException e) {
+-            throw new RuntimeException(e);
+-        }
+-    }
+-
+-    private static Field findField(Class<?> clazz, String... names) {
+-        Throwable t = null;
+-        for (String name : names) {
+-            try {
+-                Field field = clazz.getDeclaredField(name);
+-                field.setAccessible(true);
+-                return field;
+-            } catch (NoSuchFieldException e) {
+-                if (t == null)
+-                    t = e;
+-                else
+-                    t.addSuppressed(e);
+-            }
+-        }
+-        if (t != null)
+-            throw new RuntimeException(t);
+-        throw new IllegalArgumentException();
+-    }
+-
+-}
+diff --git a/src/main/java/lain/mods/cos/impl/inventory/ContainerCosArmor.java b/src/main/java/lain/mods/cos/impl/inventory/ContainerCosArmor.java
+index 8fe116d..14216dd 100644
+--- a/src/main/java/lain/mods/cos/impl/inventory/ContainerCosArmor.java
++++ b/src/main/java/lain/mods/cos/impl/inventory/ContainerCosArmor.java
+@@ -2,9 +2,10 @@ package lain.mods.cos.impl.inventory;
+ 
+ import lain.mods.cos.impl.ModObjects;
+ import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.Container;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -27,7 +28,7 @@ import java.util.Optional;
+ 
+ public class ContainerCosArmor extends AbstractCraftingMenu {
+ 
+-    private static final Map<EquipmentSlot, ResourceLocation> TEXTURE_EMPTY_SLOTS = Map.of(EquipmentSlot.FEET, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, EquipmentSlot.LEGS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, EquipmentSlot.CHEST, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, EquipmentSlot.HEAD, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET);
++    private static final Map<EquipmentSlot, Identifier> TEXTURE_EMPTY_SLOTS = Map.of(EquipmentSlot.FEET, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, EquipmentSlot.LEGS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, EquipmentSlot.CHEST, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, EquipmentSlot.HEAD, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET);
+     private static final EquipmentSlot[] SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+ 
+     private final Player player;
+@@ -44,7 +45,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+         // NormalArmor
+         for (int k = 0; k < 4; ++k) {
+             final EquipmentSlot equipmentslottype = SLOT_IDS[k];
+-            addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18) {
++            addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18, Slot.Section.EQUIPMENT) {
+ 
+                 @Override
+                 public void setByPlayer(ItemStack pNewStack, ItemStack pOldStack) {
+@@ -61,7 +62,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+                 @Override
+                 @Nullable
+                 @OnlyIn(Dist.CLIENT)
+-                public ResourceLocation getNoItemIcon() {
++                public Identifier getNoItemIcon() {
+                     return TEXTURE_EMPTY_SLOTS.get(equipmentslottype);
+                 }
+ 
+@@ -82,7 +83,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+         addStandardInventorySlots(invPlayer, 8, 84);
+ 
+         // OffHand
+-        addSlot(new Slot(invPlayer, 40, 77, 62) {
++        addSlot(new Slot(invPlayer, 40, 77, 62, Slot.Section.EQUIPMENT) {
+ 
+             @Override
+             public void setByPlayer(ItemStack pNewStack, ItemStack pOldStack) {
+@@ -93,7 +94,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+             @Override
+             @Nullable
+             @OnlyIn(Dist.CLIENT)
+-            public ResourceLocation getNoItemIcon() {
++            public Identifier getNoItemIcon() {
+                 return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
+             }
+ 
+@@ -102,12 +103,12 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+         // CosmeticArmor
+         for (int i = 0; i < 4; i++) {
+             final EquipmentSlot equipmentslottype = SLOT_IDS[i];
+-            addSlot(new Slot(invCosArmor, 3 - i, 98 + i * 18, 62) {
++            addSlot(new Slot(invCosArmor, 3 - i, 98 + i * 18, 62, Slot.Section.EQUIPMENT) {
+ 
+                 @Override
+                 @Nullable
+                 @OnlyIn(Dist.CLIENT)
+-                public ResourceLocation getNoItemIcon() {
++                public Identifier getNoItemIcon() {
+                     return TEXTURE_EMPTY_SLOTS.get(equipmentslottype);
+                 }
+ 
+@@ -135,7 +136,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+             RecipeHolder<CraftingRecipe> recipeholder = optional.get();
+             CraftingRecipe craftingrecipe = recipeholder.value();
+             if (p_150551_.setRecipeUsed(serverplayer, recipeholder)) {
+-                ItemStack itemstack1 = craftingrecipe.assemble(craftinginput, p_379963_.registryAccess());
++                ItemStack itemstack1 = craftingrecipe.assemble(craftinginput);
+                 if (itemstack1.isItemEnabled(p_379963_.enabledFeatures())) {
+                     itemstack = itemstack1;
+                 }
+@@ -158,7 +159,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+         super.removed(playerIn);
+ 
+         resultSlots.clearContent();
+-        if (!playerIn.level().isClientSide)
++        if (!playerIn.level().isClientSide())
+             clearContainer(playerIn, craftSlots);
+     }
+ 
+@@ -229,7 +230,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
+ 
+             slot.onTake(player, stack1);
+             if (slotIndex == 0)
+-                player.drop(stack1, false);
++                player.drop(stack1, false, Prediction.PREDICTED);
+         }
+ 
+         return stack;
+diff --git a/src/main/java/lain/mods/cos/impl/inventory/InventoryCosArmor.java b/src/main/java/lain/mods/cos/impl/inventory/InventoryCosArmor.java
+index a3d1779..49944f6 100644
+--- a/src/main/java/lain/mods/cos/impl/inventory/InventoryCosArmor.java
++++ b/src/main/java/lain/mods/cos/impl/inventory/InventoryCosArmor.java
+@@ -4,6 +4,7 @@ import lain.mods.cos.api.inventory.CAStacksBase;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.Container;
+ import net.minecraft.world.MenuProvider;
++import net.minecraft.world.entity.ContainerUser;
+ import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.inventory.AbstractContainerMenu;
+@@ -30,7 +31,7 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
+     }
+ 
+     @Override
+-    public void stopOpen(Player player) {
++    public void stopOpen(ContainerUser containerUser) {
+     }
+ 
+     @Override
+@@ -109,7 +110,7 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
+     }
+ 
+     @Override
+-    public void startOpen(Player player) {
++    public void startOpen(ContainerUser containerUser) {
+     }
+ 
+     @Override
+diff --git a/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenCosArmorInventory.java b/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenCosArmorInventory.java
+index 4c7d4e6..81eaa1d 100644
+--- a/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenCosArmorInventory.java
++++ b/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenCosArmorInventory.java
+@@ -4,11 +4,11 @@ import lain.mods.cos.init.ModConstants;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record PayloadOpenCosArmorInventory() implements CustomPacketPayload {
+ 
+-    public static final Type<PayloadOpenCosArmorInventory> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "open_cosarmor_inv"));
++    public static final Type<PayloadOpenCosArmorInventory> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModConstants.MODID, "open_cosarmor_inv"));
+ 
+     public static final StreamCodec<FriendlyByteBuf, PayloadOpenCosArmorInventory> STREAM_CODEC = StreamCodec.of(PayloadOpenCosArmorInventory::encode, PayloadOpenCosArmorInventory::decode);
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenNormalInventory.java b/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenNormalInventory.java
+index bbb1b0b..c10fa07 100644
+--- a/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenNormalInventory.java
++++ b/src/main/java/lain/mods/cos/impl/network/payload/PayloadOpenNormalInventory.java
+@@ -4,11 +4,11 @@ import lain.mods.cos.init.ModConstants;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record PayloadOpenNormalInventory() implements CustomPacketPayload {
+ 
+-    public static final Type<PayloadOpenNormalInventory> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "open_normal_inv"));
++    public static final Type<PayloadOpenNormalInventory> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModConstants.MODID, "open_normal_inv"));
+ 
+     public static final StreamCodec<FriendlyByteBuf, PayloadOpenNormalInventory> STREAM_CODEC = StreamCodec.of(PayloadOpenNormalInventory::encode, PayloadOpenNormalInventory::decode);
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetHiddenFlags.java b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetHiddenFlags.java
+index ed18139..2f939f1 100644
+--- a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetHiddenFlags.java
++++ b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetHiddenFlags.java
+@@ -4,11 +4,11 @@ import lain.mods.cos.init.ModConstants;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record PayloadSetHiddenFlags(String modid, String identifier, boolean hidden) implements CustomPacketPayload {
+ 
+-    public static final Type<PayloadSetHiddenFlags> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "set_flag"));
++    public static final Type<PayloadSetHiddenFlags> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModConstants.MODID, "set_flag"));
+ 
+     public static final StreamCodec<FriendlyByteBuf, PayloadSetHiddenFlags> STREAM_CODEC = StreamCodec.of(PayloadSetHiddenFlags::encode, PayloadSetHiddenFlags::decode);
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetSkinArmor.java b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetSkinArmor.java
+index aefe784..a96c05a 100644
+--- a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetSkinArmor.java
++++ b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSetSkinArmor.java
+@@ -4,11 +4,11 @@ import lain.mods.cos.init.ModConstants;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record PayloadSetSkinArmor(int slot, boolean isSkinArmor) implements CustomPacketPayload {
+ 
+-    public static final Type<PayloadSetSkinArmor> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "set_skin_toggle"));
++    public static final Type<PayloadSetSkinArmor> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModConstants.MODID, "set_skin_toggle"));
+ 
+     public static final StreamCodec<FriendlyByteBuf, PayloadSetSkinArmor> STREAM_CODEC = StreamCodec.of(PayloadSetSkinArmor::encode, PayloadSetSkinArmor::decode);
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncCosArmor.java b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncCosArmor.java
+index 0d1d772..c71dafd 100644
+--- a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncCosArmor.java
++++ b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncCosArmor.java
+@@ -5,7 +5,7 @@ import lain.mods.cos.init.ModConstants;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ 
+ import java.util.UUID;
+@@ -13,7 +13,7 @@ import java.util.UUID;
+ public record PayloadSyncCosArmor(UUID uuid, int slot, boolean isSkinArmor,
+                                   ItemStack itemCosArmor) implements CustomPacketPayload {
+ 
+-    public static final Type<PayloadSyncCosArmor> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "sync_slot"));
++    public static final Type<PayloadSyncCosArmor> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModConstants.MODID, "sync_slot"));
+ 
+     public static final StreamCodec<RegistryFriendlyByteBuf, PayloadSyncCosArmor> STREAM_CODEC = StreamCodec.of(PayloadSyncCosArmor::encode, PayloadSyncCosArmor::decode);
+ 
+diff --git a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncHiddenFlags.java b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncHiddenFlags.java
+index 516b5f8..a0304a9 100644
+--- a/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncHiddenFlags.java
++++ b/src/main/java/lain/mods/cos/impl/network/payload/PayloadSyncHiddenFlags.java
+@@ -5,14 +5,14 @@ import lain.mods.cos.init.ModConstants;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.UUID;
+ 
+ public record PayloadSyncHiddenFlags(UUID uuid, String modid, String identifier,
+                                      boolean hidden) implements CustomPacketPayload {
+ 
+-    public static final Type<PayloadSyncHiddenFlags> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "sync_flag"));
++    public static final Type<PayloadSyncHiddenFlags> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModConstants.MODID, "sync_flag"));
+ 
+     public static final StreamCodec<FriendlyByteBuf, PayloadSyncHiddenFlags> STREAM_CODEC = StreamCodec.of(PayloadSyncHiddenFlags::encode, PayloadSyncHiddenFlags::decode);
+ 
+diff --git a/src/main/java/lain/mods/cos/init/neoforge/NeoForgeCosmeticArmorReworked.java b/src/main/java/lain/mods/cos/init/neoforge/NeoForgeCosmeticArmorReworked.java
+index 39e6932..85b15b2 100644
+--- a/src/main/java/lain/mods/cos/init/neoforge/NeoForgeCosmeticArmorReworked.java
++++ b/src/main/java/lain/mods/cos/init/neoforge/NeoForgeCosmeticArmorReworked.java
+@@ -8,16 +8,16 @@ import lain.mods.cos.impl.client.PlayerRenderHandler;
+ import lain.mods.cos.impl.inventory.ContainerCosArmor;
+ import lain.mods.cos.impl.network.ModPayloads;
+ import lain.mods.cos.init.ModConstants;
+-import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.flag.FeatureFlags;
+ import net.minecraft.world.inventory.MenuType;
+ import net.neoforged.bus.api.IEventBus;
++import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ import net.neoforged.fml.loading.FMLEnvironment;
+ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+@@ -25,20 +25,20 @@ import net.neoforged.neoforge.registries.DeferredRegister;
+ @Mod(ModConstants.MODID)
+ public class NeoForgeCosmeticArmorReworked {
+ 
+-    private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(BuiltInRegistries.MENU, ModConstants.MODID);
++    private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(Registries.MENU, ModConstants.MODID);
+ 
+     public static final DeferredHolder<MenuType<?>, MenuType<ContainerCosArmor>> typeContainerCosArmor = MENU.register("inventorycosarmor", () -> new MenuType<>(ModObjects.invMan::createContainerClient, FeatureFlags.VANILLA_SET));
+ 
+-    public NeoForgeCosmeticArmorReworked(IEventBus bus) {
++    public NeoForgeCosmeticArmorReworked(IEventBus bus, ModContainer container) {
+         MENU.register(bus);
+         bus.addListener(this::setup);
+         bus.addListener(this::setupClient);
+-        if (FMLEnvironment.dist.isClient()) {
++        if (FMLEnvironment.getDist().isClient()) {
+             bus.addListener(this::setupKeyMappings);
+-            bus.addListener(this::setupMenuScreens);
++            GuiHandler.INSTANCE.registerMenuScreens(bus);
+         }
+         bus.addListener(this::setupPayloadHandlers);
+-        ModConfigs.registerConfigs();
++        ModConfigs.registerConfigs(container);
+     }
+ 
+     private void setup(FMLCommonSetupEvent event) {
+@@ -56,10 +56,6 @@ public class NeoForgeCosmeticArmorReworked {
+         KeyHandler.INSTANCE.registerKeyMappings(event::register);
+     }
+ 
+-    private void setupMenuScreens(RegisterMenuScreensEvent event) {
+-        GuiHandler.INSTANCE.registerMenuScreens(event);
+-    }
+-
+     private void setupPayloadHandlers(RegisterPayloadHandlersEvent event) {
+         ModPayloads.setupPayloads(event.registrar("5"));
+     }
+diff --git a/src/main/java/lain/mods/cos/init/neoforge/mixins/MixinPlayerRenderer.java b/src/main/java/lain/mods/cos/init/neoforge/mixins/MixinPlayerRenderer.java
+index fdf86b3..817ee8f 100644
+--- a/src/main/java/lain/mods/cos/init/neoforge/mixins/MixinPlayerRenderer.java
++++ b/src/main/java/lain/mods/cos/init/neoforge/mixins/MixinPlayerRenderer.java
+@@ -1,25 +1,25 @@
+ package lain.mods.cos.init.neoforge.mixins;
+ 
+ import lain.mods.cos.impl.client.PlayerRenderHandler;
+-import net.minecraft.client.player.AbstractClientPlayer;
+-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
++import net.minecraft.client.renderer.entity.player.AvatarRenderer;
++import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.world.entity.Avatar;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+-@Mixin(PlayerRenderer.class)
++@Mixin(AvatarRenderer.class)
+ public abstract class MixinPlayerRenderer {
+ 
+-    @Inject(method = "extractRenderState", at = @At("HEAD"))
+-    private void CosArmor_onExtractRenderState(AbstractClientPlayer player, PlayerRenderState state, float partialTicks, CallbackInfo info) {
+-        PlayerRenderHandler.INSTANCE.onExtractPlayerRenderState(player, state, partialTicks);
++    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("HEAD"))
++    private void CosArmor_onExtractRenderState(Avatar avatar, AvatarRenderState state, float partialTicks, CallbackInfo info) {
++        PlayerRenderHandler.INSTANCE.onExtractPlayerRenderState(avatar, state, partialTicks);
+     }
+ 
+-    @Inject(method = "extractRenderState", at = @At("RETURN"))
+-    private void CosArmor_onFinishRenderState(AbstractClientPlayer player, PlayerRenderState state, float partialTicks, CallbackInfo info) {
+-        PlayerRenderHandler.INSTANCE.onFinishPlayerRenderState(player, state, partialTicks);
++    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("RETURN"))
++    private void CosArmor_onFinishRenderState(Avatar avatar, AvatarRenderState state, float partialTicks, CallbackInfo info) {
++        PlayerRenderHandler.INSTANCE.onFinishPlayerRenderState(avatar, state, partialTicks);
+     }
+ 
+ }
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index ab44221..8a922dd 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -10,9 +10,16 @@ authors = "${mod_authors}"
+ displayTest = "MATCH_VERSION"
+ description = '''${mod_description}'''
+ 
+-[[dependencies.${ mod_id }]]
++[[dependencies.${mod_id}]]
++modId = "minecraft"
++type = "required"
++versionRange = "${minecraft_version_range}"
++ordering = "NONE"
++side = "BOTH"
++
++[[dependencies.${mod_id}]]
+ modId = "neoforge"
+-mandatory = true
++type = "required"
+ versionRange = "${neo_version_range}"
+ ordering = "NONE"
+ side = "BOTH"
+diff --git a/src/main/resources/cosmeticarmorreworked-mixins.json b/src/main/resources/cosmeticarmorreworked-mixins.json
+index d904f8c..22a6099 100644
+--- a/src/main/resources/cosmeticarmorreworked-mixins.json
++++ b/src/main/resources/cosmeticarmorreworked-mixins.json
+@@ -1,7 +1,7 @@
+ {
+   "required": true,
+   "package": "lain.mods.cos.init.neoforge.mixins",
+-  "compatibilityLevel": "JAVA_16",
++  "compatibilityLevel": "JAVA_25",
+   "client": [
+     "MixinPlayerRenderer"
+   ],
+diff --git a/src/main/resources/pack.mcmeta b/src/main/resources/pack.mcmeta
+index 3771f5b..aeb4953 100644
+--- a/src/main/resources/pack.mcmeta
++++ b/src/main/resources/pack.mcmeta
+@@ -1 +1 @@
+-{"pack":{"description":{"text":"${mod_id} resources"},"pack_format":32}}
+\ No newline at end of file
++{"pack":{"description":{"text":"${mod_id} resources"},"min_format":104,"max_format":104}}
