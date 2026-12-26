@@ -57,7 +57,7 @@ public final class CraftingConflictUiHandler {
     }
 
     @SubscribeEvent
-    public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
+    public static void onScreenRenderForeground(ScreenEvent.Render.Foreground event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
             invalidateCache();
             return;
@@ -121,6 +121,8 @@ public final class CraftingConflictUiHandler {
             List<Component> tooltip = List.of(
                     Component.literal(lines.get(0)).withStyle(ChatFormatting.GOLD),
                     Component.literal(lines.get(1)).withStyle(ChatFormatting.GRAY));
+            // Drawn in ScreenEvent.Render.Foreground (before extractCarriedItem and extractDeferredElements),
+            // so carried items and all item/button tooltips draw above the cycler and this tooltip flushes normally.
             graphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), mouseX, mouseY);
         }
     }

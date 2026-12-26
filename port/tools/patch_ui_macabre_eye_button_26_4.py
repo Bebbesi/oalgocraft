@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent OW2 ASM 9.x patcher for macabre-26.4.jar UI overlaps.
 
-Fixes `com/curseforge/macabrefix/eye/client/MacabreEyeClientForge.onInventoryInit`:
+Fixes `com/curseforge/macabrefix/eye/client/MacabreEyeClientForge` and `EyeButton`:
   - `InventoryScreen`: moves hardcoded `EyeButton` from `(leftPos + 152, topPos + 62)`
     (which overlaps Quark `InventorySorting` at `(158, 71)` and IPN `SORT_COLUMNS`/`SORT_ROWS`
     at `(147..169, 71..81)`) to `(leftPos + 77, topPos + 44)` (16x16 directly above the
     offhand slot `(77, 62)` — 2 px clear of player portrait `x<=75`, 5 px clear of 2x2 grid
     `x>=98`, 2 px clear of offhand `y>=62`).
+  - `InventoryScreen` dynamic repositioning: stores the owning `InventoryScreen` on
+    `EyeButton.inventory` in `onInventoryInit` and updates `(leftPos + 77, topPos + 44)`
+    every frame in `EyeButton.extractContents` so toggling the vanilla Recipe Book
+    (which shifts `leftPos` by +77 px without re-running `init()`) does not strand
+    `EyeButton` over the leggings slot.
   - `CreativeModeInventoryScreen`: aligns initial `EyeButton` coordinates from
     `(leftPos + 152, topPos + 62)` (which overlaps Survival-tab slots `(153, 54)` and
     `(153, 72)` on frame 0 before `extractContents` runs) to `(leftPos + 134, topPos + 20)`,
     matching what `EyeButton.extractContents` already enforces every frame (symmetric across
     from offhand `(35, 20)` and clear of all slots, portrait, Curios, and Aether buttons).
 
+Accepts both unpatched `(152, 62)` JARs and earlier static `(77, 44)/(134, 20)` JARs.
 Uses `ClassReader.EXPAND_FRAMES` + `ClassWriter(0)` (no `COMPUTE_FRAMES`), so stack map
 frames, line numbers, and local variable tables stay exact without changing stack depth.
 
@@ -54,11 +60,18 @@ import org.objectweb.asm.tree.*;
 
 public class PatchUiMacabreEyeButton {
     static final String INV_OWNER = "net/minecraft/client/gui/screens/inventory/InventoryScreen";
+    static final String INV_DESC = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;";
     static final String CRE_OWNER = "net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen";
+    static final String CRE_DESC = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;";
+    static final String BTN_OWNER = "com/curseforge/macabrefix/eye/client/MacabreEyeClientForge$EyeButton";
+    static final String GRAPHICS_OWNER = "net/minecraft/client/gui/GuiGraphicsExtractor";
     static final String INIT_NAME = "onInventoryInit";
     static final String INIT_DESC = "(Lnet/neoforged/neoforge/client/event/ScreenEvent$Init$Post;)V";
+    static final String BTN_INIT_DESC = "(II" + CRE_DESC + ")V";
     static final String EXTRACT_NAME = "extractContents";
     static final String EXTRACT_DESC = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
+    static final String CRE_FIELD = "creative";
+    static final String INV_FIELD = "inventory";
 
     static final int OLD_X = 152;
     static final int OLD_Y = 62;
@@ -90,6 +103,18 @@ public class PatchUiMacabreEyeButton {
         return new LdcInsnNode(v);
     }
 
+    static AbstractInsnNode nextReal(AbstractInsnNode insn) {
+        AbstractInsnNode cur = insn == null ? null : insn.getNext();
+        while (cur != null && cur.getOpcode() < 0) cur = cur.getNext();
+        return cur;
+    }
+
+    static AbstractInsnNode prevReal(AbstractInsnNode insn) {
+        AbstractInsnNode cur = insn == null ? null : insn.getPrevious();
+        while (cur != null && cur.getOpcode() < 0) cur = cur.getPrevious();
+        return cur;
+    }
+
     static boolean isGetMethod(AbstractInsnNode insn, String owner, String name) {
         return insn instanceof MethodInsnNode m
             && m.getOpcode() == Opcodes.INVOKEVIRTUAL
@@ -103,6 +128,21 @@ public class PatchUiMacabreEyeButton {
             && m.getOpcode() == Opcodes.INVOKEVIRTUAL
             && m.name.equals(name)
             && m.desc.equals("(I)V");
+    }
+
+    static boolean isFieldInsn(AbstractInsnNode insn, int opcode, String owner, String name, String desc) {
+        return insn instanceof FieldInsnNode f
+            && f.getOpcode() == opcode
+            && f.owner.equals(owner)
+            && f.name.equals(name)
+            && f.desc.equals(desc);
+    }
+
+    static boolean hasField(ClassNode cn, String name, String desc) {
+        for (FieldNode f : cn.fields) {
+            if (f.name.equals(name) && f.desc.equals(desc)) return true;
+        }
+        return false;
     }
 
     static int patchBranch(MethodNode mn, String owner, String label, int newX, int newY, boolean checkOnly) {
@@ -138,11 +178,78 @@ public class PatchUiMacabreEyeButton {
         return changed;
     }
 
-    static void verifyEyeButtonExtract(byte[] btnBytes) {
-        ClassNode cn = new ClassNode();
-        new ClassReader(btnBytes).accept(cn, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+    static int patchInventorySetter(MethodNode mn, boolean checkOnly) {
+        int invCalls = 0;
+        int existingSetters = 0;
+        MethodInsnNode targetInit = null;
+        for (AbstractInsnNode insn : mn.instructions) {
+            if (isFieldInsn(insn, Opcodes.PUTFIELD, BTN_OWNER, INV_FIELD, INV_DESC)) {
+                existingSetters++;
+                continue;
+            }
+            if (insn instanceof MethodInsnNode m
+                && m.getOpcode() == Opcodes.INVOKESPECIAL
+                && m.owner.equals(BTN_OWNER)
+                && m.name.equals("<init>")
+                && m.desc.equals(BTN_INIT_DESC)) {
+                AbstractInsnNode prev = prevReal(m);
+                if (prev != null && prev.getOpcode() == Opcodes.ACONST_NULL) {
+                    invCalls++;
+                    targetInit = m;
+                }
+            }
+        }
+        if (invCalls != 1 || targetInit == null) {
+            throw new IllegalStateException("onInventoryInit: expected exactly 1 InventoryScreen EyeButton.<init>, found " + invCalls);
+        }
+        AbstractInsnNode n1 = nextReal(targetInit);
+        AbstractInsnNode n2 = nextReal(n1);
+        AbstractInsnNode n3 = nextReal(n2);
+        boolean wired = n1 != null && n1.getOpcode() == Opcodes.DUP
+            && n2 instanceof VarInsnNode v && v.getOpcode() == Opcodes.ALOAD && v.var == 1
+            && isFieldInsn(n3, Opcodes.PUTFIELD, BTN_OWNER, INV_FIELD, INV_DESC);
+        if (wired && existingSetters == 1) {
+            return 0;
+        }
+        if (existingSetters != 0) {
+            throw new IllegalStateException("onInventoryInit: unexpected EyeButton.inventory PUTFIELD count=" + existingSetters);
+        }
+        if (checkOnly) {
+            return 1;
+        }
+        InsnList add = new InsnList();
+        add.add(new InsnNode(Opcodes.DUP));
+        add.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        add.add(new FieldInsnNode(Opcodes.PUTFIELD, BTN_OWNER, INV_FIELD, INV_DESC));
+        mn.instructions.insert(targetInit, add);
+        return 1;
+    }
+
+    static int[] countRepositionPair(MethodNode mn, String owner, int expectedX, int expectedY) {
+        int xMatches = 0, yMatches = 0;
+        AbstractInsnNode[] arr = mn.instructions.toArray();
+        for (int i = 0; i <= arr.length - 4; i++) {
+            if (arr[i + 2].getOpcode() != Opcodes.IADD) continue;
+            if (isGetMethod(arr[i], owner, "getLeftPos") && isSetMethod(arr[i + 3], "setX")) {
+                int x = readIntConst(arr[i + 1]);
+                if (x != expectedX) {
+                    throw new IllegalStateException("EyeButton.extractContents sets " + owner + " X=" + x + ", expected " + expectedX);
+                }
+                xMatches++;
+            } else if (isGetMethod(arr[i], owner, "getTopPos") && isSetMethod(arr[i + 3], "setY")) {
+                int y = readIntConst(arr[i + 1]);
+                if (y != expectedY) {
+                    throw new IllegalStateException("EyeButton.extractContents sets " + owner + " Y=" + y + ", expected " + expectedY);
+                }
+                yMatches++;
+            }
+        }
+        return new int[] { xMatches, yMatches };
+    }
+
+    static int patchEyeButton(ClassNode btnCn, boolean checkOnly) {
         MethodNode mn = null;
-        for (MethodNode m : cn.methods) {
+        for (MethodNode m : btnCn.methods) {
             if (m.name.equals(EXTRACT_NAME) && m.desc.equals(EXTRACT_DESC)) {
                 mn = m;
                 break;
@@ -151,27 +258,67 @@ public class PatchUiMacabreEyeButton {
         if (mn == null) {
             throw new IllegalStateException("EyeButton.extractContents not found");
         }
-        int xMatches = 0, yMatches = 0;
-        AbstractInsnNode[] arr = mn.instructions.toArray();
-        for (int i = 0; i <= arr.length - 4; i++) {
-            if (arr[i + 2].getOpcode() != Opcodes.IADD) continue;
-            if (isGetMethod(arr[i], CRE_OWNER, "getLeftPos") && isSetMethod(arr[i + 3], "setX")) {
-                int x = readIntConst(arr[i + 1]);
-                if (x != CRE_NEW_X) {
-                    throw new IllegalStateException("EyeButton.extractContents sets Creative X=" + x + ", expected " + CRE_NEW_X);
+        int[] cre = countRepositionPair(mn, CRE_OWNER, CRE_NEW_X, CRE_NEW_Y);
+        if (cre[0] != 1 || cre[1] != 1) {
+            throw new IllegalStateException("EyeButton.extractContents: expected 1 Creative setX/setY pair, found x=" + cre[0] + " y=" + cre[1]);
+        }
+        boolean hasInvField = hasField(btnCn, INV_FIELD, INV_DESC);
+        int[] inv = countRepositionPair(mn, INV_OWNER, INV_NEW_X, INV_NEW_Y);
+        if (hasInvField && inv[0] == 1 && inv[1] == 1) {
+            return 0;
+        }
+        if (hasInvField || inv[0] != 0 || inv[1] != 0) {
+            throw new IllegalStateException("EyeButton.extractContents: partial InventoryScreen patch state field=" + hasInvField + " x=" + inv[0] + " y=" + inv[1]);
+        }
+        if (checkOnly) {
+            return 1;
+        }
+
+        JumpInsnNode creNullJump = null;
+        for (AbstractInsnNode insn : mn.instructions) {
+            if (isFieldInsn(insn, Opcodes.GETFIELD, BTN_OWNER, CRE_FIELD, CRE_DESC)) {
+                AbstractInsnNode next = nextReal(insn);
+                if (next instanceof JumpInsnNode j && j.getOpcode() == Opcodes.IFNULL) {
+                    if (creNullJump != null) {
+                        throw new IllegalStateException("EyeButton.extractContents: multiple creative IFNULL checks");
+                    }
+                    creNullJump = j;
                 }
-                xMatches++;
-            } else if (isGetMethod(arr[i], CRE_OWNER, "getTopPos") && isSetMethod(arr[i + 3], "setY")) {
-                int y = readIntConst(arr[i + 1]);
-                if (y != CRE_NEW_Y) {
-                    throw new IllegalStateException("EyeButton.extractContents sets Creative Y=" + y + ", expected " + CRE_NEW_Y);
-                }
-                yMatches++;
             }
         }
-        if (xMatches != 1 || yMatches != 1) {
-            throw new IllegalStateException("EyeButton.extractContents: expected 1 Creative setX/setY pair, found x=" + xMatches + " y=" + yMatches);
+        if (creNullJump == null) {
+            throw new IllegalStateException("EyeButton.extractContents: creative IFNULL branch not found");
         }
+
+        btnCn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, INV_FIELD, INV_DESC, null, null));
+
+        LabelNode drawLabel = creNullJump.label;
+        LabelNode invLabel = new LabelNode();
+        creNullJump.label = invLabel;
+
+        InsnList add = new InsnList();
+        add.add(new JumpInsnNode(Opcodes.GOTO, drawLabel));
+        add.add(invLabel);
+        add.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { BTN_OWNER, GRAPHICS_OWNER }, 0, new Object[] {}));
+        add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        add.add(new FieldInsnNode(Opcodes.GETFIELD, BTN_OWNER, INV_FIELD, INV_DESC));
+        add.add(new JumpInsnNode(Opcodes.IFNULL, drawLabel));
+        add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        add.add(new FieldInsnNode(Opcodes.GETFIELD, BTN_OWNER, INV_FIELD, INV_DESC));
+        add.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, INV_OWNER, "getLeftPos", "()I", false));
+        add.add(makeIntConst(INV_NEW_X));
+        add.add(new InsnNode(Opcodes.IADD));
+        add.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BTN_OWNER, "setX", "(I)V", false));
+        add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        add.add(new FieldInsnNode(Opcodes.GETFIELD, BTN_OWNER, INV_FIELD, INV_DESC));
+        add.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, INV_OWNER, "getTopPos", "()I", false));
+        add.add(makeIntConst(INV_NEW_Y));
+        add.add(new InsnNode(Opcodes.IADD));
+        add.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BTN_OWNER, "setY", "(I)V", false));
+        mn.instructions.insertBefore(drawLabel, add);
+        return 1;
     }
 
     public static void main(String[] args) throws Exception {
@@ -179,46 +326,64 @@ public class PatchUiMacabreEyeButton {
         Path forgeIn = Path.of(args[1]);
         Path btnIn = Path.of(args[2]);
         Path forgeOut = Path.of(args[3]);
+        Path btnOut = Path.of(args[4]);
 
-        verifyEyeButtonExtract(Files.readAllBytes(btnIn));
+        byte[] origBtn = Files.readAllBytes(btnIn);
+        ClassNode btnCn = new ClassNode();
+        new ClassReader(origBtn).accept(btnCn, ClassReader.EXPAND_FRAMES);
+        int btnChanged = patchEyeButton(btnCn, checkOnly);
 
-        byte[] orig = Files.readAllBytes(forgeIn);
-        ClassNode cn = new ClassNode();
-        new ClassReader(orig).accept(cn, ClassReader.EXPAND_FRAMES);
-        MethodNode mn = null;
-        for (MethodNode m : cn.methods) {
+        byte[] origForge = Files.readAllBytes(forgeIn);
+        ClassNode forgeCn = new ClassNode();
+        new ClassReader(origForge).accept(forgeCn, ClassReader.EXPAND_FRAMES);
+        MethodNode initMn = null;
+        for (MethodNode m : forgeCn.methods) {
             if (m.name.equals(INIT_NAME) && m.desc.equals(INIT_DESC)) {
-                mn = m;
+                initMn = m;
                 break;
             }
         }
-        if (mn == null) {
+        if (initMn == null) {
             throw new IllegalStateException("MacabreEyeClientForge.onInventoryInit not found");
         }
 
-        int invChanged = patchBranch(mn, INV_OWNER, "InventoryScreen", INV_NEW_X, INV_NEW_Y, checkOnly);
-        int creChanged = patchBranch(mn, CRE_OWNER, "CreativeModeInventoryScreen", CRE_NEW_X, CRE_NEW_Y, checkOnly);
-        int total = invChanged + creChanged;
+        int invChanged = patchBranch(initMn, INV_OWNER, "InventoryScreen", INV_NEW_X, INV_NEW_Y, checkOnly);
+        int creChanged = patchBranch(initMn, CRE_OWNER, "CreativeModeInventoryScreen", CRE_NEW_X, CRE_NEW_Y, checkOnly);
+        int setterChanged = patchInventorySetter(initMn, checkOnly);
+        int total = invChanged + creChanged + setterChanged + btnChanged;
 
         if (checkOnly) {
             if (total == 0) {
-                System.out.println("PATCHED: MacabreEyeClientForge.onInventoryInit (inv=77,44 cre=134,20; extractContents=134,20)");
+                System.out.println("PATCHED: MacabreEyeClientForge + EyeButton (inv=77,44 dynamic; cre=134,20 dynamic)");
                 System.exit(0);
             }
-            System.out.println("UNPATCHED: MacabreEyeClientForge.onInventoryInit pending=" + total + " (inv=" + invChanged + " cre=" + creChanged + ")");
+            System.out.println("UNPATCHED: MacabreEyeClientForge + EyeButton pending=" + total
+                + " (inv=" + invChanged + " cre=" + creChanged + " setter=" + setterChanged + " btn=" + btnChanged + ")");
             System.exit(1);
         }
 
         if (total == 0) {
-            System.out.println("ALREADY_PATCHED: MacabreEyeClientForge.onInventoryInit (no changes)");
+            System.out.println("ALREADY_PATCHED: MacabreEyeClientForge + EyeButton (no changes)");
             System.exit(0);
         }
 
-        ClassWriter cw = new ClassWriter(0);
-        cn.accept(cw);
-        byte[] patched = cw.toByteArray();
-        Files.write(forgeOut, patched);
-        System.out.println("APPLIED: MacabreEyeClientForge.onInventoryInit updated=" + total + " (inv=" + invChanged + " cre=" + creChanged + ") size=" + orig.length + "->" + patched.length);
+        StringBuilder summary = new StringBuilder("APPLIED: MacabreEyeClientForge + EyeButton updated=" + total
+            + " (inv=" + invChanged + " cre=" + creChanged + " setter=" + setterChanged + " btn=" + btnChanged + ")");
+        if (invChanged + creChanged + setterChanged > 0) {
+            ClassWriter cw = new ClassWriter(0);
+            forgeCn.accept(cw);
+            byte[] patchedForge = cw.toByteArray();
+            Files.write(forgeOut, patchedForge);
+            summary.append(" forge=").append(origForge.length).append("->").append(patchedForge.length);
+        }
+        if (btnChanged > 0) {
+            ClassWriter cw = new ClassWriter(0);
+            btnCn.accept(cw);
+            byte[] patchedBtn = cw.toByteArray();
+            Files.write(btnOut, patchedBtn);
+            summary.append(" btn=").append(origBtn.length).append("->").append(patchedBtn.length);
+        }
+        System.out.println(summary);
     }
 }
 """
@@ -250,19 +415,33 @@ def run_asm(jar_path: Path, check_only: bool) -> tuple[int, str, dict[str, bytes
         forge_in = work / "forge_in.class"
         btn_in = work / "btn_in.class"
         forge_out = work / "forge_out.class"
+        btn_out = work / "btn_out.class"
         forge_in.write_bytes(forge_bytes)
         btn_in.write_bytes(btn_bytes)
 
         mode = "--check" if check_only else "--apply"
         r = subprocess.run(
-            [java, "-cp", f"{work}{os.pathsep}{cp}", "PatchUiMacabreEyeButton", mode, str(forge_in), str(btn_in), str(forge_out)],
+            [
+                java,
+                "-cp",
+                f"{work}{os.pathsep}{cp}",
+                "PatchUiMacabreEyeButton",
+                mode,
+                str(forge_in),
+                str(btn_in),
+                str(forge_out),
+                str(btn_out),
+            ],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
         )
         updates: dict[str, bytes] = {}
-        if not check_only and r.returncode == 0 and forge_out.is_file():
-            updates[FORGE_CLS] = forge_out.read_bytes()
+        if not check_only and r.returncode == 0:
+            if forge_out.is_file():
+                updates[FORGE_CLS] = forge_out.read_bytes()
+            if btn_out.is_file():
+                updates[EYE_BTN_CLS] = btn_out.read_bytes()
         return r.returncode, r.stdout.strip(), updates
 
 

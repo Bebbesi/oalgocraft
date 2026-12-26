@@ -6,6 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.oalgocraft.client.crafting.CraftingConflictLayout.CyclerPlacement;
 import com.oalgocraft.client.ui.UiRect;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.classfile.ClassFile;
+import java.lang.classfile.ClassModel;
+import java.lang.classfile.MethodModel;
+import java.lang.classfile.instruction.InvokeInstruction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -191,6 +197,39 @@ class CraftingConflictUiTest {
         CraftingConflictBridge.requestCycle(7, -1);
         assertEquals(7, lastContainer.get());
         assertEquals(-1, lastDelta.get());
+    }
+
+    @Test
+    void cyclerRendersInForegroundBeforeCarriedItemsAndTooltipFlush() throws IOException {
+        // ScreenEvent.Render.Foreground runs after slots/widgets/labels and before both
+        // extractCarriedItem() and extractDeferredElements(), keeping carried items and all
+        // tooltips above the cycler while letting setTooltipForNextFrame() flush normally.
+        String classRes = "/com/oalgocraft/client/crafting/CraftingConflictUiHandler.class";
+        byte[] bytes;
+        try (InputStream in = CraftingConflictUiHandler.class.getResourceAsStream(classRes)) {
+            assertTrue(in != null, "Missing compiled class resource: " + classRes);
+            bytes = in.readAllBytes();
+        }
+        ClassModel cm = ClassFile.of().parse(bytes);
+        boolean hasRenderPost = cm.methods().stream()
+                .anyMatch(m -> m.methodType().stringValue()
+                        .equals("(Lnet/neoforged/neoforge/client/event/ScreenEvent$Render$Post;)V"));
+        assertFalse(hasRenderPost,
+                "CraftingConflictUiHandler must not render in ScreenEvent.Render.Post (draws over tooltips and drops deferred tooltip)");
+
+        MethodModel renderFg = cm.methods().stream()
+                .filter(m -> m.methodType().stringValue()
+                        .equals("(Lnet/neoforged/neoforge/client/event/ScreenEvent$Render$Foreground;)V"))
+                .findFirst()
+                .orElseThrow();
+        List<String> guiCalls = renderFg.code().orElseThrow().elementList().stream()
+                .filter(InvokeInstruction.class::isInstance)
+                .map(InvokeInstruction.class::cast)
+                .filter(inv -> inv.owner().asInternalName().equals("net/minecraft/client/gui/GuiGraphicsExtractor"))
+                .map(inv -> inv.name().stringValue())
+                .toList();
+        assertTrue(guiCalls.contains("setTooltipForNextFrame"),
+                "Expected setTooltipForNextFrame() in ScreenEvent.Render.Foreground handler: " + guiCalls);
     }
 
     private static void assertNoOverlaps(

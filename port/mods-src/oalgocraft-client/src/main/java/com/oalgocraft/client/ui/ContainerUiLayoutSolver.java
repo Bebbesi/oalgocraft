@@ -130,6 +130,20 @@ public final class ContainerUiLayoutSolver {
     }
 
     /**
+     * Returns {@code true} for Creative survival-tab buttons that hide and reposition
+     * themselves every frame in {@code extractContents}. On {@code Init.Post}, Creative
+     * is still on a non-Survival tab whose 9x5 grid covers their coordinates.
+     */
+    public static boolean isSelfManagedCreativeWidget(boolean isCreativeScreen, String className) {
+        if (!isCreativeScreen || className == null || className.isEmpty()) {
+            return false;
+        }
+        String lower = className.toLowerCase(Locale.ROOT);
+        return lower.equals("com.curseforge.macabrefix.eye.client.macabreeyeclientforge$eyebutton")
+                || lower.equals("com.aetherteam.aether.client.gui.component.inventory.accessorybutton");
+    }
+
+    /**
      * Computes deterministic relocations for any movable widget colliding with a slot box,
      * a forbidden zone (e.g. FTB Library sidebar), or another visible active widget.
      *
