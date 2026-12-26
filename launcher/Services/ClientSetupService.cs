@@ -687,8 +687,9 @@ public static class JavaLocator
         var path = Environment.GetEnvironmentVariable("PATH") ?? "";
         foreach (var directory in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            candidates.Add(Path.Combine(directory, "java.exe"));
-            candidates.Add(Path.Combine(directory, "javaw.exe"));
+            var trimmed = directory.Trim('"');
+            candidates.Add(Path.Combine(trimmed, "java.exe"));
+            candidates.Add(Path.Combine(trimmed, "javaw.exe"));
         }
         var found = candidates.Where(File.Exists).FirstOrDefault(c => MinecraftLaunchService.JavaMajorVersion(c) >= minimum);
         if (found is not null)

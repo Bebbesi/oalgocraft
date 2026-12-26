@@ -8,7 +8,7 @@ It listens on **port 6767** (HTTPS) for both:
 
 | Path | Used by |
 | --- | --- |
-| `/api/register`, `/api/login`, `/api/me`, `/api/logout` | the launcher |
+| `/api/register`, `/api/login`, `/api/me`, `/api/mods`, `/api/logout` | the launcher |
 | `/admin` | you, in a browser |
 
 The launcher connects to **`https://access.setupr.xyz:6767`**.
@@ -142,8 +142,9 @@ Keep `data/`: it holds the accounts, the whitelist and the certificate.
   and expire after 60 days.
 * Wrong passwords are rate-limited per address and per account (10 per 15 minutes); admin login allows 5 per 15
   minutes. Registration allows 5 accounts an hour per address.
-* Admin panel: HttpOnly, Secure, SameSite=Strict cookie; CSRF token and Origin check on every form; no JavaScript,
-  strict Content-Security-Policy; every name is HTML-escaped. Sessions end after 2 hours idle.
+* Admin panel: HttpOnly, Secure, SameSite=Strict cookie; CSRF token and Origin check on every form; one 3-line
+  external script (`/admin.js`) for the Play toggle autosave; strict Content-Security-Policy; every name is HTML-escaped.
+  Sessions end after 2 hours idle.
 * At most 16 connections at once, 4 per address, 10 s timeout, 8 KB request bodies (except signed-in admin
   uploads, which go straight to disk). R2 keys are checked to be R2 addresses, so the panel cannot be pointed at
   another server.
