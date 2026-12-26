@@ -4740,6 +4740,12 @@
         "{mods}/Draconic-Suite-26.4.jar",
         "{mods}/compactmachines-neoforge-7.0.89.jar"
       ]
+    },
+    {
+      "script": "patch_w6_tech_heavy_26_4.py",
+      "jars": ["EnderIO-Suite-26.4.jar", "oritech-2.0.0-exp18.jar", "FastWorkbench-NeoForge-26.4.jar", "ImmersiveEngineering-Suite-26.4.jar", "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
     }
   ],
   "old": [
