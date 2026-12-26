@@ -163,6 +163,12 @@
       "apply": ["--apply", "{mods}"]
     },
     {
+      "script": "patch_w6_food_deco_26_4.py",
+      "jars": ["Quark-Suite-26.4.jar", "LetsDo-Suite-26.4.jar", "Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
       "script": "patch_swarm_w4_jer_entities_26_4.py",
       "jars": ["Abnormals-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar"],
       "check": ["--check", "{mods}"],
