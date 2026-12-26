@@ -303,6 +303,39 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.False(File.Exists(Path.Combine(paths.GameDirectory, ".oalgocraft-install.json")));
     }
 
+    [Fact]
+    public async Task SyncAsync_KeepsLockedRemovedModInManifest_AndDeletesOnNextSync()
+    {
+        var paths = CreatePaths();
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Directory.CreateDirectory(modsDir);
+        var stalePath = Path.Combine(modsDir, "StaleOld.jar");
+        await File.WriteAllBytesAsync(stalePath, Encoding.UTF8.GetBytes("old-jar"));
+        await File.WriteAllTextAsync(
+            Path.Combine(paths.GameDirectory, ".oalgocraft-install.json"),
+            """{"Mods":{"StaleOld.jar":"etag-stale-1"}}""");
+
+        var listingClient = new SequenceModListingClient([[]]);
+        using var handler = new StubHttpMessageHandler((request, _) =>
+            Task.FromResult(request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase)
+                ? GitHubNotFound()
+                : new HttpResponseMessage(HttpStatusCode.NotFound)));
+
+        using var sync = new PackSyncService(paths, handler);
+        using (new FileStream(stalePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var first = await sync.SyncAsync(listingClient, reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+            Assert.DoesNotContain("removed", first.Summary, StringComparison.OrdinalIgnoreCase);
+            Assert.True(File.Exists(stalePath));
+            Assert.True(PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("StaleOld.jar"));
+        }
+
+        var second = await sync.SyncAsync(listingClient, reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+        Assert.Contains("1 old mod removed", second.Summary);
+        Assert.False(File.Exists(stalePath));
+        Assert.False(PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("StaleOld.jar"));
+    }
+
     private sealed class SequenceModListingClient(params IReadOnlyList<RemoteMod>[] listings) : IModListingClient
     {
         private int _calls;

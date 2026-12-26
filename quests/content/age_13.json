@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 215
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_13",
+            "minecraft:item_model": "oalgocraft:age_book_13"
+          }
         }
       ],
       "shape": "hexagon"
@@ -91,11 +100,13 @@
       "subtitle_it": "Materiale Chiave · Età Divina",
       "description": [
         "Celestial gold is the defining material of the Divine Age.",
-        "Stockpile celestial gold to outfit your workshops across sacred groves and spirit altars."
+        "Stockpile celestial gold to outfit your workshops across sacred groves and spirit altars.",
+        "Each ingot is crafted from 8 gold ingots and 1 Nether Star (from the Wither, Age 6)."
       ],
       "description_it": [
         "Materiale simbolo dell'Età Divina: l'oro celeste.",
-        "Accumula l'oro celeste per equipaggiare le officine tra boschi sacri e altari spirituali."
+        "Accumula l'oro celeste per equipaggiare le officine tra boschi sacri e altari spirituali.",
+        "Ogni lingotto si forgia con 8 lingotti d'oro e 1 Stella del Nether (dal Wither, Età 6)."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -261,7 +272,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a13_field_kit"
+        "a13_signature_material"
       ],
       "icon": "oalgocraft:celestial_gold_hoe",
       "tasks": [
@@ -644,7 +655,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Divina per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a l'oro celeste ripaga subito tra boschi sacri e altari spirituali."
+        "Automatizzare i flussi legati all'oro celeste ripaga subito tra boschi sacri e altari spirituali."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -968,11 +979,11 @@
       "subtitle_it": "Dimensione · Età Divina",
       "description": [
         "Chart a safe landing or portal route to Limbo.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso il Limbo.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1009,11 +1020,11 @@
       "subtitle_it": "Dimensione · Età Divina",
       "description": [
         "Chart a safe landing or portal route to the Pit.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso la Fossa.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1050,11 +1061,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Celestial gold binds divine relics, sacred aura, and spirit craft.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
