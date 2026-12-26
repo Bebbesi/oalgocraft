@@ -77,6 +77,35 @@ final class OalgoLoadingAndLanguageTest {
     }
 
     @Test
+    void betaTestWatermarkRendersBottomRight() {
+        assertEquals("BETA TEST", OalgoLoadingScreenStyle.WATERMARK_TEXT);
+        for (char c : "BETA TESTbeta test".toCharArray()) {
+            byte[] rows = OalgoLoadingScreenStyle.pixelGlyphRows(c);
+            assertNotNull(rows, "Missing pixel glyph for '" + c + "'");
+            assertEquals(7, rows.length);
+        }
+        assertEquals(53, OalgoLoadingScreenStyle.measurePixelTextWidth("BETA TEST", 1));
+
+        AtomicInteger fillCalls = new AtomicInteger();
+        int rightX = 400;
+        int topY = 200;
+        OalgoLoadingScreenStyle.drawRightAlignedPixelText(
+                OalgoLoadingScreenStyle.WATERMARK_TEXT,
+                rightX,
+                topY,
+                1,
+                OalgoLoadingScreenStyle.GOLD_MAIN,
+                OalgoLoadingScreenStyle.PIXEL_SHADOW,
+                (x0, y0, x1, y1, argb) -> {
+                    assertTrue(x1 > x0 && y1 > y0);
+                    assertTrue(x0 >= rightX - 53 && x1 <= rightX + 1);
+                    assertTrue(y0 >= topY && y1 <= topY + 8);
+                    fillCalls.incrementAndGet();
+                });
+        assertTrue(fillCalls.get() > 100, "Expected shadow + fg pixels for 'BETA TEST'");
+    }
+
+    @Test
     void loadingScreenLayoutAndColorHelpersStayBounded() {
         assertEquals(0x80E9C77A, OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.GOLD_MAIN, 0.5F));
         assertEquals(0x00E9C77A, OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.GOLD_MAIN, -1.0F));
