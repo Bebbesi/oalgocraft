@@ -41,8 +41,8 @@ def broken(recipe):
     """True when Create 6 cannot parse the recipe: a result written with "item" instead of "id", a "neoforge:fluid"
     ingredient, or 1.20 "conditions". A bare "processingTime" alone still loads (Create then uses its default time),
     so such files are left to Chemica."""
-    return any("item" in r and "id" not in r for r in recipe.get("results", [])) or "conditions" in recipe \
-        or any(i.get("type") == "neoforge:fluid" for i in recipe.get("ingredients", []))
+    return any(isinstance(r, dict) and "item" in r and "id" not in r for r in recipe.get("results", [])) or "conditions" in recipe \
+        or any(isinstance(i, dict) and i.get("type") == "neoforge:fluid" for i in recipe.get("ingredients", []))
 
 
 def result(r):
@@ -66,40 +66,40 @@ def write(ns, path, recipe):
 
 
 def main():
-    chemica, create, spelunkery = jar("chemica-"), jar("create-1.21.1-"), jar("spelunkery-")
-    create_files, spelunkery_files = set(create.namelist()), set(spelunkery.namelist())
     done = []
-    for name in sorted(chemica.namelist()):
-        if not (name.startswith("data/") and "/recipe/" in name and name.endswith(".json")):
-            continue
-        ns, path = name[5:].split("/recipe/", 1)
-        recipe = json.loads(chemica.read(name))
-        if not (recipe.get("type", "").startswith("create:") and broken(recipe)):
-            continue
-        if ns == "create" and name in create_files:
-            legacy = name.replace("/recipe/", "/recipes/", 1)
-            if legacy in spelunkery_files:
-                base = json.loads(spelunkery.read(legacy))
-                base.pop("fabric:load_conditions", None)
-                source = "Spelunkery's"
+    with jar("chemica-") as chemica, jar("create-1.21.1-") as create, jar("spelunkery-") as spelunkery:
+        create_files, spelunkery_files = set(create.namelist()), set(spelunkery.namelist())
+        for name in sorted(chemica.namelist()):
+            if not (name.startswith("data/") and "/recipe/" in name and name.endswith(".json")):
+                continue
+            ns, path = name[5:].split("/recipe/", 1)
+            recipe = json.loads(chemica.read(name))
+            if not (recipe.get("type", "").startswith("create:") and broken(recipe)):
+                continue
+            if ns == "create" and name in create_files:
+                legacy = name.replace("/recipe/", "/recipes/", 1)
+                if legacy in spelunkery_files:
+                    base = json.loads(spelunkery.read(legacy))
+                    base.pop("fabric:load_conditions", None)
+                    source = "Spelunkery's"
+                else:
+                    base, source = json.loads(create.read(name)), "Create's"
+                known = {r.get("id") or r.get("item") for r in base["results"]}
+                # only Chemica's own by-products: its deepslate copper copy also adds a stray minecraft:cobblestone
+                extra = [result(r) for r in recipe["results"]
+                         if (r.get("id") or r.get("item")) not in known and (r.get("id") or r.get("item")).startswith("chemica:")]
+                base["results"] = base["results"] + extra
+                done.append(write(ns, path, base) + f" ({source} recipe + {', '.join(e['id'] for e in extra) or 'nothing'})")
             else:
-                base, source = json.loads(create.read(name)), "Create's"
-            known = {r.get("id") or r.get("item") for r in base["results"]}
-            # only Chemica's own by-products: its deepslate copper copy also adds a stray minecraft:cobblestone
-            extra = [result(r) for r in recipe["results"]
-                     if (r.get("id") or r.get("item")) not in known and (r.get("id") or r.get("item")).startswith("chemica:")]
-            base["results"] = base["results"] + extra
-            done.append(write(ns, path, base) + f" ({source} recipe + {', '.join(e['id'] for e in extra) or 'nothing'})")
-        else:
-            fixed = dict(recipe)
-            fixed["ingredients"] = [dict(i, type="neoforge:single") if i.get("type") == "neoforge:fluid" else i
-                                    for i in recipe.get("ingredients", [])]
-            if "processingTime" in fixed:
-                fixed["processing_time"] = fixed.pop("processingTime")
-            fixed["results"] = [result(r) if "item" in r else r for r in recipe.get("results", [])]
-            if "conditions" in fixed:
-                raise SystemExit(f"{ns}:{path}: legacy conditions on a recipe Create does not have; port by hand")
-            done.append(write(ns, path, fixed) + " (format fixed)")
+                fixed = dict(recipe)
+                fixed["ingredients"] = [dict(i, type="neoforge:single") if isinstance(i, dict) and i.get("type") == "neoforge:fluid" else i
+                                        for i in recipe.get("ingredients", [])]
+                if "processingTime" in fixed:
+                    fixed["processing_time"] = fixed.pop("processingTime")
+                fixed["results"] = [result(r) if isinstance(r, dict) and "item" in r else r for r in recipe.get("results", [])]
+                if "conditions" in fixed:
+                    raise SystemExit(f"{ns}:{path}: legacy conditions on a recipe Create does not have; port by hand")
+                done.append(write(ns, path, fixed) + " (format fixed)")
     for d in done:
         print("override", d)
     print(f"{len(done)} overrides in kubejs/data")
