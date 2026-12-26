@@ -21,9 +21,9 @@ Beyond the Nether, **Age 6** opens a gloomy subterranean realm packed with uniqu
 
 ## The Undergarden
 
-Optional quest: **Chart the Undergarden**.
+Optional quest: **Enter the Undergarden** (unlocks after **Gather ender pearls**; rewards **2** Return Scrolls and **135** XP).
 
-Build a Nether-style portal frame out of **Stone Bricks** and activate it with a <ItemLink id="undergarden:catalyst" />.
+Craft a <ItemLink id="undergarden:catalyst" /> using **4** copper ingots, **4** andesite, and **1** ender pearl in the center. Build a Nether-style portal frame out of **Stone Bricks** and right-click it with the Catalyst.
 
 <RecipeFor id="undergarden:catalyst" />
 
@@ -37,7 +37,7 @@ Key local resources to keep an eye on:
 
 ## Fast Travel & Upgrades
 
-- **Waystones:** Village waystones can be activated and relocated in Age 6, while crafting your own <ItemLink id="waystones:warp_stone" /> (reusable home teleport with cooldown!) unlocks in **Age 7** once Amethyst Shards become available.
+- **Waystones:** Village waystones can be activated and relocated in Age 6, while crafting your own <ItemLink id="waystones:warp_stone" /> (reusable home teleport with cooldown!) unlocks once **Amethyst Shards** become available in **Age 7**.
 - **Gold Backpack:** Upgrade to <ItemLink id="sophisticatedbackpacks:gold_backpack" /> to unlock **Tier 3 stack upgrades**, **void upgrades**, and **mob catcher/advanced pump upgrades**.
 - **Iron Furnaces:** Silver, Obsidian (<ItemLink id="ironfurnaces:obsidian_furnace" />), and Netherite furnaces unlock cleanly in Age 6.
 

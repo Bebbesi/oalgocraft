@@ -13,9 +13,9 @@ L'acciaio tempra la tua armeria, apre il **Nether** e l'**Undergarden**, introdu
 ## Obiettivi dell'Età
 
 - Forgiare lingotti d'**acciaio unificato** (come <ItemLink id="mekanism:ingot_steel" /> o <ItemLink id="immersiveengineering:ingot_steel" />) e completare l'**intero set di utensili e armatura d'Acciaio Medievale**.
-- Estrarre **10** <ItemLink id="minecraft:obsidian" />, costruire una <ItemLink id="minecraft:crossbow" /> e aprire il **portale del Nether**.
+- Estrarre **10** <ItemLink id="minecraft:obsidian" />, costruire una <ItemLink id="minecraft:crossbow" />, aprire il **portale del Nether** e creare le <ItemLink id="minecraft:soul_lantern" />.
 - Raccogliere <ItemLink id="minecraft:blaze_rod" /> e <ItemLink id="minecraft:nether_wart" />, poi allestire un <ItemLink id="minecraft:brewing_stand" />.
-- Creare una rete di **Waystones** ed esplorare (opzionalmente) l'**Undergarden**.
+- Recuperare una **Waystone** per viaggi rapidi ed esplorare (opzionalmente) l'**Undergarden**.
 - Sconfiggere il **Wither** e conservare la Stella del Nether.
 - Presentare la <ItemLink id="oalgocraft:relic_medieval" /> al sigillo del capitolo per sbloccare l'**Età 7 — Età del Rinascimento**.
 
@@ -38,5 +38,11 @@ L'acciaio tempra la tua armeria, apre il **Nether** e l'**Undergarden**, introdu
 - **My Nether's Delight & End's Delight / Ender's Delight** — cucina del Nether e buff per spedizioni.
 - **Mutant Monsters, Guard Villagers, Ice and Fire, Legendary Monsters** — nuove minacce sul campo e guardie per villaggi.
 - **Nether Vanilla e Netherite** — fortezze, bastioni, pozioni, detriti antichi e potenziamenti.
+
+> **Consiglio Deposito:** Puoi raccogliere e conservare in sicurezza nell'inventario, nei bauli o negli zaini il bottino delle Età future (come Frammenti di Ametista o Schegge dell'Eco): i loro nomi reali e i tooltip dell'Età restano visibili, mentre creazione, equipaggiamento e uso si sbloccano quando raggiungi l'Età richiesta.
+
+## Recuperare questo Libro
+
+Combina una <ItemLink id="oalgocraft:age_guide" /> con qualsiasi lingotto d'acciaio unificato (come <ItemLink id="mekanism:ingot_steel" />) in qualsiasi griglia di creazione per sostituire una copia smarrita.
 
 <SubPages icons={true} />

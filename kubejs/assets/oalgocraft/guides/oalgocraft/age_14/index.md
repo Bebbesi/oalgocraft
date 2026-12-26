@@ -27,16 +27,22 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 
 *(Note: **Compact Machines** is already unlocked back in Age 11 — it pairs wonderfully with RFTools and XNet here, though it is not a new Age 14 unlock.)*
 
+> **Age locks reminder:** You can pick up, carry, and store future-Age items (Ages 15–16) in your inventory, chests, barrels, or backpacks — their real names and Age requirement tooltips remain visible. Crafting, equipping, using, and running those items or machines still unlock at their respective Age, while JEI keeps future-Age recipes hidden.
+
 ## Progression Roadmap (20 Mandatory Quests)
 
-1. Charge a <ItemLink id="rftoolsutility:charged_porter" />, forge **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" />, and mine **8×** <ItemLink id="rftoolsbase:dimensionalshard" />.
-2. Craft the full Dimensional Alloy toolset, sword, and 4-piece armor set.
-3. Smelt **16×** <ItemLink id="draconicevolution:draconium_ingot" /> and craft **2×** <ItemLink id="draconicevolution:draconium_core" />.
-4. Build a <ItemLink id="draconicevolution:crafting_core" /> and forge a <ItemLink id="draconicevolution:wyvern_core" />.
-5. Craft <ItemLink id="oalgocraft:attunement_age14" /> to stabilize passage into the Fractured Realm.
-6. Defeat the **Chaos Guardian** in the Outer End, then present <ItemLink id="oalgocraft:relic_dimensional" /> at the chapter seal.
+After confirming **Enter the Dimensional Age**, work through three parallel tracks:
+
+1. **Dimensional Alloy & Gear:** Forge **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" />, then craft the full toolset, sword, and 4-piece armor set.
+2. **RFTools (1/2 → 2/2) & Portal Sigil:** Gather **8×** <ItemLink id="rftoolsbase:dimensionalshard" /> (mine or craft), charge a <ItemLink id="rftoolsutility:charged_porter" />, then pair it with Dimensional Alloy to craft <ItemLink id="oalgocraft:attunement_age14" />.
+3. **Draconic (1/4 → 4/4):** Smelt **16×** <ItemLink id="draconicevolution:draconium_ingot" />, craft **2×** <ItemLink id="draconicevolution:draconium_core" />, then build both a <ItemLink id="draconicevolution:crafting_core" /> and a <ItemLink id="draconicevolution:wyvern_core" />.
+4. **Boss & Seal:** With your Sword, Boots, Wyvern Core, and Charged Porter ready, **Defeat the Chaos Guardian** in the Outer End, then present <ItemLink id="oalgocraft:relic_dimensional" /> at the chapter seal.
 
 > **Relic retention:** Completing **Complete the Dimensional Age** **does not consume** <ItemLink id="oalgocraft:relic_dimensional" />. Store it safely with your other 13 relics for Age 16.
+
+## Recovering This Book
+
+If you lose this guide, craft a replacement shapelessly by combining <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="oalgocraft:dimensional_alloy_ingot" />.
 
 <ItemGrid>
   <ItemIcon id="rftoolsutility:charged_porter" />

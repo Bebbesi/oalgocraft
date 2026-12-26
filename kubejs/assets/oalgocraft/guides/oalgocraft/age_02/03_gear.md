@@ -19,11 +19,11 @@ item_ids:
 
 # Stone Tools, Weapons & Armor
 
-Now that bone handles are behind you, every **Stone** tool and weapon combines smelted **<ItemLink id="minecraft:stone" />** with ordinary **<ItemLink id="minecraft:stick" />** handles.
+With bone handles behind you, every **Stone** tool and weapon combines smelted **<ItemLink id="minecraft:stone" />** with ordinary **<ItemLink id="minecraft:stick" />** handles.
 
 ## Mandatory Tools
 
-All four tools branch straight off **Secure hardened stone**:
+All four tools branch straight off **Smelt hardened stone**:
 
 | Quest | Item | Cost | Reward |
 | --- | --- | --- | --- |
@@ -40,9 +40,9 @@ All four tools branch straight off **Secure hardened stone**:
 ## Weapons: Sword & Optional Spear
 
 - **Stone Sword (mandatory):** Craft <ItemLink id="oalgocraft:stone_sword" /> (2 stone + 1 stick) — rewards 6x <ItemLink id="minecraft:cooked_porkchop" /> + 60 XP.
-- **Stone Spear (optional):** Craft <ItemLink id="oalgocraft:stone_spear" /> (1 stone + 2 stick) for safer pokes against vexes, vindicators, and cavern creepers.
+- **Stone Spear (optional):** Craft <ItemLink id="oalgocraft:stone_spear" /> (1 stone + 2 stick) for safer reach down narrow cave tunnels.
 
-More Stone weapon shapes and tunnel helpers unlocked in Age 2:
+More Stone weapon shapes and quarry helpers unlocked in Age 2:
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:stone_dagger" />
@@ -65,6 +65,6 @@ Crafted in order after **Stone Axe** (**24 smelted stone total**):
 
 <RecipeFor id="oalgocraft:stone_chestplate" />
 
-Finishing **Stone Sword** and **Stone Boots** opens the **Evoker** boss encounter in [5. Mapping Caves & the Evoker Trial](05_exploration_boss.md).
+Finishing **Stone Sword** and **Stone Boots** opens the archer trial in [5. Mapping & the Bone Volley](05_exploration_boss.md).
 
 **Next:** [4. Settlement Workshops & Nutrition](04_workshops.md)

@@ -12,12 +12,14 @@ Kinetic machinery, spinning shafts, railways, heavy metallurgy, airships, and pr
 
 ## Era Goals
 
-- Produce <ItemLink id="create:andesite_alloy" /> and forge <ItemLink id="oalgocraft:industrial_steel_ingot" /> for the **full Industrial Steel tool and armor set**.
+- **Cast andesite alloy** (<ItemLink id="create:andesite_alloy" />) and **forge industrial steel** (<ItemLink id="oalgocraft:industrial_steel_ingot" />) for the **full Industrial Steel tool and armor set**.
 - Harness rotational power with <ItemLink id="create:cogwheel" />s and a <ItemLink id="create:water_wheel" />.
-- Build a <ItemLink id="create:mechanical_press" />, press sheets for a <ItemLink id="create:wrench" />, capture a <ItemLink id="create:blaze_burner" />, and alloy <ItemLink id="create:brass_ingot" />.
-- Expand into **Create trains/factories**, **Immersive Engineering** multiblocks, and **PneumaticCraft** pressure chambers.
-- Defeat the **Ferrous Wroughtnaut** inside its subterranean Wrought Chamber.
+- Build a <ItemLink id="create:mechanical_press" />, press golden sheets for a <ItemLink id="create:wrench" />, capture a <ItemLink id="create:blaze_burner" />, and **alloy brass ingots** (<ItemLink id="create:brass_ingot" />).
+- Expand into **Create trains and factories**, **Immersive Engineering** multiblocks, and **PneumaticCraft** pressure chambers.
+- **Defeat the Ferrous Wroughtnaut** inside its subterranean Wrought Chamber.
 - Present <ItemLink id="oalgocraft:relic_industrial" /> at the chapter seal to unlock **Age 9 — Electrical Age**.
+
+> **Reminder — Sealed Future-Age Items:** You can freely **pick up, carry, and store** items from later Ages in chests, barrels, or backpacks with their real names and Age tooltips visible; crafting, equipping, using, and running their machines unlock once you reach that Age.
 
 ## Key Unlocked Mods
 
@@ -38,5 +40,9 @@ Kinetic machinery, spinning shafts, railways, heavy metallurgy, airships, and pr
 - **Storage Drawers & Sophisticated Storage** — high-density bulk drawers, upgraded chests/barrels, and item vaults.
 - **Flight & Vehicles** — Immersive Aircraft, Valkyrien Skies / Eureka airships, Man of Many Planes.
 - **Industrial Firearms** — Point Blank, Just Enough Guns, and NTGL.
+
+## Recovering This Book
+
+If you ever misplace this guidebook, combine <ItemLink id="oalgocraft:age_guide" /> with **1** <ItemLink id="oalgocraft:industrial_steel_ingot" /> in any crafting grid to craft a fresh copy.
 
 <SubPages icons={true} />

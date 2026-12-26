@@ -23,14 +23,14 @@ Tutto il set **di Rame** si forgia con **<ItemLink id="minecraft:copper_ingot" /
 
 ## Utensili Obbligatori
 
-Dipendono tutti direttamente da **Ottieni il rame lavorato**:
+Dipendono tutti direttamente da **Fondi lingotti di rame**:
 
 | Missione | Oggetto | Costo | Ricompensa |
 | --- | --- | --- | --- |
 | Piccone di Rame | <ItemLink id="oalgocraft:copper_pickaxe" /> | 3 rame + 2 bastoni | 8x <ItemLink id="minecraft:raw_copper" />, 61 XP |
 | Ascia di Rame | <ItemLink id="oalgocraft:copper_axe" /> | 3 rame + 2 bastoni | 4x <ItemLink id="minecraft:copper_ingot" />, 50 XP |
 | Pala di Rame | <ItemLink id="oalgocraft:copper_shovel" /> | 1 rame + 2 bastoni | 16x <ItemLink id="minecraft:gravel" />, 48 XP |
-| Zappa di Rame | <ItemLink id="oalgocraft:copper_hoe" /> | 2 rame + 2 bastoni | 8x <ItemLink id="minecraft:gravel" />, 48 XP |
+| Zappa di Rame | <ItemLink id="oalgocraft:copper_hoe" /> | 2 rame + 2 bastoni | 8x <ItemLink id="minecraft:bone_meal" />, 48 XP |
 
 <Row gap="8">
   <Column><RecipeFor id="oalgocraft:copper_pickaxe" /></Column>
@@ -39,8 +39,8 @@ Dipendono tutti direttamente da **Ottieni il rame lavorato**:
 
 ## Armi: Spada e Lancia Facoltativa
 
-- **Spada di Rame (obbligatoria):** forgia <ItemLink id="oalgocraft:copper_sword" /> (2 rame + 1 bastone) — ricompensa 8x <ItemLink id="minecraft:cooked_salmon" /> + 75 XP.
-- **Lancia di Rame (facoltativa):** forgia <ItemLink id="oalgocraft:copper_spear" /> (1 rame + 2 bastoni) per mantenere le distanze dai Guardiani sott'acqua.
+- **Spada di Rame (obbligatoria, dopo Piccone di Rame):** forgia <ItemLink id="oalgocraft:copper_sword" /> (2 rame + 1 bastone) — ricompensa 8x <ItemLink id="minecraft:cooked_salmon" /> + 75 XP.
+- **Lancia di Rame (facoltativa, dopo Spada di Rame):** forgia <ItemLink id="oalgocraft:copper_spear" /> (1 rame + 2 bastoni) per tenere a bada gli Annegati lungo gli argini prima che si avvicinino.
 
 Varianti aggiuntive forgiabili con lo stesso metallo:
 
@@ -62,6 +62,6 @@ Da forgiare in ordine dopo **Ascia di Rame** (**24 lingotti di rame in totale**)
 
 <RecipeFor id="oalgocraft:copper_chestplate" />
 
-Tieni da parte almeno 1 dei **12 <ItemLink id="minecraft:lapis_lazuli" />** di **Stivali di Rame** per forgiare <ItemLink id="oalgocraft:relic_copper" />! Completare **Spada di Rame** e **Stivali di Rame** sblocca lo scontro con il **Guardiano antico** in [5. Oceani e Prova del Guardiano Antico](05_exploration_boss.md).
+Tieni da parte almeno 1 dei **12 <ItemLink id="minecraft:lapis_lazuli" />** di **Stivali di Rame** per forgiare <ItemLink id="oalgocraft:relic_copper" />! Completare **Spada di Rame** e **Stivali di Rame** sblocca **Scaccia gli Annegati Costieri** in [5. Esplorazione e Annegati Costieri](05_exploration_boss.md).
 
 **Avanti:** [4. Officine, Archeologia e Terreno Fertile](04_workshops.md)

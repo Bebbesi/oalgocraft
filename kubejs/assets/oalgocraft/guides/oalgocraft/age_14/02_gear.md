@@ -37,12 +37,14 @@ Dimensional Alloy boosts durability, speed, armor points, and knockback resistan
 
 ## Mandatory Tools & Weapons
 
-- **Dimensional Alloy Pickaxe** — <ItemLink id="oalgocraft:dimensional_pickaxe" /> (damage 6.55).
-- **Dimensional Alloy Axe** — <ItemLink id="oalgocraft:dimensional_axe" /> (unlocks the armor line).
-- **Dimensional Alloy Shovel** — <ItemLink id="oalgocraft:dimensional_shovel" />.
-- **Dimensional Alloy Hoe** — <ItemLink id="oalgocraft:dimensional_hoe" /> (branches from **Charge a dimension porter**).
-- **Dimensional Alloy Sword** — <ItemLink id="oalgocraft:dimensional_sword" /> (damage 8.55, speed 1.925; grants an <ItemLink id="minecraft:enchanted_golden_apple" />!).
-- *(Optional)* **Dimensional Alloy Spear** — <ItemLink id="oalgocraft:dimensional_spear" /> (damage 7.75).
+All four base tools branch directly from **Secure dimensional alloy**:
+
+- **Dimensional Alloy Pickaxe** — <ItemLink id="oalgocraft:dimensional_pickaxe" /> (damage 6.55; rewards **12×** Draconium Dust). Opens the sword line.
+- **Dimensional Alloy Axe** — <ItemLink id="oalgocraft:dimensional_axe" /> (rewards **1×** Netherite Ingot). Unlocks the armor line.
+- **Dimensional Alloy Shovel** — <ItemLink id="oalgocraft:dimensional_shovel" /> (rewards **12×** Dimensional Shards). Great for leveling fusion injector arenas.
+- **Dimensional Alloy Hoe** — <ItemLink id="oalgocraft:dimensional_hoe" /> (rewards **6×** Dimensional Shards). Keeps mystical crop plots stocked for alloy materials.
+- **Dimensional Alloy Sword** — <ItemLink id="oalgocraft:dimensional_sword" /> (damage 8.55, speed 1.925; requires Pickaxe; rewards an <ItemLink id="minecraft:enchanted_golden_apple" />!). Opens the Fractured Realm & Arphex exploration quests.
+- *(Optional)* **Dimensional Alloy Spear** — <ItemLink id="oalgocraft:dimensional_spear" /> (damage 7.75; requires Sword). Safer reach in tight Arphex Webroom corridors.
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:dimensional_pickaxe" />
@@ -60,7 +62,7 @@ Craft in sequence from **Dimensional Alloy Axe**:
 1. **Dimensional Alloy Helmet** — <ItemLink id="oalgocraft:dimensional_helmet" />
 2. **Dimensional Alloy Chestplate** — <ItemLink id="oalgocraft:dimensional_chestplate" /> (rewards an <ItemLink id="minecraft:enchanted_golden_apple" />)
 3. **Dimensional Alloy Leggings** — <ItemLink id="oalgocraft:dimensional_leggings" />
-4. **Dimensional Alloy Boots** — <ItemLink id="oalgocraft:dimensional_boots" /> (pairs with the sword to unlock **Defeat the Chaos Guardian**!)
+4. **Dimensional Alloy Boots** — <ItemLink id="oalgocraft:dimensional_boots" /> (rewards **4×** Infused Diamond; pairs with the Sword, **Wyvern Core**, and **Charged Porter** to unlock **Defeat the Chaos Guardian**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:dimensional_helmet" />
@@ -69,7 +71,8 @@ Craft in sequence from **Dimensional Alloy Axe**:
   <ItemIcon id="oalgocraft:dimensional_boots" />
 </ItemGrid>
 
-## Side Notes (Optional Supplies & Advanced Netherite)
+## Ingot Budget & Optional Notes
 
-- *(Optional)* **Prepare rift-runner reserves** asks for an <ItemLink id="minecraft:enchanted_golden_apple" /> (you earn one from **Dimensional Alloy Sword** and another from **Dimensional Alloy Chestplate**!) and rewards **2×** Supremium Essence.
-- **Advanced Netherite** alloys (<ItemLink id="advancednetherite:netherite_emerald_ingot" />, <ItemLink id="advancednetherite:netherite_diamond_ingot" />) also unlock here if you enjoy specialized passive armor perks against endermen, phantoms, or piglins.
+- The 9 mandatory tool and armor pieces use **35 Dimensional Alloy ingots**, plus **3** for the Attunement Sigil and **3** for the Dimensional Relic (**41 total** if crafted fresh without reusing the 4 ingots shown for **Secure dimensional alloy**).
+- *(Optional)* **Prepare chaos-fight reserves** (requires Sword) asks for an <ItemLink id="minecraft:enchanted_golden_apple" /> (you earn one from **Dimensional Alloy Sword** and another from **Dimensional Alloy Chestplate**!) and rewards **2×** Supremium Essence and 160 XP.
+- **Advanced Netherite** alloys (<ItemLink id="advancednetherite:netherite_emerald_ingot" />, <ItemLink id="advancednetherite:netherite_diamond_ingot" />) also unlock here for specialized passive perks against endermen, phantoms, or piglins.

@@ -15,32 +15,32 @@ item_ids:
 
 # 2. Acciaio Arcano e Biblioteca
 
-I passi obbligatori del **Rinascimento** ruotano attorno a due stazioni: la **Biblioteca da Incantamento** e la **Camera d'Infusione**.
+I passi obbligatori del **Rinascimento** ruotano attorno a tre nuclei: la forgia dell'**Acciaio Arcano**, la **Camera d'Infusione** e la **Biblioteca da Incantamento**.
 
-## Materiale Simbolo — Ottieni l'acciaio arcano
+## Materiale Simbolo — Forgia l'acciaio arcano
 
-Forgia **4** <ItemLink id="oalgocraft:arcane_steel_ingot" /> (a croce: **2×** **lingotti d'acciaio unificati**, **1×** <ItemLink id="minecraft:amethyst_shard" />, **1×** <ItemLink id="minecraft:lapis_lazuli" />).
+Forgia **4** <ItemLink id="oalgocraft:arcane_steel_ingot" /> (**3×** **lingotti d'acciaio unificati**, **1×** <ItemLink id="minecraft:amethyst_shard" /> e **1×** <ItemLink id="minecraft:lapis_lazuli" /> per lingotto).
 
 <RecipeFor id="oalgocraft:arcane_steel_ingot" />
 
-Prepara molte scorte: il set obbligatorio (**35** lingotti), la **Reliquia del Rinascimento** (**4** lingotti) e il **Sigillo di Sintonia** facoltativo (**4** lingotti) richiedono insieme **43 lingotti** di Acciaio Arcano (**39** obbligatori; **44** includendo anche la lancia facoltativa).
+Prepara molte scorte: il set obbligatorio (**35** lingotti), la **Reliquia del Rinascimento** (**4** lingotti) e il **Sigillo di Sintonia** facoltativo (**4** lingotti) richiedono insieme **43 lingotti** di Acciaio Arcano (**39** obbligatori; **44** includendo anche la lancia facoltativa). Cerca geodi di ametista nel sottosuolo e vene di lapislazzuli per mantenere una scorta costante.
 
 ## Passi Obbligatori: Biblioteca e Fonte
 
-1. **Studia l'incantamento:** Crea **1** <ItemLink id="minecraft:enchanting_table" /> (libro + 2 diamanti + 4 ossidiane).
-   <RecipeFor id="minecraft:enchanting_table" />
-2. **Costruisci una camera d'infusione:** Crea **1** <ItemLink id="ars_nouveau:imbuement_chamber" /> con assi Archwood e oro.
+1. **Costruisci una camera d'infusione:** Crea **1** <ItemLink id="ars_nouveau:imbuement_chamber" /> con **6 assi di legno arcano** e **2 lingotti d'oro**.
    <RecipeFor id="ars_nouveau:imbuement_chamber" />
-3. **Carica gemme della Fonte:** Inserisci **Lapislazzuli** o **Ametista** nella Camera d'Infusione per ottenere **2** <ItemLink id="ars_nouveau:source_gem" />.
-   > **Consiglio:** La camera si ricarica da sola lentamente, ma accanto a un <ItemLink id="ars_nouveau:source_jar" /> pieno lavora molto più veloce!
-4. **Riempi una biblioteca:** Disponi **15** <ItemLink id="minecraft:bookshelf" /> attorno al tavolo lasciando **1 blocco d'aria vuoto** (niente tappeti o torce nello spazio!) per sbloccare il livello 30.
+2. **Carica gemme della Fonte:** Inserisci **Lapislazzuli** o **Schegge di Ametista** nella Camera d'Infusione per ottenere **2** <ItemLink id="ars_nouveau:source_gem" />. Funziona passivamente senza combustibile; un <ItemLink id="ars_nouveau:source_jar" /> pieno accanto accelera ogni infusione!
+   > **Sblocchi successivi:** caricare Gemme della Fonte apre **Prepara torte della Fonte** ([Capitolo 1](01_start_and_kit.md)), **Apri un libro degli incantesimi** ([Capitolo 4](04_ars_nouveau_and_irons_spells.md)) e il **Nodo Agronomico** facoltativo qui sotto.
+3. **Costruisci un tavolo da incantamento:** Unisci **2 diamanti**, **4 ossidiana** e **1 libro** per creare **1** <ItemLink id="minecraft:enchanting_table" /> e sbloccare gli incantamenti classici.
+   <RecipeFor id="minecraft:enchanting_table" />
+4. **Allestisci una biblioteca livello 30:** Disponi **15** <ItemLink id="minecraft:bookshelf" /> (**6 assi** e **3 libri** ciascuna) attorno al tavolo lasciando **1 blocco d'aria vuoto** (niente tappeti o torce nello spazio!) per raggiungere il livello 30.
    <RecipeFor id="minecraft:bookshelf" />
 
-*(I passi **Apri un libro degli incantesimi** e **Iscrivi incantesimi** sono descritti nel [Capitolo 4](04_ars_nouveau_and_irons_spells.md)!)*
+*(I passi **Apri un libro degli incantesimi** e **Iscrivi pergamene magiche** sono descritti nel [Capitolo 4](04_ars_nouveau_and_irons_spells.md)!)*
 
 ## Automazione Passiva della Fonte
 
-La missione facoltativa **Collega un nodo agronomico** installa un <ItemLink id="ars_nouveau:agronomic_sourcelink" /> vicino a un campo agricolo: ogni volta che le colture crescono, genera Fonte gratis nei vasi adiacenti!
+Dopo aver caricato le Gemme della Fonte, la missione facoltativa **Collega un nodo agronomico** crea un <ItemLink id="ars_nouveau:agronomic_sourcelink" /> (**2 Gemme della Fonte**, **2 lingotti d'oro** e **1 grano**): posizionalo tra le coltivazioni e un Vaso della Fonte per generare Fonte passiva a ogni crescita!
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:arcane_steel_ingot" />

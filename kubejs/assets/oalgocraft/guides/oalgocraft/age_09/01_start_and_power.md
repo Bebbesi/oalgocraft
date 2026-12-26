@@ -21,36 +21,38 @@ item_ids:
 
 ## Step 1 — Enter the Electrical Age
 
-Open the quest chapter and check off **Enter the Electrical Age** to mark your active frontier. Keep a stack of iron, redstone, copper, gold, coal, and clay ready—Powah's dielectric paste consumes clay, coal, and blaze powder quickly.
+Open the quest chapter and check off **Enter the Electrical Age** to claim your Electrical Age guidebook and open the power grid line. Keep iron, redstone, copper, gold, coal, and clay ready—Powah's Dielectric Paste uses coal, clay balls, and either a lava bucket or blaze powder.
 
-## Step 2 — Bundle insulated cables
+## Step 2 — Power Line Progression (Steps 1/5–5/5)
 
-Craft **8x <ItemLink id="powah:energy_cable_basic" />** to wire your very first FE grid. This quest rewards **4x <ItemLink id="powah:steel_energized" />**, saving you an early energizing setup.
+Build your FE room in true power-first order:
 
-<RecipeFor id="powah:energy_cable_basic" fallbackText="Craft Basic Energy Cables with dielectric paste, iron, and redstone." />
-
-**Tip:** Powah cables can be right-clicked at any connector face to switch between *Extract*, *Insert*, *Pull*, or *Disabled* without breaking blocks.
-
-## Step 3 — Power Line Progression (Steps 1/5–5/5)
-
-Once **Alloy energetic metal** is completed (see [Chapter 2](02_voltaic_alloy_and_gear.md) and [Chapter 4](04_enderio_and_oritech.md)), build the backbone of a resilient electrical room:
-
-1. **Store energy:** Craft **1x <ItemLink id="powah:energy_cell_basic" />**. Always buffer generators through a cell so spikes from furnaces, autocrafters, or energizing rods never brown out your storage grid.
-2. **Burn fuel for power:** Craft **1x <ItemLink id="powah:furnator_basic" />** and feed it coal, charcoal, or dried kelp blocks. Route its output into your Energy Cell via Basic Energy Cables.
-3. **Wire a storage network:** Craft **1x <ItemLink id="refinedstorage:controller" />** (covered in depth in [Chapter 3](03_storage_and_logistics.md)).
-4. **Stockpile redstone:** Compact **4x <ItemLink id="minecraft:redstone_block" />** (36 dust). Nearly every Powah, Ender IO, and Oritech component drinks redstone.
-5. **Catch the sun:** Mount **1x <ItemLink id="powah:solar_panel_basic" />** under open sky. Solar panels give zero-maintenance daytime FE for chunk loaders, remote terminals, and quiet base automation.
+1. **Stockpile redstone (Step 1/5):** Compact **4x <ItemLink id="minecraft:redstone_block" />** (36 dust). Nearly every Powah, Ender IO, and Oritech component burns through redstone, and this milestone opens both **Secure voltaic alloy** ([Chapter 2](02_voltaic_alloy_and_gear.md)) and your first generator (rewards **2x <ItemLink id="powah:crystal_blazing" />** + **130 XP**).
+2. **Burn fuel for power (Step 2/5):** Craft a Starter Furnator from Dielectric Paste, Dielectric Casing, and Basic Capacitors, then upgrade it (5 iron ingots, 2 Basic Capacitors, 1 Dielectric Casing) into **1x <ItemLink id="powah:furnator_basic" />** for steady coal-fired FE (rewards **2x <ItemLink id="powah:crystal_blazing" />** + **130 XP**).
+3. **Store energy (Step 3/5):** Craft **1x <ItemLink id="powah:energy_cell_basic" />** (4 iron ingots, 4 Basic Capacitors, 1 Dielectric Casing—or upgrade two starter cells) to buffer FE spikes between your Furnator and machines (rewards **130 XP**).
+4. **Wire a storage network (Step 4/5):** Once your Energy Cell is ready, craft **1x <ItemLink id="refinedstorage:controller" />** (covered in depth in [Chapter 3](03_storage_and_logistics.md); rewards **2x <ItemLink id="powah:crystal_blazing" />** + **130 XP**).
+5. **Catch the sun (Step 5/5):** Combine 3 Starter Solar Panels, 2 Basic Capacitors, 1 Dielectric Casing, and 3 iron ingots into **1x <ItemLink id="powah:solar_panel_basic" />** under open sky for fuel-free daytime FE (rewards **2x <ItemLink id="powah:steel_energized" />** + **133 XP**).
 
 <ItemGrid>
-  <ItemIcon id="powah:energy_cell_basic" />
-  <ItemIcon id="powah:furnator_basic" />
-  <ItemIcon id="refinedstorage:controller" />
   <ItemIcon id="minecraft:redstone_block" />
+  <ItemIcon id="powah:furnator_basic" />
+  <ItemIcon id="powah:energy_cell_basic" />
+  <ItemIcon id="refinedstorage:controller" />
   <ItemIcon id="powah:solar_panel_basic" />
 </ItemGrid>
 
+## Step 3 — Bundle insulated cables
+
+Right after **Burn fuel for power**, craft **8x <ItemLink id="powah:energy_cable_basic" />** to link your Furnator into energy cells, Alloy Smelters, and Refined Storage blocks (rewards **4x <ItemLink id="powah:steel_energized" />** + **110 XP**).
+
+<RecipeFor id="powah:energy_cable_basic" fallbackText="Craft 12 Basic Energy Cables from 6 horizontal Dielectric Rods, 2 iron ingots, and 1 Basic Capacitor (or upgrade starter cables for 6)." />
+
+**Tip:** Right-click any Powah cable connector face to switch between *Extract*, *Insert*, *Pull*, or *Disabled* without breaking blocks. **Alloy energetic metal** ([Chapter 4](04_enderio_and_oritech.md)) also branches directly from **Store energy**.
+
 ## Optional Upgrades: Thermo Power & Energizing
 
-- **Start a thermo generator (optional):** Place **1x <ItemLink id="powah:thermo_generator_basic" />** directly above lava or magma (or blazing crystal blocks later) and pump water inside. It runs **24/7 with no fuel consumption** and rewards **2x <ItemLink id="powah:crystal_niotic" />**—easily the cleanest early continuous generator.
-- **Build a Powah energizing orb (optional):** Place **1x <ItemLink id="powah:energizing_orb" />** surrounded by powered **<ItemLink id="powah:energizing_rod_basic" />** rods within a 4-block radius. Drop ingredients into the orb to craft <ItemLink id="powah:steel_energized" />, <ItemLink id="powah:crystal_blazing" />, <ItemLink id="powah:crystal_niotic" />, and <ItemLink id="powah:crystal_spirited" />.
+Both optional power quests unlock right after **Store energy**:
+
+- **Start a thermo generator (optional):** Craft **1x <ItemLink id="powah:thermo_generator_basic" />** (upgrading a Starter Thermo Generator with Thermoelectric Plates, Dielectric Paste, iron, and Basic Capacitors). Place it directly over lava, magma, or blazing crystal blocks and supply water for nonstop FE (rewards **2x <ItemLink id="powah:crystal_niotic" />** + **165 XP**).
+- **Build a Powah energizing orb (optional):** Craft **1x <ItemLink id="powah:energizing_orb" />** from glass, 1 Dielectric Casing, and 3 horizontal Dielectric Rods, then aim powered **<ItemLink id="powah:energizing_rod_basic" />** rods at it to create <ItemLink id="powah:steel_energized" />, <ItemLink id="powah:crystal_blazing" />, <ItemLink id="powah:crystal_niotic" />, and <ItemLink id="powah:crystal_spirited" /> (rewards **8x <ItemLink id="powah:energy_cable_basic" />** + **170 XP**).
 - **Next-tier generation:** Look into <ItemLink id="powah:magmator_basic" /> (lava fuel) and <ItemLink id="powah:reactor_basic" /> (uraninite once you approach Age 10), plus <ItemLink id="powah:player_transmitter_basic" /> to recharge items directly in your inventory.

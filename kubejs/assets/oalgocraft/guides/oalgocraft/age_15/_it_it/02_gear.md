@@ -40,12 +40,14 @@ Il set Abissale supera i 3.000 punti di durabilità utensili e raggiunge 29 punt
 
 ## Utensili e armi obbligatorie
 
-- **Piccone Abissale** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (danno 6,9).
-- **Ascia Abissale** — <ItemLink id="oalgocraft:abyssal_axe" /> (apre la linea d'armatura).
-- **Pala Abissale** — <ItemLink id="oalgocraft:abyssal_shovel" />.
-- **Zappa Abissale** — <ItemLink id="oalgocraft:abyssal_hoe" /> (parte da **Sintonizza un occhio di fiamma**).
-- **Spada Abissale** — <ItemLink id="oalgocraft:abyssal_sword" /> (danno 8,9, velocità 1,95; premia con un Totem dell'Immortalità!).
-- *(Facoltativa)* **Lancia Abissale** — <ItemLink id="oalgocraft:abyssal_spear" /> (danno 8,1).
+Tutti e quattro gli utensili base partono direttamente da **Forgia i Lingotti Abissali**:
+
+- **Piccone Abissale** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (3 Lingotti Abissali + 2 Bastoni; sblocca **Spada Abissale**).
+- **Ascia Abissale** — <ItemLink id="oalgocraft:abyssal_axe" /> (3 Lingotti Abissali + 2 Bastoni; apre la linea d'armatura).
+- **Pala Abissale** — <ItemLink id="oalgocraft:abyssal_shovel" /> (1 Lingotto Abissale + 2 Bastoni; premia con **4×** Stoffa Oscura).
+- **Zappa Abissale** — <ItemLink id="oalgocraft:abyssal_hoe" /> (2 Lingotti Abissali + 2 Bastoni; premia con **2×** Stoffa Oscura).
+- **Spada Abissale** — <ItemLink id="oalgocraft:abyssal_sword" /> (2 Lingotti Abissali + 1 Bastone; premia con un Totem della Non Morte e apre **Vincola un Nucleo del Vuoto**!).
+- *(Facoltativa)* **Lancia Abissale** — <ItemLink id="oalgocraft:abyssal_spear" /> (1 Lingotto Abissale + 2 Bastoni; portata extra contro Ignis e Maledictus).
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_pickaxe" />
@@ -60,10 +62,10 @@ Il set Abissale supera i 3.000 punti di durabilità utensili e raggiunge 29 punt
 
 Forgia in sequenza a partire da **Ascia Abissale**:
 
-1. **Elmo Abissale** — <ItemLink id="oalgocraft:abyssal_helmet" />
-2. **Corazza Abissale** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (premia con un Totem dell'Immortalità)
-3. **Gambali Abissali** — <ItemLink id="oalgocraft:abyssal_leggings" />
-4. **Stivali Abissali** — <ItemLink id="oalgocraft:abyssal_boots" /> (insieme alla spada sblocca **Sconfiggi Ignis**!)
+1. **Elmo Abissale** — <ItemLink id="oalgocraft:abyssal_helmet" /> (5 Lingotti Abissali)
+2. **Corazza Abissale** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (8 Lingotti Abissali; premia con un Totem della Non Morte)
+3. **Gambali Abissali** — <ItemLink id="oalgocraft:abyssal_leggings" /> (7 Lingotti Abissali)
+4. **Stivali Abissali** — <ItemLink id="oalgocraft:abyssal_boots" /> (4 Lingotti Abissali; premia con **4×** Lingotti Maledetti di Goety e insieme a **Spada Abissale** e **Forgia un Occhio di Fiamma** sblocca **Sconfiggi Ignis**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_helmet" />

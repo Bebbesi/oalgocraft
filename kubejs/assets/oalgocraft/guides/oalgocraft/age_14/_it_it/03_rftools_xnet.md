@@ -27,16 +27,16 @@ L'automazione dell'Età 14 punta su macchinari compatti e leggeri per le prestaz
 
 ## Crafter facoltativo — **Installa un crafter avanzato**
 
-Forgia un <ItemLink id="rftoolsutility:crafter1" /> (Livello 1, 2 ricette; ricompensa: **2×** lingotti di Netherite!).
+Dopo **Raccogli frammenti dimensionali**, forgia un <ItemLink id="rftoolsutility:crafter1" /> da un <ItemLink id="rftoolsbase:machine_frame" />, **2× Banchi da Lavoro** e **2× Torce di Redstone** (2 ricette; ricompensa: **2×** lingotti di Netherite e 160 XP!).
 
-- Potenzialo a <ItemLink id="rftoolsutility:crafter2" /> (4 ricette) o <ItemLink id="rftoolsutility:crafter3" /> (8 ricette) per concatenare l'intera compressione delle essenze di **Mystical Agriculture** (**Inferium → … → Insanium**) in un unico blocco con modalità *Int* (ricicla il Master Infusion Crystal internamente)!
+- Potenzialo a <ItemLink id="rftoolsutility:crafter2" /> (4 ricette) o <ItemLink id="rftoolsutility:crafter3" /> (8 ricette) per concatenare la compressione delle essenze di **Mystical Agriculture** (**Inferium → Prudentium → … → Insanium**) o pepite draconiche in un unico blocco con modalità *Int* (ricicla il Master Infusion Crystal internamente)!
 - Porta una <ItemLink id="rftoolsbase:smartwrench" /> per ruotare i telai e gestire i collegamenti.
 
 <RecipeFor id="rftoolsutility:crafter1" fallbackText="Controlla in JEI la ricetta del Crafter RFTools." />
 
 ## Cave automatiche e scudi
 
-- Un <ItemLink id="rftoolsbuilder:builder" /> armato di <ItemLink id="rftoolsbuilder:shape_card_quarry" /> scava vaste aree da remoto (alimentalo con FE e collega un deposito o interfaccia AE2): comodissimo per accumulare deepslate e minerali per le singolarità dell'Età 16!
+- Un <ItemLink id="rftoolsbuilder:builder" /> armato di <ItemLink id="rftoolsbuilder:shape_card_quarry" /> scava vaste aree da remoto (alimentalo con FE e collega un deposito o interfaccia AE2): ideale per accumulare pietra, ardesia profonda e carbone per le singolarità dell'Età 16!
 - Il <ItemLink id="rftoolsbuilder:shield_block1" /> genera barriere solide configurabili per contenere mob farm o camere del Wither.
 
 ## Reti multicanale XNet
@@ -52,6 +52,6 @@ Sostituisci grovigli di tubi attorno alla camera di fusione draconica con XNet:
   <ItemIcon id="xnet:wireless_router" />
 </ItemGrid>
 
-- Un solo <ItemLink id="xnet:controller" /> gestisce fino a **8 canali** simultanei (oggetti, fluidi, FE, redstone) attraverso un'unica linea di <ItemLink id="xnet:netcable_blue" /> e <ItemLink id="xnet:connector_blue" />.
-- Usa l'<ItemLink id="xnet:advanced_connector_blue" /> per accedere a qualsiasi faccia logica del blocco senza occupare più lati.
+- Un solo <ItemLink id="xnet:controller" /> gestisce fino a **8 canali** simultanei (oggetti, fluidi, FE, redstone, logica) attraverso un'unica linea di <ItemLink id="xnet:netcable_blue" /> e <ItemLink id="xnet:connector_blue" />.
+- Usa l'<ItemLink id="xnet:advanced_connector_blue" /> per accedere a qualsiasi faccia logica del blocco da un solo lato collegato.
 - Collega più controller tramite <ItemLink id="xnet:router" /> oppure via etere con <ItemLink id="xnet:wireless_router" />.

@@ -17,10 +17,10 @@ item_ids:
 
 Verify all **19 prerequisite mandatory quests**:
 
-- **Enter the Atomic Age**, **Lay universal cables**, and **Secure irradiated alloy** (4x Irradiated Alloy Ingots).
+- Start & signature metal: **Enter the Atomic Age** and **Secure irradiated alloy** (4x Irradiated Alloy Ingots).
+- Mekanism chain: **Mine osmium**, **Build a metallurgic infuser**, **Make 2 steel casings**, **Print control circuits**, **Lay universal cables**, **Enrich your ores**, and **Store energy in a cube**.
 - All 5 tools: **Irradiated Alloy Pickaxe**, **Irradiated Alloy Axe**, **Irradiated Alloy Shovel**, **Irradiated Alloy Hoe**, and **Irradiated Alloy Sword**.
 - All 4 armor pieces: **Irradiated Alloy Helmet**, **Irradiated Alloy Chestplate**, **Irradiated Alloy Leggings**, and **Irradiated Alloy Boots**.
-- Mekanism chain: **Print control circuits**, **Mine osmium**, **Build a metallurgic infuser**, **Make 2 steel casings**, **Enrich your ores**, and **Store energy in a cube**.
 - Boss victory: **Defeat the Ender Dragon**.
 
 ### Crafting the Atomic Age Relic
@@ -45,6 +45,6 @@ Craft **1x <ItemLink id="oalgocraft:relic_atomic" />** using **4x <ItemLink id="
 ## Prep Checklist for the Futuristic Age
 
 - **Steel ingots, <ItemLink id="minecraft:diamond" />, and <ItemLink id="minecraft:redstone" />:** Needed to forge Titanium in Age 11.
-- **Overworld surface scouting:** Watch for dark sky-stone **AE2 Meteorites** containing processor presses and Certus quartz.
+- **Overworld surface scouting:** Watch for dark sky-stone **AE2 Meteorites** containing processor presses and Certus quartz (you can already pick up and store future-Age items in chests with their real names visible until Age 11 unlocks).
 - **Deep Dark / Ancient City prep:** Wool blocks, Night Vision potions, and strong armor—you will face the **Warden** in Age 11!
 - **Oil sources:** Note any surface oil wells for Ad Astra fuel refining once you build your Tier 1 rocket.

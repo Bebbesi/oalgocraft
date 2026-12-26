@@ -63,4 +63,4 @@ Stregoneria, calderoni erbali e **volo anticipato**:
 
 ## Prossimo Passo
 
-Forgia il **Sigillo di Sintonia per le Terre dell'Alchimista**, esplora le isole di cristallo e affronta il **Guardiano Wilden** in [Terre dell'Alchimista e Wilden](06_alchemists_reach_and_wilden.md).
+Forgia il **Sigillo di Sintonia per le Terre dell'Alchimista**, esplora le isole di cristallo e affronta la **Chimera Wilden** in [Terre dell'Alchimista e Chimera Wilden](06_alchemists_reach_and_wilden.md).

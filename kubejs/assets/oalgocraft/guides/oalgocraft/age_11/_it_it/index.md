@@ -29,9 +29,9 @@ navigation:
   <ItemIcon id="sfm:manager" />
 </ItemGrid>
 
-- **AE2 e Addon di Archivio:** Applied Energistics 2, MEGA Cells, AE2 Wireless Terminals, Infinity Booster, ME Requester, Applied Flux, Ars Energistique, Applied TacZ, Create Stock Bridge e WCWT.
+- **AE2 e Addon di Archivio:** Applied Energistics 2, MEGA Cells, AE2 Wireless Terminals, Infinity Booster, ME Requester, Applied Flux, Ars Energistique, Applied TacZ e Create Stock Bridge.
 - **Informatica e Logistica:** ComputerCraft (CC: Tweaked), Advanced Peripherals, CCCBridge, Super Factory Manager, Flux Networks, Extended Crafting e Iron Jetpacks.
-- **Spazio e Dimensioni Tascabili:** **Ad Astra (Livello 1: Orbita Terrestre, Luna, Orbita Lunare)**, **Compact Machines** (Mondo Compatto), **Archivio Spaziale AE2**, **Stanza di Pratica Wireless** e **Deeper and Darker** (l'Oltremondo). *(Marte, Venere, Mercurio, Glacio e i razzi 2–4 si sbloccano nell'Età 12.)*
+- **Spazio e Dimensioni Tascabili:** **Ad Astra (Livello 1: Orbita Terrestre, Luna, Orbita Lunare)**, **Compact Machines** (Mondo Compatto), **Archivio Spaziale AE2** e **Deeper and Darker** (l'Oltremondo). *(Marte, Venere, Mercurio, Glacio e i razzi 2–4 si sbloccano nell'Età 12.)*
 
 ## Indice dei Capitoli
 
@@ -39,13 +39,21 @@ navigation:
 | --- | --- | --- |
 | [1. Preparazione Spaziale e Ossigeno](01_start_and_space_prep.md) | Tuta e carburante | Avvio Età, Casco Spaziale, Caricatore d'Ossigeno, Formaggio Lunare |
 | [2. Titanio ed Equipaggiamento](02_titanium_and_gear.md) | Lega chiave e armatura | 4 Lingotti di Titanio, 5 utensili, armatura completa, Lancia facoltativa |
-| [3. Applied Energistics 2](03_applied_energistics_2.md) | Canali e autocrafting | Quarzo Certus, Controller ME, Unità ME, cella 4k, Assemblatore Molecolare |
-| [4. ComputerCraft e Addon](04_computercraft_and_tech_addons.md) | Lua, FE wireless e stanze compatte | Computer da campo, Tartaruga, Flux Networks, Mondo Compatto, Super Factory Manager |
+| [3. Reti Applied Energistics 2](03_applied_energistics_2.md) | Canali e autocrafting | Quarzo Certus, Controller ME, Unità ME, cella 4k, Assemblatore Molecolare |
+| [4. ComputerCraft e Addon](04_computercraft_and_tech_addons.md) | Lua, FE wireless e stanze compatte | Computer, Tartaruga, Flux Networks, Mondo Compatto, Super Factory Manager |
 | [5. Razzo 1, Luna e Warden](05_tier1_rocket_and_warden.md) | Decollo e Deep Dark | Razzo Livello 1, Orbite, Luna, Warden, Oltremondo |
 | [6. Reliquia e Prossima Età](06_relic_and_next_age.md) | Sigillo e preparazione | Reliquia Futuristica (conservata!), sblocco Età 12 e scorte cosmiche |
+
+## Promemoria su Blocchi d'Età e Deposito
+
+Puoi **raccogliere, trasportare e conservare** i bottini delle Età future (come componenti per razzi di livello 2–4 o cristalli Cosmici) nei bauli, nei barili, negli zaini o nelle Unità ME: i nomi reali restano visibili con un tooltip dell'Età richiesta. Creare, equipaggiare, usare o attivare oggetti bloccati si sblocca nella relativa Età (un'armatura bloccata torna nell'inventario), e **JEI** nasconde le ricette future.
 
 ## Nota sulle Reliquie
 
 La <ItemLink id="oalgocraft:relic_futuristic" /> **non viene consumata** da **Completa l'Età Futuristica**. Conserva al sicuro **tutte e 16 le reliquie**: serviranno insieme nell'Età 16.
+
+## Recuperare questo Libro
+
+Hai perso la tua copia? Combina <ItemLink id="oalgocraft:age_guide" /> con <ItemLink id="oalgocraft:titanium_ingot" /> in una griglia di fabbricazione.
 
 <SubPages icons={true} />

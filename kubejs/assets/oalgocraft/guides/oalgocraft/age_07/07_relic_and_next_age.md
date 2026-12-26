@@ -10,7 +10,7 @@ item_ids:
 
 # 7. Relic & Next Age
 
-With your arcane library complete, spellbooks inscribed, and the **Wilden Boss** slain, craft the **Renaissance Age Relic** to unlock factories, trains, and brass engineering in **Age 8**.
+With your arcane library complete, spellbooks inscribed, and the **Wilden Chimera** slain, craft the **Renaissance Age Relic** to unlock factories, trains, and brass engineering in **Age 8**.
 
 ## Complete the Renaissance Age — Crafting the Relic
 
@@ -26,11 +26,11 @@ Arrange **4** <ItemLink id="oalgocraft:arcane_steel_ingot" /> in a plus shape ar
 
 Before **Complete the Renaissance Age** unlocks, verify all **19 prerequisite quests** are done:
 
-- **Enter the Renaissance Age**, **Bake source berry pies**, **Secure arcane steel**, **Build an imbuement chamber**
+- **Enter the Renaissance Age**, **Forge arcane steel**, **Build an imbuement chamber**, **Charge source gems**, **Bake source berry pies**
+- Arcane & Library Steps: **Open a spell book**, **Inscribe spell scrolls**, **Craft an enchanting table**, **Build a level-30 library**
 - Tools: **Arcane Steel Pickaxe**, **Arcane Steel Axe**, **Arcane Steel Shovel**, **Arcane Steel Hoe**
 - Combat & Armor: **Arcane Steel Sword**, **Arcane Steel Helmet**, **Arcane Steel Chestplate**, **Arcane Steel Leggings**, **Arcane Steel Boots**
-- Arcane Steps: **Study enchantment**, **Open a spell book**, **Charge source gems**, **Inscribe spells**, **Fill a library**
-- Boss Trial: **Defeat the Wilden Boss**
+- Boss Trial: **Defeat the Wilden Chimera**
 
 ## Rewards Upon Unlocking Age 8
 
@@ -41,7 +41,7 @@ Before **Complete the Renaissance Age** unlocks, verify all **19 prerequisite qu
 ## Preparing for the Industrial Age
 
 Before launching Age 8, stockpile:
-- **Andesite**, **Zinc** (or spot veins around Y = 0..70), **Copper**, **Iron**, **Redstone**, and **Steel**
+- **Andesite**, **Zinc** (veins around Y = 0..70), **Copper**, **Iron**, **Redstone**, and **Steel**
 - **Kelp** (dried kelp makes Create conveyor belts!)
 - **1 empty Blaze Burner** ready to capture a **Nether Blaze**
 

@@ -19,35 +19,35 @@ item_ids:
 
 # Metalwork, Archaeology & Rich Soil
 
-After completing **Survey raw copper veins**, complete five steps that bulk up your storage, protect your wooden roofs, unlock archaeology, and enrich your farmland.
+These five mandatory quests follow naturally as you climb the Copper Age: one opens straight from your rope ladders, one from raw copper mining, and three once you smelt copper ingots.
 
-## Mandatory Steps (1/5 – 5/5)
+## Mandatory Workshop & Soil Quests
 
-### Step 1/5: Store Copper in Bulk
-Craft 2x <ItemLink id="minecraft:copper_block" /> (18 ingots total, 58 XP). You can unpack blocks back into ingots anytime or oxidize them for decorative roofs.
+### Enrich Farm Soil *(after Pack caving rope ladders)*
+Obtain 4x <ItemLink id="farmersdelight:rich_soil" /> (rewards 8x <ItemLink id="minecraft:lapis_lazuli" /> + 61 XP). Craft <ItemLink id="farmersdelight:organic_compost" /> (dirt, straw, bone meal, and rotten flesh or tree bark), place it near water, sunlight, or mushrooms, and let it mature into **Rich Soil** — it stays hydrated and speeds up crop growth!
 
-### Step 2/5: Tame the Lightning
-Craft 1x <ItemLink id="minecraft:lightning_rod" /> (3 ingots; rewards 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). Mount it on a stone pillar a few blocks above wooden roofs and livestock pens so storms never ignite your base.
+### Compact Raw Copper Blocks *(after Mine raw copper ore)*
+Craft 2x <ItemLink id="minecraft:raw_copper_block" /> (18 raw copper; rewards 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). *Note:* Amethyst shards remain sealed until **Age 7 (Renaissance)**, so this milestone compacts raw ore to save backpack space before bulk smelting.
 
-### Step 3/5: Compact Raw Copper Blocks
-Craft 2x <ItemLink id="minecraft:raw_copper_block" /> (18 raw copper; rewards 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). *Note:* Amethyst shards remain sealed until **Age 7 (Renaissance)**, so this step compacts raw copper ore before bulk smelting instead of making a spyglass.
+### Store Copper in Bulk *(after Smelt copper ingots)*
+Craft 2x <ItemLink id="minecraft:copper_block" /> (18 ingots total, 58 XP). Unpack blocks back into ingots anytime for bronze alloying, gear, or repairs.
 
-### Step 4/5: Dig Up the Past
-Craft 1x <ItemLink id="minecraft:brush" /> (copper ingot + feather + stick; rewards 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). Hold right-click gently on suspicious sand or gravel in ocean ruins, desert temples, and trail ruins for pottery sherds and early treasure!
+### Tame the Lightning *(after Smelt copper ingots)*
+Craft 1x <ItemLink id="minecraft:lightning_rod" /> (3 ingots vertically; rewards 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). Mount it above wooden roofs and animal pens so thunderstorms strike safely away from your base.
 
-### Step 5/5: Enrich Farm Soil
-Obtain 4x <ItemLink id="farmersdelight:rich_soil" /> (rewards 8x <ItemLink id="minecraft:lapis_lazuli" /> + 61 XP). Craft <ItemLink id="farmersdelight:organic_compost" /> (dirt + straw/bark + bone meal/rotten flesh), place it near water and sunlight (or mushrooms in shade), and let it mature naturally into **Rich Soil** — it stays permanently hydrated and accelerates crop growth!
+### Dig Up the Past *(after Smelt copper ingots)*
+Craft 1x <ItemLink id="minecraft:brush" /> (feather + copper ingot + stick vertically; rewards 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). Hold right-click on suspicious sand or gravel in trail ruins and warm oceans for pottery sherds and early loot!
 
 <Row gap="8">
   <Column><RecipeFor id="minecraft:brush" /></Column>
   <Column><RecipeFor id="ironfurnaces:copper_furnace" /></Column>
 </Row>
 
-## Optional Farming, Storage & Automation
+## Optional Farming, Storage & Upgrades
 
-- **Bake expedition loaves:** Craft 16x <ItemLink id="minecraft:bread" /> (rewards 8x <ItemLink id="minecraft:cooked_beef" /> + 50 XP). Pair with **Botany Pots** (<ItemLink id="botanypots:terracotta_botany_pot" />) for effortless wheat, saplings, or crops indoors.
-- **Sew traveling sacks:** Craft 2x <ItemLink id="supplementaries:sack" /> (rewards 8x <ItemLink id="minecraft:leather" /> + 50 XP). Sacks use **<ItemLink id="supplementaries:flax" />** or **<ItemLink id="farmersdelight:canvas" />** (saved from **Expand village chests**!) + string, and carry items cleanly inside your inventory.
-- **Upgrade to a copper furnace:** Craft 1x <ItemLink id="ironfurnaces:copper_furnace" /> (rewards 24x <ItemLink id="minecraft:charcoal" /> + 75 XP). Surround a standard furnace with 8 copper ingots to smelt dramatically faster — and it upgrades smoothly into future Iron/Gold tiers!
+- **Bake expedition loaves** *(after Copper Hoe)*: Craft 16x <ItemLink id="minecraft:bread" /> (rewards 8x <ItemLink id="minecraft:cooked_beef" /> + 50 XP). Pair bread with Age 1 natural fruits, cooked fish, and **Botany Pots** (<ItemLink id="botanypots:terracotta_botany_pot" />) to keep Nourished bonuses strong.
+- **Sew traveling sacks** *(after Copper Axe)*: Craft 2x <ItemLink id="supplementaries:sack" /> (rewards 8x <ItemLink id="minecraft:leather" /> + 50 XP). Combine 1 string with 7 **<ItemLink id="supplementaries:flax" />** or 7 **<ItemLink id="farmersdelight:canvas" />** (4 straw per canvas) — sacks keep their contents when picked up!
+- **Upgrade to a copper furnace** *(after Smelt copper ingots)*: Surround a standard furnace with 8 copper ingots to craft 1x <ItemLink id="ironfurnaces:copper_furnace" /> (rewards 24x <ItemLink id="minecraft:charcoal" /> + 75 XP). Faster smelting pays off immediately while prepping copper and tin for Bronze!
 
 <ItemGrid>
   <ItemIcon id="minecraft:copper_block" />
@@ -57,4 +57,4 @@ Obtain 4x <ItemLink id="farmersdelight:rich_soil" /> (rewards 8x <ItemLink id="m
   <ItemIcon id="supplementaries:sack" />
 </ItemGrid>
 
-**Next:** [5. Ocean Exploration & the Elder Guardian](05_exploration_boss.md)
+**Next:** [5. Exploration & the Coastal Drowned](05_exploration_boss.md)

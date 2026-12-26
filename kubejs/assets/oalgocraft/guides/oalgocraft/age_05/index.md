@@ -12,9 +12,9 @@ Wrought iron marks your transition from bronze guild-work into deep mining, heav
 
 ## Era Goals
 
-- Forge <ItemLink id="oalgocraft:wrought_iron_ingot" /> stock and complete the **full Wrought Iron tool and armor set**.
-- Establish an iron workshop with an <ItemLink id="minecraft:anvil" />, water/lava <ItemLink id="minecraft:bucket" />s, a <ItemLink id="minecraft:shield" />, and a <ItemLink id="minecraft:blast_furnace" />.
-- Build your first **Tinkers' Construct** smeltery and expand logistics with iron-tier storage and compasses.
+- Smelt **8** <ItemLink id="minecraft:iron_ingot" /> and forge <ItemLink id="oalgocraft:wrought_iron_ingot" /> stock for the **full Wrought Iron tool and armor set**.
+- Establish an iron workshop with a <ItemLink id="minecraft:blast_furnace" />, iron blocks, an <ItemLink id="minecraft:anvil" />, water/lava <ItemLink id="minecraft:bucket" />s, and a <ItemLink id="minecraft:shield" />.
+- Build your first **Tinkers' Construct** smeltery and expand logistics with iron-tier furnaces, backpacks, and compasses.
 - Cross into **The Aether** (and optionally the **Twilight Forest** and **Adventure Realm**).
 - Defeat the **Frostmaw** (and optionally the **Aether Slider** in the Bronze Dungeon).
 - Present <ItemLink id="oalgocraft:relic_iron" /> at the chapter seal to unlock **Age 6 — Medieval Age**.
@@ -37,6 +37,12 @@ Wrought iron marks your transition from bronze guild-work into deep mining, heav
 - **Tinkers' Construct** — modular tools, part builders, and molten-metal smelteries.
 - **Alex's Caves** — deep subterranean biomes (scouted with Cave Tablets and the Spelunkery Table).
 - **Iron Furnaces, Sophisticated Backpacks, Easy Villagers, Artifacts, Garnished** — faster smelting, upgraded carry capacity, compact trading, and dungeon curios.
-- **Explorer's Compass & Nature's Compass** — locate gated structures (Age 5 and below) and biomes.
+- **Explorer's Compass & Nature's Compass** — already unlocked earlier, and now easily crafted using an iron Compass to locate biomes and structures up to Age 5 (such as the Frostmaw Spawn).
+
+> **Storage Tip:** You can safely pick up and store higher-Age loot (such as uranium or amethyst) in your inventory, chests, or backpacks — their real names and Age tooltips stay visible, and crafting, equipping, or using them unlocks when you reach their Age.
+
+## Recovering This Book
+
+Combine an <ItemLink id="oalgocraft:age_guide" /> with an <ItemLink id="oalgocraft:wrought_iron_ingot" /> in any crafting grid to replace a lost copy.
 
 <SubPages icons={true} />

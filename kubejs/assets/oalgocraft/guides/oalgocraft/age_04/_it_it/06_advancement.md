@@ -23,7 +23,7 @@ Completa le 19 missioni obbligatorie precedenti, forgia la Reliquia del Bronzo e
   </Column>
 </Row>
 
-Forgia la **Reliquia del Bronzo** disponendo **4 <ItemLink id="bronze:bronze_ingot" />** a croce attorno a **1 <ItemLink id="minecraft:gold_nugget" />** (ottienila scomponendo uno dei lingotti d'oro ricevuti da **Stivali di Bronzo** o **Sconfiggi Umvuthi, l'Uccello del Sole**):
+Forgia la **Reliquia del Bronzo** disponendo **4 <ItemLink id="bronze:bronze_ingot" />** a croce attorno a **1 <ItemLink id="minecraft:gold_nugget" />** (ottienila scomponendo uno dei lingotti d'oro ricevuti da **Stivali di Bronzo** o **Conquista le Perle di Ender**):
 
 <RecipeFor id="oalgocraft:relic_bronze" />
 

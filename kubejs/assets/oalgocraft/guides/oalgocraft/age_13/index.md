@@ -25,16 +25,22 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 - **Summoning Rituals & Ars Ocultas** — Cross-mod ritual altars (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) linking earlier Ars Nouveau magic (Age 7) with Occultism spirits.
 - **Macabre** — Optional high-risk Blood Moon dimensions (**Limbo** and **The Pit**).
 
+> **Age locks reminder:** You can pick up, carry, and store future-Age items (Ages 14–16) in your inventory, chests, barrels, or backpacks — their real names and Age requirement tooltips remain visible. Crafting, equipping, using, and running those items or machines still unlock at their respective Age, while JEI keeps future-Age recipes hidden.
+
 ## Progression Roadmap (20 Mandatory Quests)
 
-1. Start with an <ItemLink id="naturesaura:aura_cache" />, gather **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" />, and claim a <ItemLink id="minecraft:nether_star" />.
-2. Forge the full Celestial Gold toolset (pickaxe, axe, shovel, hoe), blade, and 4-piece armor set.
-3. Grow <ItemLink id="mysticalagriculture:inferium_essence" /> (**32×**) and mine <ItemLink id="mysticalagriculture:prosperity_shard" /> (**8×**).
-4. Set up an <ItemLink id="occultism:sacrificial_bowl" /> and attune **2×** <ItemLink id="occultism:spirit_attuned_gem" /> in Spiritfire.
-5. Craft <ItemLink id="oalgocraft:attunement_age13" /> to bind the Celestial Realm.
-6. Defeat the **Valkyrie Queen** in the Aether Silver Dungeon, then present <ItemLink id="oalgocraft:relic_divine" /> at the chapter seal.
+After confirming **Enter the Divine Age**, work through three parallel tracks:
+
+1. **Aura, Stars & Celestial Gold:** Charge an <ItemLink id="naturesaura:aura_cache" />, claim a <ItemLink id="minecraft:nether_star" />, forge **4×** <ItemLink id="oalgocraft:celestial_gold_ingot" />, then craft the full toolset, sword, 4-piece armor set, and <ItemLink id="oalgocraft:attunement_age13" /> sigil.
+2. **Mystical Agriculture (1/2 → 2/2):** Gather **32×** <ItemLink id="mysticalagriculture:inferium_essence" />, then mine **8×** <ItemLink id="mysticalagriculture:prosperity_shard" />.
+3. **Occultism (1/2 → 2/2):** Craft an <ItemLink id="occultism:sacrificial_bowl" />, then attune **2×** <ItemLink id="occultism:spirit_attuned_gem" /> in Spiritfire.
+4. **Boss & Seal:** Summon and **Banish the Unbound Afrit** via *Abras' Open Conjure* pentacle, then present <ItemLink id="oalgocraft:relic_divine" /> at the chapter seal.
 
 > **Relic retention:** Completing the Divine Age **does not consume** <ItemLink id="oalgocraft:relic_divine" />. Store it alongside your earlier 12 relics — you will need all **16** at the Age 16 Singularity seal.
+
+## Recovering This Book
+
+If you lose this guide, craft a replacement shapelessly by combining <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="oalgocraft:celestial_gold_ingot" />.
 
 <ItemGrid>
   <ItemIcon id="naturesaura:gold_leaf" />
@@ -42,7 +48,7 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
   <ItemIcon id="mysticalagriculture:inferium_essence" />
   <ItemIcon id="occultism:spirit_attuned_gem" />
   <ItemIcon id="oalgocraft:attunement_age13" />
-  <ItemIcon id="aether:victory_medal" />
+  <ItemIcon id="occultism:afrit_essence" />
   <ItemIcon id="oalgocraft:relic_divine" />
 </ItemGrid>
 

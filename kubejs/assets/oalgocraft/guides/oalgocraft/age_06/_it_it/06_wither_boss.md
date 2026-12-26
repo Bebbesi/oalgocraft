@@ -12,7 +12,7 @@ item_ids:
 
 # 6. Boss: Il Wither
 
-Sconfiggere il **Wither** (**Affronta il Wither**, sbloccato dopo aver forgiato la **Spada d'Acciaio Medievale** e gli **Stivali d'Acciaio Medievale**) è la **prova obbligatoria** per concludere l'Età Medievale.
+Sconfiggere il **Wither** (**Sconfiggi il Wither**, sbloccato dopo aver forgiato la **Spada d'Acciaio Medievale**, gli **Stivali d'Acciaio Medievale** e l'**Alambicco**) è la **prova obbligatoria** per concludere l'Età Medievale.
 
 <ItemImage id="minecraft:wither_skeleton_skull" scale="2.5" />
 
@@ -43,7 +43,7 @@ Disponi i 4 <ItemLink id="minecraft:soul_sand" /> a **T** e posiziona i **3** <I
 1. **Carica Iniziale:** Scappa indietro appena lo evochi! Quando la barra vita si riempie, il Wither genera un'esplosione enorme.
 2. **Fase 1 (Sopra il 50% HP):** Vola e lancia teschi esplosivi. Schiva lateralmente lungo il tunnel colpendolo a distanza.
 3. **Fase 2 (Sotto il 50% HP):** Lo scudo blu devia le frecce: passa alla **spada**, bevi Forza e Rigenerazione e tienilo sotto pressione fino alla vittoria!
-4. **Ricompensa:** Lascia la **Stella del Nether** (conservala con cura: servirà per i fari e l'Oro Celeste nell'**Età Divina**!). La missione regala **6 Diamanti** e **4 livelli XP**.
+4. **Ricompensa:** Lascia la **Stella del Nether** (conservala con cura: servirà per i fari e l'Oro Celeste nell'**Età Divina** — **Età 13**!). La missione regala **6 Diamanti** e **4 livelli XP**.
 
 ## Prossimo Passo
 

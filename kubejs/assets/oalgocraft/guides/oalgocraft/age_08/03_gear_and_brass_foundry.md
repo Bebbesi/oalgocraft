@@ -55,14 +55,14 @@ Brass unlocks the smart half of Create — funnels, tunnels, deployers, mechanic
 
 ## Mandatory Brass Steps
 
-### Step — Capture a blaze burner
+### Step — Capture a blaze burner (Create 5/6)
 
-1. Craft an <ItemLink id="create:empty_blaze_burner" /> from Iron Sheets and Netherrack.
+1. Unlocked after your **Mechanical Press**: craft an <ItemLink id="create:empty_blaze_burner" /> from **4 pressed iron sheets** and **1 netherrack block**.
    <RecipeFor id="create:empty_blaze_burner" />
-2. Enter the **Nether** and **Right-click** any living **Blaze** (or a Blaze Spawner!) to capture a <ItemLink id="create:blaze_burner" />.
-3. Place the Blaze Burner directly beneath a <ItemLink id="create:basin" /> and mount a <ItemLink id="create:mechanical_mixer" /> 2 blocks above the basin.
+2. Enter the **Nether** and **Right-click** any living **Blaze** in a Nether Fortress (or a Blaze Spawner!) to capture a <ItemLink id="create:blaze_burner" />.
+3. Place the Blaze Burner directly beneath a <ItemLink id="create:basin" /> (**5 Andesite Alloy**) and mount a powered <ItemLink id="create:mechanical_mixer" /> 2 blocks above the basin.
 
-### Step — Alloy brass
+### Step — Alloy brass ingots (Create 6/6)
 
 Feed coal or charcoal into your Blaze Burner so it flames orange (**heated**), toss equal parts <ItemLink id="minecraft:copper_ingot" /> and <ItemLink id="create:zinc_ingot" /> into the Basin, and spin the Mechanical Mixer to collect **8** <ItemLink id="create:brass_ingot" />!
 

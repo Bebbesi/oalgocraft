@@ -21,7 +21,7 @@ item_ids:
 
 ## Tappa Facoltativa — Costruisci una porta del reattore a fissione
 
-Crea **1x <ItemLink id="mekanismgenerators:fission_reactor_port" />** (premia con 2x <ItemLink id="minecraft:ender_eye" />). Costruisci sempre i reattori **lontano dal magazzino principale** (o in un bunker separato).
+Si sblocca dopo **Stampa circuiti di controllo** e **Crea 2 involucri d'acciaio**. Combina 4 lingotti di piombo e 1 Involucro d'Acciaio per i rivestimenti a fissione, poi circonda 1 Circuito d'Elite con 4 rivestimenti per forgiare **<ItemLink id="mekanismgenerators:fission_reactor_port" />** (fornisce 2 porte; premia con **2x <ItemLink id="minecraft:ender_eye" />** + **185 XP**). Costruisci sempre i reattori **lontano dal magazzino principale** (o in un bunker separato).
 
 <ItemGrid>
   <ItemIcon id="mekanismgenerators:fission_reactor_casing" />

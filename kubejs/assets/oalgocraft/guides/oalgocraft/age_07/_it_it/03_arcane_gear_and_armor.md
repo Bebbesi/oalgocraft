@@ -34,8 +34,8 @@ Con la biblioteca di livello 30 pronta, il set in **Acciaio Arcano** dà il megl
 
 ## Armi
 
-- **Obbligatoria — Spada d'Acciaio Arcano:** Forgia la <ItemLink id="oalgocraft:arcane_steel_sword" /> — assieme agli stivali sblocca **Sconfiggi il Guardiano Wilden**!
-- **Facoltativa — Lancia d'Acciaio Arcano:** Crea la <ItemLink id="oalgocraft:arcane_steel_spear" /> per mantenere la distanza mentre si rigenera il mana.
+- **Obbligatoria — Spada d'Acciaio Arcano:** Forgia la <ItemLink id="oalgocraft:arcane_steel_sword" /> — assieme agli stivali e alle Gemme della Fonte sblocca **Sconfiggi la Chimera Wilden**!
+- **Facoltativa — Lancia d'Acciaio Arcano:** Crea la <ItemLink id="oalgocraft:arcane_steel_spear" /> per mantenere la distanza contro branchi di Wilden nei cunicoli stretti e sui ponti sospesi.
 
 ## Armatura Completa Obbligatoria
 

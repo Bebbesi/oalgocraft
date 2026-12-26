@@ -40,12 +40,14 @@ Abyssal gear pushes over 3,000 tool durability and 29 total armor points with he
 
 ## Mandatory Tools & Weapons
 
-- **Abyssal Pickaxe** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (damage 6.9).
-- **Abyssal Axe** — <ItemLink id="oalgocraft:abyssal_axe" /> (opens the armor line).
-- **Abyssal Shovel** — <ItemLink id="oalgocraft:abyssal_shovel" />.
-- **Abyssal Hoe** — <ItemLink id="oalgocraft:abyssal_hoe" /> (branches from **Attune a flame eye**).
-- **Abyssal Sword** — <ItemLink id="oalgocraft:abyssal_sword" /> (damage 8.9, speed 1.95; grants a Totem of Undying!).
-- *(Optional)* **Abyssal Spear** — <ItemLink id="oalgocraft:abyssal_spear" /> (damage 8.1).
+All four base tools branch directly from **Forge Abyssal Ingots**:
+
+- **Abyssal Pickaxe** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (3 Abyssal Ingots + 2 Sticks; unlocks **Abyssal Sword**).
+- **Abyssal Axe** — <ItemLink id="oalgocraft:abyssal_axe" /> (3 Abyssal Ingots + 2 Sticks; unlocks the armor line).
+- **Abyssal Shovel** — <ItemLink id="oalgocraft:abyssal_shovel" /> (1 Abyssal Ingot + 2 Sticks; rewards **4×** Dark Fabric).
+- **Abyssal Hoe** — <ItemLink id="oalgocraft:abyssal_hoe" /> (2 Abyssal Ingots + 2 Sticks; rewards **2×** Dark Fabric).
+- **Abyssal Sword** — <ItemLink id="oalgocraft:abyssal_sword" /> (2 Abyssal Ingots + 1 Stick; rewards a Totem of Undying and opens **Bind a Void Core**!).
+- *(Optional)* **Abyssal Spear** — <ItemLink id="oalgocraft:abyssal_spear" /> (1 Abyssal Ingot + 2 Sticks; extra reach against Ignis and Maledictus).
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_pickaxe" />
@@ -60,10 +62,10 @@ Abyssal gear pushes over 3,000 tool durability and 29 total armor points with he
 
 Craft in sequence from **Abyssal Axe**:
 
-1. **Abyssal Helmet** — <ItemLink id="oalgocraft:abyssal_helmet" />
-2. **Abyssal Chestplate** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (rewards a Totem of Undying)
-3. **Abyssal Leggings** — <ItemLink id="oalgocraft:abyssal_leggings" />
-4. **Abyssal Boots** — <ItemLink id="oalgocraft:abyssal_boots" /> (pairs with the sword to unlock **Defeat Ignis**!)
+1. **Abyssal Helmet** — <ItemLink id="oalgocraft:abyssal_helmet" /> (5 Abyssal Ingots)
+2. **Abyssal Chestplate** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (8 Abyssal Ingots; rewards a Totem of Undying)
+3. **Abyssal Leggings** — <ItemLink id="oalgocraft:abyssal_leggings" /> (7 Abyssal Ingots)
+4. **Abyssal Boots** — <ItemLink id="oalgocraft:abyssal_boots" /> (4 Abyssal Ingots; rewards **4×** Goety Cursed Ingots and pairs with **Abyssal Sword** + **Craft a Flame Eye** to unlock **Defeat Ignis**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_helmet" />

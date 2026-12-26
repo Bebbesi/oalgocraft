@@ -23,7 +23,7 @@ Complete all 19 prior mandatory tasks, craft the Bronze Relic, and step out of e
   </Column>
 </Row>
 
-Craft the **Bronze Relic** using **4 <ItemLink id="bronze:bronze_ingot" />** in a cross around **1 <ItemLink id="minecraft:gold_nugget" />** (craft 1 gold ingot into 9 nuggets using the reward from **Bronze Boots** or **Defeat Umvuthi, the Sunbird**):
+Craft the **Bronze Relic** using **4 <ItemLink id="bronze:bronze_ingot" />** in a cross around **1 <ItemLink id="minecraft:gold_nugget" />** (craft 1 gold ingot into 9 nuggets using the reward from **Bronze Boots** or **Claim the Ender Pearls**):
 
 <RecipeFor id="oalgocraft:relic_bronze" />
 

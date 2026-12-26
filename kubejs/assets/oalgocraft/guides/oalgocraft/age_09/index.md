@@ -40,7 +40,7 @@ All major electrical, storage, and logistics mods open at Age 9:
 
 | Chapter | Focus | Key Milestones |
 | --- | --- | --- |
-| [1. Starter Power & Cables](01_start_and_power.md) | FE grid fundamentals | Grid startup, cables, Energy Cell, Furnator, Redstone, Solar, Energizing Orb |
+| [1. Starter Power & Cables](01_start_and_power.md) | FE grid fundamentals | Grid startup, Redstone, Furnator, Energy Cell, cables, Solar, Energizing Orb |
 | [2. Voltaic Alloy & Gear](02_voltaic_alloy_and_gear.md) | Signature metal & armor | 4x Voltaic Alloy, 5 tools, 4 armor pieces, optional Spear & rations |
 | [3. Digital Storage & Logistics](03_storage_and_logistics.md) | Unified item networks | Refined Storage Controller, Crafting Grid, drawers, pipes, routers |
 | [4. Ender IO & Oritech](04_enderio_and_oritech.md) | High-tier workshops | Energetic Alloy, Alloy Smelter, SAG Mill, Oritech cores & machines |
@@ -50,5 +50,9 @@ All major electrical, storage, and logistics mods open at Age 9:
 ## Relic Reminder
 
 The <ItemLink id="oalgocraft:relic_electrical" /> is **not consumed** when completing **Complete the Electrical Age**. Store every Age relic safely in a locked chest or your Refined Storage system—you will need **all 16 relics** to finish Age 16.
+
+## Recovering This Book
+
+Lost your copy? Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="oalgocraft:voltaic_alloy_ingot" /> in any crafting grid to restore this guidebook.
 
 <SubPages icons={true} />

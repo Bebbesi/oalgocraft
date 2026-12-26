@@ -34,8 +34,8 @@ With a tier-30 enchanting library online, **Arcane Steel** gear shines when pair
 
 ## Weapons
 
-- **Mandatory — Arcane Steel Sword:** Craft <ItemLink id="oalgocraft:arcane_steel_sword" /> — unlocks **Defeat the Wilden Boss** together with your boots!
-- **Optional — Arcane Steel Spear:** Craft <ItemLink id="oalgocraft:arcane_steel_spear" /> for kiting Wilden Stalkers and Guardians while mana regenerates.
+- **Mandatory — Arcane Steel Sword:** Craft <ItemLink id="oalgocraft:arcane_steel_sword" /> — unlocks **Defeat the Wilden Chimera** together with your boots and Source Gems!
+- **Optional — Arcane Steel Spear:** Craft <ItemLink id="oalgocraft:arcane_steel_spear" /> for extra reach when keeping charging Wilden packs at bay in cave tunnels and sky bridges.
 
 ## Mandatory Armor Set
 

@@ -21,14 +21,14 @@ L'Età 5 apre **tre nuove dimensioni**: l'**Aether** tra le nuvole, la **Foresta
 
 ## L'Aether — Entra nell'Aether
 
-Costruisci una cornice verticale con **10–14** blocchi di <ItemLink id="minecraft:glowstone" /> — la stessa forma di un portale del Nether (angoli facoltativi) — e versaci dentro un **secchio d'acqua**. La Glowstone (<ItemLink id="minecraft:glowstone" /> e <ItemLink id="minecraft:glowstone_dust" />) è sbloccata già nell'Età 5 tramite bottini, rovine e mercanti erranti.
+Si sblocca dopo **Forgia secchi di ferro** e **Spada di Ferro Battuto** (ricompensa: **8** smeraldi e **150** XP). Costruisci una cornice verticale **4×5** con **10–14** blocchi di <ItemLink id="minecraft:glowstone" /> — la stessa forma di un portale del Nether (angoli facoltativi) — e versaci dentro un **secchio d'acqua**. La Glowstone (<ItemLink id="minecraft:glowstone" /> e <ItemLink id="minecraft:glowstone_dust" />) si sblocca nell'Età 5 tramite bottini, rovine e mercanti erranti.
 
 ### Lista di Sopravvivenza
 
-- Porta sempre un <ItemLink id="aether:cold_parachute" /> e un secchio d'acqua: **cadere oltre le isole ti riporta dritto nell'Overworld!**
-- Inizia con strumenti locali (<ItemLink id="aether:skyroot_pickaxe" />) oppure estrai rapidamente <ItemLink id="aether:ambrosium_shard" /> (torce/cure) e <ItemLink id="aether:zanite_gemstone" /> (attrezzi che diventano più veloci consumandosi).
-- Raffina la Gravitite nell'<ItemLink id="aether:altar" /> per ottenere <ItemLink id="aether:enchanted_gravitite" />.
-- Esplora i biomi di **Deep Aether** per recuperare <ItemLink id="deep_aether:skyjade" /> e accessori rari.
+- Porta sempre un <ItemLink id="aether:cold_parachute" /> (o uno dorato) e un secchio d'acqua: **cadere oltre le isole ti riporta dritto nell'Overworld!**
+- Porta un <ItemLink id="aether:skyroot_pickaxe" /> o strumenti dell'Età del Ferro: gli attrezzi dell'Overworld lavorano più lentamente sulla pietra locale finché non estrai i minerali del posto.
+- Estrai <ItemLink id="aether:ambrosium_shard" /> (torce/cure) e <ItemLink id="aether:zanite_gemstone" /> (attrezzi più veloci man mano che si consumano), e raffina la Gravitite nell'<ItemLink id="aether:altar" /> per ottenere <ItemLink id="aether:enchanted_gravitite" />.
+- Esplora i biomi di **Deep Aether** per recuperare <ItemLink id="deep_aether:skyjade" />, fiori rari e anelli.
 
 <ItemGrid>
   <ItemIcon id="aether:ambrosium_shard" />
@@ -41,22 +41,23 @@ Costruisci una cornice verticale con **10–14** blocchi di <ItemLink id="minecr
 
 ## La Foresta del Crepuscolo
 
-Missione facoltativa: **Esplora la Foresta del Crepuscolo**.
+Missione facoltativa: **Entra nella Foresta del Crepuscolo** (sbloccata dopo **Raffina barre di ferro**; ricompensa: **6** schegge di ambrosium e **120** XP).
 
 Per aprire il portale:
-1. Scava una **piscina 2×2 d'acqua** circondata su ogni lato da fiori, erba alta, funghi o alberelli.
+1. Scava una **piscina 2×2 d'acqua** nella terra o nell'erba circondata su ogni lato da fiori, erba alta, felci, alberelli o funghi.
 2. Lancia un <ItemLink id="minecraft:diamond" /> nell'acqua e allontanati per il fulmine.
 
-Crea subito una <ItemLink id="twilightforest:magic_map" /> per individuare **Cortili del Naga**, **Torri del Lich** e **Colline Cave** (ricchissime di ferro, oro e diamanti!).
+Crea subito una <ItemLink id="twilightforest:magic_map" /> per individuare **Cortili del Naga**, **Torri del Lich** e **Colline Cave**.
 
 <RecipeFor id="twilightforest:magic_map" />
 
-- Forgia <ItemLink id="twilightforest:ironwood_ingot" /> e raccogli <ItemLink id="twilightforest:steeleaf_ingot" /> per equipaggiamento già incantato.
-- Segui **l'ordine dei boss della mod** (Naga → Lich → ecc.) per evitare la protezione dei biomi successivi! *(Gli attrezzi infuocati Fiery si sbloccano nell'Età 6.)*
+- Le **Colline Cave** sono ricchissime di ferro, oro, diamanti e pietrarossa: uno dei migliori luoghi di scavo dell'Età 5!
+- Forgia <ItemLink id="twilightforest:ironwood_ingot" /> (radici, oro e ferro fusi) e raccogli <ItemLink id="twilightforest:steeleaf_ingot" /> per equipaggiamento già incantato.
+- Segui **l'ordine dei boss della mod** (Naga → Lich → Minoshroom/Idra → Knight Phantom/Ur-Ghast → Alpha Yeti/Regina delle Nevi) per evitare la protezione dei biomi successivi! *(Spada e Piccone Fiery restano bloccati fino all'Età 6.)*
 
 ## Il Regno dell'Avventura
 
-Missione facoltativa: **Esplora il Regno dell'Avventura**. Porta torce, provviste extra e tanta cura: è una dimensione perfetta per bottini prima delle cacce ai boss.
+Missione facoltativa: **Esplora il Regno dell'Avventura** (sbloccata dopo **Raffina barre di ferro**; ricompensa: **6** schegge di ambrosium e **120** XP). Porta pergamene del ritorno, torce, cibo curativo ed equipaggiamento di scorta per esplorare pianure e villaggi illager.
 
 ## Prossimo Passo
 

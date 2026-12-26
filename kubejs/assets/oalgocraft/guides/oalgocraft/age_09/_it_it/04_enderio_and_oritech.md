@@ -22,7 +22,7 @@ item_ids:
 
 ## Ender IO — Forgia lega energetica e Condotti Compatti
 
-La missione di ricerca obbligatoria **Forgia lega energetica** chiede **4x <ItemLink id="enderio:energetic_alloy_ingot" />** (premia con **4x <ItemLink id="enderio:basic_capacitor" />**). Completando **Stivali in Lega Voltaica** ricevi già 4 lingotti, ma una volta costruito l'**<ItemLink id="enderio:alloy_smelter" />** potrai produrla liberamente con oro, pietrarossa e polvere di pietraluminosa.
+Sbloccata dopo **Accumula energia**, la missione di ricerca obbligatoria **Forgia lega energetica** chiede **4x <ItemLink id="enderio:energetic_alloy_ingot" />** (premia con **4x <ItemLink id="enderio:basic_capacitor" />** + **170 XP**). Completando **Stivali in Lega Voltaica** ricevi già 4 lingotti, ma con l'**<ItemLink id="enderio:alloy_smelter" />** alimentato puoi produrla in serie fondendo ferro e rame in **<ItemLink id="enderio:conductive_alloy_ingot" />**, per poi combinare Lega Conduttiva, oro e pietrarossa in Lega Energetica.
 
 <ItemGrid>
   <ItemIcon id="enderio:grains_of_infinity" />
@@ -35,7 +35,7 @@ La missione di ricerca obbligatoria **Forgia lega energetica** chiede **4x <Item
   <ItemIcon id="enderio:vibrant_alloy_ingot" />
 </ItemGrid>
 
-- **Primi passi:** Dai fuoco alla bedrock (acciarino) per raccogliere **<ItemLink id="enderio:grains_of_infinity" />**, indispensabili per i telai Ender IO.
+- **Primi passi:** Dai fuoco alla bedrock con l'acciarino per raccogliere **<ItemLink id="enderio:grains_of_infinity" />**, uniscili al ferro per il Telaio del Vuoto e costruisci l'**<ItemLink id="enderio:alloy_smelter" />** con ingranaggi di ferro, fornaci, ossidiana e telaio.
 - **Macchine chiave:** Costruisci un **<ItemLink id="enderio:sag_mill" />** per frantumare minerali e un **<ItemLink id="enderio:alloy_smelter" />** per forgiare <ItemLink id="enderio:conductive_alloy_ingot" />, <ItemLink id="enderio:pulsating_alloy_ingot" />, <ItemLink id="enderio:vibrant_alloy_ingot" /> e <ItemLink id="enderio:soularium_ingot" />.
 - **Condensatori:** Velocizza le macchine passando da <ItemLink id="enderio:basic_capacitor" /> a <ItemLink id="enderio:double_layer_capacitor" /> e infine a <ItemLink id="enderio:octadic_capacitor" />.
 - **Cablaggio pulito:** Inserisci oggetti, fluidi, energia e pietrarossa in un unico blocco grazie a **<ItemLink id="enderio:conduit" />**, <ItemLink id="enderio:conduit_binder" /> e <ItemLink id="enderio:conduit_probe" />.

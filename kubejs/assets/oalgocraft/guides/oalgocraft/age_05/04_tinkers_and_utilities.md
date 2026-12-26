@@ -42,7 +42,9 @@ To build a compact early **Smeltery**, gather grout (clay, sand, gravel), smelt 
 
 ## Scouting Compasses
 
-- <ItemLink id="explorerscompass:explorerscompass" /> — searches for **structures unlocked at your current Age or lower** (such as the **Frostmaw Spawn**!). Note: the Age gate blocks locating structures from Age 6+ until you advance.
+Iron lets you craft a vanilla Compass easily, making both scouting compasses ready to build for Age 5 hunting:
+
+- <ItemLink id="explorerscompass:explorerscompass" /> — searches for **structures unlocked at your current Age or lower** (such as the **Frostmaw Spawn**!). Note: structures from Age 6+ stay hidden until you advance.
 - <ItemLink id="naturescompass:naturescompass" /> — locates specific Overworld biomes (handy for snowy plains where the Frostmaw sleeps!).
 
 <ItemGrid>
@@ -57,9 +59,9 @@ To build a compact early **Smeltery**, gather grout (clay, sand, gravel), smelt 
 
 ## Also Unlocked Here
 
-- **Alex's Caves:** Underground cavern anomalies open up — look for Cave Tablets and examine them on an <ItemLink id="alexscaves:spelunkery_table" />. (Nuclear/uranium content remains locked until Age 10!)
+- **Alex's Caves:** Underground cavern anomalies open up — look for Cave Tablets and examine them on an <ItemLink id="alexscaves:spelunkery_table" />. (Nuclear and uranium content remains locked until Age 10!)
 - **Artifacts:** Rare dungeon curios such as <ItemLink id="artifacts:umbrella" /> and <ItemLink id="artifacts:scarf_of_invisibility" />.
-- **Garnished:** Rich foods and decorative nut/stone blocks.
+- **Garnished:** Rich foods and decorative nut and stone blocks.
 
 ## Next Step
 

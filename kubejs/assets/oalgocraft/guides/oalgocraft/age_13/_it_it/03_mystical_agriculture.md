@@ -26,20 +26,20 @@ item_ids:
 
 # 3. Mystical Agriculture
 
-La coltivazione delle risorse si sblocca qui e ripaga enormemente fino all'Età 16: ti permette di produrre Stelle del Nether, oro, diamanti e più avanti Draconio Risvegliato (Età 14) e Neutronio (Età 16).
+La coltivazione delle risorse parte direttamente da **Entra nell'Età Divina** e ripaga enormemente fino all'Età 16: ti permette di produrre Stelle del Nether, oro, diamanti e più avanti Draconio Risvegliato (Età 14) e Neutronio (Età 16).
 
-## Passo 1/5: Essenza di Inferium — **Coltiva essenza di inferium**
+## Agricoltura Mistica 1/2 — **Coltiva essenza di inferium**
 
 Raccogli **32×** <ItemLink id="mysticalagriculture:inferium_essence" />. All'inizio scava i filoni di Inferium nell'Overworld, nel Nether o nell'End, poi pianta subito i semi di Inferium per rendere la scorta infinita.
 
-## Passo 2/5: Frammenti di Prosperità — **Raccogli frammenti di prosperità**
+## Agricoltura Mistica 2/2 — **Raccogli frammenti di prosperità**
 
-Estrai **8×** <ItemLink id="mysticalagriculture:prosperity_shard" /> con Fortuna III. Servono per creare <ItemLink id="mysticalagriculture:prosperity_seed_base" />, l'<ItemLink id="mysticalagriculture:infusion_altar" /> e gli <ItemLink id="mysticalagriculture:infusion_pedestal" /> necessari per ogni seme di risorsa.
+Estrai **8×** <ItemLink id="mysticalagriculture:prosperity_shard" /> con Fortuna III tra pietra e ardesia profonda (ricompensa: **2×** <ItemLink id="occultism:iesnium_ingot" /> e 178 XP). Servono per creare <ItemLink id="mysticalagriculture:prosperity_seed_base" />, l'<ItemLink id="mysticalagriculture:infusion_altar" /> e gli <ItemLink id="mysticalagriculture:infusion_pedestal" /> necessari per i semi di risorsa.
 
-## Obiettivi facoltativi (**Raffina essenza prudentium** e **Crea un cristallo d'infusione**)
+## Obiettivi facoltativi (**Crea un cristallo d'infusione** e **Raffina essenza prudentium**)
 
-- **Raffina essenza prudentium** — Raffina **8×** <ItemLink id="mysticalagriculture:prudentium_essence" /> (ricompensa: 4× <ItemLink id="mysticalagriculture:tertium_essence" />).
-- **Crea un cristallo d'infusione** — Crea un <ItemLink id="mysticalagriculture:infusion_crystal" /> (ricompensa: 2× <ItemLink id="mysticalagriculture:imperium_essence" />). Appena hai essenza Supremium a sufficienza, passa al <ItemLink id="mysticalagriculture:master_infusion_crystal" /> che non si consuma mai!
+- **Crea un cristallo d'infusione** — Combina **4× Essenze di Inferium**, **4× Frammenti di Prosperità** e **1× Diamante** per un <ItemLink id="mysticalagriculture:infusion_crystal" /> (ricompensa: **2×** <ItemLink id="mysticalagriculture:imperium_essence" /> e 225 XP). Passa al <ItemLink id="mysticalagriculture:master_infusion_crystal" /> non consumabile appena ottieni **4×** essenza Supremium e **4×** Frammenti di Prosperità!
+- **Raffina essenza prudentium** — Circonda il Cristallo d'Infusione con **4× Essenze di Inferium** (o usa la nucleosintesi) per ottenere **8×** <ItemLink id="mysticalagriculture:prudentium_essence" /> (ricompensa: **4×** <ItemLink id="mysticalagriculture:tertium_essence" /> e 150 XP).
 
 <RecipeFor id="mysticalagriculture:infusion_crystal" fallbackText="Controlla in JEI il Cristallo d'Infusione." />
 
@@ -58,7 +58,7 @@ Combina 4× essenza attorno a un Cristallo d'Infusione per salire di grado:
 
 ### Consigli per l'orto mistico
 
-1. Disponi **8×** <ItemLink id="mysticalagriculture:infusion_pedestal" /> attorno all'<ItemLink id="mysticalagriculture:infusion_altar" /> centrale e dai un impulso di redstone per infondere nuovi semi.
+1. Disponi **8×** <ItemLink id="mysticalagriculture:infusion_pedestal" /> attorno all'<ItemLink id="mysticalagriculture:infusion_altar" /> centrale e dai un impulso di redstone o un clic con bacchetta per infondere nuovi semi.
 2. Migliora i campi da <ItemLink id="mysticalagriculture:inferium_farmland" /> fino a <ItemLink id="mysticalagriculture:supremium_farmland" /> per crescere più in fretta e ottenere semi extra.
-3. Posiziona un <ItemLink id="mysticalagriculture:seed_reprocessor" /> e gli acceleratori di crescita impilati direttamente sotto la terra zappata.
-4. Sfrutta il <ItemLink id="mysticalagradditions:nether_star_crux" /> di Mystical Agradditions sotto i semi della Stella del Nether per smettere di cacciare Wither a mano.
+3. Impila un <ItemLink id="mysticalagriculture:seed_reprocessor" /> e gli acceleratori di crescita direttamente sotto la terra idratata.
+4. Usa il <ItemLink id="mysticalagradditions:nether_star_crux" /> di Mystical Agradditions sotto i semi della Stella del Nether per smettere di cacciare Wither a mano.

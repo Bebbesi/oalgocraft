@@ -21,7 +21,7 @@ item_ids:
 
 ## Optional Milestone — Build a fission reactor port
 
-Craft **1x <ItemLink id="mekanismgenerators:fission_reactor_port" />** (rewards 2x <ItemLink id="minecraft:ender_eye" />) to unlock nuclear containment planning. Build your reactor **far from your main storage room** (or inside a dedicated bunker chunk-loaded separately!).
+Unlocked after **Print control circuits** and **Make 2 steel casings**. Combine 4 lead ingots and 1 Steel Casing for Fission Reactor Casings, then surround 1 Elite Control Circuit with 4 casings to craft **<ItemLink id="mekanismgenerators:fission_reactor_port" />** (yields 2 ports; rewards **2x <ItemLink id="minecraft:ender_eye" />** + **185 XP**). Build your reactor **far from your main storage room** (or inside a dedicated bunker chunk-loaded separately!).
 
 <ItemGrid>
   <ItemIcon id="mekanismgenerators:fission_reactor_casing" />

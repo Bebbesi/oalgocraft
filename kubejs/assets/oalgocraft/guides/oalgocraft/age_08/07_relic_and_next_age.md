@@ -26,10 +26,10 @@ Place **4** <ItemLink id="oalgocraft:industrial_steel_ingot" /> in a plus shape 
 
 Before **Complete the Industrial Age** unlocks, verify all **19 prerequisite quests** are done:
 
-- **Enter the Industrial Age**, **Cast andesite alloy**, **Secure industrial steel**, **Build a mechanical press**
+- **Enter the Industrial Age**, **Cast andesite alloy**, **Forge industrial steel**
+- Kinetic & Brass Steps: **Cut cogwheels**, **Harness a water wheel**, **Build a mechanical press**, **Craft an engineer's wrench**, **Capture a blaze burner**, **Alloy brass ingots**
 - Tools: **Industrial Steel Pickaxe**, **Industrial Steel Axe**, **Industrial Steel Shovel**, **Industrial Steel Hoe**
 - Combat & Armor: **Industrial Steel Sword**, **Industrial Steel Helmet**, **Industrial Steel Chestplate**, **Industrial Steel Leggings**, **Industrial Steel Boots**
-- Industrial Steps: **Cut cogwheels**, **Harness a water wheel**, **Craft an engineer's wrench**, **Capture a blaze burner**, **Alloy brass**
 - Boss Trial: **Defeat the Ferrous Wroughtnaut**
 
 ## Rewards Upon Unlocking Age 9

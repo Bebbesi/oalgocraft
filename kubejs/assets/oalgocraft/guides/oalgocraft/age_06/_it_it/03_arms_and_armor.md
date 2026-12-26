@@ -25,19 +25,23 @@ Il Nether, l'Undergarden e il Wither richiedono una protezione solida in acciaio
 
 | Missione | Oggetto | Note |
 |---|---|---|
-| **Piccone d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_pickaxe" /> | 3 acciaio + 2 bastoni |
-| **Ascia d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_axe" /> | 3 acciaio + 2 bastoni |
-| **Pala d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_shovel" /> | 1 acciaio + 2 bastoni |
-| **Zappa d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_hoe" /> | 2 acciaio + 2 bastoni |
+| **Piccone d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_pickaxe" /> | 3 acciaio + 2 bastoni; ottimo per quarzo e netherrack (ricompensa 16 quarzo) |
+| **Ascia d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_axe" /> | 3 acciaio + 2 bastoni; apre armatura e pietra del ritorno (ricompensa 4 ossidiana) |
+| **Pala d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_shovel" /> | 1 acciaio + 2 bastoni; scava sabbia delle anime (ricompensa 12 glowstone) |
+| **Zappa d'Acciaio Medievale** | <ItemLink id="oalgocraft:medieval_steel_hoe" /> | 2 acciaio + 2 bastoni; apre la torta reale (ricompensa 6 glowstone) |
 
 <RecipeFor id="oalgocraft:medieval_steel_pickaxe" />
 
+> **Consiglio:** Tieni sempre a portata di mano un **piccone di diamante** accanto a quello d'acciaio per estrarre ossidiana.
+
 ## Armi
 
-- **Obbligatoria — Spada d'Acciaio Medievale:** Forgia la <ItemLink id="oalgocraft:medieval_steel_sword" />, affidabile contro Blaze e Scheletri Wither.
-- **Facoltativa — Lancia d'Acciaio Medievale:** Crea la <ItemLink id="oalgocraft:medieval_steel_spear" /> per tenere a distanza gli Scheletri Wither sui ponti stretti delle fortezze!
+- **Obbligatoria — Spada d'Acciaio Medievale:** Forgia la <ItemLink id="oalgocraft:medieval_steel_sword" /> (segue il piccone, ricompensa **8** carote d'oro), affidabile contro Blaze e Scheletri Wither. Incantarla con **Anatema** accelera moltissimo lo scontro col Wither.
+- **Facoltativa — Lancia d'Acciaio Medievale:** Crea la <ItemLink id="oalgocraft:medieval_steel_spear" /> (1 acciaio + 2 bastoni in diagonale) per tenere a distanza gli Scheletri Wither sui ponti stretti delle fortezze!
 
 ## Armatura Completa Obbligatoria
+
+Tutti e quattro i pezzi partono dall'**Ascia d'Acciaio Medievale**:
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:medieval_steel_helmet" />
@@ -47,9 +51,9 @@ Il Nether, l'Undergarden e il Wither richiedono una protezione solida in acciaio
 </ItemGrid>
 
 - **Elmo d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_helmet" /> (5 acciaio)
-- **Corazza d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_chestplate" /> (8 acciaio)
+- **Corazza d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_chestplate" /> (8 acciaio, ricompensa **4** carote d'oro)
 - **Gambali d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_leggings" /> (7 acciaio)
-- **Stivali d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_boots" /> (4 acciaio)
+- **Stivali d'Acciaio Medievale** — <ItemLink id="oalgocraft:medieval_steel_boots" /> (4 acciaio, ricompensa **6** ossidiana)
 
 <RecipeFor id="oalgocraft:medieval_steel_chestplate" />
 

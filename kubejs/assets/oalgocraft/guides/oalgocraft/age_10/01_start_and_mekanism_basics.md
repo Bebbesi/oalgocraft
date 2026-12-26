@@ -20,23 +20,18 @@ item_ids:
 
 ## Step 1 — Enter the Atomic Age
 
-Mark **Enter the Atomic Age** active in your quest log and bring forward your Age 9 power room—Mekanism machines love steady FE buffers from Powah Energy Cells.
+Mark **Enter the Atomic Age** active in your quest log and bring forward your Age 9 power room—Mekanism machines love steady FE buffers from Powah Energy Cells. This opens both the Mekanism line below and **Secure irradiated alloy** ([Chapter 2](02_irradiated_alloy_and_gear.md)).
 
-## Step 2 — Lay universal cables
+## Step 2 — Core Machine Progression (Steps 1/5–5/5)
 
-Craft **8x <ItemLink id="mekanism:basic_universal_cable" />**. Universal cables automatically convert between FE and Mekanism's internal energy format, making them effortless bridges between Powah, Ender IO, Oritech, and Mekanism. Rewards **8x <ItemLink id="mekanism:alloy_infused" />**.
+Follow the real Mekanism dependency chain from raw osmium up to your first machines:
 
-## Step 3 — Print control circuits
-
-The research gateway asks for **4x <ItemLink id="mekanism:basic_control_circuit" />** (rewards **4x <ItemLink id="mekanism:alloy_reinforced" />**). Completing **Irradiated Alloy Boots** gives you 4 circuits right away, and you will craft dozens more inside your Metallurgic Infuser (osmium + redstone).
-
-## Step 4 — Core Machine Progression (Steps 1/5–5/5)
-
-1. **Mine osmium:** Smelt **16x <ItemLink id="mekanism:ingot_osmium" />**. Osmium is abundant across Overworld caves and anchors almost every Mekanism recipe.
-2. **Build a metallurgic infuser:** Place **1x <ItemLink id="mekanism:metallurgic_infuser" />**. **Pro tip:** dedicate one infuser per chemical type (Redstone, Carbon, Diamond, Refined Obsidian) so you never waste chemicals flushing tanks.
-3. **Make 2 steel casings:** Craft **2x <ItemLink id="mekanism:steel_casing" />** (steel + glass + osmium). These are the universal chassis for nearly every Mekanism block.
-4. **Enrich your ores:** Build **1x <ItemLink id="mekanism:enrichment_chamber" />**. It doubles raw ore dust yields **and** turns redstone, coal/charcoal, and diamond into **enriched versions worth 8x more fuel** inside Metallurgic Infusers!
-5. **Store energy in a cube:** Craft **1x <ItemLink id="mekanism:basic_energy_cube" />**. Use the *Side Config* tab to set input/output faces and place tools or tablets in its internal charge slot.
+1. **Mine osmium (Step 1/5):** Smelt **16x <ItemLink id="mekanism:ingot_osmium" />** (rewards **142 XP**). Osmium is abundant across Overworld caves and anchors almost every Mekanism recipe.
+2. **Build a metallurgic infuser (Step 2/5):** Craft **1x <ItemLink id="mekanism:metallurgic_infuser" />** (4 iron ingots, 2 furnaces, 2 redstone dust, 1 osmium ingot; rewards **2x <ItemLink id="mekanism:alloy_reinforced" />** + **142 XP**). **Pro tip:** dedicate one infuser per chemical (Redstone, Carbon, Diamond, Refined Obsidian) so you never have to dump buffers.
+3. **Make 2 steel casings (Step 3/5):** Also unlocks after **Mine osmium**. Craft **2x <ItemLink id="mekanism:steel_casing" />** (4 steel ingots, 4 glass blocks, and 1 osmium ingot each; rewards **2x <ItemLink id="mekanism:alloy_reinforced" />** + **142 XP**).
+4. **Print control circuits (Research):** Unlocks after **Build a metallurgic infuser**. Load redstone into the infusion slot and process 4 osmium ingots into **4x <ItemLink id="mekanism:basic_control_circuit" />** (rewards **4x <ItemLink id="mekanism:alloy_reinforced" />** + **185 XP**). Completing **Irradiated Alloy Boots** also rewards 4 circuits right away! You can infuse copper with redstone here too to produce Infused Alloy for Energy Tablets.
+5. **Enrich your ores (Step 4/5):** Once you have both **Print control circuits** and **Make 2 steel casings**, build **1x <ItemLink id="mekanism:enrichment_chamber" />** (1 Steel Casing, 2 Basic Control Circuits, 4 redstone, 2 iron; rewards **2x <ItemLink id="mekanism:alloy_reinforced" />** + **142 XP**). It boosts raw ore yields **and** turns redstone or carbon into **enriched variants that last 8x longer** inside an infuser.
+6. **Store energy in a cube (Step 5/5):** After **Print control circuits** and **Make 2 steel casings**, craft 2 Energy Tablets (4 redstone, 3 gold, 2 Infused Alloy each) and combine them with 1 Steel Casing, 4 redstone, and 2 iron into **1x <ItemLink id="mekanism:basic_energy_cube" />**. Use *Side Config* for input/output faces and charge tools inside. Rewards **2x <ItemLink id="minecraft:ender_eye" />** + **145 XP** to help you reach The End!
 
 <ItemGrid>
   <ItemIcon id="mekanism:ingot_osmium" />
@@ -46,7 +41,13 @@ The research gateway asks for **4x <ItemLink id="mekanism:basic_control_circuit"
   <ItemIcon id="mekanism:basic_energy_cube" />
 </ItemGrid>
 
+## Step 3 — Lay universal cables
+
+Right after **Build a metallurgic infuser**, craft **8x <ItemLink id="mekanism:basic_universal_cable" />** (2 steel ingots and 1 redstone dust). Universal cables bridge FE seamlessly between Powah, Ender IO, Oritech, and Mekanism machines (rewards **8x <ItemLink id="mekanism:alloy_infused" />** + **120 XP**).
+
 ## Optional Starter QoL Quests
 
-- **Build a personal chest (optional):** Craft **1x <ItemLink id="mekanism:personal_chest" />** for portable, lockable, explosion-resistant storage (rewards a <ItemLink id="minecraft:shulker_box" />!).
-- **Raise a wind generator (optional):** Mount **1x <ItemLink id="mekanismgenerators:wind_generator" />** high in the sky (**Y 150+** generates peak free power 24/7 with zero fuel; rewards 2x <ItemLink id="mekanism:advanced_control_circuit" />).
+Both optional utilities unlock right after **Print control circuits**:
+
+- **Build a personal chest (optional):** Craft **1x <ItemLink id="mekanism:personal_chest" />** from 5 steel ingots, 2 chests, 1 glass block, and 1 Basic Control Circuit. It retains its inventory when broken and rewards a **<ItemLink id="minecraft:shulker_box" />** + **120 XP**!
+- **Raise a wind generator (optional):** Craft **1x <ItemLink id="mekanismgenerators:wind_generator" />** (3 osmium ingots, 1 Infused Alloy, 2 Energy Tablets, 1 Basic Control Circuit) and mount it on a tall tower under open sky—higher elevation yields stronger free power 24/7 (rewards **2x <ItemLink id="mekanism:advanced_control_circuit" />** + **180 XP**).

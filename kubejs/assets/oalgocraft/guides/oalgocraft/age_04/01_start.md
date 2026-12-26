@@ -13,13 +13,13 @@ item_ids:
 
 # Starting Out & Honey Remedies
 
-Before diving into alloys and savannas, secure sweet healing supplies and prepare your first beekeeping kit.
+Before diving into bronze alloys and Enderman hunts, secure sweet healing supplies and prepare your first beekeeping kit.
 
 ## Enter the Bronze Age
 
-Tick the checkmark quest **Enter the Bronze Age** after claiming **Complete the Copper Age**. You gain **80 XP** and this Bronze Age codex.
+Tick the checkmark quest **Enter the Bronze Age** after claiming **Complete the Copper Age**. You gain **80 XP** and this Bronze Age codex. It opens both **Bottled honey remedies** and **Smelt tin ingots** ([2. Tin & Bronze Alloy](02_resources.md)) immediately.
 
-## Stock Honey Remedies
+## Bottled Honey Remedies
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:honey_bottle" scale="1.5" />
@@ -29,9 +29,9 @@ Tick the checkmark quest **Enter the Bronze Age** after claiming **Complete the 
   </Column>
 </Row>
 
-Place a lit <ItemLink id="minecraft:campfire" /> directly beneath a wild <ItemLink id="minecraft:bee_nest" /> so the smoke calms the bees, then right-click the full hive with empty <ItemLink id="minecraft:glass_bottle" /> items to fill **4 honey bottles**.
+Place a lit <ItemLink id="minecraft:campfire" /> directly beneath a full wild <ItemLink id="minecraft:bee_nest" /> or beehive so the smoke calms the bees, then right-click the dripping hive with empty <ItemLink id="minecraft:glass_bottle" /> items to collect **4 honey bottles**.
 
-- **Fast poison cure:** Honey bottles clear Poison instantly — a huge safety net against cave spiders and dungeon traps.
+- **Fast poison cure:** Honey bottles cure Poison safely — a huge help against cave spiders and dungeon traps.
 - **Hold onto your treats:** The 4 <ItemLink id="productivebees:honey_treat" /> rewarded here help lure, breed, and tame specialty **Productive Bees**.
 
 ## Useful Age 4 Beekeeping Gear
@@ -44,6 +44,6 @@ Place a lit <ItemLink id="minecraft:campfire" /> directly beneath a wild <ItemLi
   <ItemIcon id="ecologics:crab_claw" />
 </ItemGrid>
 
-> **Grab a Coconut Crab Claw now!** Vanilla iron shears stay locked until **Age 5 (Iron)**. Hunt Coconut Crabs on warm beaches (from **Ecologics**) to collect an <ItemLink id="ecologics:crab_claw" /> — you will need it to craft your **Productive Bees** advanced hive in Chapter 4!
+> **Grab a Coconut Crab Claw now!** Vanilla iron shears stay locked until **Age 5 (Iron)**. Hunt Coconut Crabs on warm beaches (**Ecologics**) to collect an <ItemLink id="ecologics:crab_claw" /> — you will need it to craft your **Productive Bees** advanced hive in [4. Apiaries & Bumblezone](04_workshops.md)!
 
 **Next:** [2. Tin Smelting & Bronze Alloying](02_resources.md)

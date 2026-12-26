@@ -27,7 +27,7 @@ Con l'ottone disponibile, **Create** si apre alla piena automazione industriale:
 - **Caldaie a Vapore:** Innalza una torre multiblocco di <ItemLink id="create:fluid_tank" /> sopra Bruciatori Blaze, pompa acqua e collega gli <ItemLink id="create:steam_engine" /> per migliaia di Stress Units!
 - **Controllo Velocità:** Abbina un <ItemLink id="create:rotation_speed_controller" /> a un Ingranaggio Grande per impostare con precisione qualsiasi valore tra 1 e 256 RPM. Monitora con <ItemLink id="create:speedometer" /> e <ItemLink id="create:stressometer" />.
 - **Ventole Cinetiche:** Usa una <ItemLink id="create:encased_fan" /> dietro **acqua** (lavaggio minerali per pepite bonus!), **lava** (cottura) o **fuoco delle anime** (infestazione).
-- **Assemblatori e Ruote Frantumatrici:** Disponi una griglia di <ItemLink id="create:mechanical_crafter" /> per forgiare le <ItemLink id="create:crushing_wheel" /> e massimizzare la resa dei minerali.
+- **Assemblatori e Ruote Frantumatrici:** Disponi una griglia **3×5** di <ItemLink id="create:mechanical_crafter" /> per forgiare le <ItemLink id="create:crushing_wheel" /> e massimizzare la resa dei minerali.
 
 <RecipeFor id="create:rotation_speed_controller" />
 

@@ -10,7 +10,7 @@ item_ids:
 
 # 7. Reliquia e Prossima Età
 
-Completati biblioteca, tomi incantati e la prova del **Guardiano Wilden**, forgia la **Reliquia dell'Età del Rinascimento** per entrare nell'era di ingranaggi e fabbriche dell'**Età 8**.
+Completati biblioteca, tomi incantati e la prova della **Chimera Wilden**, forgia la **Reliquia dell'Età del Rinascimento** per entrare nell'era di ingranaggi e fabbriche dell'**Età 8**.
 
 ## Completa l'Età del Rinascimento — Forgiare la Reliquia
 
@@ -26,11 +26,11 @@ Disponi **4** <ItemLink id="oalgocraft:arcane_steel_ingot" /> a croce attorno a 
 
 Prima che **Completa l'Età del Rinascimento** si sblocchi, verifica che siano tutte completate:
 
-- **Entra nell'Età del Rinascimento**, **Prepara torte della Fonte**, **Ottieni l'acciaio arcano**, **Costruisci una camera d'infusione**
+- **Entra nell'Età del Rinascimento**, **Forgia l'acciaio arcano**, **Costruisci una camera d'infusione**, **Carica gemme della Fonte**, **Prepara torte della Fonte**
+- Passi Arcani e Biblioteca: **Apri un libro degli incantesimi**, **Iscrivi pergamene magiche**, **Costruisci un tavolo da incantamento**, **Allestisci una biblioteca livello 30**
 - Utensili: **Piccone d'Acciaio Arcano**, **Ascia d'Acciaio Arcano**, **Pala d'Acciaio Arcano**, **Zappa d'Acciaio Arcano**
 - Armi e Armatura: **Spada d'Acciaio Arcano**, **Elmo d'Acciaio Arcano**, **Corazza d'Acciaio Arcano**, **Gambali d'Acciaio Arcano**, **Stivali d'Acciaio Arcano**
-- Passi Arcani: **Studia l'incantamento**, **Apri un libro degli incantesimi**, **Carica gemme della Fonte**, **Iscrivi incantesimi**, **Riempi una biblioteca**
-- Boss dell'Età: **Sconfiggi il Guardiano Wilden**
+- Boss dell'Età: **Sconfiggi la Chimera Wilden**
 
 ## Ricompense allo Sblocco dell'Età 8
 

@@ -27,10 +27,10 @@ Arrange **4** <ItemLink id="oalgocraft:wrought_iron_ingot" /> in a plus shape ar
 
 Before **Complete the Iron Age** unlocks, verify all **19 prerequisite quests** are green:
 
-- **Enter the Iron Age**, **Pack golden apples**, **Secure wrought iron**, **Refine iron stock**
+- **Enter the Iron Age**, **Refine iron stock**, **Forge wrought iron**, **Pack golden apples**
+- Workshop Steps (1–5): **Build a blast furnace**, **Stockpile iron blocks**, **Raise an anvil**, **Forge iron buckets**, **Raise a shield**
 - Tools: **Wrought Iron Pickaxe**, **Wrought Iron Axe**, **Wrought Iron Shovel**, **Wrought Iron Hoe**
 - Combat & Armor: **Wrought Iron Sword**, **Wrought Iron Helmet**, **Wrought Iron Chestplate**, **Wrought Iron Leggings**, **Wrought Iron Boots**
-- Workshop Steps: **Stockpile iron blocks**, **Raise an anvil**, **Carry water and lava**, **Raise a shield**, **Build a blast furnace**
 - Trial: **Defeat the Frostmaw**
 
 ## Rewards Upon Unlocking Age 6
@@ -43,7 +43,7 @@ Before **Complete the Iron Age** unlocks, verify all **19 prerequisite quests** 
 
 Before diving into Age 6, stock up on:
 - **10+ Obsidian** (mine with a vanilla diamond pickaxe!)
-- **Steel** inputs (iron + coal/charcoal) — Age 6 opens unified **Steel Ingots** and full **Nether** access
-- Plenty of food, arrows, and a backup <ItemLink id="minecraft:shield" />
+- **Steel** inputs (iron ingots to blast in your Blast Furnace) — Age 6 opens unified **Steel Ingots** and full **Nether** access
+- Plenty of food, arrows, and a backup <ItemLink id="minecraft:shield" /> (needed for the Age 6 relic!)
 
 Open your newly granted **Age 06 — Medieval Age** guidebook when **Enter the Medieval Age** unlocks!

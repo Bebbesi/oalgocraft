@@ -11,25 +11,27 @@ item_ids:
   - arphex:abyssal_crystal
   - arphex:chitin
   - arphex:crawling_altar
+  - arphex:crawling_compass
+  - arphex:antenna
 ---
 
 # 5. Fractured Realm & Arphex
 
-Step 5 unlocks your dimensional key into **The Fractured Realm**, while Arphex opens two perilous insectoid pocket dimensions.
+Combine your Charged Porter and Dimensional Alloy to craft the portal key into **The Fractured Realm**, while Arphex opens two perilous insectoid pocket dimensions once your sword is forged.
 
-## Step 5/5: Attunement Sigil — **Attune to the Fractured Realm**
+## Portal Sigil — **Attune to the Fractured Realm**
 
-Craft <ItemLink id="oalgocraft:attunement_age14" />.
+Requires **Charge a dimension porter** and **Secure dimensional alloy**. Craft <ItemLink id="oalgocraft:attunement_age14" /> from **4× Crying Obsidian**, **3× Dimensional Alloy Ingots**, **1× Ender Pearl**, and **1× Eye of Ender** (rewards **8×** Dimensional Shards and 193 XP).
 
-- Right-click in the Overworld to cross into **The Fractured Realm**; right-click again inside **The Fractured Realm** to return home.
+- Right-click in the Overworld to cross into **The Fractured Realm**; right-click again inside to return home.
 - If spawn hovers over void between shards, OalgoCraft places a 5×5 obsidian safety pad automatically.
-- Check the live recipe below or in JEI so you do not confuse it with <ItemLink id="oalgocraft:relic_dimensional" />!
+- The four Crying Obsidian corners distinguish the sigil from <ItemLink id="oalgocraft:relic_dimensional" /> — check the recipe below or JEI before crafting!
 
 <RecipeFor id="oalgocraft:attunement_age14" fallbackText="Check JEI for the exact Age 14 Attunement recipe." />
 
-## Optional: Enter The Fractured Realm
+## Optional: **Enter The Fractured Realm**
 
-Cross into **The Fractured Realm** once your sword and shard research are complete (rewards an Enchanted Golden Apple and 330 XP).
+Unlocked after crafting both the Attunement Sigil and your Dimensional Alloy Sword (rewards an Enchanted Golden Apple and 330 XP).
 
 - **Biomes:** **Shattered Rifts** (magenta-violet fog, jagged blackstone ribs) and **Prismatic Chaos** (acid-teal haze, <ItemLink id="minecraft:crying_obsidian" /> and purple glass spires).
 - **Environment:** No skylight, very dark ambient light (**0.06**), **2× coordinate scale**. **Beds explode** — set forward checkpoints with a <ItemLink id="minecraft:respawn_anchor" /> instead!
@@ -38,7 +40,7 @@ Cross into **The Fractured Realm** once your sword and shard research are comple
 
 ## Optional: Arphex Realms
 
-Strictly matching OalgoCraft's Age gate, Arphex opens in Age 14:
+Both Arphex dimensions unlock in Age 14 after crafting your Dimensional Alloy Sword (each rewards **1×** Netherite Ingot and 255 XP):
 
-- **Chart the Crawling** — Visit **The Crawling**. Scout for <ItemLink id="arphex:abyssal_crystal" /> deposits and <ItemLink id="arphex:crawling_altar" /> structures.
-- **Chart the Webrooms** — Visit **The Webrooms**. Pack shears/fire/cleaving weapons for dense webs and harvest <ItemLink id="arphex:chitin" /> materials from swarm mobs.
+- **Chart the Crawling** — Visit **The Crawling**. Craft a <ItemLink id="arphex:crawling_compass" /> from <ItemLink id="arphex:antenna" />, a Compass, and a Netherite Ingot to track <ItemLink id="arphex:crawling_altar" /> structures, and mine <ItemLink id="arphex:abyssal_crystal" /> deposits while keeping a Charged Porter ready.
+- **Chart the Webrooms** — Visit **The Webrooms**. Pack shears, fire, or cleaving weapons for dense cobwebs and harvest <ItemLink id="arphex:chitin" /> from swarming arachnids.

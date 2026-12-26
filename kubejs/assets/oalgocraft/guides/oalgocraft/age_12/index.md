@@ -10,7 +10,7 @@ navigation:
 <Row gap="8" alignItems="center">
   <ItemImage id="oalgocraft:quantum_crystal" scale="2.5" />
   <Column>
-    **Quantum Crystals**, interplanetary **Tier 2–4 rockets**, **Eternal Starlight**, and **Extended/Advanced AE2** define the Cosmic Age. Here you survey **four alien worlds** (mandatory!), harvest Starlit Diamonds, challenge the **Sun Spirit** in the Aether's Gold Dungeon, and seal the **12th Age Relic**.
+    **Quantum Crystals**, interplanetary **Tier 2–4 rockets**, **Eternal Starlight**, and **Extended/Advanced AE2** define the Cosmic Age. Here you survey **four alien worlds** (mandatory!), mine Starlit Diamonds, defeat the **Starlight Golem** inside the Golem Forge, and seal the **12th Age Relic**.
   </Column>
 </Row>
 
@@ -37,15 +37,23 @@ navigation:
 
 | Chapter | Focus | Key Milestones |
 | --- | --- | --- |
-| [1. Entro Crystals & Quantum Gear](01_start_and_quantum_gear.md) | Signature crystal & armor | Age start, Entro Crystals, 4x Quantum Crystal, 5 tools, 4 armor pieces (Boots!) |
-| [2. Calorite & Tier 2–4 Rockets](02_calorite_and_rockets.md) | Interplanetary hardware | Calorite research, Desh, Tier 2 Rocket, Ostrum, Cryo Freezer, Jet Suit |
+| [1. Entro Crystals & Quantum Gear](01_start_and_quantum_gear.md) | Signature crystal & armor | Age start, Entro Crystals, 4x Quantum Crystals, 5 tools, 4 armor pieces |
+| [2. Desh, Calorite & Rockets](02_calorite_and_rockets.md) | Interplanetary ladder | Lunar Desh, Tier 2 Rocket, Ostrum, Tier 3–4 Rockets, Calorite, Jet Suit |
 | [3. Planetary Surveys (Mandatory!)](03_planetary_surveys.md) | 4 alien planets + orbits | **Mars, Venus, Mercury, Glacio** (mandatory!) + 4 orbital stations (optional) |
 | [4. Eternal Starlight](04_eternal_starlight.md) | Starlit dimension | Orb of Prophecy, portal, 4x Starlit Diamonds, Starlight Flowers |
-| [5. Quantum AE2 & Sun Spirit](05_quantum_ae2_and_sun_spirit.md) | Autocrafting & boss trial | Quantum Alloy, Extended/Advanced AE2, Sun Spirit Gold Dungeon |
+| [5. Quantum AE2 & Starlight Golem](05_quantum_ae2_and_sun_spirit.md) | Autocrafting & boss trial | Quantum Alloy, Extended/Advanced AE2, Golem Forge & Starlight Golem |
 | [6. Cosmic Relic & Next Age](06_relic_and_next_age.md) | Chapter seal & prep | Cosmic Relic (kept — 12/16!), Age 13 unlock & Divine checklist |
+
+## Age-Lock & Storage Reminder
+
+You can **pick up, carry, and store** locked future-Age loot (such as Celestial Gold or Dimensional ingredients) in chests, backpacks, or ME Drives — real names stay visible with an Age tooltip. Crafting, equipping, using, and operating locked items wait until their Age (locked armor returns to your inventory), and **JEI** hides future-Age recipes.
 
 ## Relic Reminder
 
-The <ItemLink id="oalgocraft:relic_cosmic" /> is **not consumed** by **Complete the Cosmic Age**. Store all **12 collected relics** together safely—you will present **all 16 relics** at Age 16.
+The <ItemLink id="oalgocraft:relic_cosmic" /> is **not consumed** by **Complete the Cosmic Age**. Store all **12 collected relics** together safely — you will present **all 16 relics** at Age 16.
+
+## Recovering This Book
+
+Lost your copy? Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="oalgocraft:quantum_crystal" /> in a crafting grid.
 
 <SubPages icons={true} />

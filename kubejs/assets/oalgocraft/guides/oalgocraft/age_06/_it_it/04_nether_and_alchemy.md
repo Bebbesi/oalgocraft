@@ -17,23 +17,23 @@ item_ids:
 
 # 4. Il Nether e l'Alchimia
 
-Il **Nether** si apre nell'Età 6 (**Esplora il Nether** è una tappa facoltativa, ma entrarvi è indispensabile per le missioni obbligatorie della Fortezza!).
+Il **Nether** si apre nell'Età 6 (**Esplora il Nether** è una missione facoltativa che si sblocca dopo **Estrai ossidiana** e **Spada d'Acciaio Medievale** — ricompensa **8** carote d'oro e **170** XP — ma entrarvi è indispensabile per le missioni obbligatorie della Fortezza!).
 
 ## Ingresso Sicuro — Esplora il Nether
 
 - Accendi la cornice d'ossidiana con l'<ItemLink id="minecraft:flint_and_steel" />.
 - Proteggi subito il portale con un piccolo bunker di pietrisco per evitare che i Ghast lo spengano.
-- Posiziona una Waystone o annota le coordinate del portale!
+- Attiva una Waystone o annota le coordinate del portale!
 - Indossa **un pezzo d'armatura d'oro** per mantenere pacifici i Piglin e scambiare lingotti per pozioni di Resistenza al Fuoco e perle di ender.
 - Raccogli anche <ItemLink id="minecraft:quartz" /> e <ItemLink id="minecraft:glowstone_dust" />: torneranno utilissimi nelle Età successive.
 
-## Progressione nella Fortezza del Nether
+## Progressione nella Fortezza del Nether (Passi 3–5/5)
 
-Individua una **Fortezza del Nether** (ora cercabile con la Explorer's Compass!).
+Individua una **Fortezza del Nether** (cercabile con la Explorer's Compass una volta raggiunta l'Età 6!).
 
-1. **Caccia i blaze:** Raccogli **4** <ItemLink id="minecraft:blaze_rod" /> sui balconi degli spawner. Trasforma le verghe in eccesso in <ItemLink id="minecraft:blaze_powder" /> per l'alambicco e i futuri Occhi di Ender.
-2. **Raccogli verruche del Nether:** Porta a casa **8** <ItemLink id="minecraft:nether_wart" /> e almeno **8** <ItemLink id="minecraft:soul_sand" /> per coltivarle al sicuro alla base (ti serviranno **4** blocchi di sabbia delle anime anche per evocare il Wither!).
-3. **Distilla la prima pozione:** Costruisci **1** <ItemLink id="minecraft:brewing_stand" />.
+1. **Passo 3/5 — Caccia i blaze:** Si sblocca dopo **Estrai ossidiana** e **Arma una balestra**. Raccogli **4** <ItemLink id="minecraft:blaze_rod" /> sui balconi degli spawner (ricompensa: **4** polvere di blaze). Trasforma le verghe in eccesso in <ItemLink id="minecraft:blaze_powder" /> per l'alambicco e i futuri Occhi di Ender.
+2. **Passo 4/5 — Raccogli verruche del Nether:** Porta a casa **8** <ItemLink id="minecraft:nether_wart" /> e almeno **8** <ItemLink id="minecraft:soul_sand" /> dalle scale delle fortezze per coltivarle al sicuro alla base (ricompensa: **4** polvere di blaze; ti serviranno **4** blocchi di sabbia delle anime anche per evocare il Wither!).
+3. **Passo 5/5 — Crea un alambicco:** Costruisci **1** <ItemLink id="minecraft:brewing_stand" /> con **1** verga di blaze sopra **3** pietre nere o pietrisco (ricompensa: **4** perle di ender).
 
 <RecipeFor id="minecraft:brewing_stand" />
 

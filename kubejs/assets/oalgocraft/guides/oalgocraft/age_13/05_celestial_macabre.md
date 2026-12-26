@@ -6,6 +6,8 @@ navigation:
   icon: oalgocraft:attunement_age13
 item_ids:
   - oalgocraft:attunement_age13
+  - macabre:sacrificial_dirk
+  - macabre:crystalized_blood
   - macabre:abhorrent_block
   - macabre:abhorrent_ore
   - macabre:blood_clot
@@ -14,32 +16,32 @@ item_ids:
 
 # 5. Celestial Realm & Macabre
 
-Step 5 of the research line binds your travel sigil to the Divine Age sky dimension, while Macabre opens two brutal optional realms.
+Once you secure Celestial Gold, craft your portal sigil to the sunlit sky dimension of the Divine Age, while Macabre opens two brutal optional Blood Moon realms once your sword is ready.
 
-## Step 5/5: Attunement Sigil — **Attune to the Celestial Realm**
+## Portal Sigil — **Attune to the Celestial Realm**
 
-Craft <ItemLink id="oalgocraft:attunement_age13" />.
+After **Secure celestial gold**, craft <ItemLink id="oalgocraft:attunement_age13" /> from **4× Celestial Gold Ingots**, **4× Glowstone Dust**, and **1× Nether Star** (rewards **16×** Experience Bottles and 181 XP).
 
-- **How it works:** Right-click the sigil in the Overworld to teleport straight into **The Celestial Realm**. Right-click it again while inside **The Celestial Realm** to return to the Overworld.
-- **Safety feature:** If the destination spawn point sits over empty void, OalgoCraft automatically generates a 5×5 obsidian landing pad beneath your feet.
-- Note that the sigil recipe differs from <ItemLink id="oalgocraft:relic_divine" /> — always check the live recipe grid below or JEI before crafting!
+- **How it works:** Right-click the sigil in the Overworld to teleport straight into **The Celestial Realm**. Right-click it again while inside to return to the Overworld.
+- **Safety feature:** If the destination sits over empty void, OalgoCraft automatically creates a 5×5 obsidian landing pad beneath your feet.
+- Note the glowstone dust corner slots distinguish the sigil from <ItemLink id="oalgocraft:relic_divine" /> — check the recipe grid below or JEI before crafting!
 
 <RecipeFor id="oalgocraft:attunement_age13" fallbackText="Check JEI for the exact Age 13 Attunement recipe." />
 
-## Optional: Enter The Celestial Realm
+## Optional: **Enter The Celestial Realm**
 
-Enter **The Celestial Realm** once you have your Celestial Gold sword and Nether Star research done (rewards an <ItemLink id="minecraft:enchanted_golden_apple" /> and 310 XP).
+Unlocked after crafting both the Attunement Sigil and your Celestial Gold Sword (rewards an <ItemLink id="minecraft:enchanted_golden_apple" /> and 310 XP).
 
 - **Biomes:** **Sunlit Archipelago** (golden meadow sky islands, cyan pools) and **Radiant Sanctum** (smooth quartz plazas, luminous pillars).
-- **Environment:** Permanent noon, high ambient light (**0.35**), beds work normally, while respawn anchors do not.
+- **Environment:** Permanent noon, high ambient light (**0.35**); beds work normally, while respawn anchors do not.
 - **Hazards:** Open void between islands and patrolling **breezes**, **blazes**, and **phantoms** under shaded overhangs.
-- **Resources:** Abundant **celestial gold veins**, quartz, glowstone pockets, and ideal scenic space for sunlit sky citadels.
+- **Resources:** Rich **celestial gold veins**, quartz, and glowstone pockets — ideal for sunlit sky bases.
 
 ## Optional: Macabre Realms
 
-Strictly matching OalgoCraft's Age gate, both Macabre dimensions unlock in Age 13:
+Both Macabre dimensions unlock in Age 13 after crafting your Celestial Gold Sword (each rewards an <ItemLink id="minecraft:enchanted_golden_apple" /> and 240 XP):
 
-- **Chart Limbo** — Visit **Limbo**. Expect hostile Blood Moon skies and <ItemLink id="macabre:abhorrent_block" /> formations.
-- **Chart the Pit** — Visit **The Pit**. Bring a Fortune pickaxe for <ItemLink id="macabre:abhorrent_ore" />, reliable recall scrolls, and extra healing food.
+- **Chart Limbo** — Visit **Limbo**. Expect hostile Blood Moon skies and <ItemLink id="macabre:abhorrent_block" /> formations; pack reliable return scrolls.
+- **Chart the Pit** — Craft a <ItemLink id="macabre:sacrificial_dirk" /> (gold nugget, nether wart blocks, netherite ingot, and blaze rod), use it **4 times at full health**, and eat <ItemLink id="macabre:crystalized_blood" /> to enter **The Pit**. Bring a Fortune pickaxe for <ItemLink id="macabre:abhorrent_ore" />, strong healing, and recall items — **Baal** and Macabre's horrors wait below.
 
-> **Prep tip:** Keep your <ItemLink id="oalgocraft:attunement_age13" /> or Waystone return scrolls on your hotbar when scouting sky islands or Macabre pits — knockback over the void is the #1 cause of deaths in this era.
+> **Prep tip:** Keep your <ItemLink id="oalgocraft:attunement_age13" /> or Waystone return scrolls on your hotbar when scouting sky islands or Macabre pits — void knockback is the #1 hazard in this era.

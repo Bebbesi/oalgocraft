@@ -15,25 +15,25 @@ item_ids:
 
 # 1. Reticoli di Diamante e Nuclei
 
-Conferma l'ingresso nel capitolo (**Entra nell'Età della Singolarità**). Da qui in avanti tutta l'automazione costruita nelle Ere precedenti diventa fondamentale: evita di craftare a mano migliaia di blocchi!
+Conferma l'ingresso nel capitolo (**Entra nell'Età della Singolarità**). Tre filoni partono subito dall'inizio: **Forgia i Nuclei di Singolarità**, **Intreccia Reticoli di Diamante** e **Comprimi i Banchi da Lavoro** (nel Capitolo 3). Da qui in avanti l'automazione delle Ere precedenti diventa fondamentale: evita di craftare a mano migliaia di blocchi!
 
-## Kit da campo: Reticoli di Diamante — **Intreccia reticoli di diamante**
+## Base Avaritia: Reticoli di Diamante — **Intreccia Reticoli di Diamante**
 
-Intreccia **2×** <ItemLink id="avaritia:diamond_lattice" /> (ricompensa: **8×** <ItemLink id="avaritia:neutron_pile" />!). I Reticoli di Diamante sono la base della Matrice Cristallina, del Tavolo Estremo e dell'Infinito: salvali subito come pattern nella rete AE2.
+Circonda **1× Frammento di Netherite** con **8× Diamanti** sul banco 3×3 per creare **2×** <ItemLink id="avaritia:diamond_lattice" /> (meno costoso sui tavoli Avaritia; ricompensa: **8×** <ItemLink id="avaritia:neutron_pile" /> e **180 XP**!). I Reticoli di Diamante alimentano direttamente la Matrice Cristallina e il Tavolo Estremo: salvali subito come pattern nella rete AE2.
 
-<RecipeFor id="avaritia:diamond_lattice" fallbackText="Controlla in JEI la ricetta del Reticolo di Diamante." />
+<RecipeFor id="avaritia:diamond_lattice" fallbackText="8 Diamanti attorno a 1 Frammento di Netherite sul banco 3x3 (meno costoso sui tavoli Avaritia)." />
 
-## Materiale chiave: Nucleo della Singolarità — **Ottieni il nucleo della singolarità**
+## Materiale chiave: Nucleo della Singolarità — **Forgia i Nuclei di Singolarità**
 
-Forgia **4×** <ItemLink id="oalgocraft:singularity_core" /> (ricompensa: **4×** <ItemLink id="avaritia:record_fragment" />).
+Forgia **4×** <ItemLink id="oalgocraft:singularity_core" /> (ricompensa: **4×** <ItemLink id="avaritia:record_fragment" /> e **270 XP**).
 
 Ogni Nucleo della Singolarità unisce:
 - **4×** <ItemLink id="minecraft:netherite_ingot" />
 - **4×** <ItemLink id="minecraft:dragon_breath" />
 - **1×** <ItemLink id="minecraft:nether_star" />
 
-<RecipeFor id="oalgocraft:singularity_core" fallbackText="Lingotti di Netherite, respiro del drago e una Stella del Nether." />
+<RecipeFor id="oalgocraft:singularity_core" fallbackText="4 Lingotti di Netherite, 4 Soffi di Drago e 1 Stella del Nether." />
 
-### Consiglio sul Respiro del Drago
+### Consiglio sul Soffio di Drago
 
-Rievoca l'Ender Dragon (o sfrutta bottiglie di vetro e colture mistiche avanzate) per tenere una scorta abbondante di <ItemLink id="minecraft:dragon_breath" />: ti serviranno decine di Nuclei della Singolarità per forgiare tutto l'equipaggiamento finale e la reliquia.
+Rievoca l'Ender Dragon (o sfrutta bottiglie di vetro e colture mistiche avanzate) per tenere una scorta abbondante di <ItemLink id="minecraft:dragon_breath" />: ti serviranno decine di Nuclei della Singolarità per l'equipaggiamento finale, il Sigillo di Sintonia e la reliquia conclusiva.

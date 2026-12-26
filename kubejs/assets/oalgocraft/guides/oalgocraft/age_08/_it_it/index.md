@@ -12,12 +12,14 @@ Macchinari cinetici, alberi rotanti, ferrovie, metallurgia pesante, aeronavi e a
 
 ## Obiettivi dell'Età
 
-- Produrre <ItemLink id="create:andesite_alloy" /> e forgiare <ItemLink id="oalgocraft:industrial_steel_ingot" /> per l'**intero set di utensili e armatura d'Acciaio Industriale**.
-- Generare forza rotazionale con <ItemLink id="create:cogwheel" /> e una <ItemLink id="create:water_wheel" />.
-- Costruire la <ItemLink id="create:mechanical_press" />, laminare fogli per la <ItemLink id="create:wrench" />, catturare un <ItemLink id="create:blaze_burner" /> e creare <ItemLink id="create:brass_ingot" />.
-- Espandersi con **treni e fabbriche Create**, impianti **Immersive Engineering** e camere a pressione **PneumaticCraft**.
-- Sconfiggere il **Ferrous Wroughtnaut** nella sua Camera di Ferro sotterranea.
-- Presentare la <ItemLink id="oalgocraft:relic_industrial" /> al sigillo del capitolo per sbloccare l'**Età 9 — Età Elettrica**.
+- **Cola lega di andesite** (<ItemLink id="create:andesite_alloy" />) e **forgia l'acciaio industriale** (<ItemLink id="oalgocraft:industrial_steel_ingot" />) per l'**intero set di utensili e armatura d'Acciaio Industriale**.
+- Genera forza rotazionale con <ItemLink id="create:cogwheel" /> e una <ItemLink id="create:water_wheel" />.
+- Costruisci la <ItemLink id="create:mechanical_press" />, lamina fogli d'oro per la <ItemLink id="create:wrench" />, cattura un <ItemLink id="create:blaze_burner" /> e **cola lingotti d'ottone** (<ItemLink id="create:brass_ingot" />).
+- Espanditi con **treni e fabbriche Create**, impianti **Immersive Engineering** e camere a pressione **PneumaticCraft**.
+- **Sconfiggi il Ferrous Wroughtnaut** nella sua Camera di Ferro sotterranea.
+- Presenta la <ItemLink id="oalgocraft:relic_industrial" /> al sigillo del capitolo per sbloccare l'**Età 9 — Età Elettrica**.
+
+> **Promemoria — Oggetti Bloccati delle Età Future:** puoi **raccogliere, trasportare e conservare** gli oggetti delle Età successive nei bauli, nei barili o negli zaini con i loro nomi reali e il tooltip dell'Età visibili; creazione, equipaggiamento, utilizzo e macchinari si sbloccano raggiungendo quell'Età.
 
 ## Principali Mod Sbloccate
 
@@ -38,5 +40,9 @@ Macchinari cinetici, alberi rotanti, ferrovie, metallurgia pesante, aeronavi e a
 - **Storage Drawers e Sophisticated Storage** — cassetti ad alta capacità, bauli potenziabili e item vault.
 - **Volo e Velivoli** — Immersive Aircraft, aeronavi Valkyrien Skies / Eureka, Man of Many Planes.
 - **Armi Industriali** — Point Blank, Just Enough Guns e NTGL.
+
+## Recuperare questo Libro
+
+Se perdi questa guida, unisci <ItemLink id="oalgocraft:age_guide" /> con **1** <ItemLink id="oalgocraft:industrial_steel_ingot" /> in una griglia di fabbricazione per ottenerne una nuova copia.
 
 <SubPages icons={true} />

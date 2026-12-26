@@ -25,19 +25,19 @@ item_ids:
 
 ### Step — Open a spell book
 
-Craft the <ItemLink id="ars_nouveau:novice_spell_book" /> (book + basic iron tools) and keep the <ItemLink id="ars_nouveau:worn_notebook" /> handy for recipe/ritual diagrams.
+Unlocked after **Charge source gems**: craft the <ItemLink id="ars_nouveau:novice_spell_book" /> (a book or Worn Notebook plus iron shovel, pickaxe, axe, and sword) and keep the <ItemLink id="ars_nouveau:worn_notebook" /> handy for recipe and ritual diagrams.
 
 <RecipeFor id="ars_nouveau:novice_spell_book" />
 
-- **Design your first utility spell:** Open the spell book menu and combine **Touch** (or **Projectile**) + **Break** (or **Light**) for effortless mining and cave lighting without wasting durability or torches.
-- **Upgrade Path:** Build a <ItemLink id="ars_nouveau:scribes_table" /> to learn Tier 1–2 glyphs, then set up an <ItemLink id="ars_nouveau:enchanting_apparatus" /> directly atop an <ItemLink id="ars_nouveau:arcane_core" /> ringed by <ItemLink id="ars_nouveau:arcane_pedestal" />s to craft an <ItemLink id="ars_nouveau:apprentice_spell_book" /> and mage armor (<ItemLink id="ars_nouveau:magebloom_fiber" />)!
-- **Source Generation:** Pair your <ItemLink id="ars_nouveau:agronomic_sourcelink" /> with a <ItemLink id="ars_nouveau:volcanic_sourcelink" /> burning coal/archwood for fast mid-game Source output.
+- **Design your first utility spell:** Open the glyph wheel and combine **Touch** (or **Projectile**) + **Break** (or **Light**) for effortless mining and cave lighting without wasting durability or torches.
+- **Upgrade Path & Magebloom:** Build a <ItemLink id="ars_nouveau:scribes_table" /> to learn Tier 1–2 glyphs, then set up an <ItemLink id="ars_nouveau:enchanting_apparatus" /> directly atop an <ItemLink id="ars_nouveau:arcane_core" /> ringed by <ItemLink id="ars_nouveau:arcane_pedestal" />s. Infuse beetroot seeds with **4 Source Gems** there to grow **Magebloom** (needed for **Source Berry Pies** and <ItemLink id="ars_nouveau:magebloom_fiber" /> mage armor!), and craft your <ItemLink id="ars_nouveau:apprentice_spell_book" />.
+- **Source Generation:** Pair your <ItemLink id="ars_nouveau:agronomic_sourcelink" /> with a <ItemLink id="ars_nouveau:volcanic_sourcelink" /> burning coal or archwood for fast mid-game Source output.
 
 ## Iron's Spells 'n Spellbooks
 
-### Step — Inscribe spells
+### Step — Inscribe spell scrolls
 
-Craft **1** <ItemLink id="irons_spellbooks:inscription_table" /> to slot discovered spell scrolls into your spellbooks.
+Unlocked after **Open a spell book**: craft **1** <ItemLink id="irons_spellbooks:inscription_table" /> (**1 book**, **3 oak slabs**, and **2 oak fences**) to slot looted or forged spell scrolls into your spellbooks.
 
 <RecipeFor id="irons_spellbooks:inscription_table" />
 
@@ -57,7 +57,7 @@ Key progression stations to add next:
   <ItemIcon id="irons_spellbooks:iron_spell_book" />
 </ItemGrid>
 
-> **Combat Tip:** Mix schools — carry one **mobility** spell (Teleport / Charge), one **defensive ward** (Fortify / Heal), and one **burst damage** spell for the Wilden Boss!
+> **Combat Tip:** Mix schools — carry one **mobility** spell (Teleport / Charge), one **defensive ward** (Fortify / Heal), and one **burst damage** spell for the Wilden Chimera!
 
 ## Next Step
 

@@ -12,6 +12,9 @@ item_ids:
   - occultism:datura
   - occultism:datura_seeds
   - occultism:chalk_white
+  - occultism:chalk_orange
+  - occultism:chalk_lime
+  - occultism:chalk_gray
   - occultism:chalk_yellow
   - occultism:chalk_purple
   - occultism:chalk_red
@@ -37,30 +40,33 @@ item_ids:
 
 # 4. Occultism & Sacred Aura
 
-With your crops sprouting, turn to Occultism spirit binding and deeper Nature's Aura crafting. Read the <ItemLink id="occultism:dictionary_of_spirits" /> for exact pentacle layouts.
+Occultism branches straight off **Enter the Divine Age** and feeds directly into both dimensional spirit storage and the **Unbound Afrit** boss summoning ritual. Consult the <ItemLink id="occultism:dictionary_of_spirits" /> for exact pentacle layouts.
 
-## Step 3/5: Sacrificial Bowl — **Prepare a sacrificial bowl**
+## Occultism 1/2 — **Prepare a sacrificial bowl**
 
-Craft an <ItemLink id="occultism:sacrificial_bowl" /> from <ItemLink id="occultism:otherstone" />.
+Craft an <ItemLink id="occultism:sacrificial_bowl" /> from <ItemLink id="occultism:otherstone" /> (rewards **2×** <ItemLink id="occultism:iesnium_ingot" /> and 178 XP).
 
-- To obtain Otherstone early, break grass for <ItemLink id="occultism:datura_seeds" />, grow <ItemLink id="occultism:datura" /> (Demon's Dream Fruit), drop it on the ground, and ignite it with Flint & Steel to light **Spiritfire**.
+- Break tall grass for <ItemLink id="occultism:datura_seeds" />, grow <ItemLink id="occultism:datura" /> (Demon's Dream Fruit), drop one on the ground, and ignite it with Flint & Steel to light **Spiritfire**.
 - Toss **Andesite** into Spiritfire for Otherstone, and **Oak Logs** for Otherworld Logs.
-- Place your <ItemLink id="occultism:golden_sacrificial_bowl" /> in the center of a chalk pentacle surrounded by Sacrificial Bowls for summoning rituals.
+- Place your <ItemLink id="occultism:golden_sacrificial_bowl" /> at the center of your chalk pentacle surrounded by Sacrificial Bowls for ritual offerings.
 
 <RecipeFor id="occultism:sacrificial_bowl" fallbackText="Carved from Occultism Otherstone." />
 
-## Step 4/5: Spirit Attuned Gems — **Attune a spirit gem**
+## Occultism 2/2 — **Attune a spirit gem**
 
-Create **2×** <ItemLink id="occultism:spirit_attuned_gem" /> by tossing diamonds into Spiritfire — it burns harmlessly without destroying your items.
+Create **2×** <ItemLink id="occultism:spirit_attuned_gem" /> by tossing diamonds into Spiritfire — it converts items cleanly without burning them (rewards **2×** <ItemLink id="occultism:iesnium_ingot" /> and 178 XP). This unlocks both optional spirit storage and the **Unbound Afrit** boss quest!
 
-- *Ars Ocultas cross-mod route:* You can also infuse Spirit Attuned Gems via Ars Nouveau's Enchanting Apparatus using <ItemLink id="ars_ocultas:altar" /> recipes and essences!
+- *Ars Ocultas cross-mod route:* You can also infuse Spirit Attuned Gems via Ars Nouveau's Enchanting Apparatus using <ItemLink id="ars_ocultas:altar" /> recipes and essences.
 
 ## Pentacle Chalks & Iesnium
 
-Progress chalks in order to unlock stronger spirits:
+Prepare chalks for higher-tier summoning — **Abras' Open Conjure** (for the Unbound Afrit in Chapter 6) specifically calls for <ItemLink id="occultism:chalk_white" />, <ItemLink id="occultism:chalk_orange" />, <ItemLink id="occultism:chalk_lime" />, and <ItemLink id="occultism:chalk_gray" />, while later circles add <ItemLink id="occultism:chalk_yellow" />, <ItemLink id="occultism:chalk_purple" />, and <ItemLink id="occultism:chalk_red" />:
 
 <ItemGrid>
   <ItemIcon id="occultism:chalk_white" />
+  <ItemIcon id="occultism:chalk_orange" />
+  <ItemIcon id="occultism:chalk_lime" />
+  <ItemIcon id="occultism:chalk_gray" />
   <ItemIcon id="occultism:chalk_yellow" />
   <ItemIcon id="occultism:chalk_purple" />
   <ItemIcon id="occultism:chalk_red" />
@@ -68,14 +74,14 @@ Progress chalks in order to unlock stronger spirits:
   <ItemIcon id="occultism:iesnium_pickaxe" />
 </ItemGrid>
 
-- Eat a Demon's Dream Fruit (or craft Otherworld Goggles) to spot hidden **Iesnium Ore** in the Nether, then mine it with an <ItemLink id="occultism:iesnium_pickaxe" />.
+- Eat a Demon's Dream Fruit (or wear Otherworld Goggles) to spot hidden **Iesnium Ore** in the Nether, then mine it with an <ItemLink id="occultism:iesnium_pickaxe" />.
 - Build a <ItemLink id="occultism:dimensional_mineshaft" /> and summon <ItemLink id="occultism:miner_djinni_ores" /> or <ItemLink id="occultism:miner_marid_master" /> for passive ore generation.
 
 ## Optional Spirit Storage — **Bind a spirit storage hub**
 
-Bind an <ItemLink id="occultism:storage_controller" /> (with a <ItemLink id="occultism:dimensional_matrix" /> on top) for a compact cross-dimensional storage hub. Add <ItemLink id="occultism:storage_stabilizer_tier1" /> blocks on the sides to expand slot capacity and carry a <ItemLink id="occultism:storage_remote" /> for anywhere access.
+Combine a <ItemLink id="occultism:dimensional_matrix" /> with a Storage Actuator Base to craft an <ItemLink id="occultism:storage_controller" /> (rewards **4×** <ItemLink id="occultism:iesnium_ingot" /> and 150 XP). Expand capacity with <ItemLink id="occultism:storage_stabilizer_tier1" /> blocks and access items anywhere via a <ItemLink id="occultism:storage_remote" />.
 
 ## Nature's Aura & Summoning Rituals
 
 - Build the <ItemLink id="naturesaura:nature_altar" /> to infuse gold into <ItemLink id="naturesaura:tainted_gold" />, then combine resources at the <ItemLink id="naturesaura:offering_table" /> for <ItemLink id="naturesaura:sky_ingot" /> and <ItemLink id="naturesaura:depth_ingot" />.
-- <ItemLink id="summoningrituals:altar" /> is also unlocked here if your base or server uses custom scripted summoning circles.
+- <ItemLink id="summoningrituals:altar" /> also unlocks here for custom scripted summoning circles.

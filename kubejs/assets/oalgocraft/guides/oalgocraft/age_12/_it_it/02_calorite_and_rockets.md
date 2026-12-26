@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: 2. Calorite e Razzi 2–4
+  title: 2. Desh, Calorite e Razzi
   parent: index.md
   position: 20
   icon: ad_astra:tier_2_rocket
@@ -16,17 +16,20 @@ item_ids:
   - ad_astra:jet_suit
 ---
 
-# 2. Calorite e Razzi 2–4
+# 2. Desh, Calorite e Razzi
 
 *(Nota di progressione: i razzi di livello 2–4, Ostrum, Calorite, Tuta in Netherite, Jet Suit e i pianeti Marte, Venere, Mercurio e Glacio si sbloccano tutti nell'**Età 12**.)*
 
-## Scala Aerospaziale
+## Scala Aerospaziale (Luna → Glacio)
 
-1. **Raffina la calorite:** Consegna **4x <ItemLink id="ad_astra:calorite_ingot" />** (ricevuti subito da **Stivali Quantici**! Premia con 1x <ItemLink id="ae2:item_storage_cell_16k" />).
-2. **Raffina il desh:** Estrai **8x <ItemLink id="ad_astra:desh_ingot" />** nei crateri sotterranei della Luna.
-3. **Costruisci un razzo di livello 2:** Assembla **1x <ItemLink id="ad_astra:tier_2_rocket" />** nel Banco NASA con piastre, serbatoi e motore in Desh (premia con 2x <ItemLink id="eternal_starlight:starlit_diamond" />). Apre la rotta per **Marte**.
-4. **Raffina l'ostrum:** Scava **8x <ItemLink id="ad_astra:ostrum_ingot" />** nelle profondità marziane (premia con 2 Diamanti Stellati). Costruisci il **<ItemLink id="ad_astra:tier_3_rocket" />** per raggiungere **Venere** e **Mercurio**!
-5. **Calorite e Razzo 4:** Estrai **<ItemLink id="ad_astra:calorite_ingot" />** su Venere e Mercurio, forgia la **<ItemLink id="ad_astra:netherite_space_helmet" />** o la **<ItemLink id="ad_astra:jet_suit" />** termoresistenti e lancia il **<ItemLink id="ad_astra:tier_4_rocket" />** verso la gelida **Glacio**!
+Segui l'ordine planetario passo per passo: ogni minerale sblocca il razzo successivo:
+
+1. **Raffina il Desh Lunare:** Estrai il minerale di Desh sotto i crateri della **Luna** (sbloccata nell'Età 11) e fondi **8x <ItemLink id="ad_astra:desh_ingot" />** (premia con **4x <ItemLink id="ad_astra:launch_pad" />** e **1x <ItemLink id="ad_astra:fuel_bucket" />**). Trasformalo in piastre per il nuovo scafo.
+2. **Costruisci un Razzo di Livello 2:** Assembla **1x <ItemLink id="ad_astra:tier_2_rocket" />** nel Banco NASA con piastre, serbatoi e motore in Desh (premia con **1x <ItemLink id="ad_astra:cryo_fuel_bucket" />**). Apre **Marte** e **Mappa le Rotte Orbitali**.
+3. **Atterra su Marte → Raffina l'Ostrum Marziano:** Scava e fondi **8x <ItemLink id="ad_astra:ostrum_ingot" />** nelle profondità marziane (premia con **4x <ItemLink id="ad_astra:ostrum_plate" />**).
+4. **Razzo 3 → Atterra su Venere e Atterra su Mercurio:** Costruisci il **<ItemLink id="ad_astra:tier_3_rocket" />** in Ostrum e prepara la **<ItemLink id="ad_astra:netherite_space_helmet" />** o la **<ItemLink id="ad_astra:jet_suit" />** termoresistenti.
+5. **Raffina la Calorite:** Dopo l'atterraggio su **Venere** (o **Mercurio**), estrai la Calorite sottoterra e fondi **4x <ItemLink id="ad_astra:calorite_ingot" />** (premia con **1x <ItemLink id="ae2:item_storage_cell_16k" />**).
+6. **Razzo 4 → Atterra su Glacio:** Forgia le piastre di Calorite per assemblare il **<ItemLink id="ad_astra:tier_4_rocket" />** e raggiungi la gelida **Glacio**!
 
 <ItemGrid>
   <ItemIcon id="ad_astra:desh_ingot" />

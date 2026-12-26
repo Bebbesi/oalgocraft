@@ -28,13 +28,13 @@ item_ids:
 
 La raccolta del neutronio all'inizio dipende dal tempo: scala subito il numero di collettori così non bloccherà il gran finale!
 
-## Passo 3/5: Collettore di Neutroni — **Costruisci un collettore di neutroni**
+## Passo 3/5: **Costruisci un Collettore di Neutroni**
 
-Costruisci e posiziona un <ItemLink id="avaritia:neutron_collector" /> (premia con una Stella del Nether).
+Sbloccata da **Costruisci il Tavolo da Lavoro Estremo**. Assembla un <ItemLink id="avaritia:neutron_collector" /> sul Tavolo Estremo 9×9 con **Blocchi di Ferro**, **Quarzo**, **Pietrarossa** e **Lingotti di Matrice Cristallina** (premia con una Stella del Nether e **214 XP**).
 
 - Condensa passivamente <ItemLink id="avaritia:neutron_pile" />: collegalo direttamente al tuo sistema AE2 o a dei drawer.
 - Costruiscine **8–16 in batteria**, poi uniscili nei gradi <ItemLink id="avaritia:dense_neutron_collector" />, <ItemLink id="avaritia:denser_neutron_collector" /> e <ItemLink id="avaritia:densest_neutron_collector" /> per accelerare drasticamente!
-- *(Facoltativa)* **Forgia un ingranaggio di neutronio** — Forgia un <ItemLink id="avaritia:neutron_gear" /> (premia con **2×** <ItemLink id="avaritia:star_fuel" />).
+- Ottenere un collettore sblocca anche la missione facoltativa **Cucina lo Stufato Supremo** (Capitolo 2).
 
 <ItemGrid>
   <ItemIcon id="avaritia:neutron_collector" />
@@ -45,18 +45,19 @@ Costruisci e posiziona un <ItemLink id="avaritia:neutron_collector" /> (premia c
   <ItemIcon id="avaritia:neutron_ingot" />
 </ItemGrid>
 
-## Passo 4/5: Comprimi il neutronio
+## Passo 4/5: **Comprimi il Neutronio**
 
-Comprimi i cumuli in <ItemLink id="avaritia:neutron_nugget" /> e poi in **4×** <ItemLink id="avaritia:neutron_ingot" /> (premia con una Stella del Nether).
+Compatta **9×** Cumuli di Neutroni -> <ItemLink id="avaritia:neutron_nugget" />, poi **9×** pepite -> **4×** <ItemLink id="avaritia:neutron_ingot" /> (premia con una Stella del Nether e **214 XP**).
 
+- *(Facoltativa)* **Forgia un Ingranaggio di Neutronio** — Circonda **1× Lingotto di Matrice Cristallina** con **4× Lingotti di Neutronio** per forgiare un <ItemLink id="avaritia:neutron_gear" /> (premia con **2×** <ItemLink id="avaritia:star_fuel" /> e **270 XP**).
 - Alimenta una fila di <ItemLink id="avaritia:neutron_compressor" /> con le tue cave RFTools e le colture mistiche per generare <ItemLink id="avaritia:singularity" />, <ItemLink id="extendedcrafting:singularity" /> e <ItemLink id="extendedcrafting:ultimate_singularity" />.
-- *Consiglio:* Ti serve Bedrock per le ricette finali? Comprimi **10.000** blocchi di deepslate nel Compressore di Neutroni!
+- *Consiglio:* ti serve **Bedrock** per il Catalizzatore dell'Infinito? Comprimi **Ardesia Profonda** nel **Compressore di Neutroni**!
 - Appena ottieni abbastanza neutronio, il <ItemLink id="mysticalagradditions:neutronium_crux" /> accelera ulteriormente la produzione.
 
-## Passo 5/5: Lingotto dell'Infinito — **Forgia un lingotto dell'infinito**
+## Passo 5/5: **Forgia un Lingotto dell'Infinito**
 
-Combina le singolarità, le Cosmic Meatballs, l'Ultimate Stew e il neutronio in un <ItemLink id="avaritia:infinity_catalyst" />, poi assembla **1×** <ItemLink id="avaritia:infinity_ingot" /> sul **Tavolo Estremo 9×9**!
+Crea un <ItemLink id="avaritia:infinity_catalyst" /> sul Tavolo Estremo con singolarità compresse, Stufato Supremo, Polpette Cosmiche, Perla Suprema e **Bedrock** (ottenuta comprimendo l'Ardesia Profonda nel Compressore di Neutroni). Poi unisci Lingotti di Neutronio, Matrice Cristallina e Catalizzatori dell'Infinito sulla **griglia 9×9** per forgiare **1×** <ItemLink id="avaritia:infinity_ingot" />!
 
-- Completa il prerequisito finale per **Completa l'Età della Singolarità** (insieme alle altre 18 missioni obbligatorie). Ricompensa: **32×** ampolle d'esperienza e 217 XP.
+- Completa il prerequisito finale per **Completa l'Età della Singolarità** insieme alle altre 17 missioni obbligatorie precedenti. Ricompensa: **32×** ampolle d'esperienza e **217 XP**.
 
 <RecipeFor id="avaritia:infinity_ingot" fallbackText="Tavolo Estremo 9x9 — controlla in JEI lo schema esatto." />

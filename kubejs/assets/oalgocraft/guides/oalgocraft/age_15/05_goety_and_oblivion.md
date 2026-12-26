@@ -27,34 +27,34 @@ item_ids:
 
 # 5. Goety & Oblivion Realm
 
-With Ignitium claimed, attune yourself to Oblivion and weave Goety's occult fabrics.
+Weave Goety's occult fabrics right from the start of the Age (**Step 1/5**), then return after defeating Ignis to attune yourself to **Oblivion** (**Step 5/5**).
 
-## Step 4/5: Attune to Oblivion
+## Step 1/5: Weave Dark Fabric
 
-Craft <ItemLink id="oalgocraft:attunement_age15" /> to link directly to **Oblivion**. Right-click in the Overworld to enter and right-click inside Oblivion to return home (with automatic obsidian landing pad if spawn hovers over void).
+Available immediately after **Enter the Age of Oblivion** — you do **not** need Ignis or Maledictus first! Craft **4×** <ItemLink id="goety:dark_fabric" /> (rewards **2×** Shadow Essence and **205 XP**).
 
-<RecipeFor id="oalgocraft:attunement_age15" fallbackText="Check JEI for the exact Age 15 Attunement recipe." />
-
-## Step 5/5: Weave dark fabric
-
-Craft **4×** <ItemLink id="goety:dark_fabric" />.
-
-- **Verified recipe:** Dark Fabric uses <ItemLink id="minecraft:string" />, <ItemLink id="minecraft:lapis_lazuli" />, and <ItemLink id="minecraft:amethyst_shard" /> — **not** ectoplasm!
+- **Verified recipe:** **2×** <ItemLink id="minecraft:string" />, **1×** <ItemLink id="minecraft:lapis_lazuli" />, and **1×** <ItemLink id="minecraft:amethyst_shard" /> — **not** ectoplasm!
 - It forms the base for occult gear like <ItemLink id="goety:dark_robe" /> and <ItemLink id="goety:necro_cape" />.
 
-<RecipeFor id="goety:dark_fabric" fallbackText="String, lapis lazuli, and amethyst shard." />
+<RecipeFor id="goety:dark_fabric" fallbackText="2 String, 1 Lapis Lazuli, and 1 Amethyst Shard." />
 
-## Goety Soul Energy & Optional Night Beacon — **Raise a night beacon**
+## Goety Soul Energy & Optional Night Beacon — **Claim a Night Beacon**
 
 - Fill a <ItemLink id="goety:totem_of_souls" /> by defeating undead mobs, then bind a base <ItemLink id="goety:arca" /> and surround a <ItemLink id="goety:dark_altar" /> with <ItemLink id="goety:pedestal" /> blocks to channel Goety rituals and <ItemLink id="goety:dark_wand" /> foci.
 - Gather <ItemLink id="goety:ectoplasm" /> from Goety undead drops and crypt chests, and refine <ItemLink id="goety:cursed_ingot" /> and <ItemLink id="goety:shadow_essence" />.
-- *(Optional)* **Raise a night beacon** — Raise a <ItemLink id="goety:night_beacon" />. Note: this is a rare **Apostle** boss drop/ritual beacon that plunges the area into perpetual night — not a storage chest! (Rewards an <ItemLink id="cataclysm:abyss_eye" />.)
+- *(Optional)* **Claim a Night Beacon** — Unlocked by **Weave Dark Fabric**. Perform Goety's Nether summoning ritual to challenge and defeat the **Apostle** boss for a <ItemLink id="goety:night_beacon" />. Place it atop a Nether Portal frame when you want perpetual night — not a storage chest! (Rewards an <ItemLink id="cataclysm:abyss_eye" /> and **170 XP**.)
 
-## Optional: Enter Oblivion
+## Step 5/5: Craft the Abyssal Attunement Sigil
 
-Enter **Oblivion** with extreme caution — it is the pack's most hostile frontier:
+Unlocked by **Forge Abyssal Ingots** and **Claim Ignitium**. Combine **4× Abyssal Ingots** and **1× Soul Sand** to forge <ItemLink id="oalgocraft:attunement_age15" /> (rewards **2×** Shadow Essence and **202 XP**). Right-click it in the Overworld to travel to **Oblivion**, and right-click inside **Oblivion** to return home safely.
+
+<RecipeFor id="oalgocraft:attunement_age15" fallbackText="4 Abyssal Ingots and 1 Soul Sand." />
+
+## Optional Frontier: **Enter Oblivion**
+
+Unlocked by **Craft the Abyssal Attunement Sigil**. Enter **Oblivion** with extreme caution — it is the pack's most hostile frontier:
 
 - **Maximum spawn rule:** mobs spawn even in full light (light level **15**) — **torches DO NOT stop mob spawns**!
 - **No safe respawn:** **Both beds and respawn anchors fail** in this dimension.
-- **Environment:** Pitch black (zero ambient light), skeletal eroded blackstone/deepslate islands over void, sculk shriekers (Warden danger!), wither skeletons, ghasts, blazes, and phantoms.
-- **Rewards:** Rare <ItemLink id="minecraft:ancient_debris" /> veins and obsidian monoliths, plus **2×** Totems of Undying from the quest!
+- **Environment:** Pitch black (zero ambient light), **Abyssal Wastes** and **Void Corruption** biomes with eroded blackstone/deepslate islands over void, sculk shriekers (Warden danger!), wither skeletons, ghasts, blazes, and phantoms.
+- **Rewards:** Rare <ItemLink id="minecraft:ancient_debris" /> veins and obsidian monoliths, plus **2×** Totems of Undying and **350 XP** from the quest!

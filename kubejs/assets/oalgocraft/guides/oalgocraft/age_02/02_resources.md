@@ -11,11 +11,11 @@ item_ids:
   - minecraft:glass
 ---
 
-# Hardened Stone & Smooth Stone Research
+# Smelted Stone & Smooth Stone Research
 
-In OalgoCraft, Stone gear uses **smelted regular <ItemLink id="minecraft:stone" />**, not raw cobblestone. Plan a steady furnace bank right away.
+In OalgoCraft, Stone gear uses **smelted regular <ItemLink id="minecraft:stone" />**, not raw cobblestone. Keep your furnace bank fed early.
 
-## Secure Hardened Stone
+## Smelt Hardened Stone
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:stone" scale="1.5" />
@@ -25,10 +25,10 @@ In OalgoCraft, Stone gear uses **smelted regular <ItemLink id="minecraft:stone" 
   </Column>
 </Row>
 
-Mine <ItemLink id="minecraft:cobblestone" /> and smelt it in a <ItemLink id="minecraft:furnace" /> to obtain hardened <ItemLink id="minecraft:stone" />. Burn spare logs into <ItemLink id="minecraft:charcoal" /> if you run low on coal — the **16 free coal** from **Light campfires** easily smelts over two stacks!
+Smelt <ItemLink id="minecraft:cobblestone" /> in your <ItemLink id="minecraft:furnace" /> to produce solid <ItemLink id="minecraft:stone" />. Now that furnaces are open, you can also smelt spare logs into <ItemLink id="minecraft:charcoal" /> if you run low on coal — and the **16 free coal** from **Quarry cobblestone** easily smelts over two stacks!
 
-- **How much to smelt:** Your mandatory Stone tools, sword, full armor, and <ItemLink id="oalgocraft:relic_stone" /> need **39 stone** (**40** with the optional spear), plus extra for **Fire smooth stone** and masonry. Smelt a full stack (64) early.
-- **Fast stonecutter shaping:** Keep a <ItemLink id="minecraft:stonecutter" /> next to your furnace for zero-waste stairs, walls, and slabs.
+- **How much to smelt:** Your mandatory Stone tools, sword, full armor, and <ItemLink id="oalgocraft:relic_stone" /> need **39 smelted stone** (**40** with the optional spear), plus extra for **Fire smooth stone** and **Lay stone foundations**. Smelt a full stack (64) early.
+- **Masonry note:** Craft stone bricks directly on a crafting table (2x2 smelted stone yields 4 bricks) — the vanilla stonecutter requires Age 5 iron.
 
 ## Fire Smooth Stone
 
@@ -40,7 +40,7 @@ Mine <ItemLink id="minecraft:cobblestone" /> and smelt it in a <ItemLink id="min
   </Column>
 </Row>
 
-Re-smelt regular <ItemLink id="minecraft:stone" /> a second time in your furnace to produce <ItemLink id="minecraft:smooth_stone" />. This unlocks the 5-step workshop line in [4. Settlement Workshops & Nutrition](04_workshops.md) and the cartography table quest.
+Re-smelt regular <ItemLink id="minecraft:stone" /> a second time in your furnace to produce <ItemLink id="minecraft:smooth_stone" />. Keep a spare stack for armor stands, clean floors, and future blast furnaces once iron unlocks.
 
 <RecipeFor id="minecraft:smooth_stone" />
 

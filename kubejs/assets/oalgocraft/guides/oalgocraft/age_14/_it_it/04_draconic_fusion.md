@@ -28,19 +28,19 @@ item_ids:
 
 # 4. Fusione Draconica
 
-Draconic Evolution è il cuore dell'Età 14. Progetta la sala di fusione con ampio spazio e una solida riserva di FE alle spalle: le ricette avanzate assorbono enormi picchi d'energia.
+Draconic Evolution parte direttamente da **Entra nell'Età Dimensionale** ed è il cuore del capitolo. Progetta la sala di fusione con ampio spazio e una solida riserva di FE alle spalle: le ricette avanzate assorbono enormi picchi d'energia.
 
-## Passo 1/5: Fondi il draconio
+## Draconico 1/4 — **Fondi il draconio**
 
-Estrai il **minerale di Draconio** dalle isole e comete dell'End e fondi **16×** <ItemLink id="draconicevolution:draconium_ingot" />. Un piccone con Fortuna III moltiplica la resa di <ItemLink id="draconicevolution:draconium_dust" />.
+Estrai il **minerale di Draconio** dalle isole e comete dell'End Esterno e fondi **16×** <ItemLink id="draconicevolution:draconium_ingot" /> (190 XP). Fortuna III moltiplica la resa di <ItemLink id="draconicevolution:draconium_dust" />.
 
-## Passo 2/5: Nuclei di draconio — **Forgia un nucleo di draconio**
+## Draconico 2/4 — **Forgia un nucleo di draconio**
 
-Forgia **2×** <ItemLink id="draconicevolution:draconium_core" /> (oro, diamante e lingotti di draconio): servono per quasi ogni iniettore, modulo e relè.
+Combina **4× lingotti di Draconio**, **4× lingotti d'Oro** e **1× Diamante** per forgiare **2×** <ItemLink id="draconicevolution:draconium_core" /> (ricompensa: **6×** lingotti di Draconio e 190 XP). Alimentano il Nucleo di Fusione, il Nucleo Viverna, il Nucleo Energetico e ogni iniettore.
 
-## Passo 3/5: Nucleo di fusione — **Costruisci un nucleo di fusione**
+## Draconico 3/4 — **Costruisci un nucleo di fusione**
 
-Costruisci un <ItemLink id="draconicevolution:crafting_core" /> e posizionalo al centro di uno spazio aperto.
+Costruisci un <ItemLink id="draconicevolution:crafting_core" /> con **4× Blocchi di Lapislazzuli**, **4× Diamanti** e **1× Nucleo di Draconio** (ricompensa: **6×** lingotti di Draconio e 190 XP) e posizionalo al centro di uno spazio aperto.
 
 <RecipeFor id="draconicevolution:crafting_core" fallbackText="Controlla in JEI la ricetta del Nucleo di Fusione." />
 
@@ -49,10 +49,10 @@ Costruisci un <ItemLink id="draconicevolution:crafting_core" /> e posizionalo al
 - Inserisci i componenti negli iniettori, il catalizzatore nel Nucleo e premi **Avvia**!
 - Scala gli iniettori lungo la progressione: **Base ->** <ItemLink id="draconicevolution:wyvern_crafting_injector" /> **->** <ItemLink id="draconicevolution:awakened_crafting_injector" /> **-> Caotico**.
 
-## Passo 4/5: Nucleo di Viverna e Energia
+## Draconico 4/4 e Nucleo Energetico facoltativo
 
-- **Forgia un nucleo di viverna** — Forgia un <ItemLink id="draconicevolution:wyvern_core" /> condensando Nuclei di Draconio, draconio e una Stella del Nether.
-- *(Facoltativa)* **Stabilizza un nucleo di viverna** — Stabilizza un <ItemLink id="draconicevolution:wyvern_energy_core" /> (premia con un ulteriore Nucleo di Viverna!).
+- **Forgia un nucleo di viverna** — Parte direttamente da **Forgia un nucleo di draconio**: forgia un <ItemLink id="draconicevolution:wyvern_core" /> al banco da lavoro con **4× lingotti di Draconio**, **4× Nuclei di Draconio** e **1× Stella del Nether** (ricompensa: **6×** lingotti di Draconio e 190 XP). Richiesto prima di **Sconfiggi il Guardiano del Caos**!
+- *(Facoltativa)* **Stabilizza un nucleo energetico viverna** — Crea un <ItemLink id="draconicevolution:wyvern_energy_core" /> con **4× lingotti di Draconio**, **4× Blocchi di Redstone** e **1× Nucleo di Draconio** (premia con **1×** Nucleo Viverna extra e 240 XP!).
 
 <ItemGrid>
   <ItemIcon id="draconicevolution:draconium_ingot" />
@@ -67,4 +67,4 @@ Costruisci un <ItemLink id="draconicevolution:crafting_core" /> e posizionalo al
 
 - Costruisci un <ItemLink id="draconicevolution:energy_core" /> multiblocco con <ItemLink id="draconicevolution:energy_core_stabilizer" /> ed <ItemLink id="draconicevolution:energy_pylon" /> per accumulare trilioni di FE.
 - Risveglia il draconio (<ItemLink id="draconicevolution:awakened_draconium_ingot" />) tramite fusione con i Cuori di Drago: poi potrai coltivarlo col <ItemLink id="mysticalagradditions:awakened_draconium_crux" />!
-- Una <ItemLink id="draconicevolution:wyvern_chestpiece" /> (o <ItemLink id="draconicevolution:draconic_chestpiece" />) con moduli di scudo e volo, unita a un <ItemLink id="draconicevolution:advanced_dislocator" />, ti salverà la vita nell'End Esterno.
+- Una <ItemLink id="draconicevolution:wyvern_chestpiece" /> (o <ItemLink id="draconicevolution:draconic_chestpiece" />) con moduli di scudo e volo, unita a un <ItemLink id="draconicevolution:advanced_dislocator" /> o <ItemLink id="draconicevolution:dislocator" />, ti salverà la vita nell'End Esterno.

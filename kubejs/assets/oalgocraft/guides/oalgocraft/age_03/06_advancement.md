@@ -33,11 +33,11 @@ Claim **Complete the Copper Age** with the relic in your inventory. It is **insp
 
 ## What You Unlock in Age 4 (Bronze Age)
 
-- **Bronze Alloy (harvest tier 2):** Combine copper and tin to forge **iron-level tools** capable of mining redstone, gold, lapis, and even deeper ores before Age 5!
+- **Bronze Alloy (harvest tier 2):** Combine copper and tin to forge **iron-level tools** capable of mining gold, redstone, lapis, and diamond veins underground before Age 5!
 - **Ender Pearls & The Bumblezone:** **Ender Pearls** unlock in Age 4 — throw one at a bee nest or beehive to cross into **The Bumblezone**!
-- **Productive Bees:** Specialty resource hives, expansion boxes, and centrifuges — remember to pack an <ItemLink id="ecologics:crab_claw" /> from beaches because vanilla shears stay sealed until Age 5!
-- **New Biomes & Structures:** **Biomes O' Plenty**, **Atmospheric**, and selected **Dungeons Arise** landmarks.
-- **Next boss:** **Umvuthi, the Sunbird** inside a savanna Umvuthana Grove.
+- **Productive Bees:** Specialty resource hives, expansion boxes, and centrifuges — pack an <ItemLink id="ecologics:crab_claw" /> from warm beaches because vanilla iron shears stay sealed until Age 5!
+- **Grand Landmarks & Biomes:** Selected **Dungeons Arise** structures open up *(remember: natural overworld woods, flora, and fruits from **Biomes O' Plenty**, **Atmospheric**, **Environmental**, and **Upgrade Aquatic** are already usable from Age 1 — only Nether/End variants stay locked for later Ages)*.
+- **Next combat trial:** **Claim the Ender Pearls** — hunt **3 Endermen** at night in full Bronze armor to win 4 Ender Pearls and unlock **The Bumblezone**!
 
 Claiming **Complete the Copper Age** unlocks **Enter the Bronze Age**, awarding your **Bronze Age** codex.
 

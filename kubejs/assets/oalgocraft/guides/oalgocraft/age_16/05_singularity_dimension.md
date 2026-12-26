@@ -14,18 +14,18 @@ item_ids:
 
 Before summoning the pack's final guardian, scout the dimension crafted specifically for the climax: **The Singularity**.
 
-## Travel: Age 16 Attunement Sigil
+## Travel: Singularity Attunement Sigil
 
-Although <ItemLink id="oalgocraft:attunement_age16" /> is not a separate mandatory quest task in the Age of Singularity chapter, crafting it is your direct doorway to **The Singularity**!
+Combine **4× Singularity Cores** and **1× Dragon's Breath** to forge <ItemLink id="oalgocraft:attunement_age16" /> — your direct doorway to **The Singularity**!
 
 - Right-click <ItemLink id="oalgocraft:attunement_age16" /> in the Overworld to teleport straight onto the Singularity arena landmass; right-click inside **The Singularity** to return to the Overworld.
 - Remember: **it only works once your team reaches Age 16.**
 
-<RecipeFor id="oalgocraft:attunement_age16" fallbackText="Check JEI for the exact Age 16 Attunement recipe." />
+<RecipeFor id="oalgocraft:attunement_age16" fallbackText="4 Singularity Cores and 1 Dragon's Breath." />
 
 ## Optional Frontier Quest — **Enter The Singularity**
 
-Enter **The Singularity** once your Singularity sword and Double Compressed Crafting Table research are done (rewards <ItemLink id="avaritia:cosmic_meatballs" /> and **370 XP**).
+Unlocked once you craft both **Singularity Sword** and **Singularity Boots** (rewards <ItemLink id="avaritia:cosmic_meatballs" /> and **370 XP**).
 
 - **Terrain:** A single central floating landmass of blackstone, <ItemLink id="minecraft:obsidian" />, <ItemLink id="minecraft:crying_obsidian" />, and gilded blackstone framed by sea-lantern obelisks around **(0, y, 0)**, surrounded by a vast **~1,000-block cosmic void ring**.
 - **Environment:** Weatherless, timeless End sky (dim ambient light), virtually zero random mob clutter so the battle stays clean.

@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: 1. Porters, Shards & Alloy
+  title: 1. Alloy, Shards & Porters
   parent: index.md
   position: 10
   icon: rftoolsutility:charged_porter
@@ -15,26 +15,26 @@ item_ids:
   - rftoolsbase:infused_diamond
 ---
 
-# 1. Porters, Shards & Alloy
+# 1. Alloy, Shards & Porters
 
-Confirm chapter entry (**Enter the Dimensional Age**) and get instant recall online before venturing into Chaos Islands or the Fractured Realm.
-
-## Field Kit: Charged Porter — **Charge a dimension porter**
-
-Craft and power a <ItemLink id="rftoolsutility:charged_porter" /> (rewards **16×** <ItemLink id="rftoolsbase:dimensionalshard" />!).
-
-- Pair it with a home <ItemLink id="rftoolsutility:matter_receiver" />: Sneak+right-click the receiver to bind your porter, then charge it in any RF/FE charger.
-- Keep it on your hotbar as an emergency panic button across dimensions. When resources allow, upgrade to the <ItemLink id="rftoolsutility:advanced_charged_porter" /> for faster teleporting and multiple saved destinations.
-- For two-way base hubs, connect a <ItemLink id="rftoolsutility:matter_transmitter" /> and <ItemLink id="rftoolsutility:dialing_device" />.
-
-<RecipeFor id="rftoolsutility:charged_porter" fallbackText="Check JEI for the Charged Porter recipe." />
+Confirm chapter entry (**Enter the Dimensional Age**), then open both the Dimensional Alloy line and the two-step RFTools recall track so you can escape safely from Chaos Islands or the Fractured Realm.
 
 ## Signature Material: Dimensional Alloy — **Secure dimensional alloy**
 
-Forge **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" /> (rewards **12×** Draconium Dust). Each ingot blends **Netherite Scrap**, **Ender Pearls**, and **Amethyst Shards** — Mystical Agriculture seeds from Age 13 make mass production trivial.
+Forge **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" /> (rewards **12×** Draconium Dust and 240 XP). Each ingot blends **4× Netherite Scrap**, **4× Ender Pearls**, and **1× Amethyst Shard** — Mystical Agriculture seeds from Age 13 make mass production trivial.
 
-<RecipeFor id="oalgocraft:dimensional_alloy_ingot" fallbackText="Netherite scrap, ender pearls, and amethyst shards." />
+<RecipeFor id="oalgocraft:dimensional_alloy_ingot" fallbackText="4 Netherite scrap, 4 ender pearls, and 1 amethyst shard." />
 
-## Research: Dimensional Shards — **Mine dimensional shards**
+## RFTools 1/2 — **Gather dimensional shards**
 
-Collect **8×** <ItemLink id="rftoolsbase:dimensionalshard" /> (rewards **4×** <ItemLink id="rftoolsbase:infused_diamond" />). Mine Dimensional Shard Ore in deep Overworld, Nether, or End stone with Fortune III, and infuse your RFTools machines via the Machine Infuser to cut FE costs drastically.
+Collect **8×** <ItemLink id="rftoolsbase:dimensionalshard" /> (rewards **4×** <ItemLink id="rftoolsbase:infused_diamond" /> and 245 XP). You can either **mine** Dimensional Shard Ore in the Nether or End with Fortune III, or **craft** shards directly from diamond, emerald, gold, iron, redstone, glowstone dust, quartz, prismarine shard, and glass. They infuse RFTools Machine Frames, teleporters, and Quarry cards to slash FE costs.
+
+## RFTools 2/2 — **Charge a dimension porter**
+
+After gathering shards, craft and power a <ItemLink id="rftoolsutility:charged_porter" /> from **4× Ender Pearls**, **1× Redstone Block**, and **2× Iron Ingots** (rewards **16×** <ItemLink id="rftoolsbase:dimensionalshard" /> and 160 XP!).
+
+- Pair it with a home <ItemLink id="rftoolsutility:matter_receiver" />: Sneak+right-click the powered receiver to bind your porter, then charge it in any RF/FE charger.
+- Keep it on your hotbar as an instant cross-dimension escape during the Chaos Guardian fight. Upgrade to the <ItemLink id="rftoolsutility:advanced_charged_porter" /> later for faster charging and multiple destinations.
+- For two-way base hubs, connect a <ItemLink id="rftoolsutility:matter_transmitter" /> and <ItemLink id="rftoolsutility:dialing_device" />.
+
+<RecipeFor id="rftoolsutility:charged_porter" fallbackText="Check JEI for the Charged Porter recipe." />

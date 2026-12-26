@@ -40,7 +40,7 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
 
 | Capitolo | Tema | Tappe Principali |
 | --- | --- | --- |
-| [1. Energia e Cavi Base](01_start_and_power.md) | Basi della rete FE | Avvio rete, cavi isolati, Cella Energetica, Furnator, Pietrarossa, Solare, Sfera Energizzante |
+| [1. Energia e Cavi Base](01_start_and_power.md) | Basi della rete FE | Avvio rete, Pietrarossa, Furnator, Cella Energetica, cavi, Solare, Sfera Energizzante |
 | [2. Lega Voltaica ed Equipaggiamento](02_voltaic_alloy_and_gear.md) | Metallo chiave e armatura | 4 Lingotti di Lega Voltaica, 5 utensili, armatura completa, Lancia e razioni facoltative |
 | [3. Archivio Digitale e Logistica](03_storage_and_logistics.md) | Reti oggetti unificate | Controller Refined Storage, Griglia di Crafting, cassetti, tubi e router |
 | [4. Ender IO e Oritech](04_enderio_and_oritech.md) | Officine avanzate | Lega Energetica, Alloy Smelter, SAG Mill, nuclei e macchine Oritech |
@@ -50,5 +50,9 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
 ## Nota sulle Reliquie
 
 La <ItemLink id="oalgocraft:relic_electrical" /> **non viene consumata** quando completi **Completa l'Età Elettrica**. Conservala al sicuro in un baule dedicato o nella rete Refined Storage: ti serviranno **tutte e 16 le reliquie** per chiudere l'Età 16.
+
+## Recuperare questo Libro
+
+Hai smarrito la tua copia? Combina <ItemLink id="oalgocraft:age_guide" /> con <ItemLink id="oalgocraft:voltaic_alloy_ingot" /> in qualsiasi griglia di crafting per riottenere questa guida.
 
 <SubPages icons={true} />

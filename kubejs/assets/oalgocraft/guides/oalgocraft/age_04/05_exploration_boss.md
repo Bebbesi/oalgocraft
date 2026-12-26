@@ -1,33 +1,50 @@
 ---
 navigation:
-  title: 5. Bumblezone & Boss
+  title: 5. Endermen & Bumblezone
   parent: index.md
   position: 50
-  icon: minecraft:sunflower
+  icon: minecraft:ender_pearl
 item_ids:
   - minecraft:ender_pearl
+  - minecraft:gold_ingot
   - minecraft:honey_block
   - the_bumblezone:honey_compass
   - the_bumblezone:royal_jelly_bottle
-  - minecraft:sunflower
-  - minecraft:gold_ingot
 ---
 
-# The Bumblezone & Umvuthi's Trial
+# Enderman Hunt & The Bumblezone
 
-With Bronze armor strapped on and **ender pearls** unlocked, explore your very first extra dimension before challenging the sun god of the savanna.
+With full Bronze armor forged, hunt Endermen under the night sky to claim the **ender pearls** that unlock your very first extra dimension.
+
+## Claim the Ender Pearls
+
+<Row gap="6" alignItems="center">
+  <ItemImage id="minecraft:ender_pearl" scale="1.5" />
+  <Column>
+    **Target:** Defeat 3x **Endermen**<br />
+    **Rewards:** 4x <ItemLink id="minecraft:ender_pearl" /> + 12x <ItemLink id="minecraft:gold_ingot" /> + 3 XP levels
+  </Column>
+</Row>
+
+Unlocked once you craft both **Bronze Sword** and **Bronze Boots**, hunt **3 Endermen** across open plains or deserts at night while wearing full Bronze armor.
+
+### Practical Enderman Tactics
+
+- **Two-block shelter trick:** Build a sturdy **2-block-high roof** overhead so tall Endermen cannot walk beneath it — stare at them to draw them in, then strike safely at their legs with your <ItemLink id="oalgocraft:bronze_sword" />!
+- **Bring calm recovery:** Keep **honey bottles** and **pumpkin pies** on your hotbar in case stray skeletons or spiders join the fight.
+- **Reward payoff:** Victory grants **4 <ItemLink id="minecraft:ender_pearl" />** (opening **The Bumblezone** and **Collect honeycombs**!) plus **12 <ItemLink id="minecraft:gold_ingot" />** toward the Bronze Age relic.
 
 ## Enter The Bumblezone (Optional)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:honey_block" scale="1.5" />
   <Column>
-    **Requirement:** Visit **The Bumblezone**<br />
+    **Requirement:** Travel to **The Bumblezone**<br />
     **Rewards:** 4x <ItemLink id="minecraft:ender_pearl" /> + 130 XP
   </Column>
 </Row>
 
-Throw an **<ItemLink id="minecraft:ender_pearl" />** directly into any <ItemLink id="minecraft:bee_nest" /> or <ItemLink id="minecraft:beehive" /> to enter **The Bumblezone**! To leave, dig down to the bottom or climb past the top ceiling of the dimension to return safely to your Overworld point.
+Throw an **<ItemLink id="minecraft:ender_pearl" />** directly at any wild <ItemLink id="minecraft:bee_nest" /> or placed <ItemLink id="minecraft:beehive" /> to enter **The Bumblezone**! To return safely to the Overworld, dig down below **Y=40** or climb above **Y=256**.
 
 <ItemGrid>
   <ItemIcon id="the_bumblezone:honey_compass" />
@@ -37,26 +54,7 @@ Throw an **<ItemLink id="minecraft:ender_pearl" />** directly into any <ItemLink
   <ItemIcon id="the_bumblezone:honey_crystal_shards" />
 </ItemGrid>
 
-- **Bee diplomacy:** **Never hit bees or break honey blocks right in front of them** unless ready for *Wrath of the Hive*! Feed flowers or pollen, and craft a <ItemLink id="the_bumblezone:honey_compass" /> to locate Queen's structures.
-- **Easy returns:** Keep your <ItemLink id="the_bumblezone:royal_jelly_bottle" /> and <ItemLink id="the_bumblezone:bee_bread" /> stocked — they double as fantastic buffs for the Umvuthi fight!
-
-## Defeat Umvuthi, the Sunbird
-
-<Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:sunflower" scale="1.5" />
-  <Column>
-    **Target:** Kill 1x **Umvuthi, the Sunbird**<br />
-    **Rewards:** 12x <ItemLink id="minecraft:gold_ingot" /> + 3 XP levels
-  </Column>
-</Row>
-
-Explore warm, dry overland biomes (or scan your minimap) to locate a **Savanna** biome and search for an **Umvuthana Grove** (wooden mask shrines surrounded by feathered tribesfolk). Approach the golden shrine at the center to awaken Umvuthi!
-
-### Practical Combat Strategy
-
-- **Clear minions quickly:** Umvuthi spawns waves of **Umvuthana** followers and throws **Sunstrike** pillars beneath your feet — watch for the glowing target circle on the ground and sprint sideways immediately.
-- **Dodge the Solar Beam:** When Umvuthi charges a sweeping laser beam, circle tightly behind the throne or dip behind a stone pillar.
-- **Bring recovery items:** Pack your **honey bottles** (fast heal + poison clear), **pumpkin pies**, and the <ItemLink id="minecraft:totem_of_undying" /> from Age 2 in your off-hand!
-- **Hit during cooldowns:** Umvuthi briefly rests after major beam attacks — step in with your <ItemLink id="oalgocraft:bronze_sword" /> (or <ItemLink id="oalgocraft:bronze_spear" /> if keeping distance from followers) for clean bursts.
+- **Bee diplomacy:** **Mine honeycomb blocks cleanly and avoid hitting bees** unless ready for *Wrath of the Hive*! Feed flowers or pollen, and craft a <ItemLink id="the_bumblezone:honey_compass" /> to locate Queen's structures.
+- **Helpful treats:** Stockpile <ItemLink id="the_bumblezone:royal_jelly_bottle" /> and <ItemLink id="the_bumblezone:bee_bread" /> for potent buffs heading into the Iron Age!
 
 **Next:** [6. Relic Seal & Entering the Iron Age](06_advancement.md)

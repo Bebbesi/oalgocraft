@@ -10,7 +10,7 @@ navigation:
 <Row gap="8" alignItems="center">
   <ItemImage id="oalgocraft:quantum_crystal" scale="2.5" />
   <Column>
-    **Cristalli Quantici**, **razzi interplanetari di livello 2–4**, **Eternal Starlight** ed **Extended/Advanced AE2** caratterizzano l'Età Cosmica. Dovrai esplorare **quattro pianeti alieni** (obbligatori!), raccogliere Diamanti Stellati, sfidare lo **Spirito del Sole** nel Dungeon d'Oro dell'Aether e consegnare la **12ª Reliquia**.
+    **Cristalli Quantici**, **razzi interplanetari di livello 2–4**, **Eternal Starlight** ed **Extended/Advanced AE2** caratterizzano l'Età Cosmica. Dovrai esplorare **quattro pianeti alieni** (obbligatori!), estrarre Diamanti Stellati, sconfiggere il **Golem di Luce Stellare** nella Forgia del Golem e consegnare la **12ª Reliquia**.
   </Column>
 </Row>
 
@@ -37,15 +37,23 @@ navigation:
 
 | Capitolo | Tema | Tappe Principali |
 | --- | --- | --- |
-| [1. Cristalli Entro ed Equipaggiamento](01_start_and_quantum_gear.md) | Cristallo chiave e armatura | Avvio Età, Cristalli Entro, 4 Cristalli Quantici, 5 utensili, armatura (Stivali!) |
-| [2. Calorite e Razzi 2–4](02_calorite_and_rockets.md) | Hardware interplanetario | Ricerca Calorite, Desh, Razzo 2, Ostrum, Criocongelatore, Jet Suit |
+| [1. Cristalli Entro ed Equipaggiamento](01_start_and_quantum_gear.md) | Cristallo chiave e armatura | Avvio Età, Cristalli Entro, 4 Cristalli Quantici, 5 utensili, armatura completa |
+| [2. Desh, Calorite e Razzi](02_calorite_and_rockets.md) | Scala interplanetaria | Desh lunare, Razzo 2, Ostrum, Razzi 3–4, Calorite, Jet Suit |
 | [3. Rilievi Planetari (Obbligatori!)](03_planetary_surveys.md) | 4 pianeti alieni e orbite | **Marte, Venere, Mercurio, Glacio** (obbligatori!) + 4 orbite facoltative |
-| [4. Eternal Starlight](04_eternal_starlight.md) | Dimensione stellare | Sfera della Profezia, portale, 4 Diamanti Stellati, Fiori Stellari |
-| [5. AE2 Quantico e Spirito del Sole](05_quantum_ae2_and_sun_spirit.md) | Autocrafting e boss | Lega Quantica, Extended/Advanced AE2, Dungeon d'Oro nell'Aether |
+| [4. Regno di Eternal Starlight](04_eternal_starlight.md) | Dimensione stellare | Sfera della Profezia, portale, 4 Diamanti Stellati, Fiori Stellari |
+| [5. AE2 Quantico e Golem di Luce Stellare](05_quantum_ae2_and_sun_spirit.md) | Autocrafting e boss | Lega Quantica, Extended/Advanced AE2, Forgia del Golem |
 | [6. Reliquia e Prossima Età](06_relic_and_next_age.md) | Sigillo e preparazione | Reliquia Cosmica (conservata — 12/16!), sblocco Età 13 e scorte divine |
+
+## Promemoria su Blocchi d'Età e Deposito
+
+Puoi **raccogliere, trasportare e conservare** i bottini delle Età future (come Oro Celeste o ingredienti Dimensionali) nei bauli, negli zaini o nelle Unità ME: i nomi reali restano visibili con un tooltip dell'Età richiesta. Creare, equipaggiare, usare o attivare oggetti bloccati si sblocca nella relativa Età (un'armatura bloccata torna nell'inventario), e **JEI** nasconde le ricette future.
 
 ## Nota sulle Reliquie
 
 La <ItemLink id="oalgocraft:relic_cosmic" /> **non viene consumata** da **Completa l'Età Cosmica**. Conserva insieme tutte e **12 le reliquie raccolte**: serviranno tutte e 16 nell'Età 16.
+
+## Recuperare questo Libro
+
+Hai perso la tua copia? Combina <ItemLink id="oalgocraft:age_guide" /> con <ItemLink id="oalgocraft:quantum_crystal" /> in una griglia di fabbricazione.
 
 <SubPages icons={true} />

@@ -13,9 +13,9 @@ Steel hardens your armory, opens the **Nether** and the **Undergarden**, introdu
 ## Era Goals
 
 - Forge unified **Steel Ingots** (such as <ItemLink id="mekanism:ingot_steel" /> or <ItemLink id="immersiveengineering:ingot_steel" />) and craft the **full Medieval Steel tool and armor set**.
-- Quarry **10** <ItemLink id="minecraft:obsidian" />, craft a <ItemLink id="minecraft:crossbow" />, and step through a **Nether Portal**.
+- Quarry **10** <ItemLink id="minecraft:obsidian" />, craft a <ItemLink id="minecraft:crossbow" />, step through a **Nether Portal**, and craft <ItemLink id="minecraft:soul_lantern" />s.
 - Harvest <ItemLink id="minecraft:blaze_rod" />s and <ItemLink id="minecraft:nether_wart" />, then build a <ItemLink id="minecraft:brewing_stand" />.
-- Build a **Waystone** fast-travel network and optionally explore the **Undergarden**.
+- Claim a **Waystone** fast-travel pillar and optionally explore the **Undergarden**.
 - Defeat **The Wither** and claim the Nether Star.
 - Present <ItemLink id="oalgocraft:relic_medieval" /> at the chapter seal to unlock **Age 7 — Renaissance Age**.
 
@@ -38,5 +38,11 @@ Steel hardens your armory, opens the **Nether** and the **Undergarden**, introdu
 - **My Nether's Delight & End's Delight / Ender's Delight** — Nether camp cooking and culinary buffs.
 - **Mutant Monsters, Guard Villagers, Ice and Fire, Legendary Monsters** — tougher field threats and village defense.
 - **Vanilla Nether & Netherite** — fortresses, bastions, brewing, ancient debris, and gold/diamond upgrades.
+
+> **Storage Tip:** You can safely pick up and store higher-Age loot (such as Amethyst Shards or Echo Shards) in your inventory, chests, or backpacks — their real names and Age tooltips stay visible, and crafting, equipping, or using them unlocks when you reach their Age.
+
+## Recovering This Book
+
+Combine an <ItemLink id="oalgocraft:age_guide" /> with any unified steel ingot (such as <ItemLink id="mekanism:ingot_steel" />) in any crafting grid to replace a lost copy.
 
 <SubPages icons={true} />

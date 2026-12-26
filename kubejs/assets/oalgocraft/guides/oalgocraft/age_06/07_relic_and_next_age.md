@@ -27,11 +27,11 @@ Place **4** unified steel ingots (such as <ItemLink id="mekanism:ingot_steel" />
 
 Before **Complete the Medieval Age** unlocks, verify all **19 prerequisite quests** are done:
 
-- **Enter the Medieval Age**, **Carry soul lanterns**, **Secure medieval steel**, **Gather ender pearls**
+- **Enter the Medieval Age**, **Forge medieval steel**, **Craft soul lanterns**, **Gather ender pearls**
+- Portal & Fortress Steps (1–5): **Quarry obsidian**, **Arm a crossbow**, **Hunt blazes**, **Harvest nether wart**, **Craft a brewing stand**
 - Tools: **Medieval Steel Pickaxe**, **Medieval Steel Axe**, **Medieval Steel Shovel**, **Medieval Steel Hoe**
 - Combat & Armor: **Medieval Steel Sword**, **Medieval Steel Helmet**, **Medieval Steel Chestplate**, **Medieval Steel Leggings**, **Medieval Steel Boots**
-- Progression Steps: **Quarry obsidian**, **Arm a crossbowman**, **Hunt blazes**, **Harvest nether wart**, **Brew your first potion**
-- Age Boss: **Challenge the Wither**
+- Age Boss: **Defeat the Wither**
 
 ## Rewards Upon Unlocking Age 7
 

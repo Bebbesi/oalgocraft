@@ -19,24 +19,24 @@ item_ids:
 
 # Officine, Archeologia e Terreno Fertile
 
-Dopo **Esplora vene di rame grezzo**, completa i cinque passi per organizzare le scorte di rame, proteggere i tetti dai fulmini, praticare archeologia e migliorare i campi.
+Queste cinque missioni obbligatorie si aprono man mano lungo il capitolo: una subito dopo le scale di corda, una dopo il rame grezzo e tre appena fondi i lingotti di rame.
 
-## Passi Obbligatori (1/5 – 5/5)
+## Missioni Obbligatorie di Officina e Terreno
 
-### Passo 1/5: Accumula blocchi di rame
-Compatta 2x <ItemLink id="minecraft:copper_block" /> (18 lingotti, 58 XP): puoi riscomporli in lingotti in ogni momento oppure usarli per tetti ossidati.
+### Arricchisci il terreno *(dopo Prepara scale di corda)*
+Ottieni 4x <ItemLink id="farmersdelight:rich_soil" /> (ricompensa 8x <ItemLink id="minecraft:lapis_lazuli" /> + 61 XP). Crea <ItemLink id="farmersdelight:organic_compost" /> (terra, paglia, farina d'ossa e carne marcia o corteccia), posalo vicino ad acqua, luce solare o funghi e lascia che maturi in **terreno fertile**: non si secca mai e accelera le colture!
 
-### Passo 2/5: Doma il fulmine
-Costruisci 1x <ItemLink id="minecraft:lightning_rod" /> (3 lingotti; ricompensa 2x <ItemLink id="minecraft:coal_block" /> + 58 XP) e montalo su un pilastro di pietra sopra tetti in legno e recinti.
+### Compatta blocchi di rame grezzo *(dopo Estrai rame grezzo)*
+Crea 2x <ItemLink id="minecraft:raw_copper_block" /> (18 rame grezzo; ricompensa 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). *Nota:* i cristalli di ametista restano sigillati fino all'**Età 7 (Rinascimento)**, quindi questa tappa compatta il grezzo prima della fusione di massa.
 
-### Passo 3/5: Compatta blocchi di rame grezzo
-Crea 2x <ItemLink id="minecraft:raw_copper_block" /> (18 rame grezzo; ricompensa 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). *Nota:* i cristalli di ametista si sbloccano nell'**Età 7 (Rinascimento)**, quindi qui si compatta il rame grezzo invece di creare il cannocchiale.
+### Accumula blocchi di rame *(dopo Fondi lingotti di rame)*
+Compatta 2x <ItemLink id="minecraft:copper_block" /> (18 lingotti, 58 XP): puoi riscomporli in lingotti in ogni momento per bronzo, attrezzi o riparazioni.
 
-### Passo 4/5: Riporta alla luce il passato
-Crea 1x <ItemLink id="minecraft:brush" /> (lingotto di rame + piuma + bastone; ricompensa 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). Usalo su sabbia e ghiaia sospette in rovine oceaniche, templi del deserto e rovine dei sentieri!
+### Doma il fulmine *(dopo Fondi lingotti di rame)*
+Costruisci 1x <ItemLink id="minecraft:lightning_rod" /> (3 lingotti in verticale; ricompensa 2x <ItemLink id="minecraft:coal_block" /> + 58 XP) e montalo sopra tetti in legno e recinti per deviare i fulmini durante i temporali.
 
-### Passo 5/5: Arricchisci il terreno
-Ottieni 4x <ItemLink id="farmersdelight:rich_soil" /> (ricompensa 8x <ItemLink id="minecraft:lapis_lazuli" /> + 61 XP). Crea <ItemLink id="farmersdelight:organic_compost" /> (terra, paglia/corteccia e farina d'ossa/carne marcia), posalo vicino ad acqua e luce (o funghi all'ombra) e attendi che maturi in **terreno fertile**: non si secca mai e velocizza la crescita!
+### Riporta alla luce il passato *(dopo Fondi lingotti di rame)*
+Crea 1x <ItemLink id="minecraft:brush" /> (piuma + lingotto di rame + bastone in verticale; ricompensa 2x <ItemLink id="minecraft:coal_block" /> + 58 XP). Tieni premuto tasto destro su sabbia e ghiaia sospette in rovine dei sentieri e oceani caldi per cocci e tesori antichi!
 
 <Row gap="8">
   <Column><RecipeFor id="minecraft:brush" /></Column>
@@ -45,9 +45,9 @@ Ottieni 4x <ItemLink id="farmersdelight:rich_soil" /> (ricompensa 8x <ItemLink i
 
 ## Missioni Facoltative
 
-- **Inforna pagnotte da viaggio:** prepara 16x <ItemLink id="minecraft:bread" /> (ricompensa 8x <ItemLink id="minecraft:cooked_beef" /> + 50 XP). Abbina i <ItemLink id="botanypots:terracotta_botany_pot" /> di **Botany Pots** per coltivazioni compatte al chiuso.
-- **Cuci sacchi da viaggio:** crea 2x <ItemLink id="supplementaries:sack" /> (ricompensa 8x <ItemLink id="minecraft:leather" /> + 50 XP) usando **<ItemLink id="supplementaries:flax" />** o la **<ItemLink id="farmersdelight:canvas" />** tenuta da **Espandi i bauli del villaggio**.
-- **Passa alla fornace di rame:** potenzia una fornace normale in <ItemLink id="ironfurnaces:copper_furnace" /> (ricompensa 24x <ItemLink id="minecraft:charcoal" /> + 75 XP): cuoce molto più in fretta e potrà salire ai gradi superiori in futuro.
+- **Prepara pagnotte da viaggio** *(dopo Zappa di Rame)*: sforna 16x <ItemLink id="minecraft:bread" /> (ricompensa 8x <ItemLink id="minecraft:cooked_beef" /> + 50 XP). Abbinale a frutti naturali dell'Età 1, pesce cotto e <ItemLink id="botanypots:terracotta_botany_pot" /> di **Botany Pots** per mantenere alti i bonus di Nourished.
+- **Cuci sacchi da viaggio** *(dopo Ascia di Rame)*: crea 2x <ItemLink id="supplementaries:sack" /> (ricompensa 8x <ItemLink id="minecraft:leather" /> + 50 XP) con 1 spago e 7 **<ItemLink id="supplementaries:flax" />** oppure 7 **<ItemLink id="farmersdelight:canvas" />** (4 paglia per tela): mantengono il contenuto quando li raccogli!
+- **Passa alla fornace di rame** *(dopo Fondi lingotti di rame)*: circonda una fornace normale con 8 lingotti di rame per creare 1x <ItemLink id="ironfurnaces:copper_furnace" /> (ricompensa 24x <ItemLink id="minecraft:charcoal" /> + 75 XP). Cuoce molto più rapidamente mentre prepari rame e stagno per il Bronzo!
 
 <ItemGrid>
   <ItemIcon id="minecraft:copper_block" />
@@ -57,4 +57,4 @@ Ottieni 4x <ItemLink id="farmersdelight:rich_soil" /> (ricompensa 8x <ItemLink i
   <ItemIcon id="supplementaries:sack" />
 </ItemGrid>
 
-**Avanti:** [5. Oceani e Prova del Guardiano Antico](05_exploration_boss.md)
+**Avanti:** [5. Esplorazione e Annegati Costieri](05_exploration_boss.md)

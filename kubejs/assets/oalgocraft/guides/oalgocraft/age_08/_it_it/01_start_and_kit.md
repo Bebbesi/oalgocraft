@@ -14,7 +14,7 @@ item_ids:
 
 # 1. Primi Passi e Kit da Campo
 
-L'**Età 8** introduce l'ingegneria rotazionale: niente cavi elettrici ancora, solo coppia meccanica pura alimentata da acqua, vento e vapore. Inizia con lega di andesite, occhiali da ingegnere e depositi modulari.
+L'**Età 8** introduce l'ingegneria rotazionale: niente cavi elettrici ancora, solo coppia meccanica pura alimentata da acqua, vento e vapore. Inizia con lega di andesite e acciaio industriale, poi aggiungi occhiali e depositi lungo il ramo dell'officina.
 
 ## Passo 1 — Entra nell'Età Industriale
 
@@ -22,23 +22,23 @@ Completa **Entra nell'Età Industriale** per attivare l'Età 8 e ricevere questa
 
 ## Passo 2 — Cola lega di andesite
 
-Crea **8** <ItemLink id="create:andesite_alloy" /> unendo **Andesite** con **Pepite di Ferro** o **Pepite di Zinco**.
+Crea **8** <ItemLink id="create:andesite_alloy" /> unendo **2 andesite** con **2 pepite di ferro** o **2 pepite di zinco**.
 
 <RecipeFor id="create:andesite_alloy" />
 
 > **Consiglio:** Appena avrai un **Mechanical Mixer**, passa alla miscelazione in bacino per raddoppiare la resa per pepita!
 
-## Passo 3 — Indossa gli occhiali da ingegnere
+## Passo 3 — Indossa gli occhiali da ingegnere (Facoltativo)
 
-La missione facoltativa **Indossa gli occhiali da ingegnere** richiede gli <ItemLink id="create:goggles" /> — **non saltarli!** Indossandoli vedrai **RPM**, **Unità di Stress (SU)** e livelli dei fluidi su qualsiasi macchina Create.
+Sbloccato dopo la **Spada d'Acciaio Industriale** e la **Pressa Meccanica**: la missione facoltativa **Indossa gli occhiali da ingegnere** richiede gli <ItemLink id="create:goggles" /> (**1 foglio d'oro laminato**, **2 blocchi di vetro** e **1 cordicella**). Indossandoli vedrai **RPM**, **Unità di Stress (SU)** e livelli dei fluidi su qualsiasi macchina Create (premio: **6 Builder's Tea** e **155 XP**).
 
 <RecipeFor id="create:goggles" />
 
 ## Passo 4 — Zappa, Razioni e Depositi
 
-- **Obbligatoria — Zappa d'Acciaio Industriale:** Forgia la <ItemLink id="oalgocraft:industrial_steel_hoe" /> dopo aver ottenuto l'Acciaio Industriale (vedi [Capitolo 2](02_industrial_steel_and_kinetics.md)).
-- **Facoltativa — Prepara dolci da officina:** Prepara **8** <ItemLink id="create:sweet_roll" /> come spuntino da officina (premio: **4 Builder's Tea**, comodo bonus di velocità di scavo!).
-- **Facoltativa — Assembla depositi meccanici:** Assembla **2** <ItemLink id="create:item_vault" /> multiblocco per collegare imbuti, scivoli e nastri (premio: **2** <ItemLink id="sophisticatedstorage:basic_tier_upgrade" />!).
+- **Obbligatoria — Zappa d'Acciaio Industriale:** Forgia la <ItemLink id="oalgocraft:industrial_steel_hoe" /> dopo aver ottenuto l'Acciaio Industriale (vedi [Capitolo 2](02_industrial_steel_and_kinetics.md)) per sostenere i campi di alghe (essiccate servono per i nastri trasportatori!).
+- **Facoltativa — Prepara dolci da officina:** Riempi il pane con latte tramite un Erogatore (o con base dolce e glassa) per preparare **8** <ItemLink id="create:sweet_roll" /> (premio: **4 Builder's Tea** e **100 XP**).
+- **Facoltativa — Assembla depositi meccanici:** Sbloccata dopo la **Pressa Meccanica**, assembla **2** <ItemLink id="create:item_vault" /> (**2 fogli di ferro laminati** e **1 barile** ciascuno) per archivi multiblocco collegati a scivoli, imbuti e nastri (premio: **2** <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> e **100 XP**).
 
 ## Prossimo Passo
 

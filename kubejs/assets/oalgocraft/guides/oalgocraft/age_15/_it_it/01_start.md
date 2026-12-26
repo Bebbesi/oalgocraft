@@ -14,17 +14,23 @@ item_ids:
 
 # 1. Occhi di Fiamma e Lega Abissale
 
-Conferma l'ingresso nel capitolo (**Entra nell'Età dell'Oblio**) e prepara il tuo primo Occhio di Cataclysm prima di avviare la metallurgia abissale.
+Conferma l'ingresso nel capitolo (**Entra nell'Età dell'Oblio**). Da subito si aprono tre rami obbligatori: **Forgia i Lingotti Abissali**, **Forgia un Occhio di Fiamma** e **Tessi Stoffa Oscura** (Passo 1/5, descritto nel Capitolo 5).
 
-## Kit da campo: Occhio di Fiamma — **Sintonizza un occhio di fiamma**
+## Materiale chiave: Lingotto Abissale — **Forgia i Lingotti Abissali**
 
-Forgia un <ItemLink id="cataclysm:flame_eye" /> (polvere di blaze, frammento di Netherite e occhio di Ender). Usalo nel **Nether** per individuare l'**Arena Ardente** di Cataclysm, dimora di Ignis.
+Forgia **4×** <ItemLink id="oalgocraft:abyssal_ingot" /> (ricompensa: **4×** <ItemLink id="goety:shadow_essence" /> e **255 XP**). Ogni lingotto fonde **4× Frammenti di Netherite**, **4× Sabbie delle Anime** e **1× Teschio di Scheletro Wither**: fai scorta di teschi per utensili, armatura, Sigillo di Sintonia e Reliquia dell'Oblio.
 
-<RecipeFor id="cataclysm:flame_eye" fallbackText="Controlla in JEI la ricetta dell'Occhio di Fiamma." />
+<RecipeFor id="oalgocraft:abyssal_ingot" fallbackText="4 Frammenti di Netherite, 4 Sabbie delle Anime e 1 Teschio di Scheletro Wither." />
+
+## Localizzatore boss: Occhio di Fiamma — **Forgia un Occhio di Fiamma**
+
+Combina **3× Polveri di Blaze**, **2× Frammenti di Netherite**, **3× Sabbie delle Anime** e un **Occhio di Ender** per forgiare un <ItemLink id="cataclysm:flame_eye" /> (ricompensa: **8×** <ItemLink id="goety:ectoplasm" /> e **170 XP**). Lancialo nel **Nether** per trovare l'**Arena Ardente** di **Ignis**.
+
+<RecipeFor id="cataclysm:flame_eye" fallbackText="3 Polveri di Blaze, 2 Frammenti di Netherite, 3 Sabbie delle Anime e 1 Occhio di Ender." />
 
 ## Guida agli Occhi di Cataclysm
 
-Ogni arena ha un proprio Occhio tracciante:
+Ogni grande struttura di Cataclysm ha il proprio Occhio tracciante:
 
 <ItemGrid>
   <ItemIcon id="cataclysm:flame_eye" />
@@ -37,13 +43,7 @@ Ogni arena ha un proprio Occhio tracciante:
   <ItemIcon id="cataclysm:monstrous_eye" />
 </ItemGrid>
 
-- <ItemLink id="cataclysm:cursed_eye" /> -> Prigione Gelata (**Maledictus**, fonte del Cursium).
-- <ItemLink id="cataclysm:mech_eye" /> -> Antica Fabbrica (**The Harbinger**, fonte della Witherite).
 - <ItemLink id="cataclysm:desert_eye" /> -> Piramide Maledetta (**Ancient Remnant** e Metallo Antico).
-- <ItemLink id="cataclysm:void_eye" /> -> Cittadella in Rovina nell'End (**Ender Guardian**, droppa il Nucleo del Vuoto).
-
-## Materiale chiave: Lega Abissale — **Ottieni la lega abissale**
-
-Forgia **4×** <ItemLink id="oalgocraft:abyssal_ingot" /> (ricompensa: **4×** <ItemLink id="goety:shadow_essence" />). Ogni lingotto richiede **frammenti di Netherite**, **sabbia delle anime** e **teschi di scheletro Wither**: fai scorta di teschi prima di completare l'intera armatura!
-
-<RecipeFor id="oalgocraft:abyssal_ingot" fallbackText="Frammenti di Netherite, sabbia delle anime e teschio di Wither." />
+- <ItemLink id="cataclysm:mech_eye" /> -> Antica Fabbrica (**The Harbinger**, fonte della Witherite).
+- <ItemLink id="cataclysm:cursed_eye" /> -> Prigione Gelata (**Maledictus**, fonte del Cursium).
+- <ItemLink id="cataclysm:void_eye" /> -> Cittadella in Rovina nell'End (**Ender Golem** rilascia il Nucleo del Vuoto; **Ender Guardian** è il boss della cittadella e rilascia il Guanto della Guardia).

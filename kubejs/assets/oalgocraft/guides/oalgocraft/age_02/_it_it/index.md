@@ -1,9 +1,9 @@
 ---
 navigation:
   title: Età della Pietra
-  icon: minecraft:cobblestone
+  icon: minecraft:cobblestone_wall
 item_ids:
-  - minecraft:cobblestone
+  - minecraft:cobblestone_wall
 ---
 
 # Guida all'Età della Pietra
@@ -17,31 +17,31 @@ item_ids:
   </Column>
 </Row>
 
-Benvenuto nell'**Età della Pietra**. Con fornaci, muratura in pietra, secchi d'argilla, zaini e strumenti base di **Farmer's Delight**, il tuo accampamento si trasforma in un vero insediamento stabile e ignifugo.
+Benvenuto nell'**Età della Pietra**. Frutti, colture e legni naturali dell'Overworld sono già aperti dal primo giorno — ora pietrisco, muratura fusa, secchi d'argilla, zaini e postazioni base di **Farmer's Delight** trasformano il campo in un vero insediamento stabile e ignifugo.
 
-> **Importante:** come ogni Reliquia dell'Età, <ItemLink id="oalgocraft:relic_stone" /> **non viene consumata** dal sigillo. Riponila accanto alla Reliquia Primitiva: te ne serviranno tutte e **16** nell'Età 16.
+> **Promemoria sui limiti d'Età:** puoi continuare a raccogliere e conservare nei bauli, nei barili o negli zaini il bottino delle Età future con i nomi reali e il tooltip dell'Età visibili; creazione, uso ed equipaggiamento si sbloccano al raggiungimento di quell'Età. Ogni Reliquia (<ItemLink id="oalgocraft:relic_stone" />) **non viene mai consumata** dal sigillo: riponila accanto alla Reliquia Primitiva per l'**Età 16 (Singolarità)**.
 
 ## Obiettivi dell'Età
 
-1. Conferma **Entra nell'Età della Pietra** e completa **Accendi i falò**.
-2. Cuoci il pietrisco per ottenere <ItemLink id="minecraft:stone" /> temprata (**Ottieni la pietra temprata**) e realizza utensili e armatura **di Pietra** (da **Piccone di Pietra** a **Stivali di Pietra**).
-3. Completa **Cuoci la pietra liscia** e i 5 passi di muratura e cucina (da **Accendi una fornace** a **Prepara un tagliere**).
-4. Completa **Sconfiggi un Evocatore** in una magione, un forte illager o alla quinta ondata di un raid.
+1. Conferma **Entra nell'Età della Pietra**, poi completa **Estrai pietrisco** e **Accendi una fornace**.
+2. Fondi il pietrisco in pietra (**Fondi la pietra**) e crea utensili e armatura **di Pietra** (da **Piccone di Pietra** a **Stivali di Pietra**).
+3. Completa **Cuoci la pietra liscia** insieme agli altri passi: **Posa fondamenta di pietra**, **Conserva le provviste**, **Avvia un compostaggio** e **Prepara un tagliere**.
+4. Completa **Spezza la Raffica d'Ossa** sconfiggendo 5 scheletri in pianure notturne o grotte buie.
 5. Mostra <ItemLink id="oalgocraft:relic_stone" /> in **Completa l'Età della Pietra** per sbloccare l'**Età del Rame (Età 3)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate
 
 | Mod | Ruolo nell'Età della Pietra |
 | --- | --- |
-| **Farmer's Delight** *(+ add-on)* | <ItemLink id="farmersdelight:cutting_board" />, <ItemLink id="farmersdelight:flint_knife" /> e <ItemLink id="farmersdelight:beef_patty" /> *(la pentola richiede ferro dell'Età 5!)* |
+| **Farmer's Delight** *(+ add-on)* | Postazioni come <ItemLink id="farmersdelight:cutting_board" />, <ItemLink id="farmersdelight:flint_knife" /> e <ItemLink id="farmersdelight:beef_patty" /> *(la pentola richiede ferro dell'Età 5!)* |
 | **Ceramics** | <ItemLink id="ceramics:empty_clay_bucket" /> e forni in argilla per acqua e latte prima dei secchi di ferro |
-| **Supplementaries & Quark** | <ItemLink id="supplementaries:sack" />, corda, <ItemLink id="quark:crate" /> e logistica ordinata |
-| **Aquaculture** | Canne da pesca migliorate, coltelli da sfilettatura e casse <ItemLink id="aquaculture:box" /> |
+| **Supplementaries & Quark** | <ItemLink id="supplementaries:sack" />, corda, <ItemLink id="quark:crate" /> e stoccaggio compatto |
+| **Aquaculture** | Canne da pesca migliorate, coltelli da sfilettatura e casse <ItemLink id="aquaculture:box" /> *(il pesce crudo è usabile già dall'Età 1!)* |
 | **Cooking / Farming for Blockheads** | Cucine modulari e <ItemLink id="farmingforblockheads:market" /> per commerciare semi |
-| **Edilizia e comfort** | **Rechiseled**, **FramedBlocks**, **Just Hammers**, **Sophisticated Backpacks**, **Serene Seasons**, **Vinery**, **Meadow**, **Alex's Mobs** e **Environmental** |
+| **Edilizia e comfort** | **Rechiseled**, **FramedBlocks**, **Just Hammers**, **Sophisticated Backpacks**, **Serene Seasons** e **Alex's Mobs** |
 
 ## Recuperare questo Libro
 
-Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="minecraft:stone" /> in qualsiasi griglia di crafting per riottenere la guida.
+Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="minecraft:cobblestone" /> in qualsiasi griglia di crafting per riottenere questa guida.
 
 <SubPages icons={true} />

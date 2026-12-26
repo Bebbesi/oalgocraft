@@ -22,7 +22,7 @@ item_ids:
 
 ## Ender IO — Alloy energetic metal & Compact Conduits
 
-The mandatory research quest **Alloy energetic metal** asks for **4x <ItemLink id="enderio:energetic_alloy_ingot" />** (rewards **4x <ItemLink id="enderio:basic_capacitor" />**). Completing **Voltaic Alloy Boots** already hands you 4 ingots, and once your workshop is running you can smelt them freely inside an **<ItemLink id="enderio:alloy_smelter" />** from gold, redstone, and glowstone.
+Unlocked after **Store energy**, the mandatory research quest **Alloy energetic metal** asks for **4x <ItemLink id="enderio:energetic_alloy_ingot" />** (rewards **4x <ItemLink id="enderio:basic_capacitor" />** + **170 XP**). Completing **Voltaic Alloy Boots** already grants 4 ingots, and once your **<ItemLink id="enderio:alloy_smelter" />** is powered you can produce more by alloying iron and copper into **<ItemLink id="enderio:conductive_alloy_ingot" />**, then combining Conductive Alloy, gold, and redstone into Energetic Alloy.
 
 <ItemGrid>
   <ItemIcon id="enderio:grains_of_infinity" />
@@ -35,7 +35,7 @@ The mandatory research quest **Alloy energetic metal** asks for **4x <ItemLink i
   <ItemIcon id="enderio:vibrant_alloy_ingot" />
 </ItemGrid>
 
-- **Starting out:** Set bedrock on fire (flint and steel) to collect **<ItemLink id="enderio:grains_of_infinity" />** for machine chassis.
+- **Starting out:** Set bedrock on fire with flint and steel to collect **<ItemLink id="enderio:grains_of_infinity" />**, combine them with iron for Void Chassis, and craft your **<ItemLink id="enderio:alloy_smelter" />** with iron gears, furnaces, obsidian, and the chassis.
 - **Core machines:** Build an **<ItemLink id="enderio:sag_mill" />** for ore crushing/byproducts and an **<ItemLink id="enderio:alloy_smelter" />** for <ItemLink id="enderio:conductive_alloy_ingot" />, <ItemLink id="enderio:pulsating_alloy_ingot" />, <ItemLink id="enderio:vibrant_alloy_ingot" />, and <ItemLink id="enderio:soularium_ingot" />.
 - **Capacitors & speed:** Upgrade machines from <ItemLink id="enderio:basic_capacitor" /> to <ItemLink id="enderio:double_layer_capacitor" /> to <ItemLink id="enderio:octadic_capacitor" />.
 - **Compact cabling:** Bundle items, fluids, energy, and redstone in a single block space using **<ItemLink id="enderio:conduit" />** plus <ItemLink id="enderio:conduit_binder" /> and <ItemLink id="enderio:conduit_probe" />.

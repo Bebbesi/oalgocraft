@@ -1,60 +1,64 @@
 ---
 navigation:
-  title: 4. Camp Steps & Survival
+  title: 4. Fire, Torches & Camp
   parent: index.md
   position: 40
-  icon: minecraft:crafting_table
+  icon: minecraft:campfire
 item_ids:
-  - minecraft:crafting_table
-  - minecraft:gravel
-  - minecraft:oak_log
-  - minecraft:leather
-  - minecraft:bone
+  - minecraft:torch
+  - minecraft:campfire
+  - minecraft:potato
+  - minecraft:cooked_beef
   - minecraft:baked_potato
   - minecraft:barrel
   - comforts:sleeping_bag_white
 ---
 
-# Camp Workshops & Survival Steps
+# Camp Fire, Torches & Survival Upgrades
 
-Once you finish **Shape bone markers**, follow the five mandatory preparation steps to build a dependable base camp before hunting the Ravager.
+Once your **Primitive Pickaxe** is ready, mine surface coal veins to light up your shelter and ignite your first cooking fire.
 
-## Mandatory Steps (1/5 – 5/5)
+## Craft Camp Torches (Mandatory)
 
-### Step 1/5: Set Up a Workbench
-Craft 1x <ItemLink id="minecraft:crafting_table" /> (34 XP). Always carry a spare workbench in your hotbar when scouting across hills or coasts — your Primitive tools and relic need the 3x3 grid.
+<Row gap="6" alignItems="center">
+  <ItemImage id="minecraft:torch" scale="1.5" />
+  <Column>
+    **Requirement:** 8x <ItemLink id="minecraft:torch" /><br />
+    **Rewards:** 8x <ItemLink id="minecraft:cooked_beef" /> + 30 XP
+  </Column>
+</Row>
 
-### Step 2/5: Sift Gravel for Flint
-Gather 16x <ItemLink id="minecraft:gravel" /> (rewards 6x <ItemLink id="minecraft:apple" /> + 34 XP). Keep a chest or barrel dedicated to spare gravel so you can always re-break it for emergency arrowheads and replacement tools.
+Mine surface <ItemLink id="minecraft:coal_ore" /> with your <ItemLink id="oalgocraft:primitive_pickaxe" /> and pair the coal with sticks to craft **8 torches**. Ring your shelter perimeter and cave mouths so hostile mobs do not spawn right beside your camp.
 
-### Step 3/5: Stockpile Timber
-Chop 32x <ItemLink id="minecraft:oak_log" /> (rewards 6x <ItemLink id="minecraft:apple" /> + 34 XP). Replant <ItemLink id="minecraft:oak_sapling" /> around camp so fuel and barrel planks remain close at hand.
+> **Important:** **Campfires do NOT burn logs into charcoal!** Always mine exposed coal veins for torches and campfires in Age 1; charcoal smelting unlocks with furnaces once you enter Age 2.
 
-### Step 4/5: Gather Hides
-Collect 8x <ItemLink id="minecraft:leather" /> (rewards 6x <ItemLink id="minecraft:apple" /> + 34 XP). The 6 leather rewarded by **Shape bone markers** counts a long way toward this step — hunt two more cows or loot a village house to finish it quickly. Leather is vital later for books and backpacks.
+<RecipeFor id="minecraft:torch" />
 
-### Step 5/5: Collect Bones
-Stockpile 8x <ItemLink id="minecraft:bone" /> (rewards 4x <ItemLink id="minecraft:cooked_salmon" /> + 37 XP). Spare bones grind into <ItemLink id="minecraft:bone_meal" /> for quick crops, tame wolves for camp defense, and craft your final Primitive handles.
+## Light a Campfire (Mandatory)
 
-<ItemGrid>
-  <ItemIcon id="minecraft:crafting_table" />
-  <ItemIcon id="minecraft:gravel" />
-  <ItemIcon id="minecraft:oak_log" />
-  <ItemIcon id="minecraft:leather" />
-  <ItemIcon id="minecraft:bone" />
-</ItemGrid>
+<Row gap="6" alignItems="center">
+  <ItemImage id="minecraft:campfire" scale="1.5" />
+  <Column>
+    **Requirement:** 1x <ItemLink id="minecraft:campfire" /><br />
+    **Rewards:** 4x <ItemLink id="minecraft:potato" /> + 30 XP
+  </Column>
+</Row>
+
+Craft a campfire using **3 logs**, **3 sticks**, and **1 coal**. It cooks up to **four foods at once** with zero extra fuel, sends up a smoke column visible from afar, and hands you **4 raw potatoes** ready to roast right away!
+
+<RecipeFor id="minecraft:campfire" />
 
 ## Optional Base-Camp Upgrades
 
-These three optional quests pay off heavily right away:
+These three optional quests pay off immediately as your camp expands:
 
-- **Roast camp rations:** Obtain 8x <ItemLink id="minecraft:baked_potato" /> (rewards 16x <ItemLink id="minecraft:bone_meal" /> + 30 XP). **Cook potatoes over a <ItemLink id="minecraft:campfire" />!** Stone furnaces remain sealed until the Stone Age (Age 2), and campfires cook 4 items at once with zero fuel cost.
-- **Build camp barrels:** Craft 2x <ItemLink id="minecraft:barrel" /> (rewards 4x <ItemLink id="minecraft:hay_block" /> + 30 XP). Barrels open even with solid blocks directly above them, making compact early storage easy.
-- **Craft a sleeping bag:** Craft 1x <ItemLink id="comforts:sleeping_bag_white" /> (rewards 12x <ItemLink id="minecraft:string" /> + 45 XP). Sleeping bags let you skip dangerous nights on expeditions **without overwriting your home bed spawn**.
+- **Roast camp potatoes:** Cook **8x <ItemLink id="minecraft:baked_potato" />** (rewards 16x <ItemLink id="minecraft:bone_meal" /> + 30 XP). Place the potatoes granted by **Light a campfire** (plus any from villages or tilled plots) right onto the flames. Wild overworld fruits, bananas, pineapples, and berries are also edible from Day 1.
+- **Build camp barrels:** Craft **2x <ItemLink id="minecraft:barrel" />** (rewards 4x <ItemLink id="minecraft:hay_block" /> + 30 XP). Barrels open even beneath solid ceilings and safely store locked future-Age loot until you unlock it.
+- **Craft a sleeping bag:** Craft **1x <ItemLink id="comforts:sleeping_bag_white" />** (rewards 12x <ItemLink id="minecraft:string" /> + 45 XP) from three white wool in a row. Pass the night anywhere **without overwriting your home bed spawn**.
 
 <Row gap="8">
   <Column><RecipeFor id="minecraft:barrel" /></Column>
   <Column><RecipeFor id="comforts:sleeping_bag_white" /></Column>
 </Row>
 
-**Next:** [5. Exploration & the Ravager Trial](05_exploration_boss.md)
+**Next:** [5. Exploration & the Night Horde](05_exploration_boss.md)

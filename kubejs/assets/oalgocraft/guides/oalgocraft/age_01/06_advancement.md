@@ -10,7 +10,7 @@ item_ids:
 
 # Relic Seal & Entering the Stone Age
 
-Once all 19 preceding mandatory quests in the Primitive Age are green, only the chapter seal remains.
+Once all 20 preceding mandatory quests in the Primitive Age are green, only the chapter seal remains.
 
 ## Complete the Primitive Age
 
@@ -22,7 +22,7 @@ Once all 19 preceding mandatory quests in the Primitive Age are green, only the 
   </Column>
 </Row>
 
-Craft the **Primitive Relic** using **2 <ItemLink id="minecraft:flint" />** and **2 <ItemLink id="minecraft:bone" />** arranged diagonally on your workbench:
+Craft the **Primitive Relic** using **2 <ItemLink id="minecraft:flint" />** and **2 <ItemLink id="minecraft:bone" />** arranged in a checkerboard pattern on your workbench:
 
 <RecipeFor id="oalgocraft:relic_primitive" />
 
@@ -32,12 +32,12 @@ Open the **Complete the Primitive Age** seal in FTB Quests while carrying the re
 
 ## What You Unlock in Age 2 (Stone Age)
 
-Advancing to Age 2 opens a huge wave of building, farming, and quality-of-life mods:
+Advancing to Age 2 opens masonry, prep kitchens, and quality-of-life storage (remember, natural overworld fruits, crops, and biome woods are already open from Day 1!):
 
-- **Hardened stone & furnaces:** Stone gear upgrades your pickaxe to harvest tier **1**, unlocking copper and tin veins next.
-- **Kitchen & cooking:** **Farmer's Delight** (cutting boards, flint knives, beef patties, rich soil), **Aquaculture**, **Cooking for Blockheads**, and **Farming for Blockheads**.
+- **Cobblestone, furnaces & hardened stone:** Smelt cobblestone into stone and smooth stone; Stone gear upgrades your pickaxe to harvest tier **1**, preparing you for copper and tin veins in Age 3.
+- **Kitchen prep & stations:** **Farmer's Delight** stations (cutting board, flint knife, beef patties), **Cooking for Blockheads**, and **Farming for Blockheads**.
 - **Building & organization:** **Quark**, **Supplementaries**, **Ceramics** (clay buckets before iron!), **Rechiseled**, **FramedBlocks**, **Just Hammers**, and **Sophisticated Backpacks**.
-- **Next boss:** The **Evoker** inside Woodland Mansions, Illager Forts, or Wave 5 Raids.
+- **Next combat trial:** **Break the Bone Volley** — defeat 5 skeletons across night plains or caves.
 
 When you claim **Complete the Primitive Age**, the **Enter the Stone Age** quest will hand you the **Stone Age** codex automatically.
 

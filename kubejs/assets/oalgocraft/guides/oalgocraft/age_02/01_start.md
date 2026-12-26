@@ -3,9 +3,10 @@ navigation:
   title: 1. Start & Field Kit
   parent: index.md
   position: 10
-  icon: minecraft:campfire
+  icon: minecraft:furnace
 item_ids:
-  - minecraft:campfire
+  - minecraft:cobblestone
+  - minecraft:furnace
   - minecraft:coal
   - ceramics:empty_clay_bucket
   - sophisticatedbackpacks:backpack
@@ -13,29 +14,41 @@ item_ids:
 
 # Starting Out & Field Kit
 
-The Stone Age moves your base off bare dirt and gives you real cooking stations, permanent lighting, and portable water handling.
+The Stone Age moves your base off bare timber and opens quarrying, furnaces, clay buckets, and your first portable backpack.
 
 ## Enter the Stone Age
 
 Tick the checkmark quest **Enter the Stone Age** after completing **Complete the Primitive Age**. You gain **50 XP** and this Stone Age codex.
 
-## Light Campfires
+## Quarry Cobblestone
 
 <Row gap="6" alignItems="center">
-  <ItemImage id="minecraft:campfire" scale="1.5" />
+  <ItemImage id="minecraft:cobblestone" scale="1.5" />
   <Column>
-    **Requirement:** 2x <ItemLink id="minecraft:campfire" /><br />
+    **Requirement:** 16x <ItemLink id="minecraft:cobblestone" /><br />
     **Rewards:** 16x <ItemLink id="minecraft:coal" /> + 40 XP
   </Column>
 </Row>
 
-Place campfires under your settlement's awning for zero-fuel cooking and beneath future beehives to keep bees calm.
+Mine rock outcrops or shallow hillsides with your <ItemLink id="oalgocraft:primitive_pickaxe" /> to gather **16 cobblestone**. Those **16 free coal** fuel your first furnace run right away!
 
-<RecipeFor id="minecraft:campfire" />
+## Step 1/5: Light a Furnace
+
+<Row gap="6" alignItems="center">
+  <ItemImage id="minecraft:furnace" scale="1.5" />
+  <Column>
+    **Requirement:** 1x <ItemLink id="minecraft:furnace" /><br />
+    **Rewards:** 46 XP
+  </Column>
+</Row>
+
+Arrange **8 <ItemLink id="minecraft:cobblestone" />** (or cobbled deepslate) in a ring on your workbench to craft a furnace. Place a bank of 3–4 furnaces early so stone, glass, clay, and food never queue up behind each other.
+
+<RecipeFor id="minecraft:furnace" />
 
 ## Essential Age 2 Quality-of-Life Picks
 
-Iron buckets and backpacks still have wood/clay alternatives you can grab right now:
+Iron buckets and high-tier packs are still sealed ahead, so grab these early alternatives right now:
 
 <ItemGrid>
   <ItemIcon id="ceramics:unfired_clay_bucket" />
@@ -45,8 +58,8 @@ Iron buckets and backpacks still have wood/clay alternatives you can grab right 
   <ItemIcon id="farmingforblockheads:market" />
 </ItemGrid>
 
-- **Clay buckets (Ceramics):** Smelt an <ItemLink id="ceramics:unfired_clay_bucket" /> into <ItemLink id="ceramics:empty_clay_bucket" /> to haul water and milk safely four Ages before vanilla iron buckets unlock!
-- **First backpack:** Craft a <ItemLink id="sophisticatedbackpacks:backpack" /> (leather + string + chest) to dramatically expand your mining haul.
-- **Season tracking:** **Serene Seasons** affects crop growth — hang a <ItemLink id="sereneseasons:calendar" /> on your farm wall so you never plant out of season.
+- **Clay buckets (Ceramics):** Smelt an <ItemLink id="ceramics:unfired_clay_bucket" /> into <ItemLink id="ceramics:empty_clay_bucket" /> to haul water and milk safely three Ages before vanilla iron buckets unlock!
+- **First backpack:** Craft a <ItemLink id="sophisticatedbackpacks:backpack" /> (leather + string + chest) to carry quarry stone — and safely store sealed future-Age loot — on longer trips.
+- **Season tracking:** **Serene Seasons** affects crop growth — hang a <ItemLink id="sereneseasons:calendar" /> beside your fields so you always plant in season.
 
-**Next:** [2. Hardened Stone & Smooth Stone Research](02_resources.md)
+**Next:** [2. Smelted Stone & Smooth Stone Research](02_resources.md)
