@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 200
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_12",
+            "minecraft:item_model": "oalgocraft:age_book_12"
+          }
         }
       ],
       "shape": "hexagon"
@@ -176,7 +185,7 @@
       ],
       "description_it": [
         "L'Ascia Quantica abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura Quantico e il potenziamento dei depositi."
+        "Forgiarla apre il ramo dell'armatura Quantica e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a12_field_kit"
+        "a12_signature_material"
       ],
       "icon": "oalgocraft:quantum_hoe",
       "tasks": [
@@ -296,7 +305,7 @@
       ],
       "description_it": [
         "Una lama Quantica affilata è indispensabile contro guardiani solari e rovine stellari.",
-        "Abbinala all'armatura Quantico e alle provviste prima del guardiano dell'Età."
+        "Abbinala all'armatura Quantica e alle provviste prima del guardiano dell'Età."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -371,7 +380,7 @@
       ],
       "description_it": [
         "Inizia il set d'armatura Quantico proteggendo la testa contro guardiani solari e rovine stellari.",
-        "Completare tutti e quattro i pezzi Quantico prepara alla prova del capitolo."
+        "Completare tutti e quattro i pezzi Quantici prepara alla prova del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Cosmica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a il cristallo quantico ripaga subito tra impianti quantici e mondi alieni."
+        "Automatizzare i flussi legati al cristallo quantico ripaga subito tra impianti quantici e mondi alieni."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -837,7 +846,7 @@
     {
       "key": "a12_step_starlit",
       "title": "Gather starlit diamonds",
-      "title_it": "Raccogli diamanti starlit",
+      "title_it": "Raccogli diamanti stellati",
       "subtitle": "Step 4/5 · Cosmic Age",
       "subtitle_it": "Passo 4/5 · Età Cosmica",
       "description": [
@@ -858,7 +867,7 @@
         {
           "type": "item",
           "title": "Gather starlit diamonds",
-          "title_it": "Raccogli diamanti starlit",
+          "title_it": "Raccogli diamanti stellati",
           "item": "eternal_starlight:starlit_diamond",
           "count": 4
         }
@@ -1133,11 +1142,11 @@
       "subtitle_it": "Dimensione · Età Cosmica",
       "description": [
         "Chart a safe landing or portal route to Eternal Starlight.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso Eternal Starlight.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1233,11 +1242,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Quantum materials and alien planets push past familiar physics.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
