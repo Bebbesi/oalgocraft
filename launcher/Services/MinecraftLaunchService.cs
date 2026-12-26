@@ -39,7 +39,7 @@ public sealed class MinecraftLaunchService
     };
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
-    // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=55 keeps Remark-shrunk occupancy (45%) strictly below IHOP=50
+    // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=60 keeps Remark-shrunk occupancy (40%) strictly below IHOP=65
     // (+ Adaptive IHOP), eliminating the old MaxHeapFreeRatio=30 vs IHOP=35 Concurrent Mark thrash loop while
     // 16 MB regions, StringDeduplication, -Xms2G and 60s periodic GC still return idle heap back to Windows.
     private static readonly string[] G1Flags =
@@ -214,10 +214,16 @@ public sealed class MinecraftLaunchService
             TryDisposeLogWriter();
         };
 
-        if (!process.Start())
+        try
+        {
+            if (!process.Start())
+                throw new InvalidOperationException("Java could not start the Minecraft process.");
+        }
+        catch
         {
             logWriter.Dispose();
-            throw new InvalidOperationException("Java could not start the Minecraft process.");
+            process.Dispose();
+            throw;
         }
 
         lock (_activeProcessLock)
@@ -319,7 +325,7 @@ public sealed class MinecraftLaunchService
         const int xmsCap = 2;
         var xmsGb = Math.Min(xmsCap, Math.Max(1, LauncherSettings.MemoryGb));
         startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
-        startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher, 8 GB by default
+        startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher (host-RAM-aware default)
         foreach (var flag in GcFlags(collector))
             startInfo.ArgumentList.Add(flag);
         // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on

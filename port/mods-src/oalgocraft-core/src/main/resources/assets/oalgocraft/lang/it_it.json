@@ -1,0 +1,5 @@
+{
+  "message.oalgocraft.sealed_item": "Sigillato finché la tua Era non lo sblocca — puoi conservarlo per dopo, ma non puoi ancora crearlo, equipaggiarlo o usarlo.",
+  "tooltip.oalgocraft.requires_age": "Richiede: %s",
+  "tooltip.oalgocraft.sealed_storage_hint": "Puoi conservarlo per dopo; non puoi ancora crearlo, equipaggiarlo o usarlo."
+}

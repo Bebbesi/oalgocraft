@@ -103,7 +103,8 @@
   "quest.60AF3D252EC63541.subtitle": "Optional Supplies · Primitive Age",
   "quest.60AF3D252EC63541.quest_desc": [
     "Stock proper Primitive Age rations to sustain long outings through primitive timber and flint camps.",
-    "Balanced meals grant stronger Nourished buffs when facing forest predators and nocturnal raiders."
+    "Balanced meals grant stronger Nourished buffs when facing forest predators and nocturnal raiders.",
+    "Cook potatoes over a campfire while stone furnaces remain sealed until the Stone Age."
   ],
   "task.3DC268BE112BEBB0.title": "Roast camp rations",
   "quest.29742BFA70EAD7EF.title": "Build camp barrels",
@@ -173,7 +174,7 @@
   "quest.0A6B4B78A4849343.subtitle": "Mandatory Age milestone",
   "quest.0A6B4B78A4849343.quest_desc": [
     "Learn to read the land, keep a fire, and shape flint with bone.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.5FBABA14F6267036.title": "Present the Primitive Age relic",
   "chapter.2BC6CD85DCA1F542.title": "Stone Age",
@@ -276,13 +277,13 @@
     "This unlocks the core Stone Age mod progression line."
   ],
   "task.46A5648F30392428.title": "Fire smooth stone",
-  "quest.3CF8846E62308704.title": "Simmer hearty stew",
+  "quest.3CF8846E62308704.title": "Cook beef patties",
   "quest.3CF8846E62308704.subtitle": "Optional Supplies · Stone Age",
   "quest.3CF8846E62308704.quest_desc": [
-    "Stock proper Stone Age rations to sustain long outings through walled stone settlements and early quarries.",
+    "Slice raw beef on a cutting board with a flint knife, then sear the minced beef on a campfire, furnace, or smoker.",
     "Balanced meals grant stronger Nourished buffs when facing cavern ambushes and illager scouts."
   ],
-  "task.0860839C064CF5FC.title": "Simmer hearty stew",
+  "task.0860839C064CF5FC.title": "Cook beef patties",
   "quest.1FF4AEFA2D273966.title": "Expand village chests",
   "quest.1FF4AEFA2D273966.subtitle": "Optional Logistics · Stone Age",
   "quest.1FF4AEFA2D273966.quest_desc": [
@@ -358,7 +359,7 @@
   "quest.7538E49A0E823B7B.subtitle": "Mandatory Age milestone",
   "quest.7538E49A0E823B7B.quest_desc": [
     "Stone walls and dependable tools turn a camp into a settlement.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.2F091B878697A4F1.title": "Present the Stone Age relic",
   "chapter.20DB44CAD3CA0EEC.title": "Copper Age",
@@ -486,7 +487,8 @@
   "quest.4310568418391802.subtitle": "Exploration · Copper Age",
   "quest.4310568418391802.quest_desc": [
     "An altimeter reads your exact depth as you trace copper veins and deep caverns.",
-    "Carry it underground to map shafts, ravines, and coastal monuments safely."
+    "Carry it underground to map shafts, ravines, and coastal monuments safely.",
+    "Craft it with copper ingots and redstone from witches, cleric trades, or chests until iron mining unlocks."
   ],
   "task.209FF08D4B48C1FF.title": "Craft a copper altimeter",
   "quest.5A7708D3B6581C70.title": "Store copper in bulk",
@@ -535,7 +537,7 @@
   "quest.592957F72F957DA5.subtitle": "Mandatory Age milestone",
   "quest.592957F72F957DA5.quest_desc": [
     "Copper unlocks sturdy fittings, prospecting, and early upgrades.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.72DFD64893E234BD.title": "Present the Copper Age relic",
   "chapter.521E967859A55CEB.title": "Bronze Age",
@@ -678,21 +680,23 @@
   "quest.54B12880E25240B7.subtitle": "Step 2/5 · Bronze Age",
   "quest.54B12880E25240B7.quest_desc": [
     "Build a wooden beehive near flowering meadows to domesticate wild bees.",
-    "A campfire tucked beneath the hive keeps bees calm when harvesting combs."
+    "A campfire tucked beneath the hive keeps bees calm when collecting honey bottles.",
+    "Before shears unlock in Age 5, craft the needed honeycombs from Bumblezone honeycomb blocks."
   ],
   "task.46D07A6BA256CD45.title": "Keep bees",
   "quest.10EC4AC4319E118E.title": "Collect honeycombs",
   "quest.10EC4AC4319E118E.subtitle": "Step 3/5 · Bronze Age",
   "quest.10EC4AC4319E118E.quest_desc": [
-    "Shear full beehives for honeycombs to wax copper, build candles, and upgrade hives.",
-    "Honeycomb reserves are essential before entering the Bumblezone."
+    "Iron shears unlock in Age 5: throw an ender pearl at a beehive to enter The Bumblezone, mine honeycomb blocks, and craft each into 4 honeycombs.",
+    "Honeycomb reserves let you craft hives, candles, and Productive Bees expansion upgrades."
   ],
   "task.04CA9E05669E5574.title": "Collect honeycombs",
   "quest.06BB11F225FEBE05.title": "Build an advanced hive",
   "quest.06BB11F225FEBE05.subtitle": "Step 4/5 · Bronze Age",
   "quest.06BB11F225FEBE05.quest_desc": [
     "Upgrade to a Productive Bees advanced hive to house specialty resource bees.",
-    "Add an expansion box on top to raise capacity and install productivity upgrades."
+    "Add an expansion box on top to raise capacity and install productivity upgrades.",
+    "Use a Coconut Crab Claw from beach crabs in the crafting recipe while iron shears remain sealed until Age 5."
   ],
   "task.7A9054EAEE88900C.title": "Build an advanced hive",
   "quest.76D84FEB3B00BC93.title": "Pour beeswax candles",
@@ -713,7 +717,7 @@
   "quest.4270FF2D7EA4EC8B.subtitle": "Mandatory Age milestone",
   "quest.4270FF2D7EA4EC8B.quest_desc": [
     "Bronze joins the first guilds and opens the road to the Bumblezone.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.70746401A47A0091.title": "Present the Bronze Age relic",
   "chapter.5F5069394C608840.title": "Iron Age",
@@ -809,13 +813,13 @@
     "Together with your Wrought Iron sword, this unlocks the Iron Age boss encounter."
   ],
   "task.066E9340B39D2475.title": "Craft the Wrought Iron boots",
-  "quest.73C4C16FC7239FF0.title": "Refine wrought iron stock",
+  "quest.73C4C16FC7239FF0.title": "Refine iron stock",
   "quest.73C4C16FC7239FF0.subtitle": "Research · Iron Age",
   "quest.73C4C16FC7239FF0.quest_desc": [
     "Steady iron reserves support deep mining, armor, and Aether expeditions.",
     "This unlocks the core Iron Age mod progression line."
   ],
-  "task.79B4D53AD103C19A.title": "Refine wrought iron stock",
+  "task.79B4D53AD103C19A.title": "Refine iron stock",
   "quest.469DC1BC65DE8426.title": "Cook hunter's stew",
   "quest.469DC1BC65DE8426.subtitle": "Optional Supplies · Iron Age",
   "quest.469DC1BC65DE8426.quest_desc": [
@@ -898,21 +902,21 @@
   "quest.2E470AF96CEF52F6.subtitle": "Dimension · Iron Age",
   "quest.2E470AF96CEF52F6.quest_desc": [
     "Chart a safe landing or portal route to the Adventure Realm.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.3C7DF08454750275.title": "Travel to the Adventure Realm",
   "quest.42C57DE09D0DAE07.title": "Chart the Twilight Forest",
   "quest.42C57DE09D0DAE07.subtitle": "Dimension · Iron Age",
   "quest.42C57DE09D0DAE07.quest_desc": [
     "Chart a safe landing or portal route to the Twilight Forest.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.5BFB34459C8B1644.title": "Travel to the Twilight Forest",
   "quest.4F8FEE1289605C09.title": "Complete the Iron Age",
   "quest.4F8FEE1289605C09.subtitle": "Mandatory Age milestone",
   "quest.4F8FEE1289605C09.quest_desc": [
     "Wrought iron supports deep mines, anvils, and the floating Aether.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.69B0EB06CC099BB5.title": "Present the Iron Age relic",
   "chapter.2B174061B320BCF1.title": "Medieval Age",
@@ -935,7 +939,8 @@
   "quest.4AF8F5192A55636D.subtitle": "Key Material · Medieval Age",
   "quest.4AF8F5192A55636D.quest_desc": [
     "Medieval steel is the defining material of the Medieval Age.",
-    "Stockpile medieval steel to outfit your workshops across fortified keeps and Nether fortresses."
+    "Stockpile medieval steel to outfit your workshops across fortified keeps and Nether fortresses.",
+    "Blast iron ingots or combine 2 iron with 2 coal to produce steel unified into Mekanism Steel Ingots."
   ],
   "task.26E1D591C966C0A6.title": "Gather 4x medieval steel",
   "quest.751C523B7C1A5C49.title": "Medieval Steel Pickaxe",
@@ -1026,7 +1031,8 @@
   "quest.3754136B82928CAF.subtitle": "Optional Logistics · Medieval Age",
   "quest.3754136B82928CAF.quest_desc": [
     "Upgrade your workshop logistics with Medieval Age storage solutions.",
-    "Clean sorting keeps resources flowing smoothly across fortified keeps and Nether fortresses."
+    "Clean sorting keeps resources flowing smoothly across fortified keeps and Nether fortresses.",
+    "Crafting a waystone requires amethyst (Age 7), so claim a generated waystone from a village in Age 6."
   ],
   "task.697D24CD7C19FECD.title": "Place a waystone",
   "quest.42E8282D049A8D37.title": "Build redstone comparators",
@@ -1089,14 +1095,14 @@
   "quest.4EE8499B9386DF08.subtitle": "Dimension · Medieval Age",
   "quest.4EE8499B9386DF08.quest_desc": [
     "Chart a safe landing or portal route to the Undergarden.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.30EF2D638785B570.title": "Travel to the Undergarden",
   "quest.03CFDBEAED01536E.title": "Complete the Medieval Age",
   "quest.03CFDBEAED01536E.subtitle": "Mandatory Age milestone",
   "quest.03CFDBEAED01536E.quest_desc": [
     "Steel arms the medieval realm and opens routes through the Nether.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.06A339EDA3BF6D15.title": "Present the Medieval Age relic",
   "chapter.6B684D1AD9954ACB.title": "Renaissance Age",
@@ -1273,21 +1279,21 @@
   "quest.59E3FB486FBABDB9.subtitle": "Dimension · Renaissance Age",
   "quest.59E3FB486FBABDB9.quest_desc": [
     "Chart a safe landing or portal route to the Crimson Drill.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.28538E88CD52A717.title": "Travel to the Crimson Drill",
   "quest.1833EC8802CE9E89.title": "Chart the Pocket Dimension",
   "quest.1833EC8802CE9E89.subtitle": "Dimension · Renaissance Age",
   "quest.1833EC8802CE9E89.quest_desc": [
     "Chart a safe landing or portal route to the Pocket Dimension.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.1423D3C0AF2C6FCE.title": "Travel to the Pocket Dimension",
   "quest.3F80B0AD0B3D2990.title": "Complete the Renaissance Age",
   "quest.3F80B0AD0B3D2990.subtitle": "Mandatory Age milestone",
   "quest.3F80B0AD0B3D2990.quest_desc": [
     "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.683EFE4338C0046E.title": "Present the Renaissance Age relic",
   "chapter.6B36B8467E452756.title": "Industrial Age",
@@ -1471,7 +1477,7 @@
   "quest.431E9D15220F6974.subtitle": "Mandatory Age milestone",
   "quest.431E9D15220F6974.quest_desc": [
     "Industrial steel drives moving shafts, rails, and repeatable factories.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.4A72FD043167ACD9.title": "Present the Industrial Age relic",
   "chapter.1AA837B821591FBB.title": "Electrical Age",
@@ -1656,7 +1662,7 @@
   "quest.1A605C0C5308B4EF.subtitle": "Mandatory Age milestone",
   "quest.1A605C0C5308B4EF.quest_desc": [
     "Voltaic alloy carries electricity into storage grids and power nodes.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.048692DA538870B3.title": "Present the Electrical Age relic",
   "chapter.15089907B3AC841F.title": "Atomic Age",
@@ -1801,13 +1807,13 @@
     "Dedicate one infuser per infusion type to avoid constant chemical flushing."
   ],
   "task.6785ABFA864003F0.title": "Build a metallurgic infuser",
-  "quest.00F761A37211A7DC.title": "Make a steel casing",
+  "quest.00F761A37211A7DC.title": "Make 2 steel casings",
   "quest.00F761A37211A7DC.subtitle": "Step 3/5 · Atomic Age",
   "quest.00F761A37211A7DC.quest_desc": [
     "Steel Casings form the reinforced chassis of almost every Mekanism machine.",
     "Automate osmium, glass, and steel production so casings are always on hand."
   ],
-  "task.30A3D353CA3502BA.title": "Make a steel casing",
+  "task.30A3D353CA3502BA.title": "Make 2 steel casings",
   "quest.0C49C77B372B0F34.title": "Enrich your ores",
   "quest.0C49C77B372B0F34.subtitle": "Step 4/5 · Atomic Age",
   "quest.0C49C77B372B0F34.quest_desc": [
@@ -1840,7 +1846,7 @@
   "quest.5A0E6BE7C8AC59FC.subtitle": "Mandatory Age milestone",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
     "Irradiated alloy and containment systems power atomic engineering.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.19AD790E8D91E8DE.title": "Present the Atomic Age relic",
   "chapter.3E9C474D0B686976.title": "Futuristic Age",
@@ -2038,21 +2044,21 @@
   "quest.209AD7A9B0521D0E.subtitle": "Dimension · Futuristic Age",
   "quest.209AD7A9B0521D0E.quest_desc": [
     "Chart a safe landing or portal route to AE2 Spatial Storage.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.7A84EA137B8BBC5F.title": "Travel to AE2 Spatial Storage",
   "quest.1703B79FCF792E0D.title": "Chart Compact World",
   "quest.1703B79FCF792E0D.subtitle": "Dimension · Futuristic Age",
   "quest.1703B79FCF792E0D.quest_desc": [
     "Chart a safe landing or portal route to Compact World.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.354DBDFCE3036098.title": "Travel to Compact World",
   "quest.44DF1D968E39C9BF.title": "Chart the Otherside",
   "quest.44DF1D968E39C9BF.subtitle": "Dimension · Futuristic Age",
   "quest.44DF1D968E39C9BF.quest_desc": [
     "Chart a safe landing or portal route to the Otherside.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing.",
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing.",
     "Open the ancient city portal frame with a Heart of the Deep dropped by the Warden."
   ],
   "task.7C9883674B5E1C54.title": "Travel to the Otherside",
@@ -2060,14 +2066,14 @@
   "quest.002EF5255F637F44.subtitle": "Dimension · Futuristic Age",
   "quest.002EF5255F637F44.quest_desc": [
     "Chart a safe landing or portal route to the Wireless Practice Room.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.0E29B6011473BC3D.title": "Travel to the Wireless Practice Room",
   "quest.2652B47108916206.title": "Complete the Futuristic Age",
   "quest.2652B47108916206.subtitle": "Mandatory Age milestone",
   "quest.2652B47108916206.quest_desc": [
     "Titanium, ME networks, and rockets launch the Futuristic Age.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.5E24FC239115B898.title": "Present the Futuristic Age relic",
   "chapter.6ECA0ACDE091B6FE.title": "Cosmic Age",
@@ -2273,7 +2279,7 @@
   "quest.2B1ABCBF6F176C51.subtitle": "Dimension · Cosmic Age",
   "quest.2B1ABCBF6F176C51.quest_desc": [
     "Chart a safe landing or portal route to Eternal Starlight.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.2116C5D5CA5A6CAB.title": "Travel to Eternal Starlight",
   "quest.02256AF1DF9E3ACC.title": "Map the orbital routes",
@@ -2290,7 +2296,7 @@
   "quest.75468DEAD31CB89B.subtitle": "Mandatory Age milestone",
   "quest.75468DEAD31CB89B.quest_desc": [
     "Quantum materials and alien planets push past familiar physics.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.1FA7A79B418BC716.title": "Present the Cosmic Age relic",
   "chapter.443CCA4E7A06568D.title": "Divine Age",
@@ -2313,7 +2319,8 @@
   "quest.190388D42C06109C.subtitle": "Key Material · Divine Age",
   "quest.190388D42C06109C.quest_desc": [
     "Celestial gold is the defining material of the Divine Age.",
-    "Stockpile celestial gold to outfit your workshops across sacred groves and spirit altars."
+    "Stockpile celestial gold to outfit your workshops across sacred groves and spirit altars.",
+    "Each ingot is crafted from 8 gold ingots and 1 Nether Star (from the Wither, Age 6)."
   ],
   "task.5A880B2141A987F7.title": "Gather 4x celestial gold",
   "quest.77BD746A2D58C944.title": "Celestial Gold Pickaxe",
@@ -2468,21 +2475,21 @@
   "quest.207B938EBCACCACA.subtitle": "Dimension · Divine Age",
   "quest.207B938EBCACCACA.quest_desc": [
     "Chart a safe landing or portal route to Limbo.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.106EB980E473581A.title": "Travel to Limbo",
   "quest.689C79C6B726B689.title": "Chart the Pit",
   "quest.689C79C6B726B689.subtitle": "Dimension · Divine Age",
   "quest.689C79C6B726B689.quest_desc": [
     "Chart a safe landing or portal route to the Pit.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.241565D7EE088257.title": "Travel to the Pit",
   "quest.64AAA3EAEFB59898.title": "Complete the Divine Age",
   "quest.64AAA3EAEFB59898.subtitle": "Mandatory Age milestone",
   "quest.64AAA3EAEFB59898.quest_desc": [
     "Celestial gold binds divine relics, sacred aura, and spirit craft.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.70741F0C90FC8593.title": "Present the Divine Age relic",
   "chapter.543541EFB79BC74E.title": "Dimensional Age",
@@ -2660,21 +2667,21 @@
   "quest.446090E4F9E98223.subtitle": "Dimension · Dimensional Age",
   "quest.446090E4F9E98223.quest_desc": [
     "Chart a safe landing or portal route to the Crawling.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.5559A5A27801FC05.title": "Travel to the Crawling",
   "quest.5ED3A107C405591E.title": "Chart the Webrooms",
   "quest.5ED3A107C405591E.subtitle": "Dimension · Dimensional Age",
   "quest.5ED3A107C405591E.quest_desc": [
     "Chart a safe landing or portal route to the Webrooms.",
-    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+    "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
   ],
   "task.05AF871DCCFACC15.title": "Travel to the Webrooms",
   "quest.3028B26511698791.title": "Complete the Dimensional Age",
   "quest.3028B26511698791.subtitle": "Mandatory Age milestone",
   "quest.3028B26511698791.quest_desc": [
     "Dimensional alloy stabilizes rifts and powers draconic fusion.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.277254576A410812.title": "Present the Dimensional Age relic",
   "chapter.75F1D16F7657216C.title": "Age of Oblivion",
@@ -2780,22 +2787,22 @@
   "quest.22980B8E9FF55F40.title": "Bind a void core",
   "quest.22980B8E9FF55F40.subtitle": "Optional Supplies · Age of Oblivion",
   "quest.22980B8E9FF55F40.quest_desc": [
-    "Stock proper Age of Oblivion rations to sustain long outings through cataclysmic arenas and shadowed keeps.",
-    "Balanced meals grant stronger Nourished buffs when facing ancient titans and oblivion lords."
+    "Hunt an Ender Golem inside Cataclysm's Ruined Citadel (in the End) to claim a Void Core.",
+    "Void Cores are key components for crafting Cataclysm's void-forged weaponry."
   ],
   "task.3A8954AAA810136F.title": "Bind a void core",
   "quest.0F0F001C1D21A63B.title": "Raise a night beacon",
   "quest.0F0F001C1D21A63B.subtitle": "Optional Logistics · Age of Oblivion",
   "quest.0F0F001C1D21A63B.quest_desc": [
-    "Upgrade your workshop logistics with Age of Oblivion storage solutions.",
-    "Clean sorting keeps resources flowing smoothly across cataclysmic arenas and shadowed keeps."
+    "Defeat Goety's Apostle boss to earn a Night Beacon, a secret occult artifact.",
+    "Place it atop a Nether Portal frame to summon perpetual night when desired."
   ],
   "task.4B42320856BC0A1B.title": "Raise a night beacon",
   "quest.03CBB7A6FD830615.title": "Track ancient constructs",
   "quest.03CBB7A6FD830615.subtitle": "Optional Automation · Age of Oblivion",
   "quest.03CBB7A6FD830615.quest_desc": [
-    "Set up repeatable Age of Oblivion production to cut manual grinding.",
-    "Automating abyssal alloy workflows pays off across cataclysmic arenas and shadowed keeps."
+    "Craft a Mech Eye from redstone blocks, iron ingots, and an Eye of Ender.",
+    "Follow it to locate the Harbinger's Ancient Factory and farm Witherite."
   ],
   "task.004FA9A819467D37.title": "Track ancient constructs",
   "quest.52B6EC610778A906.title": "Enter Oblivion",
@@ -2819,13 +2826,13 @@
     "Its raw power bridges Cataclysm boss encounters and Abyssal metallurgy."
   ],
   "task.648CB313BE971B5D.title": "Forge witherite",
-  "quest.6B1676D8326AB202.title": "Forge ignitium",
+  "quest.6B1676D8326AB202.title": "Claim ignitium",
   "quest.6B1676D8326AB202.subtitle": "Step 3/5 · Age of Oblivion",
   "quest.6B1676D8326AB202.quest_desc": [
-    "Defeat Ignis or temper blazing ashes to forge heat-proof Ignitium ingots.",
+    "Defeat Ignis in the Burning Arena to claim 3 heat-proof Ignitium ingots.",
     "Ignitium armor and blades withstand the fiercest assaults of the Oblivion Age."
   ],
-  "task.3CF1CB13FFFEC19B.title": "Forge ignitium",
+  "task.3CF1CB13FFFEC19B.title": "Claim ignitium",
   "quest.361DDDC055E7C940.title": "Attune to Oblivion",
   "quest.361DDDC055E7C940.subtitle": "Step 4/5 · Age of Oblivion",
   "quest.361DDDC055E7C940.quest_desc": [
@@ -2836,7 +2843,7 @@
   "quest.2A4D45112BC9963A.title": "Weave dark fabric",
   "quest.2A4D45112BC9963A.subtitle": "Step 5/5 · Age of Oblivion",
   "quest.2A4D45112BC9963A.quest_desc": [
-    "Weave Goety Dark Fabric using ectoplasm and occult reagents for cursed robes.",
+    "Weave Goety Dark Fabric from string, lapis lazuli, and amethyst for cursed robes.",
     "Dark robes amplify soul-energy spells and protect against necrotic bosses."
   ],
   "task.2F4B163ECDB95C33.title": "Weave dark fabric",
@@ -2852,7 +2859,7 @@
   "quest.4CA6B54F0C98100E.subtitle": "Mandatory Age milestone",
   "quest.4CA6B54F0C98100E.quest_desc": [
     "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
-    "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+    "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
   ],
   "task.3F40E5D3893A9907.title": "Present the Age of Oblivion relic",
   "chapter.418F538806AC1757.title": "Age of Singularity",
@@ -2951,7 +2958,7 @@
   "quest.13D4E43F6B11B2C7.title": "Compress crafting tables",
   "quest.13D4E43F6B11B2C7.subtitle": "Research · Age of Singularity",
   "quest.13D4E43F6B11B2C7.quest_desc": [
-    "Compressing crafting tables twice is the direct prerequisite for Avaritia's 9x9 Extreme Crafting Table.",
+    "Compressing crafting tables twice prepares the core of Avaritia's Extreme Crafting Table (crafted on an End Crafting Table).",
     "This unlocks the core Age of Singularity mod progression line."
   ],
   "task.6951C6C12BF75F76.title": "Compress crafting tables",
@@ -2965,8 +2972,8 @@
   "quest.6CD2C6081AC8B229.title": "Hold an endest pearl",
   "quest.6CD2C6081AC8B229.subtitle": "Optional Logistics · Age of Singularity",
   "quest.6CD2C6081AC8B229.quest_desc": [
-    "Upgrade your workshop logistics with Age of Singularity storage solutions.",
-    "Clean sorting keeps resources flowing smoothly across singularity tables and infinity arrays."
+    "Craft an Endest Pearl from end stone, ender pearls, neutronium, and a Nether Star.",
+    "It is a key ingredient for the Infinity Catalyst and collapses nearby targets when thrown."
   ],
   "task.4CD81875737C97DC.title": "Hold an endest pearl",
   "quest.0434913D237A7AD7.title": "Craft a neutron gear",
@@ -2986,7 +2993,7 @@
   "quest.57C581CA0D4A60A1.title": "Build an extreme crafting table",
   "quest.57C581CA0D4A60A1.subtitle": "Step 1/5 · Age of Singularity",
   "quest.57C581CA0D4A60A1.quest_desc": [
-    "Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities.",
+    "Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities (Crystal Matrix Ingots can be crafted on a normal 3x3 table first).",
     "Set up an ME terminal right beside it to feed massive ingredient grids smoothly."
   ],
   "task.5B10F5CBA718F9A3.title": "Build an extreme crafting table",
@@ -3029,7 +3036,7 @@
   "quest.0F482D3E7A1C8B27.subtitle": "Mandatory Age milestone",
   "quest.0F482D3E7A1C8B27.quest_desc": [
     "Singularity matter converges every Age relic into infinity crafting.",
-    "Gather all 16 relics at the final seal to claim the Singularity Catalyst and 2 class points."
+    "Gather all 16 relics (kept, not consumed) at the final seal to claim the Singularity Catalyst and 2 class points."
   ],
   "task.3AC59436CE644A18.title": "Present the Age of Singularity relic",
   "task.2A0512EA46B10F73.title": "Bring the Primitive Age relic",
@@ -3193,12 +3200,12 @@
     "Make Cut Shellstone (crafting).",
     "From: Shellstone Slab"
   ],
-  "task.127BD355E3D79B00.title": "Craft: Golden Saw",
-  "quest.44CA796B4A2DBE29.title": "Craft: Golden Saw",
-  "quest.44CA796B4A2DBE29.subtitle": "Survival and Hearth · Primitive Age",
-  "quest.44CA796B4A2DBE29.quest_desc": [
-    "Make Golden Saw (crafting).",
-    "From: Stick, Gold Ingot"
+  "task.056BBC9A6896EDD8.title": "Craft: Plant String",
+  "quest.43056B7D0A86DBBC.title": "Craft: Plant String",
+  "quest.43056B7D0A86DBBC.subtitle": "Survival and Hearth · Primitive Age",
+  "quest.43056B7D0A86DBBC.quest_desc": [
+    "Make Plant String (crafting).",
+    "From: Grass Fiber"
   ],
   "task.2DF25FB1ABF63148.title": "Craft: Primitive Flint and Bone Axe",
   "quest.278DDE58152DFD85.title": "Craft: Primitive Flint and Bone Axe",
@@ -3207,12 +3214,12 @@
     "Make Primitive Flint and Bone Axe (crafting).",
     "From: Flint, Bone"
   ],
-  "task.2DAA4F12790BCA5B.title": "Craft: Block of Cast Iron (Primity)",
-  "quest.1468464A4D636995.title": "Craft: Block of Cast Iron (Primity)",
-  "quest.1468464A4D636995.subtitle": "Survival and Hearth · Primitive Age",
-  "quest.1468464A4D636995.quest_desc": [
-    "Make Block of Cast Iron (crafting).",
-    "From: Cast Iron Ingot"
+  "task.00CEB6B8B50CD2B3.title": "Craft: Flint Axe (Primity)",
+  "quest.4AFE1BF19FF22422.title": "Craft: Flint Axe (Primity)",
+  "quest.4AFE1BF19FF22422.subtitle": "Survival and Hearth · Primitive Age",
+  "quest.4AFE1BF19FF22422.quest_desc": [
+    "Make Flint Axe (crafting).",
+    "From: Flint Axe Head, Stick"
   ],
   "task.774070FA490A105A.title": "Craft: Flint Knife (Simple Flint Tools)",
   "quest.5CA0572AC696DF57.title": "Craft: Flint Knife (Simple Flint Tools)",
@@ -3304,13 +3311,6 @@
   "quest.6D3B99FD3D07DB68.quest_desc": [
     "Make Tortilla Chip (cutting).",
     "From: Tortilla"
-  ],
-  "task.04B8ABC5F313B727.title": "Craft: Pumpkin Milkshake",
-  "quest.122C47B3B6698366.title": "Craft: Pumpkin Milkshake",
-  "quest.122C47B3B6698366.subtitle": "Survival and Hearth · Stone Age",
-  "quest.122C47B3B6698366.quest_desc": [
-    "Obtain Pumpkin Milkshake for your Age 2 workshop.",
-    "Explore the world or check the recipe viewer for available routes."
   ],
   "task.35BC6F49B6E433CE.title": "Craft: Tall Oak Stable Horse Door",
   "quest.1612980F46A2969B.title": "Craft: Tall Oak Stable Horse Door",
@@ -3417,6 +3417,13 @@
     "Make Reinforced Core (crafting).",
     "From: Block of Redstone, Block of Gold, Impact Core"
   ],
+  "task.34CC31CC3D2EA56A.title": "Craft: Glass Bridge",
+  "quest.5748D901825A74B4.title": "Craft: Glass Bridge",
+  "quest.5748D901825A74B4.subtitle": "Survival and Hearth · Stone Age",
+  "quest.5748D901825A74B4.quest_desc": [
+    "Make Glass Bridge (crafting).",
+    "From: Glass Pane, Glass"
+  ],
   "chapter.2AE8B2C3B0993E8C.title": "Nature and Craft",
   "chapter.2AE8B2C3B0993E8C.subtitle": "Key crafting highlights from Ages 3–4",
   "quest.51AF48E24A5190C1.title": "Copper Age",
@@ -3447,12 +3454,12 @@
     "Make Mud Brick Hopper Botany Pot (crafting).",
     "From: Hopper, Mud Brick Botany Pot"
   ],
-  "task.06A55E7FBB6C8354.title": "Craft: Mega Brick Hopper Botany Pot",
-  "quest.7CD5DE9FCF7BF26E.title": "Craft: Mega Brick Hopper Botany Pot",
-  "quest.7CD5DE9FCF7BF26E.subtitle": "Nature and Craft · Copper Age",
-  "quest.7CD5DE9FCF7BF26E.quest_desc": [
-    "Make Mega Brick Hopper Botany Pot (crafting).",
-    "From: Hopper, Mega Brick Botany Pot"
+  "task.4E61295341DFB455.title": "Craft: Chiseled Tin",
+  "quest.3C97019BA401AFBE.title": "Craft: Chiseled Tin",
+  "quest.3C97019BA401AFBE.subtitle": "Nature and Craft · Copper Age",
+  "quest.3C97019BA401AFBE.quest_desc": [
+    "Make Chiseled Tin (stonecutting).",
+    "From: Block of Tin"
   ],
   "task.6E0D1A755098DA29.title": "Craft: Tin Tiles",
   "quest.4363EFDC4A107295.title": "Craft: Tin Tiles",
@@ -3460,6 +3467,13 @@
   "quest.4363EFDC4A107295.quest_desc": [
     "Make Tin Tiles (stonecutting).",
     "From: Cut Tin"
+  ],
+  "task.4493D2DFFBF16D26.title": "Craft: Red Mushroom TV",
+  "quest.66B2A1D75BC8112C.title": "Craft: Red Mushroom TV",
+  "quest.66B2A1D75BC8112C.subtitle": "Nature and Craft · Copper Age",
+  "quest.66B2A1D75BC8112C.quest_desc": [
+    "Make Red Mushroom TV (crafting).",
+    "From: Lightning Rod, Red Mushroom Cap, Tinted Glass, Redstone Dust"
   ],
   "task.042778BB91B92618.title": "Craft: Copper Watering Can",
   "quest.61750CFFD5FA074E.title": "Craft: Copper Watering Can",
@@ -3475,18 +3489,18 @@
     "Make Copper Stick (crafting).",
     "From: Copper Ingot, Stick"
   ],
-  "task.1B86B83884CAFAFE.title": "Craft: Fluid Gauge",
-  "quest.2E2BF762F6777B29.title": "Craft: Fluid Gauge",
-  "quest.2E2BF762F6777B29.subtitle": "Nature and Craft · Copper Age",
-  "quest.2E2BF762F6777B29.quest_desc": [
-    "Make Fluid Gauge (crafting).",
-    "From: Copper Ingot, Compass"
-  ],
   "task.3B707A347F2C8DBB.title": "Craft: Short Driftwood Door",
   "quest.031454376DCFA97C.title": "Craft: Short Driftwood Door",
   "quest.031454376DCFA97C.subtitle": "Nature and Craft · Copper Age",
   "quest.031454376DCFA97C.quest_desc": [
     "Make Short Driftwood Door (stonecutting).",
+    "From: Driftwood Door"
+  ],
+  "task.6D124591BB9F9D23.title": "Craft: Tall Driftwood Door",
+  "quest.469D212A3E2C3D74.title": "Craft: Tall Driftwood Door",
+  "quest.469D212A3E2C3D74.subtitle": "Nature and Craft · Copper Age",
+  "quest.469D212A3E2C3D74.quest_desc": [
+    "Make Tall Driftwood Door (crafting).",
     "From: Driftwood Door"
   ],
   "task.5FF4441F15F94B2C.title": "Craft: Copper Silo",
@@ -3537,13 +3551,6 @@
   "quest.5BCE0B9C44E77069.quest_desc": [
     "Make Whistle (crafting).",
     "From: Copper Ingot, String"
-  ],
-  "task.28FFC9EEE2D4CF12.title": "Craft: Nature's Compass",
-  "quest.733A17BF32279487.title": "Craft: Nature's Compass",
-  "quest.733A17BF32279487.subtitle": "Nature and Craft · Copper Age",
-  "quest.733A17BF32279487.quest_desc": [
-    "Make Nature's Compass (crafting).",
-    "From: Oak Sapling, Dark Oak Log, Compass"
   ],
   "task.3FAAD888A59C27CB.title": "Craft: Copper Saw",
   "quest.0B84A073466E994B.title": "Craft: Copper Saw",
@@ -3727,6 +3734,13 @@
     "Make Bronze Dagger (crafting).",
     "From: Bronze Ingot, Stick"
   ],
+  "task.72B5FCD4BD20A4C3.title": "Craft: Bronze Halberd",
+  "quest.1CF5BF65A71AB69F.title": "Craft: Bronze Halberd",
+  "quest.1CF5BF65A71AB69F.subtitle": "Nature and Craft · Bronze Age",
+  "quest.1CF5BF65A71AB69F.quest_desc": [
+    "Make Bronze Halberd (crafting).",
+    "From: Bronze Ingot, Stick"
+  ],
   "task.15A55007DC24C83F.title": "Craft: Advanced Driftwood Beehive",
   "quest.7AD442DD6CCA56BE.title": "Craft: Advanced Driftwood Beehive",
   "quest.7AD442DD6CCA56BE.subtitle": "Nature and Craft · Bronze Age",
@@ -3741,6 +3755,13 @@
     "Make Advanced River Beehive (crafting).",
     "From: River Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
   ],
+  "task.102738380833AAE1.title": "Craft: Centrifuge (Productive Bees)",
+  "quest.552C290633E70B14.title": "Craft: Centrifuge (Productive Bees)",
+  "quest.552C290633E70B14.subtitle": "Nature and Craft · Bronze Age",
+  "quest.552C290633E70B14.quest_desc": [
+    "Make Centrifuge (crafting).",
+    "From: Grindstone, Cauldron"
+  ],
   "task.1331228826B0C43E.title": "Craft: Duskbound Lantern",
   "quest.5895701E87BC21CA.title": "Craft: Duskbound Lantern",
   "quest.5895701E87BC21CA.subtitle": "Nature and Craft · Bronze Age",
@@ -3754,20 +3775,6 @@
   "quest.2FD5AC6F47D37483.quest_desc": [
     "Make Gravisand (crafting).",
     "From: Sand, Ender Pearl"
-  ],
-  "task.0E4CD6161A08E25E.title": "Craft: Feeding Upgrade",
-  "quest.08B1C1F1FD17EFBE.title": "Craft: Feeding Upgrade",
-  "quest.08B1C1F1FD17EFBE.subtitle": "Nature and Craft · Bronze Age",
-  "quest.08B1C1F1FD17EFBE.quest_desc": [
-    "Make Feeding Upgrade (crafting).",
-    "From: Golden Carrot, Golden Apple, Upgrade Base, Glistering Melon Slice, Ender Pearl"
-  ],
-  "task.6CD3F6A593EB0839.title": "Craft: Void Upgrade (Sophisticated Backpacks)",
-  "quest.1EA5555A4EA40BEA.title": "Craft: Void Upgrade (Sophisticated Backpacks)",
-  "quest.1EA5555A4EA40BEA.subtitle": "Nature and Craft · Bronze Age",
-  "quest.1EA5555A4EA40BEA.quest_desc": [
-    "Make Void Upgrade (crafting).",
-    "From: Ender Pearl, Obsidian, Upgrade Base, Redstone Dust"
   ],
   "task.45E2768EC7C709C3.title": "Craft: Flower Headwear",
   "quest.0279FCFBD001F9C4.title": "Craft: Flower Headwear",
@@ -4140,14 +4147,14 @@
   "quest.7D73AE58B0D4A26F.subtitle": "Iron, Aether and Nether · Medieval Age",
   "quest.7D73AE58B0D4A26F.quest_desc": [
     "Make Dormant Shard (crafting).",
-    "From: Warp Dust, Flint"
+    "From: Amethyst Shard, Flint (note: Amethyst is Age 7)."
   ],
   "task.344353FB63456062.title": "Craft: Warp Plate",
   "quest.4FEBA326D6A7BEAB.title": "Craft: Warp Plate",
   "quest.4FEBA326D6A7BEAB.subtitle": "Iron, Aether and Nether · Medieval Age",
   "quest.4FEBA326D6A7BEAB.quest_desc": [
     "Make Warp Plate (crafting).",
-    "From: Stone Bricks, Warp Dust, Dormant Shard"
+    "From: Stone Bricks, Amethyst Shard, Flint (note: Amethyst is Age 7)."
   ],
   "chapter.08E233E042F37AFD.title": "Arcane and Alchemy",
   "chapter.08E233E042F37AFD.subtitle": "Signature magic gear from Age 7",
@@ -4213,20 +4220,6 @@
   "quest.1FEACC45BC3E20D2.quest_desc": [
     "Make Enchanter's Wand (enchanting apparatus).",
     "From: Blazing Archwood Log, Source Gem, Gold Ingot, Air Essence, Manipulation Essence"
-  ],
-  "task.1ECF78DCB39CF772.title": "Craft: ME Source Converter (Ars Énergistique)",
-  "quest.778BE3A475BBD6C8.title": "Craft: ME Source Converter (Ars Énergistique)",
-  "quest.778BE3A475BBD6C8.subtitle": "Arcane and Alchemy · Renaissance Age",
-  "quest.778BE3A475BBD6C8.quest_desc": [
-    "Make ME Source Converter (crafting).",
-    "From: ME Source Converter"
-  ],
-  "task.491FF3DE6E144BDF.title": "Craft: ME Source Converter (Ars Énergistique)",
-  "quest.493E4A9B94D76885.title": "Craft: ME Source Converter (Ars Énergistique)",
-  "quest.493E4A9B94D76885.subtitle": "Arcane and Alchemy · Renaissance Age",
-  "quest.493E4A9B94D76885.quest_desc": [
-    "Make ME Source Converter (crafting).",
-    "From: ME Source Converter"
   ],
   "task.7B4AC5AB1E4B09B1.title": "Craft: Short Mahogany Door",
   "quest.551FD1B8456E822B.title": "Craft: Short Mahogany Door",
@@ -4319,6 +4312,13 @@
     "Make Gloomy Gathering (cooking).",
     "From: Cooked Tenebrous Meat, Crushed Shroomlight, Amethyst Shard"
   ],
+  "task.0C2568B9C5B46A1D.title": "Craft: Altar",
+  "quest.16DFE080360E9FBC.title": "Craft: Altar",
+  "quest.16DFE080360E9FBC.subtitle": "Arcane and Alchemy · Renaissance Age",
+  "quest.16DFE080360E9FBC.quest_desc": [
+    "Make Altar (crafting).",
+    "From: Mahogany Slab, Mahogany Planks"
+  ],
   "task.3B255C01D4D15360.title": "Craft: Crow Ankh Amulet",
   "quest.67A6CFC1871A22C2.title": "Craft: Crow Ankh Amulet",
   "quest.67A6CFC1871A22C2.subtitle": "Arcane and Alchemy · Renaissance Age",
@@ -4367,6 +4367,13 @@
   "quest.1C98B1FE19F4994B.quest_desc": [
     "Make Flimsy Journal (crafting).",
     "From: Copper Ingot, Paper, String"
+  ],
+  "task.1C4542C6BA080750.title": "Craft: Enchanted Spell Book",
+  "quest.490D55362113D654.title": "Craft: Enchanted Spell Book",
+  "quest.490D55362113D654.subtitle": "Arcane and Alchemy · Renaissance Age",
+  "quest.490D55362113D654.quest_desc": [
+    "Make Enchanted Spell Book (crafting).",
+    "From: Diamond, Hogskin, Arcane Cloth, Enchanted Book"
   ],
   "task.76A6AE35A0A797F9.title": "Craft: Ring of Visibility",
   "quest.29F3BDE8FF97192A.title": "Craft: Ring of Visibility",
@@ -4974,19 +4981,19 @@
     "Make Exo Jetpack (crafting).",
     "From: Ion Thruster, Exo Chestplate, Portable Tank, Jetpack"
   ],
-  "task.075C1C16AE7BEB85.title": "Craft: Boosted Exo Elytra",
-  "quest.6BD19EDF7A7D6FE0.title": "Craft: Boosted Exo Elytra",
-  "quest.6BD19EDF7A7D6FE0.subtitle": "Power and Atomic · Electrical Age",
-  "quest.6BD19EDF7A7D6FE0.quest_desc": [
-    "Make Boosted Exo Elytra (crafting).",
-    "From: Ion Thruster, Boosted Elytra, Portable Tank, Exo Chestplate"
-  ],
   "task.604741B3B37BBA8E.title": "Craft: Reactor Quad Rod",
   "quest.3F3BEDD3F7EB9BF0.title": "Craft: Reactor Quad Rod",
   "quest.3F3BEDD3F7EB9BF0.subtitle": "Power and Atomic · Electrical Age",
   "quest.3F3BEDD3F7EB9BF0.quest_desc": [
     "Make Reactor Quad Rod (crafting).",
     "From: Reactor Double Rod, Reactor Neutron Reflector"
+  ],
+  "task.1159670EFB456BF0.title": "Craft: Refinery Chamber Module",
+  "quest.235ED013F14137AA.title": "Craft: Refinery Chamber Module",
+  "quest.235ED013F14137AA.subtitle": "Power and Atomic · Electrical Age",
+  "quest.235ED013F14137AA.quest_desc": [
+    "Make Refinery Chamber Module (crafting).",
+    "From: Copper Ingot, Industrial Support Beam, Slimeball, Portable Tank"
   ],
   "task.3DDCBBDD770E0F56.title": "Craft: Reactor (Nitro)",
   "quest.79E0969C9027AFAF.title": "Craft: Reactor (Nitro)",
@@ -5100,20 +5107,6 @@
     "Make Penalty Anchor (crafting).",
     "From: Train Casing, Eye of Ender"
   ],
-  "task.1C05AEBE6355DD02.title": "Craft: Echo Door",
-  "quest.71FCC5B8E4871470.title": "Craft: Echo Door",
-  "quest.71FCC5B8E4871470.subtitle": "Power and Atomic · Atomic Age",
-  "quest.71FCC5B8E4871470.quest_desc": [
-    "Make Echo Door (cutting).",
-    "From: Echo Planks"
-  ],
-  "task.672F50B3F5FFC806.title": "Craft: Sonorous Staff",
-  "quest.20D7D9C5F26AA35C.title": "Craft: Sonorous Staff",
-  "quest.20D7D9C5F26AA35C.subtitle": "Power and Atomic · Atomic Age",
-  "quest.20D7D9C5F26AA35C.quest_desc": [
-    "Make Sonorous Staff (crafting).",
-    "From: Soul Crystal, Heart of the Deep, Sculk Bone"
-  ],
   "task.59AB243D151E6F19.title": "Craft: Ender Drawer",
   "quest.2A7E9B7189137CE2.title": "Craft: Ender Drawer",
   "quest.2A7E9B7189137CE2.subtitle": "Power and Atomic · Atomic Age",
@@ -5121,12 +5114,19 @@
     "Make Ender Drawer (crafting).",
     "From: Oak Planks, Oak Drawer (2x2), Ender Chest"
   ],
-  "task.629580324CCC964B.title": "Craft: Resonanz Engineering Block",
-  "quest.42287E51A0C06588.title": "Craft: Resonanz Engineering Block",
-  "quest.42287E51A0C06588.subtitle": "Power and Atomic · Atomic Age",
-  "quest.42287E51A0C06588.quest_desc": [
-    "Make Resonanz Engineering Block (crafting).",
-    "From: Lead Sheetmetal, Advanced Electronic Component, Echo Shard"
+  "task.47A6293C53C3BC15.title": "Craft: Lead Plate",
+  "quest.48ADA8A03BAEEBFE.title": "Craft: Lead Plate",
+  "quest.48ADA8A03BAEEBFE.subtitle": "Power and Atomic · Atomic Age",
+  "quest.48ADA8A03BAEEBFE.quest_desc": [
+    "Make Lead Plate (pressing).",
+    "From: Lead Ingot"
+  ],
+  "task.1936A791EC2FEC00.title": "Craft: Uranium Plate",
+  "quest.2B2A87DA72E55B26.title": "Craft: Uranium Plate",
+  "quest.2B2A87DA72E55B26.subtitle": "Power and Atomic · Atomic Age",
+  "quest.2B2A87DA72E55B26.quest_desc": [
+    "Make Uranium Plate (hammering).",
+    "From: Uranium Ingot"
   ],
   "task.428972DF68D9C590.title": "Craft: Animal Baby Separator",
   "quest.4F39C74ECF513750.title": "Craft: Animal Baby Separator",
@@ -5134,6 +5134,13 @@
   "quest.4F39C74ECF513750.quest_desc": [
     "Make Animal Baby Separator (crafting).",
     "From: Plastic Sheet, Golden Carrot, Wheat, Pity Machine Frame, Purple Dye, Gold Gear"
+  ],
+  "task.1458613BBD28768D.title": "Craft: Bioreactor",
+  "quest.10579B6E40266D7B.title": "Craft: Bioreactor",
+  "quest.10579B6E40266D7B.subtitle": "Power and Atomic · Atomic Age",
+  "quest.10579B6E40266D7B.quest_desc": [
+    "Make Bioreactor (crafting).",
+    "From: Plastic Sheet, Diamond Gear, Slimeball, Pity Machine Frame, Brick, Sugar"
   ],
   "task.441CFF81233DBBC8.title": "Craft: Elite Injecting Factory",
   "quest.371A85C1A20B21C0.title": "Craft: Elite Injecting Factory",
@@ -5242,13 +5249,6 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.30FCF7EBAAA9F638.title": "Open Futuristic Age section",
-  "task.2B5AD2267FAFE374.title": "Craft: Calorite Tank",
-  "quest.4586E21F8F9B6E36.title": "Craft: Calorite Tank",
-  "quest.4586E21F8F9B6E36.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.4586E21F8F9B6E36.quest_desc": [
-    "Make Calorite Tank (crafting).",
-    "From: Calorite Plate, Ostrum Tank, Steel Rod"
-  ],
   "task.27F37E435124D034.title": "Craft: Desh Tank",
   "quest.07BE79FE4B3E2744.title": "Craft: Desh Tank",
   "quest.07BE79FE4B3E2744.subtitle": "AE2, Space and Cosmos · Futuristic Age",
@@ -5256,12 +5256,19 @@
     "Make Desh Tank (crafting).",
     "From: Desh Plate, Steel Tank, Steel Rod"
   ],
-  "task.5BE3E9214846C6C2.title": "Craft: Ostrum Tank",
-  "quest.0EF0F4FFF26F4E0D.title": "Craft: Ostrum Tank",
-  "quest.0EF0F4FFF26F4E0D.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.0EF0F4FFF26F4E0D.quest_desc": [
-    "Make Ostrum Tank (crafting).",
-    "From: Ostrum Plate, Desh Tank, Steel Rod"
+  "task.7A471A3974B2A62A.title": "Craft: Large Gas Tank",
+  "quest.5E8D33DBC8EE85E7.title": "Craft: Large Gas Tank",
+  "quest.5E8D33DBC8EE85E7.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.5E8D33DBC8EE85E7.quest_desc": [
+    "Make Large Gas Tank (crafting).",
+    "From: Steel Rod, Steel Plate, Gas Tank"
+  ],
+  "task.2FF6ABF390323465.title": "Craft: Water Pump",
+  "quest.161A757FDEE3D0BC.title": "Craft: Water Pump",
+  "quest.161A757FDEE3D0BC.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.161A757FDEE3D0BC.quest_desc": [
+    "Make Water Pump (crafting).",
+    "From: Steel Plate, Desh Plate, Gas Tank, Hopper"
   ],
   "task.6C17D7941E4351FD.title": "Craft: Chunk Controller",
   "quest.3192DFD39BB76C0B.title": "Craft: Chunk Controller",
@@ -6026,7 +6033,7 @@
   "quest.3928EC1A36A7D1E7.title": "Primitive Age",
   "quest.3928EC1A36A7D1E7.subtitle": "Resources I (Ages 1–8)",
   "quest.3928EC1A36A7D1E7.quest_desc": [
-    "Resources I (Ages 1–8): 8 curated optional quests unlocked in the Primitive Age.",
+    "Resources I (Ages 1–8): 7 curated optional quests unlocked in the Primitive Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.2DD7F7C6EC688191.title": "Open Primitive Age section",
@@ -6077,13 +6084,6 @@
   "quest.4BD643F2FBCBB4F7.subtitle": "Resources I (Ages 1–8) · Primitive Age",
   "quest.4BD643F2FBCBB4F7.quest_desc": [
     "Collect 8 Redstone Dust.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.1AF072D76D4EA36D.title": "Gather 8x Cast Iron Ingot (Primity)",
-  "quest.7EBE9D6003239E06.title": "Gather: Cast Iron Ingot (Primity)",
-  "quest.7EBE9D6003239E06.subtitle": "Resources I (Ages 1–8) · Primitive Age",
-  "quest.7EBE9D6003239E06.quest_desc": [
-    "Collect 8 Cast Iron Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
   "quest.2F7DA20208CBE5B0.title": "Stone Age",
@@ -6296,13 +6296,6 @@
     "Collect 4 Nether Quartz.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.7390F200AA3F1D28.title": "Gather 8x Biosteel Ingot",
-  "quest.01EE6E520C107F9A.title": "Gather: Biosteel Ingot",
-  "quest.01EE6E520C107F9A.subtitle": "Resources I (Ages 1–8) · Medieval Age",
-  "quest.01EE6E520C107F9A.quest_desc": [
-    "Collect 8 Biosteel Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.6360330E11329CA6.title": "Gather 8x Cloggrum Ingot",
   "quest.29178ACC37DC30DA.title": "Gather: Cloggrum Ingot",
   "quest.29178ACC37DC30DA.subtitle": "Resources I (Ages 1–8) · Medieval Age",
@@ -6329,6 +6322,13 @@
   "quest.1B29B9A615AD979B.subtitle": "Resources I (Ages 1–8) · Medieval Age",
   "quest.1B29B9A615AD979B.quest_desc": [
     "Collect 8 Raw Cloggrum.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.2F53F14E0CAC784D.title": "Gather 8x Raw Froststeel",
+  "quest.396241FED1C7A133.title": "Gather: Raw Froststeel",
+  "quest.396241FED1C7A133.subtitle": "Resources I (Ages 1–8) · Medieval Age",
+  "quest.396241FED1C7A133.quest_desc": [
+    "Collect 8 Raw Froststeel.",
     "Raw materials feed every recipe of this Age."
   ],
   "quest.1C6BA32728F13EA0.title": "Renaissance Age",
@@ -6439,7 +6439,7 @@
   "quest.55C25E844E243A98.title": "Industrial Age",
   "quest.55C25E844E243A98.subtitle": "Resources I (Ages 1–8)",
   "quest.55C25E844E243A98.quest_desc": [
-    "Resources I (Ages 1–8): 12 curated optional quests unlocked in the Industrial Age.",
+    "Resources I (Ages 1–8): 13 curated optional quests unlocked in the Industrial Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.2AD599651B96507E.title": "Open Industrial Age section",
@@ -6520,6 +6520,13 @@
     "Collect 8 Raw Bauxite.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.5061CD917A15F803.title": "Gather 8x Raw Nickel (Immersive Engineering)",
+  "quest.53BA0E4485364C5C.title": "Gather: Raw Nickel (Immersive Engineering)",
+  "quest.53BA0E4485364C5C.subtitle": "Resources I (Ages 1–8) · Industrial Age",
+  "quest.53BA0E4485364C5C.quest_desc": [
+    "Collect 8 Raw Nickel.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "task.608EC05C8B4B8C7C.title": "Gather 8x Compressed Iron Ingot",
   "quest.41C141914ADD0762.title": "Gather: Compressed Iron Ingot",
   "quest.41C141914ADD0762.subtitle": "Resources I (Ages 1–8) · Industrial Age",
@@ -6532,7 +6539,7 @@
   "quest.28FB92608B188A16.title": "Electrical Age",
   "quest.28FB92608B188A16.subtitle": "Resources II (Ages 9–16)",
   "quest.28FB92608B188A16.quest_desc": [
-    "Resources II (Ages 9–16): 20 curated optional quests unlocked in the Electrical Age.",
+    "Resources II (Ages 9–16): 21 curated optional quests unlocked in the Electrical Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5AC44DF483A52331.title": "Open Electrical Age section",
@@ -6641,6 +6648,13 @@
     "Collect 4 Vibrant Crystal.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.07F59D7BFEFCC418.title": "Gather 4x Weather Crystal",
+  "quest.4CD6AEC545B17DBD.title": "Gather: Weather Crystal",
+  "quest.4CD6AEC545B17DBD.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.4CD6AEC545B17DBD.quest_desc": [
+    "Collect 4 Weather Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "task.564DDF62657D5691.title": "Gather 8x Adamant Ingot",
   "quest.6B396366DF7F1C98.title": "Gather: Adamant Ingot",
   "quest.6B396366DF7F1C98.subtitle": "Resources II (Ages 9–16) · Electrical Age",
@@ -6742,17 +6756,10 @@
   "quest.717BF911BB3E4093.title": "Futuristic Age",
   "quest.717BF911BB3E4093.subtitle": "Resources II (Ages 9–16)",
   "quest.717BF911BB3E4093.quest_desc": [
-    "Resources II (Ages 9–16): 10 curated optional quests unlocked in the Futuristic Age.",
+    "Resources II (Ages 9–16): 8 curated optional quests unlocked in the Futuristic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.33B35D5510AF2CC4.title": "Open Futuristic Age section",
-  "task.4D5FBF3FC6722C9A.title": "Gather 8x Calorite Ingot",
-  "quest.0B17FC0D2EAA6170.title": "Gather: Calorite Ingot",
-  "quest.0B17FC0D2EAA6170.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.0B17FC0D2EAA6170.quest_desc": [
-    "Collect 8 Calorite Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.313C8C1F6D0CA5BD.title": "Gather 8x Desh Ingot",
   "quest.3085C5F4D8702EF7.title": "Gather: Desh Ingot",
   "quest.3085C5F4D8702EF7.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
@@ -6760,32 +6767,11 @@
     "Collect 8 Desh Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.649401BB8066A645.title": "Gather 8x Ostrum Ingot",
-  "quest.44BF40C2BE127221.title": "Gather: Ostrum Ingot",
-  "quest.44BF40C2BE127221.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.44BF40C2BE127221.quest_desc": [
-    "Collect 8 Ostrum Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.7B7612568442CDC3.title": "Gather 8x Raw Calorite",
-  "quest.21CAE0393148B7A4.title": "Gather: Raw Calorite",
-  "quest.21CAE0393148B7A4.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.21CAE0393148B7A4.quest_desc": [
-    "Collect 8 Raw Calorite.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.0EBEA9C544C39CE0.title": "Gather 8x Raw Desh",
   "quest.28B3547D0090554F.title": "Gather: Raw Desh",
   "quest.28B3547D0090554F.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
   "quest.28B3547D0090554F.quest_desc": [
     "Collect 8 Raw Desh.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.71C958CAD95FF1C4.title": "Gather 8x Raw Ostrum",
-  "quest.1B5D1D60101BF0FF.title": "Gather: Raw Ostrum",
-  "quest.1B5D1D60101BF0FF.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.1B5D1D60101BF0FF.quest_desc": [
-    "Collect 8 Raw Ostrum.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.0B6503E9225AEFB7.title": "Gather 4x Certus Quartz Crystal",
@@ -6809,6 +6795,13 @@
     "Collect 4 Charged Certus Quartz Crystal.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.6DA98F645A713D22.title": "Gather 8x Ender Dust (Applied Energistics 2)",
+  "quest.34E68B1B544C6155.title": "Gather: Ender Dust (Applied Energistics 2)",
+  "quest.34E68B1B544C6155.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
+  "quest.34E68B1B544C6155.quest_desc": [
+    "Collect 8 Ender Dust.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "task.71E2006433367FC0.title": "Gather 4x Fluix Crystal",
   "quest.4BDFC4DB2A0D3646.title": "Gather: Fluix Crystal",
   "quest.4BDFC4DB2A0D3646.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
@@ -6816,10 +6809,17 @@
     "Collect 4 Fluix Crystal.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.1419E6CBE8FD1848.title": "Gather 8x Fluix Dust",
+  "quest.6C1EDF88C807CA67.title": "Gather: Fluix Dust",
+  "quest.6C1EDF88C807CA67.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
+  "quest.6C1EDF88C807CA67.quest_desc": [
+    "Collect 8 Fluix Dust.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "quest.67AF9B1F279AD39A.title": "Cosmic Age",
   "quest.67AF9B1F279AD39A.subtitle": "Resources II (Ages 9–16)",
   "quest.67AF9B1F279AD39A.quest_desc": [
-    "Resources II (Ages 9–16): 8 curated optional quests unlocked in the Cosmic Age.",
+    "Resources II (Ages 9–16): 9 curated optional quests unlocked in the Cosmic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.6E9603D7F1B60394.title": "Open Cosmic Age section",
@@ -6849,6 +6849,13 @@
   "quest.3BD8CB31B65A42A7.subtitle": "Resources II (Ages 9–16) · Cosmic Age",
   "quest.3BD8CB31B65A42A7.quest_desc": [
     "Collect 8 Amaramber Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.66DA8AEF0B7468F7.title": "Gather 4x Blue Starlight Crystal Shard",
+  "quest.2BD48C3AE0CEE892.title": "Gather: Blue Starlight Crystal Shard",
+  "quest.2BD48C3AE0CEE892.subtitle": "Resources II (Ages 9–16) · Cosmic Age",
+  "quest.2BD48C3AE0CEE892.quest_desc": [
+    "Collect 4 Blue Starlight Crystal Shard.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.196F56E2359DED1F.title": "Gather 4x Entro Crystal",
@@ -9565,6 +9572,13 @@
     "Find a Shipwreck (Explorify).",
     "Explorer's Compass can locate structures."
   ],
+  "task.4FF472765FBE0E20.title": "Locate: Castle (Medieval Buildings [The End Edition])",
+  "quest.7FDCADBE95A9FDAC.title": "Locate: Castle (Medieval Buildings [The End Edition])",
+  "quest.7FDCADBE95A9FDAC.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
+  "quest.7FDCADBE95A9FDAC.quest_desc": [
+    "Find a Castle (Medieval Buildings [The End Edition]).",
+    "Explorer's Compass can locate structures."
+  ],
   "task.7CE7A9364993A1C0.title": "Locate: Enderkeep Courtyard",
   "quest.45EF8E68A356852E.title": "Locate: Enderkeep Courtyard",
   "quest.45EF8E68A356852E.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
@@ -9584,13 +9598,6 @@
   "quest.0953117D31E8A90D.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
   "quest.0953117D31E8A90D.quest_desc": [
     "Find a Castle (Nova Structures).",
-    "Explorer's Compass can locate structures."
-  ],
-  "task.289CF29CE89BBB9F.title": "Locate: Dragon Skeleton",
-  "quest.42597627FF1BC65F.title": "Locate: Dragon Skeleton",
-  "quest.42597627FF1BC65F.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
-  "quest.42597627FF1BC65F.quest_desc": [
-    "Find a Dragon Skeleton (Nullscape).",
     "Explorer's Compass can locate structures."
   ],
   "quest.6E17252F6A1B59F9.title": "Futuristic Age",
