@@ -1,0 +1,81 @@
+diff --git a/gradle.properties b/gradle.properties
+index 46f38fd..2ebf4ad 100755
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -17,14 +17,14 @@ modId=chiselsandbits
+ description=A Minecraft mod about creating endless custom decorations using in game materials.\n\nWell that's pretty broad, but its accurate, C&B takes existing blocks in your game world and lets you manipulate them together to create new custom creations, sculpting, copying, sawing, rotating, measuring and building is all possible at a micro-scale.\n\nThe possibilities are virtually endless.
+ 
+ ### Minecraft
+-minecraft.version=26.4.1
++minecraft.version=26.4
+ minecraft.additionalVersions=
+ 
+ ### Common
+-common.neoform.version=26.4.1-1
++common.neoform.version=26.4-1
+ 
+ ### Neoforge
+-neoforge.version=[26.4.1.0-beta,26.5)
++neoforge.version=26.4.0.32-beta
+ neoforge.data.runs=clientData
+ 
+ ### Fabric
+@@ -33,12 +33,12 @@ fabric.api.version=0.170.0
+ fabric.api.minecraft.version=26.4.1
+ 
+ ### Versioning
+-local.version=26.4.1-local
++local.version=26.4.0.1
+ 
+ ### Dependency versioning
+ jetbrains.annotations.version=+
+-communi.suggestu.saecularia.caudices.version=[26.4.1.2,26.5)
+-communi.suggestu.scena.version=[26.4.1.1,26.5)
++communi.suggestu.saecularia.caudices.version=26.4.0.1
++communi.suggestu.scena.version=26.4.0.1
+ org.lz4.lz4.pure.java.version=1.10.1
+ junit.version=5.14.2
+ 
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 4581363..d55dd0a 100755
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -15,19 +15,19 @@ updateJSONURL="https://curseupdate.com/$project.curse.id.neoforge/$project.mod.i
+ [[dependencies.$project.mod.id]]
+ modId = "neoforge" #mandatory
+ required = true #mandatory
+-versionRange = "$dependencies.net.neoforged.neoforge.maven"
++versionRange = "[26.4,)"
+ ordering = "AFTER"
+ side = "BOTH"
+ [[dependencies.$project.mod.id]]
+ modId = "minecraft" #mandatory
+ required = true #mandatory
+-versionRange = "${minecraft.range.neoforge.get()}"
++versionRange = "[26.4,26.5)"
+ ordering = "AFTER"
+ side = "BOTH"
+ [[dependencies.$project.mod.id]]
+ modId = "scena" #mandatory
+ required = true #mandatory
+-versionRange = "$dependencies.com.communi_suggestu.scena.neoforge.maven"
++versionRange = "[26.4,26.5)"
+ ordering = "AFTER"
+ side = "BOTH"
+ [[mixins]]
+diff --git a/settings.gradle b/settings.gradle
+index ff87e81..082c60c 100755
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -37,8 +37,9 @@ rootProject.name = "chisels-and-bits"
+ platforms {
+     common(':api')
+     core(':core')
+-    modernFabric(':fabric')
+-    devOnlyPlugin(':wiki')
++    // Fabric and wiki exporter are not part of the NeoForge 26.4 port build.
++    // modernFabric(':fabric')
++    // devOnlyPlugin(':wiki')
+     neoforge(':neoforge')
+ 
+     defaults {
