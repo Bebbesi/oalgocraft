@@ -1,12 +1,12 @@
-# Porting Triage — Minecraft 26.4 (`v1.0.22` COMPLETATO)
+# Porting Triage — Minecraft 26.4 (`v1.0.26` COMPLETATO)
 
-> **Stato:** **TRIAGE CHIUSO (`v1.0.22`, 2026-12-23)** — tutti i bloccanti sono risolti, tutte le 567 righe del triage originale sono riconciliate e il pack è live su client (`130` JAR) e server dedicato (`120` JAR, `20.000 TPS`, `0` `ERROR`/`FATAL`).
+> **Stato:** **TRIAGE CHIUSO (`v1.0.26`, 2026-12-26)** — tutti i bloccanti sono risolti, tutte le 567 righe del triage originale sono riconciliate e il pack è live su client (`130` JAR baseline `v1.0.22`) e server dedicato (`120` JAR, `20.000 TPS`, `0` `ERROR`/`FATAL`).
 >
 > Riferimenti: [`documentation/PORT_26_4.md`](../documentation/PORT_26_4.md) · [`documentation/MODLIST_26_4.md`](../documentation/MODLIST_26_4.md) · [`PORT_QUEUE.md`](PORT_QUEUE.md)
 
 ## Policy di licenza e distribuzione (rispettata al 100%)
 
-- **Mod open-source (MIT / LGPL / GPL / MPL / Apache / BSD / CC0):** sorgenti portati/patchati con patch tracciate in `port/patches/<slug>/` (`324` cartelle) e patcher bytecode/JSON riproducibili in `port/tools/patch_*.py` (`331` script). Nessun JAR di terze parti è committato su GitHub.
+- **Mod open-source (MIT / LGPL / GPL / MPL / Apache / BSD / CC0):** sorgenti portati/patchati con patch tracciate in `port/patches/<slug>/` (`324` cartelle) e patcher bytecode/JSON riproducibili in `port/tools/patch_*.py` (`772` script, `659` unici registrati in `port/jar-patches.json`, `113` `old`, `0` non registrati). Nessun JAR di terze parti è committato su GitHub.
 - **Mod ARR / Custom / LAN privata (es. suite `FTB`, `Pufferfish's Skills`, `Almost Unified`, `Macaw's`, `Naturalist`, `Valhelsia Core`, `Immersive Vehicles`):** nessun codice decompilato e nessun JAR di terze parti committato nel repository GitHub pubblico; solo note tecniche e patcher puliti per il pack privato.
 - **Mod `MIT-NON-AI` (`tfmg-community-edition`):** non portato, escluso dal pack 26.4.
 
@@ -50,4 +50,4 @@
 | Rimossi / Non inclusi dal triage originale | **151** (`14` rimossi + `137` non inclusi/sostituiti) |
 | Mod live unici in `v1.0.22` (`MODLIST_26_4.md`) | **`542` `modId`** (`541` client / `507` server) + `kotlinforforge` |
 | JAR live (`v5` fused) | **`130` client / `120` server (`131` unici, `79` suite multi-mod)** |
-| Patcher idempotenti (`port/tools/patch_*.py`) | **`331`** (`0` `ERROR`/`FATAL` live, `23.996/23.996` `.nbt` validati) |
+| Patcher idempotenti (`port/tools/patch_*.py`) | **`772`** (`659` unici registrati / `113` `old` / `0` non registrati; `23.996/23.996` `.nbt` validati) |

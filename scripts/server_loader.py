@@ -212,7 +212,7 @@ def core_is_stale() -> bool:
     return any(p.stat().st_mtime > built for p in sources if p.exists())
 
 
-def build_core(lock: dict, java_home: str, force: bool) -> Path:
+def build_core(lock: dict, java_home: str, force: bool, java_required: int = 25) -> Path:
     if not force and not core_is_stale():
         log("oalgocraft-core: build is up to date")
         return CORE_JAR
@@ -233,7 +233,7 @@ def build_core(lock: dict, java_home: str, force: bool) -> Path:
     if not IS_WINDOWS:
         cmd = ["sh"] + cmd
     if subprocess.run(cmd, cwd=CORE_SRC, env=env).returncode != 0 or not CORE_JAR.is_file():
-        fail("building oalgocraft-core failed (Gradle output above). It needs a full JDK 21, not a JRE.")
+        fail(f"building oalgocraft-core failed (Gradle output above). It needs a full JDK {java_required}, not a JRE.")
     return CORE_JAR
 
 
@@ -426,7 +426,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", type=Path, default=ROOT / "_dedicated", help="server folder (default: _dedicated/ in this clone)")
     ap.add_argument("--java", default="java", help="java executable to use (default: java on PATH)")
-    ap.add_argument("--xms", type=int, help="initial heap in GB (default 4)")
+    ap.add_argument("--xms", type=int, help="initial heap in GB (default 2)")
     ap.add_argument("--xmx", type=int, help="maximum heap in GB (default 8, the tested minimum)")
     ap.add_argument("--update", action="store_true", help="git pull --ff-only this clone before installing")
     ap.add_argument("--accept-eula", action="store_true", help=f"accept the Minecraft EULA ({EULA_URL}) without asking")
@@ -459,7 +459,7 @@ def main() -> int:
         try:
             install_neoforge(target, version, a.java)
             if mods_ported:
-                core = build_core(lock, java_home, a.rebuild_core)
+                core = build_core(lock, java_home, a.rebuild_core, int(platform["java"]))
                 sync_mods(target, lock, core, state, max(1, a.workers))
             else:
                 log(f"mods: SKIPPED. scripts/modlist.lock.json pins Minecraft {lock['mc']} mods, which do not load on "
