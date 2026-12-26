@@ -123,7 +123,7 @@ RESEARCH_ITEMS = {
     4: ("bronze:tin_ingot", 4, "Smelt tin for bronze", "Fondi lo stagno per il bronzo",
         "Tin combines with copper to produce reliable bronze alloys.",
         "Lo stagno si lega al rame per forgiare una lega di bronzo resistente."),
-    5: ("minecraft:iron_ingot", 8, "Refine wrought iron stock", "Raffina barre di ferro",
+    5: ("minecraft:iron_ingot", 8, "Refine iron stock", "Raffina barre di ferro",
         "Steady iron reserves support deep mining, armor, and Aether expeditions.",
         "Scorte costanti di ferro sostengono miniere profonde, armature e spedizioni nell'Aether."),
     6: ("minecraft:ender_pearl", 4, "Gather ender pearls", "Raccogli perle di ender",
@@ -157,8 +157,8 @@ RESEARCH_ITEMS = {
          "Hunt Maledictus inside Cataclysm's Frosted Prison (located with a Cursed Eye) to claim cursium.",
          "Sconfiggi Maledictus nella Prigione Gelata di Cataclysm (trovata con un Occhio Maledetto) per ottenere cursium."),
     16: ("avaritia:double_compressed_crafting_table", 1, "Compress crafting tables", "Comprimi banchi da lavoro",
-         "Compressing crafting tables twice is the direct prerequisite for Avaritia's 9x9 Extreme Crafting Table.",
-         "Comprimere due volte i banchi da lavoro è il prerequisito diretto per il Tavolo Estremo 9x9 di Avaritia."),
+         "Compressing crafting tables twice prepares the core of Avaritia's Extreme Crafting Table (crafted on an End Crafting Table).",
+         "Comprimere due volte i banchi da lavoro prepara il nucleo del Tavolo Estremo di Avaritia (creato sul Tavolo dell'End)."),
 }
 
 # Unique Age-specific field kit, farm, storage, automation, start icon, boss icon, and balanced non-mirror rewards.
@@ -190,7 +190,7 @@ AGE_LOADOUT = {
         "field_kit": ("minecraft:campfire", 2, "Light campfires", "Accendi i falò", "minecraft:coal", 16),
         "sig_reward": ("minecraft:brick", 16),
         "research_reward": ("minecraft:glass", 12),
-        "farm": ("farmersdelight:beef_stew", 4, "Simmer hearty stew", "Cucina stufato sostanzioso", "minecraft:golden_carrot", 4),
+        "farm": ("farmersdelight:beef_patty", 4, "Cook beef patties", "Cuoci hamburger di manzo", "minecraft:golden_carrot", 4),
         "storage": ("minecraft:chest", 4, "Expand village chests", "Espandi i bauli del villaggio", "farmersdelight:canvas", 4),
         "automation": ("minecraft:smoker", 1, "Build a fast smoker", "Costruisci un affumicatore", "minecraft:charcoal", 16),
         "boss_icon": "minecraft:totem_of_undying",
@@ -458,9 +458,11 @@ FRONTIER_EXPEDITIONS = {
     3: ("supplementaries:altimeter", 1, "Survey elevations with an altimeter", "Rileva le quote con un altimetro",
         "Craft a copper altimeter", "Crea un altimetro di rame",
         ["An altimeter reads your exact depth as you trace copper veins and deep caverns.",
-         "Carry it underground to map shafts, ravines, and coastal monuments safely."],
+         "Carry it underground to map shafts, ravines, and coastal monuments safely.",
+         "Craft it with copper ingots and redstone from witches, cleric trades, or chests until iron mining unlocks."],
         ["L'altimetro misura la tua quota esatta mentre segui vene di rame e caverne profonde.",
-         "Portalo sottoterra per mappare pozzi, burroni e monumenti costieri in sicurezza."]),
+         "Portalo sottoterra per mappare pozzi, burroni e monumenti costieri in sicurezza.",
+         "Crealo con lingotti di rame e pietrarossa da streghe, scambi coi chierici o bauli prima del piccone di ferro."]),
     8: ("create:goggles", 1, "Equip Engineer's Goggles", "Indossa gli occhiali da ingegnere",
         "Craft Create Engineer's Goggles", "Crea gli occhiali da ingegnere",
         ["Engineer's Goggles reveal stress units, rotational speed, and fluid levels on every machine.",
@@ -489,7 +491,7 @@ DIMENSION_NAMES = {
     "bloxysstructures:adventure_realm": ("the Adventure Realm", "il Regno dell'Avventura"),
     "undergarden:undergarden": ("the Undergarden", "l'Undergarden"),
     "irons_spellbooks:pocket_dimension": ("the Pocket Dimension", "la Dimensione Tascabile"),
-    "ae2:spatial_storage": ("AE2 Spatial Storage", "Archivio Spaziale AE2"),
+    "ae2:spatial_storage": ("AE2 Spatial Storage", "l'Archivio Spaziale AE2"),
     "deeperdarker:otherside": ("the Otherside", "l'Oltremondo"),
     "ad_astra:earth_orbit": ("Earth Orbit", "l'Orbita Terrestre"),
     "ad_astra:moon": ("the Moon", "la Luna"),
@@ -763,20 +765,24 @@ AGE_STEPS = {
           "Fondere rame e stagno segna il passaggio definitivo oltre i metalli teneri."]),
         ("beehive", "Keep bees", "Alleva api", "minecraft:beehive", 1,
          ["Build a wooden beehive near flowering meadows to domesticate wild bees.",
-          "A campfire tucked beneath the hive keeps bees calm when harvesting combs."],
+          "A campfire tucked beneath the hive keeps bees calm when collecting honey bottles.",
+          "Before shears unlock in Age 5, craft the needed honeycombs from Bumblezone honeycomb blocks."],
          ["Costruisci un alveare vicino ai fiori per addomesticare le api selvatiche.",
-          "Un falò acceso sotto l'alveare calma le api durante la raccolta dei favi."]),
+          "Un falò acceso sotto l'alveare calma le api quando raccogli ampolle di miele.",
+          "Finché le cesoie restano sigillate (Età 5), ricava i favi dai blocchi di favi del Bumblezone."]),
         ("honey", "Collect honeycombs", "Raccogli favi di miele", "minecraft:honeycomb", 8,
-         ["Shear full beehives for honeycombs to wax copper, build candles, and upgrade hives.",
-          "Honeycomb reserves are essential before entering the Bumblezone."],
-         ["Usa le cesoie sugli alveari pieni per ottenere favi utili a cera e potenziamenti.",
-          "Una buona scorta di favi è indispensabile prima di entrare nel Bumblezone."]),
+         ["Iron shears unlock in Age 5: throw an ender pearl at a beehive to enter The Bumblezone, mine honeycomb blocks, and craft each into 4 honeycombs.",
+          "Honeycomb reserves let you craft hives, candles, and Productive Bees expansion upgrades."],
+         ["Le cesoie di ferro si sbloccano nell'Età 5: lancia una perla di ender contro un alveare per entrare nel Bumblezone e scomporre i blocchi di favi in 4 favi ciascuno.",
+          "Le scorte di favi servono per costruire alveari, candele e potenziamenti di Productive Bees."]),
         ("bee_hive_upgrade", "Build an advanced hive", "Costruisci un alveare avanzato",
          "productivebees:advanced_oak_beehive", 1,
          ["Upgrade to a Productive Bees advanced hive to house specialty resource bees.",
-          "Add an expansion box on top to raise capacity and install productivity upgrades."],
+          "Add an expansion box on top to raise capacity and install productivity upgrades.",
+          "Use a Coconut Crab Claw from beach crabs in the crafting recipe while iron shears remain sealed until Age 5."],
          ["Passa a un alveare avanzato di Productive Bees per ospitare api da risorse.",
-          "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti."]),
+          "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti.",
+          "Nella ricetta puoi usare una Chela di granchio del cocco (spiagge) finché le cesoie di ferro restano sigillate (Età 5)."]),
         ("lantern", "Pour beeswax candles", "Crea candele di cera d'api", "minecraft:candle", 8,
          ["Shape honeycomb and string into warm beeswax candles for apiaries and trade halls.",
           "Group candles in clusters of four to brighten Bronze Age workshops cheaply."],
@@ -930,7 +936,7 @@ AGE_STEPS = {
           "Dedicate one infuser per infusion type to avoid constant chemical flushing."],
          ["Infondi ferro con pietrarossa, carbonio o diamante per creare leghe e acciaio.",
           "Dedica un infusore a ogni reagente per evitare di svuotare sempre le camere."]),
-        ("steel_casing", "Make a steel casing", "Crea un involucro d'acciaio", "mekanism:steel_casing", 2,
+        ("steel_casing", "Make 2 steel casings", "Crea 2 involucri d'acciaio", "mekanism:steel_casing", 2,
          ["Steel Casings form the reinforced chassis of almost every Mekanism machine.",
           "Automate osmium, glass, and steel production so casings are always on hand."],
          ["Gli Involucri d'Acciaio sono il telaio rinforzato di quasi ogni macchina Mekanism.",
@@ -956,7 +962,7 @@ AGE_STEPS = {
          ["An ME Controller expands your network to 32 channels per face for full automation.",
           "Feed it steady FE through an Energy Acceptor before scaling autocrafting."],
          ["Il Controller ME espande la rete a 32 canali per faccia per l'automazione totale.",
-          "Alimentalò con energia FE costante prima di scalare l'autocrafting."]),
+          "Alimentalo con energia FE costante prima di scalare l'autocrafting."]),
         ("me_drive", "Install an ME drive", "Installa un'unità ME", "ae2:drive", 1,
          ["Slot formatted item and fluid cells into an ME Drive for high-density digital storage.",
           "Label priority drives so bulk ores never crowd out crafted components."],
@@ -989,7 +995,7 @@ AGE_STEPS = {
           "Bring pressurized reserves—Martian caves run far deeper than lunar craters."],
          ["Estrai l'Ostrum nel sottosuolo di Marte per forgiare scafi di livello 3 e sistemi criogenici.",
           "Porta scorte d'ossigeno extra: le grotte marziane sono molto profonde."]),
-        ("starlit", "Gather starlit diamonds", "Raccogli diamanti starlit", "eternal_starlight:starlit_diamond", 4,
+        ("starlit", "Gather starlit diamonds", "Raccogli diamanti stellati", "eternal_starlight:starlit_diamond", 4,
          ["Venture into Eternal Starlight to mine luminous Starlit Diamonds.",
           "These cosmic gems power late-game starlight gear and crystalline alloys."],
          ["Avventurati in Eternal Starlight per estrarre i luminosi Diamanti Stellati.",
@@ -1068,10 +1074,10 @@ AGE_STEPS = {
           "Its raw power bridges Cataclysm boss encounters and Abyssal metallurgy."],
          ["Recupera la Witherite dall'Antica Fabbrica dell'Harbinger per forgiare armi potenti.",
           "La sua potenza collega gli scontri di Cataclysm alla metallurgia abissale."]),
-        ("ignitium", "Forge ignitium", "Forgia l'ignitium", "cataclysm:ignitium_ingot", 4,
-         ["Defeat Ignis or temper blazing ashes to forge heat-proof Ignitium ingots.",
+        ("ignitium", "Claim ignitium", "Ottieni l'ignitium", "cataclysm:ignitium_ingot", 3,
+         ["Defeat Ignis in the Burning Arena to claim 3 heat-proof Ignitium ingots.",
           "Ignitium armor and blades withstand the fiercest assaults of the Oblivion Age."],
-         ["Sconfiggi Ignis o tempra le sue ceneri per forgiare lingotti di Ignitium.",
+         ["Sconfiggi Ignis nell'Arena Ardente per ottenere 3 lingotti di Ignitium resistenti al calore.",
           "Armature e lame in Ignitium resistono agli assalti più feroci dell'Età dell'Oblio."]),
         ("abyssal_stock", "Attune to Oblivion", "Sintonizzati con l'Oblio", "oalgocraft:attunement_age15", 1,
          ["Craft the Age 15 Attunement to breach the shadowed horizon of Oblivion.",
@@ -1079,17 +1085,17 @@ AGE_STEPS = {
          ["Forgia la Sintonizzazione dell'Età 15 per varcare l'orizzonte oscuro dell'Oblio.",
           "Porta armatura abissale completa, totem e pergamene di ritorno prima di entrare."]),
         ("dark_fabric", "Weave dark fabric", "Tessi stoffa oscura", "goety:dark_fabric", 4,
-         ["Weave Goety Dark Fabric using ectoplasm and occult reagents for cursed robes.",
+         ["Weave Goety Dark Fabric from string, lapis lazuli, and amethyst for cursed robes.",
           "Dark robes amplify soul-energy spells and protect against necrotic bosses."],
-         ["Tessi la Stoffa Oscura di Goety con ectoplasma e reagenti occulti per vesti maledette.",
+         ["Tessi la Stoffa Oscura di Goety con cordicella, lapislazzuli e ametista per vesti maledette.",
           "Le vesti oscure potenziano gli incantesimi d'anima e proteggono dai boss necrotici."]),
     ],
     16: [
         ("extreme_table", "Build an extreme crafting table", "Costruisci un tavolo da lavoro estremo",
          "avaritia:extreme_crafting_table", 1,
-         ["Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities.",
+         ["Construct Avaritia's 9x9 Extreme Crafting Table to assemble endgame singularities (Crystal Matrix Ingots can be crafted on a normal 3x3 table first).",
           "Set up an ME terminal right beside it to feed massive ingredient grids smoothly."],
-         ["Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali.",
+         ["Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali (i Lingotti di Matrice Cristallina si creano prima sul banco 3x3).",
           "Affiancagli un terminale ME per gestire agevolmente gli ingredienti massivi."]),
         ("crystal_matrix", "Forge crystal matrix ingots", "Forgia lingotti di matrice cristallina",
          "avaritia:crystal_matrix_ingot", 4,
@@ -1155,10 +1161,25 @@ def code_id(value: int) -> str:
     return f"{value:016X}"
 
 
-def safe_item_reward(item: str, count: int, task_items: set[str], age: int) -> dict[str, Any]:
+def contract_a_it(phrase: str) -> str:
+    """Contract Italian preposition 'a' with a leading definite article."""
+    if phrase.startswith("la "):
+        return "alla " + phrase[3:]
+    if phrase.startswith("il "):
+        return "al " + phrase[3:]
+    if phrase.startswith("l'"):
+        return "all'" + phrase[2:]
+    return "a " + phrase
+
+
+def safe_item_reward(item: str, count: int, task_items: set[str], age: int,
+                     components: dict[str, Any] | None = None) -> dict[str, Any]:
     """Guarantee a reward item never mirrors a task item of the same quest."""
     if item not in task_items:
-        return {"type": "item", "item": item, "count": count}
+        out: dict[str, Any] = {"type": "item", "item": item, "count": count}
+        if components:
+            out["components"] = components
+        return out
     for fallback, fc in [
         ("minecraft:experience_bottle", min(32, 4 + age)),
         ("minecraft:emerald", min(16, 2 + age // 2)),
@@ -1203,7 +1224,8 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
         final_rewards: list[dict[str, Any]] = []
         for r in (rewards or []):
             if r.get("type") == "item":
-                final_rewards.append(safe_item_reward(r["item"], r.get("count", 1), task_items, age))
+                final_rewards.append(safe_item_reward(r["item"], r.get("count", 1), task_items, age,
+                                                      r.get("components")))
             else:
                 final_rewards.append(r)
         if not final_rewards:
@@ -1244,7 +1266,18 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
         "start", f"Enter the {age_en}", f"Entra nell'{age_it}",
         "Getting Started", True, [],
         {"type": "checkmark", "title": f"Begin the {age_en}", "title_it": f"Inizia l'{age_it}"},
-        rewards=[{"type": "xp", "amount": 20 + 15 * age}],
+        rewards=[
+            {"type": "xp", "amount": 20 + 15 * age},
+            {
+                "type": "item",
+                "item": "guideme:guide",
+                "count": 1,
+                "components": {
+                    "guideme:guide_id": f"oalgocraft:age_{age:02d}",
+                    "minecraft:item_model": f"oalgocraft:age_book_{age:02d}",
+                },
+            },
+        ],
         en_desc=[theme_en, f"Mark the {age_en} as your active frontier to unlock its quests."],
         it_desc=[theme_it, f"Conferma l'{age_it} come frontiera attiva per sbloccare le missioni."],
         icon=load["start_icon"],
@@ -1254,6 +1287,61 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
     )
     if age > 1:
         start["depends_on"] = [f"a{age - 1:02d}_complete"]
+
+    sig_desc_en = [f"{mat_en.capitalize()} is the defining material of the {age_en}.",
+                   f"Stockpile {mat_en} to outfit your workshops across {place_en}."]
+    sig_desc_it = [f"Materiale simbolo dell'{age_it}: {mat_it}.",
+                   f"Accumula {mat_it} per equipaggiare le officine tra {place_it}."]
+    if age == 6:
+        sig_desc_en.append("Blast iron ingots or combine 2 iron with 2 coal to produce steel unified into Mekanism Steel Ingots.")
+        sig_desc_it.append("Fondi lingotti di ferro in altoforno oppure unisci 2 ferro e 2 carbone per ottenere acciaio unificato in lingotti d'acciaio.")
+    elif age == 13:
+        sig_desc_en.append("Each ingot is crafted from 8 gold ingots and 1 Nether Star (from the Wither, Age 6).")
+        sig_desc_it.append("Ogni lingotto si forgia con 8 lingotti d'oro e 1 Stella del Nether (dal Wither, Età 6).")
+
+    farm_desc_en = [f"Stock proper {age_en} rations to sustain long outings through {place_en}.",
+                    f"Balanced meals grant stronger Nourished buffs when facing {threat_en}."]
+    farm_desc_it = [f"Prepara provviste dell'{age_it} per sostenere lunghe uscite tra {place_it}.",
+                    f"Pasti variati potenziano i bonus di Nourished contro {threat_it}."]
+    if age == 1:
+        farm_desc_en.append("Cook potatoes over a campfire while stone furnaces remain sealed until the Stone Age.")
+        farm_desc_it.append("Cuoci le patate su un falò finché le fornaci di pietra restano sigillate fino all'Età della Pietra.")
+    elif age == 2:
+        farm_desc_en[0] = "Slice raw beef on a cutting board with a flint knife, then sear the minced beef on a campfire, furnace, or smoker."
+        farm_desc_it[0] = "Taglia il manzo crudo sul tagliere con un coltello di selce, poi cuoci il macinato su falò, fornace o affumicatore."
+    elif age == 15:
+        farm_desc_en = ["Hunt an Ender Golem inside Cataclysm's Ruined Citadel (in the End) to claim a Void Core.",
+                        "Void Cores are key components for crafting Cataclysm's void-forged weaponry."]
+        farm_desc_it = ["Sconfiggi un Ender Golem nella Cittadella in Rovina di Cataclysm (nell'End) per ottenere un Nucleo del Vuoto.",
+                        "I Nuclei del Vuoto servono a forgiare le armi del vuoto di Cataclysm."]
+
+    storage_desc_en = [f"Upgrade your workshop logistics with {age_en} storage solutions.",
+                       f"Clean sorting keeps resources flowing smoothly across {place_en}."]
+    storage_desc_it = [f"Migliora la logistica dell'officina con soluzioni di stoccaggio dell'{age_it}.",
+                       f"Un archivio ordinato mantiene fluide le risorse tra {place_it}."]
+    if age == 6:
+        storage_desc_en.append("Crafting a waystone requires amethyst (Age 7), so claim a generated waystone from a village in Age 6.")
+        storage_desc_it.append("Creare una pietra del ritorno richiede ametista (Età 7): nell'Età 6 recuperane una generata in un villaggio.")
+    elif age == 15:
+        storage_desc_en = ["Defeat Goety's Apostle boss to earn a Night Beacon, a secret occult artifact.",
+                           "Place it atop a Nether Portal frame to summon perpetual night when desired."]
+        storage_desc_it = ["Sconfiggi l'Apostolo di Goety per ottenere un Faro Notturno, antico manufatto occulto.",
+                           "Posizionalo sopra una cornice del Portale del Nether per invocare la notte perpetua."]
+    elif age == 16:
+        storage_desc_en = ["Craft an Endest Pearl from end stone, ender pearls, neutronium, and a Nether Star.",
+                           "It is a key ingredient for the Infinity Catalyst and collapses nearby targets when thrown."]
+        storage_desc_it = ["Forgia una Perla Suprema con pietra dell'End, perle di ender, neutronio e una Stella del Nether.",
+                           "È un ingrediente chiave del Catalizzatore dell'Infinito e attira i bersagli vicini quando viene lanciata."]
+
+    auto_desc_en = [f"Set up repeatable {age_en} production to cut manual grinding.",
+                    f"Automating {mat_en} workflows pays off across {place_en}."]
+    auto_desc_it = [f"Imposta produzione ripetibile nell'{age_it} per ridurre il lavoro manuale.",
+                    f"Automatizzare i flussi legati {contract_a_it(mat_it)} ripaga subito tra {place_it}."]
+    if age == 15:
+        auto_desc_en = ["Craft a Mech Eye from redstone blocks, iron ingots, and an Eye of Ender.",
+                        "Follow it to locate the Harbinger's Ancient Factory and farm Witherite."]
+        auto_desc_it = ["Forgia un Occhio Meccanico con blocchi di pietrarossa, lingotti di ferro e un Occhio di Ender.",
+                        "Seguilo per trovare l'Antica Fabbrica dell'Harbinger e recuperare la Witherite."]
 
     quests = [
         start,
@@ -1269,10 +1357,8 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
           {"type": "item", "title": f"Gather 4x {mat_en}", "title_it": f"Raccogli {SIGNATURE_QTY_IT[age]}", "item": signature, "count": 4},
           rewards=[{"type": "item", "item": load["sig_reward"][0], "count": load["sig_reward"][1]},
                    {"type": "xp", "amount": 30 + 15 * age}],
-          en_desc=[f"{mat_en.capitalize()} is the defining material of the {age_en}.",
-                   f"Stockpile {mat_en} to outfit your workshops across {place_en}."],
-          it_desc=[f"Materiale simbolo dell'{age_it}: {mat_it}.",
-                   f"Accumula {mat_it} per equipaggiare le officine tra {place_it}."],
+          en_desc=sig_desc_en,
+          it_desc=sig_desc_it,
           sub_en=f"Key Material · {age_en}", sub_it=f"Materiale Chiave · {age_it}"),
         q("pickaxe", f"{m_en} Pickaxe", f"Piccone {m_it}", "Mining", True, ["signature_material"],
           {"type": "item", "title": f"Craft the {m_en} pickaxe", "title_it": f"Forgia il Piccone {m_it}", "item": gear("pickaxe")},
@@ -1289,7 +1375,7 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
           en_desc=[f"The {m_en} axe harvests timber quickly and doubles as a heavy cleaver.",
                    f"Crafting it opens the {m_en} armor line and storage upgrades."],
           it_desc=[f"L'Ascia {mf_it} abbatte il legname rapidamente e colpisce duro in mischia.",
-                   f"Forgiarla apre il ramo dell'armatura {m_it} e il potenziamento dei depositi."],
+                   f"Forgiarla apre il ramo dell'armatura {mf_it} e il potenziamento dei depositi."],
           sub_en=f"Tools · {age_en}", sub_it=f"Utensili · {age_it}"),
         q("shovel", f"{m_en} Shovel", f"Pala {mf_it}", "Crafting", True, ["signature_material"],
           {"type": "item", "title": f"Craft the {m_en} shovel", "title_it": f"Forgia la Pala {mf_it}", "item": gear("shovel")},
@@ -1300,7 +1386,7 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
           it_desc=[f"Usa la Pala {mf_it} per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
                    f"Spianare il terreno accelera cave e progetti tra {place_it}."],
           sub_en=f"Tools · {age_en}", sub_it=f"Utensili · {age_it}"),
-        q("hoe", f"{m_en} Hoe", f"Zappa {mf_it}", "Farming", True, ["field_kit"],
+        q("hoe", f"{m_en} Hoe", f"Zappa {mf_it}", "Farming", True, ["signature_material"],
           {"type": "item", "title": f"Craft the {m_en} hoe", "title_it": f"Forgia la Zappa {mf_it}", "item": gear("hoe")},
           rewards=[{"type": "item", "item": bonus["shovel"][0], "count": max(1, bonus["shovel"][1] // 2)},
                    {"type": "xp", "amount": 18 + 10 * age}],
@@ -1316,7 +1402,7 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
           en_desc=[f"A sharp {m_en} blade is essential before facing {threat_en}.",
                    f"Pair it with {m_en} armor and potions before challenging the Age guardian."],
           it_desc=[f"Una lama {mf_it} affilata è indispensabile contro {threat_it}.",
-                   f"Abbinala all'armatura {m_it} e alle provviste prima del guardiano dell'Età."],
+                   f"Abbinala all'armatura {mf_it} e alle provviste prima del guardiano dell'Età."],
           sub_en=f"Combat · {age_en}", sub_it=f"Combattimento · {age_it}"),
         q("spear", f"{m_en} Spear", f"Lancia {mf_it}", "Weapons and Armor", False, ["sword"],
           {"type": "item", "title": f"Craft the {m_en} spear", "title_it": f"Forgia la Lancia {mf_it}", "item": gear("spear")},
@@ -1332,7 +1418,7 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
           en_desc=[f"Start the {m_en} armor set by shielding your head against {threat_en}.",
                    f"Completing all four {m_en} pieces prepares you for the chapter trial."],
           it_desc=[f"Inizia il set d'armatura {m_it} proteggendo la testa contro {threat_it}.",
-                   f"Completare tutti e quattro i pezzi {m_it} prepara alla prova del capitolo."],
+                   f"Completare tutti e quattro i pezzi {mp_it} prepara alla prova del capitolo."],
           sub_en=f"Armor 1/4 · {age_en}", sub_it=f"Armatura 1/4 · {age_it}"),
         q("chestplate", f"{m_en} Chestplate", f"Corazza {mf_it}", "Weapons and Armor", True, ["helmet"],
           {"type": "item", "title": f"Craft the {m_en} chestplate", "title_it": f"Forgia la Corazza {mf_it}", "item": gear("chestplate")},
@@ -1370,26 +1456,20 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
         q("farm", fm_en, fm_it, "Farming", False, ["hoe"],
           {"type": "item", "title": fm_en, "title_it": fm_it, "item": fm_item, "count": fm_cnt},
           rewards=[{"type": "item", "item": fm_rew, "count": fm_rew_cnt}, {"type": "xp", "amount": 20 + 10 * age}],
-          en_desc=[f"Stock proper {age_en} rations to sustain long outings through {place_en}.",
-                   f"Balanced meals grant stronger Nourished buffs when facing {threat_en}."],
-          it_desc=[f"Prepara provviste dell'{age_it} per sostenere lunghe uscite tra {place_it}.",
-                   f"Pasti variati potenziano i bonus di Nourished contro {threat_it}."],
+          en_desc=farm_desc_en,
+          it_desc=farm_desc_it,
           sub_en=f"Optional Supplies · {age_en}", sub_it=f"Scorte Facoltative · {age_it}"),
         q("storage", st_en, st_it, "Storage", False, ["axe"],
           {"type": "item", "title": st_en, "title_it": st_it, "item": st_item, "count": st_cnt},
           rewards=[{"type": "item", "item": st_rew, "count": st_rew_cnt}, {"type": "xp", "amount": 20 + 10 * age}],
-          en_desc=[f"Upgrade your workshop logistics with {age_en} storage solutions.",
-                   f"Clean sorting keeps resources flowing smoothly across {place_en}."],
-          it_desc=[f"Migliora la logistica dell'officina con soluzioni di stoccaggio dell'{age_it}.",
-                   f"Un archivio ordinato mantiene fluide le risorse tra {place_it}."],
+          en_desc=storage_desc_en,
+          it_desc=storage_desc_it,
           sub_en=f"Optional Logistics · {age_en}", sub_it=f"Logistica Facoltativa · {age_it}"),
         q("automation", au_en, au_it, "Automation", False, ["research"],
           {"type": "item", "title": au_en, "title_it": au_it, "item": au_item, "count": au_cnt},
           rewards=[{"type": "item", "item": au_rew, "count": au_rew_cnt}, {"type": "xp", "amount": 30 + 15 * age}],
-          en_desc=[f"Set up repeatable {age_en} production to cut manual grinding.",
-                   f"Automating {mat_en} workflows pays off across {place_en}."],
-          it_desc=[f"Imposta produzione ripetibile nell'{age_it} per ridurre il lavoro manuale.",
-                   f"Automatizzare i flussi legati a {mat_it} ripaga subito tra {place_it}."],
+          en_desc=auto_desc_en,
+          it_desc=auto_desc_it,
           sub_en=f"Optional Automation · {age_en}", sub_it=f"Automazione Facoltativa · {age_it}"),
     ]
 
@@ -1511,9 +1591,13 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
             rewards=[{"type": "item", "item": bonus["extra"][0], "count": bonus["extra"][1]},
                      {"type": "xp", "amount": 45 + 15 * age}],
             en_desc=[f"Chart a safe landing or portal route to {en_name}.",
-                     "Bring oxygen, backup fuel, or recall scrolls before crossing."],
+                     "Bring oxygen, backup fuel, or recall scrolls before crossing."
+                     if dimension.startswith("ad_astra:") else
+                     "Bring sturdy gear, healing supplies, and recall scrolls before crossing."],
             it_desc=[f"Traccia una rotta sicura verso {it_name}.",
-                     "Porta ossigeno, scorte o pergamene di ritorno prima di partire."],
+                     "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+                     if dimension.startswith("ad_astra:") else
+                     "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."],
             icon=DIMENSION_ICONS.get(dimension, "minecraft:compass"),
             sub_en=f"Dimension · {age_en}",
             sub_it=f"Dimensione · {age_it}",
@@ -1594,15 +1678,15 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
         "subtitle_it": "Tappa obbligatoria dell'Età",
         "description": [
             theme_en,
-            "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+            "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
             if age < 16 else
-            "Gather all 16 relics at the final seal to claim the Singularity Catalyst and 2 class points.",
+            "Gather all 16 relics (kept, not consumed) at the final seal to claim the Singularity Catalyst and 2 class points.",
         ],
         "description_it": [
             theme_it,
-            "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+            "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
             if age < 16 else
-            "Riunisci tutte le 16 reliquie al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe.",
+            "Riunisci tutte le 16 reliquie (non vengono consumate) al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe.",
         ],
         "category": "Endgame" if age == 16 else "Research",
         "mandatory": True,
@@ -1810,6 +1894,8 @@ def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chap
                 }
                 if reward["type"] == "item":
                     ro["item"] = {"id": reward["item"], "count": 1}
+                    if reward.get("components"):
+                        ro["item"]["components"] = reward["components"]
                     if reward.get("count", 1) > 1:
                         ro["count"] = reward["count"]
                 elif reward["type"] == "xp":

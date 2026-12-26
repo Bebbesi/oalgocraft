@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 155
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_09",
+            "minecraft:item_model": "oalgocraft:age_book_09"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a09_field_kit"
+        "a09_signature_material"
       ],
       "icon": "oalgocraft:voltaic_hoe",
       "tasks": [
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Elettrica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a la lega voltaica ripaga subito tra reti ad alta tensione e archivi digitali."
+        "Automatizzare i flussi legati alla lega voltaica ripaga subito tra reti ad alta tensione e archivi digitali."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -1009,11 +1018,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Voltaic alloy carries electricity into storage grids and power nodes.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

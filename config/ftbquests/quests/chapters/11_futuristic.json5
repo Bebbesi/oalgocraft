@@ -38,6 +38,18 @@
           "id": "14DE6AD6D9C08363",
           "type": "xp",
           "xp": 185
+        },
+        {
+          "id": "516112581A250DC9",
+          "type": "item",
+          "item": {
+            "id": "guideme:guide",
+            "count": 1,
+            "components": {
+              "guideme:guide_id": "oalgocraft:age_11",
+              "minecraft:item_model": "oalgocraft:age_book_11"
+            }
+          }
         }
       ]
     },
@@ -252,7 +264,7 @@
         "count": 1
       },
       "dependencies": [
-        "008E06B9A1CCEB9C"
+        "3DEA4ECB4212AA53"
       ],
       "tasks": [
         {

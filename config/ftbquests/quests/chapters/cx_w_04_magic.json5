@@ -365,7 +365,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "arseng:cable_source_acceptor",
         "count": 1
       },
       "optional": true,
@@ -406,7 +406,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "arseng:source_acceptor",
         "count": 1
       },
       "optional": true,

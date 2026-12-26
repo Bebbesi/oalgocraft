@@ -355,7 +355,7 @@ VANILLA_PATTERNS = [
     {"pattern": "minecraft:wind_charge", "age": 3},
     {"pattern": "minecraft:trial_key", "age": 3},
     {"pattern": "minecraft:ominous_trial_key", "age": 3},
-    {"pattern": "minecraft:ominous_bottle", "age": 3},
+    {"pattern": "minecraft:ominous_bottle", "age": 1},
     {"pattern": "minecraft:bucket", "age": 5},
     {"pattern": "minecraft:shears", "age": 5},
     {"pattern": "minecraft:anvil", "age": 5},

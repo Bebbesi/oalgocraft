@@ -5882,7 +5882,7 @@
      "key": "cx_w_advanced_ae_quantum_crafter_terminal",
      "age": 12,
      "ns": "advanced_ae",
-     "item": "advanced_ae:quantum_crafter_terminal",
+     "item": "advanced_ae:quantum_crafter_terminal_part",
      "title": "Craft: Quantum Crafter Terminal",
      "title_it": "Crea: Quantum Crafter Terminal",
      "description": [
@@ -5901,7 +5901,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "advanced_ae:quantum_crafter_terminal",
+       "item": "advanced_ae:quantum_crafter_terminal_part",
        "count": 1
       }
      ],
@@ -5914,7 +5914,7 @@
      "depends_on": [
       "cx_w_advanced_ae_quantum_processor"
      ],
-     "icon": "advanced_ae:quantum_crafter_terminal"
+     "icon": "advanced_ae:quantum_crafter_terminal_part"
     },
     {
      "kind": "workshop",
@@ -6061,7 +6061,7 @@
      "depth": 22,
      "ingredients": [
       "ae2:wireless_receiver",
-      "advanced_ae:quantum_crafter_terminal",
+      "advanced_ae:quantum_crafter_terminal_part",
       "ae2:dense_energy_cell"
      ],
      "tasks": [
@@ -6601,7 +6601,7 @@
      ],
      "depth": 23,
      "ingredients": [
-      "ae2:chest",
+      "ae2:me_chest",
       "ae2:cell_component_1k",
       "ae2:energy_cell",
       "appmek:chemical_cell_housing"

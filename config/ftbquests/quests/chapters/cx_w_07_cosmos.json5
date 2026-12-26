@@ -18,7 +18,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:calorite_tank",
         "count": 1
       },
       "dependencies": [
@@ -37,7 +37,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:calorite_tank",
         "count": 1
       },
       "optional": true,
@@ -119,7 +119,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:book",
+        "id": "ad_astra:ostrum_tank",
         "count": 1
       },
       "optional": true,

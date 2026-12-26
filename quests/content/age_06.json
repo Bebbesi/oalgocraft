@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 110
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_06",
+            "minecraft:item_model": "oalgocraft:age_book_06"
+          }
         }
       ],
       "shape": "hexagon"
@@ -91,11 +100,13 @@
       "subtitle_it": "Materiale Chiave · Età Medievale",
       "description": [
         "Medieval steel is the defining material of the Medieval Age.",
-        "Stockpile medieval steel to outfit your workshops across fortified keeps and Nether fortresses."
+        "Stockpile medieval steel to outfit your workshops across fortified keeps and Nether fortresses.",
+        "Blast iron ingots or combine 2 iron with 2 coal to produce steel unified into Mekanism Steel Ingots."
       ],
       "description_it": [
         "Materiale simbolo dell'Età Medievale: l'acciaio medievale.",
-        "Accumula l'acciaio medievale per equipaggiare le officine tra roccaforti medievali e fortezze del Nether."
+        "Accumula l'acciaio medievale per equipaggiare le officine tra roccaforti medievali e fortezze del Nether.",
+        "Fondi lingotti di ferro in altoforno oppure unisci 2 ferro e 2 carbone per ottenere acciaio unificato in lingotti d'acciaio."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -261,7 +272,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a06_field_kit"
+        "a06_signature_material"
       ],
       "icon": "oalgocraft:medieval_steel_hoe",
       "tasks": [
@@ -599,11 +610,13 @@
       "subtitle_it": "Logistica Facoltativa · Età Medievale",
       "description": [
         "Upgrade your workshop logistics with Medieval Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across fortified keeps and Nether fortresses."
+        "Clean sorting keeps resources flowing smoothly across fortified keeps and Nether fortresses.",
+        "Crafting a waystone requires amethyst (Age 7), so claim a generated waystone from a village in Age 6."
       ],
       "description_it": [
         "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Medievale.",
-        "Un archivio ordinato mantiene fluide le risorse tra roccaforti medievali e fortezze del Nether."
+        "Un archivio ordinato mantiene fluide le risorse tra roccaforti medievali e fortezze del Nether.",
+        "Creare una pietra del ritorno richiede ametista (Età 7): nell'Età 6 recuperane una generata in un villaggio."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -644,7 +657,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età Medievale per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a l'acciaio medievale ripaga subito tra roccaforti medievali e fortezze del Nether."
+        "Automatizzare i flussi legati all'acciaio medievale ripaga subito tra roccaforti medievali e fortezze del Nether."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -966,11 +979,11 @@
       "subtitle_it": "Dimensione · Età Medievale",
       "description": [
         "Chart a safe landing or portal route to the Undergarden.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso l'Undergarden.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1007,11 +1020,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Steel arms the medieval realm and opens routes through the Nether.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,

@@ -33,7 +33,7 @@
   "quest.7ABF159EE84D296E.subtitle": "Utensili · Età Primitiva",
   "quest.7ABF159EE84D296E.quest_desc": [
     "L'Ascia Primitiva abbatte il legname rapidamente e colpisce duro in mischia.",
-    "Forgiarla apre il ramo dell'armatura Primitivo e il potenziamento dei depositi."
+    "Forgiarla apre il ramo dell'armatura Primitiva e il potenziamento dei depositi."
   ],
   "task.31C0AE0B5E36CF91.title": "Forgia l'Ascia Primitiva",
   "quest.15E9ED1AF85A4D26.title": "Pala Primitiva",
@@ -54,7 +54,7 @@
   "quest.26678DE5768B9B02.subtitle": "Combattimento · Età Primitiva",
   "quest.26678DE5768B9B02.quest_desc": [
     "Una lama Primitiva affilata è indispensabile contro predatori dei boschi e razziatori notturni.",
-    "Abbinala all'armatura Primitivo e alle provviste prima del guardiano dell'Età."
+    "Abbinala all'armatura Primitiva e alle provviste prima del guardiano dell'Età."
   ],
   "task.5C7E6B24080B3635.title": "Forgia la Spada Primitiva",
   "quest.6A26B22F72A3DC41.title": "Lancia Primitiva",
@@ -68,7 +68,7 @@
   "quest.24376BFB0467B077.subtitle": "Armatura 1/4 · Età Primitiva",
   "quest.24376BFB0467B077.quest_desc": [
     "Inizia il set d'armatura Primitivo proteggendo la testa contro predatori dei boschi e razziatori notturni.",
-    "Completare tutti e quattro i pezzi Primitivo prepara alla prova del capitolo."
+    "Completare tutti e quattro i pezzi Primitivi prepara alla prova del capitolo."
   ],
   "task.3CE418DD1D13ED0B.title": "Forgia l'Elmo Primitivo",
   "quest.4B5A10C0EAE29620.title": "Corazza Primitiva",
@@ -103,7 +103,8 @@
   "quest.60AF3D252EC63541.subtitle": "Scorte Facoltative · Età Primitiva",
   "quest.60AF3D252EC63541.quest_desc": [
     "Prepara provviste dell'Età Primitiva per sostenere lunghe uscite tra campi primitivi di selce e legname.",
-    "Pasti variati potenziano i bonus di Nourished contro predatori dei boschi e razziatori notturni."
+    "Pasti variati potenziano i bonus di Nourished contro predatori dei boschi e razziatori notturni.",
+    "Cuoci le patate su un falò finché le fornaci di pietra restano sigillate fino all'Età della Pietra."
   ],
   "task.3DC268BE112BEBB0.title": "Cuoci razioni da campo",
   "quest.29742BFA70EAD7EF.title": "Costruisci barili da campo",
@@ -117,7 +118,7 @@
   "quest.282DF793DF7CC359.subtitle": "Automazione Facoltativa · Età Primitiva",
   "quest.282DF793DF7CC359.quest_desc": [
     "Imposta produzione ripetibile nell'Età Primitiva per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a la selce ripaga subito tra campi primitivi di selce e legname."
+    "Automatizzare i flussi legati alla selce ripaga subito tra campi primitivi di selce e legname."
   ],
   "task.2D8BCA2B13500C3B.title": "Crea un sacco a pelo",
   "quest.43E9D79C00F41811.title": "Vara una barca da esplorazione",
@@ -173,7 +174,7 @@
   "quest.0A6B4B78A4849343.subtitle": "Tappa obbligatoria dell'Età",
   "quest.0A6B4B78A4849343.quest_desc": [
     "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.5FBABA14F6267036.title": "Consegna la reliquia dell'Età Primitiva",
   "chapter.2BC6CD85DCA1F542.title": "Età della Pietra",
@@ -276,13 +277,13 @@
     "Sblocca il percorso principale delle mod dell'Età della Pietra."
   ],
   "task.46A5648F30392428.title": "Cuoci la pietra liscia",
-  "quest.3CF8846E62308704.title": "Cucina stufato sostanzioso",
+  "quest.3CF8846E62308704.title": "Cuoci hamburger di manzo",
   "quest.3CF8846E62308704.subtitle": "Scorte Facoltative · Età della Pietra",
   "quest.3CF8846E62308704.quest_desc": [
-    "Prepara provviste dell'Età della Pietra per sostenere lunghe uscite tra insediamenti in pietra e prime cave.",
+    "Taglia il manzo crudo sul tagliere con un coltello di selce, poi cuoci il macinato su falò, fornace o affumicatore.",
     "Pasti variati potenziano i bonus di Nourished contro imboscate in caverna ed esploratori illager."
   ],
-  "task.0860839C064CF5FC.title": "Cucina stufato sostanzioso",
+  "task.0860839C064CF5FC.title": "Cuoci hamburger di manzo",
   "quest.1FF4AEFA2D273966.title": "Espandi i bauli del villaggio",
   "quest.1FF4AEFA2D273966.subtitle": "Logistica Facoltativa · Età della Pietra",
   "quest.1FF4AEFA2D273966.quest_desc": [
@@ -294,7 +295,7 @@
   "quest.6FBA6C90A0B438CB.subtitle": "Automazione Facoltativa · Età della Pietra",
   "quest.6FBA6C90A0B438CB.quest_desc": [
     "Imposta produzione ripetibile nell'Età della Pietra per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a la pietra temprata ripaga subito tra insediamenti in pietra e prime cave."
+    "Automatizzare i flussi legati alla pietra temprata ripaga subito tra insediamenti in pietra e prime cave."
   ],
   "task.445ECCF2FB80D892.title": "Costruisci un affumicatore",
   "quest.18D3A22BD60C5223.title": "Traccia mappe al tavolo da cartografia",
@@ -358,7 +359,7 @@
   "quest.7538E49A0E823B7B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.7538E49A0E823B7B.quest_desc": [
     "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.2F091B878697A4F1.title": "Consegna la reliquia dell'Età della Pietra",
   "chapter.20DB44CAD3CA0EEC.title": "Età del Rame",
@@ -479,14 +480,15 @@
   "quest.62F4609BB00C6166.subtitle": "Automazione Facoltativa · Età del Rame",
   "quest.62F4609BB00C6166.quest_desc": [
     "Imposta produzione ripetibile nell'Età del Rame per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a il rame lavorato ripaga subito tra miniere dell'età del rame e baie costiere."
+    "Automatizzare i flussi legati al rame lavorato ripaga subito tra miniere dell'età del rame e baie costiere."
   ],
   "task.2F084F522DF16D09.title": "Passa alla fornace di rame",
   "quest.4310568418391802.title": "Rileva le quote con un altimetro",
   "quest.4310568418391802.subtitle": "Esplorazione · Età del Rame",
   "quest.4310568418391802.quest_desc": [
     "L'altimetro misura la tua quota esatta mentre segui vene di rame e caverne profonde.",
-    "Portalo sottoterra per mappare pozzi, burroni e monumenti costieri in sicurezza."
+    "Portalo sottoterra per mappare pozzi, burroni e monumenti costieri in sicurezza.",
+    "Crealo con lingotti di rame e pietrarossa da streghe, scambi coi chierici o bauli prima del piccone di ferro."
   ],
   "task.209FF08D4B48C1FF.title": "Crea un altimetro di rame",
   "quest.5A7708D3B6581C70.title": "Accumula blocchi di rame",
@@ -535,7 +537,7 @@
   "quest.592957F72F957DA5.subtitle": "Tappa obbligatoria dell'Età",
   "quest.592957F72F957DA5.quest_desc": [
     "Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.72DFD64893E234BD.title": "Consegna la reliquia dell'Età del Rame",
   "chapter.521E967859A55CEB.title": "Età del Bronzo",
@@ -656,7 +658,7 @@
   "quest.7E0C763B72B47CAE.subtitle": "Automazione Facoltativa · Età del Bronzo",
   "quest.7E0C763B72B47CAE.quest_desc": [
     "Imposta produzione ripetibile nell'Età del Bronzo per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a il bronzo ripaga subito tra gilde del bronzo e alveari del Bumblezone."
+    "Automatizzare i flussi legati al bronzo ripaga subito tra gilde del bronzo e alveari del Bumblezone."
   ],
   "task.55BE954C5F14BC4C.title": "Aggiungi una scatola d'espansione",
   "quest.2527DBB00D15D558.title": "Esplora il Bumblezone",
@@ -678,21 +680,23 @@
   "quest.54B12880E25240B7.subtitle": "Passo 2/5 · Età del Bronzo",
   "quest.54B12880E25240B7.quest_desc": [
     "Costruisci un alveare vicino ai fiori per addomesticare le api selvatiche.",
-    "Un falò acceso sotto l'alveare calma le api durante la raccolta dei favi."
+    "Un falò acceso sotto l'alveare calma le api quando raccogli ampolle di miele.",
+    "Finché le cesoie restano sigillate (Età 5), ricava i favi dai blocchi di favi del Bumblezone."
   ],
   "task.46D07A6BA256CD45.title": "Alleva api",
   "quest.10EC4AC4319E118E.title": "Raccogli favi di miele",
   "quest.10EC4AC4319E118E.subtitle": "Passo 3/5 · Età del Bronzo",
   "quest.10EC4AC4319E118E.quest_desc": [
-    "Usa le cesoie sugli alveari pieni per ottenere favi utili a cera e potenziamenti.",
-    "Una buona scorta di favi è indispensabile prima di entrare nel Bumblezone."
+    "Le cesoie di ferro si sbloccano nell'Età 5: lancia una perla di ender contro un alveare per entrare nel Bumblezone e scomporre i blocchi di favi in 4 favi ciascuno.",
+    "Le scorte di favi servono per costruire alveari, candele e potenziamenti di Productive Bees."
   ],
   "task.04CA9E05669E5574.title": "Raccogli favi di miele",
   "quest.06BB11F225FEBE05.title": "Costruisci un alveare avanzato",
   "quest.06BB11F225FEBE05.subtitle": "Passo 4/5 · Età del Bronzo",
   "quest.06BB11F225FEBE05.quest_desc": [
     "Passa a un alveare avanzato di Productive Bees per ospitare api da risorse.",
-    "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti."
+    "Aggiungi un modulo di espansione sopra per aumentare capienza e potenziamenti.",
+    "Nella ricetta puoi usare una Chela di granchio del cocco (spiagge) finché le cesoie di ferro restano sigillate (Età 5)."
   ],
   "task.7A9054EAEE88900C.title": "Costruisci un alveare avanzato",
   "quest.76D84FEB3B00BC93.title": "Crea candele di cera d'api",
@@ -713,7 +717,7 @@
   "quest.4270FF2D7EA4EC8B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4270FF2D7EA4EC8B.quest_desc": [
     "Il bronzo unisce le prime gilde e apre la via verso il Bumblezone.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.70746401A47A0091.title": "Consegna la reliquia dell'Età del Bronzo",
   "chapter.5F5069394C608840.title": "Età del Ferro",
@@ -834,7 +838,7 @@
   "quest.5DC586F8B40BEDD3.subtitle": "Automazione Facoltativa · Età del Ferro",
   "quest.5DC586F8B40BEDD3.quest_desc": [
     "Imposta produzione ripetibile nell'Età del Ferro per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a il ferro battuto ripaga subito tra fucine di ferro e isole sospese dell'Aether."
+    "Automatizzare i flussi legati al ferro battuto ripaga subito tra fucine di ferro e isole sospese dell'Aether."
   ],
   "task.474DA5AF30CF0196.title": "Collega tramogge di ferro",
   "quest.0F1482E2D77011C7.title": "Entra nell'Aether",
@@ -898,21 +902,21 @@
   "quest.2E470AF96CEF52F6.subtitle": "Dimensione · Età del Ferro",
   "quest.2E470AF96CEF52F6.quest_desc": [
     "Traccia una rotta sicura verso il Regno dell'Avventura.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.3C7DF08454750275.title": "Raggiungi il Regno dell'Avventura",
   "quest.42C57DE09D0DAE07.title": "Esplora la Foresta del Crepuscolo",
   "quest.42C57DE09D0DAE07.subtitle": "Dimensione · Età del Ferro",
   "quest.42C57DE09D0DAE07.quest_desc": [
     "Traccia una rotta sicura verso la Foresta del Crepuscolo.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.5BFB34459C8B1644.title": "Raggiungi la Foresta del Crepuscolo",
   "quest.4F8FEE1289605C09.title": "Completa l'Età del Ferro",
   "quest.4F8FEE1289605C09.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4F8FEE1289605C09.quest_desc": [
     "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.69B0EB06CC099BB5.title": "Consegna la reliquia dell'Età del Ferro",
   "chapter.2B174061B320BCF1.title": "Età Medievale",
@@ -935,7 +939,8 @@
   "quest.4AF8F5192A55636D.subtitle": "Materiale Chiave · Età Medievale",
   "quest.4AF8F5192A55636D.quest_desc": [
     "Materiale simbolo dell'Età Medievale: l'acciaio medievale.",
-    "Accumula l'acciaio medievale per equipaggiare le officine tra roccaforti medievali e fortezze del Nether."
+    "Accumula l'acciaio medievale per equipaggiare le officine tra roccaforti medievali e fortezze del Nether.",
+    "Fondi lingotti di ferro in altoforno oppure unisci 2 ferro e 2 carbone per ottenere acciaio unificato in lingotti d'acciaio."
   ],
   "task.26E1D591C966C0A6.title": "Raccogli 4 lingotti d'acciaio",
   "quest.751C523B7C1A5C49.title": "Piccone d'Acciaio Medievale",
@@ -1026,14 +1031,15 @@
   "quest.3754136B82928CAF.subtitle": "Logistica Facoltativa · Età Medievale",
   "quest.3754136B82928CAF.quest_desc": [
     "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Medievale.",
-    "Un archivio ordinato mantiene fluide le risorse tra roccaforti medievali e fortezze del Nether."
+    "Un archivio ordinato mantiene fluide le risorse tra roccaforti medievali e fortezze del Nether.",
+    "Creare una pietra del ritorno richiede ametista (Età 7): nell'Età 6 recuperane una generata in un villaggio."
   ],
   "task.697D24CD7C19FECD.title": "Posiziona una pietra del ritorno",
   "quest.42E8282D049A8D37.title": "Costruisci comparatori",
   "quest.42E8282D049A8D37.subtitle": "Automazione Facoltativa · Età Medievale",
   "quest.42E8282D049A8D37.quest_desc": [
     "Imposta produzione ripetibile nell'Età Medievale per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a l'acciaio medievale ripaga subito tra roccaforti medievali e fortezze del Nether."
+    "Automatizzare i flussi legati all'acciaio medievale ripaga subito tra roccaforti medievali e fortezze del Nether."
   ],
   "task.584CC14A480F71FB.title": "Costruisci comparatori",
   "quest.3AB30DD53DD7C058.title": "Esplora il Nether",
@@ -1089,14 +1095,14 @@
   "quest.4EE8499B9386DF08.subtitle": "Dimensione · Età Medievale",
   "quest.4EE8499B9386DF08.quest_desc": [
     "Traccia una rotta sicura verso l'Undergarden.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.30EF2D638785B570.title": "Raggiungi l'Undergarden",
   "quest.03CFDBEAED01536E.title": "Completa l'Età Medievale",
   "quest.03CFDBEAED01536E.subtitle": "Tappa obbligatoria dell'Età",
   "quest.03CFDBEAED01536E.quest_desc": [
     "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.06A339EDA3BF6D15.title": "Consegna la reliquia dell'Età Medievale",
   "chapter.6B684D1AD9954ACB.title": "Età del Rinascimento",
@@ -1217,7 +1223,7 @@
   "quest.1BFFB73979E92851.subtitle": "Automazione Facoltativa · Età del Rinascimento",
   "quest.1BFFB73979E92851.quest_desc": [
     "Imposta produzione ripetibile nell'Età del Rinascimento per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a l'acciaio arcano ripaga subito tra biblioteche arcane e santuari della Fonte."
+    "Automatizzare i flussi legati all'acciaio arcano ripaga subito tra biblioteche arcane e santuari della Fonte."
   ],
   "task.1E463FFD92A2954B.title": "Collega un nodo agronomico",
   "quest.002DB805B00BC970.title": "Esplora le Terre dell'Alchimista",
@@ -1273,21 +1279,21 @@
   "quest.59E3FB486FBABDB9.subtitle": "Dimensione · Età del Rinascimento",
   "quest.59E3FB486FBABDB9.quest_desc": [
     "Traccia una rotta sicura verso la Trivella Cremisi.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.28538E88CD52A717.title": "Raggiungi la Trivella Cremisi",
   "quest.1833EC8802CE9E89.title": "Esplora la Dimensione Tascabile",
   "quest.1833EC8802CE9E89.subtitle": "Dimensione · Età del Rinascimento",
   "quest.1833EC8802CE9E89.quest_desc": [
     "Traccia una rotta sicura verso la Dimensione Tascabile.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.1423D3C0AF2C6FCE.title": "Raggiungi la Dimensione Tascabile",
   "quest.3F80B0AD0B3D2990.title": "Completa l'Età del Rinascimento",
   "quest.3F80B0AD0B3D2990.subtitle": "Tappa obbligatoria dell'Età",
   "quest.3F80B0AD0B3D2990.quest_desc": [
     "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.683EFE4338C0046E.title": "Consegna la reliquia dell'Età del Rinascimento",
   "chapter.6B36B8467E452756.title": "Età Industriale",
@@ -1408,7 +1414,7 @@
   "quest.69DC6EED3F651866.subtitle": "Automazione Facoltativa · Età Industriale",
   "quest.69DC6EED3F651866.quest_desc": [
     "Imposta produzione ripetibile nell'Età Industriale per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a l'acciaio industriale ripaga subito tra officine cinetiche e scali ferroviari."
+    "Automatizzare i flussi legati all'acciaio industriale ripaga subito tra officine cinetiche e scali ferroviari."
   ],
   "task.2A47105184B578A2.title": "Monta un deployer meccanico",
   "quest.1D516CB979D0614A.title": "Indossa gli occhiali da ingegnere",
@@ -1471,7 +1477,7 @@
   "quest.431E9D15220F6974.subtitle": "Tappa obbligatoria dell'Età",
   "quest.431E9D15220F6974.quest_desc": [
     "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.4A72FD043167ACD9.title": "Consegna la reliquia dell'Età Industriale",
   "chapter.1AA837B821591FBB.title": "Età Elettrica",
@@ -1592,7 +1598,7 @@
   "quest.3ED2A86A3EC9EB08.subtitle": "Automazione Facoltativa · Età Elettrica",
   "quest.3ED2A86A3EC9EB08.quest_desc": [
     "Imposta produzione ripetibile nell'Età Elettrica per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a la lega voltaica ripaga subito tra reti ad alta tensione e archivi digitali."
+    "Automatizzare i flussi legati alla lega voltaica ripaga subito tra reti ad alta tensione e archivi digitali."
   ],
   "task.64E26CD17E436BF5.title": "Avvia un generatore termico",
   "quest.32E90731522185AF.title": "Esplora le Lande Voltaiche",
@@ -1656,7 +1662,7 @@
   "quest.1A605C0C5308B4EF.subtitle": "Tappa obbligatoria dell'Età",
   "quest.1A605C0C5308B4EF.quest_desc": [
     "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.048692DA538870B3.title": "Consegna la reliquia dell'Età Elettrica",
   "chapter.15089907B3AC841F.title": "Età Atomica",
@@ -1777,7 +1783,7 @@
   "quest.5AB796F36C143DFD.subtitle": "Automazione Facoltativa · Età Atomica",
   "quest.5AB796F36C143DFD.quest_desc": [
     "Imposta produzione ripetibile nell'Età Atomica per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a la lega irradiata ripaga subito tra centrali a fissione e avamposti dell'End."
+    "Automatizzare i flussi legati alla lega irradiata ripaga subito tra centrali a fissione e avamposti dell'End."
   ],
   "task.7163CA77BC34DDCD.title": "Innalza un generatore eolico",
   "quest.3306E6CB957C8FFD.title": "Entra nell'End",
@@ -1801,13 +1807,13 @@
     "Dedica un infusore a ogni reagente per evitare di svuotare sempre le camere."
   ],
   "task.6785ABFA864003F0.title": "Costruisci un infusore metallurgico",
-  "quest.00F761A37211A7DC.title": "Crea un involucro d'acciaio",
+  "quest.00F761A37211A7DC.title": "Crea 2 involucri d'acciaio",
   "quest.00F761A37211A7DC.subtitle": "Passo 3/5 · Età Atomica",
   "quest.00F761A37211A7DC.quest_desc": [
     "Gli Involucri d'Acciaio sono il telaio rinforzato di quasi ogni macchina Mekanism.",
     "Automatizza osmio, vetro e acciaio per avere sempre involucri pronti."
   ],
-  "task.30A3D353CA3502BA.title": "Crea un involucro d'acciaio",
+  "task.30A3D353CA3502BA.title": "Crea 2 involucri d'acciaio",
   "quest.0C49C77B372B0F34.title": "Arricchisci i minerali",
   "quest.0C49C77B372B0F34.subtitle": "Passo 4/5 · Età Atomica",
   "quest.0C49C77B372B0F34.quest_desc": [
@@ -1840,7 +1846,7 @@
   "quest.5A0E6BE7C8AC59FC.subtitle": "Tappa obbligatoria dell'Età",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
     "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.19AD790E8D91E8DE.title": "Consegna la reliquia dell'Età Atomica",
   "chapter.3E9C474D0B686976.title": "Età Futuristica",
@@ -1961,7 +1967,7 @@
   "quest.2E81302E5224EFF7.subtitle": "Automazione Facoltativa · Età Futuristica",
   "quest.2E81302E5224EFF7.quest_desc": [
     "Imposta produzione ripetibile nell'Età Futuristica per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a il titanio ripaga subito tra terminali ME e rampe di lancio lunari."
+    "Automatizzare i flussi legati al titanio ripaga subito tra terminali ME e rampe di lancio lunari."
   ],
   "task.1D077D2EAE36C474.title": "Installa un assemblatore molecolare",
   "quest.493F5D79FD949EA0.title": "Prepara il supporto vitale orbitale",
@@ -1982,7 +1988,7 @@
   "quest.530F840283DB3CA4.subtitle": "Passo 2/5 · Età Futuristica",
   "quest.530F840283DB3CA4.quest_desc": [
     "Il Controller ME espande la rete a 32 canali per faccia per l'automazione totale.",
-    "Alimentalò con energia FE costante prima di scalare l'autocrafting."
+    "Alimentalo con energia FE costante prima di scalare l'autocrafting."
   ],
   "task.1DFD659E66A37387.title": "Alimenta una rete ME",
   "quest.164DE88AAE66E516.title": "Installa un'unità ME",
@@ -2034,25 +2040,25 @@
     "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
   ],
   "task.68467CA446FA7693.title": "Raggiungi l'Orbita Lunare",
-  "quest.209AD7A9B0521D0E.title": "Esplora Archivio Spaziale AE2",
+  "quest.209AD7A9B0521D0E.title": "Esplora l'Archivio Spaziale AE2",
   "quest.209AD7A9B0521D0E.subtitle": "Dimensione · Età Futuristica",
   "quest.209AD7A9B0521D0E.quest_desc": [
-    "Traccia una rotta sicura verso Archivio Spaziale AE2.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Traccia una rotta sicura verso l'Archivio Spaziale AE2.",
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
-  "task.7A84EA137B8BBC5F.title": "Raggiungi Archivio Spaziale AE2",
+  "task.7A84EA137B8BBC5F.title": "Raggiungi l'Archivio Spaziale AE2",
   "quest.1703B79FCF792E0D.title": "Esplora il Mondo Compatto",
   "quest.1703B79FCF792E0D.subtitle": "Dimensione · Età Futuristica",
   "quest.1703B79FCF792E0D.quest_desc": [
     "Traccia una rotta sicura verso il Mondo Compatto.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.354DBDFCE3036098.title": "Raggiungi il Mondo Compatto",
   "quest.44DF1D968E39C9BF.title": "Esplora l'Oltremondo",
   "quest.44DF1D968E39C9BF.subtitle": "Dimensione · Età Futuristica",
   "quest.44DF1D968E39C9BF.quest_desc": [
     "Traccia una rotta sicura verso l'Oltremondo.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire.",
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire.",
     "Apri la cornice della città antica con un Cuore degli Abissi lasciato dal Warden."
   ],
   "task.7C9883674B5E1C54.title": "Raggiungi l'Oltremondo",
@@ -2060,14 +2066,14 @@
   "quest.002EF5255F637F44.subtitle": "Dimensione · Età Futuristica",
   "quest.002EF5255F637F44.quest_desc": [
     "Traccia una rotta sicura verso la Stanza di Pratica Wireless.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.0E29B6011473BC3D.title": "Raggiungi la Stanza di Pratica Wireless",
   "quest.2652B47108916206.title": "Completa l'Età Futuristica",
   "quest.2652B47108916206.subtitle": "Tappa obbligatoria dell'Età",
   "quest.2652B47108916206.quest_desc": [
     "Titanio, reti ME e razzi inaugurano l'Età Futuristica.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.5E24FC239115B898.title": "Consegna la reliquia dell'Età Futuristica",
   "chapter.6ECA0ACDE091B6FE.title": "Età Cosmica",
@@ -2104,7 +2110,7 @@
   "quest.2DEC32B31EC5A0E9.subtitle": "Utensili · Età Cosmica",
   "quest.2DEC32B31EC5A0E9.quest_desc": [
     "L'Ascia Quantica abbatte il legname rapidamente e colpisce duro in mischia.",
-    "Forgiarla apre il ramo dell'armatura Quantico e il potenziamento dei depositi."
+    "Forgiarla apre il ramo dell'armatura Quantica e il potenziamento dei depositi."
   ],
   "task.0374CB6E5A179056.title": "Forgia l'Ascia Quantica",
   "quest.27026C060C27AE01.title": "Pala Quantica",
@@ -2125,7 +2131,7 @@
   "quest.446FD1C7AC0C9E04.subtitle": "Combattimento · Età Cosmica",
   "quest.446FD1C7AC0C9E04.quest_desc": [
     "Una lama Quantica affilata è indispensabile contro guardiani solari e rovine stellari.",
-    "Abbinala all'armatura Quantico e alle provviste prima del guardiano dell'Età."
+    "Abbinala all'armatura Quantica e alle provviste prima del guardiano dell'Età."
   ],
   "task.115A963F2132C93A.title": "Forgia la Spada Quantica",
   "quest.25BE48B9CFD10643.title": "Lancia Quantica",
@@ -2139,7 +2145,7 @@
   "quest.5D8987C2BE17FEC4.subtitle": "Armatura 1/4 · Età Cosmica",
   "quest.5D8987C2BE17FEC4.quest_desc": [
     "Inizia il set d'armatura Quantico proteggendo la testa contro guardiani solari e rovine stellari.",
-    "Completare tutti e quattro i pezzi Quantico prepara alla prova del capitolo."
+    "Completare tutti e quattro i pezzi Quantici prepara alla prova del capitolo."
   ],
   "task.0AD691FFBA0E90BF.title": "Forgia l'Elmo Quantico",
   "quest.5C2BA7443D233515.title": "Corazza Quantica",
@@ -2188,7 +2194,7 @@
   "quest.6DE9F2B3A2361FB9.subtitle": "Automazione Facoltativa · Età Cosmica",
   "quest.6DE9F2B3A2361FB9.quest_desc": [
     "Imposta produzione ripetibile nell'Età Cosmica per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a il cristallo quantico ripaga subito tra impianti quantici e mondi alieni."
+    "Automatizzare i flussi legati al cristallo quantico ripaga subito tra impianti quantici e mondi alieni."
   ],
   "task.308F142219D35B8D.title": "Stampa processori quantici",
   "quest.65D24FEDC08FDEC0.title": "Cerca il portale di Eternal Starlight",
@@ -2219,13 +2225,13 @@
     "Porta scorte d'ossigeno extra: le grotte marziane sono molto profonde."
   ],
   "task.473E24D920159613.title": "Raffina l'ostrum",
-  "quest.046BC41ECDA06012.title": "Raccogli diamanti starlit",
+  "quest.046BC41ECDA06012.title": "Raccogli diamanti stellati",
   "quest.046BC41ECDA06012.subtitle": "Passo 4/5 · Età Cosmica",
   "quest.046BC41ECDA06012.quest_desc": [
     "Avventurati in Eternal Starlight per estrarre i luminosi Diamanti Stellati.",
     "Queste gemme cosmiche alimentano equipaggiamenti e leghe avanzate."
   ],
-  "task.0F984B1C25D969CC.title": "Raccogli diamanti starlit",
+  "task.0F984B1C25D969CC.title": "Raccogli diamanti stellati",
   "quest.2D6C409DC6988557.title": "Forgia lega quantica",
   "quest.2D6C409DC6988557.subtitle": "Passo 5/5 · Età Cosmica",
   "quest.2D6C409DC6988557.quest_desc": [
@@ -2273,7 +2279,7 @@
   "quest.2B1ABCBF6F176C51.subtitle": "Dimensione · Età Cosmica",
   "quest.2B1ABCBF6F176C51.quest_desc": [
     "Traccia una rotta sicura verso Eternal Starlight.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.2116C5D5CA5A6CAB.title": "Raggiungi Eternal Starlight",
   "quest.02256AF1DF9E3ACC.title": "Mappa le rotte orbitali",
@@ -2290,7 +2296,7 @@
   "quest.75468DEAD31CB89B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.75468DEAD31CB89B.quest_desc": [
     "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.1FA7A79B418BC716.title": "Consegna la reliquia dell'Età Cosmica",
   "chapter.443CCA4E7A06568D.title": "Età Divina",
@@ -2313,7 +2319,8 @@
   "quest.190388D42C06109C.subtitle": "Materiale Chiave · Età Divina",
   "quest.190388D42C06109C.quest_desc": [
     "Materiale simbolo dell'Età Divina: l'oro celeste.",
-    "Accumula l'oro celeste per equipaggiare le officine tra boschi sacri e altari spirituali."
+    "Accumula l'oro celeste per equipaggiare le officine tra boschi sacri e altari spirituali.",
+    "Ogni lingotto si forgia con 8 lingotti d'oro e 1 Stella del Nether (dal Wither, Età 6)."
   ],
   "task.5A880B2141A987F7.title": "Raccogli 4 lingotti d'oro celeste",
   "quest.77BD746A2D58C944.title": "Piccone d'Oro Celeste",
@@ -2411,7 +2418,7 @@
   "quest.7156EC4FAC7FF9A9.subtitle": "Automazione Facoltativa · Età Divina",
   "quest.7156EC4FAC7FF9A9.quest_desc": [
     "Imposta produzione ripetibile nell'Età Divina per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a l'oro celeste ripaga subito tra boschi sacri e altari spirituali."
+    "Automatizzare i flussi legati all'oro celeste ripaga subito tra boschi sacri e altari spirituali."
   ],
   "task.1A713FDC9E0A9E05.title": "Crea un cristallo d'infusione",
   "quest.56FD57A1CB1BC5B6.title": "Esplora il Regno Celeste",
@@ -2468,21 +2475,21 @@
   "quest.207B938EBCACCACA.subtitle": "Dimensione · Età Divina",
   "quest.207B938EBCACCACA.quest_desc": [
     "Traccia una rotta sicura verso il Limbo.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.106EB980E473581A.title": "Raggiungi il Limbo",
   "quest.689C79C6B726B689.title": "Esplora la Fossa",
   "quest.689C79C6B726B689.subtitle": "Dimensione · Età Divina",
   "quest.689C79C6B726B689.quest_desc": [
     "Traccia una rotta sicura verso la Fossa.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.241565D7EE088257.title": "Raggiungi la Fossa",
   "quest.64AAA3EAEFB59898.title": "Completa l'Età Divina",
   "quest.64AAA3EAEFB59898.subtitle": "Tappa obbligatoria dell'Età",
   "quest.64AAA3EAEFB59898.quest_desc": [
     "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.70741F0C90FC8593.title": "Consegna la reliquia dell'Età Divina",
   "chapter.543541EFB79BC74E.title": "Età Dimensionale",
@@ -2603,7 +2610,7 @@
   "quest.00A3F83814AA923D.subtitle": "Automazione Facoltativa · Età Dimensionale",
   "quest.00A3F83814AA923D.quest_desc": [
     "Imposta produzione ripetibile nell'Età Dimensionale per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a la lega dimensionale ripaga subito tra nuclei di fusione draconica e fratture."
+    "Automatizzare i flussi legati alla lega dimensionale ripaga subito tra nuclei di fusione draconica e fratture."
   ],
   "task.22FCC7A090BA0914.title": "Stabilizza un nucleo di viverna",
   "quest.639234699D59F1A9.title": "Esplora il Regno Fratturato",
@@ -2660,21 +2667,21 @@
   "quest.446090E4F9E98223.subtitle": "Dimensione · Età Dimensionale",
   "quest.446090E4F9E98223.quest_desc": [
     "Traccia una rotta sicura verso il Crawling.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.5559A5A27801FC05.title": "Raggiungi il Crawling",
   "quest.5ED3A107C405591E.title": "Esplora le Stanze delle Ragnatele",
   "quest.5ED3A107C405591E.subtitle": "Dimensione · Età Dimensionale",
   "quest.5ED3A107C405591E.quest_desc": [
     "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
-    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+    "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
   ],
   "task.05AF871DCCFACC15.title": "Raggiungi le Stanze delle Ragnatele",
   "quest.3028B26511698791.title": "Completa l'Età Dimensionale",
   "quest.3028B26511698791.subtitle": "Tappa obbligatoria dell'Età",
   "quest.3028B26511698791.quest_desc": [
     "La lega dimensionale stabilizza le fratture e alimenta la fusione draconica.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.277254576A410812.title": "Consegna la reliquia dell'Età Dimensionale",
   "chapter.75F1D16F7657216C.title": "Età dell'Oblio",
@@ -2746,7 +2753,7 @@
   "quest.25D6DC443041B5D0.subtitle": "Armatura 1/4 · Età dell'Oblio",
   "quest.25D6DC443041B5D0.quest_desc": [
     "Inizia il set d'armatura Abissale proteggendo la testa contro titani antichi e signori dell'Oblio.",
-    "Completare tutti e quattro i pezzi Abissale prepara alla prova del capitolo."
+    "Completare tutti e quattro i pezzi Abissali prepara alla prova del capitolo."
   ],
   "task.6A92015F855A45A6.title": "Forgia l'Elmo Abissale",
   "quest.7B061C58B61CAC72.title": "Corazza Abissale",
@@ -2780,22 +2787,22 @@
   "quest.22980B8E9FF55F40.title": "Vincola un nucleo del vuoto",
   "quest.22980B8E9FF55F40.subtitle": "Scorte Facoltative · Età dell'Oblio",
   "quest.22980B8E9FF55F40.quest_desc": [
-    "Prepara provviste dell'Età dell'Oblio per sostenere lunghe uscite tra arene cataclismatiche e fortezze d'ombra.",
-    "Pasti variati potenziano i bonus di Nourished contro titani antichi e signori dell'Oblio."
+    "Sconfiggi un Ender Golem nella Cittadella in Rovina di Cataclysm (nell'End) per ottenere un Nucleo del Vuoto.",
+    "I Nuclei del Vuoto servono a forgiare le armi del vuoto di Cataclysm."
   ],
   "task.3A8954AAA810136F.title": "Vincola un nucleo del vuoto",
   "quest.0F0F001C1D21A63B.title": "Innalza un faro notturno",
   "quest.0F0F001C1D21A63B.subtitle": "Logistica Facoltativa · Età dell'Oblio",
   "quest.0F0F001C1D21A63B.quest_desc": [
-    "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età dell'Oblio.",
-    "Un archivio ordinato mantiene fluide le risorse tra arene cataclismatiche e fortezze d'ombra."
+    "Sconfiggi l'Apostolo di Goety per ottenere un Faro Notturno, antico manufatto occulto.",
+    "Posizionalo sopra una cornice del Portale del Nether per invocare la notte perpetua."
   ],
   "task.4B42320856BC0A1B.title": "Innalza un faro notturno",
   "quest.03CBB7A6FD830615.title": "Rintraccia costrutti antichi",
   "quest.03CBB7A6FD830615.subtitle": "Automazione Facoltativa · Età dell'Oblio",
   "quest.03CBB7A6FD830615.quest_desc": [
-    "Imposta produzione ripetibile nell'Età dell'Oblio per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a la lega abissale ripaga subito tra arene cataclismatiche e fortezze d'ombra."
+    "Forgia un Occhio Meccanico con blocchi di pietrarossa, lingotti di ferro e un Occhio di Ender.",
+    "Seguilo per trovare l'Antica Fabbrica dell'Harbinger e recuperare la Witherite."
   ],
   "task.004FA9A819467D37.title": "Rintraccia costrutti antichi",
   "quest.52B6EC610778A906.title": "Entra nell'Oblio",
@@ -2819,13 +2826,13 @@
     "La sua potenza collega gli scontri di Cataclysm alla metallurgia abissale."
   ],
   "task.648CB313BE971B5D.title": "Forgia la witherite",
-  "quest.6B1676D8326AB202.title": "Forgia l'ignitium",
+  "quest.6B1676D8326AB202.title": "Ottieni l'ignitium",
   "quest.6B1676D8326AB202.subtitle": "Passo 3/5 · Età dell'Oblio",
   "quest.6B1676D8326AB202.quest_desc": [
-    "Sconfiggi Ignis o tempra le sue ceneri per forgiare lingotti di Ignitium.",
+    "Sconfiggi Ignis nell'Arena Ardente per ottenere 3 lingotti di Ignitium resistenti al calore.",
     "Armature e lame in Ignitium resistono agli assalti più feroci dell'Età dell'Oblio."
   ],
-  "task.3CF1CB13FFFEC19B.title": "Forgia l'ignitium",
+  "task.3CF1CB13FFFEC19B.title": "Ottieni l'ignitium",
   "quest.361DDDC055E7C940.title": "Sintonizzati con l'Oblio",
   "quest.361DDDC055E7C940.subtitle": "Passo 4/5 · Età dell'Oblio",
   "quest.361DDDC055E7C940.quest_desc": [
@@ -2836,7 +2843,7 @@
   "quest.2A4D45112BC9963A.title": "Tessi stoffa oscura",
   "quest.2A4D45112BC9963A.subtitle": "Passo 5/5 · Età dell'Oblio",
   "quest.2A4D45112BC9963A.quest_desc": [
-    "Tessi la Stoffa Oscura di Goety con ectoplasma e reagenti occulti per vesti maledette.",
+    "Tessi la Stoffa Oscura di Goety con cordicella, lapislazzuli e ametista per vesti maledette.",
     "Le vesti oscure potenziano gli incantesimi d'anima e proteggono dai boss necrotici."
   ],
   "task.2F4B163ECDB95C33.title": "Tessi stoffa oscura",
@@ -2852,7 +2859,7 @@
   "quest.4CA6B54F0C98100E.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4CA6B54F0C98100E.quest_desc": [
     "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
-    "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+    "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
   ],
   "task.3F40E5D3893A9907.title": "Consegna la reliquia dell'Età dell'Oblio",
   "chapter.418F538806AC1757.title": "Età della Singolarità",
@@ -2951,7 +2958,7 @@
   "quest.13D4E43F6B11B2C7.title": "Comprimi banchi da lavoro",
   "quest.13D4E43F6B11B2C7.subtitle": "Ricerca · Età della Singolarità",
   "quest.13D4E43F6B11B2C7.quest_desc": [
-    "Comprimere due volte i banchi da lavoro è il prerequisito diretto per il Tavolo Estremo 9x9 di Avaritia.",
+    "Comprimere due volte i banchi da lavoro prepara il nucleo del Tavolo Estremo di Avaritia (creato sul Tavolo dell'End).",
     "Sblocca il percorso principale delle mod dell'Età della Singolarità."
   ],
   "task.6951C6C12BF75F76.title": "Comprimi banchi da lavoro",
@@ -2965,15 +2972,15 @@
   "quest.6CD2C6081AC8B229.title": "Crea una perla suprema",
   "quest.6CD2C6081AC8B229.subtitle": "Logistica Facoltativa · Età della Singolarità",
   "quest.6CD2C6081AC8B229.quest_desc": [
-    "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età della Singolarità.",
-    "Un archivio ordinato mantiene fluide le risorse tra banchi della singolarità e matrici infinite."
+    "Forgia una Perla Suprema con pietra dell'End, perle di ender, neutronio e una Stella del Nether.",
+    "È un ingrediente chiave del Catalizzatore dell'Infinito e attira i bersagli vicini quando viene lanciata."
   ],
   "task.4CD81875737C97DC.title": "Crea una perla suprema",
   "quest.0434913D237A7AD7.title": "Forgia un ingranaggio di neutronio",
   "quest.0434913D237A7AD7.subtitle": "Automazione Facoltativa · Età della Singolarità",
   "quest.0434913D237A7AD7.quest_desc": [
     "Imposta produzione ripetibile nell'Età della Singolarità per ridurre il lavoro manuale.",
-    "Automatizzare i flussi legati a il nucleo della singolarità ripaga subito tra banchi della singolarità e matrici infinite."
+    "Automatizzare i flussi legati al nucleo della singolarità ripaga subito tra banchi della singolarità e matrici infinite."
   ],
   "task.26BBD4E0533468BA.title": "Forgia un ingranaggio di neutronio",
   "quest.1F347A9ABC177533.title": "Esplora la Singolarità",
@@ -2986,7 +2993,7 @@
   "quest.57C581CA0D4A60A1.title": "Costruisci un tavolo da lavoro estremo",
   "quest.57C581CA0D4A60A1.subtitle": "Passo 1/5 · Età della Singolarità",
   "quest.57C581CA0D4A60A1.quest_desc": [
-    "Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali.",
+    "Costruisci il Tavolo da Lavoro Estremo 9x9 di Avaritia per le ricette finali (i Lingotti di Matrice Cristallina si creano prima sul banco 3x3).",
     "Affiancagli un terminale ME per gestire agevolmente gli ingredienti massivi."
   ],
   "task.5B10F5CBA718F9A3.title": "Costruisci un tavolo da lavoro estremo",
@@ -3029,7 +3036,7 @@
   "quest.0F482D3E7A1C8B27.subtitle": "Tappa obbligatoria dell'Età",
   "quest.0F482D3E7A1C8B27.quest_desc": [
     "La materia della singolarità converge ogni reliquia verso l'infinito.",
-    "Riunisci tutte le 16 reliquie al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe."
+    "Riunisci tutte le 16 reliquie (non vengono consumate) al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe."
   ],
   "task.3AC59436CE644A18.title": "Consegna la reliquia dell'Età della Singolarità",
   "task.2A0512EA46B10F73.title": "Porta la reliquia dell'Età Primitiva",
@@ -3734,8 +3741,8 @@
     "Crea Advanced Driftwood Beehive (fabbricazione).",
     "Ingredienti: Assi di legno alla deriva, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
   ],
-  "task.2E3031EEF464E6B9.title": "Crea: Advanced Fiume Beehive",
-  "quest.76031C1BCFF1201D.title": "Crea: Advanced Fiume Beehive",
+  "task.2E3031EEF464E6B9.title": "Crea: Alveare avanzato di fiume",
+  "quest.76031C1BCFF1201D.title": "Crea: Alveare avanzato di fiume",
   "quest.76031C1BCFF1201D.subtitle": "Natura e Artigianato · Età del Bronzo",
   "quest.76031C1BCFF1201D.quest_desc": [
     "Crea Advanced River Beehive (fabbricazione).",
@@ -3855,8 +3862,8 @@
     "Crea Anello di Skyjade (fabbricazione).",
     "Ingredienti: Gemma di Skyjade"
   ],
-  "task.075D4FE015FB6497.title": "Crea: Short Skyroot Door",
-  "quest.3A9676AFAE18B438.title": "Crea: Short Skyroot Door",
+  "task.075D4FE015FB6497.title": "Crea: Porta bassa di skyroot",
+  "quest.3A9676AFAE18B438.title": "Crea: Porta bassa di skyroot",
   "quest.3A9676AFAE18B438.subtitle": "Ferro, Aether e Nether · Età del Ferro",
   "quest.3A9676AFAE18B438.quest_desc": [
     "Crea Short Skyroot Door (tagliapietre).",
@@ -3876,15 +3883,15 @@
     "Crea Explorer's Compass (fabbricazione).",
     "Ingredienti: Ragnatela, Mattoni di pietra crepati, Bussola"
   ],
-  "task.75C0D4A6FDD4F9FA.title": "Crea: Chiseled Unstable Pietra Mattoni",
-  "quest.1743ECA6F62F4037.title": "Crea: Chiseled Unstable Pietra Mattoni",
+  "task.75C0D4A6FDD4F9FA.title": "Crea: Mattoni di pietra instabile cesellati",
+  "quest.1743ECA6F62F4037.title": "Crea: Mattoni di pietra instabile cesellati",
   "quest.1743ECA6F62F4037.subtitle": "Ferro, Aether e Nether · Età del Ferro",
   "quest.1743ECA6F62F4037.quest_desc": [
     "Crea Chiseled Unstable Stone Bricks (tagliapietre).",
     "Ingredienti: Unstable Stone"
   ],
-  "task.2627102539870758.title": "Crea: Cut Unstable Pietra",
-  "quest.43ED807A1BAA3EAD.title": "Crea: Cut Unstable Pietra",
+  "task.2627102539870758.title": "Crea: Pietra instabile intagliata",
+  "quest.43ED807A1BAA3EAD.title": "Crea: Pietra instabile intagliata",
   "quest.43ED807A1BAA3EAD.subtitle": "Ferro, Aether e Nether · Età del Ferro",
   "quest.43ED807A1BAA3EAD.quest_desc": [
     "Crea Cut Unstable Stone (tagliapietre).",
@@ -4139,15 +4146,15 @@
   "quest.7D73AE58B0D4A26F.title": "Crea: Dormant Frammento",
   "quest.7D73AE58B0D4A26F.subtitle": "Ferro, Aether e Nether · Età Medievale",
   "quest.7D73AE58B0D4A26F.quest_desc": [
-    "Crea Dormant Shard (fabbricazione).",
-    "Ingredienti: Polvere del teletrasporto, Selce"
+    "Crea Frammento dormiente (fabbricazione).",
+    "Ingredienti: Scheggia di ametista, Selce (l'ametista è dell'Età 7)."
   ],
   "task.344353FB63456062.title": "Crea: Placca del teletrasporto",
   "quest.4FEBA326D6A7BEAB.title": "Crea: Placca del teletrasporto",
   "quest.4FEBA326D6A7BEAB.subtitle": "Ferro, Aether e Nether · Età Medievale",
   "quest.4FEBA326D6A7BEAB.quest_desc": [
-    "Crea Placca del teletrasporto (fabbricazione).",
-    "Ingredienti: Mattoni di pietra, Polvere del teletrasporto, Dormant Shard"
+    "Crea Piastra di teletrasporto (fabbricazione).",
+    "Ingredienti: Mattoni di pietra, Scheggia di ametista, Selce (l'ametista è dell'Età 7)."
   ],
   "chapter.08E233E042F37AFD.title": "Magia e Alchimia",
   "chapter.08E233E042F37AFD.subtitle": "Strumenti magici chiave dell'Età 7",
@@ -4200,8 +4207,8 @@
     "Crea Libro degli incantesimi del mago (fabbricazione).",
     "Ingredienti: Libro degli incantesimi per principianti, Ossidiana, Diamante, Blocco di quarzo, Verga di blaze"
   ],
-  "task.13C5D71A9FA3F615.title": "Crea: Focus di Block Shaping",
-  "quest.1A3463707ED38C01.title": "Crea: Focus di Block Shaping",
+  "task.13C5D71A9FA3F615.title": "Crea: Focus di modellazione blocchi",
+  "quest.1A3463707ED38C01.title": "Crea: Focus di modellazione blocchi",
   "quest.1A3463707ED38C01.subtitle": "Magia e Alchimia · Età del Rinascimento",
   "quest.1A3463707ED38C01.quest_desc": [
     "Crea Focus di Block Shaping (apparato di incantamento).",
@@ -4228,15 +4235,15 @@
     "Crea ME Source Converter (fabbricazione).",
     "Ingredienti: ME Source Converter"
   ],
-  "task.7B4AC5AB1E4B09B1.title": "Crea: Short Mahogany Door",
-  "quest.551FD1B8456E822B.title": "Crea: Short Mahogany Door",
+  "task.7B4AC5AB1E4B09B1.title": "Crea: Porta bassa di mogano",
+  "quest.551FD1B8456E822B.title": "Crea: Porta bassa di mogano",
   "quest.551FD1B8456E822B.subtitle": "Magia e Alchimia · Età del Rinascimento",
   "quest.551FD1B8456E822B.quest_desc": [
     "Crea Short Mahogany Door (tagliapietre).",
     "Ingredienti: Mahogany Door"
   ],
-  "task.4BB8E304A2C8A80D.title": "Crea: Short Witch Hazel Door",
-  "quest.2B9F308AC4FFC4D3.title": "Crea: Short Witch Hazel Door",
+  "task.4BB8E304A2C8A80D.title": "Crea: Porta bassa di amamelide",
+  "quest.2B9F308AC4FFC4D3.title": "Crea: Porta bassa di amamelide",
   "quest.2B9F308AC4FFC4D3.subtitle": "Magia e Alchimia · Età del Rinascimento",
   "quest.2B9F308AC4FFC4D3.quest_desc": [
     "Crea Short Witch Hazel Door (tagliapietre).",
@@ -4981,12 +4988,12 @@
     "Crea Eso Elytra Potenziata (fabbricazione).",
     "Ingredienti: Ion Thruster, Elytra Potenziata, Serbatoio Portatile, Eso Corazza"
   ],
-  "task.604741B3B37BBA8E.title": "Crea: Reactor Quad Barra",
-  "quest.3F3BEDD3F7EB9BF0.title": "Crea: Reactor Quad Barra",
-  "quest.3F3BEDD3F7EB9BF0.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.3F3BEDD3F7EB9BF0.quest_desc": [
-    "Crea Reactor Quad Rod (fabbricazione).",
-    "Ingredienti: Reactor Double Rod, Reactor Neutron Reflector"
+  "task.1159670EFB456BF0.title": "Crea: Refinery Chamber Module",
+  "quest.235ED013F14137AA.title": "Crea: Refinery Chamber Module",
+  "quest.235ED013F14137AA.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.235ED013F14137AA.quest_desc": [
+    "Crea Refinery Chamber Module (fabbricazione).",
+    "Ingredienti: Lingotto di rame, Fascio Di Supporto Industriale, Palla di gelatina, Serbatoio Portatile"
   ],
   "task.3DDCBBDD770E0F56.title": "Crea: Reactor (Nitro)",
   "quest.79E0969C9027AFAF.title": "Crea: Reactor (Nitro)",
@@ -6128,8 +6135,8 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.2CFDAA814EE73B3E.title": "Apri la sezione Età del Rame",
-  "task.35A5EF16E480BA3B.title": "Raccogli 8x Grezzo Tin (Bronze)",
-  "quest.1A2C1C76C2081B05.title": "Raccogli: Grezzo Tin (Bronze)",
+  "task.35A5EF16E480BA3B.title": "Raccogli 8x Stagno grezzo (Bronze)",
+  "quest.1A2C1C76C2081B05.title": "Raccogli: Stagno grezzo (Bronze)",
   "quest.1A2C1C76C2081B05.subtitle": "Risorse I (Età 1–8) · Età del Rame",
   "quest.1A2C1C76C2081B05.quest_desc": [
     "Raccogli 8 Raw Tin.",
@@ -6163,8 +6170,8 @@
     "Raccogli 8 Dust.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.1F67F695B5771214.title": "Raccogli 8x Grezzo Magnetite",
-  "quest.1484DC681A2F4FBF.title": "Raccogli: Grezzo Magnetite",
+  "task.1F67F695B5771214.title": "Raccogli 8x Magnetite grezza",
+  "quest.1484DC681A2F4FBF.title": "Raccogli: Magnetite grezza",
   "quest.1484DC681A2F4FBF.subtitle": "Risorse I (Età 1–8) · Età del Rame",
   "quest.1484DC681A2F4FBF.quest_desc": [
     "Raccogli 8 Raw Magnetite.",
@@ -9565,6 +9572,13 @@
     "Trova la struttura Shipwreck (Explorify).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
+  "task.4FF472765FBE0E20.title": "Trova: Castello (Medieval Buildings [The End Edition])",
+  "quest.7FDCADBE95A9FDAC.title": "Trova: Castello (Medieval Buildings [The End Edition])",
+  "quest.7FDCADBE95A9FDAC.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
+  "quest.7FDCADBE95A9FDAC.quest_desc": [
+    "Trova la struttura Castle (Medieval Buildings [The End Edition]).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
   "task.7CE7A9364993A1C0.title": "Trova: Enderkeep Courtyard",
   "quest.45EF8E68A356852E.title": "Trova: Enderkeep Courtyard",
   "quest.45EF8E68A356852E.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
@@ -9584,13 +9598,6 @@
   "quest.0953117D31E8A90D.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
   "quest.0953117D31E8A90D.quest_desc": [
     "Trova la struttura Castle (Nova Structures).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "task.289CF29CE89BBB9F.title": "Trova: Drago Scheletro",
-  "quest.42597627FF1BC65F.title": "Trova: Drago Scheletro",
-  "quest.42597627FF1BC65F.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
-  "quest.42597627FF1BC65F.quest_desc": [
-    "Trova la struttura Dragon Skeleton (Nullscape).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "quest.6E17252F6A1B59F9.title": "Età Futuristica",

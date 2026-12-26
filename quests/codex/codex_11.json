@@ -5056,7 +5056,7 @@
      "key": "cx_w_ae2_chest",
      "age": 11,
      "ns": "ae2",
-     "item": "ae2:chest",
+     "item": "ae2:me_chest",
      "title": "Craft: ME Chest",
      "title_it": "Crea: Baule ME",
      "description": [
@@ -5078,7 +5078,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "ae2:chest",
+       "item": "ae2:me_chest",
        "count": 1
       }
      ],
@@ -5093,7 +5093,7 @@
       "cx_w_ae2_terminal",
       "cx_g_minecraft_copper_ingot"
      ],
-     "icon": "ae2:chest"
+     "icon": "ae2:me_chest"
     },
     {
      "kind": "workshop",
@@ -5445,7 +5445,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "ae2:chest",
+      "ae2:me_chest",
       "ae2:cell_component_1k",
       "ae2:energy_cell",
       "ae2:fluid_cell_housing"
@@ -5488,7 +5488,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "ae2:chest",
+      "ae2:me_chest",
       "ae2:cell_component_1k",
       "ae2:energy_cell",
       "ae2:item_cell_housing"
@@ -6787,82 +6787,6 @@
       "cx_w_minecraft_redstone_torch"
      ],
      "icon": "cccbridge:redrouter_block"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_titanium_nugget",
-     "age": 11,
-     "ns": "chemica",
-     "item": "chemica:titanium_nugget",
-     "title": "Craft: Titanium Nugget",
-     "title_it": "Crea: Titanium Pepita",
-     "description": [
-      "Make Titanium Nugget (crafting).",
-      "From: Titanium Ingot"
-     ],
-     "description_it": [
-      "Crea Titanium Nugget (fabbricazione).",
-      "Ingredienti: Titanium Ingot"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "chemica:titanium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:titanium_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_titanium_ingot"
-     ],
-     "icon": "chemica:titanium_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_titanium_sheet",
-     "age": 11,
-     "ns": "chemica",
-     "item": "chemica:titanium_sheet",
-     "title": "Craft: Titanium Sheet",
-     "title_it": "Crea: Titanium Sheet",
-     "description": [
-      "Make Titanium Sheet (pressing).",
-      "From: Titanium Ingot"
-     ],
-     "description_it": [
-      "Crea Titanium Sheet (pressatura).",
-      "Ingredienti: Titanium Ingot"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "chemica:titanium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:titanium_sheet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_titanium_ingot"
-     ],
-     "icon": "chemica:titanium_sheet"
     },
     {
      "kind": "workshop",
@@ -9560,42 +9484,6 @@
       "cx_a11_resources_0_entry"
      ],
      "icon": "ae2:sky_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_titanium_ingot",
-     "age": 11,
-     "ns": "chemica",
-     "item": "chemica:titanium_ingot",
-     "title": "Gather: Titanium Ingot",
-     "title_it": "Raccogli: Titanium Lingotto",
-     "description": [
-      "Collect 8 Titanium Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Titanium Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:titanium_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 27
-      }
-     ],
-     "depends_on": [
-      "cx_a11_resources_0_entry"
-     ],
-     "icon": "chemica:titanium_ingot"
     }
    ]
   },
