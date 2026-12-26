@@ -12,19 +12,15 @@ public static class ServerStatusService
     public static async Task<ServerStatus> QueryLocalAsync(string serverDirectory, CancellationToken cancellationToken = default)
     {
         var port = 25565;
-        var properties = Path.Combine(serverDirectory, "server.properties");
-        if (File.Exists(properties))
-        {
-            var line = File.ReadLines(properties).FirstOrDefault(item => item.StartsWith("server-port=", StringComparison.Ordinal));
-            if (line is not null && int.TryParse(line[(line.IndexOf('=') + 1)..].Trim(), out var parsed) && parsed is > 0 and <= 65535) port = parsed;
-        }
+        var properties = ServerFilesService.ReadProperties(serverDirectory);
+        if (properties.TryGetValue("server-port", out var rawPort) && int.TryParse(rawPort, out var parsed) && parsed is > 0 and <= 65535) port = parsed;
 
         using var client = new TcpClient();
         await client.ConnectAsync("127.0.0.1", port, cancellationToken);
         await using var stream = client.GetStream();
         var handshake = new List<byte>();
         WriteVarInt(handshake, 0);
-        WriteVarInt(handshake, 767);
+        WriteVarInt(handshake, 778); // Minecraft 26.4 protocol version
         var host = Encoding.UTF8.GetBytes("127.0.0.1");
         WriteVarInt(handshake, host.Length);
         handshake.AddRange(host);
