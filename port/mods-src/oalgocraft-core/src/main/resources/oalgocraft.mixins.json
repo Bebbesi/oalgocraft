@@ -120,7 +120,6 @@
     "client.ConfigureMainRenderTargetEventMixin",
     "client.InputConstantsMixin",
     "client.ItemNameFallbackMixin",
-    "client.ItemStackHoverNameMixin",
     "client.ItemStackNameFallbackMixin",
     "client.GarnishedJeiCategoriesMixin",
     "client.MariesLibItemEditorJeiMixin",
