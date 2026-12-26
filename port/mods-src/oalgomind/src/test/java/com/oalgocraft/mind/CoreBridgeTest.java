@@ -809,6 +809,78 @@ class CoreBridgeTest {
         Assertions.assertEquals(1, clr.get("cleared").getAsInt());
     }
 
+    @Test
+    void crashShieldUnwindsLeakedPoseStackDepthSafely() throws Exception {
+        // Real MC 26.4 PoseStack check: confirms exact internal field name "lastIndex" used by PoseStackAccessor.
+        com.mojang.blaze3d.vertex.PoseStack poseStack = new com.mojang.blaze3d.vertex.PoseStack();
+        java.lang.reflect.Field lastIndexField = com.mojang.blaze3d.vertex.PoseStack.class.getDeclaredField("lastIndex");
+        lastIndexField.setAccessible(true);
+        java.util.function.IntSupplier realDepth = () -> {
+            try {
+                return lastIndexField.getInt(poseStack);
+            } catch (IllegalAccessException e) {
+                throw new AssertionError(e);
+            }
+        };
+
+        // Single leaked push (mirrors ClocheRenderer NPE after pushPose).
+        poseStack.pushPose();
+        Assertions.assertFalse(poseStack.isEmpty());
+        Assertions.assertEquals(1, CrashShieldState.unwindDepth(0, realDepth, poseStack::popPose));
+        Assertions.assertTrue(poseStack.isEmpty());
+
+        // Multiple nested leaked pushes above a non-zero caller depth.
+        poseStack.pushPose();
+        int savedDepth = realDepth.getAsInt();
+        Assertions.assertEquals(1, savedDepth);
+        poseStack.pushPose();
+        poseStack.pushPose();
+        poseStack.pushPose();
+        Assertions.assertEquals(3, CrashShieldState.unwindDepth(savedDepth, realDepth, poseStack::popPose));
+        Assertions.assertEquals(1, realDepth.getAsInt());
+        poseStack.popPose();
+        Assertions.assertTrue(poseStack.isEmpty());
+
+        // Normal/balanced depth: zero pops executed.
+        int[] depth = {2};
+        int[] pops = {0};
+        Assertions.assertEquals(0, CrashShieldState.unwindDepth(2, () -> depth[0], () -> {
+            depth[0]--;
+            pops[0]++;
+        }));
+        Assertions.assertEquals(0, pops[0]);
+
+        // Over-popped depth: does not underflow or call popPose.
+        depth[0] = 1;
+        pops[0] = 0;
+        Assertions.assertEquals(0, CrashShieldState.unwindDepth(2, () -> depth[0], () -> {
+            depth[0]--;
+            pops[0]++;
+        }));
+        Assertions.assertEquals(0, pops[0]);
+
+        // Unknown/disabled depth (-1) or null callbacks: safe no-op.
+        Assertions.assertEquals(0, CrashShieldState.unwindDepth(-1, () -> 5, () -> pops[0]++));
+        Assertions.assertEquals(0, CrashShieldState.unwindDepth(0, null, () -> pops[0]++));
+        Assertions.assertEquals(0, CrashShieldState.unwindDepth(0, () -> 5, null));
+        Assertions.assertEquals(0, pops[0]);
+
+        // Faulty popAction that never decrements depth terminates cleanly at initial excess.
+        int[] stuckPops = {0};
+        Assertions.assertEquals(3, CrashShieldState.unwindDepth(1, () -> 4, () -> stuckPops[0]++));
+        Assertions.assertEquals(3, stuckPops[0]);
+
+        // Multi-frame pop stops immediately once depth <= savedDepth.
+        depth[0] = 5;
+        int[] multiPops = {0};
+        Assertions.assertEquals(2, CrashShieldState.unwindDepth(1, () -> depth[0], () -> {
+            depth[0] -= 2;
+            multiPops[0]++;
+        }));
+        Assertions.assertEquals(1, depth[0]);
+        Assertions.assertEquals(2, multiPops[0]);
+    }
+
     // -------------------------------------------------------------------------
     // TaskManager
     // -------------------------------------------------------------------------

@@ -81,7 +81,7 @@ public abstract class BlockEntityRendererGuardMixin {
             }
             BlockEntityType<?> type = blockEntity != null ? blockEntity.getType() : (renderState != null ? renderState.blockEntityType : null);
             BlockPos pos = blockEntity != null ? blockEntity.getBlockPos() : (renderState != null ? renderState.blockPos : null);
-            oalgomind$record("ber.extractRenderState", renderer, type, pos, t);
+            oalgomind$record("ber.extractRenderState", renderer, type, pos, 0, t);
         }
     }
 
@@ -104,14 +104,32 @@ public abstract class BlockEntityRendererGuardMixin {
             CameraRenderState cameraState,
             Operation<Void> original
     ) {
+        int savedDepth = oalgomind$poseDepth(poseStack);
         try {
             original.call(renderer, renderState, poseStack, collector, cameraState);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
+            int poppedPoses = oalgomind$unwindPoseStack(poseStack, savedDepth);
             BlockEntityType<?> type = renderState != null ? renderState.blockEntityType : null;
             BlockPos pos = renderState != null ? renderState.blockPos : null;
-            oalgomind$record("ber.submit", renderer, type, pos, t);
+            oalgomind$record("ber.submit", renderer, type, pos, poppedPoses, t);
         }
+    }
+
+    @Unique
+    private static int oalgomind$poseDepth(PoseStack poseStack) {
+        if (poseStack instanceof PoseStackAccessor accessor) {
+            return accessor.oalgomind$getLastIndex();
+        }
+        return -1;
+    }
+
+    @Unique
+    private static int oalgomind$unwindPoseStack(PoseStack poseStack, int savedDepth) {
+        if (savedDepth < 0 || !(poseStack instanceof PoseStackAccessor accessor)) {
+            return 0;
+        }
+        return CrashShieldState.unwindDepth(savedDepth, accessor::oalgomind$getLastIndex, poseStack::popPose);
     }
 
     @Unique
@@ -120,6 +138,7 @@ public abstract class BlockEntityRendererGuardMixin {
             BlockEntityRenderer<?, ?> renderer,
             BlockEntityType<?> type,
             BlockPos pos,
+            int poppedPoses,
             Throwable t
     ) {
         String sourceClass = renderer != null ? renderer.getClass().getName() : BlockEntityRenderDispatcher.class.getName();
@@ -145,6 +164,12 @@ public abstract class BlockEntityRendererGuardMixin {
                 detail.append(' ');
             }
             detail.append("pos=").append(pos.getX()).append(',').append(pos.getY()).append(',').append(pos.getZ());
+        }
+        if (poppedPoses > 0) {
+            if (!detail.isEmpty()) {
+                detail.append(' ');
+            }
+            detail.append("posePopped=").append(poppedPoses);
         }
         CrashShieldState.get().record(sourceClass, stage, modHint, detail.toString(), t);
     }
