@@ -1,0 +1,60 @@
+diff --git a/gradle.properties b/gradle.properties
+index 65c9bb1..b2b8a90 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,8 +1,8 @@
+ # Project
+ group=bl4ckscor3.mod.snowundertrees
+ version=1.7.1
+-minecraft_version=26.4.1
+-minecraft_min_version=26.4.1
++minecraft_version=26.4
++minecraft_min_version=26.4
+ java_version=25
+ license=MIT
+ mod_id=snowundertrees
+@@ -14,16 +14,16 @@ cf_link=https://www.curseforge.com/minecraft/mc-mods/snow-under-trees
+ 
+ # Common
+ ## https://projects.neoforged.net/neoforged/neoform
+-neo_form_version=26.4.1-1
+-mdg_version=2.0.151
++neo_form_version=26.4-1
++mdg_version=2.0.150
+ fcap_version=26.4.4
+ run_dir=../runs
+ mixin_version=0.17.5+mixin.0.8.7
+ mixinextras_version=0.5.5
+ 
+ # NeoForge
+-neoforge_version=26.4.1.5-beta
+-neoforge_min_version=26.4.1.0-beta
++neoforge_version=26.4.0.32-beta
++neoforge_min_version=26.4
+ dynamic_trees_neoforge_version=8228621
+ glitchcore_neoforge_version=10433174
+ kiwi_neoforge_version=8087088
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index b53caa8..ea359a9 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -20,7 +20,7 @@ issueTrackerURL="${source_link}/issues"
+ [[dependencies.${mod_id}]]
+     modId="minecraft"
+     type="required"
+-    versionRange="[${minecraft_min_version},)"
++    versionRange="[26.4,26.5)"
+     ordering="NONE"
+     side="BOTH"
+ 
+diff --git a/settings.gradle b/settings.gradle
+index c56613a..5e4195f 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -19,5 +19,5 @@ plugins {
+ 
+ rootProject.name = 'SnowUnderTrees'
+ include('common')
+-include('fabric')
++// include('fabric')
+ include('neoforge')
