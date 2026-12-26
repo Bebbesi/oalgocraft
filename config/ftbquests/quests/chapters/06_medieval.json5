@@ -54,57 +54,16 @@
       ]
     },
     {
-      "id": "1E986497CDCB08CE",
-      "x": 2.2,
-      "y": 0.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:soul_lantern",
-        "count": 1
-      },
-      "dependencies": [
-        "6C7DABB751D9360A"
-      ],
-      "tasks": [
-        {
-          "id": "39D1FB417A7D554B",
-          "type": "item",
-          "item": {
-            "id": "minecraft:soul_lantern",
-            "count": 1
-          },
-          "count": 4,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "04AFA61C7317D3A6",
-          "type": "item",
-          "item": {
-            "id": "minecraft:gold_ingot",
-            "count": 1
-          },
-          "count": 12
-        },
-        {
-          "id": "29D9C02680466D7C",
-          "type": "xp",
-          "xp": 80
-        }
-      ]
-    },
-    {
       "id": "4AF8F5192A55636D",
-      "x": 4.4,
-      "y": 0.0,
+      "x": 2.6,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:ingot_steel",
         "count": 1
       },
       "dependencies": [
-        "1E986497CDCB08CE"
+        "6C7DABB751D9360A"
       ],
       "tasks": [
         {
@@ -136,383 +95,82 @@
       ]
     },
     {
-      "id": "751C523B7C1A5C49",
-      "x": 6.6,
-      "y": 2.0,
+      "id": "416FFA8BCD514FE3",
+      "x": 2.6,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:medieval_steel_pickaxe",
+        "id": "minecraft:obsidian",
         "count": 1
       },
       "dependencies": [
-        "4AF8F5192A55636D"
+        "6C7DABB751D9360A"
       ],
       "tasks": [
         {
-          "id": "0D1C8E66EC7F354C",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_pickaxe",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "758676EB48896B52",
-          "type": "item",
-          "item": {
-            "id": "minecraft:quartz",
-            "count": 1
-          },
-          "count": 16
-        },
-        {
-          "id": "6C665FEC4CA1FC1D",
-          "type": "xp",
-          "xp": 97
-        }
-      ]
-    },
-    {
-      "id": "324106088824352F",
-      "x": 6.6,
-      "y": -3.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_axe",
-        "count": 1
-      },
-      "dependencies": [
-        "4AF8F5192A55636D"
-      ],
-      "tasks": [
-        {
-          "id": "799C3B59EFEC20F9",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_axe",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7A384826D5F2D56C",
+          "id": "093C8E4C727B96DD",
           "type": "item",
           "item": {
             "id": "minecraft:obsidian",
             "count": 1
           },
-          "count": 4
-        },
-        {
-          "id": "47FD21D547859A31",
-          "type": "xp",
-          "xp": 80
-        }
-      ]
-    },
-    {
-      "id": "21960D805FCF256C",
-      "x": 6.6,
-      "y": 0.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_shovel",
-        "count": 1
-      },
-      "dependencies": [
-        "4AF8F5192A55636D"
-      ],
-      "tasks": [
-        {
-          "id": "2B93FF92D82626C0",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_shovel",
-            "count": 1
-          },
+          "count": 10,
           "consume_items": false
         }
       ],
       "rewards": [
         {
-          "id": "08ADFDC930DEF866",
+          "id": "51092604AB6FB043",
+          "type": "xp",
+          "xp": 94
+        }
+      ]
+    },
+    {
+      "id": "1E986497CDCB08CE",
+      "x": 5.85,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:soul_lantern",
+        "count": 1
+      },
+      "dependencies": [
+        "416FFA8BCD514FE3"
+      ],
+      "tasks": [
+        {
+          "id": "39D1FB417A7D554B",
           "type": "item",
           "item": {
-            "id": "minecraft:glowstone_dust",
+            "id": "minecraft:soul_lantern",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "04AFA61C7317D3A6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gold_ingot",
             "count": 1
           },
           "count": 12
         },
         {
-          "id": "7E6C16E06E15D8F5",
-          "type": "xp",
-          "xp": 78
-        }
-      ]
-    },
-    {
-      "id": "47B23EA7913F47B3",
-      "x": 4.4,
-      "y": -6.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_hoe",
-        "count": 1
-      },
-      "dependencies": [
-        "4AF8F5192A55636D"
-      ],
-      "tasks": [
-        {
-          "id": "1B659EA096E2F08C",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_hoe",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7ADFC3452476FEC8",
-          "type": "item",
-          "item": {
-            "id": "minecraft:glowstone_dust",
-            "count": 1
-          },
-          "count": 6
-        },
-        {
-          "id": "638AE2079A93A273",
-          "type": "xp",
-          "xp": 78
-        }
-      ]
-    },
-    {
-      "id": "67087454F6E64749",
-      "x": 8.8,
-      "y": 2.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_sword",
-        "count": 1
-      },
-      "dependencies": [
-        "751C523B7C1A5C49"
-      ],
-      "tasks": [
-        {
-          "id": "14703BB45AE8733E",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_sword",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1C77D5155E966A76",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_carrot",
-            "count": 1
-          },
-          "count": 8
-        },
-        {
-          "id": "3DE59FF3DFC4F376",
-          "type": "xp",
-          "xp": 120
-        }
-      ]
-    },
-    {
-      "id": "567712E6B38347F4",
-      "x": 11.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_spear",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "67087454F6E64749"
-      ],
-      "tasks": [
-        {
-          "id": "1D883A5BB82A3025",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_spear",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1943B71A97713C77",
-          "type": "xp",
-          "xp": 97
-        }
-      ]
-    },
-    {
-      "id": "0F3F554A042F91E4",
-      "x": 8.8,
-      "y": -2.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_helmet",
-        "count": 1
-      },
-      "dependencies": [
-        "324106088824352F"
-      ],
-      "tasks": [
-        {
-          "id": "493FD41EEEA74CD9",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_helmet",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3332184221928575",
+          "id": "29D9C02680466D7C",
           "type": "xp",
           "xp": 80
         }
       ]
     },
     {
-      "id": "4A0D98F4B3BB89BB",
-      "x": 11.0,
-      "y": -2.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_chestplate",
-        "count": 1
-      },
-      "dependencies": [
-        "0F3F554A042F91E4"
-      ],
-      "tasks": [
-        {
-          "id": "77C4E051C8D4EA4E",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_chestplate",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4C97553EF63B04BB",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_carrot",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "68892DDCC884AD3F",
-          "type": "xp",
-          "xp": 120
-        }
-      ]
-    },
-    {
-      "id": "3D67EE2BFD541438",
-      "x": 13.2,
-      "y": -2.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_leggings",
-        "count": 1
-      },
-      "dependencies": [
-        "4A0D98F4B3BB89BB"
-      ],
-      "tasks": [
-        {
-          "id": "64CC2858F6897251",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_leggings",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "69B34B5B94C9A268",
-          "type": "xp",
-          "xp": 97
-        }
-      ]
-    },
-    {
-      "id": "5600DA9975DC3E50",
-      "x": 15.4,
-      "y": -2.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "oalgocraft:medieval_steel_boots",
-        "count": 1
-      },
-      "dependencies": [
-        "3D67EE2BFD541438"
-      ],
-      "tasks": [
-        {
-          "id": "7F7FC0D445EB3557",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:medieval_steel_boots",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6019064EB982320C",
-          "type": "item",
-          "item": {
-            "id": "minecraft:obsidian",
-            "count": 1
-          },
-          "count": 6
-        },
-        {
-          "id": "5AA90129843DD37B",
-          "type": "xp",
-          "xp": 97
-        }
-      ]
-    },
-    {
       "id": "6DAF63A72782A432",
-      "x": 6.6,
-      "y": 5.5,
+      "x": 5.85,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:ender_pearl",
@@ -551,9 +209,546 @@
       ]
     },
     {
-      "id": "02253180B81AF8A0",
-      "x": 6.6,
+      "id": "7647699B2F36910A",
+      "x": 5.85,
+      "y": 0.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:crossbow",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "4732B9FDBF456D62",
+          "type": "item",
+          "item": {
+            "id": "minecraft:crossbow",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4579AD002B94E098",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "60C16E8CA3D36C6F",
+          "type": "xp",
+          "xp": 94
+        }
+      ]
+    },
+    {
+      "id": "27ED47B5D463BE59",
+      "x": 8.25,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:blaze_rod",
+        "count": 1
+      },
+      "dependencies": [
+        "416FFA8BCD514FE3",
+        "7647699B2F36910A"
+      ],
+      "tasks": [
+        {
+          "id": "4D1A05AD248C8AD8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_rod",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2E4239944227E6D2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5FFB7617B1AB90C4",
+          "type": "xp",
+          "xp": 94
+        }
+      ]
+    },
+    {
+      "id": "6644C8A6E69AA497",
+      "x": 11.45,
+      "y": -0.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:nether_wart",
+        "count": 1
+      },
+      "dependencies": [
+        "27ED47B5D463BE59"
+      ],
+      "tasks": [
+        {
+          "id": "05EFC68D42312425",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_wart",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "52946FE249C7868E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "262221045048A64B",
+          "type": "xp",
+          "xp": 94
+        }
+      ]
+    },
+    {
+      "id": "2AE10A40BB8555FD",
+      "x": 13.85,
+      "y": -2.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:brewing_stand",
+        "count": 1
+      },
+      "dependencies": [
+        "6644C8A6E69AA497"
+      ],
+      "tasks": [
+        {
+          "id": "67F951995B3858AB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:brewing_stand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3B3AF03221DC1550",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "7C01EAD0C860C250",
+          "type": "xp",
+          "xp": 97
+        }
+      ]
+    },
+    {
+      "id": "751C523B7C1A5C49",
+      "x": 5.85,
+      "y": -5.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "0D1C8E66EC7F354C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "758676EB48896B52",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "6C665FEC4CA1FC1D",
+          "type": "xp",
+          "xp": 97
+        }
+      ]
+    },
+    {
+      "id": "324106088824352F",
+      "x": 5.85,
+      "y": -9.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "799C3B59EFEC20F9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7A384826D5F2D56C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:obsidian",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "47FD21D547859A31",
+          "type": "xp",
+          "xp": 80
+        }
+      ]
+    },
+    {
+      "id": "21960D805FCF256C",
+      "x": 5.85,
+      "y": -3.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "2B93FF92D82626C0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "08ADFDC930DEF866",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "7E6C16E06E15D8F5",
+          "type": "xp",
+          "xp": 78
+        }
+      ]
+    },
+    {
+      "id": "47B23EA7913F47B3",
+      "x": 5.85,
+      "y": -7.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "1B659EA096E2F08C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7ADFC3452476FEC8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glowstone_dust",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "638AE2079A93A273",
+          "type": "xp",
+          "xp": 78
+        }
+      ]
+    },
+    {
+      "id": "67087454F6E64749",
+      "x": 8.25,
+      "y": -5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "751C523B7C1A5C49"
+      ],
+      "tasks": [
+        {
+          "id": "14703BB45AE8733E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C77D5155E966A76",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "3DE59FF3DFC4F376",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
+      "id": "567712E6B38347F4",
+      "x": 11.45,
       "y": -6.0,
+      "shape": "circle",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "67087454F6E64749"
+      ],
+      "tasks": [
+        {
+          "id": "1D883A5BB82A3025",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1943B71A97713C77",
+          "type": "xp",
+          "xp": 97
+        }
+      ]
+    },
+    {
+      "id": "0F3F554A042F91E4",
+      "x": 8.25,
+      "y": -9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "324106088824352F"
+      ],
+      "tasks": [
+        {
+          "id": "493FD41EEEA74CD9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3332184221928575",
+          "type": "xp",
+          "xp": 80
+        }
+      ]
+    },
+    {
+      "id": "4A0D98F4B3BB89BB",
+      "x": 11.45,
+      "y": -8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "0F3F554A042F91E4"
+      ],
+      "tasks": [
+        {
+          "id": "77C4E051C8D4EA4E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4C97553EF63B04BB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "68892DDCC884AD3F",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
+      "id": "3D67EE2BFD541438",
+      "x": 13.85,
+      "y": -6.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "4A0D98F4B3BB89BB"
+      ],
+      "tasks": [
+        {
+          "id": "64CC2858F6897251",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "69B34B5B94C9A268",
+          "type": "xp",
+          "xp": 97
+        }
+      ]
+    },
+    {
+      "id": "5600DA9975DC3E50",
+      "x": 16.25,
+      "y": -5.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:medieval_steel_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "3D67EE2BFD541438"
+      ],
+      "tasks": [
+        {
+          "id": "7F7FC0D445EB3557",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6019064EB982320C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:obsidian",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "5AA90129843DD37B",
+          "type": "xp",
+          "xp": 97
+        }
+      ]
+    },
+    {
+      "id": "02253180B81AF8A0",
+      "x": 8.25,
+      "y": -7.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:cake",
@@ -593,8 +788,8 @@
     },
     {
       "id": "3754136B82928CAF",
-      "x": 8.8,
-      "y": -4.0,
+      "x": 8.25,
+      "y": -11.0,
       "shape": "circle",
       "icon": {
         "id": "waystones:andesite_waystone",
@@ -634,8 +829,8 @@
     },
     {
       "id": "42E8282D049A8D37",
-      "x": 8.8,
-      "y": 8.2,
+      "x": 8.25,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:comparator",
@@ -676,8 +871,8 @@
     },
     {
       "id": "3AB30DD53DD7C058",
-      "x": 11.0,
-      "y": 3.2,
+      "x": 11.45,
+      "y": -3.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:netherrack",
@@ -686,8 +881,8 @@
       "size": 1.15,
       "optional": true,
       "dependencies": [
-        "67087454F6E64749",
-        "6DAF63A72782A432"
+        "416FFA8BCD514FE3",
+        "67087454F6E64749"
       ],
       "tasks": [
         {
@@ -714,242 +909,9 @@
       ]
     },
     {
-      "id": "416FFA8BCD514FE3",
-      "x": 8.8,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:obsidian",
-        "count": 1
-      },
-      "dependencies": [
-        "6DAF63A72782A432"
-      ],
-      "tasks": [
-        {
-          "id": "093C8E4C727B96DD",
-          "type": "item",
-          "item": {
-            "id": "minecraft:obsidian",
-            "count": 1
-          },
-          "count": 10,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "51092604AB6FB043",
-          "type": "xp",
-          "xp": 94
-        }
-      ]
-    },
-    {
-      "id": "7647699B2F36910A",
-      "x": 11.0,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:crossbow",
-        "count": 1
-      },
-      "dependencies": [
-        "416FFA8BCD514FE3"
-      ],
-      "tasks": [
-        {
-          "id": "4732B9FDBF456D62",
-          "type": "item",
-          "item": {
-            "id": "minecraft:crossbow",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4579AD002B94E098",
-          "type": "item",
-          "item": {
-            "id": "minecraft:blaze_powder",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "60C16E8CA3D36C6F",
-          "type": "xp",
-          "xp": 94
-        }
-      ]
-    },
-    {
-      "id": "27ED47B5D463BE59",
-      "x": 13.2,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:blaze_rod",
-        "count": 1
-      },
-      "dependencies": [
-        "7647699B2F36910A"
-      ],
-      "tasks": [
-        {
-          "id": "4D1A05AD248C8AD8",
-          "type": "item",
-          "item": {
-            "id": "minecraft:blaze_rod",
-            "count": 1
-          },
-          "count": 4,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "2E4239944227E6D2",
-          "type": "item",
-          "item": {
-            "id": "minecraft:blaze_powder",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "5FFB7617B1AB90C4",
-          "type": "xp",
-          "xp": 94
-        }
-      ]
-    },
-    {
-      "id": "6644C8A6E69AA497",
-      "x": 15.4,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:nether_wart",
-        "count": 1
-      },
-      "dependencies": [
-        "27ED47B5D463BE59"
-      ],
-      "tasks": [
-        {
-          "id": "05EFC68D42312425",
-          "type": "item",
-          "item": {
-            "id": "minecraft:nether_wart",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "52946FE249C7868E",
-          "type": "item",
-          "item": {
-            "id": "minecraft:blaze_powder",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "262221045048A64B",
-          "type": "xp",
-          "xp": 94
-        }
-      ]
-    },
-    {
-      "id": "2AE10A40BB8555FD",
-      "x": 17.6,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:brewing_stand",
-        "count": 1
-      },
-      "dependencies": [
-        "6644C8A6E69AA497"
-      ],
-      "tasks": [
-        {
-          "id": "67F951995B3858AB",
-          "type": "item",
-          "item": {
-            "id": "minecraft:brewing_stand",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3B3AF03221DC1550",
-          "type": "item",
-          "item": {
-            "id": "minecraft:ender_pearl",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "7C01EAD0C860C250",
-          "type": "xp",
-          "xp": 97
-        }
-      ]
-    },
-    {
-      "id": "5CC4926D3273B14C",
-      "x": 17.6,
-      "y": 0.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "size": 1.35,
-      "dependencies": [
-        "67087454F6E64749",
-        "5600DA9975DC3E50"
-      ],
-      "tasks": [
-        {
-          "id": "7B83AD1811B38371",
-          "type": "kill",
-          "entity": "minecraft:wither",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "271499266E49DE60",
-          "type": "item",
-          "item": {
-            "id": "minecraft:diamond",
-            "count": 1
-          },
-          "count": 6
-        },
-        {
-          "id": "601D00994BADA8BA",
-          "type": "xp_levels",
-          "xp_levels": 4
-        }
-      ]
-    },
-    {
       "id": "4EE8499B9386DF08",
-      "x": 11.0,
-      "y": 8.2,
+      "x": 8.25,
+      "y": -3.0,
       "shape": "diamond",
       "icon": {
         "id": "undergarden:depthrock",
@@ -985,9 +947,49 @@
       ]
     },
     {
+      "id": "5CC4926D3273B14C",
+      "x": 18.65,
+      "y": -4.5,
+      "shape": "gear",
+      "icon": {
+        "id": "minecraft:wither_skeleton_skull",
+        "count": 1
+      },
+      "size": 1.35,
+      "dependencies": [
+        "67087454F6E64749",
+        "5600DA9975DC3E50",
+        "2AE10A40BB8555FD"
+      ],
+      "tasks": [
+        {
+          "id": "7B83AD1811B38371",
+          "type": "kill",
+          "entity": "minecraft:wither",
+          "value": 1
+        }
+      ],
+      "rewards": [
+        {
+          "id": "271499266E49DE60",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "601D00994BADA8BA",
+          "type": "xp_levels",
+          "xp_levels": 4
+        }
+      ]
+    },
+    {
       "id": "03CFDBEAED01536E",
-      "x": 20.2,
-      "y": 0.5,
+      "x": 21.25,
+      "y": -4.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_medieval",
@@ -997,8 +999,14 @@
       "hide_dependency_lines": true,
       "dependencies": [
         "6C7DABB751D9360A",
-        "1E986497CDCB08CE",
         "4AF8F5192A55636D",
+        "416FFA8BCD514FE3",
+        "1E986497CDCB08CE",
+        "6DAF63A72782A432",
+        "7647699B2F36910A",
+        "27ED47B5D463BE59",
+        "6644C8A6E69AA497",
+        "2AE10A40BB8555FD",
         "751C523B7C1A5C49",
         "324106088824352F",
         "21960D805FCF256C",
@@ -1008,12 +1016,6 @@
         "4A0D98F4B3BB89BB",
         "3D67EE2BFD541438",
         "5600DA9975DC3E50",
-        "6DAF63A72782A432",
-        "416FFA8BCD514FE3",
-        "7647699B2F36910A",
-        "27ED47B5D463BE59",
-        "6644C8A6E69AA497",
-        "2AE10A40BB8555FD",
         "5CC4926D3273B14C"
       ],
       "tasks": [

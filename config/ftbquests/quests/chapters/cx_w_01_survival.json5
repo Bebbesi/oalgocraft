@@ -67,8 +67,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:bread",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -108,8 +109,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -149,8 +151,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -190,8 +193,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -231,8 +235,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -272,8 +277,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -313,18 +319,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:bread",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
-      "id": "399BB78B44E64940",
+      "id": "52DD77920BF51D4B",
       "x": 16.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "buzzier_bees:honey_lamp",
+        "id": "buzzier_bees:glazed_porkchop",
         "count": 1
       },
       "optional": true,
@@ -334,10 +341,10 @@
       ],
       "tasks": [
         {
-          "id": "4FC8EAC4BB2E9E7B",
+          "id": "64B3C0046DD26154",
           "type": "item",
           "item": {
-            "id": "buzzier_bees:honey_lamp",
+            "id": "buzzier_bees:glazed_porkchop",
             "count": 1
           },
           "consume_items": false
@@ -345,17 +352,18 @@
       ],
       "rewards": [
         {
-          "id": "779138496513DDAD",
+          "id": "5F25255BE3E0D27A",
           "type": "xp",
           "xp": 6
         },
         {
-          "id": "5B8859B140B73F29",
+          "id": "15F605A0DE24F4F0",
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -395,8 +403,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:bread",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -436,8 +445,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -477,8 +487,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:leather",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -518,8 +529,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:leather",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -559,8 +571,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -600,8 +613,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:leather",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -641,8 +655,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -682,18 +697,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
     {
-      "id": "687A436067933795",
+      "id": "599D236A07DE42A6",
       "x": 14.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:cauldron",
+        "id": "minecraft:pumpkin_pie",
         "count": 1
       },
       "optional": true,
@@ -703,10 +719,10 @@
       ],
       "tasks": [
         {
-          "id": "14642F2384C984E0",
+          "id": "4B60A4676215A4FB",
           "type": "item",
           "item": {
-            "id": "minecraft:cauldron",
+            "id": "minecraft:pumpkin_pie",
             "count": 1
           },
           "consume_items": false
@@ -714,27 +730,28 @@
       ],
       "rewards": [
         {
-          "id": "533C556572F1956C",
+          "id": "45720466BDF3F437",
           "type": "xp",
           "xp": 6
         },
         {
-          "id": "39268607A241B140",
+          "id": "35041425ABCA2054",
           "type": "item",
           "item": {
             "id": "minecraft:bread",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
-      "id": "2A758907B768BA6B",
+      "id": "1F5C020003A6D69A",
       "x": 16.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:smithing_table",
+        "id": "minecraft:writable_book",
         "count": 1
       },
       "optional": true,
@@ -744,10 +761,10 @@
       ],
       "tasks": [
         {
-          "id": "4A682322CF4DC49A",
+          "id": "5AF2A387271B0167",
           "type": "item",
           "item": {
-            "id": "minecraft:smithing_table",
+            "id": "minecraft:writable_book",
             "count": 1
           },
           "consume_items": false
@@ -755,17 +772,18 @@
       ],
       "rewards": [
         {
-          "id": "248AEC89C1B1BB54",
+          "id": "1E974B7E17F1131C",
           "type": "xp",
           "xp": 6
         },
         {
-          "id": "7685FC2C0B23CE9F",
+          "id": "3DFAD1A1F957CECA",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
-            "count": 6
-          }
+            "id": "minecraft:coal",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -805,8 +823,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -846,8 +865,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:leather",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -887,8 +907,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:bread",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -928,8 +949,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -969,8 +991,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1010,8 +1033,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:leather",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1051,8 +1075,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:bread",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1112,18 +1137,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:honey_bottle",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
-      "id": "6E3FE6AC116E0B6F",
+      "id": "56815A9EADCCCF28",
       "x": 4.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "aquaculture:gold_fishing_rod",
+        "id": "aquaculture:sushi",
         "count": 1
       },
       "optional": true,
@@ -1133,10 +1159,10 @@
       ],
       "tasks": [
         {
-          "id": "04398148144DCCE6",
+          "id": "27A38307C5A9C376",
           "type": "item",
           "item": {
-            "id": "aquaculture:gold_fishing_rod",
+            "id": "aquaculture:sushi",
             "count": 1
           },
           "consume_items": false
@@ -1144,17 +1170,18 @@
       ],
       "rewards": [
         {
-          "id": "5B60BB9AFC07D955",
+          "id": "0133A6209588B89A",
           "type": "xp",
           "xp": 8
         },
         {
-          "id": "6FFC0623ECF51D43",
+          "id": "62C076B968332CB0",
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1194,8 +1221,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1235,8 +1263,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:honey_bottle",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1276,8 +1305,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:honey_bottle",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1317,18 +1347,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
-      "id": "4663DFCBBF2F1BD8",
+      "id": "56B95D831963CE67",
       "x": 14.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "constructionstick:template_battery",
+        "id": "constructionstick:wooden_stick",
         "count": 1
       },
       "optional": true,
@@ -1338,10 +1369,10 @@
       ],
       "tasks": [
         {
-          "id": "7F23EDDB164AA8A3",
+          "id": "14B5DC03C79ECDB7",
           "type": "item",
           "item": {
-            "id": "constructionstick:template_battery",
+            "id": "constructionstick:wooden_stick",
             "count": 1
           },
           "consume_items": false
@@ -1349,17 +1380,18 @@
       ],
       "rewards": [
         {
-          "id": "5C719536070C049F",
+          "id": "30A602608CDA828A",
           "type": "xp",
           "xp": 8
         },
         {
-          "id": "25632FFE9E1AE032",
+          "id": "6BCABBCF068DBC3A",
           "type": "item",
           "item": {
-            "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "id": "minecraft:coal",
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1399,8 +1431,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1440,8 +1473,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1481,8 +1515,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1522,8 +1557,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1563,8 +1599,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1604,8 +1641,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1645,18 +1683,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
     {
-      "id": "3975016E29563C3F",
+      "id": "5B319C131449C47E",
       "x": 10.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
-        "id": "farmingforblockheads:feeding_trough",
+        "id": "farmingforblockheads:market",
         "count": 1
       },
       "optional": true,
@@ -1666,10 +1705,10 @@
       ],
       "tasks": [
         {
-          "id": "221018BE7D0A44F1",
+          "id": "588F0FDFCE3E681B",
           "type": "item",
           "item": {
-            "id": "farmingforblockheads:feeding_trough",
+            "id": "farmingforblockheads:market",
             "count": 1
           },
           "consume_items": false
@@ -1677,17 +1716,18 @@
       ],
       "rewards": [
         {
-          "id": "25E55B8B671E5549",
+          "id": "7483B48A9F50F5EB",
           "type": "xp",
           "xp": 8
         },
         {
-          "id": "12EE04AB9A270F8A",
+          "id": "358B4EA586B8C241",
           "type": "item",
           "item": {
-            "id": "minecraft:coal",
-            "count": 8
-          }
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1727,8 +1767,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:honey_bottle",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1768,8 +1809,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1809,8 +1851,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1850,8 +1893,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1891,8 +1935,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1932,8 +1977,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1973,8 +2019,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -2014,18 +2061,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
-      "id": "4411B40FBA7ADFA6",
+      "id": "7AD11E27C18739C5",
       "x": 8.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "justhammers:reinforced_core",
+        "id": "justhammers:stone_destructor_hammer",
         "count": 1
       },
       "optional": true,
@@ -2035,10 +2083,10 @@
       ],
       "tasks": [
         {
-          "id": "48D37811D10F5CE8",
+          "id": "1C9D483765A84172",
           "type": "item",
           "item": {
-            "id": "justhammers:reinforced_core",
+            "id": "justhammers:stone_destructor_hammer",
             "count": 1
           },
           "consume_items": false
@@ -2046,17 +2094,18 @@
       ],
       "rewards": [
         {
-          "id": "787877B82104924D",
+          "id": "51CC24255DF263E8",
           "type": "xp",
           "xp": 8
         },
         {
-          "id": "17AA6FF2EE265B10",
+          "id": "39F58A20AB5DD18B",
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -2096,8 +2145,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:honey_bottle",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     }

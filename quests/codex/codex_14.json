@@ -5522,7 +5522,7 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:awakened_draconium_dust",
      "title": "Gather: Awakened Draconium Dust",
-     "title_it": "Raccogli: Awakened Draconium Polvere",
+     "title_it": "Raccogli: Polvere di Draconium Risvegliato",
      "description": [
       "Collect 8 Awakened Draconium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -5737,14 +5737,14 @@
      "entity": "draconicevolution:draconic_guardian",
      "boss": true,
      "title": "Defeat Chaos Guardian",
-     "title_it": "Sconfiggi Chaos Guardiano",
+     "title_it": "Sconfiggi il Guardiano del Caos",
      "description": [
-      "Defeat Chaos Guardian.",
-      "Prepare armor and food before you go."
+      "Defeat the Chaos Guardian.",
+      "Travel to a Chaos Island every 10,000 blocks in the Outer End. Break all shield crystals first, and bring Wyvern or Draconic shields plus a Charged Porter."
      ],
      "description_it": [
-      "Sconfiggi Chaos Guardiano.",
-      "Prepara armatura e cibo prima di partire."
+      "Sconfiggi il Guardiano del Caos.",
+      "Raggiungi un'Isola del Caos ogni 10.000 blocchi nell'End Esterno. Distruggi prima i cristalli scudo e porta scudi Wyvern o Draconici e un Trasportatore Carico."
      ],
      "depth": 0,
      "ingredients": [],

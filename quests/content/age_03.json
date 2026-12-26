@@ -3,8 +3,8 @@
   "key": "copper",
   "chapter_title": "Copper Age",
   "chapter_title_it": "Età del Rame",
-  "chapter_subtitle": "Copper unlocks sturdy fittings, prospecting, and early upgrades.",
-  "chapter_subtitle_it": "Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.",
+  "chapter_subtitle": "Smelt copper, prospect deeper caverns, and defend the coast.",
+  "chapter_subtitle_it": "Fondi il rame, esplora caverne più profonde e difendi la costa.",
   "icon": "minecraft:copper_ingot",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Copper Age",
       "subtitle_it": "Inizio Capitolo · Età del Rame",
       "description": [
-        "Copper unlocks sturdy fittings, prospecting, and early upgrades.",
-        "Mark the Copper Age as your active frontier to unlock its quests."
+        "Copper unlocks durable tools, cave prospecting gear, and faster smelting.",
+        "Confirm the Copper Age to begin digging deeper and claim the Copper Age handbook."
       ],
       "description_it": [
-        "Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.",
-        "Conferma l'Età del Rame come frontiera attiva per sbloccare le missioni."
+        "Il rame apre a strumenti resistenti, attrezzatura da speleologo e forni più rapidi.",
+        "Conferma l'Età del Rame per scendere più in profondità e ricevere la guida dell'Età."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -55,15 +55,15 @@
       "key": "a03_field_kit",
       "title": "Pack caving rope ladders",
       "title_it": "Prepara scale di corda",
-      "subtitle": "Field Prep · Copper Age",
-      "subtitle_it": "Preparazione · Età del Rame",
+      "subtitle": "Cave Prep · Copper Age",
+      "subtitle_it": "Speleologia · Età del Rame",
       "description": [
-        "Every expedition in the Copper Age starts with reliable field gear.",
-        "Keep these supplies ready across copper-era mineshafts and coastal coves."
+        "Craft rope ladders from 2 tangle roots (hanging in underground caves) and 2 sticks.",
+        "Drop them down steep shafts and ravines so you always have a safe climb back out."
       ],
       "description_it": [
-        "Ogni spedizione nell'Età del Rame inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra miniere dell'età del rame e baie costiere."
+        "Crea scale di corda con 2 radici intrecciate (appese nelle caverne) e 2 bastoni.",
+        "Calale lungo pozzi e crepacci ripidi per avere sempre una risalita sicura."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -74,8 +74,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Pack caving rope ladders",
-          "title_it": "Prepara scale di corda",
+          "title": "Craft 4 rope ladders",
+          "title_it": "Crea 4 scale di corda",
           "item": "spelunkery:rope_ladder",
           "count": 4
         }
@@ -93,30 +93,112 @@
       ]
     },
     {
-      "key": "a03_signature_material",
-      "title": "Secure worked copper",
-      "title_it": "Ottieni il rame lavorato",
-      "subtitle": "Key Material · Copper Age",
-      "subtitle_it": "Materiale Chiave · Età del Rame",
+      "key": "a03_research",
+      "title": "Mine raw copper ore",
+      "title_it": "Estrai rame grezzo",
+      "subtitle": "Core Ore · Copper Age",
+      "subtitle_it": "Minerale Base · Età del Rame",
       "description": [
-        "Worked copper is the defining material of the Copper Age.",
-        "Stockpile worked copper to outfit your workshops across copper-era mineshafts and coastal coves."
+        "Copper ore generates abundantly between Y=0 and Y=96, especially inside dripstone caves.",
+        "Mine raw copper veins first before smelting ingots for your tools, armor, and upgrades."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età del Rame: il rame lavorato.",
-        "Accumula il rame lavorato per equipaggiare le officine tra miniere dell'età del rame e baie costiere."
+        "Il minerale di rame è abbondante tra Y=0 e Y=96, specie nelle grotte di speleotemi.",
+        "Scava prima le vene di rame grezzo per poi fonderlo in lingotti per attrezzi e armatura."
       ],
       "category": "Mining",
       "mandatory": true,
       "depends_on": [
         "a03_field_kit"
       ],
+      "icon": "minecraft:raw_copper",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 8 raw copper",
+          "title_it": "Raccogli 8 rame grezzo",
+          "item": "minecraft:raw_copper",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "spelunkery:raw_magnetite",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
+    },
+    {
+      "key": "a03_step_spyglass",
+      "title": "Compact raw copper blocks",
+      "title_it": "Compatta blocchi di rame grezzo",
+      "subtitle": "Bulk Ore · Copper Age",
+      "subtitle_it": "Scorte Grezze · Età del Rame",
+      "description": [
+        "Pack 9 raw copper into a single raw copper block to save backpack space on long cave runs.",
+        "Keeping extra raw ore ready makes bulk smelting and later bronze alloying effortless."
+      ],
+      "description_it": [
+        "Compatta 9 unità di rame grezzo in un blocco per risparmiare spazio nelle esplorazioni.",
+        "Tenere scorte di grezzo pronte semplifica la fusione di massa e la lega del bronzo."
+      ],
+      "category": "Mining",
+      "mandatory": true,
+      "depends_on": [
+        "a03_research"
+      ],
+      "icon": "minecraft:raw_copper_block",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 raw copper blocks",
+          "title_it": "Crea 2 blocchi di rame grezzo",
+          "item": "minecraft:raw_copper_block",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:coal_block",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 58
+        }
+      ]
+    },
+    {
+      "key": "a03_signature_material",
+      "title": "Smelt copper ingots",
+      "title_it": "Fondi lingotti di rame",
+      "subtitle": "Key Material · Copper Age",
+      "subtitle_it": "Materiale Chiave · Età del Rame",
+      "description": [
+        "Smelt your raw copper inside a furnace using coal, charcoal, or wood fuel.",
+        "Copper ingots power every tool, armor piece, furnace upgrade, and relic in this Age."
+      ],
+      "description_it": [
+        "Fondi il rame grezzo in una fornace usando carbone, carbonella o legna.",
+        "I lingotti di rame alimentano utensili, armatura, potenziamenti e reliquia di questa Età."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a03_research"
+      ],
       "icon": "minecraft:copper_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x worked copper",
-          "title_it": "Raccogli 4 lingotti di rame",
+          "title": "Smelt 4 copper ingots",
+          "title_it": "Fondi 4 lingotti di rame",
           "item": "minecraft:copper_ingot",
           "count": 4
         }
@@ -134,18 +216,177 @@
       ]
     },
     {
+      "key": "a03_step_copper_block",
+      "title": "Store copper in bulk",
+      "title_it": "Accumula blocchi di rame",
+      "subtitle": "Metal Reserve · Copper Age",
+      "subtitle_it": "Riserva Metallica · Età del Rame",
+      "description": [
+        "Press 9 copper ingots into a solid copper block to keep your smelted reserves tidy.",
+        "These blocks unpack cleanly whenever you need ingots for bronze, tools, or repairs."
+      ],
+      "description_it": [
+        "Compatta 9 lingotti di rame in un blocco pieno per organizzare le tue riserve fuse.",
+        "Puoi ritrasformarli in lingotti in ogni momento per bronzo, attrezzi e riparazioni."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a03_signature_material"
+      ],
+      "icon": "minecraft:copper_block",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 copper blocks",
+          "title_it": "Crea 2 blocchi di rame",
+          "item": "minecraft:copper_block",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 58
+        }
+      ]
+    },
+    {
+      "key": "a03_step_lightning_rod",
+      "title": "Tame the lightning",
+      "title_it": "Doma il fulmine",
+      "subtitle": "Storm Defense · Copper Age",
+      "subtitle_it": "Difesa Temporali · Età del Rame",
+      "description": [
+        "Craft a lightning rod from 3 copper ingots stacked vertically at a crafting table.",
+        "Mount it above timber roofs and animal pens to draw thunderstorm strikes away safely."
+      ],
+      "description_it": [
+        "Crea un parafulmine disponendo 3 lingotti di rame in verticale al banco da lavoro.",
+        "Montalo sopra tetti in legno e recinti per deviare i fulmini durante i temporali."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a03_signature_material"
+      ],
+      "icon": "minecraft:lightning_rod",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a lightning rod",
+          "title_it": "Crea un parafulmine",
+          "item": "minecraft:lightning_rod",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:coal_block",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 58
+        }
+      ]
+    },
+    {
+      "key": "a03_step_brush",
+      "title": "Dig up the past",
+      "title_it": "Riporta alla luce il passato",
+      "subtitle": "Archaeology · Copper Age",
+      "subtitle_it": "Archeologia · Età del Rame",
+      "description": [
+        "Combine a feather, a copper ingot, and a stick in a vertical line to craft a brush.",
+        "Hold right-click on suspicious sand or gravel in trail ruins and warm oceans for sherds and loot."
+      ],
+      "description_it": [
+        "Unisci una piuma, un lingotto di rame e un bastone in verticale per creare un pennello.",
+        "Tieni premuto tasto destro su sabbia o ghiaia sospetta per recuperare cocci e tesori antichi."
+      ],
+      "category": "Exploration",
+      "mandatory": true,
+      "depends_on": [
+        "a03_signature_material"
+      ],
+      "icon": "minecraft:brush",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a brush",
+          "title_it": "Crea un pennello",
+          "item": "minecraft:brush",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:coal_block",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 58
+        }
+      ]
+    },
+    {
+      "key": "a03_step_botany_pot",
+      "title": "Enrich farm soil",
+      "title_it": "Arricchisci il terreno",
+      "subtitle": "Rich Soil · Copper Age",
+      "subtitle_it": "Terreno Fertile · Età del Rame",
+      "description": [
+        "Craft organic compost from dirt, straw, bone meal, and rotten flesh or tree bark.",
+        "Place it near water, sunlight, or mushrooms until it matures into rich soil that never dries out."
+      ],
+      "description_it": [
+        "Crea il compost organico con terra, paglia, farina d'ossa e carne marcia o corteccia.",
+        "Posizionalo vicino ad acqua, luce solare o funghi finché non diventa terreno fertile."
+      ],
+      "category": "Farming",
+      "mandatory": true,
+      "depends_on": [
+        "a03_field_kit"
+      ],
+      "icon": "farmersdelight:rich_soil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 4 rich soil",
+          "title_it": "Ottieni 4 terreno fertile",
+          "item": "farmersdelight:rich_soil",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lapis_lazuli",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 61
+        }
+      ]
+    },
+    {
       "key": "a03_pickaxe",
       "title": "Copper Pickaxe",
       "title_it": "Piccone di Rame",
       "subtitle": "Tools · Copper Age",
       "subtitle_it": "Utensili · Età del Rame",
       "description": [
-        "Forge the Copper pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for copper-era mineshafts and coastal coves."
+        "Forge a Copper pickaxe from smelted ingots and sticks for faster, longer cave runs.",
+        "Use it to clear coal, copper, lapis, and early tin veins on your way to Bronze."
       ],
       "description_it": [
-        "Forgia il Piccone di Rame per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per miniere dell'età del rame e baie costiere."
+        "Forgia un Piccone di Rame con lingotti fusi e bastoni per scavi più rapidi e duraturi.",
+        "Usalo per estrarre carbone, rame, lapislazzuli e le prime vene di stagno verso il Bronzo."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -180,12 +421,12 @@
       "subtitle": "Tools · Copper Age",
       "subtitle_it": "Utensili · Età del Rame",
       "description": [
-        "The Copper axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Copper armor line and storage upgrades."
+        "Fell timber faster and deal heavy overhead strikes with the Copper axe.",
+        "Forging it opens the Copper armor chain and portable storage options."
       ],
       "description_it": [
-        "L'Ascia di Rame abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura di Rame e il potenziamento dei depositi."
+        "Abbatti alberi rapidamente e sferra colpi pesanti con l'Ascia di Rame.",
+        "Forgiarla apre la linea dell'armatura di Rame e i sacchi da trasporto."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -220,12 +461,12 @@
       "subtitle": "Tools · Copper Age",
       "subtitle_it": "Utensili · Età del Rame",
       "description": [
-        "Use the Copper shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around copper-era mineshafts and coastal coves."
+        "Clear gravel pockets, river sand, and dirt quickly as you expand shafts and beaches.",
+        "Handy for unearthing buried ruin sites before switching to your brush."
       ],
       "description_it": [
-        "Usa la Pala di Rame per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra miniere dell'età del rame e baie costiere."
+        "Sposta ghiaia, sabbia fluviale e terra rapidamente mentre ampli gallerie e scavi.",
+        "Utile per liberare le rovine sepolte prima di impugnare il pennello."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -260,12 +501,12 @@
       "subtitle": "Farming · Copper Age",
       "subtitle_it": "Agricoltura · Età del Rame",
       "description": [
-        "Till productive farmland and clear leaves with the Copper hoe.",
-        "Steady harvests keep your Copper Age food reserves varied and healthy."
+        "Till wider wheat and vegetable plots alongside your new rich soil beds.",
+        "Pair it with bone meal from skeletons to speed up harvests and compost."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa di Rame.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età del Rame."
+        "Ara campi di grano e ortaggi più ampi insieme alle tue nuove aiuole di terreno fertile.",
+        "Usa la farina d'ossa ottenuta dagli scheletri per accelerare raccolti e compost."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -284,7 +525,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:gravel",
+          "item": "minecraft:bone_meal",
           "count": 8
         },
         {
@@ -300,12 +541,12 @@
       "subtitle": "Combat · Copper Age",
       "subtitle_it": "Combattimento · Età del Rame",
       "description": [
-        "A sharp Copper blade is essential before facing ocean monuments and subterranean threats.",
-        "Pair it with Copper armor and potions before challenging the Age guardian."
+        "Forge a Copper sword for clean, quick swings in tight caves and coastal skirmishes.",
+        "It pairs with Copper armor to handle the Drowned packs haunting rivers and shores."
       ],
       "description_it": [
-        "Una lama di Rame affilata è indispensabile contro monumenti oceanici e pericoli sotterranei.",
-        "Abbinala all'armatura di Rame e alle provviste prima del guardiano dell'Età."
+        "Forgia una Spada di Rame per colpi rapidi e precisi in caverne strette e sulla costa.",
+        "Abbinala all'armatura di Rame per respingere gli Annegati lungo fiumi e spiagge."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -340,12 +581,12 @@
       "subtitle": "Optional Weapon · Copper Age",
       "subtitle_it": "Arma Facoltativa · Età del Rame",
       "description": [
-        "The Copper spear trades sweeping cuts for safer reach against ocean monuments and subterranean threats.",
-        "Use its extended range to control chokepoints across copper-era mineshafts and coastal coves."
+        "The Copper spear extends your melee reach for poking enemies from ledges or shorelines.",
+        "Try it along riverbanks when wading Drowned try to close the distance."
       ],
       "description_it": [
-        "La Lancia di Rame offre portata superiore per tenere a distanza monumenti oceanici e pericoli sotterranei.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra miniere dell'età del rame e baie costiere."
+        "La Lancia di Rame estende la portata per colpire i nemici da sporgenze o dalla riva.",
+        "Provala lungo gli argini per tenere a bada gli Annegati prima che si avvicinino."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -375,12 +616,12 @@
       "subtitle": "Armor 1/4 · Copper Age",
       "subtitle_it": "Armatura 1/4 · Età del Rame",
       "description": [
-        "Start the Copper armor set by shielding your head against ocean monuments and subterranean threats.",
-        "Completing all four Copper pieces prepares you for the chapter trial."
+        "Shape 5 copper ingots into a Copper helmet to begin your metal armor set.",
+        "Better durability and protection make cave exploration and night raids far safer."
       ],
       "description_it": [
-        "Inizia il set d'armatura di Rame proteggendo la testa contro monumenti oceanici e pericoli sotterranei.",
-        "Completare tutti e quattro i pezzi di Rame prepara alla prova del capitolo."
+        "Forgia 5 lingotti di rame in un Elmo di Rame per iniziare la tua armatura metallica.",
+        "Maggiore durata e protezione rendono caverne e combattimenti notturni molto più sicuri."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -410,12 +651,12 @@
       "subtitle": "Armor 2/4 · Copper Age",
       "subtitle_it": "Armatura 2/4 · Età del Rame",
       "description": [
-        "The Copper chestplate supplies the core defense of your Copper Age kit.",
-        "Consider enchanting it before pushing deep into copper-era mineshafts and coastal coves."
+        "Invest 8 copper ingots into the Copper chestplate for the biggest armor boost in this tier.",
+        "It absorbs heavy cave ambush hits and stray tridents along the shoreline."
       ],
       "description_it": [
-        "La Corazza di Rame fornisce la difesa principale del tuo kit dell'Età del Rame.",
-        "Valuta di incantarla prima di spingerti a fondo tra miniere dell'età del rame e baie costiere."
+        "Usa 8 lingotti di rame per la Corazza di Rame, il pezzo più protettivo di questa fascia.",
+        "Assorbe imboscate nelle grotte e tridenti vaganti lungo le coste."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -450,12 +691,12 @@
       "subtitle": "Armor 3/4 · Copper Age",
       "subtitle_it": "Armatura 3/4 · Età del Rame",
       "description": [
-        "Reinforce your stance with Copper leggings before confronting ocean monuments and subterranean threats.",
-        "Only the Copper boots remain to finish the full defensive set."
+        "Forge Copper leggings from 7 ingots to round out your lower-body defense.",
+        "Only Copper boots remain before the coastal Drowned trial."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali di Rame prima di affrontare monumenti oceanici e pericoli sotterranei.",
-        "Mancano solo gli Stivali di Rame per completare l'intera armatura."
+        "Forgia i Gambali di Rame con 7 lingotti per completare la difesa delle gambe.",
+        "Mancano solo gli Stivali di Rame prima della prova contro gli Annegati costieri."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -485,12 +726,12 @@
       "subtitle": "Armor 4/4 · Copper Age",
       "subtitle_it": "Armatura 4/4 · Età del Rame",
       "description": [
-        "Complete the Copper armor set to stand firm against ocean monuments and subterranean threats.",
-        "Together with your Copper sword, this unlocks the Copper Age boss encounter."
+        "Craft Copper boots from 4 ingots to finish your full Copper armor set.",
+        "The bonus lapis lazuli also helps you forge the Copper Age relic once the trial is won."
       ],
       "description_it": [
-        "Completa il set d'armatura di Rame per resistere contro monumenti oceanici e pericoli sotterranei.",
-        "Insieme alla Spada di Rame, sblocca lo scontro col guardiano dell'Età del Rame."
+        "Crea gli Stivali di Rame con 4 lingotti per chiudere l'intero set di Rame.",
+        "I lapislazzuli di ricompensa ti aiutano a forgiare la reliquia dell'Età del Rame."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -519,59 +760,18 @@
       ]
     },
     {
-      "key": "a03_research",
-      "title": "Survey raw copper veins",
-      "title_it": "Esplora vene di rame grezzo",
-      "subtitle": "Research · Copper Age",
-      "subtitle_it": "Ricerca · Età del Rame",
-      "description": [
-        "Deepen your shafts to bring back raw copper for tools and fittings.",
-        "This unlocks the core Copper Age mod progression line."
-      ],
-      "description_it": [
-        "Scava più in profondità per raccogliere rame grezzo per utensili e raccordi.",
-        "Sblocca il percorso principale delle mod dell'Età del Rame."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a03_signature_material"
-      ],
-      "icon": "minecraft:raw_copper",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Survey raw copper veins",
-          "title_it": "Esplora vene di rame grezzo",
-          "item": "minecraft:raw_copper",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "spelunkery:raw_magnetite",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 80
-        }
-      ]
-    },
-    {
       "key": "a03_farm",
       "title": "Bake expedition loaves",
-      "title_it": "Inforna pagnotte da viaggio",
+      "title_it": "Prepara pagnotte da viaggio",
       "subtitle": "Optional Supplies · Copper Age",
       "subtitle_it": "Scorte Facoltative · Età del Rame",
       "description": [
-        "Stock proper Copper Age rations to sustain long outings through copper-era mineshafts and coastal coves.",
-        "Balanced meals grant stronger Nourished buffs when facing ocean monuments and subterranean threats."
+        "Harvest wheat from tilled plots and craft 3 stalks into bread for quick, stackable travel food.",
+        "Combine bread with natural fruits and cooked fish to keep Nourished bonuses strong."
       ],
       "description_it": [
-        "Prepara provviste dell'Età del Rame per sostenere lunghe uscite tra miniere dell'età del rame e baie costiere.",
-        "Pasti variati potenziano i bonus di Nourished contro monumenti oceanici e pericoli sotterranei."
+        "Raccogli il grano dai tuoi campi e usa 3 spighe per sfornare pane comodo da viaggio.",
+        "Abbinalo a frutti naturali e pesce cotto per mantenere alti i bonus di Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -582,8 +782,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Bake expedition loaves",
-          "title_it": "Inforna pagnotte da viaggio",
+          "title": "Bake 16 loaves of bread",
+          "title_it": "Prepara 16 pagnotte di pane",
           "item": "minecraft:bread",
           "count": 16
         }
@@ -604,15 +804,15 @@
       "key": "a03_storage",
       "title": "Sew traveling sacks",
       "title_it": "Cuci sacchi da viaggio",
-      "subtitle": "Optional Logistics · Copper Age",
-      "subtitle_it": "Logistica Facoltativa · Età del Rame",
+      "subtitle": "Optional Storage · Copper Age",
+      "subtitle_it": "Deposito Facoltativo · Età del Rame",
       "description": [
-        "Upgrade your workshop logistics with Copper Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across copper-era mineshafts and coastal coves."
+        "Craft sacks using 1 string plus 7 flax or 7 Farmer's Delight canvas (4 straw per canvas).",
+        "Sacks keep their contents when picked up, letting you haul ore and loot home cleanly."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Rame.",
-        "Un archivio ordinato mantiene fluide le risorse tra miniere dell'età del rame e baie costiere."
+        "Cuci dei sacchi con 1 spago e 7 lino oppure 7 tele di Farmer's Delight (4 paglia per tela).",
+        "I sacchi conservano il contenuto quando li raccogli, ideali per trasportare minerali e bottino."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -623,8 +823,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Sew traveling sacks",
-          "title_it": "Cuci sacchi da viaggio",
+          "title": "Craft 2 sacks",
+          "title_it": "Crea 2 sacchi",
           "item": "supplementaries:sack",
           "count": 2
         }
@@ -645,27 +845,27 @@
       "key": "a03_automation",
       "title": "Upgrade to a copper furnace",
       "title_it": "Passa alla fornace di rame",
-      "subtitle": "Optional Automation · Copper Age",
-      "subtitle_it": "Automazione Facoltativa · Età del Rame",
+      "subtitle": "Optional Upgrade · Copper Age",
+      "subtitle_it": "Potenziamento Facoltativo · Età del Rame",
       "description": [
-        "Set up repeatable Copper Age production to cut manual grinding.",
-        "Automating worked copper workflows pays off across copper-era mineshafts and coastal coves."
+        "Surround a standard furnace with 8 copper ingots to forge a faster Copper Furnace.",
+        "Higher smelting speed pays off right away as you prepare copper and tin for Bronze."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età del Rame per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati al rame lavorato ripaga subito tra miniere dell'età del rame e baie costiere."
+        "Circonda una fornace normale con 8 lingotti di rame per ottenere la Fornace di Rame.",
+        "La cottura più rapida si ripaga subito mentre prepari rame e stagno per il Bronzo."
       ],
-      "category": "Automation",
+      "category": "Crafting",
       "mandatory": false,
       "depends_on": [
-        "a03_research"
+        "a03_signature_material"
       ],
       "icon": "ironfurnaces:copper_furnace",
       "tasks": [
         {
           "type": "item",
-          "title": "Upgrade to a copper furnace",
-          "title_it": "Passa alla fornace di rame",
+          "title": "Craft a copper furnace",
+          "title_it": "Crea una fornace di rame",
           "item": "ironfurnaces:copper_furnace",
           "count": 1
         }
@@ -684,33 +884,32 @@
     },
     {
       "key": "a03_frontier",
-      "title": "Survey elevations with an altimeter",
-      "title_it": "Rileva le quote con un altimetro",
-      "subtitle": "Exploration · Copper Age",
-      "subtitle_it": "Esplorazione · Età del Rame",
+      "title": "Craft a magnetic compass",
+      "title_it": "Crea una bussola magnetica",
+      "subtitle": "Optional Prospecting · Copper Age",
+      "subtitle_it": "Prospezione Facoltativa · Età del Rame",
       "description": [
-        "An altimeter reads your exact depth as you trace copper veins and deep caverns.",
-        "Carry it underground to map shafts, ravines, and coastal monuments safely.",
-        "Craft it with copper ingots and redstone from witches, cleric trades, or chests until iron mining unlocks."
+        "Surround 1 redstone with 4 raw magnetite to build a magnetic compass with no iron or silver needed.",
+        "It points toward magnetic north and nearby lodestones while you map deep cavern routes.",
+        "Gather redstone from witches, cleric trades, or loot chests until iron mining unlocks."
       ],
       "description_it": [
-        "L'altimetro misura la tua quota esatta mentre segui vene di rame e caverne profonde.",
-        "Portalo sottoterra per mappare pozzi, burroni e monumenti costieri in sicurezza.",
-        "Crealo con lingotti di rame e pietrarossa da streghe, scambi coi chierici o bauli prima del piccone di ferro."
+        "Circonda 1 pietrarossa con 4 magnetite grezza per una bussola magnetica senza ferro né argento.",
+        "Indica il nord magnetico e i magnetiti vicini mentre tracci percorsi nelle grotte profonde.",
+        "Ottieni pietrarossa da streghe, scambi coi chierici o bauli prima di poterla estrarre."
       ],
       "category": "Exploration",
       "mandatory": false,
       "depends_on": [
-        "a03_sword",
         "a03_research"
       ],
-      "icon": "supplementaries:altimeter",
+      "icon": "spelunkery:magnetic_compass",
       "tasks": [
         {
           "type": "item",
-          "title": "Craft a copper altimeter",
-          "title_it": "Crea un altimetro di rame",
-          "item": "supplementaries:altimeter",
+          "title": "Craft a magnetic compass",
+          "title_it": "Crea una bussola magnetica",
+          "item": "spelunkery:magnetic_compass",
           "count": 1
         }
       ],
@@ -728,218 +927,20 @@
       "shape": "diamond"
     },
     {
-      "key": "a03_step_copper_block",
-      "title": "Store copper in bulk",
-      "title_it": "Accumula blocchi di rame",
-      "subtitle": "Step 1/5 · Copper Age",
-      "subtitle_it": "Passo 1/5 · Età del Rame",
-      "description": [
-        "Compact smelted copper into blocks for sturdy roofs, fittings, and bulk storage.",
-        "Copper reserves feed early furnace upgrades, pipes, and prospecting tools."
-      ],
-      "description_it": [
-        "Compatta il rame fuso in blocchi per tetti resistenti, raccordi e scorte.",
-        "Le riserve di rame alimentano fornaci potenziate, tubi e strumenti di scavo."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a03_research"
-      ],
-      "icon": "minecraft:copper_block",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Store copper in bulk",
-          "title_it": "Accumula blocchi di rame",
-          "item": "minecraft:copper_block",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 58
-        }
-      ]
-    },
-    {
-      "key": "a03_step_lightning_rod",
-      "title": "Tame the lightning",
-      "title_it": "Doma il fulmine",
-      "subtitle": "Step 2/5 · Copper Age",
-      "subtitle_it": "Passo 2/5 · Età del Rame",
-      "description": [
-        "Mount a lightning rod above wooden roofs to divert storm strikes safely.",
-        "It also charges nearby copper mechanisms and protects livestock pens."
-      ],
-      "description_it": [
-        "Monta un parafulmine sui tetti in legno per deviare i fulmini in sicurezza.",
-        "Protegge recinti e scorte durante i temporali più intensi."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a03_step_copper_block"
-      ],
-      "icon": "minecraft:lightning_rod",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Tame the lightning",
-          "title_it": "Doma il fulmine",
-          "item": "minecraft:lightning_rod",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:coal_block",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 58
-        }
-      ]
-    },
-    {
-      "key": "a03_step_spyglass",
-      "title": "Compact raw copper blocks",
-      "title_it": "Compatta blocchi di rame grezzo",
-      "subtitle": "Step 3/5 · Copper Age",
-      "subtitle_it": "Passo 3/5 · Età del Rame",
-      "description": [
-        "Store freshly mined copper ore in compact raw copper blocks before bulk smelting.",
-        "Keeping reserves tidy makes feeding furnaces and bronze foundries effortless."
-      ],
-      "description_it": [
-        "Conserva il rame appena scavato in blocchi grezzi compatti prima della fusione.",
-        "Tenere le scorte ordinate facilita l'alimentazione di fornaci e fonderie."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a03_step_lightning_rod"
-      ],
-      "icon": "minecraft:raw_copper_block",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Compact raw copper blocks",
-          "title_it": "Compatta blocchi di rame grezzo",
-          "item": "minecraft:raw_copper_block",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:coal_block",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 58
-        }
-      ]
-    },
-    {
-      "key": "a03_step_brush",
-      "title": "Dig up the past",
-      "title_it": "Riporta alla luce il passato",
-      "subtitle": "Step 4/5 · Copper Age",
-      "subtitle_it": "Passo 4/5 · Età del Rame",
-      "description": [
-        "Sweep suspicious sand and gravel gently with a copper brush to recover relics.",
-        "Archaeology sites yield pottery sherds, templates, and rare early loot."
-      ],
-      "description_it": [
-        "Spazzola con cura sabbia e ghiaia sospette per recuperare antichi reperti.",
-        "I siti archeologici offrono cocci decorati, modelli e bottini rari."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a03_step_spyglass"
-      ],
-      "icon": "minecraft:brush",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Dig up the past",
-          "title_it": "Riporta alla luce il passato",
-          "item": "minecraft:brush",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:coal_block",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 58
-        }
-      ]
-    },
-    {
-      "key": "a03_step_botany_pot",
-      "title": "Enrich farm soil",
-      "title_it": "Arricchisci il terreno",
-      "subtitle": "Step 5/5 · Copper Age",
-      "subtitle_it": "Passo 5/5 · Età del Rame",
-      "description": [
-        "Compost organic mulch into Farmer's Delight rich soil to accelerate crop growth.",
-        "Rich soil never dries out and boosts vegetable yields for expedition rations."
-      ],
-      "description_it": [
-        "Lascia maturare il compost organico in terreno fertile di Farmer's Delight.",
-        "Il terreno fertile non secca mai e aumenta il raccolto per le spedizioni."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a03_step_brush"
-      ],
-      "icon": "farmersdelight:rich_soil",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Enrich farm soil",
-          "title_it": "Arricchisci il terreno",
-          "item": "farmersdelight:rich_soil",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:lapis_lazuli",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 61
-        }
-      ]
-    },
-    {
       "key": "a03_age_boss",
-      "title": "Defeat an Elder Guardian",
-      "title_it": "Sconfiggi un Guardiano antico",
-      "subtitle": "Age Boss · Copper Age",
-      "subtitle_it": "Boss dell'Età · Età del Rame",
+      "title": "Clear the Coastal Drowned",
+      "title_it": "Scaccia gli Annegati Costieri",
+      "subtitle": "Combat Trial · Copper Age",
+      "subtitle_it": "Prova di Combattimento · Età del Rame",
       "description": [
-        "The Copper Age concludes with a trial of strength against an Elder Guardian.",
-        "Bring your full armor set, weapon, and healing supplies."
+        "Patrol rivers, beaches, and shallow coastlines at dusk or night to defeat 5 Drowned.",
+        "Fight from dry ground or shallow steps to dodge thrown tridents and avoid drowning.",
+        "Bring your full Copper armor and sword, plus food to recover between skirmishes."
       ],
       "description_it": [
-        "L'Età del Rame si chiude con una prova di forza contro un Guardiano antico.",
-        "Porta armatura completa, arma e scorte di cura."
+        "Pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere 5 Annegati.",
+        "Combatti da terra o in acque basse per schivare i tridenti lanciati ed evitare di annegare.",
+        "Porta armatura e spada di Rame complete insieme a cibo per riprenderti tra uno scontro e l'altro."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -947,14 +948,14 @@
         "a03_sword",
         "a03_boots"
       ],
-      "icon": "minecraft:prismarine_crystals",
+      "icon": "minecraft:nautilus_shell",
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat an Elder Guardian",
-          "title_it": "Sconfiggi un Guardiano antico",
-          "entity": "minecraft:elder_guardian",
-          "count": 1
+          "title": "Defeat 5 Drowned",
+          "title_it": "Sconfiggi 5 Annegati",
+          "entity": "minecraft:drowned",
+          "count": 5
         }
       ],
       "rewards": [
@@ -977,19 +978,25 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Copper unlocks sturdy fittings, prospecting, and early upgrades.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Copper Age relic from 4 copper ingots around 1 lapis lazuli.",
+        "Present the relic (kept, not consumed) to unlock the Bronze Age and earn 2 class points."
       ],
       "description_it": [
-        "Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la reliquia dell'Età del Rame con 4 lingotti di rame attorno a 1 lapislazzulo.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età del Bronzo e 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a03_start",
         "a03_field_kit",
+        "a03_research",
+        "a03_step_spyglass",
         "a03_signature_material",
+        "a03_step_copper_block",
+        "a03_step_lightning_rod",
+        "a03_step_brush",
+        "a03_step_botany_pot",
         "a03_pickaxe",
         "a03_axe",
         "a03_shovel",
@@ -999,12 +1006,6 @@
         "a03_chestplate",
         "a03_leggings",
         "a03_boots",
-        "a03_research",
-        "a03_step_copper_block",
-        "a03_step_lightning_rod",
-        "a03_step_spyglass",
-        "a03_step_brush",
-        "a03_step_botany_pot",
         "a03_age_boss"
       ],
       "icon": "oalgocraft:relic_copper",

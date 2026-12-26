@@ -3,8 +3,8 @@
   "key": "medieval",
   "chapter_title": "Medieval Age",
   "chapter_title_it": "Età Medievale",
-  "chapter_subtitle": "Steel arms the medieval realm and opens routes through the Nether.",
-  "chapter_subtitle_it": "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
+  "chapter_subtitle": "Unified steel, Nether alchemy, and the Undergarden prepare you for the Wither.",
+  "chapter_subtitle_it": "Acciaio unificato, alchimia del Nether e Undergarden ti preparano al Wither.",
   "icon": "mekanism:ingot_steel",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Medieval Age",
       "subtitle_it": "Inizio Capitolo · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "Mark the Medieval Age as your active frontier to unlock its quests."
+        "Steel upgrades every blade and plate, while obsidian gateways open the Nether and Undergarden.",
+        "Confirm this chapter to begin forging medieval steel and hunting fortress blazes."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Conferma l'Età Medievale come frontiera attiva per sbloccare le missioni."
+        "L'acciaio potenzia ogni lama e corazza, mentre i portali d'ossidiana aprono il Nether e l'Undergarden.",
+        "Conferma questo capitolo per forgiare l'acciaio medievale e dare la caccia ai blaze."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,72 +52,29 @@
       "shape": "hexagon"
     },
     {
-      "key": "a06_field_kit",
-      "title": "Carry soul lanterns",
-      "title_it": "Porta lanterne delle anime",
-      "subtitle": "Field Prep · Medieval Age",
-      "subtitle_it": "Preparazione · Età Medievale",
-      "description": [
-        "Every expedition in the Medieval Age starts with reliable field gear.",
-        "Keep these supplies ready across fortified keeps and Nether fortresses."
-      ],
-      "description_it": [
-        "Ogni spedizione nell'Età Medievale inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra roccaforti medievali e fortezze del Nether."
-      ],
-      "category": "Survival",
-      "mandatory": true,
-      "depends_on": [
-        "a06_start"
-      ],
-      "icon": "minecraft:soul_lantern",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Carry soul lanterns",
-          "title_it": "Porta lanterne delle anime",
-          "item": "minecraft:soul_lantern",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:gold_ingot",
-          "count": 12
-        },
-        {
-          "type": "xp",
-          "amount": 80
-        }
-      ]
-    },
-    {
       "key": "a06_signature_material",
-      "title": "Secure medieval steel",
-      "title_it": "Ottieni l'acciaio medievale",
+      "title": "Forge medieval steel",
+      "title_it": "Forgia l'acciaio medievale",
       "subtitle": "Key Material · Medieval Age",
       "subtitle_it": "Materiale Chiave · Età Medievale",
       "description": [
-        "Medieval steel is the defining material of the Medieval Age.",
-        "Stockpile medieval steel to outfit your workshops across fortified keeps and Nether fortresses.",
-        "Blast iron ingots or combine 2 iron with 2 coal to produce steel unified into Mekanism Steel Ingots."
+        "Blast iron ingots in a blast furnace (or check JEI for unified steel routes); compatible ingots unify into Mekanism Steel.",
+        "Plan for 39 steel ingots to craft mandatory tools, full armor, and the relic (40 with the optional spear)."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Medievale: l'acciaio medievale.",
-        "Accumula l'acciaio medievale per equipaggiare le officine tra roccaforti medievali e fortezze del Nether.",
-        "Fondi lingotti di ferro in altoforno oppure unisci 2 ferro e 2 carbone per ottenere acciaio unificato in lingotti d'acciaio."
+        "Fondi lingotti di ferro nell'altoforno (o controlla JEI per le ricette dell'acciaio); le varianti compatibili si unificano in acciaio Mekanism.",
+        "Prepara 39 lingotti d'acciaio per utensili obbligatori, armatura e reliquia (40 con la lancia facoltativa)."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a06_field_kit"
+        "a06_start"
       ],
       "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x medieval steel",
+          "title": "Gather 4 steel ingots",
           "title_it": "Raccogli 4 lingotti d'acciaio",
           "item": "mekanism:ingot_steel",
           "count": 4
@@ -136,18 +93,301 @@
       ]
     },
     {
+      "key": "a06_step_obsidian",
+      "title": "Quarry obsidian",
+      "title_it": "Estrai ossidiana",
+      "subtitle": "Step 1/5 · Medieval Age",
+      "subtitle_it": "Passo 1/5 · Età Medievale",
+      "description": [
+        "Pour water over still lava and mine 10 obsidian blocks with a diamond pickaxe (available since Age 5).",
+        "Build a 4x5 frame and ignite it with flint and steel to open The Nether directly—no ender pearls required."
+      ],
+      "description_it": [
+        "Versa acqua sulla lava ferma e scava 10 blocchi di ossidiana con un piccone di diamante (disponibile dall'Età 5).",
+        "Costruisci una cornice 4x5 e accendila con acciarino per entrare subito nel Nether senza perle di ender."
+      ],
+      "category": "Mining",
+      "mandatory": true,
+      "depends_on": [
+        "a06_start"
+      ],
+      "icon": "minecraft:obsidian",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Mine 10 obsidian",
+          "title_it": "Estrai 10 blocchi di ossidiana",
+          "item": "minecraft:obsidian",
+          "count": 10
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 94
+        }
+      ]
+    },
+    {
+      "key": "a06_field_kit",
+      "title": "Craft soul lanterns",
+      "title_it": "Crea lanterne delle anime",
+      "subtitle": "Field Prep · Medieval Age",
+      "subtitle_it": "Preparazione · Età Medievale",
+      "description": [
+        "Collect soul sand or soul soil inside The Nether, craft soul torches (coal, stick, soul sand), and wrap each with 8 iron nuggets.",
+        "Soul lanterns cast steady light that repels piglins and marks safe paths through dark fortresses."
+      ],
+      "description_it": [
+        "Raccogli sabbia o terra delle anime nel Nether, crea torce delle anime (carbone, bastone, sabbia delle anime) e circondale con 8 pepite di ferro.",
+        "Le lanterne delle anime tengono lontani i piglin e illuminano i sentieri nelle fortezze."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a06_step_obsidian"
+      ],
+      "icon": "minecraft:soul_lantern",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 soul lanterns",
+          "title_it": "Crea 4 lanterne delle anime",
+          "item": "minecraft:soul_lantern",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gold_ingot",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
+    },
+    {
+      "key": "a06_research",
+      "title": "Gather ender pearls",
+      "title_it": "Raccogli perle di ender",
+      "subtitle": "Core Component · Medieval Age",
+      "subtitle_it": "Componente Base · Età Medievale",
+      "description": [
+        "Hunt Endermen in the Overworld at night or inside Nether Warped Forests for 4 ender pearls.",
+        "Pearls craft the Undergarden Catalyst now and Eyes of Ender later for reaching The End."
+      ],
+      "description_it": [
+        "Caccia gli Enderman nell'Overworld di notte o nelle Foreste Distorte del Nether per 4 perle di ender.",
+        "Servono subito per il Catalizzatore dell'Undergarden e più avanti per gli Occhi di Ender."
+      ],
+      "category": "Exploration",
+      "mandatory": true,
+      "depends_on": [
+        "a06_signature_material"
+      ],
+      "icon": "minecraft:ender_pearl",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Collect 4 ender pearls",
+          "title_it": "Raccogli 4 perle di ender",
+          "item": "minecraft:ender_pearl",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:glowstone_dust",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "key": "a06_step_crossbow",
+      "title": "Arm a crossbow",
+      "title_it": "Arma una balestra",
+      "subtitle": "Step 2/5 · Medieval Age",
+      "subtitle_it": "Passo 2/5 · Età Medievale",
+      "description": [
+        "Craft a crossbow from 3 sticks, 2 strings, 1 iron ingot, and 1 tripwire hook.",
+        "Pre-load it for fast burst shots against ghasts and floating blazes along narrow fortress bridges."
+      ],
+      "description_it": [
+        "Crea una balestra con 3 bastoni, 2 fili, 1 lingotto di ferro e 1 gancio per filo d'inciampo.",
+        "Precaricala per colpire rapidamente ghast e blaze sui ponti stretti delle fortezze."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": true,
+      "depends_on": [
+        "a06_signature_material"
+      ],
+      "icon": "minecraft:crossbow",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a crossbow",
+          "title_it": "Crea una balestra",
+          "item": "minecraft:crossbow",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 94
+        }
+      ]
+    },
+    {
+      "key": "a06_step_blaze_rod",
+      "title": "Hunt blazes",
+      "title_it": "Caccia i blaze",
+      "subtitle": "Step 3/5 · Medieval Age",
+      "subtitle_it": "Passo 3/5 · Età Medievale",
+      "description": [
+        "Enter a Nether Fortress and collect 4 blaze rods from fiery spawner balconies.",
+        "Blaze rods build brewing stands and grind into blaze powder for potions and Eyes of Ender."
+      ],
+      "description_it": [
+        "Entra in una Fortezza del Nether e raccogli 4 verghe di blaze dai balconi con spawner.",
+        "Le verghe servono per gli alambicchi e si macinano in polvere per pozioni e Occhi di Ender."
+      ],
+      "category": "Exploration",
+      "mandatory": true,
+      "depends_on": [
+        "a06_step_obsidian",
+        "a06_step_crossbow"
+      ],
+      "icon": "minecraft:blaze_rod",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Collect 4 blaze rods",
+          "title_it": "Raccogli 4 verghe di blaze",
+          "item": "minecraft:blaze_rod",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 94
+        }
+      ]
+    },
+    {
+      "key": "a06_step_nether_wart",
+      "title": "Harvest nether wart",
+      "title_it": "Raccogli verruche del Nether",
+      "subtitle": "Step 4/5 · Medieval Age",
+      "subtitle_it": "Passo 4/5 · Età Medievale",
+      "description": [
+        "Grab nether wart and soul sand from Nether Fortress stairwells so you can plant an indoor crop back home.",
+        "Almost every combat potion begins by brewing nether wart into water bottles for Awkward Potions."
+      ],
+      "description_it": [
+        "Prendi verruche del Nether e sabbia delle anime sulle scale delle Fortezze per coltivarle alla base.",
+        "Quasi ogni pozione da combattimento parte distillando verruche del Nether per creare Pozioni Strane."
+      ],
+      "category": "Farming",
+      "mandatory": true,
+      "depends_on": [
+        "a06_step_blaze_rod"
+      ],
+      "icon": "minecraft:nether_wart",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Harvest 8 nether wart",
+          "title_it": "Raccogli 8 verruche del Nether",
+          "item": "minecraft:nether_wart",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 94
+        }
+      ]
+    },
+    {
+      "key": "a06_step_brewing_stand",
+      "title": "Craft a brewing stand",
+      "title_it": "Crea un alambicco",
+      "subtitle": "Step 5/5 · Medieval Age",
+      "subtitle_it": "Passo 5/5 · Età Medievale",
+      "description": [
+        "Craft a brewing stand from 1 blaze rod over 3 blackstone or cobblestone and fuel it with blaze powder.",
+        "Brew Fire Resistance, Healing, and Strength potions before summoning the Wither underground."
+      ],
+      "description_it": [
+        "Crea un alambicco con 1 verga di blaze sopra 3 pietre nere o pietrisco e alimentalo con polvere di blaze.",
+        "Distilla pozioni di Resistenza al Fuoco, Cura e Forza prima di evocare il Wither sottoterra."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a06_step_nether_wart"
+      ],
+      "icon": "minecraft:brewing_stand",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a brewing stand",
+          "title_it": "Crea un alambicco",
+          "item": "minecraft:brewing_stand",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:ender_pearl",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 97
+        }
+      ]
+    },
+    {
       "key": "a06_pickaxe",
       "title": "Medieval Steel Pickaxe",
       "title_it": "Piccone d'Acciaio Medievale",
       "subtitle": "Tools · Medieval Age",
       "subtitle_it": "Utensili · Età Medievale",
       "description": [
-        "Forge the Medieval Steel pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for fortified keeps and Nether fortresses."
+        "Craft with 3 steel ingots and 2 sticks for higher speed and durability than wrought iron.",
+        "Great for Nether quartz and fortress tunnels; keep a diamond pickaxe on hand for mining obsidian."
       ],
       "description_it": [
-        "Forgia il Piccone d'Acciaio Medievale per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per roccaforti medievali e fortezze del Nether."
+        "Forgialo con 3 lingotti d'acciaio e 2 bastoni per velocità e resistenza superiori al ferro battuto.",
+        "Ottimo per quarzo e tunnel nel Nether; tieni comunque un piccone di diamante per estrarre ossidiana."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -182,12 +422,12 @@
       "subtitle": "Tools · Medieval Age",
       "subtitle_it": "Utensili · Età Medievale",
       "description": [
-        "The Medieval Steel axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Medieval Steel armor line and storage upgrades."
+        "Craft with 3 steel ingots and 2 sticks to cleave crimson stems and armored foes efficiently.",
+        "Crafting it opens the Medieval Steel armor chain and the optional village waystone quest."
       ],
       "description_it": [
-        "L'Ascia d'Acciaio Medievale abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura d'Acciaio Medievale e il potenziamento dei depositi."
+        "Forgiala con 3 lingotti d'acciaio e 2 bastoni per abbattere tronchi cremisi e nemici corazzati.",
+        "Completarla apre la catena dell'armatura d'acciaio e la missione facoltativa della pietra del ritorno."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -222,12 +462,12 @@
       "subtitle": "Tools · Medieval Age",
       "subtitle_it": "Utensili · Età Medievale",
       "description": [
-        "Use the Medieval Steel shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around fortified keeps and Nether fortresses."
+        "Craft with 1 steel ingot and 2 sticks to excavate soul sand, gravel, and fortress earthworks swiftly.",
+        "Keep it handy when digging a long underground chamber for your Wither fight."
       ],
       "description_it": [
-        "Usa la Pala d'Acciaio Medievale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra roccaforti medievali e fortezze del Nether."
+        "Forgiala con 1 lingotto d'acciaio e 2 bastoni per scavare sabbia delle anime e ghiaia rapidamente.",
+        "Utile per aprire la camera sotterranea destinata allo scontro col Wither."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -262,12 +502,12 @@
       "subtitle": "Farming · Medieval Age",
       "subtitle_it": "Agricoltura · Età Medievale",
       "description": [
-        "Till productive farmland and clear leaves with the Medieval Steel hoe.",
-        "Steady harvests keep your Medieval Age food reserves varied and healthy."
+        "Craft with 2 steel ingots and 2 sticks to expand farms and clear nether wart blocks rapidly.",
+        "Steady grain and milk supplies keep healing meals ready between fortress runs."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Medievale.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Medievale."
+        "Forgiala con 2 lingotti d'acciaio e 2 bastoni per ampliare i campi e rompere blocchi di verruche del Nether.",
+        "Grano e latte costanti assicurano pasti di riserva tra un'incursione e l'altra."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -302,12 +542,12 @@
       "subtitle": "Combat · Medieval Age",
       "subtitle_it": "Combattimento · Età Medievale",
       "description": [
-        "A sharp Medieval Steel blade is essential before facing blazes, wither skeletons, and cursed halls.",
-        "Pair it with Medieval Steel armor and potions before challenging the Age guardian."
+        "Craft with 2 steel ingots and 1 stick for strong damage against blazes and wither skeletons.",
+        "Enchanting it with Smite greatly speeds up the Wither battle once you summon it."
       ],
       "description_it": [
-        "Una lama d'Acciaio Medievale affilata è indispensabile contro blaze, scheletri wither e sale maledette.",
-        "Abbinala all'armatura d'Acciaio Medievale e alle provviste prima del guardiano dell'Età."
+        "Forgiala con 2 lingotti d'acciaio e 1 bastone per colpire duro blaze e scheletri wither.",
+        "Incantarla con Anatema accelera moltissimo lo scontro col Wither una volta evocato."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -342,12 +582,12 @@
       "subtitle": "Optional Weapon · Medieval Age",
       "subtitle_it": "Arma Facoltativa · Età Medievale",
       "description": [
-        "The Medieval Steel spear trades sweeping cuts for safer reach against blazes, wither skeletons, and cursed halls.",
-        "Use its extended range to control chokepoints across fortified keeps and Nether fortresses."
+        "Craft diagonally with 1 steel ingot and 2 sticks to poke wither skeletons from outside their reach.",
+        "Especially helpful along tight fortress corridors where backing up safely is critical."
       ],
       "description_it": [
-        "La Lancia d'Acciaio Medievale offre portata superiore per tenere a distanza blaze, scheletri wither e sale maledette.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra roccaforti medievali e fortezze del Nether."
+        "Forgiala in diagonale con 1 lingotto d'acciaio e 2 bastoni per colpire gli scheletri wither da fuori portata.",
+        "Utilissima nei corridoi stretti delle fortezze dove mantenere distanza è fondamentale."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -377,12 +617,12 @@
       "subtitle": "Armor 1/4 · Medieval Age",
       "subtitle_it": "Armatura 1/4 · Età Medievale",
       "description": [
-        "Start the Medieval Steel armor set by shielding your head against blazes, wither skeletons, and cursed halls.",
-        "Completing all four Medieval Steel pieces prepares you for the chapter trial."
+        "Craft with 5 steel ingots to begin your upgraded defensive armor set.",
+        "Carry a spare gold helmet while crossing Nether bastions or piglin territories."
       ],
       "description_it": [
-        "Inizia il set d'armatura d'Acciaio Medievale proteggendo la testa contro blaze, scheletri wither e sale maledette.",
-        "Completare tutti e quattro i pezzi d'Acciaio Medievale prepara alla prova del capitolo."
+        "Forgialo con 5 lingotti d'acciaio per iniziare il set difensivo potenziato.",
+        "Porta un elmo d'oro di scorta quando attraversi bastioni o territori dei piglin."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -412,12 +652,12 @@
       "subtitle": "Armor 2/4 · Medieval Age",
       "subtitle_it": "Armatura 2/4 · Età Medievale",
       "description": [
-        "The Medieval Steel chestplate supplies the core defense of your Medieval Age kit.",
-        "Consider enchanting it before pushing deep into fortified keeps and Nether fortresses."
+        "Craft with 8 steel ingots for your core protection against fortress fire and wither blasts.",
+        "Repair it on your anvil with spare steel ingots whenever needed."
       ],
       "description_it": [
-        "La Corazza d'Acciaio Medievale fornisce la difesa principale del tuo kit dell'Età Medievale.",
-        "Valuta di incantarla prima di spingerti a fondo tra roccaforti medievali e fortezze del Nether."
+        "Forgiala con 8 lingotti d'acciaio per la difesa centrale contro fuoco delle fortezze ed esplosioni wither.",
+        "Riparala sull'incudine con lingotti d'acciaio extra quando si usura."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -452,12 +692,12 @@
       "subtitle": "Armor 3/4 · Medieval Age",
       "subtitle_it": "Armatura 3/4 · Età Medievale",
       "description": [
-        "Reinforce your stance with Medieval Steel leggings before confronting blazes, wither skeletons, and cursed halls.",
-        "Only the Medieval Steel boots remain to finish the full defensive set."
+        "Craft with 7 steel ingots to shrug off wither skeleton blows and Undergarden ambushes.",
+        "Only the steel boots remain to finish your full Medieval armor set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali d'Acciaio Medievale prima di affrontare blaze, scheletri wither e sale maledette.",
-        "Mancano solo gli Stivali d'Acciaio Medievale per completare l'intera armatura."
+        "Forgiali con 7 lingotti d'acciaio per reggere i colpi degli scheletri wither e le imboscate nell'Undergarden.",
+        "Mancano solo gli stivali d'acciaio per completare l'intera armatura medievale."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -487,12 +727,12 @@
       "subtitle": "Armor 4/4 · Medieval Age",
       "subtitle_it": "Armatura 4/4 · Età Medievale",
       "description": [
-        "Complete the Medieval Steel armor set to stand firm against blazes, wither skeletons, and cursed halls.",
-        "Together with your Medieval Steel sword, this unlocks the Medieval Age boss encounter."
+        "Craft with 4 steel ingots to complete the full Medieval Steel armor set.",
+        "Paired with your sword and brewing stand potions, you are ready to summon and defeat the Wither."
       ],
       "description_it": [
-        "Completa il set d'armatura d'Acciaio Medievale per resistere contro blaze, scheletri wither e sale maledette.",
-        "Insieme alla Spada d'Acciaio Medievale, sblocca lo scontro col guardiano dell'Età Medievale."
+        "Forgiali con 4 lingotti d'acciaio per completare l'armatura d'Acciaio Medievale.",
+        "Insieme a spada e pozioni dell'alambicco, sei pronto a evocare e abbattere il Wither."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -521,59 +761,18 @@
       ]
     },
     {
-      "key": "a06_research",
-      "title": "Gather ender pearls",
-      "title_it": "Raccogli perle di ender",
-      "subtitle": "Research · Medieval Age",
-      "subtitle_it": "Ricerca · Età Medievale",
-      "description": [
-        "Ender pearls fuel teleports, crafting, and late-medieval exploration.",
-        "This unlocks the core Medieval Age mod progression line."
-      ],
-      "description_it": [
-        "Le perle di ender alimentano teletrasporti, crafting e spedizioni avanzate.",
-        "Sblocca il percorso principale delle mod dell'Età Medievale."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a06_signature_material"
-      ],
-      "icon": "minecraft:ender_pearl",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Gather ender pearls",
-          "title_it": "Raccogli perle di ender",
-          "item": "minecraft:ender_pearl",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:glowstone_dust",
-          "count": 16
-        },
-        {
-          "type": "xp",
-          "amount": 125
-        }
-      ]
-    },
-    {
       "key": "a06_farm",
       "title": "Bake a royal cake",
       "title_it": "Prepara una torta reale",
-      "subtitle": "Optional Supplies · Medieval Age",
-      "subtitle_it": "Scorte Facoltative · Età Medievale",
+      "subtitle": "Optional Meal · Medieval Age",
+      "subtitle_it": "Pasto Facoltativo · Età Medievale",
       "description": [
-        "Stock proper Medieval Age rations to sustain long outings through fortified keeps and Nether fortresses.",
-        "Balanced meals grant stronger Nourished buffs when facing blazes, wither skeletons, and cursed halls."
+        "Craft a cake with 3 milk buckets, 2 sugar, 1 egg, and 3 wheat.",
+        "Place it near your portal hub so you can grab quick slices between Nether runs."
       ],
       "description_it": [
-        "Prepara provviste dell'Età Medievale per sostenere lunghe uscite tra roccaforti medievali e fortezze del Nether.",
-        "Pasti variati potenziano i bonus di Nourished contro blaze, scheletri wither e sale maledette."
+        "Prepara una torta con 3 secchi di latte, 2 zuccheri, 1 uovo e 3 grano.",
+        "Piazzala vicino al portale per recuperare energia rapidamente tra una spedizione nel Nether e l'altra."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -584,8 +783,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Bake a royal cake",
-          "title_it": "Prepara una torta reale",
+          "title": "Bake a cake",
+          "title_it": "Prepara una torta",
           "item": "minecraft:cake",
           "count": 1
         }
@@ -604,19 +803,17 @@
     },
     {
       "key": "a06_storage",
-      "title": "Place a waystone",
-      "title_it": "Posiziona una pietra del ritorno",
-      "subtitle": "Optional Logistics · Medieval Age",
-      "subtitle_it": "Logistica Facoltativa · Età Medievale",
+      "title": "Claim a village waystone",
+      "title_it": "Recupera una pietra del ritorno",
+      "subtitle": "Optional Travel · Medieval Age",
+      "subtitle_it": "Viaggio Facoltativo · Età Medievale",
       "description": [
-        "Upgrade your workshop logistics with Medieval Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across fortified keeps and Nether fortresses.",
-        "Crafting a waystone requires amethyst (Age 7), so claim a generated waystone from a village in Age 6."
+        "Crafting a warp stone requires amethyst (unlocked in Age 7), so claim a naturally generated waystone from a village in Age 6.",
+        "Activate it once found to link instant return travel straight back to your base."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Medievale.",
-        "Un archivio ordinato mantiene fluide le risorse tra roccaforti medievali e fortezze del Nether.",
-        "Creare una pietra del ritorno richiede ametista (Età 7): nell'Età 6 recuperane una generata in un villaggio."
+        "Creare una pietra del teletrasporto richiede ametista (sbloccata nell'Età 7): nell'Età 6 recuperane una generata in un villaggio.",
+        "Attivala subito dopo averla trovata per teletrasportarti istantaneamente alla base."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -627,8 +824,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Place a waystone",
-          "title_it": "Posiziona una pietra del ritorno",
+          "title": "Collect an andesite waystone",
+          "title_it": "Recupera una pietra del ritorno in andesite",
           "item": "waystones:andesite_waystone",
           "count": 1
         }
@@ -652,12 +849,12 @@
       "subtitle": "Optional Automation · Medieval Age",
       "subtitle_it": "Automazione Facoltativa · Età Medievale",
       "description": [
-        "Set up repeatable Medieval Age production to cut manual grinding.",
-        "Automating medieval steel workflows pays off across fortified keeps and Nether fortresses."
+        "Craft each comparator with 3 redstone torches, 1 Nether quartz, and 3 stone blocks.",
+        "Comparators read chest and brewing stand levels to drive automatic item sorters and redstone alarms."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età Medievale per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati all'acciaio medievale ripaga subito tra roccaforti medievali e fortezze del Nether."
+        "Crea ogni comparatore con 3 torce di pietrarossa, 1 quarzo del Nether e 3 blocchi di pietra.",
+        "Leggono il riempimento di casse e alambicchi per smistatori automatici e circuiti logici."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -668,8 +865,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Build redstone comparators",
-          "title_it": "Costruisci comparatori",
+          "title": "Craft 4 redstone comparators",
+          "title_it": "Crea 4 comparatori",
           "item": "minecraft:comparator",
           "count": 4
         }
@@ -690,21 +887,21 @@
       "key": "a06_frontier",
       "title": "Enter The Nether",
       "title_it": "Esplora il Nether",
-      "subtitle": "Dimension · Medieval Age",
-      "subtitle_it": "Dimensione · Età Medievale",
+      "subtitle": "Optional Dimension · Medieval Age",
+      "subtitle_it": "Dimensione Facoltativa · Età Medievale",
       "description": [
-        "Cross into The Nether once your gear is ready for blazes, wither skeletons, and cursed halls.",
-        "Scout resources and landmarks unique to this Medieval Age dimension."
+        "Ignite your 4x5 obsidian portal with flint and steel and step into The Nether.",
+        "Wear at least one piece of gold armor to keep piglins calm while searching for fortresses, quartz, and soul sand."
       ],
       "description_it": [
-        "Attraversa il portale verso il Nether quando sei pronto contro blaze, scheletri wither e sale maledette.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età Medievale."
+        "Accendi la cornice 4x5 di ossidiana con l'acciarino ed entra nel Nether.",
+        "Indossa almeno un pezzo d'armatura d'oro per calmare i piglin mentre cerchi fortezze, quarzo e sabbia delle anime."
       ],
-      "category": "Exploration",
+      "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
-        "a06_sword",
-        "a06_research"
+        "a06_step_obsidian",
+        "a06_sword"
       ],
       "icon": "minecraft:netherrack",
       "tasks": [
@@ -729,261 +926,18 @@
       "shape": "diamond"
     },
     {
-      "key": "a06_step_obsidian",
-      "title": "Quarry obsidian",
-      "title_it": "Estrai ossidiana",
-      "subtitle": "Step 1/5 · Medieval Age",
-      "subtitle_it": "Passo 1/5 · Età Medievale",
-      "description": [
-        "Mine ten blocks of obsidian to frame your gateway into the fiery Nether.",
-        "Obsidian also anchors enchanting tables and blast-resistant fortresses."
-      ],
-      "description_it": [
-        "Estrai dieci blocchi di ossidiana per costruire la cornice del portale del Nether.",
-        "L'ossidiana serve anche per tavoli da incantamento e mura anti-esplosione."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a06_research"
-      ],
-      "icon": "minecraft:obsidian",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Quarry obsidian",
-          "title_it": "Estrai ossidiana",
-          "item": "minecraft:obsidian",
-          "count": 10
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 94
-        }
-      ]
-    },
-    {
-      "key": "a06_step_crossbow",
-      "title": "Arm a crossbowman",
-      "title_it": "Arma una balestra",
-      "subtitle": "Step 2/5 · Medieval Age",
-      "subtitle_it": "Passo 2/5 · Età Medievale",
-      "description": [
-        "Pre-load a crossbow for instant burst damage against ghasts and fortress sentries.",
-        "Enchant it with Quick Charge or Piercing to dominate narrow Nether corridors."
-      ],
-      "description_it": [
-        "Precarica una balestra per colpire subito ghast e sentinelle delle fortezze.",
-        "Incantala con Carica Rapida o Perforazione per dominare i corridoi del Nether."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a06_step_obsidian"
-      ],
-      "icon": "minecraft:crossbow",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Arm a crossbowman",
-          "title_it": "Arma una balestra",
-          "item": "minecraft:crossbow",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:blaze_powder",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 94
-        }
-      ]
-    },
-    {
-      "key": "a06_step_blaze_rod",
-      "title": "Hunt blazes",
-      "title_it": "Caccia i blaze",
-      "subtitle": "Step 3/5 · Medieval Age",
-      "subtitle_it": "Passo 3/5 · Età Medievale",
-      "description": [
-        "Raid Nether Fortresses to harvest blaze rods from fiery spawner balconies.",
-        "Blaze powder fuels brewing stands, Eyes of Ender, and high-heat metallurgy."
-      ],
-      "description_it": [
-        "Assalta le Fortezze del Nether per raccogliere verghe di blaze dagli spawner.",
-        "La polvere di blaze alimenta alambicchi, Occhi di Ender e forni ad alta temperatura."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a06_step_crossbow"
-      ],
-      "icon": "minecraft:blaze_rod",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Hunt blazes",
-          "title_it": "Caccia i blaze",
-          "item": "minecraft:blaze_rod",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:blaze_powder",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 94
-        }
-      ]
-    },
-    {
-      "key": "a06_step_nether_wart",
-      "title": "Harvest nether wart",
-      "title_it": "Raccogli verruche del Nether",
-      "subtitle": "Step 4/5 · Medieval Age",
-      "subtitle_it": "Passo 4/5 · Età Medievale",
-      "description": [
-        "Bring soul sand and nether wart back home to cultivate an indoor alchemy garden.",
-        "Nearly every combat potion starts with awkward potions brewed from nether wart."
-      ],
-      "description_it": [
-        "Riporta sabbia delle anime e verruche del Nether per creare una serra alchemica.",
-        "Quasi ogni pozione da combattimento nasce da una pozione base di verruche."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a06_step_blaze_rod"
-      ],
-      "icon": "minecraft:nether_wart",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Harvest nether wart",
-          "title_it": "Raccogli verruche del Nether",
-          "item": "minecraft:nether_wart",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:blaze_powder",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 94
-        }
-      ]
-    },
-    {
-      "key": "a06_step_brewing_stand",
-      "title": "Brew your first potion",
-      "title_it": "Distilla la prima pozione",
-      "subtitle": "Step 5/5 · Medieval Age",
-      "subtitle_it": "Passo 5/5 · Età Medievale",
-      "description": [
-        "Set up a brewing stand for Fire Resistance, Healing, and Strength flasks.",
-        "Reliable potions turn lethal Nether and Wither fights into controlled victories."
-      ],
-      "description_it": [
-        "Allestisci un alambicco per pozioni di Resistenza al Fuoco, Cura e Forza.",
-        "Le pozioni giuste trasformano gli scontri nel Nether e col Wither in vittorie sicure."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a06_step_nether_wart"
-      ],
-      "icon": "minecraft:brewing_stand",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Brew your first potion",
-          "title_it": "Distilla la prima pozione",
-          "item": "minecraft:brewing_stand",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:ender_pearl",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 97
-        }
-      ]
-    },
-    {
-      "key": "a06_wither_trial",
-      "title": "Challenge the Wither",
-      "title_it": "Affronta il Wither",
-      "subtitle": "Age Boss · Medieval Age",
-      "subtitle_it": "Boss dell'Età · Età Medievale",
-      "description": [
-        "Summon the three-headed terror with soul sand and three Wither skulls.",
-        "Defeat this guardian to prove mastery of the Age."
-      ],
-      "description_it": [
-        "Evoca il terrore a tre teste con sabbia delle anime e tre teschi di Wither.",
-        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
-      ],
-      "category": "Bosses",
-      "mandatory": true,
-      "depends_on": [
-        "a06_sword",
-        "a06_boots"
-      ],
-      "icon": "minecraft:wither_skeleton_skull",
-      "tasks": [
-        {
-          "type": "kill",
-          "title": "Defeat the Wither",
-          "title_it": "Sconfiggi il Wither",
-          "entity": "minecraft:wither",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:diamond",
-          "count": 6
-        },
-        {
-          "type": "xp_levels",
-          "amount": 4
-        }
-      ],
-      "shape": "gear"
-    },
-    {
       "key": "a06_frontier_extra_undergarden_undergarden",
-      "title": "Chart the Undergarden",
-      "title_it": "Esplora l'Undergarden",
-      "subtitle": "Dimension · Medieval Age",
-      "subtitle_it": "Dimensione · Età Medievale",
+      "title": "Enter the Undergarden",
+      "title_it": "Entra nell'Undergarden",
+      "subtitle": "Optional Dimension · Medieval Age",
+      "subtitle_it": "Dimensione Facoltativa · Età Medievale",
       "description": [
-        "Chart a safe landing or portal route to the Undergarden.",
-        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
+        "Craft the Undergarden Catalyst using 4 copper ingots, 4 andesite, and 1 ender pearl in the center.",
+        "Build a portal frame from stone bricks like a Nether portal and right-click it with the Catalyst."
       ],
       "description_it": [
-        "Traccia una rotta sicura verso l'Undergarden.",
-        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
+        "Crea il Catalizzatore dell'Undergarden con 4 lingotti di rame, 4 andesite e 1 perla di ender al centro.",
+        "Costruisci una cornice in mattoni di pietra come un portale del Nether e attivala con il tasto destro usando il Catalizzatore."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1013,25 +967,75 @@
       "shape": "diamond"
     },
     {
+      "key": "a06_wither_trial",
+      "title": "Defeat the Wither",
+      "title_it": "Sconfiggi il Wither",
+      "subtitle": "Age Boss · Medieval Age",
+      "subtitle_it": "Boss dell'Età · Età Medievale",
+      "description": [
+        "Build a T-shape of 4 soul sand topped with 3 Wither Skeleton Skulls (dropped in Nether Fortresses) deep inside an underground tunnel.",
+        "Bring Strength and Healing potions, golden apples, and milk buckets to clear the Wither effect; save its Nether Star for Age 13!"
+      ],
+      "description_it": [
+        "Disponi 4 blocchi di sabbia delle anime a T con 3 teschi di scheletro wither (dalle Fortezze del Nether) in un tunnel sotterraneo.",
+        "Porta pozioni di Forza e Cura, mele d'oro e secchi di latte per togliere l'effetto Wither; conserva la Stella del Nether per l'Età 13!"
+      ],
+      "category": "Bosses",
+      "mandatory": true,
+      "depends_on": [
+        "a06_sword",
+        "a06_boots",
+        "a06_step_brewing_stand"
+      ],
+      "icon": "minecraft:wither_skeleton_skull",
+      "tasks": [
+        {
+          "type": "kill",
+          "title": "Defeat the Wither",
+          "title_it": "Sconfiggi il Wither",
+          "entity": "minecraft:wither",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:diamond",
+          "count": 6
+        },
+        {
+          "type": "xp_levels",
+          "amount": 4
+        }
+      ],
+      "shape": "gear"
+    },
+    {
       "key": "a06_complete",
       "title": "Complete the Medieval Age",
       "title_it": "Completa l'Età Medievale",
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Medieval Age Relic by arranging 4 unified steel ingots in a plus shape around 1 shield.",
+        "Present the relic (kept, not consumed) to unlock the Renaissance Age and earn 2 class points."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la Reliquia dell'Età Medievale disponendo 4 lingotti d'acciaio unificato a croce attorno a 1 scudo.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età Rinascimentale e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a06_start",
-        "a06_field_kit",
         "a06_signature_material",
+        "a06_step_obsidian",
+        "a06_field_kit",
+        "a06_research",
+        "a06_step_crossbow",
+        "a06_step_blaze_rod",
+        "a06_step_nether_wart",
+        "a06_step_brewing_stand",
         "a06_pickaxe",
         "a06_axe",
         "a06_shovel",
@@ -1041,12 +1045,6 @@
         "a06_chestplate",
         "a06_leggings",
         "a06_boots",
-        "a06_research",
-        "a06_step_obsidian",
-        "a06_step_crossbow",
-        "a06_step_blaze_rod",
-        "a06_step_nether_wart",
-        "a06_step_brewing_stand",
         "a06_wither_trial"
       ],
       "icon": "oalgocraft:relic_medieval",

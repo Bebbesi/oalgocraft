@@ -63,8 +63,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:leather",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -100,8 +101,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -137,8 +139,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -174,8 +177,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -211,8 +215,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -248,8 +253,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -285,8 +291,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -322,8 +329,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -359,8 +367,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -396,8 +405,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:torch",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -433,8 +443,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:bread",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -445,7 +456,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "minecraft:mossy_cobblestone",
+        "id": "minecraft:chiseled_sandstone",
         "count": 1
       },
       "dependencies": [
@@ -459,45 +470,8 @@
       ]
     },
     {
-      "id": "7521B5CDE1B7231E",
-      "x": 2.0,
-      "y": 5.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:mossy_cobblestone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "5334795462C88016"
-      ],
-      "tasks": [
-        {
-          "id": "4AEC96AC8705C54B",
-          "type": "structure",
-          "structure": "adorabuild_structures:dark_oak_mansion_medium_1"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1DD296BB6B6B4A29",
-          "type": "xp",
-          "xp": 33
-        },
-        {
-          "id": "0AA7FD450364CCC2",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_carrot",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
       "id": "335577EADBD1FBD6",
-      "x": 4.0,
+      "x": 2.0,
       "y": 5.0,
       "shape": "diamond",
       "icon": {
@@ -527,14 +501,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
     {
       "id": "1B635EB85ACE5F1E",
-      "x": 6.0,
+      "x": 4.0,
       "y": 5.0,
       "shape": "diamond",
       "icon": {
@@ -564,8 +539,47 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "1D6839AAF28C7D61",
+      "x": 6.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5334795462C88016"
+      ],
+      "tasks": [
+        {
+          "id": "28CB8A02998425B8",
+          "type": "structure",
+          "structure": "betterdungeons:small_dungeon"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "76A7EFFF3F6E9BE4",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "1665B220A6859C9B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -601,14 +615,53 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "06B248F8BE136451",
+      "x": 10.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5334795462C88016"
+      ],
+      "tasks": [
+        {
+          "id": "5FAC19C43469B62F",
+          "type": "structure",
+          "structure": "dungeons_arise:bathhouse"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6C7868A9AB6071E0",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "7ACFB325BDBC0158",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
       "id": "4BE75D261AD5BFB5",
-      "x": 10.0,
+      "x": 12.0,
       "y": 5.0,
       "shape": "diamond",
       "icon": {
@@ -638,14 +691,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:coal",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
     {
       "id": "43860F42C60C5175",
-      "x": 12.0,
+      "x": 14.0,
       "y": 5.0,
       "shape": "diamond",
       "icon": {
@@ -675,18 +729,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
     {
-      "id": "61F863FFB3392EB2",
-      "x": 14.0,
+      "id": "586C43A4DD46C812",
+      "x": 16.0,
       "y": 5.0,
       "shape": "diamond",
       "icon": {
-        "id": "minecraft:rail",
+        "id": "minecraft:chiseled_sandstone",
         "count": 1
       },
       "optional": true,
@@ -696,30 +751,31 @@
       ],
       "tasks": [
         {
-          "id": "7779171FA1FA7A3E",
+          "id": "2B7F4AE61EECD67B",
           "type": "structure",
-          "structure": "minecraft:mansion"
+          "structure": "friendsandfoes:illusioner_shack"
         }
       ],
       "rewards": [
         {
-          "id": "6D4A377E8370E7A4",
+          "id": "1AC133879ED3444A",
           "type": "xp",
           "xp": 33
         },
         {
-          "id": "59A62CDC395AB5DE",
+          "id": "71761CCAA28E0982",
           "type": "item",
           "item": {
-            "id": "minecraft:coal",
-            "count": 8
-          }
+            "id": "minecraft:honey_bottle",
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
       "id": "5A282CEBCA3E5D3B",
-      "x": 16.0,
+      "x": 18.0,
       "y": 5.0,
       "shape": "diamond",
       "icon": {
@@ -749,45 +805,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "0AE1272B8545DAF1",
-      "x": 18.0,
-      "y": 5.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:mossy_cobblestone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "5334795462C88016"
-      ],
-      "tasks": [
-        {
-          "id": "1B6F9CC93CEF7F5B",
-          "type": "structure",
-          "structure": "repurposed_structures:mansion_oak"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "504BF25208DD0099",
-          "type": "xp",
-          "xp": 33
-        },
-        {
-          "id": "4A929BA3FB78A352",
-          "type": "item",
-          "item": {
-            "id": "minecraft:cooked_beef",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -823,8 +843,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:honey_bottle",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -860,8 +881,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:honey_bottle",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -917,8 +939,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:lapis_lazuli",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -954,14 +977,53 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "0CEEFCE169531555",
+      "x": 6.0,
+      "y": 10.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:chiseled_sandstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "69ADF6ACBEB99102"
+      ],
+      "tasks": [
+        {
+          "id": "29F42941DAD0B0A1",
+          "type": "structure",
+          "structure": "additionalstructures:pyramid_dungeon"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "79CFB11D16DA89E3",
+          "type": "xp",
+          "xp": 37
+        },
+        {
+          "id": "1053F96F959F0E9B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "74C9D63CEA181EEB",
-      "x": 6.0,
+      "x": 8.0,
       "y": 10.0,
       "shape": "diamond",
       "icon": {
@@ -991,14 +1053,53 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_carrot",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "1EB6E612C803A3CC",
+      "x": 10.0,
+      "y": 10.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:chiseled_sandstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "69ADF6ACBEB99102"
+      ],
+      "tasks": [
+        {
+          "id": "475630CF8A6DC1F1",
+          "type": "structure",
+          "structure": "adorabuild_structures:sand_underground_castle_1"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "555ADBAE8A2ADF5C",
+          "type": "xp",
+          "xp": 37
+        },
+        {
+          "id": "0A9EF7BBC13792B2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
       "id": "017AA61F5EB6851B",
-      "x": 8.0,
+      "x": 12.0,
       "y": 10.0,
       "shape": "diamond",
       "icon": {
@@ -1028,51 +1129,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:copper_ingot",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "779E1E510E6114F3",
-      "x": 10.0,
-      "y": 10.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:prismarine",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "69ADF6ACBEB99102"
-      ],
-      "tasks": [
-        {
-          "id": "557C47D06BBCF4BB",
-          "type": "structure",
-          "structure": "betteroceanmonuments:ocean_monument"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1E18A933892D5807",
-          "type": "xp",
-          "xp": 37
-        },
-        {
-          "id": "40616B8917264860",
-          "type": "item",
-          "item": {
-            "id": "minecraft:prismarine_crystals",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "2886C7F1D6F1A9FB",
-      "x": 12.0,
+      "x": 14.0,
       "y": 10.0,
       "shape": "diamond",
       "icon": {
@@ -1102,45 +1167,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:copper_ingot",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "4C2A0B7449565587",
-      "x": 14.0,
-      "y": 10.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:prismarine",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "69ADF6ACBEB99102"
-      ],
-      "tasks": [
-        {
-          "id": "0C9AA0F44E484F61",
-          "type": "structure",
-          "structure": "minecraft:monument"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "51CFCE90A63CB5EE",
-          "type": "xp",
-          "xp": 37
-        },
-        {
-          "id": "005EAFAE21DE6536",
-          "type": "item",
-          "item": {
-            "id": "minecraft:copper_ingot",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1176,8 +1205,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:lapis_lazuli",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1213,8 +1243,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1250,8 +1281,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1287,8 +1319,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1324,8 +1357,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1381,8 +1415,9 @@
           "type": "item",
           "item": {
             "id": "bronze:bronze_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1455,8 +1490,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -1492,8 +1528,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -1535,7 +1572,7 @@
       ]
     },
     {
-      "id": "0C879C055668C0E5",
+      "id": "5AE0B2FC81114046",
       "x": 12.0,
       "y": 15.0,
       "shape": "diamond",
@@ -1550,23 +1587,23 @@
       ],
       "tasks": [
         {
-          "id": "2475203A3B4A0E85",
+          "id": "7DAD855A95E7C29E",
           "type": "structure",
-          "structure": "mowziesmobs:umvuthana_grove"
+          "structure": "dungeons_arise:infested_temple"
         }
       ],
       "rewards": [
         {
-          "id": "0898CF4CEDB49439",
+          "id": "64642962FB409134",
           "type": "xp",
           "xp": 41
         },
         {
-          "id": "02DA381205B9593D",
+          "id": "54FFDDB09C59CD92",
           "type": "item",
           "item": {
-            "id": "minecraft:redstone",
-            "count": 8
+            "id": "minecraft:golden_apple",
+            "count": 1
           }
         }
       ]
@@ -1603,8 +1640,9 @@
           "type": "item",
           "item": {
             "id": "bronze:bronze_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1640,8 +1678,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -1677,8 +1716,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:redstone",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1714,8 +1754,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:redstone",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1751,8 +1792,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -1763,7 +1805,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "aether:holystone",
+        "id": "minecraft:mossy_cobblestone",
         "count": 1
       },
       "dependencies": [
@@ -1777,8 +1819,46 @@
       ]
     },
     {
-      "id": "2C9E77EFCB367FCC",
+      "id": "7521B5CDE1B7231E",
       "x": 2.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "29045B845AB8DA9A"
+      ],
+      "tasks": [
+        {
+          "id": "4AEC96AC8705C54B",
+          "type": "structure",
+          "structure": "adorabuild_structures:dark_oak_mansion_medium_1"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1DD296BB6B6B4A29",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "0AA7FD450364CCC2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "2C9E77EFCB367FCC",
+      "x": 4.0,
       "y": 20.0,
       "shape": "diamond",
       "icon": {
@@ -1808,45 +1888,9 @@
           "type": "item",
           "item": {
             "id": "aether:zanite_gemstone",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "7812C1E02C1C1AB0",
-      "x": 4.0,
-      "y": 20.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "aether:holystone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "29045B845AB8DA9A"
-      ],
-      "tasks": [
-        {
-          "id": "370BFD36A874824B",
-          "type": "structure",
-          "structure": "aether:gold_dungeon"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "364F9385C028CF46",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "032AD4D0B20DD901",
-          "type": "item",
-          "item": {
-            "id": "aether:zanite_gemstone",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1882,14 +1926,53 @@
           "type": "item",
           "item": {
             "id": "aether:ambrosium_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "779E1E510E6114F3",
+      "x": 8.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:prismarine",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "29045B845AB8DA9A"
+      ],
+      "tasks": [
+        {
+          "id": "557C47D06BBCF4BB",
+          "type": "structure",
+          "structure": "betteroceanmonuments:ocean_monument"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1E18A933892D5807",
+          "type": "xp",
+          "xp": 37
+        },
+        {
+          "id": "40616B8917264860",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
     {
       "id": "28C748E4AA6444A9",
-      "x": 8.0,
+      "x": 10.0,
       "y": 20.0,
       "shape": "diamond",
       "icon": {
@@ -1919,88 +2002,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:iron_ingot",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "5CFBB16D530D9939",
-      "x": 10.0,
-      "y": 20.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:stone_bricks",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "29045B845AB8DA9A"
-      ],
-      "tasks": [
-        {
-          "id": "04C22AEFC9391794",
-          "type": "structure",
-          "structure": "bloxysstructures:illager_castle_big"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3699AF2988EB3AC9",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "343A4F31C445DDE0",
-          "type": "item",
-          "item": {
-            "id": "aether:zanite_gemstone",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "3BE0E6C88123FADB",
-      "x": 12.0,
-      "y": 20.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:cracked_deepslate_bricks",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "29045B845AB8DA9A"
-      ],
-      "tasks": [
-        {
-          "id": "3A43C8181159504C",
-          "type": "structure",
-          "structure": "deep_aether:altar_camp"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "73BCB99E460039F2",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "2362F52E73146EAA",
-          "type": "item",
-          "item": {
-            "id": "oalgocraft:wrought_iron_ingot",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "22ACF2B5A42202A1",
-      "x": 14.0,
+      "x": 12.0,
       "y": 20.0,
       "shape": "diamond",
       "icon": {
@@ -2030,14 +2040,15 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
       "id": "01D30E4E9FBA57E4",
-      "x": 16.0,
+      "x": 14.0,
       "y": 20.0,
       "shape": "diamond",
       "icon": {
@@ -2067,14 +2078,15 @@
           "type": "item",
           "item": {
             "id": "aether:ambrosium_shard",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "3B242BB509F41067",
-      "x": 18.0,
+      "x": 16.0,
       "y": 20.0,
       "shape": "diamond",
       "icon": {
@@ -2104,15 +2116,92 @@
           "type": "item",
           "item": {
             "id": "minecraft:iron_ingot",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "71D9EC1D1169A4DC",
+      "x": 18.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:prismarine",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "29045B845AB8DA9A"
+      ],
+      "tasks": [
+        {
+          "id": "6C35A1C6CE61E362",
+          "type": "structure",
+          "structure": "meadow:monument"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "73E4CB52859BFC66",
+          "type": "xp",
+          "xp": 29
+        },
+        {
+          "id": "3FB4E69DC41912EF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "61F863FFB3392EB2",
+      "x": 20.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:rail",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "29045B845AB8DA9A"
+      ],
+      "tasks": [
+        {
+          "id": "7779171FA1FA7A3E",
+          "type": "structure",
+          "structure": "minecraft:mansion"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D4A377E8370E7A4",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "59A62CDC395AB5DE",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
       "id": "46B1B312E346915C",
-      "x": 20.0,
-      "y": 20.0,
+      "x": 2.0,
+      "y": 22.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:mossy_cobblestone",
@@ -2141,45 +2230,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:iron_ingot",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "02B80C6ABF1D4734",
-      "x": 2.0,
-      "y": 22.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:stone_bricks",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "29045B845AB8DA9A"
-      ],
-      "tasks": [
-        {
-          "id": "3F525A334D519C07",
-          "type": "structure",
-          "structure": "tlc:lost_castle"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "704A2717084B0710",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "033372C0157A84ED",
-          "type": "item",
-          "item": {
-            "id": "aether:zanite_gemstone",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     }

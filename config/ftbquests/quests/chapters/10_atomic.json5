@@ -54,12 +54,12 @@
       ]
     },
     {
-      "id": "64EE2A3324CFB133",
-      "x": 2.2,
-      "y": 0.0,
+      "id": "7AEE2174798B2252",
+      "x": 2.6,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
-        "id": "mekanism:basic_universal_cable",
+        "id": "mekanism:ingot_osmium",
         "count": 1
       },
       "dependencies": [
@@ -67,44 +67,35 @@
       ],
       "tasks": [
         {
-          "id": "5A82AEDEFC6FADCE",
+          "id": "23AAC55B91D86F46",
           "type": "item",
           "item": {
-            "id": "mekanism:basic_universal_cable",
+            "id": "mekanism:ingot_osmium",
             "count": 1
           },
-          "count": 8,
+          "count": 16,
           "consume_items": false
         }
       ],
       "rewards": [
         {
-          "id": "630E8E627A2D4611",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_infused",
-            "count": 1
-          },
-          "count": 8
-        },
-        {
-          "id": "32BBD375EC14F4EF",
+          "id": "080689E083A1CD4F",
           "type": "xp",
-          "xp": 120
+          "xp": 142
         }
       ]
     },
     {
       "id": "548F82900C5BE05A",
-      "x": 4.4,
-      "y": 0.0,
+      "x": 2.6,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_alloy_ingot",
         "count": 1
       },
       "dependencies": [
-        "64EE2A3324CFB133"
+        "73C75CFE5917CDDD"
       ],
       "tasks": [
         {
@@ -136,9 +127,254 @@
       ]
     },
     {
-      "id": "0ECEE9A9B96308B9",
-      "x": 6.6,
+      "id": "508D49C708D06880",
+      "x": 5.0,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanism:metallurgic_infuser",
+        "count": 1
+      },
+      "dependencies": [
+        "7AEE2174798B2252"
+      ],
+      "tasks": [
+        {
+          "id": "6785ABFA864003F0",
+          "type": "item",
+          "item": {
+            "id": "mekanism:metallurgic_infuser",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1770475F345EE5BA",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "62FE34D805169207",
+          "type": "xp",
+          "xp": 142
+        }
+      ]
+    },
+    {
+      "id": "077DB91CCD5DE53E",
+      "x": 7.4,
+      "y": 4.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanism:basic_control_circuit",
+        "count": 1
+      },
+      "dependencies": [
+        "508D49C708D06880"
+      ],
+      "tasks": [
+        {
+          "id": "058E4F791A0BCFF9",
+          "type": "item",
+          "item": {
+            "id": "mekanism:basic_control_circuit",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "27FACD747EE7588F",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3668A2F68BE08B12",
+          "type": "xp",
+          "xp": 185
+        }
+      ]
+    },
+    {
+      "id": "64EE2A3324CFB133",
+      "x": 7.4,
       "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanism:basic_universal_cable",
+        "count": 1
+      },
+      "dependencies": [
+        "508D49C708D06880"
+      ],
+      "tasks": [
+        {
+          "id": "5A82AEDEFC6FADCE",
+          "type": "item",
+          "item": {
+            "id": "mekanism:basic_universal_cable",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "630E8E627A2D4611",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "32BBD375EC14F4EF",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
+      "id": "00F761A37211A7DC",
+      "x": 5.0,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanism:steel_casing",
+        "count": 1
+      },
+      "dependencies": [
+        "7AEE2174798B2252"
+      ],
+      "tasks": [
+        {
+          "id": "30A3D353CA3502BA",
+          "type": "item",
+          "item": {
+            "id": "mekanism:steel_casing",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "29182DE86DA463C6",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2F7DA5E5768EB04A",
+          "type": "xp",
+          "xp": 142
+        }
+      ]
+    },
+    {
+      "id": "0C49C77B372B0F34",
+      "x": 10.4,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanism:enrichment_chamber",
+        "count": 1
+      },
+      "dependencies": [
+        "077DB91CCD5DE53E",
+        "00F761A37211A7DC"
+      ],
+      "tasks": [
+        {
+          "id": "4B733B951CA0BD85",
+          "type": "item",
+          "item": {
+            "id": "mekanism:enrichment_chamber",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4FA15B6FCD62BE3A",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "4D0EE5F3BEBD9B4E",
+          "type": "xp",
+          "xp": 142
+        }
+      ]
+    },
+    {
+      "id": "63E42FF446059B6E",
+      "x": 10.4,
+      "y": 1.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanism:basic_energy_cube",
+        "count": 1
+      },
+      "dependencies": [
+        "077DB91CCD5DE53E",
+        "00F761A37211A7DC"
+      ],
+      "tasks": [
+        {
+          "id": "21CC18E0B2C57A08",
+          "type": "item",
+          "item": {
+            "id": "mekanism:basic_energy_cube",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6DC67C905A2E68D2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_eye",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "1E1E942807AE3D1E",
+          "type": "xp",
+          "xp": 145
+        }
+      ]
+    },
+    {
+      "id": "0ECEE9A9B96308B9",
+      "x": 5.0,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_pickaxe",
@@ -177,8 +413,8 @@
     },
     {
       "id": "2D943E2454910AAA",
-      "x": 6.6,
-      "y": -3.0,
+      "x": 5.0,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_axe",
@@ -217,8 +453,8 @@
     },
     {
       "id": "523A90842160B189",
-      "x": 6.6,
-      "y": 0.0,
+      "x": 5.0,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_shovel",
@@ -257,8 +493,8 @@
     },
     {
       "id": "2B89DEFE3587EE79",
-      "x": 4.4,
-      "y": -6.0,
+      "x": 5.0,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_hoe",
@@ -297,8 +533,8 @@
     },
     {
       "id": "2483CD1FC5F17C21",
-      "x": 8.8,
-      "y": 2.0,
+      "x": 7.4,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_sword",
@@ -337,8 +573,8 @@
     },
     {
       "id": "091BBCC794215B1D",
-      "x": 11.0,
-      "y": 0.0,
+      "x": 10.4,
+      "y": -4.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:irradiated_spear",
@@ -369,8 +605,8 @@
     },
     {
       "id": "2CA98DF593EEC218",
-      "x": 8.8,
-      "y": -2.0,
+      "x": 7.4,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_helmet",
@@ -400,8 +636,8 @@
     },
     {
       "id": "04ED2F756AD52A1D",
-      "x": 11.0,
-      "y": -2.0,
+      "x": 10.4,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_chestplate",
@@ -440,8 +676,8 @@
     },
     {
       "id": "5AD482BE0E39C338",
-      "x": 13.2,
-      "y": -2.0,
+      "x": 13.6,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_leggings",
@@ -471,8 +707,8 @@
     },
     {
       "id": "15CEB55AF63C9557",
-      "x": 15.4,
-      "y": -2.0,
+      "x": 16.0,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_boots",
@@ -510,50 +746,9 @@
       ]
     },
     {
-      "id": "077DB91CCD5DE53E",
-      "x": 6.6,
-      "y": 5.5,
-      "shape": "rsquare",
-      "icon": {
-        "id": "mekanism:basic_control_circuit",
-        "count": 1
-      },
-      "dependencies": [
-        "548F82900C5BE05A"
-      ],
-      "tasks": [
-        {
-          "id": "058E4F791A0BCFF9",
-          "type": "item",
-          "item": {
-            "id": "mekanism:basic_control_circuit",
-            "count": 1
-          },
-          "count": 4,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "27FACD747EE7588F",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_reinforced",
-            "count": 1
-          },
-          "count": 4
-        },
-        {
-          "id": "3668A2F68BE08B12",
-          "type": "xp",
-          "xp": 185
-        }
-      ]
-    },
-    {
       "id": "7129A0511730AB2E",
-      "x": 6.6,
-      "y": -6.0,
+      "x": 7.4,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_apple",
@@ -594,8 +789,8 @@
     },
     {
       "id": "7F582EEAE8E41015",
-      "x": 8.8,
-      "y": -4.0,
+      "x": 10.4,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism:personal_chest",
@@ -603,7 +798,7 @@
       },
       "optional": true,
       "dependencies": [
-        "2D943E2454910AAA"
+        "077DB91CCD5DE53E"
       ],
       "tasks": [
         {
@@ -634,8 +829,8 @@
     },
     {
       "id": "5AB796F36C143DFD",
-      "x": 8.8,
-      "y": 8.2,
+      "x": 10.4,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "mekanismgenerators:wind_generator",
@@ -674,241 +869,9 @@
       ]
     },
     {
-      "id": "3306E6CB957C8FFD",
-      "x": 11.0,
-      "y": 3.2,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "size": 1.15,
-      "optional": true,
-      "dependencies": [
-        "2483CD1FC5F17C21",
-        "077DB91CCD5DE53E"
-      ],
-      "tasks": [
-        {
-          "id": "1D703D970551C3BC",
-          "type": "dimension",
-          "dimension": "minecraft:the_end"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "767F2775CA430AA7",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_reinforced",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "54953422404D909C",
-          "type": "xp",
-          "xp": 250
-        }
-      ]
-    },
-    {
-      "id": "7AEE2174798B2252",
-      "x": 8.8,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "mekanism:ingot_osmium",
-        "count": 1
-      },
-      "dependencies": [
-        "077DB91CCD5DE53E"
-      ],
-      "tasks": [
-        {
-          "id": "23AAC55B91D86F46",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_osmium",
-            "count": 1
-          },
-          "count": 16,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "080689E083A1CD4F",
-          "type": "xp",
-          "xp": 142
-        }
-      ]
-    },
-    {
-      "id": "508D49C708D06880",
-      "x": 11.0,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "mekanism:metallurgic_infuser",
-        "count": 1
-      },
-      "dependencies": [
-        "7AEE2174798B2252"
-      ],
-      "tasks": [
-        {
-          "id": "6785ABFA864003F0",
-          "type": "item",
-          "item": {
-            "id": "mekanism:metallurgic_infuser",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1770475F345EE5BA",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_reinforced",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "62FE34D805169207",
-          "type": "xp",
-          "xp": 142
-        }
-      ]
-    },
-    {
-      "id": "00F761A37211A7DC",
-      "x": 13.2,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "mekanism:steel_casing",
-        "count": 1
-      },
-      "dependencies": [
-        "508D49C708D06880"
-      ],
-      "tasks": [
-        {
-          "id": "30A3D353CA3502BA",
-          "type": "item",
-          "item": {
-            "id": "mekanism:steel_casing",
-            "count": 1
-          },
-          "count": 2,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "29182DE86DA463C6",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_reinforced",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "2F7DA5E5768EB04A",
-          "type": "xp",
-          "xp": 142
-        }
-      ]
-    },
-    {
-      "id": "0C49C77B372B0F34",
-      "x": 15.4,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "mekanism:enrichment_chamber",
-        "count": 1
-      },
-      "dependencies": [
-        "00F761A37211A7DC"
-      ],
-      "tasks": [
-        {
-          "id": "4B733B951CA0BD85",
-          "type": "item",
-          "item": {
-            "id": "mekanism:enrichment_chamber",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4FA15B6FCD62BE3A",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_reinforced",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "4D0EE5F3BEBD9B4E",
-          "type": "xp",
-          "xp": 142
-        }
-      ]
-    },
-    {
-      "id": "63E42FF446059B6E",
-      "x": 17.6,
-      "y": 5.8,
-      "shape": "rsquare",
-      "icon": {
-        "id": "mekanism:basic_energy_cube",
-        "count": 1
-      },
-      "dependencies": [
-        "0C49C77B372B0F34"
-      ],
-      "tasks": [
-        {
-          "id": "21CC18E0B2C57A08",
-          "type": "item",
-          "item": {
-            "id": "mekanism:basic_energy_cube",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6DC67C905A2E68D2",
-          "type": "item",
-          "item": {
-            "id": "minecraft:ender_eye",
-            "count": 1
-          },
-          "count": 2
-        },
-        {
-          "id": "1E1E942807AE3D1E",
-          "type": "xp",
-          "xp": 145
-        }
-      ]
-    },
-    {
       "id": "2A7EC390C35794ED",
-      "x": 6.6,
-      "y": 8.2,
+      "x": 10.4,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "mekanismgenerators:fission_reactor_port",
@@ -916,7 +879,8 @@
       },
       "optional": true,
       "dependencies": [
-        "077DB91CCD5DE53E"
+        "077DB91CCD5DE53E",
+        "00F761A37211A7DC"
       ],
       "tasks": [
         {
@@ -947,9 +911,48 @@
       ]
     },
     {
+      "id": "3306E6CB957C8FFD",
+      "x": 13.6,
+      "y": -1.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:end_stone",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "2483CD1FC5F17C21",
+        "63E42FF446059B6E"
+      ],
+      "tasks": [
+        {
+          "id": "1D703D970551C3BC",
+          "type": "dimension",
+          "dimension": "minecraft:the_end"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "767F2775CA430AA7",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "54953422404D909C",
+          "type": "xp",
+          "xp": 250
+        }
+      ]
+    },
+    {
       "id": "07D9396E8F463D11",
-      "x": 17.6,
-      "y": 0.0,
+      "x": 18.4,
+      "y": -0.5,
       "shape": "gear",
       "icon": {
         "id": "minecraft:dragon_head",
@@ -987,8 +990,8 @@
     },
     {
       "id": "5A0E6BE7C8AC59FC",
-      "x": 20.2,
-      "y": 0.5,
+      "x": 21.0,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_atomic",
@@ -998,8 +1001,14 @@
       "hide_dependency_lines": true,
       "dependencies": [
         "73C75CFE5917CDDD",
-        "64EE2A3324CFB133",
+        "7AEE2174798B2252",
         "548F82900C5BE05A",
+        "508D49C708D06880",
+        "077DB91CCD5DE53E",
+        "64EE2A3324CFB133",
+        "00F761A37211A7DC",
+        "0C49C77B372B0F34",
+        "63E42FF446059B6E",
         "0ECEE9A9B96308B9",
         "2D943E2454910AAA",
         "523A90842160B189",
@@ -1009,12 +1018,6 @@
         "04ED2F756AD52A1D",
         "5AD482BE0E39C338",
         "15CEB55AF63C9557",
-        "077DB91CCD5DE53E",
-        "7AEE2174798B2252",
-        "508D49C708D06880",
-        "00F761A37211A7DC",
-        "0C49C77B372B0F34",
-        "63E42FF446059B6E",
         "07D9396E8F463D11"
       ],
       "tasks": [

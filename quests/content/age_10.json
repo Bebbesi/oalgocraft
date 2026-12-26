@@ -3,8 +3,8 @@
   "key": "atomic",
   "chapter_title": "Atomic Age",
   "chapter_title_it": "Età Atomica",
-  "chapter_subtitle": "Irradiated alloy and containment systems power atomic engineering.",
-  "chapter_subtitle_it": "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
+  "chapter_subtitle": "Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.",
+  "chapter_subtitle_it": "Osmio, reattori Mekanism e lega irradiata ti preparano a conquistare l'End.",
   "icon": "oalgocraft:irradiated_alloy_ingot",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Atomic Age",
       "subtitle_it": "Inizio Capitolo · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems power atomic engineering.",
-        "Mark the Atomic Age as your active frontier to unlock its quests."
+        "Step into Mekanism ore processing, high-output reactors, and the campaign toward The End.",
+        "Confirm the chapter to claim the Atomic Age guidebook and unlock its research lines."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
-        "Conferma l'Età Atomica come frontiera attiva per sbloccare le missioni."
+        "Entra nella lavorazione avanzata Mekanism, nei reattori ad alta resa e nella spedizione verso l'End.",
+        "Conferma il capitolo per ricevere la guida dell'Età Atomica e sbloccare le sue ricerche."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -52,43 +52,38 @@
       "shape": "hexagon"
     },
     {
-      "key": "a10_field_kit",
-      "title": "Lay universal cables",
-      "title_it": "Posa cavi universali",
-      "subtitle": "Field Prep · Atomic Age",
-      "subtitle_it": "Preparazione · Età Atomica",
+      "key": "a10_step_osmium",
+      "title": "Mine osmium",
+      "title_it": "Estrai osmio",
+      "subtitle": "Step 1/5 · Atomic Age",
+      "subtitle_it": "Passo 1/5 · Età Atomica",
       "description": [
-        "Every expedition in the Atomic Age starts with reliable field gear.",
-        "Keep these supplies ready across fission plants and End-border outposts."
+        "Mine light-blue Osmium Ore underground and smelt 16 ingots as the backbone of Mekanism.",
+        "Every Metallurgic Infuser, Steel Casing, circuit, and wind turbine consumes osmium."
       ],
       "description_it": [
-        "Ogni spedizione nell'Età Atomica inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra centrali a fissione e avamposti dell'End."
+        "Estrai il minerale di osmio azzurro nel sottosuolo e fondi 16 lingotti per le basi di Mekanism.",
+        "Ogni Infusore Metallurgico, Involucro d'Acciaio, circuito e turbina eolica richiede osmio."
       ],
-      "category": "Survival",
+      "category": "Mining",
       "mandatory": true,
       "depends_on": [
         "a10_start"
       ],
-      "icon": "mekanism:basic_universal_cable",
+      "icon": "mekanism:ingot_osmium",
       "tasks": [
         {
           "type": "item",
-          "title": "Lay universal cables",
-          "title_it": "Posa cavi universali",
-          "item": "mekanism:basic_universal_cable",
-          "count": 8
+          "title": "Smelt 16 Osmium Ingots",
+          "title_it": "Fondi 16 lingotti di osmio",
+          "item": "mekanism:ingot_osmium",
+          "count": 16
         }
       ],
       "rewards": [
         {
-          "type": "item",
-          "item": "mekanism:alloy_infused",
-          "count": 8
-        },
-        {
           "type": "xp",
-          "amount": 120
+          "amount": 142
         }
       ]
     },
@@ -99,24 +94,24 @@
       "subtitle": "Key Material · Atomic Age",
       "subtitle_it": "Materiale Chiave · Età Atomica",
       "description": [
-        "Irradiated alloy is the defining material of the Atomic Age.",
-        "Stockpile irradiated alloy to outfit your workshops across fission plants and End-border outposts."
+        "Craft Irradiated Alloy from 4 lead ingots, 4 uranium ingots, and 1 glowstone dust at the center.",
+        "You will need these ingots for your Atomic tools, armor, and the chapter relic."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Atomica: la lega irradiata.",
-        "Accumula la lega irradiata per equipaggiare le officine tra centrali a fissione e avamposti dell'End."
+        "Forgia la Lega Irradiata con 4 lingotti di piombo, 4 d'uranio e 1 polvere di luminite al centro.",
+        "Ti serviranno questi lingotti per strumenti, armatura atomica e la reliquia del capitolo."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a10_field_kit"
+        "a10_start"
       ],
       "icon": "oalgocraft:irradiated_alloy_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x irradiated alloy",
-          "title_it": "Raccogli 4 lingotti di lega irradiata",
+          "title": "Craft 4x Irradiated Alloy",
+          "title_it": "Crea 4 lingotti di Lega Irradiata",
           "item": "oalgocraft:irradiated_alloy_ingot",
           "count": 4
         }
@@ -134,18 +129,266 @@
       ]
     },
     {
+      "key": "a10_step_infuser",
+      "title": "Build a metallurgic infuser",
+      "title_it": "Costruisci un infusore metallurgico",
+      "subtitle": "Step 2/5 · Atomic Age",
+      "subtitle_it": "Passo 2/5 · Età Atomica",
+      "description": [
+        "Craft a Metallurgic Infuser with 4 iron ingots, 2 furnaces, 2 redstone dust, and 1 osmium ingot.",
+        "Consider dedicating one infuser per chemical (redstone, carbon, diamond) so you never have to dump buffers."
+      ],
+      "description_it": [
+        "Costruisci un Infusore Metallurgico con 4 lingotti di ferro, 2 fornaci, 2 polveri di pietrarossa e 1 lingotto di osmio.",
+        "Dedicare un infusore a ogni reagente (pietrarossa, carbonio, diamante) evita di svuotare continuamente la camera."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a10_step_osmium"
+      ],
+      "icon": "mekanism:metallurgic_infuser",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Metallurgic Infuser",
+          "title_it": "Crea un Infusore Metallurgico",
+          "item": "mekanism:metallurgic_infuser",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_reinforced",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 142
+        }
+      ]
+    },
+    {
+      "key": "a10_research",
+      "title": "Print control circuits",
+      "title_it": "Stampa circuiti di controllo",
+      "subtitle": "Research · Atomic Age",
+      "subtitle_it": "Ricerca · Età Atomica",
+      "description": [
+        "Power your Metallurgic Infuser, load redstone into the infusion slot, and process 4 osmium ingots into Basic Control Circuits.",
+        "You can also infuse copper with redstone here to make Infused Alloy for Energy Tablets."
+      ],
+      "description_it": [
+        "Alimenta l'Infusore Metallurgico, carica pietrarossa nello slot reagente e lavora 4 lingotti di osmio in Circuiti di Controllo Base.",
+        "Qui puoi anche infondere rame con pietrarossa per ottenere Lega Infusa utile alle Tavolette Energetiche."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a10_step_infuser"
+      ],
+      "icon": "mekanism:basic_control_circuit",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Infuse 4 Basic Control Circuits",
+          "title_it": "Produci 4 Circuiti di Controllo Base",
+          "item": "mekanism:basic_control_circuit",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_reinforced",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
+      "key": "a10_field_kit",
+      "title": "Lay universal cables",
+      "title_it": "Posa cavi universali",
+      "subtitle": "Power Grid · Atomic Age",
+      "subtitle_it": "Rete Elettrica · Età Atomica",
+      "description": [
+        "Craft 8 Basic Universal Cables from 2 steel ingots and 1 redstone dust.",
+        "They bridge FE seamlessly between Mekanism, Powah, EnderIO, and Refined Storage machines."
+      ],
+      "description_it": [
+        "Crea 8 Cavi Universali Base con 2 lingotti d'acciaio e 1 polvere di pietrarossa.",
+        "Collegano senza attrito l'energia FE tra macchine Mekanism, Powah, EnderIO e Refined Storage."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a10_step_infuser"
+      ],
+      "icon": "mekanism:basic_universal_cable",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 8 Basic Universal Cables",
+          "title_it": "Crea 8 Cavi Universali Base",
+          "item": "mekanism:basic_universal_cable",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_infused",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a10_step_steel_casing",
+      "title": "Make 2 steel casings",
+      "title_it": "Crea 2 involucri d'acciaio",
+      "subtitle": "Step 3/5 · Atomic Age",
+      "subtitle_it": "Passo 3/5 · Età Atomica",
+      "description": [
+        "Craft each Steel Casing from 4 steel ingots, 4 glass blocks, and 1 osmium ingot in the center.",
+        "These frames anchor your Enrichment Chamber, Energy Cube, and future fission blocks."
+      ],
+      "description_it": [
+        "Crea ogni Involucro d'Acciaio con 4 lingotti d'acciaio, 4 blocchi di vetro e 1 lingotto di osmio al centro.",
+        "Servono come telaio per Camera di Arricchimento, Cubo Energetico e blocchi a fissione."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a10_step_osmium"
+      ],
+      "icon": "mekanism:steel_casing",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 Steel Casings",
+          "title_it": "Crea 2 Involucri d'Acciaio",
+          "item": "mekanism:steel_casing",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_reinforced",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 142
+        }
+      ]
+    },
+    {
+      "key": "a10_step_enrichment",
+      "title": "Enrich your ores",
+      "title_it": "Arricchisci i minerali",
+      "subtitle": "Step 4/5 · Atomic Age",
+      "subtitle_it": "Passo 4/5 · Età Atomica",
+      "description": [
+        "Build an Enrichment Chamber from 1 Steel Casing, 2 Basic Control Circuits, 4 redstone dust, and 2 iron ingots.",
+        "It boosts raw ore yields and turns redstone or carbon into Enriched variants that last 8x longer inside an infuser."
+      ],
+      "description_it": [
+        "Costruisci una Camera di Arricchimento con 1 Involucro d'Acciaio, 2 Circuiti Base, 4 pietrarossa e 2 lingotti di ferro.",
+        "Aumenta la resa dei minerali grezzi e converte pietrarossa e carbonio in varianti arricchite che rendono 8 volte di più nell'infusore."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a10_research",
+        "a10_step_steel_casing"
+      ],
+      "icon": "mekanism:enrichment_chamber",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Enrichment Chamber",
+          "title_it": "Crea una Camera di Arricchimento",
+          "item": "mekanism:enrichment_chamber",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_reinforced",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 142
+        }
+      ]
+    },
+    {
+      "key": "a10_step_energy_cube",
+      "title": "Store energy in a cube",
+      "title_it": "Accumula energia in un cubo",
+      "subtitle": "Step 5/5 · Atomic Age",
+      "subtitle_it": "Passo 5/5 · Età Atomica",
+      "description": [
+        "Craft 2 Energy Tablets (4 redstone, 3 gold, 2 Infused Alloy each), then combine them with 1 Steel Casing, 4 redstone, and 2 iron into a Basic Energy Cube.",
+        "Completing it rewards 2 Eyes of Ender to help locate and activate your Stronghold End Portal."
+      ],
+      "description_it": [
+        "Crea 2 Tavolette Energetiche (4 pietrarossa, 3 oro, 2 Lega Infusa ciascuna) e uniscile con 1 Involucro d'Acciaio, 4 pietrarossa e 2 ferro nel Cubo Energetico Base.",
+        "La missione premia con 2 Occhi di Ender utili a trovare e attivare il portale della Roccaforte verso l'End."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a10_research",
+        "a10_step_steel_casing"
+      ],
+      "icon": "mekanism:basic_energy_cube",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Basic Energy Cube",
+          "title_it": "Crea un Cubo Energetico Base",
+          "item": "mekanism:basic_energy_cube",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:ender_eye",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
+    },
+    {
       "key": "a10_pickaxe",
       "title": "Irradiated Alloy Pickaxe",
       "title_it": "Piccone in Lega Irradiata",
       "subtitle": "Tools · Atomic Age",
       "subtitle_it": "Utensili · Età Atomica",
       "description": [
-        "Forge the Irradiated Alloy pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for fission plants and End-border outposts."
+        "Craft with 3 Irradiated Alloy ingots and 2 sticks to mine uranium, lead, osmium, and End stone quickly.",
+        "Grants 8 bonus Osmium ingots toward your first Mekanism setup."
       ],
       "description_it": [
-        "Forgia il Piccone in Lega Irradiata per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per centrali a fissione e avamposti dell'End."
+        "Forgia il piccone con 3 lingotti di Lega Irradiata e 2 bastoni per scavare uranio, piombo, osmio e pietra dell'End.",
+        "Premia con 8 lingotti di osmio extra per accelerare l'avvio di Mekanism."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -180,12 +423,12 @@
       "subtitle": "Tools · Atomic Age",
       "subtitle_it": "Utensili · Età Atomica",
       "description": [
-        "The Irradiated Alloy axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Irradiated Alloy armor line and storage upgrades."
+        "Craft with 3 Irradiated Alloy ingots and 2 sticks for fast wood harvesting and strong melee hits.",
+        "Opens the Irradiated Alloy armor progression line."
       ],
       "description_it": [
-        "L'Ascia in Lega Irradiata abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura in Lega Irradiata e il potenziamento dei depositi."
+        "Forgia l'ascia con 3 lingotti di Lega Irradiata e 2 bastoni per abbattere legname e colpire con forza.",
+        "Apre il ramo dell'armatura in Lega Irradiata."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -220,12 +463,12 @@
       "subtitle": "Tools · Atomic Age",
       "subtitle_it": "Utensili · Età Atomica",
       "description": [
-        "Use the Irradiated Alloy shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around fission plants and End-border outposts."
+        "Craft with 1 Irradiated Alloy ingot and 2 sticks to flatten reactor sites and dig foundations rapidly.",
+        "Includes 6 Infused Alloy as a crafting bonus."
       ],
       "description_it": [
-        "Usa la Pala in Lega Irradiata per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra centrali a fissione e avamposti dell'End."
+        "Forgia la pala con 1 lingotto di Lega Irradiata e 2 bastoni per spianare rapidamente le aree dei reattori.",
+        "Include 6 Lega Infusa come bonus di lavorazione."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -260,12 +503,12 @@
       "subtitle": "Farming · Atomic Age",
       "subtitle_it": "Agricoltura · Età Atomica",
       "description": [
-        "Till productive farmland and clear leaves with the Irradiated Alloy hoe.",
-        "Steady harvests keep your Atomic Age food reserves varied and healthy."
+        "Craft with 2 Irradiated Alloy ingots and 2 sticks for fast farm upkeep and leaf clearing.",
+        "Unlocks the optional Golden Apple supply quest."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa in Lega Irradiata.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Atomica."
+        "Forgia la zappa con 2 lingotti di Lega Irradiata e 2 bastoni per gestire campi e fogliame velocemente.",
+        "Sblocca la missione facoltativa delle Mele d'Oro."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -300,12 +543,12 @@
       "subtitle": "Combat · Atomic Age",
       "subtitle_it": "Combattimento · Età Atomica",
       "description": [
-        "A sharp Irradiated Alloy blade is essential before facing radiation hazards and dragonfire.",
-        "Pair it with Irradiated Alloy armor and potions before challenging the Age guardian."
+        "Craft with 2 Irradiated Alloy ingots and 1 stick to punish the Ender Dragon whenever it perches.",
+        "Includes 4 Golden Apples to prepare for the End fight."
       ],
       "description_it": [
-        "Una lama in Lega Irradiata affilata è indispensabile contro rischi radiologici e fuoco draconico.",
-        "Abbinala all'armatura in Lega Irradiata e alle provviste prima del guardiano dell'Età."
+        "Forgia la spada con 2 lingotti di Lega Irradiata e 1 bastone per colpire duramente l'Ender Dragon quando atterra.",
+        "Include 4 Mele d'Oro per prepararti alla battaglia nell'End."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -340,12 +583,12 @@
       "subtitle": "Optional Weapon · Atomic Age",
       "subtitle_it": "Arma Facoltativa · Età Atomica",
       "description": [
-        "The Irradiated Alloy spear trades sweeping cuts for safer reach against radiation hazards and dragonfire.",
-        "Use its extended range to control chokepoints across fission plants and End-border outposts."
+        "Craft diagonally with 1 Irradiated Alloy ingot and 2 sticks for extended melee reach.",
+        "Useful for keeping Endermen back while avoiding eye contact and dragon breath pools."
       ],
       "description_it": [
-        "La Lancia in Lega Irradiata offre portata superiore per tenere a distanza rischi radiologici e fuoco draconico.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra centrali a fissione e avamposti dell'End."
+        "Forgia in diagonale con 1 lingotto di Lega Irradiata e 2 bastoni per una portata estesa.",
+        "Utile per respingere gli Enderman e restare fuori dal soffio del drago."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -375,12 +618,12 @@
       "subtitle": "Armor 1/4 · Atomic Age",
       "subtitle_it": "Armatura 1/4 · Età Atomica",
       "description": [
-        "Start the Irradiated Alloy armor set by shielding your head against radiation hazards and dragonfire.",
-        "Completing all four Irradiated Alloy pieces prepares you for the chapter trial."
+        "Craft with 5 Irradiated Alloy ingots to begin your tier-10 armor set.",
+        "Finish all four pieces before jumping through the End Portal."
       ],
       "description_it": [
-        "Inizia il set d'armatura in Lega Irradiata proteggendo la testa contro rischi radiologici e fuoco draconico.",
-        "Completare tutti e quattro i pezzi in Lega Irradiata prepara alla prova del capitolo."
+        "Forgia con 5 lingotti di Lega Irradiata per iniziare il set di decimo grado.",
+        "Completa tutti e quattro i pezzi prima di entrare nel portale dell'End."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -410,12 +653,12 @@
       "subtitle": "Armor 2/4 · Atomic Age",
       "subtitle_it": "Armatura 2/4 · Età Atomica",
       "description": [
-        "The Irradiated Alloy chestplate supplies the core defense of your Atomic Age kit.",
-        "Consider enchanting it before pushing deep into fission plants and End-border outposts."
+        "Craft with 8 Irradiated Alloy ingots for core defense against dragon dives and Endermen.",
+        "Pair it with Slow Falling potions or a water bucket to handle high pillar knocks."
       ],
       "description_it": [
-        "La Corazza in Lega Irradiata fornisce la difesa principale del tuo kit dell'Età Atomica.",
-        "Valuta di incantarla prima di spingerti a fondo tra centrali a fissione e avamposti dell'End."
+        "Forgia con 8 lingotti di Lega Irradiata la protezione principale contro le picchiate del drago.",
+        "Abbinala a pozioni di Caduta Lenta o a un secchio d'acqua per sopravvivere agli sbalzi dalle colonne."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -450,12 +693,12 @@
       "subtitle": "Armor 3/4 · Atomic Age",
       "subtitle_it": "Armatura 3/4 · Età Atomica",
       "description": [
-        "Reinforce your stance with Irradiated Alloy leggings before confronting radiation hazards and dragonfire.",
-        "Only the Irradiated Alloy boots remain to finish the full defensive set."
+        "Craft with 7 Irradiated Alloy ingots to reinforce your defense.",
+        "Only the boots remain to unlock the Ender Dragon boss quest."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali in Lega Irradiata prima di affrontare rischi radiologici e fuoco draconico.",
-        "Mancano solo gli Stivali in Lega Irradiata per completare l'intera armatura."
+        "Forgia con 7 lingotti di Lega Irradiata per rafforzare ulteriormente la difesa.",
+        "Mancano solo gli stivali per sbloccare la missione dell'Ender Dragon."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -485,12 +728,12 @@
       "subtitle": "Armor 4/4 · Atomic Age",
       "subtitle_it": "Armatura 4/4 · Età Atomica",
       "description": [
-        "Complete the Irradiated Alloy armor set to stand firm against radiation hazards and dragonfire.",
-        "Together with your Irradiated Alloy sword, this unlocks the Atomic Age boss encounter."
+        "Craft with 4 Irradiated Alloy ingots to complete the full Atomic armor set.",
+        "Rewards 4 Basic Control Circuits and opens the Ender Dragon fight together with your sword."
       ],
       "description_it": [
-        "Completa il set d'armatura in Lega Irradiata per resistere contro rischi radiologici e fuoco draconico.",
-        "Insieme alla Spada in Lega Irradiata, sblocca lo scontro col guardiano dell'Età Atomica."
+        "Forgia con 4 lingotti di Lega Irradiata per completare l'armatura atomica.",
+        "Premia con 4 Circuiti di Controllo Base e apre la sfida all'Ender Dragon insieme alla spada."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -519,59 +762,18 @@
       ]
     },
     {
-      "key": "a10_research",
-      "title": "Print control circuits",
-      "title_it": "Stampa circuiti di controllo",
-      "subtitle": "Research · Atomic Age",
-      "subtitle_it": "Ricerca · Età Atomica",
-      "description": [
-        "Control circuits drive Mekanism ore processing, piping, and reactors.",
-        "This unlocks the core Atomic Age mod progression line."
-      ],
-      "description_it": [
-        "I circuiti di controllo guidano lavorazione minerali, condotti e reattori Mekanism.",
-        "Sblocca il percorso principale delle mod dell'Età Atomica."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a10_signature_material"
-      ],
-      "icon": "mekanism:basic_control_circuit",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Print control circuits",
-          "title_it": "Stampa circuiti di controllo",
-          "item": "mekanism:basic_control_circuit",
-          "count": 4
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "mekanism:alloy_reinforced",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 185
-        }
-      ]
-    },
-    {
       "key": "a10_farm",
       "title": "Pack radiation-zone rations",
       "title_it": "Prepara razioni anti-rischio",
       "subtitle": "Optional Supplies · Atomic Age",
       "subtitle_it": "Scorte Facoltative · Età Atomica",
       "description": [
-        "Stock proper Atomic Age rations to sustain long outings through fission plants and End-border outposts.",
-        "Balanced meals grant stronger Nourished buffs when facing radiation hazards and dragonfire."
+        "Surround an apple with 8 gold ingots to craft 4 Golden Apples for burst healing and absorption.",
+        "They are invaluable during crystal climbs on the End island or hazardous reactor work."
       ],
       "description_it": [
-        "Prepara provviste dell'Età Atomica per sostenere lunghe uscite tra centrali a fissione e avamposti dell'End.",
-        "Pasti variati potenziano i bonus di Nourished contro rischi radiologici e fuoco draconico."
+        "Circonda una mela con 8 lingotti d'oro per ottenere 4 Mele d'Oro con cura rapida e assorbimento.",
+        "Sono preziose mentre distruggi i cristalli dell'End o lavori vicino a reattori pericolosi."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -582,8 +784,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Pack radiation-zone rations",
-          "title_it": "Prepara razioni anti-rischio",
+          "title": "Craft 4 Golden Apples",
+          "title_it": "Crea 4 Mele d'Oro",
           "item": "minecraft:golden_apple",
           "count": 4
         }
@@ -607,24 +809,24 @@
       "subtitle": "Optional Logistics · Atomic Age",
       "subtitle_it": "Logistica Facoltativa · Età Atomica",
       "description": [
-        "Upgrade your workshop logistics with Atomic Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across fission plants and End-border outposts."
+        "Craft a Personal Chest from 5 steel ingots, 2 chests, 1 glass block, and 1 Basic Control Circuit.",
+        "It retains its inventory when broken, and completing this grants a Shulker Box for End loot."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Atomica.",
-        "Un archivio ordinato mantiene fluide le risorse tra centrali a fissione e avamposti dell'End."
+        "Crea un Baule Personale con 5 lingotti d'acciaio, 2 bauli, 1 vetro e 1 Circuito di Controllo Base.",
+        "Conserva il contenuto anche quando lo rompi, e la ricompensa offre una Scatola di Shulker per il bottino dell'End."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
-        "a10_axe"
+        "a10_research"
       ],
       "icon": "mekanism:personal_chest",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a personal chest",
-          "title_it": "Costruisci un baule personale",
+          "title": "Craft a Personal Chest",
+          "title_it": "Crea un Baule Personale",
           "item": "mekanism:personal_chest",
           "count": 1
         }
@@ -648,12 +850,12 @@
       "subtitle": "Optional Automation · Atomic Age",
       "subtitle_it": "Automazione Facoltativa · Età Atomica",
       "description": [
-        "Set up repeatable Atomic Age production to cut manual grinding.",
-        "Automating irradiated alloy workflows pays off across fission plants and End-border outposts."
+        "Craft a Wind Generator from 3 osmium ingots, 1 Infused Alloy, 2 Energy Tablets, and 1 Basic Control Circuit.",
+        "Output scales steeply with height, so mount it on a tall tower under open sky for free round-the-clock FE."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età Atomica per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati alla lega irradiata ripaga subito tra centrali a fissione e avamposti dell'End."
+        "Crea un Generatore Eolico con 3 lingotti di osmio, 1 Lega Infusa, 2 Tavolette Energetiche e 1 Circuito di Controllo Base.",
+        "La resa cresce con l'altitudine: piazzalo in cima a una torre alta a cielo aperto per energia continua."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -664,8 +866,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Raise a wind generator",
-          "title_it": "Innalza un generatore eolico",
+          "title": "Craft a Wind Generator",
+          "title_it": "Crea un Generatore Eolico",
           "item": "mekanismgenerators:wind_generator",
           "count": 1
         }
@@ -683,24 +885,66 @@
       ]
     },
     {
+      "key": "a10_fission",
+      "title": "Build a fission reactor port",
+      "title_it": "Costruisci una porta del reattore a fissione",
+      "subtitle": "Optional Milestone · Atomic Age",
+      "subtitle_it": "Tappa Facoltativa · Età Atomica",
+      "description": [
+        "Combine 4 lead ingots and 1 Steel Casing for Fission Reactor Casings, then surround 1 Elite Control Circuit with 4 casings for 2 ports.",
+        "Always test cooling water flow and keep a Hazmat suit handy before turning any fission multiblock on."
+      ],
+      "description_it": [
+        "Combina 4 lingotti di piombo e 1 Involucro d'Acciaio per i rivestimenti, poi circonda 1 Circuito d'Elite con 4 rivestimenti per ottenere 2 porte.",
+        "Verifica sempre il flusso di raffreddamento e tieni pronta una tuta Hazmat prima di avviare il reattore."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_research",
+        "a10_step_steel_casing"
+      ],
+      "icon": "mekanismgenerators:fission_reactor_port",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Fission Reactor Port",
+          "title_it": "Crea una Porta del Reattore a Fissione",
+          "item": "mekanismgenerators:fission_reactor_port"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:ender_eye",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ],
+      "shape": "circle"
+    },
+    {
       "key": "a10_frontier",
       "title": "Enter The End",
       "title_it": "Entra nell'End",
       "subtitle": "Dimension · Atomic Age",
       "subtitle_it": "Dimensione · Età Atomica",
       "description": [
-        "Cross into The End once your gear is ready for radiation hazards and dragonfire.",
-        "Scout resources and landmarks unique to this Atomic Age dimension."
+        "Throw Eyes of Ender (or use an Explorer's Compass) to track an underground Stronghold and fill the End Portal frame.",
+        "Bring building blocks, a bow, Slow Falling potions, and empty glass bottles for Dragon's Breath."
       ],
       "description_it": [
-        "Attraversa il portale verso l'End quando sei pronto contro rischi radiologici e fuoco draconico.",
-        "Scopri risorse e strutture uniche di questa dimensione dell'Età Atomica."
+        "Lancia gli Occhi di Ender (o usa una Bussola dell'Esploratore) per trovare una Roccaforte e attivare il portale dell'End.",
+        "Porta blocchi da costruzione, un arco, pozioni di Caduta Lenta e bottiglie vuote per il Soffio di Drago."
       ],
-      "category": "Exploration",
+      "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a10_sword",
-        "a10_research"
+        "a10_step_energy_cube"
       ],
       "icon": "minecraft:end_stone",
       "tasks": [
@@ -725,259 +969,18 @@
       "shape": "diamond"
     },
     {
-      "key": "a10_step_osmium",
-      "title": "Mine osmium",
-      "title_it": "Estrai osmio",
-      "subtitle": "Step 1/5 · Atomic Age",
-      "subtitle_it": "Passo 1/5 · Età Atomica",
-      "description": [
-        "Smelt bright blue osmium ingots—the foundational metal of Mekanism engineering.",
-        "Keep a deep stockpile ready for casings, cables, and ore-processing chains."
-      ],
-      "description_it": [
-        "Fondi lingotti di osmio, il metallo fondamentale dell'ingegneria Mekanism.",
-        "Mantieni una scorta abbondante per involucri, cavi e linee di lavorazione."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a10_research"
-      ],
-      "icon": "mekanism:ingot_osmium",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Mine osmium",
-          "title_it": "Estrai osmio",
-          "item": "mekanism:ingot_osmium",
-          "count": 16
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 142
-        }
-      ]
-    },
-    {
-      "key": "a10_step_infuser",
-      "title": "Build a metallurgic infuser",
-      "title_it": "Costruisci un infusore metallurgico",
-      "subtitle": "Step 2/5 · Atomic Age",
-      "subtitle_it": "Passo 2/5 · Età Atomica",
-      "description": [
-        "Infuse iron with redstone, carbon, or diamond to craft Mekanism alloys and steel.",
-        "Dedicate one infuser per infusion type to avoid constant chemical flushing."
-      ],
-      "description_it": [
-        "Infondi ferro con pietrarossa, carbonio o diamante per creare leghe e acciaio.",
-        "Dedica un infusore a ogni reagente per evitare di svuotare sempre le camere."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a10_step_osmium"
-      ],
-      "icon": "mekanism:metallurgic_infuser",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Build a metallurgic infuser",
-          "title_it": "Costruisci un infusore metallurgico",
-          "item": "mekanism:metallurgic_infuser",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "mekanism:alloy_reinforced",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 142
-        }
-      ]
-    },
-    {
-      "key": "a10_step_steel_casing",
-      "title": "Make 2 steel casings",
-      "title_it": "Crea 2 involucri d'acciaio",
-      "subtitle": "Step 3/5 · Atomic Age",
-      "subtitle_it": "Passo 3/5 · Età Atomica",
-      "description": [
-        "Steel Casings form the reinforced chassis of almost every Mekanism machine.",
-        "Automate osmium, glass, and steel production so casings are always on hand."
-      ],
-      "description_it": [
-        "Gli Involucri d'Acciaio sono il telaio rinforzato di quasi ogni macchina Mekanism.",
-        "Automatizza osmio, vetro e acciaio per avere sempre involucri pronti."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a10_step_infuser"
-      ],
-      "icon": "mekanism:steel_casing",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Make 2 steel casings",
-          "title_it": "Crea 2 involucri d'acciaio",
-          "item": "mekanism:steel_casing",
-          "count": 2
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "mekanism:alloy_reinforced",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 142
-        }
-      ]
-    },
-    {
-      "key": "a10_step_enrichment",
-      "title": "Enrich your ores",
-      "title_it": "Arricchisci i minerali",
-      "subtitle": "Step 4/5 · Atomic Age",
-      "subtitle_it": "Passo 4/5 · Età Atomica",
-      "description": [
-        "Process raw ores through an Enrichment Chamber to multiply ingot yields and dusts.",
-        "Enriched redstone and carbon also stretch Metallurgic Infuser fuel eightfold."
-      ],
-      "description_it": [
-        "Lavora i minerali nella Camera di Arricchimento per moltiplicare rese e polveri.",
-        "Pietrarossa e carbonio arricchiti rendono otto volte di più nell'infusore."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a10_step_steel_casing"
-      ],
-      "icon": "mekanism:enrichment_chamber",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Enrich your ores",
-          "title_it": "Arricchisci i minerali",
-          "item": "mekanism:enrichment_chamber",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "mekanism:alloy_reinforced",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 142
-        }
-      ]
-    },
-    {
-      "key": "a10_step_energy_cube",
-      "title": "Store energy in a cube",
-      "title_it": "Accumula energia in un cubo",
-      "subtitle": "Step 5/5 · Atomic Age",
-      "subtitle_it": "Passo 5/5 · Età Atomica",
-      "description": [
-        "A Mekanism Energy Cube buffers power and recharges atomic tools right in its slot.",
-        "Configure input and output faces cleanly from the side-config interface."
-      ],
-      "description_it": [
-        "Il Cubo Energetico Mekanism accumula energia e ricarica gli strumenti atomici.",
-        "Configura con precisione lati di ingresso e uscita dalla sua interfaccia."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a10_step_enrichment"
-      ],
-      "icon": "mekanism:basic_energy_cube",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Store energy in a cube",
-          "title_it": "Accumula energia in un cubo",
-          "item": "mekanism:basic_energy_cube",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:ender_eye",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 145
-        }
-      ]
-    },
-    {
-      "key": "a10_fission",
-      "title": "Build a fission reactor port",
-      "title_it": "Costruisci una porta del reattore a fissione",
-      "subtitle": "Optional Milestone · Atomic Age",
-      "subtitle_it": "Tappa Facoltativa · Età Atomica",
-      "description": [
-        "Safe fission containment unlocks nuclear pellets and late-game turbines.",
-        "Optional highlight showcasing a signature mechanic of the Atomic Age."
-      ],
-      "description_it": [
-        "Un contenimento sicuro sblocca pellet nucleari e turbine avanzate.",
-        "Tappa facoltativa che introduce una meccanica chiave dell'Età Atomica."
-      ],
-      "category": "Technology",
-      "mandatory": false,
-      "depends_on": [
-        "a10_research"
-      ],
-      "icon": "mekanismgenerators:fission_reactor_port",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Craft a Mekanism fission reactor port",
-          "title_it": "Crea una porta del reattore a fissione Mekanism",
-          "item": "mekanismgenerators:fission_reactor_port"
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "minecraft:ender_eye",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 185
-        }
-      ],
-      "shape": "circle"
-    },
-    {
       "key": "a10_age_boss",
       "title": "Defeat the Ender Dragon",
       "title_it": "Sconfiggi l'Ender Dragon",
       "subtitle": "Age Boss · Atomic Age",
       "subtitle_it": "Boss dell'Età · Età Atomica",
       "description": [
-        "The Atomic Age concludes with a trial of strength against the Ender Dragon.",
-        "Bring your full armor set, weapon, and healing supplies."
+        "Reach The End through a Stronghold portal and destroy every End Crystal atop the obsidian pillars first (caged ones require climbing or mining the bars).",
+        "Strike the dragon when it perches above the exit fountain and bottle purple Dragon's Breath clouds for later Ages."
       ],
       "description_it": [
-        "L'Età Atomica si chiude con una prova di forza contro l'Ender Dragon.",
-        "Porta armatura completa, arma e scorte di cura."
+        "Raggiungi l'End dalla Roccaforte e distruggi prima tutti i Cristalli dell'End sulle colonne d'ossidiana (quelli ingabbiati richiedono di salire).",
+        "Colpisci il drago quando si posa sulla fontana centrale e raccogli in bottiglia le nubi di Soffio di Drago."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -1015,19 +1018,25 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Irradiated alloy and containment systems power atomic engineering.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Atomic Age relic from 4 Irradiated Alloy ingots around 1 uranium ingot.",
+        "Present the relic (kept, not consumed) to unlock the Futuristic Age and earn 2 class points."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Crea la reliquia dell'Età Atomica con 4 lingotti di Lega Irradiata attorno a 1 lingotto di uranio.",
+        "Mostra la reliquia (non viene consumata) per sbloccare l'Età Futuristica e ricevere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a10_start",
-        "a10_field_kit",
+        "a10_step_osmium",
         "a10_signature_material",
+        "a10_step_infuser",
+        "a10_research",
+        "a10_field_kit",
+        "a10_step_steel_casing",
+        "a10_step_enrichment",
+        "a10_step_energy_cube",
         "a10_pickaxe",
         "a10_axe",
         "a10_shovel",
@@ -1037,12 +1046,6 @@
         "a10_chestplate",
         "a10_leggings",
         "a10_boots",
-        "a10_research",
-        "a10_step_osmium",
-        "a10_step_infuser",
-        "a10_step_steel_casing",
-        "a10_step_enrichment",
-        "a10_step_energy_cube",
         "a10_age_boss"
       ],
       "icon": "oalgocraft:relic_atomic",

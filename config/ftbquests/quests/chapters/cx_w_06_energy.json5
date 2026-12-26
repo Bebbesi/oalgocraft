@@ -67,8 +67,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -108,8 +109,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -149,8 +151,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -190,8 +193,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -231,8 +235,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -272,8 +277,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:redstone",
-            "count": 16
-          }
+            "count": 1
+          },
+          "count": 16
         }
       ]
     },
@@ -313,8 +319,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -354,8 +361,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -395,8 +403,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -436,8 +445,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -477,8 +487,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:redstone",
-            "count": 16
-          }
+            "count": 1
+          },
+          "count": 16
         }
       ]
     },
@@ -518,8 +529,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -559,8 +571,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -600,8 +613,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -641,8 +655,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -682,8 +697,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -723,8 +739,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -764,8 +781,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -805,8 +823,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -846,8 +865,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -887,8 +907,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:redstone",
-            "count": 16
-          }
+            "count": 1
+          },
+          "count": 16
         }
       ]
     },
@@ -928,8 +949,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
-            "count": 3
-          }
+            "count": 1
+          },
+          "count": 3
         }
       ]
     },
@@ -969,8 +991,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:golden_apple",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1010,8 +1033,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_steel",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1051,8 +1075,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1112,8 +1137,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1153,8 +1179,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1194,8 +1221,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_osmium",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1235,8 +1263,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1276,8 +1305,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1317,8 +1347,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1358,8 +1389,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1440,8 +1472,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1481,8 +1514,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1522,8 +1556,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_osmium",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1563,8 +1598,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1604,8 +1640,9 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
@@ -1686,8 +1723,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -1727,8 +1765,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1768,18 +1807,19 @@
           "type": "item",
           "item": {
             "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },
     {
-      "id": "07652D6AEF55F84A",
+      "id": "6BD19EDF7A7D6FE0",
       "x": 16.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
-        "id": "oritech:jetpack_elytra",
+        "id": "oritech:jetpack_exo_elytra",
         "count": 1
       },
       "optional": true,
@@ -1789,10 +1829,10 @@
       ],
       "tasks": [
         {
-          "id": "08D4E0A058746678",
+          "id": "075C1C16AE7BEB85",
           "type": "item",
           "item": {
-            "id": "oritech:jetpack_elytra",
+            "id": "oritech:jetpack_exo_elytra",
             "count": 1
           },
           "consume_items": false
@@ -1800,17 +1840,18 @@
       ],
       "rewards": [
         {
-          "id": "201E8166037052E4",
+          "id": "1CF41238ED904B4A",
           "type": "xp",
-          "xp": 24
+          "xp": 22
         },
         {
-          "id": "073B8B4A6BE6D57F",
+          "id": "122A2CDD33760682",
           "type": "item",
           "item": {
-            "id": "mekanism:alloy_infused",
-            "count": 4
-          }
+            "id": "mekanism:ingot_osmium",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -1850,18 +1891,19 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_osmium",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
     {
-      "id": "4FC6512C22BDC70E",
+      "id": "553AAD794D81F309",
       "x": 20.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
-        "id": "powah:ender_core",
+        "id": "powah:ender_cell_basic",
         "count": 1
       },
       "optional": true,
@@ -1871,10 +1913,10 @@
       ],
       "tasks": [
         {
-          "id": "10339305AEDE8888",
+          "id": "141B481E7B1A18F9",
           "type": "item",
           "item": {
-            "id": "powah:ender_core",
+            "id": "powah:ender_cell_basic",
             "count": 1
           },
           "consume_items": false
@@ -1882,17 +1924,18 @@
       ],
       "rewards": [
         {
-          "id": "5864DD5A4FC37C90",
+          "id": "2EB21882604B9838",
           "type": "xp",
-          "xp": 24
+          "xp": 22
         },
         {
-          "id": "1CBC3BBB88ABAEA2",
+          "id": "7C1AF26564E8F807",
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1932,8 +1975,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
-            "count": 4
-          }
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
@@ -1973,8 +2017,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
@@ -2014,8 +2059,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_osmium",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },
@@ -2096,8 +2142,9 @@
           "type": "item",
           "item": {
             "id": "mekanism:ingot_osmium",
-            "count": 6
-          }
+            "count": 1
+          },
+          "count": 6
         }
       ]
     }

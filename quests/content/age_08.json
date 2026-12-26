@@ -3,8 +3,8 @@
   "key": "industrial",
   "chapter_title": "Industrial Age",
   "chapter_title_it": "Età Industriale",
-  "chapter_subtitle": "Industrial steel drives moving shafts, rails, and repeatable factories.",
-  "chapter_subtitle_it": "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
+  "chapter_subtitle": "Industrial steel drives spinning shafts, brass mills, and automated workshops.",
+  "chapter_subtitle_it": "L'acciaio industriale muove alberi rotanti, fonderie di ottone e officine automatiche.",
   "icon": "create:andesite_alloy",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Industrial Age",
       "subtitle_it": "Inizio Capitolo · Età Industriale",
       "description": [
-        "Industrial steel drives moving shafts, rails, and repeatable factories.",
-        "Mark the Industrial Age as your active frontier to unlock its quests."
+        "Rotational force, sheet metal, and brass alloys open Create and heavy engineering.",
+        "Claim your Industrial guide and start both tracks: Industrial Steel gear and your first kinetic workshop."
       ],
       "description_it": [
-        "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
-        "Conferma l'Età Industriale come frontiera attiva per sbloccare le missioni."
+        "Forza rotazionale, lamiere metalliche e leghe di ottone aprono Create e l'ingegneria pesante.",
+        "Ritira la guida dell'Età Industriale e avvia i due rami: equipaggiamento in Acciaio Industriale e prima officina cinetica."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -55,17 +55,17 @@
       "key": "a08_field_kit",
       "title": "Cast andesite alloy",
       "title_it": "Cola lega di andesite",
-      "subtitle": "Field Prep · Industrial Age",
-      "subtitle_it": "Preparazione · Età Industriale",
+      "subtitle": "Create 1/6 · Industrial Age",
+      "subtitle_it": "Create 1/6 · Età Industriale",
       "description": [
-        "Every expedition in the Industrial Age starts with reliable field gear.",
-        "Keep these supplies ready across kinetic workshops and railway yards."
+        "Craft 8 Andesite Alloy by pairing 2 andesite with 2 iron nuggets or 2 zinc nuggets.",
+        "Andesite Alloy is the backbone of Create shafts, cogwheels, casings, and early machines."
       ],
       "description_it": [
-        "Ogni spedizione nell'Età Industriale inizia con attrezzatura da campo affidabile.",
-        "Tieni pronte queste scorte tra officine cinetiche e scali ferroviari."
+        "Crea 8 Lega di Andesite unendo 2 andesite con 2 pepite di ferro o 2 pepite di zinco.",
+        "La Lega di Andesite è la base di alberi, ingranaggi, rivestimenti e macchinari Create."
       ],
-      "category": "Survival",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
         "a08_start"
@@ -74,8 +74,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Cast andesite alloy",
-          "title_it": "Cola lega di andesite",
+          "title": "Craft 8x Andesite Alloy",
+          "title_it": "Crea 8 Lega di Andesite",
           "item": "create:andesite_alloy",
           "count": 8
         }
@@ -94,29 +94,29 @@
     },
     {
       "key": "a08_signature_material",
-      "title": "Secure industrial steel",
-      "title_it": "Ottieni l'acciaio industriale",
+      "title": "Forge industrial steel",
+      "title_it": "Forgia l'acciaio industriale",
       "subtitle": "Key Material · Industrial Age",
       "subtitle_it": "Materiale Chiave · Età Industriale",
       "description": [
-        "Industrial steel is the defining material of the Industrial Age.",
-        "Stockpile industrial steel to outfit your workshops across kinetic workshops and railway yards."
+        "Craft 4 Industrial Steel ingots: 4 steel ingots, 2 copper ingots, and 1 redstone dust per ingot.",
+        "Smelt plenty of steel and mine surface copper and zinc veins to fuel both tools and machinery."
       ],
       "description_it": [
-        "Materiale simbolo dell'Età Industriale: l'acciaio industriale.",
-        "Accumula l'acciaio industriale per equipaggiare le officine tra officine cinetiche e scali ferroviari."
+        "Forgia 4 lingotti d'Acciaio Industriale: 4 d'acciaio, 2 di rame e 1 polvere di redstone per lingotto.",
+        "Prepara abbondante acciaio e raccogli rame e zinco per alimentare sia l'armatura sia le macchine."
       ],
-      "category": "Mining",
+      "category": "Crafting",
       "mandatory": true,
       "depends_on": [
-        "a08_field_kit"
+        "a08_start"
       ],
       "icon": "oalgocraft:industrial_steel_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Gather 4x industrial steel",
-          "title_it": "Raccogli 4 lingotti d'acciaio industriale",
+          "title": "Craft 4x Industrial Steel Ingot",
+          "title_it": "Forgia 4 lingotti d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_ingot",
           "count": 4
         }
@@ -134,18 +134,259 @@
       ]
     },
     {
+      "key": "a08_step_cogwheel",
+      "title": "Cut cogwheels",
+      "title_it": "Taglia ingranaggi",
+      "subtitle": "Create 2/6 · Industrial Age",
+      "subtitle_it": "Create 2/6 · Età Industriale",
+      "description": [
+        "Turn 2 Andesite Alloy into 8 shafts, then combine shafts with wooden planks to craft 8 cogwheels.",
+        "Pair small and large cogwheels together to step rotational speed up or down along your workshop line."
+      ],
+      "description_it": [
+        "Trasforma 2 Lega di Andesite in 8 alberi, poi uniscili ad assi di legno per ottenere 8 ingranaggi.",
+        "Abbina ingranaggi piccoli e grandi per aumentare o ridurre la velocità di rotazione in officina."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a08_field_kit"
+      ],
+      "icon": "create:cogwheel",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 8x Cogwheel",
+          "title_it": "Crea 8 ingranaggi",
+          "item": "create:cogwheel",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 118
+        }
+      ]
+    },
+    {
+      "key": "a08_step_water_wheel",
+      "title": "Harness a water wheel",
+      "title_it": "Sfrutta una ruota idraulica",
+      "subtitle": "Create 3/6 · Industrial Age",
+      "subtitle_it": "Create 3/6 · Età Industriale",
+      "description": [
+        "Craft a Water Wheel from 8 planks and 1 shaft, then route flowing water along its paddles.",
+        "Chain multiple wheels on one shaft for steady, fuel-free kinetic torque to drive your machines."
+      ],
+      "description_it": [
+        "Costruisci una Ruota Idraulica con 8 assi e 1 albero, poi fai scorrere acqua lungo le sue pale.",
+        "Collega più ruote sullo stesso albero per ottenere coppia cinetica costante senza combustibile."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a08_step_cogwheel"
+      ],
+      "icon": "create:water_wheel",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Water Wheel",
+          "title_it": "Costruisci una Ruota Idraulica",
+          "item": "create:water_wheel",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:belt_connector",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 118
+        }
+      ]
+    },
+    {
+      "key": "a08_research",
+      "title": "Build a mechanical press",
+      "title_it": "Costruisci una pressa meccanica",
+      "subtitle": "Create 4/6 · Industrial Age",
+      "subtitle_it": "Create 4/6 · Età Industriale",
+      "description": [
+        "Craft a Mechanical Press from 1 shaft, 1 Andesite Casing (right-click stripped log with alloy), and 1 iron block.",
+        "Mount it above a depot or belt powered by your Water Wheel to stamp iron, copper, and golden sheets."
+      ],
+      "description_it": [
+        "Costruisci una Pressa Meccanica con 1 albero, 1 rivestimento di andesite e 1 blocco di ferro.",
+        "Montala sopra un deposito o nastro collegato alla Ruota Idraulica per laminare fogli di ferro, rame e oro."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a08_step_water_wheel"
+      ],
+      "icon": "create:mechanical_press",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Mechanical Press",
+          "title_it": "Costruisci una Pressa Meccanica",
+          "item": "create:mechanical_press",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:brass_casing",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
+      "key": "a08_step_press",
+      "title": "Craft an engineer's wrench",
+      "title_it": "Forgia una chiave inglese",
+      "subtitle": "Tooling · Create",
+      "subtitle_it": "Strumenti · Create",
+      "description": [
+        "Stamp 3 golden sheets on your Mechanical Press (or hammer gold with an Engineer's Hammer), then add 1 cogwheel and 1 stick.",
+        "Right-click belts, gearboxes, and shafts to rotate them cleanly, or sneak-right-click to pick machines back up."
+      ],
+      "description_it": [
+        "Lamina 3 fogli d'oro con la Pressa Meccanica, poi uniscili a 1 ingranaggio e 1 bastoncino.",
+        "Usa tasto destro su nastri e alberi per ruotarli, oppure Shift e tasto destro per smontare subito le macchine."
+      ],
+      "category": "Crafting",
+      "mandatory": true,
+      "depends_on": [
+        "a08_research"
+      ],
+      "icon": "create:wrench",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Create Wrench",
+          "title_it": "Forgia la Chiave Inglese Create",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:belt_connector",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 118
+        }
+      ]
+    },
+    {
+      "key": "a08_step_brass",
+      "title": "Capture a blaze burner",
+      "title_it": "Cattura un bruciatore blaze",
+      "subtitle": "Create 5/6 · Industrial Age",
+      "subtitle_it": "Create 5/6 · Età Industriale",
+      "description": [
+        "Craft an Empty Blaze Burner from 4 pressed iron sheets and 1 netherrack block.",
+        "Right-click a living Blaze in a Nether Fortress (or a Blaze spawner) to fill it and unlock heated mixing."
+      ],
+      "description_it": [
+        "Crea un Bruciatore Blaze Vuoto con 4 fogli di ferro laminati e 1 blocco di netherrack.",
+        "Fai tasto destro su un Blaze in una Fortezza del Nether per catturarlo e sbloccare la miscelazione riscaldata."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a08_research"
+      ],
+      "icon": "create:blaze_burner",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Capture a Blaze Burner",
+          "title_it": "Cattura un Bruciatore Blaze",
+          "item": "create:blaze_burner",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:belt_connector",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 118
+        }
+      ]
+    },
+    {
+      "key": "a08_step_coke_brick",
+      "title": "Alloy brass ingots",
+      "title_it": "Cola lingotti d'ottone",
+      "subtitle": "Create 6/6 · Industrial Age",
+      "subtitle_it": "Create 6/6 · Età Industriale",
+      "description": [
+        "Set a Basin (5 Andesite Alloy) on your coal-fed Blaze Burner underneath a powered Mechanical Mixer.",
+        "Drop in equal parts copper and zinc ingots to alloy 8 Brass ingots for smart funnels, deployers, and precision parts."
+      ],
+      "description_it": [
+        "Piazza un Bacino (5 Lega di Andesite) sopra il Bruciatore Blaze alimentato a carbone, sotto un Mixer Meccanico.",
+        "Inserisci rame e zinco in parti uguali per colare 8 lingotti d'Ottone per imbuti intelligenti, deployer e meccanismi."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a08_step_brass"
+      ],
+      "icon": "create:brass_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Alloy 8x Brass Ingot",
+          "title_it": "Crea 8 lingotti d'Ottone",
+          "item": "create:brass_ingot",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersiveengineering:treated_wood_horizontal",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 121
+        }
+      ]
+    },
+    {
       "key": "a08_pickaxe",
       "title": "Industrial Steel Pickaxe",
       "title_it": "Piccone d'Acciaio Industriale",
       "subtitle": "Tools · Industrial Age",
       "subtitle_it": "Utensili · Età Industriale",
       "description": [
-        "Forge the Industrial Steel pickaxe to crack tougher ores and speed up mining.",
-        "This mining tier opens key veins needed for kinetic workshops and railway yards."
+        "Forge the Industrial Steel pickaxe with 3 Industrial Steel ingots and 2 sticks.",
+        "Chews swiftly through granite, zinc, copper, and deep stone while expanding factory halls."
       ],
       "description_it": [
-        "Forgia il Piccone d'Acciaio Industriale per rompere minerali più duri e scavare più veloce.",
-        "Questo grado di scavo apre le vene chiave per officine cinetiche e scali ferroviari."
+        "Forgia il Piccone d'Acciaio Industriale con 3 lingotti d'Acciaio Industriale e 2 bastoncini.",
+        "Scava rapidamente granito, zinco, rame e pietra profonda mentre espandi le sale della fabbrica."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -156,7 +397,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel pickaxe",
+          "title": "Craft the Industrial Steel Pickaxe",
           "title_it": "Forgia il Piccone d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_pickaxe"
         }
@@ -180,12 +421,12 @@
       "subtitle": "Tools · Industrial Age",
       "subtitle_it": "Utensili · Età Industriale",
       "description": [
-        "The Industrial Steel axe harvests timber quickly and doubles as a heavy cleaver.",
-        "Crafting it opens the Industrial Steel armor line and storage upgrades."
+        "Forge the Industrial Steel axe to supply timber for water wheels, cogwheels, and casings.",
+        "Completing it unlocks the Industrial Steel armor line."
       ],
       "description_it": [
-        "L'Ascia d'Acciaio Industriale abbatte il legname rapidamente e colpisce duro in mischia.",
-        "Forgiarla apre il ramo dell'armatura d'Acciaio Industriale e il potenziamento dei depositi."
+        "Forgia l'Ascia d'Acciaio Industriale per rifornire legname destinato a ruote idrauliche, ingranaggi e rivestimenti.",
+        "Forgiarla apre il ramo dell'armatura d'Acciaio Industriale."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -196,7 +437,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel axe",
+          "title": "Craft the Industrial Steel Axe",
           "title_it": "Forgia l'Ascia d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_axe"
         }
@@ -220,12 +461,12 @@
       "subtitle": "Tools · Industrial Age",
       "subtitle_it": "Utensili · Età Industriale",
       "description": [
-        "Use the Industrial Steel shovel to clear earth, gravel, and sand when expanding your base.",
-        "Clean terrain work speeds up building around kinetic workshops and railway yards."
+        "Forge the Industrial Steel shovel with 1 Industrial Steel ingot and 2 sticks.",
+        "Makes quick work of clay, dirt, and gravel when laying railbeds and workshop foundations."
       ],
       "description_it": [
-        "Usa la Pala d'Acciaio Industriale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
-        "Spianare il terreno accelera cave e progetti tra officine cinetiche e scali ferroviari."
+        "Forgia la Pala d'Acciaio Industriale con 1 lingotto d'Acciaio Industriale e 2 bastoncini.",
+        "Velocizza lo scavo di argilla, terra e ghiaia per tracciare binari e fondamenta d'officina."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -236,7 +477,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel shovel",
+          "title": "Craft the Industrial Steel Shovel",
           "title_it": "Forgia la Pala d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_shovel"
         }
@@ -260,12 +501,12 @@
       "subtitle": "Farming · Industrial Age",
       "subtitle_it": "Agricoltura · Età Industriale",
       "description": [
-        "Till productive farmland and clear leaves with the Industrial Steel hoe.",
-        "Steady harvests keep your Industrial Age food reserves varied and healthy."
+        "Forge the Industrial Steel hoe to keep kelp farms, wheat fields, and orchards producing.",
+        "Dried kelp crafts Create mechanical belts, so steady harvests speed up factory wiring."
       ],
       "description_it": [
-        "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Industriale.",
-        "Raccolti regolari mantengono varia la tua dieta durante l'Età Industriale."
+        "Forgia la Zappa d'Acciaio Industriale per sostenere campi di grano, frutteti e raccolte agricole.",
+        "Le alghe essiccate creano i nastri trasportatori di Create e accelerano ogni linea dell'officina."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -276,7 +517,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel hoe",
+          "title": "Craft the Industrial Steel Hoe",
           "title_it": "Forgia la Zappa d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_hoe"
         }
@@ -300,12 +541,12 @@
       "subtitle": "Combat · Industrial Age",
       "subtitle_it": "Combattimento · Età Industriale",
       "description": [
-        "A sharp Industrial Steel blade is essential before facing armored knights and heavy factory hazards.",
-        "Pair it with Industrial Steel armor and potions before challenging the Age guardian."
+        "Forge the Industrial Steel sword (2 ingots and 1 stick) for heavy close-quarters damage.",
+        "It hits hard during the brief opening behind the Ferrous Wroughtnaut's axe slam."
       ],
       "description_it": [
-        "Una lama d'Acciaio Industriale affilata è indispensabile contro cavalieri corazzati e insidie industriali.",
-        "Abbinala all'armatura d'Acciaio Industriale e alle provviste prima del guardiano dell'Età."
+        "Forgia la Spada d'Acciaio Industriale (2 lingotti e 1 bastoncino) per danni elevati in mischia.",
+        "Colpisce duramente durante la breve apertura alle spalle del Ferrous Wroughtnaut dopo il suo affondo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -316,7 +557,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel sword",
+          "title": "Craft the Industrial Steel Sword",
           "title_it": "Forgia la Spada d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_sword"
         }
@@ -340,12 +581,12 @@
       "subtitle": "Optional Weapon · Industrial Age",
       "subtitle_it": "Arma Facoltativa · Età Industriale",
       "description": [
-        "The Industrial Steel spear trades sweeping cuts for safer reach against armored knights and heavy factory hazards.",
-        "Use its extended range to control chokepoints across kinetic workshops and railway yards."
+        "Craft the Industrial Steel spear for extra melee reach around cramped chambers and caves.",
+        "Helpful for poking targets while staying clear of sweeping blows."
       ],
       "description_it": [
-        "La Lancia d'Acciaio Industriale offre portata superiore per tenere a distanza cavalieri corazzati e insidie industriali.",
-        "Sfruttane l'allungo per controllare i passaggi stretti tra officine cinetiche e scali ferroviari."
+        "Forgia la Lancia d'Acciaio Industriale per portata extra dentro camere anguste e caverne.",
+        "Utile per colpire restando fuori dal raggio degli attacchi spazzati."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -356,7 +597,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel spear",
+          "title": "Craft the Industrial Steel Spear",
           "title_it": "Forgia la Lancia d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_spear"
         }
@@ -375,12 +616,12 @@
       "subtitle": "Armor 1/4 · Industrial Age",
       "subtitle_it": "Armatura 1/4 · Età Industriale",
       "description": [
-        "Start the Industrial Steel armor set by shielding your head against armored knights and heavy factory hazards.",
-        "Completing all four Industrial Steel pieces prepares you for the chapter trial."
+        "Forge the Industrial Steel helmet (5 ingots) to start your heavy workshop armor set.",
+        "Strong headgear cuts burst damage while raiding underground Wrought Chambers."
       ],
       "description_it": [
-        "Inizia il set d'armatura d'Acciaio Industriale proteggendo la testa contro cavalieri corazzati e insidie industriali.",
-        "Completare tutti e quattro i pezzi d'Acciaio Industriale prepara alla prova del capitolo."
+        "Forgia l'Elmo d'Acciaio Industriale (5 lingotti) per iniziare il set pesante dell'officina.",
+        "Riduce i danni subiti durante le incursioni nelle camere sotterranee del Wroughtnaut."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -391,7 +632,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel helmet",
+          "title": "Craft the Industrial Steel Helmet",
           "title_it": "Forgia l'Elmo d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_helmet"
         }
@@ -410,12 +651,12 @@
       "subtitle": "Armor 2/4 · Industrial Age",
       "subtitle_it": "Armatura 2/4 · Età Industriale",
       "description": [
-        "The Industrial Steel chestplate supplies the core defense of your Industrial Age kit.",
-        "Consider enchanting it before pushing deep into kinetic workshops and railway yards."
+        "Forge the Industrial Steel chestplate (8 ingots) for the core defense of your Age 8 kit.",
+        "Enchant it with Protection before dueling the Ferrous Wroughtnaut."
       ],
       "description_it": [
-        "La Corazza d'Acciaio Industriale fornisce la difesa principale del tuo kit dell'Età Industriale.",
-        "Valuta di incantarla prima di spingerti a fondo tra officine cinetiche e scali ferroviari."
+        "Forgia la Corazza d'Acciaio Industriale (8 lingotti) come difesa principale del tuo equipaggiamento.",
+        "Incantala con Protezione prima del duello contro il Ferrous Wroughtnaut."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -426,7 +667,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel chestplate",
+          "title": "Craft the Industrial Steel Chestplate",
           "title_it": "Forgia la Corazza d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_chestplate"
         }
@@ -450,12 +691,12 @@
       "subtitle": "Armor 3/4 · Industrial Age",
       "subtitle_it": "Armatura 3/4 · Età Industriale",
       "description": [
-        "Reinforce your stance with Industrial Steel leggings before confronting armored knights and heavy factory hazards.",
-        "Only the Industrial Steel boots remain to finish the full defensive set."
+        "Forge the Industrial Steel leggings (7 ingots) to anchor your defense.",
+        "Only the boots remain to finish the full Industrial Steel armor set."
       ],
       "description_it": [
-        "Rinforza la tua difesa con i Gambali d'Acciaio Industriale prima di affrontare cavalieri corazzati e insidie industriali.",
-        "Mancano solo gli Stivali d'Acciaio Industriale per completare l'intera armatura."
+        "Forgia i Gambali d'Acciaio Industriale (7 lingotti) per consolidare la difesa.",
+        "Mancano solo gli stivali per completare l'intera armatura d'Acciaio Industriale."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -466,7 +707,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel leggings",
+          "title": "Craft the Industrial Steel Leggings",
           "title_it": "Forgia i Gambali d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_leggings"
         }
@@ -485,12 +726,12 @@
       "subtitle": "Armor 4/4 · Industrial Age",
       "subtitle_it": "Armatura 4/4 · Età Industriale",
       "description": [
-        "Complete the Industrial Steel armor set to stand firm against armored knights and heavy factory hazards.",
-        "Together with your Industrial Steel sword, this unlocks the Industrial Age boss encounter."
+        "Forge the Industrial Steel boots (4 ingots) to complete your full Age 8 armor set.",
+        "Paired with your Industrial Steel sword, you are ready to track down the Ferrous Wroughtnaut."
       ],
       "description_it": [
-        "Completa il set d'armatura d'Acciaio Industriale per resistere contro cavalieri corazzati e insidie industriali.",
-        "Insieme alla Spada d'Acciaio Industriale, sblocca lo scontro col guardiano dell'Età Industriale."
+        "Forgia gli Stivali d'Acciaio Industriale (4 lingotti) per completare il set dell'Età Industriale.",
+        "Insieme alla Spada d'Acciaio Industriale sarai pronto a scovare il Ferrous Wroughtnaut."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -501,7 +742,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Industrial Steel boots",
+          "title": "Craft the Industrial Steel Boots",
           "title_it": "Forgia gli Stivali d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_boots"
         }
@@ -519,59 +760,18 @@
       ]
     },
     {
-      "key": "a08_research",
-      "title": "Build a mechanical press",
-      "title_it": "Costruisci una pressa meccanica",
-      "subtitle": "Research · Industrial Age",
-      "subtitle_it": "Ricerca · Età Industriale",
-      "description": [
-        "Stamp ingots into iron, copper, and golden sheets to unlock Create tools and contraptions.",
-        "This unlocks the core Industrial Age mod progression line."
-      ],
-      "description_it": [
-        "Lamina lingotti in fogli di ferro, rame e oro per sbloccare utensili e macchinari Create.",
-        "Sblocca il percorso principale delle mod dell'Età Industriale."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a08_signature_material"
-      ],
-      "icon": "create:mechanical_press",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Build a mechanical press",
-          "title_it": "Costruisci una pressa meccanica",
-          "item": "create:mechanical_press",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "create:brass_casing",
-          "count": 2
-        },
-        {
-          "type": "xp",
-          "amount": 155
-        }
-      ]
-    },
-    {
       "key": "a08_farm",
       "title": "Pack factory sweet rolls",
       "title_it": "Prepara dolci da officina",
       "subtitle": "Optional Supplies · Industrial Age",
       "subtitle_it": "Scorte Facoltative · Età Industriale",
       "description": [
-        "Stock proper Industrial Age rations to sustain long outings through kinetic workshops and railway yards.",
-        "Balanced meals grant stronger Nourished buffs when facing armored knights and heavy factory hazards."
+        "Make 8 Sweet Rolls by filling bread with milk via a Spout (or crafting a sweet roll base with cream frosting).",
+        "Easy stackable food to keep Nourished stamina high during long factory builds."
       ],
       "description_it": [
-        "Prepara provviste dell'Età Industriale per sostenere lunghe uscite tra officine cinetiche e scali ferroviari.",
-        "Pasti variati potenziano i bonus di Nourished contro cavalieri corazzati e insidie industriali."
+        "Prepara 8 Dolci da Officina riempiendo il pane con latte tramite un Erogatore (o con base dolce e glassa).",
+        "Cibo comodo da portare per mantenere alta la sazietà durante lunghe sessioni di costruzione."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -582,8 +782,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Pack factory sweet rolls",
-          "title_it": "Prepara dolci da officina",
+          "title": "Make 8x Sweet Roll",
+          "title_it": "Prepara 8 Dolci da Officina",
           "item": "create:sweet_roll",
           "count": 8
         }
@@ -607,24 +807,24 @@
       "subtitle": "Optional Logistics · Industrial Age",
       "subtitle_it": "Logistica Facoltativa · Età Industriale",
       "description": [
-        "Upgrade your workshop logistics with Industrial Age storage solutions.",
-        "Clean sorting keeps resources flowing smoothly across kinetic workshops and railway yards."
+        "Craft 2 Item Vaults from 2 pressed iron sheets and 1 barrel each.",
+        "Place them side by side into multiblock bulk storage connected to chutes, funnels, and conveyor belts."
       ],
       "description_it": [
-        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Industriale.",
-        "Un archivio ordinato mantiene fluide le risorse tra officine cinetiche e scali ferroviari."
+        "Costruisci 2 Depositi Meccanici con 2 fogli di ferro laminati e 1 barile ciascuno.",
+        "Affiancali per creare grandi archivi multiblocco collegati a scivoli, imbuti e nastri trasportatori."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
-        "a08_axe"
+        "a08_research"
       ],
       "icon": "create:item_vault",
       "tasks": [
         {
           "type": "item",
-          "title": "Assemble item vaults",
-          "title_it": "Assembla depositi meccanici",
+          "title": "Craft 2x Item Vault",
+          "title_it": "Costruisci 2 Depositi Meccanici",
           "item": "create:item_vault",
           "count": 2
         }
@@ -648,24 +848,24 @@
       "subtitle": "Optional Automation · Industrial Age",
       "subtitle_it": "Automazione Facoltativa · Età Industriale",
       "description": [
-        "Set up repeatable Industrial Age production to cut manual grinding.",
-        "Automating industrial steel workflows pays off across kinetic workshops and railway yards."
+        "Craft a Deployer from an Andesite Casing, an Electron Tube (polished rose quartz and iron sheet), and a Brass Hand (4 brass sheets and alloy).",
+        "Chain Deployers over a belt to automate Precision Mechanisms for your Industrial Relic."
       ],
       "description_it": [
-        "Imposta produzione ripetibile nell'Età Industriale per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati all'acciaio industriale ripaga subito tra officine cinetiche e scali ferroviari."
+        "Costruisci un Deployer con un rivestimento di andesite, un Tubo Elettronico (quarzo rosa lucidato e foglio di ferro) e una Mano d'Ottone (4 fogli d'ottone e lega).",
+        "Allinea i Deployer sopra un nastro per automatizzare i Meccanismi di Precisione della Reliquia Industriale."
       ],
       "category": "Automation",
       "mandatory": false,
       "depends_on": [
-        "a08_research"
+        "a08_step_coke_brick"
       ],
       "icon": "create:deployer",
       "tasks": [
         {
           "type": "item",
-          "title": "Mount a mechanical deployer",
-          "title_it": "Monta un deployer meccanico",
+          "title": "Craft a Deployer",
+          "title_it": "Crea un Deployer",
           "item": "create:deployer",
           "count": 1
         }
@@ -686,15 +886,15 @@
       "key": "a08_frontier",
       "title": "Equip Engineer's Goggles",
       "title_it": "Indossa gli occhiali da ingegnere",
-      "subtitle": "Exploration · Industrial Age",
-      "subtitle_it": "Esplorazione · Età Industriale",
+      "subtitle": "Optional Utility · Industrial Age",
+      "subtitle_it": "Utilità Facoltativa · Età Industriale",
       "description": [
-        "Engineer's Goggles reveal stress units, rotational speed, and fluid levels on every machine.",
-        "Essential before scaling factories, rail lines, and industrial districts."
+        "Craft Engineer's Goggles from 1 pressed golden sheet, 2 glass blocks, and 1 string.",
+        "Wear them to inspect Stress Units, RPM, and fluid levels on every Create machine you look at."
       ],
       "description_it": [
-        "Gli occhiali da ingegnere mostrano unità di stress, velocità di rotazione e fluidi su ogni macchina.",
-        "Indispensabili prima di espandere fabbriche, linee ferroviarie e distretti industriali."
+        "Crea gli Occhiali da Ingegnere con 1 foglio d'oro laminato, 2 blocchi di vetro e 1 cordicella.",
+        "Indossali per leggere subito unità di stress, RPM e livelli di fluidi su ogni macchina Create."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -706,8 +906,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft Create Engineer's Goggles",
-          "title_it": "Crea gli occhiali da ingegnere",
+          "title": "Craft Engineer's Goggles",
+          "title_it": "Crea gli Occhiali da Ingegnere",
           "item": "create:goggles",
           "count": 1
         }
@@ -726,230 +926,30 @@
       "shape": "diamond"
     },
     {
-      "key": "a08_step_cogwheel",
-      "title": "Cut cogwheels",
-      "title_it": "Taglia ingranaggi",
-      "subtitle": "Step 1/5 · Industrial Age",
-      "subtitle_it": "Passo 1/5 · Età Industriale",
-      "description": [
-        "Craft Create cogwheels to transfer rotational force and adjust machine RPM.",
-        "Pair small and large cogwheels to gear up slow water wheels into brisk lines."
-      ],
-      "description_it": [
-        "Forgia ingranaggi di Create per trasmettere forza rotazionale e regolare gli RPM.",
-        "Abbina ingranaggi piccoli e grandi per moltiplicare la velocità delle ruote."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a08_research"
-      ],
-      "icon": "create:cogwheel",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Cut cogwheels",
-          "title_it": "Taglia ingranaggi",
-          "item": "create:cogwheel",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "xp",
-          "amount": 118
-        }
-      ]
-    },
-    {
-      "key": "a08_step_water_wheel",
-      "title": "Harness a water wheel",
-      "title_it": "Sfrutta una ruota idraulica",
-      "subtitle": "Step 2/5 · Industrial Age",
-      "subtitle_it": "Passo 2/5 · Età Industriale",
-      "description": [
-        "Channel flowing water past a water wheel for steady, fuel-free kinetic torque.",
-        "Chain multiple wheels along a shaft to power early workshops effortlessly."
-      ],
-      "description_it": [
-        "Incanala acqua corrente su una ruota idraulica per coppia costante senza combustibile.",
-        "Collega più ruote sullo stesso albero per alimentare subito l'officina."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a08_step_cogwheel"
-      ],
-      "icon": "create:water_wheel",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Harness a water wheel",
-          "title_it": "Sfrutta una ruota idraulica",
-          "item": "create:water_wheel",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "create:belt_connector",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 118
-        }
-      ]
-    },
-    {
-      "key": "a08_step_press",
-      "title": "Craft an engineer's wrench",
-      "title_it": "Forgia una chiave inglese",
-      "subtitle": "Step 3/5 · Industrial Age",
-      "subtitle_it": "Passo 3/5 · Età Industriale",
-      "description": [
-        "Press golden sheets on your Mechanical Press to assemble Create's Engineer's Wrench.",
-        "Rotate belts, gearboxes, and machines instantly without breaking your setup."
-      ],
-      "description_it": [
-        "Lamina fogli d'oro con la Pressa Meccanica per forgiare la Chiave Inglese Create.",
-        "Ruota nastri, riduttori e macchinari al volo senza smontare l'impianto."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a08_step_water_wheel"
-      ],
-      "icon": "create:wrench",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Craft an engineer's wrench",
-          "title_it": "Forgia una chiave inglese",
-          "item": "create:wrench",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "create:belt_connector",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 118
-        }
-      ]
-    },
-    {
-      "key": "a08_step_brass",
-      "title": "Capture a blaze burner",
-      "title_it": "Cattura un bruciatore blaze",
-      "subtitle": "Step 4/5 · Industrial Age",
-      "subtitle_it": "Passo 4/5 · Età Industriale",
-      "description": [
-        "Right-click a Nether Blaze with an empty burner to capture industrial heat.",
-        "Feed it coal or blaze cakes beneath a basin to enable heated brass alloying."
-      ],
-      "description_it": [
-        "Usa un bruciatore vuoto su un Blaze del Nether per catturare calore industriale.",
-        "Alimentalo con carbone o torte di blaze sotto un bacino per creare l'ottone."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a08_step_press"
-      ],
-      "icon": "create:blaze_burner",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Capture a blaze burner",
-          "title_it": "Cattura un bruciatore blaze",
-          "item": "create:blaze_burner",
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "create:belt_connector",
-          "count": 4
-        },
-        {
-          "type": "xp",
-          "amount": 118
-        }
-      ]
-    },
-    {
-      "key": "a08_step_coke_brick",
-      "title": "Alloy brass",
-      "title_it": "Crea l'ottone",
-      "subtitle": "Step 5/5 · Industrial Age",
-      "subtitle_it": "Passo 5/5 · Età Industriale",
-      "description": [
-        "Mix copper and zinc inside a heated basin to cast golden Create brass ingots.",
-        "Brass unlocks smart funnels, tunnels, deployers, and precision mechanisms."
-      ],
-      "description_it": [
-        "Miscela rame e zinco in un bacino riscaldato per colare lingotti d'ottone.",
-        "L'ottone sblocca imbuti intelligenti, deployer e meccanismi di precisione."
-      ],
-      "category": "Research",
-      "mandatory": true,
-      "depends_on": [
-        "a08_step_brass"
-      ],
-      "icon": "create:brass_ingot",
-      "tasks": [
-        {
-          "type": "item",
-          "title": "Alloy brass",
-          "title_it": "Crea l'ottone",
-          "item": "create:brass_ingot",
-          "count": 8
-        }
-      ],
-      "rewards": [
-        {
-          "type": "item",
-          "item": "immersiveengineering:treated_wood_horizontal",
-          "count": 8
-        },
-        {
-          "type": "xp",
-          "amount": 121
-        }
-      ]
-    },
-    {
       "key": "a08_millstone",
       "title": "Build a Create millstone",
       "title_it": "Costruisci una macina meccanica",
-      "subtitle": "Optional Milestone · Industrial Age",
-      "subtitle_it": "Tappa Facoltativa · Età Industriale",
+      "subtitle": "Optional Automation · Industrial Age",
+      "subtitle_it": "Automazione Facoltativa · Età Industriale",
       "description": [
-        "Millstone rotation grinds grain, ore scraps, and dyes automatically.",
-        "Optional highlight showcasing a signature mechanic of the Industrial Age."
+        "Craft a Millstone from 1 cogwheel, 1 Andesite Casing, and 1 andesite block.",
+        "Power it from a Water Wheel shaft to grind wheat into flour, cobble into gravel, and flowers into dyes."
       ],
       "description_it": [
-        "La rotazione della macina trita cereali, minerali e coloranti in automatico.",
-        "Tappa facoltativa che introduce una meccanica chiave dell'Età Industriale."
+        "Costruisci una Macina Meccanica con 1 ingranaggio, 1 rivestimento di andesite e 1 blocco di andesite.",
+        "Collegala a una Ruota Idraulica per macinare grano in farina, pietrisco in ghiaia e fiori in coloranti."
       ],
       "category": "Automation",
       "mandatory": false,
       "depends_on": [
-        "a08_research"
+        "a08_step_water_wheel"
       ],
       "icon": "create:millstone",
       "tasks": [
         {
           "type": "item",
-          "title": "Craft a Create millstone",
-          "title_it": "Crea una macina meccanica",
+          "title": "Craft a Millstone",
+          "title_it": "Crea una Macina Meccanica",
           "item": "create:millstone"
         }
       ],
@@ -973,12 +973,14 @@
       "subtitle": "Age Boss · Industrial Age",
       "subtitle_it": "Boss dell'Età · Età Industriale",
       "description": [
-        "The Industrial Age concludes with a trial of strength against the Ferrous Wroughtnaut.",
-        "Bring your full armor set, weapon, and healing supplies."
+        "Use an Explorer's Compass to locate an underground Wrought Chamber (non-ocean biomes, Y 20-50).",
+        "Its front armor blocks hits: bait the overhead axe slam, roll behind it while the axe sticks, and strike its exposed back.",
+        "If you already cleared a chamber earlier, track down a fresh one to claim this trial's Precision Mechanisms."
       ],
       "description_it": [
-        "L'Età Industriale si chiude con una prova di forza contro il Ferrous Wroughtnaut.",
-        "Porta armatura completa, arma e scorte di cura."
+        "Usa la Bussola dell'Esploratore per trovare una camera sotterranea del Wroughtnaut (biomi terrestri, Y 20-50).",
+        "La corazza frontale devia i colpi: provoca il fendente verticale, spostati alle sue spalle mentre resta bloccato e colpisci la schiena.",
+        "Se hai già ripulito una camera in precedenza, cercane una nuova per riscattare i Meccanismi di Precisione."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -1016,12 +1018,12 @@
       "subtitle": "Mandatory Age milestone",
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Industrial steel drives moving shafts, rails, and repeatable factories.",
-        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
+        "Craft the Industrial Relic from 4 Industrial Steel ingots and 1 Precision Mechanism.",
+        "Present the relic (kept, not consumed) at the chapter seal to unlock the Electrical Age and earn 2 class points."
       ],
       "description_it": [
-        "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
-        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Forgia la Reliquia Industriale con 4 lingotti d'Acciaio Industriale e 1 Meccanismo di Precisione.",
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare l'Età Elettrica e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -1029,6 +1031,12 @@
         "a08_start",
         "a08_field_kit",
         "a08_signature_material",
+        "a08_step_cogwheel",
+        "a08_step_water_wheel",
+        "a08_research",
+        "a08_step_press",
+        "a08_step_brass",
+        "a08_step_coke_brick",
         "a08_pickaxe",
         "a08_axe",
         "a08_shovel",
@@ -1038,20 +1046,14 @@
         "a08_chestplate",
         "a08_leggings",
         "a08_boots",
-        "a08_research",
-        "a08_step_cogwheel",
-        "a08_step_water_wheel",
-        "a08_step_press",
-        "a08_step_brass",
-        "a08_step_coke_brick",
         "a08_age_boss"
       ],
       "icon": "oalgocraft:relic_industrial",
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Industrial Age relic",
-          "title_it": "Consegna la reliquia dell'Età Industriale",
+          "title": "Present the Industrial Relic",
+          "title_it": "Mostra la Reliquia Industriale",
           "item": "oalgocraft:relic_industrial",
           "count": 1
         }

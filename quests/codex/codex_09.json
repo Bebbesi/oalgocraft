@@ -702,7 +702,6 @@
       "oritech:super_ai_chip",
       "oritech:flux_gate",
       "oritech:duratium_ingot",
-      "oritech:large_storage_block",
       "oritech:fluxite"
      ],
      "tasks": [
@@ -906,7 +905,6 @@
      "depth": 19,
      "ingredients": [
       "minecraft:book",
-      "oritech:enchantment_catalyst_block",
       "oritech:energite_ingot",
       "oritech:duratium_ingot"
      ],
@@ -1183,8 +1181,7 @@
      ],
      "depends_on": [
       "cx_w_oritech_basic_generator_block",
-      "cx_w_oritech_magnetic_coil",
-      "cx_g_oritech_biosteel_ingot"
+      "cx_w_oritech_magnetic_coil"
      ],
      "icon": "oritech:bio_generator"
     },
@@ -1540,7 +1537,6 @@
       "minecraft:redstone",
       "immersiveengineering:ingot_steel",
       "immersiveengineering:ingot_electrum",
-      "oritech:metal_girder_block",
       "oritech:copper_reinforced_plating"
      ],
      "tasks": [
@@ -2280,8 +2276,7 @@
      "ingredients": [
       "immersiveengineering:ingot_steel",
       "minecraft:redstone_torch",
-      "oritech:superconductor",
-      "oritech:industrial_glass_block"
+      "oritech:superconductor"
      ],
      "tasks": [
       {
@@ -2404,8 +2399,7 @@
      ],
      "depth": 24,
      "ingredients": [
-      "oritech:prometheum_ingot",
-      "oritech:destroyer_block"
+      "oritech:prometheum_ingot"
      ],
      "tasks": [
       {
@@ -2443,8 +2437,7 @@
      ],
      "depth": 24,
      "ingredients": [
-      "oritech:prometheum_ingot",
-      "oritech:destroyer_block"
+      "oritech:prometheum_ingot"
      ],
      "tasks": [
       {
@@ -2764,48 +2757,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_oritech_jetpack_exo_elytra",
-     "age": 9,
-     "ns": "oritech",
-     "item": "oritech:jetpack_exo_elytra",
-     "title": "Craft: Boosted Exo Elytra",
-     "title_it": "Crea: Eso Elytra Potenziata",
-     "description": [
-      "Make Boosted Exo Elytra (crafting).",
-      "From: Ion Thruster, Boosted Elytra, Portable Tank, Exo Chestplate"
-     ],
-     "description_it": [
-      "Crea Eso Elytra Potenziata (fabbricazione).",
-      "Ingredienti: Ion Thruster, Elytra Potenziata, Serbatoio Portatile, Eso Corazza"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "oritech:ion_thruster",
-      "oritech:jetpack_elytra",
-      "oritech:portable_tank",
-      "oritech:exo_chestplate"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "oritech:jetpack_exo_elytra",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_oritech_exo_chestplate",
-      "cx_w_oritech_small_tank_block"
-     ],
-     "icon": "oritech:jetpack_exo_elytra"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_oritech_portable_laser",
      "age": 9,
      "ns": "oritech",
@@ -2823,7 +2774,6 @@
      "depth": 25,
      "ingredients": [
       "oritech:adamant_ingot",
-      "oritech:laser_arm_block",
       "oritech:accelerator_motor",
       "oritech:advanced_battery"
      ],
@@ -2906,7 +2856,6 @@
      "depth": 25,
      "ingredients": [
       "minecraft:copper_ingot",
-      "oritech:metal_beam_block",
       "minecraft:slime_ball",
       "oritech:portable_tank"
      ],
@@ -4466,16 +4415,16 @@
      "title_it": "Crea: Filtro di redstone AND",
      "description": [
       "Make Redstone AND Filter (crafting).",
-      "From: Redstone Torch, Redstone NAND Filter"
+      "From: Redstone Torch, Redstone Filter Base"
      ],
      "description_it": [
-      "Crea Filtro di redstone AND (fabbricazione).",
-      "Ingredienti: Torcia di redstone, Filtro di redstone AND"
+      "Crea Filtro Redstone AND (fabbricazione).",
+      "Ingredienti: Torcia di Redstone, Base per Filtri Redstone"
      ],
      "depth": 19,
      "ingredients": [
       "minecraft:redstone_torch",
-      "enderio:redstone_nand_filter"
+      "enderio:redstone_filter_base"
      ],
      "tasks": [
       {
@@ -4506,16 +4455,16 @@
      "title_it": "Crea: Filtro di redstone OR",
      "description": [
       "Make Redstone OR Filter (crafting).",
-      "From: Redstone Torch, Redstone NOR Filter"
+      "From: Redstone Alloy Ingot, Redstone Filter Base"
      ],
      "description_it": [
-      "Crea Filtro di redstone OR (fabbricazione).",
-      "Ingredienti: Torcia di redstone, Filtro di redstone OR"
+      "Crea Filtro Redstone OR (fabbricazione).",
+      "Ingredienti: Lingotto di Lega Redstone, Base per Filtri Redstone"
      ],
      "depth": 19,
      "ingredients": [
-      "minecraft:redstone_torch",
-      "enderio:redstone_nor_filter"
+      "enderio:redstone_alloy_ingot",
+      "enderio:redstone_filter_base"
      ],
      "tasks": [
       {
@@ -4546,16 +4495,17 @@
      "title_it": "Crea: Filtro di redstone OR",
      "description": [
       "Make Redstone XOR Filter (crafting).",
-      "From: Redstone Torch, Redstone XNOR Filter"
+      "From: Redstone Torch, Redstone Alloy Ingot, Redstone Filter Base"
      ],
      "description_it": [
-      "Crea Filtro di redstone OR (fabbricazione).",
-      "Ingredienti: Torcia di redstone, Filtro sensore di redstone"
+      "Crea Filtro Redstone XOR (fabbricazione).",
+      "Ingredienti: Torcia di Redstone, Lingotto di Lega Redstone, Base per Filtri Redstone"
      ],
      "depth": 19,
      "ingredients": [
       "minecraft:redstone_torch",
-      "enderio:redstone_xnor_filter"
+      "enderio:redstone_alloy_ingot",
+      "enderio:redstone_filter_base"
      ],
      "tasks": [
       {
@@ -4585,17 +4535,17 @@
      "title": "Craft: Resetting Lever (1 minute)",
      "title_it": "Crea: Ripristino leva (1 minuto)",
      "description": [
-      "Make Resetting Lever (1 minute) (crafting).",
-      "From: Resetting Lever Inverted (1 minute), Redstone Torch"
+      "Make Resetting Lever (60s) (crafting).",
+      "From: Lever, Redstone"
      ],
      "description_it": [
-      "Crea Ripristino leva (1 minuto) (fabbricazione).",
-      "Ingredienti: Ripristino leva invertito (1 minuto), Torcia di redstone"
+      "Crea Leva a Ripristino (60s) (fabbricazione).",
+      "Ingredienti: Leva, Redstone"
      ],
      "depth": 19,
      "ingredients": [
-      "enderio:resetting_lever_sixty_inv",
-      "minecraft:redstone_torch"
+      "minecraft:lever",
+      "minecraft:redstone"
      ],
      "tasks": [
       {
@@ -4665,17 +4615,17 @@
      "title": "Craft: Resetting Lever (30 seconds)",
      "title_it": "Crea: Ripristino leva (30 secondi)",
      "description": [
-      "Make Resetting Lever (30 seconds) (crafting).",
-      "From: Resetting Lever Inverted (30 seconds), Redstone Torch"
+      "Make Resetting Lever (30s) (crafting).",
+      "From: Lever, Redstone"
      ],
      "description_it": [
-      "Crea Ripristino leva (30 secondi) (fabbricazione).",
-      "Ingredienti: Ripristino leva invertito (30 secondi), Torcia di redstone"
+      "Crea Leva a Ripristino (30s) (fabbricazione).",
+      "Ingredienti: Leva, Redstone"
      ],
      "depth": 19,
      "ingredients": [
-      "enderio:resetting_lever_thirty_inv",
-      "minecraft:redstone_torch"
+      "minecraft:lever",
+      "minecraft:redstone"
      ],
      "tasks": [
       {
@@ -5333,15 +5283,16 @@
      "title_it": "Crea: Dielectric Barra",
      "description": [
       "Make Dielectric Rod (crafting).",
-      "From: Dielectric Rod (Horizontal)"
+      "From: Dielectric Paste, Iron Bars"
      ],
      "description_it": [
-      "Crea Dielectric Rod (fabbricazione).",
-      "Ingredienti: Dielectric Rod (Horizontal)"
+      "Crea Barra Dielettrica (fabbricazione).",
+      "Ingredienti: Pasta Dielettrica, Sbarre di Ferro"
      ],
      "depth": 1,
      "ingredients": [
-      "powah:dielectric_rod_horizontal"
+      "powah:dielectric_paste",
+      "minecraft:iron_bars"
      ],
      "tasks": [
       {
@@ -6106,293 +6057,6 @@
       "cx_w_powah_dielectric_paste"
      ],
      "icon": "powah:battery_hardened"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powah_ender_cell_basic",
-     "age": 9,
-     "ns": "powah",
-     "item": "powah:ender_cell_basic",
-     "title": "Craft: Ender Cell (Basic)",
-     "title_it": "Crea: Ender Cell (Basic)",
-     "description": [
-      "Make Ender Cell (Basic) (crafting).",
-      "From: Obsidian, Iron Ingot, Ender Core"
-     ],
-     "description_it": [
-      "Crea Ender Cell (Basic) (fabbricazione).",
-      "Ingredienti: Ossidiana, Lingotto di ferro, Ender Core"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:obsidian",
-      "minecraft:iron_ingot",
-      "powah:ender_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powah:ender_cell_basic",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "powah:ender_cell_basic"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powah_ender_cell_blazing",
-     "age": 9,
-     "ns": "powah",
-     "item": "powah:ender_cell_blazing",
-     "title": "Craft: Ender Cell (Blazing)",
-     "title_it": "Crea: Ender Cell (Blazing)",
-     "description": [
-      "Make Ender Cell (Blazing) (crafting).",
-      "From: Obsidian, Blazing Crystal, Ender Core"
-     ],
-     "description_it": [
-      "Crea Ender Cell (Blazing) (fabbricazione).",
-      "Ingredienti: Ossidiana, Blazing Crystal, Ender Core"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:obsidian",
-      "powah:crystal_blazing",
-      "powah:ender_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powah:ender_cell_blazing",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_powah_crystal_blazing",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "powah:ender_cell_blazing"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powah_ender_cell_hardened",
-     "age": 9,
-     "ns": "powah",
-     "item": "powah:ender_cell_hardened",
-     "title": "Craft: Ender Cell (Hardened)",
-     "title_it": "Crea: Ender Cell (Hardened)",
-     "description": [
-      "Make Ender Cell (Hardened) (crafting).",
-      "From: Obsidian, Energized Steel, Ender Core"
-     ],
-     "description_it": [
-      "Crea Ender Cell (Hardened) (fabbricazione).",
-      "Ingredienti: Ossidiana, Energized Steel, Ender Core"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:obsidian",
-      "powah:steel_energized",
-      "powah:ender_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powah:ender_cell_hardened",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_powah_steel_energized",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "powah:ender_cell_hardened"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powah_ender_cell_niotic",
-     "age": 9,
-     "ns": "powah",
-     "item": "powah:ender_cell_niotic",
-     "title": "Craft: Ender Cell (Niotic)",
-     "title_it": "Crea: Ender Cell (Niotic)",
-     "description": [
-      "Make Ender Cell (Niotic) (crafting).",
-      "From: Obsidian, Niotic Crystal, Ender Core"
-     ],
-     "description_it": [
-      "Crea Ender Cell (Niotic) (fabbricazione).",
-      "Ingredienti: Ossidiana, Niotic Crystal, Ender Core"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:obsidian",
-      "powah:crystal_niotic",
-      "powah:ender_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powah:ender_cell_niotic",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_powah_crystal_niotic",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "powah:ender_cell_niotic"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powah_ender_cell_nitro",
-     "age": 9,
-     "ns": "powah",
-     "item": "powah:ender_cell_nitro",
-     "title": "Craft: Ender Cell (Nitro)",
-     "title_it": "Crea: Ender Cell (Nitro)",
-     "description": [
-      "Make Ender Cell (Nitro) (crafting).",
-      "From: Obsidian, Nitro Crystal, Ender Core"
-     ],
-     "description_it": [
-      "Crea Ender Cell (Nitro) (fabbricazione).",
-      "Ingredienti: Ossidiana, Nitro Crystal, Ender Core"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:obsidian",
-      "powah:crystal_nitro",
-      "powah:ender_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powah:ender_cell_nitro",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_powah_crystal_nitro",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "powah:ender_cell_nitro"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powah_ender_cell_spirited",
-     "age": 9,
-     "ns": "powah",
-     "item": "powah:ender_cell_spirited",
-     "title": "Craft: Ender Cell (Spirited)",
-     "title_it": "Crea: Ender Cell (Spirited)",
-     "description": [
-      "Make Ender Cell (Spirited) (crafting).",
-      "From: Obsidian, Spirited Crystal, Ender Core"
-     ],
-     "description_it": [
-      "Crea Ender Cell (Spirited) (fabbricazione).",
-      "Ingredienti: Ossidiana, Spirited Crystal, Ender Core"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:obsidian",
-      "powah:crystal_spirited",
-      "powah:ender_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powah:ender_cell_spirited",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_powah_crystal_spirited",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "powah:ender_cell_spirited"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powah_ender_cell_starter",
-     "age": 9,
-     "ns": "powah",
-     "item": "powah:ender_cell_starter",
-     "title": "Craft: Ender Cell (Starter)",
-     "title_it": "Crea: Ender Cell (Starter)",
-     "description": [
-      "Make Ender Cell (Starter) (crafting).",
-      "From: Obsidian, Iron Nugget, Ender Core"
-     ],
-     "description_it": [
-      "Crea Ender Cell (Starter) (fabbricazione).",
-      "Ingredienti: Ossidiana, Pepita di ferro, Ender Core"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:obsidian",
-      "minecraft:iron_nugget",
-      "powah:ender_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powah:ender_cell_starter",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_iron_nugget",
-      "cx_w_minecraft_obsidian"
-     ],
-     "icon": "powah:ender_cell_starter"
     },
     {
      "kind": "workshop",
