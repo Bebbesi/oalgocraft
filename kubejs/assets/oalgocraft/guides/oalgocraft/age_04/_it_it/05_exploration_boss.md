@@ -21,12 +21,12 @@ Con l'armatura di Bronzo completa, caccia gli Enderman di notte per conquistare 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:ender_pearl" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi 3x **Enderman**<br />
+    **Obiettivo:** sconfiggi 10x **Enderman**<br />
     **Ricompense:** 4x <ItemLink id="minecraft:ender_pearl" /> + 12x <ItemLink id="minecraft:gold_ingot" /> + 3 livelli XP
   </Column>
 </Row>
 
-Sbloccata appena forgi **Spada di Bronzo** e **Stivali di Bronzo**, caccia **3 Enderman** in pianure o deserti aperti di notte indossando l'armatura di Bronzo completa.
+Sbloccata appena forgi **Spada di Bronzo** e **Stivali di Bronzo**, caccia **10 Enderman** in pianure o deserti aperti di notte indossando l'armatura di Bronzo completa.
 
 ### Tattiche Pratiche contro gli Enderman
 

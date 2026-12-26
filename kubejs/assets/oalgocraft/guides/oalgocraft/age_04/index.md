@@ -25,7 +25,7 @@ Welcome to the **Bronze Age** — the culmination of early metallurgy. By alloyi
 
 1. Confirm **Enter the Bronze Age** and start both **Bottled honey remedies** and **Smelt tin ingots**.
 2. Complete **Alloy bronze ingots** to unlock **Compact bronze blocks** and your full **Bronze** tool and armor set (**Bronze Pickaxe** through **Bronze Boots**).
-3. Complete **Claim the Ender Pearls** by hunting **3 Endermen** at night to win **4 Ender Pearls**.
+3. Complete **Claim the Ender Pearls** by hunting **10 Endermen** at night to win **4 Ender Pearls**.
 4. Open optional **Enter The Bumblezone** and complete the apiary chain: **Collect honeycombs**, **Build a beehive**, **Build an advanced hive**, and **Pour beeswax candles**.
 5. Present <ItemLink id="oalgocraft:relic_bronze" /> in **Complete the Bronze Age** to unlock the **Iron Age (Age 5)** and earn **2 class points**.
 

@@ -976,7 +976,7 @@
           "id": "02CB0A27BBEB7A32",
           "type": "kill",
           "entity": "minecraft:zombie",
-          "value": 5
+          "value": 100
         }
       ],
       "rewards": [

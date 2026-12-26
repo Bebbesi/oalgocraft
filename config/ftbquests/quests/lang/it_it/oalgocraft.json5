@@ -175,11 +175,11 @@
   "quest.3DEDF5AF63E2C163.title": "Respingi l'Orda Notturna",
   "quest.3DEDF5AF63E2C163.subtitle": "Prova di Combattimento · Età Primitiva",
   "quest.3DEDF5AF63E2C163.quest_desc": [
-    "Indossa l'armatura e impugna la Spada Primitiva, poi sconfiggi cinque zombi dopo il tramonto.",
+    "Indossa l'armatura e impugna la Spada Primitiva, poi sconfiggi 100 zombi dopo il tramonto.",
     "Gli zombi vagano in superficie di notte e si annidano nelle grotte buie vicino alla superficie.",
     "Tieni torce alle tue spalle e arretra tra un colpo e l'altro per non farti circondare."
   ],
-  "task.02CB0A27BBEB7A32.title": "Sconfiggi 5 zombi",
+  "task.02CB0A27BBEB7A32.title": "Sconfiggi 100 zombi",
   "quest.0A6B4B78A4849343.title": "Completa l'Età Primitiva",
   "quest.0A6B4B78A4849343.subtitle": "Tappa obbligatoria dell'Età",
   "quest.0A6B4B78A4849343.quest_desc": [
@@ -360,11 +360,11 @@
   "quest.529BAC81C570B164.title": "Spezza la Raffica d'Ossa",
   "quest.529BAC81C570B164.subtitle": "Prova di Combattimento · Età della Pietra",
   "quest.529BAC81C570B164.quest_desc": [
-    "Sconfiggi cinque scheletri in pianure notturne o grotte buie con Spada e armatura di Pietra.",
+    "Sconfiggi 100 scheletri in pianure notturne o grotte buie con Spada e armatura di Pietra.",
     "Muoviti di lato e sfrutta gli angoli di roccia per accorciare le distanze tra una freccia e l'altra.",
     "Le ossa raccolte ti forniranno farina d'ossa e frecce per le spedizioni future."
   ],
-  "task.5EA5B3430AAE7822.title": "Sconfiggi 5 scheletri",
+  "task.5EA5B3430AAE7822.title": "Sconfiggi 100 scheletri",
   "quest.7538E49A0E823B7B.title": "Completa l'Età della Pietra",
   "quest.7538E49A0E823B7B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.7538E49A0E823B7B.quest_desc": [
@@ -539,11 +539,11 @@
   "quest.34A30A7CEE80CBFA.title": "Scaccia gli Annegati Costieri",
   "quest.34A30A7CEE80CBFA.subtitle": "Prova di Combattimento · Età del Rame",
   "quest.34A30A7CEE80CBFA.quest_desc": [
-    "Pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere 5 Annegati.",
+    "Pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere 30 Annegati.",
     "Combatti da terra o in acque basse per schivare i tridenti lanciati ed evitare di annegare.",
     "Porta armatura e spada di Rame complete insieme a cibo per riprenderti tra uno scontro e l'altro."
   ],
-  "task.1D11C896D5EDED3B.title": "Sconfiggi 5 Annegati",
+  "task.1D11C896D5EDED3B.title": "Sconfiggi 30 Annegati",
   "quest.592957F72F957DA5.title": "Completa l'Età del Rame",
   "quest.592957F72F957DA5.subtitle": "Tappa obbligatoria dell'Età",
   "quest.592957F72F957DA5.quest_desc": [
@@ -661,11 +661,11 @@
   "quest.09615A259B43290F.title": "Conquista le Perle di Ender",
   "quest.09615A259B43290F.subtitle": "Prova di Combattimento · Età del Bronzo",
   "quest.09615A259B43290F.quest_desc": [
-    "Caccia 3 Enderman in pianure o deserti aperti di notte indossando l'armatura di Bronzo completa.",
+    "Caccia 10 Enderman in pianure o deserti aperti di notte indossando l'armatura di Bronzo completa.",
     "Rifugiati sotto un tetto alto 2 blocchi così non possono raggiungerti mentre colpisci le gambe.",
     "Le loro Perle di Ender aprono il varco verso il Bumblezone per raccogliere favi e allevare api."
   ],
-  "task.309D745FA339EC80.title": "Sconfiggi 3 Enderman",
+  "task.309D745FA339EC80.title": "Sconfiggi 10 Enderman",
   "quest.2527DBB00D15D558.title": "Esplora il Bumblezone",
   "quest.2527DBB00D15D558.subtitle": "Dimensione · Età del Bronzo",
   "quest.2527DBB00D15D558.quest_desc": [

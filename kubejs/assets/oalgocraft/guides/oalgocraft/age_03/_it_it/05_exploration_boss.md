@@ -39,12 +39,12 @@ Apri poi le 2 casse <ItemLink id="aquaculture:box" /> ricevute in ricompensa per
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:nautilus_shell" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi 5x **Annegati**<br />
+    **Obiettivo:** sconfiggi 30x **Annegati**<br />
     **Ricompense:** 2x <ItemLink id="minecraft:nautilus_shell" /> + 3 livelli XP
   </Column>
 </Row>
 
-Dopo aver forgiato **Spada di Rame** e **Stivali di Rame**, pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere **5 Annegati**.
+Dopo aver forgiato **Spada di Rame** e **Stivali di Rame**, pattuglia fiumi, spiagge e coste basse al crepuscolo o di notte per sconfiggere **30 Annegati**.
 
 ### Tattiche Pratiche sulla Costa
 

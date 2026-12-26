@@ -26,7 +26,7 @@ Welcome to the **Stone Age**. Natural overworld fruits, crops, and biome woods h
 1. Confirm **Enter the Stone Age**, then **Quarry cobblestone** and **Light a furnace**.
 2. Smelt cobblestone into hardened stone (**Smelt hardened stone**) and craft your **Stone** tools and armor (**Stone Pickaxe** through **Stone Boots**).
 3. Complete **Fire smooth stone** alongside the remaining steps: **Lay stone foundations**, **Store your supplies**, **Start a compost heap**, and **Prepare a cutting board**.
-4. Complete **Break the Bone Volley** by defeating 5 skeletons across night plains or dark caves.
+4. Complete **Break the Bone Volley** by defeating 100 skeletons across night plains or dark caves.
 5. Present <ItemLink id="oalgocraft:relic_stone" /> in **Complete the Stone Age** to unlock the **Copper Age (Age 3)** and earn **2 class points**.
 
 ## Key Unlocked Mods

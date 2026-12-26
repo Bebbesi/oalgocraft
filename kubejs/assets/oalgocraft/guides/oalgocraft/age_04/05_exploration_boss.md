@@ -21,12 +21,12 @@ With full Bronze armor forged, hunt Endermen under the night sky to claim the **
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:ender_pearl" scale="1.5" />
   <Column>
-    **Target:** Defeat 3x **Endermen**<br />
+    **Target:** Defeat 10x **Endermen**<br />
     **Rewards:** 4x <ItemLink id="minecraft:ender_pearl" /> + 12x <ItemLink id="minecraft:gold_ingot" /> + 3 XP levels
   </Column>
 </Row>
 
-Unlocked once you craft both **Bronze Sword** and **Bronze Boots**, hunt **3 Endermen** across open plains or deserts at night while wearing full Bronze armor.
+Unlocked once you craft both **Bronze Sword** and **Bronze Boots**, hunt **10 Endermen** across open plains or deserts at night while wearing full Bronze armor.
 
 ### Practical Enderman Tactics
 

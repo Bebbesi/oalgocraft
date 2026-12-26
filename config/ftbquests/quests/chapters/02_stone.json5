@@ -970,7 +970,7 @@
           "id": "5EA5B3430AAE7822",
           "type": "kill",
           "entity": "minecraft:skeleton",
-          "value": 5
+          "value": 100
         }
       ],
       "rewards": [

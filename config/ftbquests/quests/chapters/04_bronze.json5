@@ -601,7 +601,7 @@
           "id": "309D745FA339EC80",
           "type": "kill",
           "entity": "minecraft:enderman",
-          "value": 3
+          "value": 10
         }
       ],
       "rewards": [

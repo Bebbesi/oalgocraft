@@ -40,12 +40,12 @@ Viaggiare sull'acqua è il modo più sicuro per esplorare nell'Età 1. Lungo fiu
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:rotten_flesh" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi **5 zombi**<br />
+    **Obiettivo:** sconfiggi **100 zombi**<br />
     **Ricompense:** 8x <ItemLink id="minecraft:emerald" /> + 2 livelli XP
   </Column>
 </Row>
 
-Completate **Spada Primitiva**, **Stivali Primitivi** e **Prepara torce da campo**, esci dopo il tramonto (oppure entra nelle grotte buie vicine alla superficie) per sconfiggere **5 zombi**.
+Completate **Spada Primitiva**, **Stivali Primitivi** e **Prepara torce da campo**, esci dopo il tramonto (oppure entra nelle grotte buie vicine alla superficie) per sconfiggere **100 zombi**.
 
 ### Strategia Consigliata
 

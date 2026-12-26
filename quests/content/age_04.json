@@ -602,12 +602,12 @@
       "subtitle": "Combat Trial · Bronze Age",
       "subtitle_it": "Prova di Combattimento · Età del Bronzo",
       "description": [
-        "Hunt 3 Endermen across open plains or deserts at night while wearing full Bronze armor.",
+        "Hunt 10 Endermen across open plains or deserts at night while wearing full Bronze armor.",
         "Stand beneath a 2-block-high roof so tall Endermen cannot reach you as you strike their legs.",
         "Their Ender Pearls open the gateway to The Bumblezone for honeycomb and bee farming."
       ],
       "description_it": [
-        "Caccia 3 Enderman in pianure o deserti aperti di notte indossando l'armatura di Bronzo completa.",
+        "Caccia 10 Enderman in pianure o deserti aperti di notte indossando l'armatura di Bronzo completa.",
         "Rifugiati sotto un tetto alto 2 blocchi così non possono raggiungerti mentre colpisci le gambe.",
         "Le loro Perle di Ender aprono il varco verso il Bumblezone per raccogliere favi e allevare api."
       ],
@@ -621,10 +621,10 @@
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat 3 Endermen",
-          "title_it": "Sconfiggi 3 Enderman",
+          "title": "Defeat 10 Endermen",
+          "title_it": "Sconfiggi 10 Enderman",
           "entity": "minecraft:enderman",
-          "count": 3
+          "count": 10
         }
       ],
       "rewards": [

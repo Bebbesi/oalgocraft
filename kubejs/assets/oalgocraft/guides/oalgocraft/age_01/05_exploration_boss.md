@@ -40,12 +40,12 @@ Water travel is the safest way to explore in Age 1. Rivers expose clay banks, gr
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:rotten_flesh" scale="1.5" />
   <Column>
-    **Target:** Defeat **5 zombies**<br />
+    **Target:** Defeat **100 zombies**<br />
     **Rewards:** 8x <ItemLink id="minecraft:emerald" /> + 2 XP levels
   </Column>
 </Row>
 
-Once **Primitive Sword**, **Primitive Boots**, and **Craft camp torches** are complete, step out after dusk (or peer inside unlit shallow caves) to defeat **5 zombies**.
+Once **Primitive Sword**, **Primitive Boots**, and **Craft camp torches** are complete, step out after dusk (or peer inside unlit shallow caves) to defeat **100 zombies**.
 
 ### Practical Combat Strategy
 

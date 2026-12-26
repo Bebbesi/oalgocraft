@@ -37,7 +37,7 @@ Advancing to Age 2 opens masonry, prep kitchens, and quality-of-life storage (re
 - **Cobblestone, furnaces & hardened stone:** Smelt cobblestone into stone and smooth stone; Stone gear upgrades your pickaxe to harvest tier **1**, preparing you for copper and tin veins in Age 3.
 - **Kitchen prep & stations:** **Farmer's Delight** stations (cutting board, flint knife, beef patties), **Cooking for Blockheads**, and **Farming for Blockheads**.
 - **Building & organization:** **Quark**, **Supplementaries**, **Ceramics** (clay buckets before iron!), **Rechiseled**, **FramedBlocks**, **Just Hammers**, and **Sophisticated Backpacks**.
-- **Next combat trial:** **Break the Bone Volley** — defeat 5 skeletons across night plains or caves.
+- **Next combat trial:** **Break the Bone Volley** — defeat 100 skeletons across night plains or caves.
 
 When you claim **Complete the Primitive Age**, the **Enter the Stone Age** quest will hand you the **Stone Age** codex automatically.
 

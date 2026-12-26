@@ -37,7 +37,7 @@ L'avanzamento apre muratura, postazioni da cucina e nuovi contenitori (frutti, c
 - **Pietrisco, fornaci e pietra fusa:** fondi il pietrisco in pietra e pietra liscia; gli utensili di Pietra salgono al grado di scavo **1**, preparando l'arrivo di rame e stagno nell'Età 3.
 - **Postazioni da cucina:** attrezzature di **Farmer's Delight** (tagliere, coltello di selce, hamburger di manzo), **Cooking for Blockheads** e **Farming for Blockheads**.
 - **Costruzione e stoccaggio:** **Quark**, **Supplementaries**, **Ceramics** (secchi d'argilla prima del ferro!), **Rechiseled**, **FramedBlocks**, **Just Hammers** e **Sophisticated Backpacks**.
-- **Prossima prova di combattimento:** **Spezza la Raffica d'Ossa** — sconfiggi 5 scheletri in pianure notturne o grotte.
+- **Prossima prova di combattimento:** **Spezza la Raffica d'Ossa** — sconfiggi 100 scheletri in pianure notturne o grotte.
 
 Quando riscatti **Completa l'Età Primitiva**, la missione **Entra nell'Età della Pietra** ti consegnerà automaticamente la guida dell'**Età della Pietra**.
 

@@ -25,7 +25,7 @@ Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legan
 
 1. Conferma **Entra nell'Età del Bronzo** e avvia subito **Raccogli ampolle di miele** e **Fondi lingotti di stagno**.
 2. Completa **Forgia lingotti di bronzo** per sbloccare **Compatta blocchi di bronzo** e tutto il set **di Bronzo** (da **Piccone di Bronzo** a **Stivali di Bronzo**).
-3. Completa **Conquista le Perle di Ender** cacciando **3 Enderman** di notte per ottenere **4 Perle di Ender**.
+3. Completa **Conquista le Perle di Ender** cacciando **10 Enderman** di notte per ottenere **4 Perle di Ender**.
 4. Apri la facoltativa **Esplora il Bumblezone** e chiudi la catena dell'apiario: **Raccogli favi di miele**, **Costruisci un alveare**, **Costruisci un alveare avanzato** e **Crea candele di cera d'api**.
 5. Mostra <ItemLink id="oalgocraft:relic_bronze" /> in **Completa l'Età del Bronzo** per sbloccare l'**Età del Ferro (Età 5)** e ottenere **2 punti classe**.
 

@@ -984,12 +984,12 @@
       "subtitle": "Combat Trial · Primitive Age",
       "subtitle_it": "Prova di Combattimento · Età Primitiva",
       "description": [
-        "Equip your full Primitive armor and sword, then defeat five zombies after dusk.",
+        "Equip your full Primitive armor and sword, then defeat 100 zombies after dusk.",
         "Zombies roam the surface at night and lurk inside unlit shallow caves.",
         "Keep torches placed behind you and step back between swings to avoid getting boxed in."
       ],
       "description_it": [
-        "Indossa l'armatura e impugna la Spada Primitiva, poi sconfiggi cinque zombi dopo il tramonto.",
+        "Indossa l'armatura e impugna la Spada Primitiva, poi sconfiggi 100 zombi dopo il tramonto.",
         "Gli zombi vagano in superficie di notte e si annidano nelle grotte buie vicino alla superficie.",
         "Tieni torce alle tue spalle e arretra tra un colpo e l'altro per non farti circondare."
       ],
@@ -1004,10 +1004,10 @@
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat 5 zombies",
-          "title_it": "Sconfiggi 5 zombi",
+          "title": "Defeat 100 zombies",
+          "title_it": "Sconfiggi 100 zombi",
           "entity": "minecraft:zombie",
-          "count": 5
+          "count": 100
         }
       ],
       "rewards": [

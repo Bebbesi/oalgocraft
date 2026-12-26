@@ -930,7 +930,7 @@
           "id": "1D11C896D5EDED3B",
           "type": "kill",
           "entity": "minecraft:drowned",
-          "value": 5
+          "value": 30
         }
       ],
       "rewards": [
