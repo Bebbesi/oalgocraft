@@ -39,7 +39,7 @@ const SHAPES = {
   shovel: ['M','H','H'],
   hoe: ['MM ',' H ',' H '],
   sword: ['M','M','H'],
-  spear: ['M','H','H'],
+  spear: ['  M',' H ','H  '],
   dagger: ['M','H'],
   greatsword: ['MMM','MMM',' H '],
   halberd: ['MM ','HM ',' H '],
@@ -83,8 +83,8 @@ const RELIC_RECIPES = [
 const ATTUNEMENT_RECIPES = [
   {age:7,pattern:[' A ','APA',' A '],ingredients:{A:'oalgocraft:arcane_steel_ingot',P:'minecraft:amethyst_shard'}},
   {age:9,pattern:[' V ','VRV',' V '],ingredients:{V:'oalgocraft:voltaic_alloy_ingot',R:'minecraft:redstone'}},
-  {age:13,pattern:[' G ','GNG',' G '],ingredients:{G:'oalgocraft:celestial_gold_ingot',N:'minecraft:nether_star'}},
-  {age:14,pattern:[' D ','DPE',' D '],ingredients:{D:'oalgocraft:dimensional_alloy_ingot',P:'minecraft:ender_pearl',E:'minecraft:ender_eye'}},
+  {age:13,pattern:['CGC','GNG','CGC'],ingredients:{C:'minecraft:glowstone_dust',G:'oalgocraft:celestial_gold_ingot',N:'minecraft:nether_star'}},
+  {age:14,pattern:['ODO','DPE','ODO'],ingredients:{D:'oalgocraft:dimensional_alloy_ingot',E:'minecraft:ender_eye',O:'minecraft:crying_obsidian',P:'minecraft:ender_pearl'}},
   {age:15,pattern:[' A ','ASA',' A '],ingredients:{A:'oalgocraft:abyssal_ingot',S:'minecraft:soul_sand'}},
   {age:16,pattern:[' S ','SDS',' S '],ingredients:{S:'oalgocraft:singularity_core',D:'minecraft:dragon_breath'}}
 ];

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_VERSION = 4671  # Minecraft 26.4
+DATA_VERSION = 5136  # Minecraft 26.4
 
 U = "key.keyboard.unknown"
 OVERRIDES = {
@@ -48,8 +48,9 @@ OVERRIDES = {
     "key_key.mekanism.feet_mode": U,
     # J: Nourished diet screen keeps J; Alt+J is journeymap.map_toggle_alt
     "key_key.nourished.editDietScreen": U,
-    # K: Iris shader toggle keeps K; Puffish Skills uses K by default.
-    # Sky Aesthetics editor is a pack-author tool accessible via `/skyaesthetics editor`, so leave unbound.
+    # K: Puffish Skills keeps K; Iris shader toggle moves to F8 (free in vanilla MC 26.4 and pack mods;
+    # works on ANSI/ISO/TKL layouts). Sky Aesthetics editor uses `/skyaesthetics editor`, so leave unbound.
+    "key_iris.keybind.toggleShaders": "key.keyboard.f8",
     "key_quark.keybind.lock_rotation": "key.keyboard.k:ALT",
     "key_key.sky_aesthetics.open_editor": U,
     # N: Mekanism item mode keeps N; Ctrl+N is journeymap.create_waypoint

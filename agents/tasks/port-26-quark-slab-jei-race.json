@@ -1,0 +1,11 @@
+{
+  "id": "port-26-quark-slab-jei-race",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Make Quark slab_to_block recipe map thread-safe and guard JEI focus-link pairs",
+  "description": "JEI-AsyncStart intermittently failed on quark:tweaks/crafting/slab_to_block with 'Found a broken recipe, failed to setRecipe with RecipeLayoutBuilder'. SlabsToBlocksModule.recipes used a non-thread-safe HashMap cleared on the reload worker thread (RecipeCrawlHandler$1.prepare -> onReset), populated on the server tick thread (RecipeCrawlHandler.onTick -> onVisitShaped), and iterated without synchronization on JEI-AsyncStart (SlabToBlockExtension.setRecipe). SlabToBlockExtension.setRecipe also added input/output ItemStacks without filtering null, Items.AIR, or empty stacks, which can mismatch slot sizes in IngredientSupplierBuilder/RecipeLayoutBuilder.createFocusLink after DisplayIngredientAcceptor drops invalid stacks. Added port/tools/patch_w3_quark_slab_jei_26_4.py and registered it in port/jar-patches.json.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Switches SlabsToBlocksModule.recipes to ConcurrentHashMap with null/AIR guards in onVisitShaped, adds null-safe containsKey and single-get assemble in SlabToBlockRecipe, and extracts paired non-empty filtering into SlabToBlockExtension.oalgo$collectSlabPairs."
+}
