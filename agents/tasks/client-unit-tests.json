@@ -7,5 +7,5 @@
   "description": "The client mod has no tests: CI only compiles it. Test the logic that does not need a running game (OalgoCraftClient config, VoskNatives path selection); mixins stay covered by the full-pack client test. Done: `gradle build` runs them.",
   "depends_on": [],
   "touches": [],
-  "notes": ""
+  "notes": "On MC 26.4, port/mods-src/oalgocraft-client/src/test/ already contains 15 unit test files, though none yet cover OalgoCraftClient config or VoskNatives path selection. Legacy modsrc/oalgocraft-client/ still has no tests."
 }

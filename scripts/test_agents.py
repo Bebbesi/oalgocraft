@@ -43,6 +43,26 @@ class Pure(unittest.TestCase):
         tasks["two"]["status"] = "done"
         self.assertEqual(agents.next_task(tasks, "a")["id"], "one")
 
+    def test_checks_summary_handles_empty_and_failures(self):
+        self.assertEqual(agents.checks_summary({"statusCheckRollup": None}), "no checks")
+        self.assertEqual(agents.checks_summary({"statusCheckRollup": []}), "no checks")
+        self.assertEqual(
+            agents.checks_summary({"statusCheckRollup": [{"conclusion": "SUCCESS"}, {"conclusion": "SKIPPED"}]}),
+            "checks passed",
+        )
+        self.assertEqual(
+            agents.checks_summary({"statusCheckRollup": [{"conclusion": "SUCCESS"}, {"status": "IN_PROGRESS"}]}),
+            "checks running",
+        )
+        self.assertEqual(
+            agents.checks_summary({"statusCheckRollup": [{"conclusion": "STARTUP_FAILURE"}]}),
+            "checks FAILED",
+        )
+        self.assertEqual(
+            agents.checks_summary({"statusCheckRollup": [{"conclusion": "ACTION_REQUIRED"}]}),
+            "checks FAILED",
+        )
+
 
 class Provision(unittest.TestCase):
     def test_local_data_is_copied_not_linked(self):
@@ -134,6 +154,14 @@ class Repo(unittest.TestCase):
         dropped = self.tool(repo, "release", "a", "--abandon")
         self.assertEqual(dropped.returncode, 0, dropped.stderr)
         self.assertEqual(self.tool(repo, "claim", "a").returncode, 0)
+
+    def test_duplicate_task_id_fails(self):
+        repo = self.clone("dup")
+        self.write(repo, "agents/tasks/dup-copy.json", json.dumps(task("fix-a", "a")))
+        self.commit(repo, "duplicate task id")
+        bad = self.tool(repo, "validate")
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("duplicate task id 'fix-a'", bad.stderr)
 
 
 if __name__ == "__main__":

@@ -4,8 +4,8 @@
   "priority": 2,
   "status": "todo",
   "title": "Unit tests for the launcher services",
-  "description": "CI only builds the launcher. Add an xUnit project for the logic in launcher/Services (AccountStore, LauncherSettings, SkinService; MinecraftLaunchService once its pending local changes are committed) and run `dotnet test` in the launchers CI job. Done: tests run in CI and fail when the logic breaks.",
+  "description": "launcher/OalgoCraft.Launcher.Tests already exists and runs `dotnet test` in the launchers CI job (covering LauncherSettings, MinecraftLaunchService.GcFlags, PackSyncService, DistantHorizonsConfigMigration, FourCoreFreshInstallProfile, ShaderConflictGuard, and UserSettingsGuard). Add unit tests for the remaining services in launcher/Services (AccountStore, SkinService, and the rest of MinecraftLaunchService). Done: tests run in CI and fail when the logic breaks.",
   "depends_on": [],
   "touches": [],
-  "notes": ""
+  "notes": "Updated during repo rules audit: xUnit project and CI step already exist; AccountStore, SkinService, and non-GcFlags MinecraftLaunchService behavior remain untested."
 }
