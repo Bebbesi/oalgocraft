@@ -1,0 +1,76 @@
+diff --git a/gradle.properties b/gradle.properties
+index 0505775..eeca96e 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -19,14 +19,14 @@ modId=scena
+ title=Scena
+ 
+ ### Minecraft
+-minecraft.version=26.4.1
++minecraft.version=26.4
+ minecraft.additionalVersions=
+ 
+ ### Common
+-common.neoform.version=26.4.1-1
++common.neoform.version=26.4-1
+ 
+ ### Neoforge
+-neoforge.version=[26.4.1.0-beta, 26.5)
++neoforge.version=26.4.0.32-beta
+ neoforge.data.runs=clientData
+ 
+ ### Fabric
+@@ -35,8 +35,8 @@ fabric.api.version=0.170.0
+ fabric.api.minecraft.version=26.4.1
+ 
+ ### Versioning
+-local.version=26.4.1-local
++local.version=26.4.0.1
+ 
+ ### Dependency versioning
+ jetbrains.annotations.version=+
+-communi.suggestu.saecularia.caudices.version=[26.4.1.2,26.5)
+\ No newline at end of file
++communi.suggestu.saecularia.caudices.version=26.4.0.1
+\ No newline at end of file
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index e91060f..b5ce382 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -14,19 +14,19 @@ $project.description
+ [[dependencies.$project.mod.id]]
+     modId="neoforge" #mandatory
+     required=true #mandatory
+-    versionRange="$dependencies.net.neoforged.neoforge.maven"
++    versionRange="[26.4,)"
+     ordering="AFTER"
+     side="BOTH"
+ [[dependencies.$project.mod.id]]
+     modId="minecraft" #mandatory
+     required=true #mandatory
+-    versionRange="${minecraft.range.neoforge.get()}"
++    versionRange="[26.4,26.5)"
+     ordering="AFTER"
+     side="BOTH"
+ [[dependencies.$project.mod.id]]
+     modId="saeculariacaudices"
+     required=true
+-    versionRange="$dependencies.com.communi_suggestu.saecularia_caudices.neoforge.maven"
++    versionRange="[26.4,26.5)"
+     ordering="AFTER"
+     side="BOTH"
+ [[mixins]]
+diff --git a/settings.gradle b/settings.gradle
+index 254ca71..5ecc6ef 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -22,7 +22,8 @@ rootProject.name = "scena"
+ 
+ platforms {
+     core(':core')
+-    modernFabric(':fabric')
++    // Fabric is not part of the NeoForge 26.4 port build.
++    // modernFabric(':fabric')
+     neoforge(':neoforge')
+ 
+     defaults {
