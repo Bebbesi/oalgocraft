@@ -4811,6 +4811,12 @@
       "jars": ["Malum-Suite-26.4.jar", "Occultism-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Malum-Suite-26.4.jar", "{mods}/Occultism-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Malum-Suite-26.4.jar", "{mods}/Occultism-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_mobs_bosses_26_4.py",
+      "jars": ["AlexsCaves-Suite-26.4.jar", "AlexsMobs-Suite-26.4.jar", "Cataclysm-Suite-26.4.jar", "mowziesmobs-26.4-1.8.2.jar", "naturalist-neoforge-26.4-2.0.7.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
     }
   ],
   "old": [

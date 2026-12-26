@@ -1,0 +1,11 @@
+{
+  "id": "port-26-w6-mobs-bosses",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Fix NonNullList.clear() crashes, Holder == checks, and Naturalist Sodium fast-path",
+  "description": "Wave-6 static audit across AlexsCaves-Suite, AlexsMobs-Suite, BOMD-Suite, Cataclysm-Suite, mowziesmobs, naturalist, friendsandfoes, and macabre (kept 100% intact). Fixed 8 fixed-size NonNullList.withSize(...).clear() UnsupportedOperationException crash sites (AlexsCaves AbyssalAltarBlockEntity & NuclearFurnaceBlockEntity, AlexsMobs TileEntityCapsid, Cataclysm AltarOfAbyss_Block_Entity & AltarOfFire_Block_Entity) via Collections.fill(list, ItemStack.EMPTY), 26 MobEffectInstance.getEffect() == Holder reference-equality bugs (16 AlexsCaves canBeAffected incl. DeferredHolder MAGNETIZING/IRRADIATED, 4 AlexsMobs canBeAffected, and 6 Mowzie's Mobs ServerEventHandler DeferredHolder SUNBLOCK/FROZEN checks) via Holder.is(Holder), and the live Sodium VertexConsumerTracker WARN on Naturalist AnimatedUVVertexConsumer by adding a soft-dependency OalgoNaturalistSodiumConsumer implementing VertexBufferWriter (non-mutating UV0 V remap via MemoryStack with MemoryUtil fallback). BOMD, friendsandfoes, and macabre passed clean with zero confirmed P0/P1 defects.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified via --self-test (pre_rc=1, post_rc=0, idempotent, deterministic), CheckClassAdapter + BasicVerifier (fail=0), ci_checks.py, ci_coverage.py, and agents.py validate."
+}
