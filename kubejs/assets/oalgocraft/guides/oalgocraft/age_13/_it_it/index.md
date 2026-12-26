@@ -55,4 +55,4 @@ In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 
 ## Capitoli
 
-<SubPages icons="true" />
+<SubPages icons={true} />

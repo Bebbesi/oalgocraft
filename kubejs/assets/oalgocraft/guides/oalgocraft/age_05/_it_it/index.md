@@ -54,4 +54,4 @@ Il ferro battuto segna il passaggio dall'artigianato del bronzo alle miniere pro
 | 6 | [Boss: Slider e Frostmaw](06_bosses.md) | Slider opzionale nel Dungeon di Bronzo e caccia obbligatoria al Frostmaw |
 | 7 | [Reliquia e Prossima Età](07_relic_and_next_age.md) | Forgiare la Reliquia dell'Età del Ferro e sbloccare l'Età Medievale |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

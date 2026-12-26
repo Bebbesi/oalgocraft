@@ -54,4 +54,4 @@ Wrought iron marks your transition from bronze guild-work into deep mining, heav
 | 6 | [Bosses: Slider & Frostmaw](06_bosses.md) | Optional Bronze Dungeon Slider and mandatory Frostmaw hunt |
 | 7 | [Relic & Next Age](07_relic_and_next_age.md) | Crafting the Iron Age Relic and unlocking the Medieval Age |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

@@ -55,4 +55,4 @@ Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="minecraft:ston
 - [5. Mapping Caves & the Evoker Trial](05_exploration_boss.md)
 - [6. Relic Seal & Entering the Copper Age](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />

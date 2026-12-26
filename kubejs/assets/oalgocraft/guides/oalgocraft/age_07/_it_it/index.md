@@ -55,4 +55,4 @@ Magia, alchimia e sapienza arcana guidano l'**Età 7**. L'**Acciaio Arcano** fon
 | 6 | [Terre dell'Alchimista e Wilden](06_alchemists_reach_and_wilden.md) | Sigillo `age07`, dimensioni opzionali e boss Wilden obbligatorio |
 | 7 | [Reliquia e Prossima Età](07_relic_and_next_age.md) | Forgiare la Reliquia del Rinascimento e sbloccare l'Età Industriale |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

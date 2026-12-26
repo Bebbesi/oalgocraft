@@ -55,4 +55,4 @@ If you ever misplace this codex, combine <ItemLink id="oalgocraft:age_guide" /> 
 - [5. Exploration & the Ravager Trial](05_exploration_boss.md)
 - [6. Relic Seal & Entering the Stone Age](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />

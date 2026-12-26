@@ -56,4 +56,4 @@ Kinetic machinery, spinning shafts, railways, heavy metallurgy, airships, and pr
 | 6 | [Storage, Flight & Wroughtnaut](06_storage_flight_and_boss.md) | Bulk storage, aircraft, Eureka ships, and mandatory Ferrous Wroughtnaut |
 | 7 | [Relic & Next Age](07_relic_and_next_age.md) | Crafting the Industrial Relic and unlocking the Electrical Age |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

@@ -55,4 +55,4 @@ All major electrical, storage, and logistics mods open at Age 9:
 
 The <ItemLink id="oalgocraft:relic_electrical" /> is **not consumed** when completing the chapter seal (`a09_complete`). Store every Age relic safely in a locked chest or your Refined Storage system—you will need **all 16 relics** to finish Age 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

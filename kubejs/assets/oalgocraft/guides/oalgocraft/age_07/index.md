@@ -55,4 +55,4 @@ Magic, alchemy, and high scholarship take center stage in **Age 7**. **Arcane St
 | 6 | [Alchemist's Reach & Wilden Boss](06_alchemists_reach_and_wilden.md) | Attunement sigil (`age07`), optional realms, and mandatory Wilden Boss |
 | 7 | [Relic & Next Age](07_relic_and_next_age.md) | Crafting the Renaissance Relic and unlocking the Industrial Age |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

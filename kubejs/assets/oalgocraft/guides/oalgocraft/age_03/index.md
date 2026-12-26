@@ -55,4 +55,4 @@ Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="minecraft:copp
 - [5. Ocean Exploration & the Elder Guardian](05_exploration_boss.md)
 - [6. Relic Seal & Entering the Bronze Age](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />

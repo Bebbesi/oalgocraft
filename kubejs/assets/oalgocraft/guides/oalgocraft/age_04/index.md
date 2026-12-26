@@ -54,4 +54,4 @@ Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="bronze:bronze_
 - [5. The Bumblezone & Umvuthi's Trial](05_exploration_boss.md)
 - [6. Relic Seal & Entering the Iron Age](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />

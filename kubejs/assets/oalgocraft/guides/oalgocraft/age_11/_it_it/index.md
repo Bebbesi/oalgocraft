@@ -54,4 +54,4 @@ item_ids:
 
 La <ItemLink id="oalgocraft:relic_futuristic" /> **non viene consumata** da `a11_complete`. Conserva al sicuro **tutte e 16 le reliquie**: serviranno insieme nell'Età 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

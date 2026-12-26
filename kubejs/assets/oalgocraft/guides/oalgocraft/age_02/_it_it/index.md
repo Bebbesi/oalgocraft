@@ -55,4 +55,4 @@ Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="minecraft:stone" /
 - [5. Mappe e Prova dell'Evocatore](05_exploration_boss.md)
 - [6. Reliquia e Passaggio all'Età del Rame](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />

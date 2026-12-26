@@ -54,4 +54,4 @@ Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="bronze:bronze_ingo
 - [5. Il Bumblezone e Prova di Umvuthi](05_exploration_boss.md)
 - [6. Reliquia e Passaggio all'Età del Ferro](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />

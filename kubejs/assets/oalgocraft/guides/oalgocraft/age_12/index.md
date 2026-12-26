@@ -54,4 +54,4 @@ item_ids:
 
 The <ItemLink id="oalgocraft:relic_cosmic" /> is **not consumed** by `a12_complete`. Store all **12 collected relics** together safely—you will present **all 16 relics** at Age 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

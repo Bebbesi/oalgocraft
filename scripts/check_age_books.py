@@ -60,6 +60,7 @@ GUIDEME_TAGS = {
 ITEM_ID_TAGS = {"ItemImage", "ItemLink", "ItemIcon", "RecipeFor", "RecipesFor"}
 TAG_RE = re.compile(r"<(/?)([A-Za-z][A-Za-z0-9_]*)([^>]*?)(/?)>")
 ATTR_RE = re.compile(r'([A-Za-z_][A-Za-z0-9_-]*)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
+QUOTED_BOOL_RE = re.compile(r'\b([A-Za-z_][A-Za-z0-9_-]*)\s*=\s*(?:"(true|false)"|\'(true|false)\')', re.I)
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
 
 AGE_KEYS = [
@@ -428,6 +429,12 @@ def check_page_file(
             continue
         if closing:
             continue
+        for bm in QUOTED_BOOL_RE.finditer(attr_str):
+            battr = bm.group(1)
+            bval = (bm.group(2) or bm.group(3)).lower()
+            errors.append(
+                f"{rel_repo}: <{tag} {battr}=\"{bval}\"> must use JSX boolean expression {{{bval}}}"
+            )
         attrs = {am.group(1): (am.group(2) if am.group(2) is not None else am.group(3)) for am in ATTR_RE.finditer(attr_str)}
         if tag in ITEM_ID_TAGS and "id" in attrs:
             iid = attrs["id"]

@@ -55,4 +55,4 @@ Steel hardens your armory, opens the **Nether** and the **Undergarden**, introdu
 | 6 | [Boss: The Wither](06_wither_boss.md) | Farming skulls, arena design, potion loadout, and Wither phases |
 | 7 | [Relic & Next Age](07_relic_and_next_age.md) | Crafting the Medieval Age Relic and unlocking the Renaissance Age |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

@@ -54,4 +54,4 @@ item_ids:
 
 The <ItemLink id="oalgocraft:relic_futuristic" /> is **not consumed** by `a11_complete`. Keep all **16 Age relics** safe—they are all required at Age 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

@@ -54,4 +54,4 @@ Strictly matching live playable items in `config/oalgocraft/ages.json`:
 
 ## Chapters
 
-<SubPages icons="true" />
+<SubPages icons={true} />

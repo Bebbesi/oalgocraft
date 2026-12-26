@@ -55,4 +55,4 @@ L'acciaio tempra la tua armeria, apre il **Nether** e l'**Undergarden**, introdu
 | 6 | [Boss: Il Wither](06_wither_boss.md) | Raccolta teschi, arena sicura, pozioni e fasi di combattimento |
 | 7 | [Reliquia e Prossima Età](07_relic_and_next_age.md) | Forgiare la Reliquia Medievale e sbloccare il Rinascimento |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

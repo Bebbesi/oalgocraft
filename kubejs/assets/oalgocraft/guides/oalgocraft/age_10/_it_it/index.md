@@ -53,4 +53,4 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 
 La <ItemLink id="oalgocraft:relic_atomic" /> **non viene consumata** quando completi `a10_complete`. Riponila al sicuro insieme alle prime 9 reliquie: ti serviranno **tutte e 16** per sigillare l'Età 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

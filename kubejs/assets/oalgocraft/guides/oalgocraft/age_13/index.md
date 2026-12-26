@@ -55,4 +55,4 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 
 ## Chapters
 
-<SubPages icons="true" />
+<SubPages icons={true} />

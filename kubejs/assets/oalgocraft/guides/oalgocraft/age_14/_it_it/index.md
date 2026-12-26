@@ -57,4 +57,4 @@ In linea con `config/oalgocraft/ages.json`:
 
 ## Capitoli
 
-<SubPages icons="true" />
+<SubPages icons={true} />

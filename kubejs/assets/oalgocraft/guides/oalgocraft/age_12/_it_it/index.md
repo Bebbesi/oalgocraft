@@ -54,4 +54,4 @@ item_ids:
 
 La <ItemLink id="oalgocraft:relic_cosmic" /> **non viene consumata** da `a12_complete`. Conserva insieme tutte e **12 le reliquie raccolte**: serviranno tutte e 16 nell'Età 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

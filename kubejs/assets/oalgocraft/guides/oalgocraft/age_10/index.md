@@ -53,4 +53,4 @@ Major nuclear, automation, and processing mods open at Age 10:
 
 The <ItemLink id="oalgocraft:relic_atomic" /> is **not consumed** when completing `a10_complete`. Store it safely alongside your first 9 relics—all **16 relics** are checked together in Age 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

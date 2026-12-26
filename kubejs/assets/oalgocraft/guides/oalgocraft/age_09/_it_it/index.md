@@ -55,4 +55,4 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
 
 La <ItemLink id="oalgocraft:relic_electrical" /> **non viene consumata** quando completi il sigillo del capitolo (`a09_complete`). Conservala al sicuro in un baule dedicato o nella rete Refined Storage: ti serviranno **tutte e 16 le reliquie** per chiudere l'Età 16.
 
-<SubPages icons="true" />
+<SubPages icons={true} />

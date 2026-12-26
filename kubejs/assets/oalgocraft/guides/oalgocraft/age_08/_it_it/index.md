@@ -56,4 +56,4 @@ Macchinari cinetici, alberi rotanti, ferrovie, metallurgia pesante, aeronavi e a
 | 6 | [Archivi, Volo e Wroughtnaut](06_storage_flight_and_boss.md) | Storage di massa, aerei, navi volanti e boss Ferrous Wroughtnaut |
 | 7 | [Reliquia e Prossima Età](07_relic_and_next_age.md) | Forgiare la Reliquia Industriale e sbloccare l'Età Elettrica |
 
-<SubPages icons="true" />
+<SubPages icons={true} />

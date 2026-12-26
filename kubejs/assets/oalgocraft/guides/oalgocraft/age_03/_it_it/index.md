@@ -55,4 +55,4 @@ Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="minecraft:copper_i
 - [5. Oceani e Prova del Guardiano Antico](05_exploration_boss.md)
 - [6. Reliquia e Passaggio all'Età del Bronzo](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />

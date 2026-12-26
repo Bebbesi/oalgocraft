@@ -51,4 +51,4 @@ Strictly matching `config/oalgocraft/ages.json`:
 
 ## Chapters
 
-<SubPages icons="true" />
+<SubPages icons={true} />

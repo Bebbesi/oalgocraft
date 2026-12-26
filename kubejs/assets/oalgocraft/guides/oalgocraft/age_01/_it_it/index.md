@@ -55,4 +55,4 @@ Se perdi questa guida, unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink
 - [5. Esplorazione e Prova del Devastatore](05_exploration_boss.md)
 - [6. Reliquia e Passaggio all'Età della Pietra](06_advancement.md)
 
-<SubPages icons="true" />
+<SubPages icons={true} />
