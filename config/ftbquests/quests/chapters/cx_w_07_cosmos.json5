@@ -18,7 +18,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "ad_astra:calorite_tank",
+        "id": "ad_astra:desh_tank",
         "count": 1
       },
       "dependencies": [
@@ -32,49 +32,8 @@
       ]
     },
     {
-      "id": "4586E21F8F9B6E36",
-      "x": 2.0,
-      "y": 0.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "ad_astra:calorite_tank",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "230117C5E447147D"
-      ],
-      "tasks": [
-        {
-          "id": "2B5AD2267FAFE374",
-          "type": "item",
-          "item": {
-            "id": "ad_astra:calorite_tank",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4DCD24555C107CC0",
-          "type": "xp",
-          "xp": 26
-        },
-        {
-          "id": "5BEE08288DB630CC",
-          "type": "item",
-          "item": {
-            "id": "ad_astra:desh_ingot",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
       "id": "07BE79FE4B3E2744",
-      "x": 4.0,
+      "x": 2.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -114,12 +73,12 @@
       ]
     },
     {
-      "id": "0EF0F4FFF26F4E0D",
-      "x": 6.0,
+      "id": "5E8D33DBC8EE85E7",
+      "x": 4.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "ad_astra:ostrum_tank",
+        "id": "ad_astra:large_gas_tank",
         "count": 1
       },
       "optional": true,
@@ -129,10 +88,10 @@
       ],
       "tasks": [
         {
-          "id": "5BE3E9214846C6C2",
+          "id": "7A471A3974B2A62A",
           "type": "item",
           "item": {
-            "id": "ad_astra:ostrum_tank",
+            "id": "ad_astra:large_gas_tank",
             "count": 1
           },
           "consume_items": false
@@ -140,16 +99,57 @@
       ],
       "rewards": [
         {
-          "id": "17D97012D463ACD8",
+          "id": "321ED90755B1F190",
           "type": "xp",
           "xp": 26
         },
         {
-          "id": "0ACE4BD3673A1275",
+          "id": "28796B2175F5CFA6",
           "type": "item",
           "item": {
-            "id": "ae2:certus_quartz_crystal",
-            "count": 6
+            "id": "oalgocraft:titanium_ingot",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "161A757FDEE3D0BC",
+      "x": 6.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ad_astra:water_pump",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "230117C5E447147D"
+      ],
+      "tasks": [
+        {
+          "id": "2FF6ABF390323465",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:water_pump",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "23EDC06655CAC5EF",
+          "type": "xp",
+          "xp": 26
+        },
+        {
+          "id": "1DDF21D3DD8786CC",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_ingot",
+            "count": 3
           }
         }
       ]

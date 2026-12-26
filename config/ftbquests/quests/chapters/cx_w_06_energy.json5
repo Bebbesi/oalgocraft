@@ -606,12 +606,12 @@
       ]
     },
     {
-      "id": "6BD19EDF7A7D6FE0",
+      "id": "3F3BEDD3F7EB9BF0",
       "x": 10.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "oritech:jetpack_exo_elytra",
+        "id": "oritech:reactor_quad_rod",
         "count": 1
       },
       "optional": true,
@@ -621,10 +621,10 @@
       ],
       "tasks": [
         {
-          "id": "075C1C16AE7BEB85",
+          "id": "604741B3B37BBA8E",
           "type": "item",
           "item": {
-            "id": "oritech:jetpack_exo_elytra",
+            "id": "oritech:reactor_quad_rod",
             "count": 1
           },
           "consume_items": false
@@ -632,16 +632,16 @@
       ],
       "rewards": [
         {
-          "id": "1CF41238ED904B4A",
+          "id": "0C08B94F417BC0B6",
           "type": "xp",
           "xp": 22
         },
         {
-          "id": "122A2CDD33760682",
+          "id": "71BA37C2F680A27E",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_steel",
-            "count": 6
+            "id": "minecraft:diamond",
+            "count": 3
           }
         }
       ]
@@ -1323,90 +1323,8 @@
       ]
     },
     {
-      "id": "71FCC5B8E4871470",
-      "x": 14.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "deeperdarker:echo_door",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "43F0CBD7491DFD6D"
-      ],
-      "tasks": [
-        {
-          "id": "1C05AEBE6355DD02",
-          "type": "item",
-          "item": {
-            "id": "deeperdarker:echo_door",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "34C5345BFC1248B4",
-          "type": "xp",
-          "xp": 24
-        },
-        {
-          "id": "012CAFCBC7B33614",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_infused",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "20D7D9C5F26AA35C",
-      "x": 16.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "deeperdarker:sonorous_staff",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "43F0CBD7491DFD6D"
-      ],
-      "tasks": [
-        {
-          "id": "672F50B3F5FFC806",
-          "type": "item",
-          "item": {
-            "id": "deeperdarker:sonorous_staff",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "41EC4076F034C3BD",
-          "type": "xp",
-          "xp": 24
-        },
-        {
-          "id": "6712D091F78F75DC",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_reinforced",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
       "id": "2A7E9B7189137CE2",
-      "x": 18.0,
+      "x": 14.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1446,12 +1364,12 @@
       ]
     },
     {
-      "id": "42287E51A0C06588",
-      "x": 20.0,
+      "id": "48ADA8A03BAEEBFE",
+      "x": 16.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "immersiveengineering:resonanz_engineering",
+        "id": "immersiveengineering:plate_lead",
         "count": 1
       },
       "optional": true,
@@ -1461,10 +1379,10 @@
       ],
       "tasks": [
         {
-          "id": "629580324CCC964B",
+          "id": "47A6293C53C3BC15",
           "type": "item",
           "item": {
-            "id": "immersiveengineering:resonanz_engineering",
+            "id": "immersiveengineering:plate_lead",
             "count": 1
           },
           "consume_items": false
@@ -1472,12 +1390,53 @@
       ],
       "rewards": [
         {
-          "id": "2538BCAF314BB797",
+          "id": "66754BAE336C6720",
           "type": "xp",
           "xp": 24
         },
         {
-          "id": "33518F98571F9663",
+          "id": "18F0B96E1BD438D2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:shulker_shell",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "2B2A87DA72E55B26",
+      "x": 18.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "immersiveengineering:plate_uranium",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "1936A791EC2FEC00",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:plate_uranium",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3CCB4C05EAA013D9",
+          "type": "xp",
+          "xp": 24
+        },
+        {
+          "id": "2E82600514C196AD",
           "type": "item",
           "item": {
             "id": "mekanism:alloy_infused",
@@ -1488,8 +1447,8 @@
     },
     {
       "id": "4F39C74ECF513750",
-      "x": 2.0,
-      "y": 9.0,
+      "x": 20.0,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "industrialforegoing:animal_baby_separator",
@@ -1523,6 +1482,47 @@
           "item": {
             "id": "mekanism:alloy_reinforced",
             "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "10579B6E40266D7B",
+      "x": 2.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "industrialforegoing:bioreactor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "1458613BBD28768D",
+          "type": "item",
+          "item": {
+            "id": "industrialforegoing:bioreactor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "187A7EE3F5766F09",
+          "type": "xp",
+          "xp": 24
+        },
+        {
+          "id": "5A8CB63D1F09769C",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_osmium",
+            "count": 6
           }
         }
       ]
