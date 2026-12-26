@@ -92,8 +92,11 @@ def read_tasks(ref=None):
             t = json.loads(text)
         except ValueError as e:
             raise Fail(f"{name}: {e}")
+        tid = t.get("id", name)
+        if tid in out:
+            raise Fail(f"duplicate task id '{tid}' in {out[tid]['_file']} and {name}")
         t["_file"] = name
-        out[t.get("id", name)] = t
+        out[tid] = t
     return out
 
 
@@ -167,7 +170,7 @@ def claims():
 
 def open_prs():
     try:
-        p = run(["gh", "pr", "list", "--state", "open", "--limit", "100", "--json",
+        p = run(["gh", "pr", "list", "--state", "open", "--limit", "500", "--json",
                  "number,headRefName,url,isDraft,isCrossRepository,statusCheckRollup"], check=False)
     except FileNotFoundError:
         return None
@@ -178,8 +181,8 @@ def open_prs():
 
 
 def checks_summary(pr):
-    states = [c.get("conclusion") or c.get("state") or c.get("status") for c in pr["statusCheckRollup"]]
-    if any(s in ("FAILURE", "ERROR", "CANCELLED", "TIMED_OUT") for s in states):
+    states = [c.get("conclusion") or c.get("state") or c.get("status") for c in (pr.get("statusCheckRollup") or [])]
+    if any(s in ("FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE") for s in states):
         return "checks FAILED"
     if not states:
         return "no checks"
@@ -249,8 +252,15 @@ def cmd_claim(cfg, a):
 
 # Ignored files the local tests need and a fresh worktree lacks. Copies, never links: a link would let a cleanup or a
 # download in the worktree delete or overwrite the files of the main checkout.
-LOCAL_DATA = ("_build/registry", "modsrc/oalgocraft-core/gradle/wrapper/gradle-wrapper.jar",
-              "modsrc/oalgocraft-client/gradle/wrapper/gradle-wrapper.jar")
+LOCAL_DATA = (
+    "_build/registry",
+    "modsrc/oalgocraft-core/gradle/wrapper/gradle-wrapper.jar",
+    "modsrc/oalgocraft-client/gradle/wrapper/gradle-wrapper.jar",
+    "port/mods-src/oalgocraft-core/gradle/wrapper/gradle-wrapper.jar",
+    "port/mods-src/oalgocraft-client/gradle/wrapper/gradle-wrapper.jar",
+    "port/mods-src/oalgomind/gradle/wrapper/gradle-wrapper.jar",
+    "port/mods-src/techoptimizer/gradle/wrapper/gradle-wrapper.jar",
+)
 
 
 def provision(source, target):
@@ -338,7 +348,7 @@ def cmd_release(cfg, a):
         raise Fail(f"block '{a.block}' is not claimed")
     tip = git("rev-parse", ref).strip()
     if not a.abandon:
-        p = run(["gh", "pr", "list", "--state", "merged", "--head", branch, "--json", "headRefOid"], check=False)
+        p = run(["gh", "pr", "list", "--state", "merged", "--limit", "100", "--head", branch, "--json", "headRefOid"], check=False)
         if p.returncode or tip not in [x["headRefOid"] for x in json.loads(p.stdout)]:
             raise Fail(f"no merged PR contains {branch} at {tip[:7]}. A human can drop the work with --abandon")
     where = os.path.join(main_checkout(), ".claude", "worktrees", a.block)
