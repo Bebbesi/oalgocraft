@@ -1,0 +1,923 @@
+diff --git a/build.gradle b/build.gradle
+index bc205dd..891d623 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,8 @@
+ plugins {
+     id 'java-library'
+     id 'maven-publish'
+-    id 'net.neoforged.gradle.userdev' version '7.1.39'
++    id 'idea'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ tasks.named('wrapper', Wrapper).configure {
+@@ -23,44 +24,51 @@ base {
+ }
+ 
+ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+-minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
+ 
+ sourceSets {
+     dataGen {
+-        inherits.from sourceSets.main
+-        depends.on sourceSets.main
++        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
++        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+     }
+ }
+ 
+-runs {
+-    configureEach {
+-        systemProperty 'forge.logging.markers', 'REGISTRIES'
+-        systemProperty 'forge.logging.console.level', 'debug'
++neoForge {
++    version = project.neo_version
+ 
+-        modSource sourceSets.main
++    accessTransformers {
++        from rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
+     }
+ 
+-    client {
+-        modSource sourceSets.main
+-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+-    }
++    runs {
++        configureEach {
++            systemProperty 'forge.logging.markers', 'REGISTRIES'
++            logLevel = org.slf4j.event.Level.DEBUG
++        }
+ 
+-    server {
+-        modSource sourceSets.main
+-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+-        argument '--nogui'
+-    }
++        client {
++            client()
++            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
++        }
+ 
+-    clientData {
+-        modSource sourceSets.dataGen
+-        arguments.addAll '--mod', project.mod_id, '--all',
+-                '--output', file('src/generated/resources/').getAbsolutePath(),
+-                '--existing', file('src/main/resources/').getAbsolutePath()
++        server {
++            server()
++            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
++            programArgument '--nogui'
++        }
++
++        clientData {
++            clientData()
++            sourceSet = sourceSets.dataGen
++            programArguments.addAll '--mod', project.mod_id, '--all',
++                    '--output', file('src/generated/resources/').getAbsolutePath(),
++                    '--existing', file('src/main/resources/').getAbsolutePath()
++        }
+     }
+ 
+-    clientDataTest {
+-        run 'clientData'
+-        environmentVariables.put('PARAGLIDER_TEST_DATAGEN', 'yes')
++    mods {
++        "${mod_id}" {
++            sourceSet(sourceSets.main)
++        }
+     }
+ }
+ 
+@@ -78,7 +86,6 @@ configurations {
+ }
+ 
+ dependencies {
+-    implementation "net.neoforged:neoforge:${neo_version}"
+ }
+ 
+ tasks.withType(ProcessResources).configureEach {
+@@ -86,6 +93,7 @@ tasks.withType(ProcessResources).configureEach {
+             minecraft_version      : minecraft_version,
+             minecraft_version_range: minecraft_version_range,
+             neo_version            : neo_version,
++            neo_version_range      : neo_version_range,
+             mod_id                 : mod_id,
+             mod_name               : mod_name,
+             mod_license            : mod_license,
+diff --git a/gradle.properties b/gradle.properties
+index 5a6f0ae..598d7d1 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,6 +1,6 @@
+ # Sets default memory used for gradle commands. Can be overridden by user or command line properties.
+-org.gradle.jvmargs=-Xmx1G
+-org.gradle.daemon=true
++org.gradle.jvmargs=-Xmx2G
++org.gradle.daemon=false
+ org.gradle.parallel=true
+ org.gradle.caching=true
+ org.gradle.configuration-cache=true
+@@ -8,13 +8,14 @@ org.gradle.configuration-cache=true
+ # Environment Properties
+ # You can find the latest versions here: https://projects.neoforged.net/neoforged/neoforge
+ # The Minecraft version must agree with the Neo version to get a valid artifact
+-minecraft_version=26.3
++minecraft_version=26.4
+ # The Minecraft version range can use any release version of Minecraft as bounds.
+ # Snapshots, pre-releases, and release candidates are not guaranteed to sort properly
+ # as they do not follow standard versioning conventions.
+-minecraft_version_range=[26.3]
++minecraft_version_range=[26.4,26.5)
+ # The Neo version must agree with the Minecraft version to get a valid artifact
+-neo_version=26.3.0.118
++neo_version=26.4.0.32-beta
++neo_version_range=[26.4,)
+ 
+ ## Mod Properties
+ 
+diff --git a/src/main/java/tictim/paraglider/ParagliderClientMod.java b/src/main/java/tictim/paraglider/ParagliderClientMod.java
+index 5e39bbc..9fe23d2 100644
+--- a/src/main/java/tictim/paraglider/ParagliderClientMod.java
++++ b/src/main/java/tictim/paraglider/ParagliderClientMod.java
+@@ -3,6 +3,8 @@ package tictim.paraglider;
+ import com.google.common.reflect.TypeToken;
+ import com.mojang.blaze3d.platform.InputConstants;
+ import net.minecraft.client.KeyMapping;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.particle.ParticleResources;
+ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.item.ItemStack;
+@@ -62,8 +64,10 @@ public class ParagliderClientMod implements ParagliderMod.IClient {
+ 
+ 		modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+ 
+-		eventBus.addListener((RegisterConditionalItemModelPropertyEvent event) -> {
+-			event.register(ParagliderAPI.id("paragliding"), ParaglidingItemProperty.CODEC);
++		eventBus.addListener((RegisterEvent event) -> {
++			event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, h -> h.register(
++					ParagliderAPI.id("paragliding"), ParaglidingItemProperty.CODEC
++			));
+ 		});
+ 
+ 		eventBus.addListener((RegisterKeyMappingsEvent event) -> {
+@@ -76,7 +80,7 @@ public class ParagliderClientMod implements ParagliderMod.IClient {
+ 					KeyMapping.Category.MISC));
+ 		});
+ 
+-		eventBus.addListener((RegisterGuiLayersEvent event) -> {
++		eventBus.addListener((RegisterHudLayersEvent event) -> {
+ 			event.registerAboveAll(ParagliderAPI.id("stamina_wheel"), ParagliderGuiLayers::staminaWheel);
+ 		});
+ 
+@@ -95,16 +99,16 @@ public class ParagliderClientMod implements ParagliderMod.IClient {
+ 			event.register(Registries.PARTICLE_TYPE, h -> h.register(
+ 					WindParticleProvider.PARTICLE_TYPE_ID, WindParticleProvider.PARTICLE_TYPE
+ 			));
+-		});
+-
+-		eventBus.addListener((RegisterParticleProvidersEvent event) -> {
+-			event.registerSpriteSet(WindParticleProvider.PARTICLE_TYPE, WindParticleProvider::new);
+-		});
+-
+-		eventBus.addListener((RegisterDebugEntriesEvent event) -> {
+-			event.register(ParagliderDebugInfo.MOVEMENT, ParagliderDebugInfo::movement);
+-			event.register(ParagliderDebugInfo.VESSELS, ParagliderDebugInfo::vessels);
+-			event.register(ParagliderDebugInfo.STAMINA_WHEEL, ParagliderDebugInfo::staminaWheel);
++			event.register(ClientRegistries.PARTICLE_PROVIDER, h -> h.register(
++					WindParticleProvider.PARTICLE_TYPE_ID,
++					ParticleResources.instantiateSpriteParticleRegistration(
++							WindParticleProvider.PARTICLE_TYPE, WindParticleProvider::new)
++			));
++			event.register(ClientRegistries.DEBUG_SCREEN_ENTRY, h -> {
++				h.register(ParagliderDebugInfo.MOVEMENT, ParagliderDebugInfo::movement);
++				h.register(ParagliderDebugInfo.VESSELS, ParagliderDebugInfo::vessels);
++				h.register(ParagliderDebugInfo.STAMINA_WHEEL, ParagliderDebugInfo::staminaWheel);
++			});
+ 		});
+ 
+ 		NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> this.syncedStateMap = null);
+diff --git a/src/main/java/tictim/paraglider/ParagliderCommands.java b/src/main/java/tictim/paraglider/ParagliderCommands.java
+index 9d309b8..7917a44 100644
+--- a/src/main/java/tictim/paraglider/ParagliderCommands.java
++++ b/src/main/java/tictim/paraglider/ParagliderCommands.java
+@@ -3,6 +3,8 @@ package tictim.paraglider;
+ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+ import net.minecraft.commands.CommandSourceStack;
+ import net.minecraft.commands.Commands;
++import net.minecraft.server.permissions.PermissionCheck;
++import net.minecraft.server.permissions.Permissions;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+@@ -47,7 +49,7 @@ public final class ParagliderCommands {
+ 
+ 	private static LiteralArgumentBuilder<CommandSourceStack> queryVessel() {
+ 		return literal("query")
+-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
++				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+ 				.then(literal(ResourceType.HEART.name)
+ 						.then(argument("player", player())
+ 								.executes(ctx -> ResourceType.HEART.tell(ctx.getSource(), getPlayer(ctx, "player")))))
+@@ -61,7 +63,7 @@ public final class ParagliderCommands {
+ 
+ 	private static LiteralArgumentBuilder<CommandSourceStack> setVessel(SetType type) {
+ 		return literal(type.name())
+-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
++				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+ 				.then(literal(ResourceType.HEART.name)
+ 						.then(argument("player", player())
+ 								.then(argument("amount", integer(0))
+@@ -90,7 +92,7 @@ public final class ParagliderCommands {
+ 
+ 	private static LiteralArgumentBuilder<CommandSourceStack> bargain() {
+ 		return literal("bargain")
+-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
++				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+ 				.then(literal("start")
+ 						.then(argument("player", player())
+ 								.then(argument("bargainType", id())
+@@ -125,7 +127,7 @@ public final class ParagliderCommands {
+ 
+ 	private static LiteralArgumentBuilder<CommandSourceStack> reloadPlayerStates() {
+ 		return literal("reloadPlayerStates")
+-				.requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
++				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_ADMIN)))
+ 				.executes(context -> reloadPlayerStates(context.getSource()));
+ 	}
+ 
+diff --git a/src/main/java/tictim/paraglider/ParagliderUtils.java b/src/main/java/tictim/paraglider/ParagliderUtils.java
+index 3a8cb79..b4fcb7f 100644
+--- a/src/main/java/tictim/paraglider/ParagliderUtils.java
++++ b/src/main/java/tictim/paraglider/ParagliderUtils.java
+@@ -252,7 +252,7 @@ public final class ParagliderUtils {
+ 
+ 		// check if player can actually drown
+ 		var canDrown = player.getFluidInteraction().isInFluidMatching(player,
+-				(p, f, _) -> p.canDrownInFluidType(f));
++				(p, f, _) -> f.value().canDrownIn(p));
+ 		if (!canDrown) return true;
+ 
+ 		// the actual breathing effect is only applied when bubble column is at the eye position
+diff --git a/src/main/java/tictim/paraglider/client/ParagliderDebugInfo.java b/src/main/java/tictim/paraglider/client/ParagliderDebugInfo.java
+index 3463b02..446da08 100644
+--- a/src/main/java/tictim/paraglider/client/ParagliderDebugInfo.java
++++ b/src/main/java/tictim/paraglider/client/ParagliderDebugInfo.java
+@@ -6,8 +6,11 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
+ import it.unimi.dsi.fastutil.ints.IntList;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.gui.components.debug.DebugGroup;
+ import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
+-import net.minecraft.resources.Identifier;
++import net.minecraft.client.gui.components.debug.DebugScreenEntry;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.chunk.LevelChunk;
+@@ -30,9 +33,16 @@ import java.util.function.BiConsumer;
+ public final class ParagliderDebugInfo {
+ 	private ParagliderDebugInfo() {}
+ 
+-	public static final Identifier MOVEMENT = ParagliderAPI.id("movement");
+-	public static final Identifier VESSELS = ParagliderAPI.id("vessels");
+-	public static final Identifier STAMINA_WHEEL = ParagliderAPI.id("stamina_wheel");
++	public static final ResourceKey<DebugScreenEntry> MOVEMENT = ResourceKey.create(
++			ClientRegistries.DEBUG_SCREEN_ENTRY, ParagliderAPI.id("movement"));
++	public static final ResourceKey<DebugScreenEntry> VESSELS = ResourceKey.create(
++			ClientRegistries.DEBUG_SCREEN_ENTRY, ParagliderAPI.id("vessels"));
++	public static final ResourceKey<DebugScreenEntry> STAMINA_WHEEL = ResourceKey.create(
++			ClientRegistries.DEBUG_SCREEN_ENTRY, ParagliderAPI.id("stamina_wheel"));
++
++	private static final DebugGroup MOVEMENT_GROUP = DebugGroup.Builder.titled("Paraglider Movement").build();
++	private static final DebugGroup VESSELS_GROUP = DebugGroup.Builder.titled("Paraglider Vessels").build();
++	private static final DebugGroup STAMINA_WHEEL_GROUP = DebugGroup.Builder.titled("Paraglider Stamina Wheel").build();
+ 
+ 	private static final DecimalFormat D1 = new DecimalFormat("0.0");
+ 	private static final DecimalFormat D2 = new DecimalFormat("0.00");
+@@ -47,7 +57,7 @@ public final class ParagliderDebugInfo {
+ 	                            @Nullable Level serverOrClientLevel,
+ 	                            @Nullable LevelChunk clientChunk,
+ 	                            @Nullable LevelChunk serverChunk) {
+-		collectDebugText(displayer, MOVEMENT, (p, list) -> {
++		collectDebugText(displayer, MOVEMENT_GROUP, (p, list) -> {
+ 			Movement movement = Movement.get(p);
+ 			Stamina stamina = Stamina.get(p);
+ 
+@@ -99,7 +109,7 @@ public final class ParagliderDebugInfo {
+ 	                           @Nullable Level serverOrClientLevel,
+ 	                           @Nullable LevelChunk clientChunk,
+ 	                           @Nullable LevelChunk serverChunk) {
+-		collectDebugText(displayer, VESSELS, (p, list) -> {
++		collectDebugText(displayer, VESSELS_GROUP, (p, list) -> {
+ 			VesselContainer vessels = VesselContainer.get(p);
+ 			list.add(vessels.staminaVessel() + " Stamina Vessels, " + vessels.heartContainer() + " Heart Containers");
+ 		});
+@@ -109,7 +119,7 @@ public final class ParagliderDebugInfo {
+ 	                                @Nullable Level serverOrClientLevel,
+ 	                                @Nullable LevelChunk clientChunk,
+ 	                                @Nullable LevelChunk serverChunk) {
+-		collectDebugText(displayer, STAMINA_WHEEL, (p, list) -> {
++		collectDebugText(displayer, STAMINA_WHEEL_GROUP, (p, list) -> {
+ 			if (!staminaWheelAnims.isEmpty()) {
+ 				list.add("Animations:");
+ 				for (var a : staminaWheelAnims) {
+@@ -160,7 +170,7 @@ public final class ParagliderDebugInfo {
+ 	}
+ 
+ 	private static void collectDebugText(DebugScreenDisplayer displayer,
+-	                                     Identifier group,
++	                                     DebugGroup group,
+ 	                                     BiConsumer<Player, List<String>> collector) {
+ 		Minecraft mc = Minecraft.getInstance();
+ 		Player p = mc.player;
+diff --git a/src/main/java/tictim/paraglider/client/ParagliderGuiLayers.java b/src/main/java/tictim/paraglider/client/ParagliderGuiLayers.java
+index 22970a5..3248804 100644
+--- a/src/main/java/tictim/paraglider/client/ParagliderGuiLayers.java
++++ b/src/main/java/tictim/paraglider/client/ParagliderGuiLayers.java
+@@ -1,6 +1,5 @@
+ package tictim.paraglider.client;
+ 
+-import net.minecraft.client.DeltaTracker;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import tictim.paraglider.ParagliderUtils;
+@@ -12,7 +11,7 @@ import tictim.paraglider.client.settings.StaminaWheelPosition;
+ public final class ParagliderGuiLayers {
+ 	private ParagliderGuiLayers() {}
+ 
+-	public static void staminaWheel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
++	public static void staminaWheel(GuiGraphicsExtractor graphics) {
+ 		Minecraft mc = Minecraft.getInstance();
+ 		if (mc.player == null ||
+ 				mc.gui.screen() instanceof DisableStaminaRender ||
+@@ -24,7 +23,7 @@ public final class ParagliderGuiLayers {
+ 		int y = (int)Math.floor(pos.y(graphics.guiHeight()));
+ 
+ 		InGameStaminaWheelRenderer.get().staminaWheel(graphics, x, y,
+-				deltaTracker.getGameTimeDeltaPartialTick(false),
++				graphics.partialTicks(),
+ 				settings.extraWheelAttachment());
+ 	}
+ }
+diff --git a/src/main/java/tictim/paraglider/client/ParagliderRenderTypes.java b/src/main/java/tictim/paraglider/client/ParagliderRenderTypes.java
+index c2ed738..de90474 100644
+--- a/src/main/java/tictim/paraglider/client/ParagliderRenderTypes.java
++++ b/src/main/java/tictim/paraglider/client/ParagliderRenderTypes.java
+@@ -1,8 +1,11 @@
+ package tictim.paraglider.client;
+ 
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+ import com.mojang.renderpearl.api.pipeline.*;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.renderer.BindGroupLayouts;
++import net.minecraft.client.renderer.RenderPassLayouts;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+@@ -11,7 +14,7 @@ import tictim.paraglider.api.ParagliderAPI;
+ 
+ import java.util.Optional;
+ 
+-import static net.minecraft.client.renderer.RenderPipelines.GLOBALS_SNIPPET;
++import static net.minecraft.client.renderer.pipeline.RenderPipelines.GLOBALS_SNIPPET;
+ 
+ @EventBusSubscriber(modid = ParagliderAPI.MODID, value = Dist.CLIENT)
+ public final class ParagliderRenderTypes {
+@@ -43,9 +46,12 @@ public final class ParagliderRenderTypes {
+ 			.withPolygonMode(PolygonMode.WIREFRAME)
+ 			.build();
+ 
++	public static final GuiPipeline STAMINA_WHEEL_GUI_PIPELINE = GuiPipeline.of(() -> STAMINA_WHEEL_PIPELINE);
++	public static final GuiPipeline STAMINA_WHEEL_GUI_PIPELINE_DEBUG = GuiPipeline.of(() -> STAMINA_WHEEL_PIPELINE_DEBUG);
++
+ 	@SubscribeEvent
+ 	public static void register(RegisterRenderPipelinesEvent event) {
+-		event.registerPipeline(STAMINA_WHEEL_PIPELINE);
+-		event.registerPipeline(STAMINA_WHEEL_PIPELINE_DEBUG);
++		event.registerStaticPipeline(STAMINA_WHEEL_PIPELINE, RenderPassLayouts.COLOR_ONLY);
++		event.registerStaticPipeline(STAMINA_WHEEL_PIPELINE_DEBUG, RenderPassLayouts.COLOR_ONLY);
+ 	}
+ }
+diff --git a/src/main/java/tictim/paraglider/client/render/SettingsWidgetStaminaWheelRenderer.java b/src/main/java/tictim/paraglider/client/render/SettingsWidgetStaminaWheelRenderer.java
+index 1686140..ade8291 100644
+--- a/src/main/java/tictim/paraglider/client/render/SettingsWidgetStaminaWheelRenderer.java
++++ b/src/main/java/tictim/paraglider/client/render/SettingsWidgetStaminaWheelRenderer.java
+@@ -17,7 +17,7 @@ public class SettingsWidgetStaminaWheelRenderer extends StaminaWheelRenderer {
+ 		return wheels;
+ 	}
+ 	public void setWheels(int wheels) {
+-		this.wheels = Mth.clamp(wheels, 1, 3);
++		this.wheels = Math.clamp(wheels, 1, 3);
+ 	}
+ 
+ 	public int extraWheels() {
+diff --git a/src/main/java/tictim/paraglider/client/render/state/StaminaWheelRenderState.java b/src/main/java/tictim/paraglider/client/render/state/StaminaWheelRenderState.java
+index 96a8fc1..ca21591 100644
+--- a/src/main/java/tictim/paraglider/client/render/state/StaminaWheelRenderState.java
++++ b/src/main/java/tictim/paraglider/client/render/state/StaminaWheelRenderState.java
+@@ -1,12 +1,12 @@
+ package tictim.paraglider.client.render.state;
+ 
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.navigation.ScreenRectangle;
+ import net.minecraft.client.gui.render.TextureSetup;
+ import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+-import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.client.renderer.texture.TextureHandle;
+ import net.minecraft.util.ARGB;
+ import org.jetbrains.annotations.Nullable;
+ import org.joml.Matrix3x2f;
+@@ -81,9 +81,9 @@ public record StaminaWheelRenderState(
+ 		if (vertexData.size() < 2) return;
+ 
+ 		Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+-		AbstractTexture t = graphics.minecraft.getTextureManager()
++		TextureHandle t = graphics.minecraft.getTextureManager()
+ 				.getTexture(StaminaWheelConstants.STAMINA_WHEEL_TEXTURE);
+-		TextureSetup textureSetup = TextureSetup.singleTexture(t.getTextureView(), t.getSampler());
++		TextureSetup textureSetup = TextureSetup.singleTexture(t.textureView(), t.sampler());
+ 
+ 		graphics.submitGuiElementRenderState(new StaminaWheelRenderState(
+ 				pose, textureSetup, vertexData, wheelLevel, spriteIndex, radius, false
+@@ -221,10 +221,10 @@ public record StaminaWheelRenderState(
+ 		return lerp(v * 0.998f + 0.001f, vMax, vMin) / HEIGHT;
+ 	}
+ 
+-	@Override public RenderPipeline pipeline() {
++	@Override public GuiPipeline pipeline() {
+ 		return this.debug ?
+-				ParagliderRenderTypes.STAMINA_WHEEL_PIPELINE_DEBUG :
+-				ParagliderRenderTypes.STAMINA_WHEEL_PIPELINE;
++				ParagliderRenderTypes.STAMINA_WHEEL_GUI_PIPELINE_DEBUG :
++				ParagliderRenderTypes.STAMINA_WHEEL_GUI_PIPELINE;
+ 	}
+ 
+ 	@Override public TextureSetup textureSetup() {
+diff --git a/src/main/java/tictim/paraglider/client/screen/BargainScreen.java b/src/main/java/tictim/paraglider/client/screen/BargainScreen.java
+index ccac30b..6e8d5ae 100644
+--- a/src/main/java/tictim/paraglider/client/screen/BargainScreen.java
++++ b/src/main/java/tictim/paraglider/client/screen/BargainScreen.java
+@@ -5,13 +5,13 @@ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.ActiveTextCollector;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.AbstractButton;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.InputWithModifiers;
+ import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
+@@ -58,7 +58,7 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 	public static int getDialogAlpha(long elapsedTime) {
+ 		if (elapsedTime >= DIALOG_FADEOUT_END) return 0;
+ 		if (elapsedTime <= DIALOG_FADEOUT_START) return 0xFF;
+-		int alpha = Mth.clamp(
++		int alpha = Math.clamp(
+ 				(int)((DIALOG_FADEOUT_END - elapsedTime) * 0xFF / (DIALOG_FADEOUT_END - DIALOG_FADEOUT_START)),
+ 				0, 0xFF);
+ 		// for some reason the string render method doesn't give a jack shit on alpha of 4 or below, I have no idea why
+@@ -147,9 +147,9 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 			int yOffset = Math.min(113, this.buttonIndexOffset * k);
+ 			if (this.buttonIndexOffset == offScreenBargains - 1) yOffset = 113;
+ 
+-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, left + 90, top + 1 + yOffset, 6, 27);
++			graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_SPRITE, left + 90, top + 1 + yOffset, 6, 27);
+ 		} else {
+-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_DISABLED_SPRITE, left + 90, top + 1, 6, 27);
++			graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_DISABLED_SPRITE, left + 90, top + 1, 6, 27);
+ 		}
+ 	}
+ 
+@@ -158,13 +158,16 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 	}
+ 
+ 
+-	@Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
++	@Override public void extractRenderState(GuiGraphicsExtractor graphics) {
++		int mouseX = graphics.mouseX();
++		int mouseY = graphics.mouseY();
++		float a = graphics.partialTicks();
+ 		long newTimestamp = ms();
+ 		if (minecraft.hasShiftDown())
+ 			this.createdTime += newTimestamp - this.currentTickTimestamp; // For stopping multi item ingredient preview cycling
+ 		this.currentTickTimestamp = newTimestamp;
+ 
+-		super.extractRenderState(graphics, mouseX, mouseY, a);
++		super.extractRenderState(graphics);
+ 
+ 		if (ParagliderUtils.renderStaminaWheel(Objects.requireNonNull(this.minecraft).player)) {
+ 			this.staminaWheelRenderer.staminaWheel(graphics,
+@@ -182,7 +185,7 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 
+ 			for (BargainButton button : this.buttons) {
+ 				if (button.isHovered()) renderPreview(graphics, button.actualIndex());
+-				button.visible = button.index < this.catalogs.length;
++				button.setVisible(button.index < this.catalogs.length);
+ 			}
+ 		}
+ 
+@@ -198,7 +201,7 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 	@Override protected void extractMenuBackground(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+ 		// no background :)
+ 
+-		graphics.blit(RenderPipelines.GUI_TEXTURED, MERCHANT_GUI_TEXTURE, getLeft(), getTop(),
++		graphics.blit(GuiPipeline.TEXTURED, MERCHANT_GUI_TEXTURE, getLeft(), getTop(),
+ 				4, 17,
+ 				SCROLL_BOX_THING_WIDTH, SCROLL_BOX_THING_HEIGHT,
+ 				512, 256);
+@@ -340,7 +343,7 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 		if (!super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+ 			int bargainSize = this.catalogs.length;
+ 			if (bargainSize > 7) {
+-				this.buttonIndexOffset = Mth.clamp((int)((double)this.buttonIndexOffset - scrollY), 0, bargainSize - 7);
++				this.buttonIndexOffset = Math.clamp((int)((double)this.buttonIndexOffset - scrollY), 0, bargainSize - 7);
+ 			}
+ 		}
+ 		return true;
+@@ -349,7 +352,7 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 	@Override public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+ 		if (!this.isDragging) return super.mouseDragged(event, dragX, dragY);
+ 		int offScreenBargains = this.catalogs.length - 7;
+-		this.buttonIndexOffset = Mth.clamp((int)((event.y() - getTop() + 1 - 13.5) / (139 - 27) * offScreenBargains + .5), 0, offScreenBargains);
++		this.buttonIndexOffset = Math.clamp((int)((event.y() - getTop() + 1 - 13.5) / (139 - 27) * offScreenBargains + .5), 0, offScreenBargains);
+ 		return true;
+ 	}
+ 
+@@ -409,14 +412,14 @@ public class BargainScreen extends Screen implements DisableStaminaRender {
+ 			return this.screen.getBargainCatalog(actualIndex());
+ 		}
+ 
+-		@Override protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
++		@Override protected void extractContents(GuiGraphicsExtractor graphics) {
+ 			extractDefaultSprite(graphics);
+ 			tradeArrow(graphics);
+ 		}
+ 
+ 		private void tradeArrow(GuiGraphicsExtractor graphics) {
+ 			BargainCatalog catalog = catalog();
+-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
++			graphics.blitSprite(GuiPipeline.TEXTURED,
+ 					catalog == null || catalog.canBargain() ? TRADE_ARROW_SPRITE : TRADE_ARROW_OUT_OF_STOCK_SPRITE,
+ 					getX() + 39, getY() + 5,
+ 					10, 9);
+diff --git a/src/main/java/tictim/paraglider/client/screen/ParagliderSettingsScreen.java b/src/main/java/tictim/paraglider/client/screen/ParagliderSettingsScreen.java
+index 5cddacb..183d2a9 100644
+--- a/src/main/java/tictim/paraglider/client/screen/ParagliderSettingsScreen.java
++++ b/src/main/java/tictim/paraglider/client/screen/ParagliderSettingsScreen.java
+@@ -127,13 +127,13 @@ public class ParagliderSettingsScreen extends Screen {
+ 		}
+ 	}
+ 
+-	@Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
++	@Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+ 		if (this.saveSettingsButton != null) {
+ 			this.saveSettingsButton.setMessage(this.particleSliderWidget != null && this.particleSliderWidget.dirty ?
+ 					saveButtonTextUnsaved : saveButtonText);
+ 		}
+ 
+-		super.extractRenderState(graphics, mouseX, mouseY, a);
++		super.extractRenderState(graphics);
+ 
+ 		if (this.saveLoadAction != null) {
+ 			this.saveLoadAction.update();
+diff --git a/src/main/java/tictim/paraglider/client/screen/StaminaWheelSettingScreen.java b/src/main/java/tictim/paraglider/client/screen/StaminaWheelSettingScreen.java
+index 1028314..34c729c 100644
+--- a/src/main/java/tictim/paraglider/client/screen/StaminaWheelSettingScreen.java
++++ b/src/main/java/tictim/paraglider/client/screen/StaminaWheelSettingScreen.java
+@@ -3,6 +3,7 @@ package tictim.paraglider.client.screen;
+ import com.mojang.blaze3d.platform.InputConstants;
+ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.AbstractButton;
+ import net.minecraft.client.gui.components.AbstractWidget;
+ import net.minecraft.client.gui.components.Button;
+@@ -11,7 +12,6 @@ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.InputWithModifiers;
+ import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.client.sounds.SoundManager;
+ import net.minecraft.network.chat.Component;
+ import org.jetbrains.annotations.Nullable;
+@@ -134,7 +134,7 @@ public class StaminaWheelSettingScreen extends Screen implements DisableStaminaR
+ 				.builder(Component.empty(), btn -> this.anchor = value)
+ 				.bounds(0, 0, ANCHOR_BUTTON_SIZE, ANCHOR_BUTTON_SIZE)
+ 				.build();
+-		button.setOverrideRenderHighlightedSprite(() -> button.isHoveredOrFocused() || this.anchor == value);
++		button.setOverrideRenderHighlightedSprite(() -> button.isHovered() || button.isFocused() || this.anchor == value);
+ 		return addRenderableWidget(button);
+ 	}
+ 
+@@ -149,7 +149,7 @@ public class StaminaWheelSettingScreen extends Screen implements DisableStaminaR
+ 				.build());
+ 	}
+ 
+-	@Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
++	@Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+ 		boolean wheelAtRight = this.staminaWheelWidget.wheelX >= this.width / 2.0;
+ 		boolean wheelAtDown = this.staminaWheelWidget.wheelY >= this.height / 2.0;
+ 
+@@ -200,7 +200,7 @@ public class StaminaWheelSettingScreen extends Screen implements DisableStaminaR
+ 		graphics.fillGradient(topWidgetX, topWidgetY, topWidgetX + topWidgetWidth, topWidgetY + topWidgetHeight, 0x80000000, 0x80000000);
+ 		graphics.fillGradient(textX, textY, textX + textWidth, textY + textHeight, 0x80000000, 0x80000000);
+ 
+-		super.extractRenderState(graphics, mouseX, mouseY, a);
++		super.extractRenderState(graphics);
+ 
+ 		graphics.text(this.font, this.anchorText,
+ 				topWidgetX + 2, topWidgetY + 2, -1);
+@@ -217,7 +217,7 @@ public class StaminaWheelSettingScreen extends Screen implements DisableStaminaR
+ 	}
+ 
+ 	// no background
+-	@Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {}
++	@Override public void extractBackground(GuiGraphicsExtractor graphics) {}
+ 
+ 	@Override public boolean keyPressed(KeyEvent event) {
+ 		if (super.keyPressed(event)) return true;
+@@ -277,10 +277,10 @@ public class StaminaWheelSettingScreen extends Screen implements DisableStaminaR
+ 			this.setValue.accept(newValue);
+ 		}
+ 
+-		@Override protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
++		@Override protected void extractContents(GuiGraphicsExtractor graphics) {
+ 			extractDefaultSprite(graphics);
+ 			graphics.blitSprite(
+-					RenderPipelines.GUI_TEXTURED,
++					GuiPipeline.TEXTURED,
+ 					this.value.get().buttonIconPath(),
+ 					getX() + 1,
+ 					getY() + 1,
+@@ -331,8 +331,9 @@ public class StaminaWheelSettingScreen extends Screen implements DisableStaminaR
+ 			}
+ 		}
+ 
+-		@Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
++		@Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+ 			if (!this.visible) return;
++			float a = graphics.partialTicks();
+ 
+ 			// draw rectangle lines as an indicator for the stamina wheel
+ 			int color = wheelColor(0);
+diff --git a/src/main/java/tictim/paraglider/contents/CommonContents.java b/src/main/java/tictim/paraglider/contents/CommonContents.java
+index 5d1a0cb..069f943 100644
+--- a/src/main/java/tictim/paraglider/contents/CommonContents.java
++++ b/src/main/java/tictim/paraglider/contents/CommonContents.java
+@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.component.Consumables;
+ import net.minecraft.world.item.consume_effects.ConsumeEffect;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ 
+ public interface CommonContents {
+@@ -35,7 +35,7 @@ public interface CommonContents {
+ 	static BlockBehaviour.Properties statueBlock(Identifier id) {
+ 		return Block.Properties.of()
+ 				.setId(ResourceKey.create(Registries.BLOCK, id))
+-				.sound(SoundType.STONE)
++				.sound(BlockSoundSets.STONE)
+ 				.requiresCorrectToolForDrops()
+ 				.strength(1.5f, 100f)
+ 				.noOcclusion();
+diff --git a/src/main/java/tictim/paraglider/contents/block/BaseStatueBlock.java b/src/main/java/tictim/paraglider/contents/block/BaseStatueBlock.java
+index 9c2c6f2..de8b44b 100644
+--- a/src/main/java/tictim/paraglider/contents/block/BaseStatueBlock.java
++++ b/src/main/java/tictim/paraglider/contents/block/BaseStatueBlock.java
+@@ -54,6 +54,6 @@ public abstract class BaseStatueBlock extends HorizontalDirectionalBlock impleme
+ 	}
+ 
+ 	@Override protected FluidState getFluidState(BlockState state) {
+-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(true) : super.getFluidState(state);
++		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+ 	}
+ }
+diff --git a/src/main/java/tictim/paraglider/contents/loot/ParagliderLootConditions.java b/src/main/java/tictim/paraglider/contents/loot/ParagliderLootConditions.java
+index f818f38..0023191 100644
+--- a/src/main/java/tictim/paraglider/contents/loot/ParagliderLootConditions.java
++++ b/src/main/java/tictim/paraglider/contents/loot/ParagliderLootConditions.java
+@@ -2,8 +2,10 @@ package tictim.paraglider.contents.loot;
+ 
+ import com.mojang.serialization.MapCodec;
+ import net.minecraft.world.level.storage.loot.LootContext;
++import net.minecraft.world.level.storage.loot.ValidationContext;
+ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+ import net.neoforged.neoforge.registries.DeferredRegister;
++import org.jetbrains.annotations.Nullable;
+ import org.jspecify.annotations.NullMarked;
+ import tictim.paraglider.config.Cfg;
+ 
+@@ -24,6 +26,12 @@ public enum ParagliderLootConditions implements LootItemCondition{
+ 		return codec;
+ 	}
+ 
++	@Override public void validate(ValidationContext context) {}
++
++	@Override public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
++		return null;
++	}
++
+ 	@Override public boolean test(LootContext lootContext) {
+ 		return switch (this) {
+ 			case WITHER_DROPS_VESSEL -> Cfg.get().witherDropsVessel();
+diff --git a/src/main/java/tictim/paraglider/contents/worldgen/NetherHornedStatue.java b/src/main/java/tictim/paraglider/contents/worldgen/NetherHornedStatue.java
+index 8653719..76704f8 100644
+--- a/src/main/java/tictim/paraglider/contents/worldgen/NetherHornedStatue.java
++++ b/src/main/java/tictim/paraglider/contents/worldgen/NetherHornedStatue.java
+@@ -5,13 +5,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.world.level.EmptyBlockGetter;
+-import net.minecraft.world.level.NoiseColumn;
+-import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.Rotation;
+-import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.levelgen.GenerationStep;
+-import net.minecraft.world.level.levelgen.WorldGenerationContext;
++import net.minecraft.world.level.levelgen.NoiseColumn;
++import net.minecraft.world.level.levelgen.VerticalAnchor;
+ import net.minecraft.world.level.levelgen.WorldgenRandom;
+ import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
+ import net.minecraft.world.level.levelgen.structure.Structure;
+@@ -51,22 +48,18 @@ public class NetherHornedStatue extends Structure {
+ 		int x = ctx.chunkPos().getMinBlockX() + r.nextInt(16);
+ 		int z = ctx.chunkPos().getMinBlockZ() + r.nextInt(16);
+ 		int seaLevel = ctx.chunkGenerator().getSeaLevel();
+-		int y = this.height.sample(r, new WorldGenerationContext(ctx.chunkGenerator(), ctx.heightAccessor()));
++		int y = this.height.sample(r, VerticalAnchor.Context.from(ctx.chunkGenerator(), ctx.heightAccessor()));
+ 		NoiseColumn col = ctx.chunkGenerator().getBaseColumn(x, z, ctx.heightAccessor(), ctx.randomState());
+-		BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos(x, y, z);
+ 
+ 		while (y > seaLevel) {
+-			BlockState state = col.getBlock(y);
+ 			--y;
+-			BlockState bottomState = col.getBlock(y);
+-			if (state.isAir() && (bottomState.is(Blocks.SOUL_SAND) ||
+-					bottomState.isFaceSturdy(EmptyBlockGetter.INSTANCE, mpos.setY(y), Direction.UP))) {
++			if (col.isEmpty(y + 1) && col.isSolid(y)) {
+ 				break;
+ 			}
+ 		}
+ 		if (y <= seaLevel) return Optional.empty();
+ 
+-		BlockPos pos = new BlockPos(x, y - 1, z);
++		BlockPos pos = new BlockPos(x, y, z);
+ 		return Optional.of(new GenerationStub(pos, b ->
+ 				b.addPiece(new BaseHornedStatuePiece(Contents.get().netherHornedStatuePiece(), ctx.structureTemplateManager(), TEMPLATE, pos)
+ 						.rot(PIVOT, Rotation.getRandom(r), false))));
+diff --git a/src/main/java/tictim/paraglider/contents/worldgen/TarreyTownGoddessStatue.java b/src/main/java/tictim/paraglider/contents/worldgen/TarreyTownGoddessStatue.java
+index 1c4a862..bd43fbe 100644
+--- a/src/main/java/tictim/paraglider/contents/worldgen/TarreyTownGoddessStatue.java
++++ b/src/main/java/tictim/paraglider/contents/worldgen/TarreyTownGoddessStatue.java
+@@ -31,7 +31,9 @@ public class TarreyTownGoddessStatue extends Structure {
+ 	}
+ 
+ 	@Override public Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
+-		StructureTemplate t = ctx.structureTemplateManager().getOrCreate(TEMPLATE);
++		Optional<StructureTemplate> opt = ctx.structureTemplateManager().get(TEMPLATE);
++		if (opt.isEmpty()) return Optional.empty();
++		StructureTemplate t = opt.get();
+ 
+ 		Rotation rotation = Rotation.getRandom(ctx.random());
+ 		BlockPos worldPos = ctx.chunkPos().getWorldPosition();
+diff --git a/src/main/java/tictim/paraglider/contents/worldgen/UndergroundHornedStatue.java b/src/main/java/tictim/paraglider/contents/worldgen/UndergroundHornedStatue.java
+index 417e9a3..9f20521 100644
+--- a/src/main/java/tictim/paraglider/contents/worldgen/UndergroundHornedStatue.java
++++ b/src/main/java/tictim/paraglider/contents/worldgen/UndergroundHornedStatue.java
+@@ -4,11 +4,11 @@ import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.EmptyBlockGetter;
+-import net.minecraft.world.level.NoiseColumn;
+ import net.minecraft.world.level.block.Rotation;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.levelgen.GenerationStep;
+ import net.minecraft.world.level.levelgen.Heightmap;
++import net.minecraft.world.level.levelgen.NoiseColumn;
+ import net.minecraft.world.level.levelgen.structure.Structure;
+ import net.minecraft.world.level.levelgen.structure.StructureType;
+ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+@@ -52,7 +52,7 @@ public class UndergroundHornedStatue extends Structure {
+ 		BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos(x, y, z);
+ 		for (; y > -32; y--) {
+ 			BlockState state = col.getBlock(y);
+-			if (state.getCollisionShape(EmptyBlockGetter.INSTANCE, mpos.setY(y)).isEmpty()) {
++			if (state != NoiseColumn.SOLID && state.getCollisionShape(EmptyBlockGetter.INSTANCE, mpos.setY(y)).isEmpty()) {
+ 				if (depth < 5) depth = 5;
+ 			} else if (--depth <= 0) return y;
+ 		}
+diff --git a/src/main/java/tictim/paraglider/event/ParagliderClientEventHandler.java b/src/main/java/tictim/paraglider/event/ParagliderClientEventHandler.java
+index 349287f..37db31b 100644
+--- a/src/main/java/tictim/paraglider/event/ParagliderClientEventHandler.java
++++ b/src/main/java/tictim/paraglider/event/ParagliderClientEventHandler.java
+@@ -8,7 +8,7 @@ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.client.event.*;
+-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import net.neoforged.neoforge.client.gui.VanillaHudLayers;
+ import tictim.paraglider.ParagliderClientMod;
+ import tictim.paraglider.api.movement.Movement;
+ import tictim.paraglider.client.render.InGameStaminaWheelRenderer;
+@@ -31,8 +31,8 @@ public final class ParagliderClientEventHandler {
+ 	}
+ 
+ 	@SubscribeEvent
+-	public static void beforeCrosshairRender(RenderGuiLayerEvent.Pre event) {
+-		if (event.getName().equals(VanillaGuiLayers.CROSSHAIR) &&
++	public static void beforeCrosshairRender(RenderHudLayerEvent.Pre event) {
++		if (event.getName().equals(VanillaHudLayers.CROSSHAIR) &&
+ 				Minecraft.getInstance().gui.screen() instanceof BargainScreen)
+ 			event.setCanceled(true);
+ 	}
+diff --git a/src/main/java/tictim/paraglider/mixin/MixinEnderDragonFight.java b/src/main/java/tictim/paraglider/mixin/MixinEnderDragonFight.java
+index b7031bf..25fe706 100644
+--- a/src/main/java/tictim/paraglider/mixin/MixinEnderDragonFight.java
++++ b/src/main/java/tictim/paraglider/mixin/MixinEnderDragonFight.java
+@@ -24,12 +24,12 @@ import tictim.paraglider.config.Cfg;
+ 
+ @Mixin(EnderDragonFight.class)
+ public abstract class MixinEnderDragonFight {
+-	@Shadow @Final
++	@Shadow
+ 	private ServerBossEvent dragonEvent;
+-	@Shadow @Final
++	@Shadow
+ 	private ServerLevel level;
+ 
+-	@Shadow @Final
++	@Shadow
+ 	private @Nullable BlockPos exitPortalLocation;
+ 
+ 	@Inject(
+diff --git a/src/main/java/tictim/paraglider/network/NetUtils.java b/src/main/java/tictim/paraglider/network/NetUtils.java
+index 38397f1..19519cb 100644
+--- a/src/main/java/tictim/paraglider/network/NetUtils.java
++++ b/src/main/java/tictim/paraglider/network/NetUtils.java
+@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
+ import it.unimi.dsi.fastutil.ints.IntArrayList;
+ import it.unimi.dsi.fastutil.ints.IntCollection;
+ import it.unimi.dsi.fastutil.ints.IntList;
+-import net.minecraft.core.Registry;
++import net.minecraft.core.IdMap;
+ import net.minecraft.core.component.DataComponentPatch;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+@@ -38,8 +38,8 @@ public final class NetUtils {
+ 
+ 	@SuppressWarnings("unchecked")
+ 	private static <T extends BargainPreview<T>> void encodeBargainPreview(RegistryFriendlyByteBuf buffer, BargainPreview<T> preview) {
+-		Registry<BargainPreview.Type<?>> bargainPreviewTypes = buffer.registryAccess()
+-				.lookupOrThrow(BargainPreview.TYPE_REGISTRY_KEY);
++		IdMap<BargainPreview.Type<?>> bargainPreviewTypes = buffer.ids()
++				.idMapOrThrow(BargainPreview.TYPE_REGISTRY_KEY);
+ 
+ 		var type = preview.type();
+ 		int id = bargainPreviewTypes.getId(type);
+@@ -49,11 +49,11 @@ public final class NetUtils {
+ 	}
+ 
+ 	private static BargainPreview<?> decodeBargainPreview(RegistryFriendlyByteBuf buffer) {
+-		Registry<BargainPreview.Type<?>> bargainPreviewTypes = buffer.registryAccess()
+-				.lookupOrThrow(BargainPreview.TYPE_REGISTRY_KEY);
++		IdMap<BargainPreview.Type<?>> bargainPreviewTypes = buffer.ids()
++				.idMapOrThrow(BargainPreview.TYPE_REGISTRY_KEY);
+ 
+-		return bargainPreviewTypes.get(buffer.readVarInt())
+-				.map(ref -> ref.value().streamCodec().decode(buffer))
+-				.orElseThrow();
++		BargainPreview.Type<?> type = bargainPreviewTypes.byId(buffer.readVarInt());
++		if (type == null) throw new IllegalArgumentException("Unknown bargain preview type id");
++		return type.streamCodec().decode(buffer);
+ 	}
+ }
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index ed50399..c9d4da1 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -23,3 +23,10 @@ file="META-INF/accesstransformer.cfg"
+     versionRange="${minecraft_version_range}"
+     ordering="NONE"
+     side="BOTH"
++
++[[dependencies.${mod_id}]]
++    modId="neoforge"
++    type="required"
++    versionRange="${neo_version_range}"
++    ordering="NONE"
++    side="BOTH"
