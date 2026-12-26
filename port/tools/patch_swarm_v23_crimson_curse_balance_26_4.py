@@ -1,34 +1,34 @@
 #!/usr/bin/env python3
-"""Deterministic MC 26.4 datapack balance & server-lag patcher for Crimson Curse (#3357).
+"""Deterministic MC 26.4 datapack balance & server-lag patcher for Crimson Curse (#3357, V2 20x slowdown).
 
 Targets `data/crimson_curse/function/*.mcfunction` inside `Worldgen-Suite-26.4.jar`
 (or standalone `crimson_curse-26.4.jar`) with ZERO worldgen JSON edits (preserves
 SeedGen fingerprint bit-for-bit) and 100% compatibility with prior
-`patch_swarm_v21_crimson_curse_tick_perf_26_4.py` (`##OALGO_TICK_PERF_V1`).
+`patch_swarm_v21_crimson_curse_tick_perf_26_4.py` (`##OALGO_TICK_PERF_V1`) and
+`patch_logfix_c_structure_nbt_26_4.py`.
 
-Balance & Performance Changes:
-  1. Evolution Speed (~4.5x slower):
+Cleanly migrates both raw upstream AND V1 (`##OALGO_CC_BALANCE_V1`) -> V2
+(`##OALGO_CC_BALANCE_V2_20X`), slowing Crimson Curse by an additional **20x**
+relative to V1:
+  1. Evolution Speed (20x slower than V1, ~90x slower than upstream):
      - `basic.mcfunction` & `mass_threshold.mcfunction`: raises master evolution
-       Mass threshold from `1000..2147483647` -> `4500..2147483647` (slows Phase
-       0->I->II->III->IV->V, Global Points gain, Bloodlink Stage I->II->III
-       evolution, Bloodlink Spore spawns, Node spawns, Raids, Biome mob evolution,
-       and Titans by 4.5x while keeping all phase milestones & items intact).
-     - `node_second.mcfunction`: slows passive Node Global Mass generation 4x
-       (`Mass matches 3` -> `Mass matches 12`, i.e. +1 Mass / 12s instead of 3s).
-  2. Infection Spread Speed (~4x slower) & Tick Lag Reduction:
+       Mass threshold `1000` / `4500` -> `90000..2147483647`.
+     - `node_second.mcfunction`: slows passive Node Global Mass generation 20x
+       (`Mass matches 3` / `12` -> `Mass matches 240..2147483647`, i.e. +1 Mass / 4 min).
+     - `basic.mcfunction` + `start_spawn.mcfunction`: slows Bloodlink `Start_Spawn`
+       timers 20x (`1200..6000`s -> `24000..120000`s).
+  2. Infection Spread Speed (20x slower than V1) & Tick Lag Reduction:
      - `infect_marker.mcfunction`: counts `Infect_Marker_Count Pod` every tick so
        caps stay exact, then throttles movement + `fill`/`fillbiome` infection to
-       5 ticks/sec (`Second Mass` in `{1, 5, 9, 13, 17}`) -> 4x slower per-marker
-       spread & 4x fewer chunk/biome updates per second.
+       0.25 Hz (1 step every 4s: `Second Mass matches 1` + `CC_Marker_Step Timer matches 0`)
+       -> 20x slower per-marker spread than V1's 5 Hz.
      - `basic.mcfunction` + `bloodlink_infect_{mode,fast,slow}.mcfunction`: gates
-       Bloodlink `infect` marker spawning on a 4-second cycle
-       (`CC_Spread_Cycle Timer matches 0`) -> 4x slower marker spawning.
-     - `load.mcfunction`: lowers default caps `Infect_Marker Pod` (`30` -> `10`)
-       and `Drill Pod` (`15` -> `5`) -> 3x lower max active markers/drills (12x
-       lower multi-Bloodlink peak fill/fillbiome burst).
-     - `bloodlink_spore.mcfunction`: throttles per-tick `fill ~2 ~2 ~2 ~-2 ~-2 ~-2`
-       to 5 ticks/sec (`Second Mass` in `{1, 5, 9, 13, 17}`).
-  3. Massive Particle Storm Caps (network/FPS spike reduction):
+       Bloodlink `infect` marker spawning on an 80-second cycle
+       (`CC_Spread_Cycle Timer matches 0`, cycling `0..79`) -> 20x slower than V1's 4s.
+     - `load.mcfunction`: preserves V1 caps `Infect_Marker Pod` (`10`) & `Drill Pod` (`5`).
+     - `bloodlink_spore.mcfunction`: throttles `fill ~2 ~2 ~2 ~-2 ~-2 ~-2` to 0.25 Hz
+       (1 step every 4s: `Second Mass matches 1` + `CC_Marker_Step Timer matches 0`).
+  3. Massive Particle Storm Caps (preserved from V1):
      - `stage1_bloodlink_power.mcfunction`: `2000` -> `250`
      - `stage2_bloodlink_power.mcfunction`: `3000` -> `350`
      - `stage3_bloodlink_power.mcfunction`: `4000` -> `450`
@@ -49,12 +49,13 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\Worldgen-Suite-26.4.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\Worldgen-Suite-26.4.jar")
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
-MARKER = "##OALGO_CC_BALANCE_V1"
+MARKER_V1 = "##OALGO_CC_BALANCE_V1"
+MARKER_V2 = "##OALGO_CC_BALANCE_V2_20X"
 FN_PREFIX = "data/crimson_curse/function/"
 
-THROTTLE_5HZ_GUARD = (
+THROTTLE_5HZ_GUARD_V1 = (
     "execute unless score Second Mass matches 1 "
     "unless score Second Mass matches 5 "
     "unless score Second Mass matches 9 "
@@ -62,164 +63,260 @@ THROTTLE_5HZ_GUARD = (
     "unless score Second Mass matches 17 run return 0"
 )
 
-EXACT_REPLACEMENTS: dict[str, list[tuple[str, str]]] = {
+THROTTLE_025HZ_GUARD_V2 = (
+    "execute unless score Second Mass matches 1 run return 0\n"
+    "execute unless score CC_Marker_Step Timer matches 0 run return 0"
+)
+
+BASIC_CYCLE_RAW = "##Second Ticking\nscoreboard players set Second Mass 0"
+BASIC_CYCLE_V1 = (
+    f"{MARKER_V1}\n"
+    "scoreboard players add CC_Spread_Cycle Timer 1\n"
+    "execute if score CC_Spread_Cycle Timer matches 4..2147483647 run scoreboard players set CC_Spread_Cycle Timer 0\n"
+    "##Second Ticking\n"
+    "scoreboard players set Second Mass 0"
+)
+BASIC_CYCLE_V2 = (
+    f"{MARKER_V2}\n"
+    "scoreboard players add CC_Spread_Cycle Timer 1\n"
+    "execute if score CC_Spread_Cycle Timer matches 80..2147483647 run scoreboard players set CC_Spread_Cycle Timer 0\n"
+    "scoreboard players add CC_Marker_Step Timer 1\n"
+    "execute if score CC_Marker_Step Timer matches 4..2147483647 run scoreboard players set CC_Marker_Step Timer 0\n"
+    "##Second Ticking\n"
+    "scoreboard players set Second Mass 0"
+)
+
+INFECT_MARKER_RAW = (
+    "scoreboard players add Infect_Marker_Count Pod 1\n"
+    "execute store result score @s Pod run random value 1..60"
+)
+INFECT_MARKER_V1 = (
+    f"scoreboard players add Infect_Marker_Count Pod 1\n"
+    f"{MARKER_V1}\n"
+    f"{THROTTLE_5HZ_GUARD_V1}\n"
+    f"execute store result score @s Pod run random value 1..60"
+)
+INFECT_MARKER_V2 = (
+    f"scoreboard players add Infect_Marker_Count Pod 1\n"
+    f"{MARKER_V2}\n"
+    f"{THROTTLE_025HZ_GUARD_V2}\n"
+    f"execute store result score @s Pod run random value 1..60"
+)
+
+SPORE_FILL_RAW = "fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air"
+SPORE_FILL_V1 = (
+    f"{MARKER_V1}\n"
+    "execute if score Second Mass matches 1 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
+    "execute if score Second Mass matches 5 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
+    "execute if score Second Mass matches 9 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
+    "execute if score Second Mass matches 13 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
+    "execute if score Second Mass matches 17 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air"
+)
+SPORE_FILL_V2 = (
+    f"{MARKER_V2}\n"
+    "execute if score Second Mass matches 1 if score CC_Marker_Step Timer matches 0 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air"
+)
+
+# Each rule is (tuple_of_old_variants, new_text). Any matching old variant is
+# upgraded to new_text; if new_text is already present, the rule is a no-op.
+EXACT_REPLACEMENTS: dict[str, list[tuple[tuple[str, ...], str]]] = {
     "load.mcfunction": [
         (
-            "execute unless score Drill Pod matches -2147483648..2147483647 run scoreboard players set Drill Pod 15",
+            ("execute unless score Drill Pod matches -2147483648..2147483647 run scoreboard players set Drill Pod 15",),
             "execute unless score Drill Pod matches -2147483648..2147483647 run scoreboard players set Drill Pod 5",
         ),
         (
-            "execute unless score Infect_Marker Pod matches -2147483648..2147483647 run scoreboard players set Infect_Marker Pod 30",
+            ("execute unless score Infect_Marker Pod matches -2147483648..2147483647 run scoreboard players set Infect_Marker Pod 30",),
             "execute unless score Infect_Marker Pod matches -2147483648..2147483647 run scoreboard players set Infect_Marker Pod 10",
         ),
     ],
     "basic.mcfunction": [
         (
-            "execute if score Global Mass matches 1000..2147483647 run function crimson_curse:mass_threshold",
-            "execute if score Global Mass matches 4500..2147483647 run function crimson_curse:mass_threshold",
+            (
+                "execute if score Global Mass matches 4500..2147483647 run function crimson_curse:mass_threshold",
+                "execute if score Global Mass matches 1000..2147483647 run function crimson_curse:mass_threshold",
+            ),
+            "execute if score Global Mass matches 90000..2147483647 run function crimson_curse:mass_threshold",
         ),
         (
-            "##Second Ticking\nscoreboard players set Second Mass 0",
-            (
-                f"{MARKER}\n"
-                "scoreboard players add CC_Spread_Cycle Timer 1\n"
-                "execute if score CC_Spread_Cycle Timer matches 4..2147483647 run scoreboard players set CC_Spread_Cycle Timer 0\n"
-                "##Second Ticking\n"
-                "scoreboard players set Second Mass 0"
-            ),
+            ("execute if score Start_Spawn Mass matches 1200..2147483647 unless entity @e[type=wither_skeleton,tag=Bloodlink]",),
+            "execute if score Start_Spawn Mass matches 24000..2147483647 unless entity @e[type=wither_skeleton,tag=Bloodlink]",
+        ),
+        (
+            (BASIC_CYCLE_V1, BASIC_CYCLE_RAW),
+            BASIC_CYCLE_V2,
+        ),
+    ],
+    "start_spawn.mcfunction": [
+        (
+            ("execute if score Start_Spawn Mass matches 6000..2147483647 if score Start_Spawn Points matches 0 run tellraw @a \"Phase I\"",),
+            "execute if score Start_Spawn Mass matches 120000..2147483647 if score Start_Spawn Points matches 0 run tellraw @a \"Phase I\"",
+        ),
+        (
+            ("execute if score Start_Spawn Mass matches 6000..2147483647 if score Start_Spawn Points matches 0 run scoreboard players add Global Points 1",),
+            "execute if score Start_Spawn Mass matches 120000..2147483647 if score Start_Spawn Points matches 0 run scoreboard players add Global Points 1",
+        ),
+        (
+            ("execute if score Start_Spawn Mass matches 6000..2147483647 if score Start_Spawn Points matches 0 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",),
+            "execute if score Start_Spawn Mass matches 120000..2147483647 if score Start_Spawn Points matches 0 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",
+        ),
+        (
+            ("execute if score Start_Spawn Mass matches 4800..2147483647 if score Start_Spawn Points matches 1 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",),
+            "execute if score Start_Spawn Mass matches 96000..2147483647 if score Start_Spawn Points matches 1 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",
+        ),
+        (
+            ("execute if score Start_Spawn Mass matches 3600..2147483647 if score Start_Spawn Points matches 2 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",),
+            "execute if score Start_Spawn Mass matches 72000..2147483647 if score Start_Spawn Points matches 2 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",
+        ),
+        (
+            ("execute if score Start_Spawn Mass matches 2400..2147483647 if score Start_Spawn Points matches 3 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",),
+            "execute if score Start_Spawn Mass matches 48000..2147483647 if score Start_Spawn Points matches 3 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",
+        ),
+        (
+            ("execute if score Start_Spawn Mass matches 1200..2147483647 if score Start_Spawn Points matches 4 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",),
+            "execute if score Start_Spawn Mass matches 24000..2147483647 if score Start_Spawn Points matches 4 run summon marker ^ ^ ^ {Tags:[\"Bloodlink\",Start_Spawn_Point,\"Spawn_Egg\"]}",
         ),
     ],
     "mass_threshold.mcfunction": [
         (
-            "execute if score Global Mass matches 1000..2147483647 if score Global Points matches -2147483647..-1 run function crimson_curse:phase_0",
-            "execute if score Global Mass matches 4500..2147483647 if score Global Points matches -2147483647..-1 run function crimson_curse:phase_0",
+            (
+                "execute if score Global Mass matches 4500..2147483647 if score Global Points matches -2147483647..-1 run function crimson_curse:phase_0",
+                "execute if score Global Mass matches 1000..2147483647 if score Global Points matches -2147483647..-1 run function crimson_curse:phase_0",
+            ),
+            "execute if score Global Mass matches 90000..2147483647 if score Global Points matches -2147483647..-1 run function crimson_curse:phase_0",
         ),
         (
-            "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 0..9 run function crimson_curse:phase_i",
-            "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 0..9 run function crimson_curse:phase_i",
+            (
+                "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 0..9 run function crimson_curse:phase_i",
+                "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 0..9 run function crimson_curse:phase_i",
+            ),
+            "execute if score Global Mass matches 90000..2147483647 if score Global Points matches 0..9 run function crimson_curse:phase_i",
         ),
         (
-            "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 10..99 run function crimson_curse:phase_ii",
-            "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 10..99 run function crimson_curse:phase_ii",
+            (
+                "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 10..99 run function crimson_curse:phase_ii",
+                "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 10..99 run function crimson_curse:phase_ii",
+            ),
+            "execute if score Global Mass matches 90000..2147483647 if score Global Points matches 10..99 run function crimson_curse:phase_ii",
         ),
         (
-            "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 100..749 run function crimson_curse:phase_iii",
-            "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 100..749 run function crimson_curse:phase_iii",
+            (
+                "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 100..749 run function crimson_curse:phase_iii",
+                "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 100..749 run function crimson_curse:phase_iii",
+            ),
+            "execute if score Global Mass matches 90000..2147483647 if score Global Points matches 100..749 run function crimson_curse:phase_iii",
         ),
         (
-            "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 750..1499 run function crimson_curse:phase_iv",
-            "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 750..1499 run function crimson_curse:phase_iv",
+            (
+                "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 750..1499 run function crimson_curse:phase_iv",
+                "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 750..1499 run function crimson_curse:phase_iv",
+            ),
+            "execute if score Global Mass matches 90000..2147483647 if score Global Points matches 750..1499 run function crimson_curse:phase_iv",
         ),
         (
-            "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 1500..2147483647 run function crimson_curse:phase_v",
-            "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 1500..2147483647 run function crimson_curse:phase_v",
+            (
+                "execute if score Global Mass matches 4500..2147483647 if score Global Points matches 1500..2147483647 run function crimson_curse:phase_v",
+                "execute if score Global Mass matches 1000..2147483647 if score Global Points matches 1500..2147483647 run function crimson_curse:phase_v",
+            ),
+            "execute if score Global Mass matches 90000..2147483647 if score Global Points matches 1500..2147483647 run function crimson_curse:phase_v",
         ),
     ],
     "node_second.mcfunction": [
         (
-            "execute at @s if score @s Mass matches 3 run function crimson_curse:node_add_mass",
-            "execute at @s if score @s Mass matches 12 run function crimson_curse:node_add_mass",
+            (
+                "execute at @s if score @s Mass matches 12 run function crimson_curse:node_add_mass",
+                "execute at @s if score @s Mass matches 3 run function crimson_curse:node_add_mass",
+            ),
+            "execute at @s if score @s Mass matches 240..2147483647 run function crimson_curse:node_add_mass",
         ),
     ],
     "infect_marker.mcfunction": [
         (
-            "scoreboard players add Infect_Marker_Count Pod 1\nexecute store result score @s Pod run random value 1..60",
-            (
-                f"scoreboard players add Infect_Marker_Count Pod 1\n"
-                f"{MARKER}\n"
-                f"{THROTTLE_5HZ_GUARD}\n"
-                f"execute store result score @s Pod run random value 1..60"
-            ),
+            (INFECT_MARKER_V1, INFECT_MARKER_RAW),
+            INFECT_MARKER_V2,
         ),
     ],
     "bloodlink_infect_mode.mcfunction": [
         (
-            "if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",
+            ("if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",),
             "if score CC_Spread_Cycle Timer matches 0 if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",
         ),
     ],
     "bloodlink_infect_fast.mcfunction": [
         (
-            "if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",
+            ("if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",),
             "if score CC_Spread_Cycle Timer matches 0 if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",
         ),
     ],
     "bloodlink_infect_slow.mcfunction": [
         (
-            "if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",
+            ("if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",),
             "if score CC_Spread_Cycle Timer matches 0 if score Infect_Marker_Count Pod < Infect_Marker Pod run function crimson_curse:bloodlink_infect",
         ),
     ],
     "bloodlink_spore.mcfunction": [
         (
-            "fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air",
-            (
-                f"{MARKER}\n"
-                "execute if score Second Mass matches 1 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
-                "execute if score Second Mass matches 5 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
-                "execute if score Second Mass matches 9 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
-                "execute if score Second Mass matches 13 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air\n"
-                "execute if score Second Mass matches 17 run fill ~2 ~2 ~2 ~-2 ~-2 ~-2 air replace #crimson_curse:infect_to_air"
-            ),
+            (SPORE_FILL_V1, SPORE_FILL_RAW),
+            SPORE_FILL_V2,
         ),
     ],
     "stage1_bloodlink_power.mcfunction": [
         (
-            "particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 15 15 15 0 2000 normal @a",
+            ("particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 15 15 15 0 2000 normal @a",),
             "particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 15 15 15 0 250 normal @a",
         ),
     ],
     "stage2_bloodlink_power.mcfunction": [
         (
-            "particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 22 22 22 0 3000 normal @a",
+            ("particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 22 22 22 0 3000 normal @a",),
             "particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 22 22 22 0 350 normal @a",
         ),
     ],
     "stage3_bloodlink_power.mcfunction": [
         (
-            "particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 30 30 30 0 4000 normal @a",
+            ("particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 30 30 30 0 4000 normal @a",),
             "particle minecraft:dust{color:[1,0,0],scale:3} ~ ~2.5 ~ 30 30 30 0 450 normal @a",
         ),
     ],
     "drill_pop.mcfunction": [
         (
-            "particle crimson_spore ~ ~ ~ 0 0 0 0 800 normal @a",
+            ("particle crimson_spore ~ ~ ~ 0 0 0 0 800 normal @a",),
             "particle crimson_spore ~ ~ ~ 0 0 0 0 150 normal @a",
         ),
     ],
     "titan_drill_pop.mcfunction": [
         (
-            "particle crimson_spore ~ ~1 ~ 0 0 0 0 800 normal @a",
+            ("particle crimson_spore ~ ~1 ~ 0 0 0 0 800 normal @a",),
             "particle crimson_spore ~ ~1 ~ 0 0 0 0 150 normal @a",
         ),
     ],
     "decayed_mob.mcfunction": [
         (
-            "particle ash ~ ~1 ~ 1.1 1.1 1.1 0 450 normal @a",
+            ("particle ash ~ ~1 ~ 1.1 1.1 1.1 0 450 normal @a",),
             "particle ash ~ ~1 ~ 1.1 1.1 1.1 0 100 normal @a",
         ),
     ],
     "osiris_enraged1_activate.mcfunction": [
         (
-            "particle crimson_spore ~ ~7 ~ 0 0 0 0 400 normal @a",
+            ("particle crimson_spore ~ ~7 ~ 0 0 0 0 400 normal @a",),
             "particle crimson_spore ~ ~7 ~ 0 0 0 0 120 normal @a",
         ),
     ],
     "osiris_enraged2_activate.mcfunction": [
         (
-            "particle flame ~ ~7 ~ 0 0 0 0.3 400 normal @a",
+            ("particle flame ~ ~7 ~ 0 0 0 0.3 400 normal @a",),
             "particle flame ~ ~7 ~ 0 0 0 0.3 120 normal @a",
         ),
     ],
     "bloodlink_pod_activate0.mcfunction": [
         (
-            "particle crimson_spore ~ ~2 ~ 0 0 0 0 300 normal @a",
+            ("particle crimson_spore ~ ~2 ~ 0 0 0 0 300 normal @a",),
             "particle crimson_spore ~ ~2 ~ 0 0 0 0 80 normal @a",
         ),
     ],
     "crimsonified_mob.mcfunction": [
         (
-            "particle crimson_spore ~ ~1 ~ 0 0 0 0 200 normal @a",
+            ("particle crimson_spore ~ ~1 ~ 0 0 0 0 200 normal @a",),
             "particle crimson_spore ~ ~1 ~ 0 0 0 0 60 normal @a",
         ),
     ],
@@ -230,16 +327,21 @@ def _norm(raw: bytes) -> str:
     return raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
 
 
-def _transform_text(name: str, text: str, rules: list[tuple[str, str]]) -> tuple[str, str]:
+def _transform_text(
+    name: str,
+    text: str,
+    rules: list[tuple[tuple[str, ...], str]],
+) -> tuple[str, str]:
     """Return (status, new_text) where status in {'PATCHED', 'ALREADY_PATCHED', 'ERROR'}."""
     cur = text
     any_applied = False
-    for old, new in rules:
+    for olds, new in rules:
         if new in cur:
             continue
-        if old not in cur:
-            return "ERROR", f"pattern not found in {name}: {old[:80]!r}"
-        cur = cur.replace(old, new, 1)
+        matched = next((old for old in olds if old in cur), None)
+        if matched is None:
+            return "ERROR", f"pattern not found in {name}: {olds[0][:80]!r}"
+        cur = cur.replace(matched, new, 1)
         any_applied = True
     return ("PATCHED" if any_applied else "ALREADY_PATCHED"), cur
 
