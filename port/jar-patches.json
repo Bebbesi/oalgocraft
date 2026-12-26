@@ -4663,6 +4663,12 @@
       "jars": ["Supplementaries-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_aether_titlescreen_modsbutton_26_4.py",
+      "jars": ["Aether-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Aether-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Aether-Suite-26.4.jar"]
     }
   ],
   "old": [
