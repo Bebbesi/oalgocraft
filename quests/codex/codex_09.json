@@ -5,7 +5,7 @@
    "slug": "w_oritech_0",
    "title": "Workshop: Oritech",
    "title_it": "Officina: Oritech",
-   "icon": "oritech:refinery_module_block",
+   "icon": "oritech:refinery_chamber_module",
    "quests": [
     {
      "kind": "entry",
@@ -30,7 +30,7 @@
      "depends_on": [
       "a09_start"
      ],
-     "icon": "oritech:refinery_module_block",
+     "icon": "oritech:refinery_chamber_module",
      "depth": -1
     },
     {
@@ -38,7 +38,7 @@
      "key": "cx_w_oritech_dubios_container",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:dubios_container",
+     "item": "oritech:dubious_container",
      "title": "Craft: Dubious Container",
      "title_it": "Crea: Contenitore Sospetto",
      "description": [
@@ -58,7 +58,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:dubios_container",
+       "item": "oritech:dubious_container",
        "count": 1
       }
      ],
@@ -71,7 +71,7 @@
      "depends_on": [
       "cx_g_oritech_adamant_ingot"
      ],
-     "icon": "oritech:dubios_container"
+     "icon": "oritech:dubious_container"
     },
     {
      "kind": "workshop",
@@ -170,7 +170,7 @@
      "depth": 4,
      "ingredients": [
       "oritech:duratium_ingot",
-      "oritech:dubios_container"
+      "oritech:dubious_container"
      ],
      "tasks": [
       {
@@ -437,7 +437,7 @@
      "key": "cx_w_oritech_reactor_condenser",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:reactor_condenser",
+     "item": "oritech:reactor_heat_absorber",
      "title": "Craft: Reactor Heat Absorber",
      "title_it": "Crea: Reactor Heat Absorber",
      "description": [
@@ -457,7 +457,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:reactor_condenser",
+       "item": "oritech:reactor_heat_absorber",
        "count": 1
       }
      ],
@@ -472,7 +472,7 @@
       "cx_w_minecraft_glass",
       "cx_w_minecraft_ice"
      ],
-     "icon": "oritech:reactor_condenser"
+     "icon": "oritech:reactor_heat_absorber"
     },
     {
      "kind": "workshop",
@@ -647,7 +647,7 @@
      "key": "cx_w_oritech_reactor_vent",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:reactor_vent",
+     "item": "oritech:reactor_heat_vent",
      "title": "Craft: Reactor Heat Vent",
      "title_it": "Crea: Reactor Heat Vent",
      "description": [
@@ -666,7 +666,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:reactor_vent",
+       "item": "oritech:reactor_heat_vent",
        "count": 1
       }
      ],
@@ -679,14 +679,14 @@
      "depends_on": [
       "cx_w_oritech_motor"
      ],
-     "icon": "oritech:reactor_vent"
+     "icon": "oritech:reactor_heat_vent"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_unstable_container",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:unstable_container",
+     "item": "oritech:schrodingers_safe",
      "title": "Craft: Schrödinger's Safe",
      "title_it": "Crea: Schrödinger's Safe",
      "description": [
@@ -708,7 +708,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:unstable_container",
+       "item": "oritech:schrodingers_safe",
        "count": 1
       }
      ],
@@ -722,7 +722,7 @@
       "cx_g_oritech_duratium_ingot",
       "cx_g_oritech_fluxite"
      ],
-     "icon": "oritech:unstable_container"
+     "icon": "oritech:schrodingers_safe"
     },
     {
      "kind": "workshop",
@@ -852,7 +852,7 @@
      "key": "cx_w_oritech_machine_frame_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:machine_frame_block",
+     "item": "oritech:machine_frame",
      "title": "Craft: Machine Frame (Oritech)",
      "title_it": "Crea: Struttura Della Macchina (Oritech)",
      "description": [
@@ -871,7 +871,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:machine_frame_block",
+       "item": "oritech:machine_frame",
        "count": 1
       }
      ],
@@ -885,14 +885,14 @@
       "cx_g_immersiveengineering_ingot_nickel",
       "cx_w_minecraft_iron_bars"
      ],
-     "icon": "oritech:machine_frame_block"
+     "icon": "oritech:machine_frame"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_enchanter_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:enchanter_block",
+     "item": "oritech:stabilized_enchanter",
      "title": "Craft: Stabilized Enchanter",
      "title_it": "Crea: Stabilized Enchanter",
      "description": [
@@ -913,7 +913,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:enchanter_block",
+       "item": "oritech:stabilized_enchanter",
        "count": 1
       }
      ],
@@ -928,14 +928,14 @@
       "cx_g_oritech_energite_ingot",
       "cx_w_minecraft_book"
      ],
-     "icon": "oritech:enchanter_block"
+     "icon": "oritech:stabilized_enchanter"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_basic_generator_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:basic_generator_block",
+     "item": "oritech:basic_generator",
      "title": "Craft: Basic Generator",
      "title_it": "Crea: Generatore Di Base",
      "description": [
@@ -956,7 +956,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:basic_generator_block",
+       "item": "oritech:basic_generator",
        "count": 1
       }
      ],
@@ -971,14 +971,14 @@
       "cx_g_immersiveengineering_ingot_nickel",
       "cx_g_minecraft_copper_ingot"
      ],
-     "icon": "oritech:basic_generator_block"
+     "icon": "oritech:basic_generator"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_machine_plating_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:machine_plating_block",
+     "item": "oritech:copper_reinforced_plating",
      "title": "Craft: Copper Reinforced Plating",
      "title_it": "Crea: Rivestimento Rinforzato in Rame",
      "description": [
@@ -998,7 +998,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:machine_plating_block",
+       "item": "oritech:copper_reinforced_plating",
        "count": 1
       }
      ],
@@ -1012,14 +1012,14 @@
       "cx_g_immersiveengineering_ingot_steel",
       "cx_g_minecraft_copper_ingot"
      ],
-     "icon": "oritech:machine_plating_block"
+     "icon": "oritech:copper_reinforced_plating"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_powered_furnace_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:powered_furnace_block",
+     "item": "oritech:powered_furnace",
      "title": "Craft: Powered Furnace",
      "title_it": "Crea: Fornace Alimentata",
      "description": [
@@ -1041,7 +1041,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:powered_furnace_block",
+       "item": "oritech:powered_furnace",
        "count": 1
       }
      ],
@@ -1056,14 +1056,14 @@
       "cx_g_immersiveengineering_ingot_electrum",
       "cx_g_minecraft_copper_ingot"
      ],
-     "icon": "oritech:powered_furnace_block"
+     "icon": "oritech:powered_furnace"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_assembler_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:assembler_block",
+     "item": "oritech:assembler",
      "title": "Craft: Assembler",
      "title_it": "Crea: Assemblatore",
      "description": [
@@ -1080,12 +1080,12 @@
       "minecraft:crafter",
       "oritech:adamant_ingot",
       "oritech:motor",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:assembler_block",
+       "item": "oritech:assembler",
        "count": 1
       }
      ],
@@ -1100,14 +1100,14 @@
       "cx_w_oritech_motor",
       "cx_g_minecraft_copper_ingot"
      ],
-     "icon": "oritech:assembler_block"
+     "icon": "oritech:assembler"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_atomic_forge_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:atomic_forge_block",
+     "item": "oritech:atomic_forge",
      "title": "Craft: Atomic Forge",
      "title_it": "Crea: Atomic Fucina",
      "description": [
@@ -1124,12 +1124,12 @@
       "oritech:duratium_ingot",
       "immersiveengineering:plate_duroplast",
       "oritech:enderic_compound",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:atomic_forge_block",
+       "item": "oritech:atomic_forge",
        "count": 1
       }
      ],
@@ -1143,14 +1143,14 @@
       "cx_w_oritech_machine_plating_block",
       "cx_g_oritech_duratium_ingot"
      ],
-     "icon": "oritech:atomic_forge_block"
+     "icon": "oritech:atomic_forge"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_bio_generator_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:bio_generator_block",
+     "item": "oritech:bio_generator",
      "title": "Craft: Bio Generator",
      "title_it": "Crea: Bio Generatore",
      "description": [
@@ -1166,12 +1166,12 @@
       "oritech:biosteel_ingot",
       "oritech:flux_gate",
       "oritech:magnetic_coil",
-      "oritech:basic_generator_block"
+      "oritech:basic_generator"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:bio_generator_block",
+       "item": "oritech:bio_generator",
        "count": 1
       }
      ],
@@ -1186,14 +1186,14 @@
       "cx_w_oritech_magnetic_coil",
       "cx_g_oritech_biosteel_ingot"
      ],
-     "icon": "oritech:bio_generator_block"
+     "icon": "oritech:bio_generator"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_centrifuge_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:centrifuge_block",
+     "item": "oritech:centrifuge",
      "title": "Craft: Centrifuge (Oritech)",
      "title_it": "Crea: Centrifuga (Oritech)",
      "description": [
@@ -1210,12 +1210,12 @@
       "oritech:motor",
       "immersiveengineering:ingot_steel",
       "oritech:processing_unit",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:centrifuge_block",
+       "item": "oritech:centrifuge",
        "count": 1
       }
      ],
@@ -1230,7 +1230,7 @@
       "cx_w_oritech_motor",
       "cx_g_immersiveengineering_ingot_steel"
      ],
-     "icon": "oritech:centrifuge_block"
+     "icon": "oritech:centrifuge"
     },
     {
      "kind": "workshop",
@@ -1250,7 +1250,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "oritech:machine_plating_block",
+      "oritech:copper_reinforced_plating",
       "refinedstorage:silicon"
      ],
      "tasks": [
@@ -1290,7 +1290,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "oritech:machine_plating_block",
+      "oritech:copper_reinforced_plating",
       "oritech:advanced_battery"
      ],
      "tasks": [
@@ -1330,7 +1330,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "oritech:machine_plating_block",
+      "oritech:copper_reinforced_plating",
       "oritech:enderic_lens"
      ],
      "tasks": [
@@ -1369,7 +1369,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "oritech:machine_plating_block",
+      "oritech:copper_reinforced_plating",
       "oritech:motor"
      ],
      "tasks": [
@@ -1396,7 +1396,7 @@
      "key": "cx_w_oritech_fragment_forge_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:fragment_forge_block",
+     "item": "oritech:fragment_forge",
      "title": "Craft: Fragment Forge",
      "title_it": "Crea: Forgia Frammentatrice",
      "description": [
@@ -1412,12 +1412,12 @@
       "immersiveengineering:plate_duroplast",
       "oritech:flux_gate",
       "oritech:motor",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:fragment_forge_block",
+       "item": "oritech:fragment_forge",
        "count": 1
       }
      ],
@@ -1431,14 +1431,14 @@
       "cx_w_oritech_machine_plating_block",
       "cx_w_oritech_motor"
      ],
-     "icon": "oritech:fragment_forge_block"
+     "icon": "oritech:fragment_forge"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_fuel_generator_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:fuel_generator_block",
+     "item": "oritech:fuel_generator",
      "title": "Craft: Fuel Generator",
      "title_it": "Crea: Generatore A Carburante",
      "description": [
@@ -1453,13 +1453,13 @@
      "ingredients": [
       "immersiveengineering:ingot_steel",
       "oritech:enderic_lens",
-      "oritech:basic_generator_block",
-      "oritech:machine_plating_block"
+      "oritech:basic_generator",
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:fuel_generator_block",
+       "item": "oritech:fuel_generator",
        "count": 1
       }
      ],
@@ -1474,14 +1474,14 @@
       "cx_w_oritech_machine_plating_block",
       "cx_g_immersiveengineering_ingot_steel"
      ],
-     "icon": "oritech:fuel_generator_block"
+     "icon": "oritech:fuel_generator"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_lava_generator_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:lava_generator_block",
+     "item": "oritech:lava_generator",
      "title": "Craft: Lava Generator",
      "title_it": "Crea: Generatore A Lava",
      "description": [
@@ -1496,13 +1496,13 @@
      "ingredients": [
       "immersiveengineering:ingot_electrum",
       "oritech:magnetic_coil",
-      "oritech:machine_plating_block",
-      "oritech:basic_generator_block"
+      "oritech:copper_reinforced_plating",
+      "oritech:basic_generator"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:lava_generator_block",
+       "item": "oritech:lava_generator",
        "count": 1
       }
      ],
@@ -1517,7 +1517,7 @@
       "cx_w_oritech_machine_plating_block",
       "cx_w_oritech_magnetic_coil"
      ],
-     "icon": "oritech:lava_generator_block"
+     "icon": "oritech:lava_generator"
     },
     {
      "kind": "workshop",
@@ -1541,7 +1541,7 @@
       "immersiveengineering:ingot_steel",
       "immersiveengineering:ingot_electrum",
       "oritech:metal_girder_block",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
@@ -1584,7 +1584,7 @@
       "immersiveengineering:plate_duroplast",
       "oritech:magnetic_coil",
       "oritech:energite_ingot",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
@@ -1624,7 +1624,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "oritech:machine_plating_block",
+      "oritech:copper_reinforced_plating",
       "oritech:enderic_compound"
      ],
      "tasks": [
@@ -1666,7 +1666,7 @@
       "immersiveengineering:plate_duroplast",
       "immersiveengineering:ingot_electrum",
       "oritech:carbon_fibre_strands",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
@@ -1706,7 +1706,7 @@
      "depth": 22,
      "ingredients": [
       "oritech:machine_core_2",
-      "oritech:machine_plating_block",
+      "oritech:copper_reinforced_plating",
       "oritech:duratium_ingot"
      ],
      "tasks": [
@@ -1750,7 +1750,7 @@
       "immersiveengineering:plate_duroplast",
       "minecraft:iron_sword",
       "oritech:motor",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
@@ -1793,7 +1793,7 @@
       "immersiveengineering:plate_duroplast",
       "immersiveengineering:ingot_steel",
       "oritech:magnetic_coil",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
@@ -1836,7 +1836,7 @@
       "immersiveengineering:plate_duroplast",
       "oritech:enderic_lens",
       "immersiveengineering:ingot_electrum",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
@@ -1862,7 +1862,7 @@
      "key": "cx_w_oritech_pump_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:pump_block",
+     "item": "oritech:pump",
      "title": "Craft: Pump",
      "title_it": "Crea: Pompa",
      "description": [
@@ -1878,12 +1878,12 @@
       "minecraft:copper_ingot",
       "oritech:motor",
       "enderio:conduit_binder",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:pump_block",
+       "item": "oritech:pump",
        "count": 1
       }
      ],
@@ -1898,14 +1898,14 @@
       "cx_w_oritech_motor",
       "cx_g_minecraft_copper_ingot"
      ],
-     "icon": "oritech:pump_block"
+     "icon": "oritech:pump"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_steam_engine_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:steam_engine_block",
+     "item": "oritech:steam_engine",
      "title": "Craft: Steam Engine",
      "title_it": "Crea: Generatore A Vapore",
      "description": [
@@ -1921,12 +1921,12 @@
       "immersiveengineering:ingot_electrum",
       "oritech:magnetic_coil",
       "minecraft:copper_ingot",
-      "oritech:basic_generator_block"
+      "oritech:basic_generator"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:steam_engine_block",
+       "item": "oritech:steam_engine",
        "count": 1
       }
      ],
@@ -1941,7 +1941,7 @@
       "cx_w_oritech_magnetic_coil",
       "cx_g_immersiveengineering_ingot_electrum"
      ],
-     "icon": "oritech:steam_engine_block"
+     "icon": "oritech:steam_engine"
     },
     {
      "kind": "workshop",
@@ -2062,7 +2062,7 @@
      "key": "cx_w_oritech_reactor_controller",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:reactor_controller",
+     "item": "oritech:nuclear_reactor_controller",
      "title": "Craft: Nuclear Reactor Controller",
      "title_it": "Crea: Nuclear Reactor Controller",
      "description": [
@@ -2081,7 +2081,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:reactor_controller",
+       "item": "oritech:nuclear_reactor_controller",
        "count": 1
       }
      ],
@@ -2094,7 +2094,7 @@
      "depends_on": [
       "cx_a09_w_oritech_0_entry"
      ],
-     "icon": "oritech:reactor_controller"
+     "icon": "oritech:nuclear_reactor_controller"
     },
     {
      "kind": "workshop",
@@ -2143,7 +2143,7 @@
      "key": "cx_w_oritech_reactor_reflector",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:reactor_reflector",
+     "item": "oritech:reactor_neutron_reflector",
      "title": "Craft: Reactor Neutron Reflector",
      "title_it": "Crea: Reactor Neutron Reflector",
      "description": [
@@ -2163,7 +2163,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:reactor_reflector",
+       "item": "oritech:reactor_neutron_reflector",
        "count": 1
       }
      ],
@@ -2177,7 +2177,7 @@
       "cx_g_oritech_adamant_ingot",
       "cx_g_oritech_duratium_ingot"
      ],
-     "icon": "oritech:reactor_reflector"
+     "icon": "oritech:reactor_neutron_reflector"
     },
     {
      "kind": "workshop",
@@ -2469,7 +2469,7 @@
      "key": "cx_w_oritech_reactor_absorber_port",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:reactor_absorber_port",
+     "item": "oritech:reactor_coolant_absorber_port",
      "title": "Craft: Reactor Coolant Absorber Port",
      "title_it": "Crea: Reactor Coolant Absorber Porto",
      "description": [
@@ -2490,7 +2490,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:reactor_absorber_port",
+       "item": "oritech:reactor_coolant_absorber_port",
        "count": 1
       }
      ],
@@ -2505,7 +2505,7 @@
       "cx_w_minecraft_hopper",
       "cx_w_minecraft_ice"
      ],
-     "icon": "oritech:reactor_absorber_port"
+     "icon": "oritech:reactor_coolant_absorber_port"
     },
     {
      "kind": "workshop",
@@ -2526,7 +2526,7 @@
      "depth": 24,
      "ingredients": [
       "oritech:reactor_rod",
-      "oritech:reactor_reflector"
+      "oritech:reactor_neutron_reflector"
      ],
      "tasks": [
       {
@@ -2638,7 +2638,7 @@
      "key": "cx_w_oritech_small_tank_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:small_tank_block",
+     "item": "oritech:portable_tank",
      "title": "Craft: Portable Tank",
      "title_it": "Crea: Serbatoio Portatile",
      "description": [
@@ -2658,7 +2658,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:small_tank_block",
+       "item": "oritech:portable_tank",
        "count": 1
       }
      ],
@@ -2673,14 +2673,14 @@
       "cx_g_minecraft_copper_ingot",
       "cx_w_minecraft_glass"
      ],
-     "icon": "oritech:small_tank_block"
+     "icon": "oritech:portable_tank"
     },
     {
      "kind": "workshop",
      "key": "cx_w_oritech_deep_drill_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:deep_drill_block",
+     "item": "oritech:bedrock_extractor",
      "title": "Craft: Bedrock Extractor",
      "title_it": "Crea: Estrattore Di Bedrock",
      "description": [
@@ -2697,12 +2697,12 @@
       "oritech:overcharged_crystal",
       "oritech:motor",
       "oritech:heisenberg_compensator",
-      "oritech:machine_plating_block"
+      "oritech:copper_reinforced_plating"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:deep_drill_block",
+       "item": "oritech:bedrock_extractor",
        "count": 1
       }
      ],
@@ -2717,7 +2717,7 @@
       "cx_w_oritech_motor",
       "cx_g_oritech_duratium_ingot"
      ],
-     "icon": "oritech:deep_drill_block"
+     "icon": "oritech:bedrock_extractor"
     },
     {
      "kind": "workshop",
@@ -2739,7 +2739,7 @@
      "ingredients": [
       "oritech:ion_thruster",
       "oritech:exo_chestplate",
-      "oritech:small_tank_block",
+      "oritech:portable_tank",
       "oritech:jetpack"
      ],
      "tasks": [
@@ -2782,7 +2782,7 @@
      "ingredients": [
       "oritech:ion_thruster",
       "oritech:jetpack_elytra",
-      "oritech:small_tank_block",
+      "oritech:portable_tank",
       "oritech:exo_chestplate"
      ],
      "tasks": [
@@ -2809,7 +2809,7 @@
      "key": "cx_w_oritech_portable_laser",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:portable_laser",
+     "item": "oritech:enderic_railgun",
      "title": "Craft: Enderic Railgun",
      "title_it": "Crea: Enderic Railgun",
      "description": [
@@ -2830,7 +2830,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:portable_laser",
+       "item": "oritech:enderic_railgun",
        "count": 1
       }
      ],
@@ -2845,7 +2845,7 @@
       "cx_w_oritech_advanced_battery",
       "cx_g_oritech_adamant_ingot"
      ],
-     "icon": "oritech:portable_laser"
+     "icon": "oritech:enderic_railgun"
     },
     {
      "kind": "workshop",
@@ -2866,7 +2866,7 @@
      "depth": 25,
      "ingredients": [
       "oritech:reactor_double_rod",
-      "oritech:reactor_reflector"
+      "oritech:reactor_neutron_reflector"
      ],
      "tasks": [
       {
@@ -2892,7 +2892,7 @@
      "key": "cx_w_oritech_refinery_module_block",
      "age": 9,
      "ns": "oritech",
-     "item": "oritech:refinery_module_block",
+     "item": "oritech:refinery_chamber_module",
      "title": "Craft: Refinery Chamber Module",
      "title_it": "Crea: Refinery Chamber Module",
      "description": [
@@ -2908,12 +2908,12 @@
       "minecraft:copper_ingot",
       "oritech:metal_beam_block",
       "minecraft:slime_ball",
-      "oritech:small_tank_block"
+      "oritech:portable_tank"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "oritech:refinery_module_block",
+       "item": "oritech:refinery_chamber_module",
        "count": 1
       }
      ],
@@ -2927,7 +2927,7 @@
       "cx_w_oritech_small_tank_block",
       "cx_g_minecraft_copper_ingot"
      ],
-     "icon": "oritech:refinery_module_block"
+     "icon": "oritech:refinery_chamber_module"
     }
    ]
   },
@@ -7433,2700 +7433,6 @@
    ]
   },
   {
-   "slug": "w_powergrid_0",
-   "title": "Workshop: Create: Power Grid",
-   "title_it": "Officina: Create: Power Grid",
-   "icon": "powergrid:string_light_cord",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a09_w_powergrid_0_entry",
-     "age": 9,
-     "title": "Workshop: Create: Power Grid",
-     "title_it": "Officina: Create: Power Grid",
-     "description": [
-      "Electrical Age Codex: Workshop: Create: Power Grid.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Elettrica: Officina: Create: Power Grid.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a09_start"
-     ],
-     "icon": "powergrid:string_light_cord",
-     "depth": -1
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_current_gauge",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:current_gauge",
-     "title": "Craft: Current Gauge",
-     "title_it": "Crea: Misuratore di Corrente",
-     "description": [
-      "Make Current Gauge (crafting).",
-      "From: Voltage Gauge"
-     ],
-     "description_it": [
-      "Crea Misuratore di Corrente (fabbricazione).",
-      "Ingredienti: Misuratore di Tensione"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "powergrid:voltage_gauge"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:current_gauge",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_powergrid_0_entry"
-     ],
-     "icon": "powergrid:current_gauge"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_generator_vertical_commutator",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:generator_vertical_commutator",
-     "title": "Craft: Vertical Generator Commutator",
-     "title_it": "Crea: Commutatore del Generatore Verticale",
-     "description": [
-      "Make Vertical Generator Commutator (crafting).",
-      "From: Generator Commutator"
-     ],
-     "description_it": [
-      "Crea Commutatore del Generatore Verticale (fabbricazione).",
-      "Ingredienti: Commutatore del Generatore"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "powergrid:generator_commutator"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:generator_vertical_commutator",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_powergrid_0_entry"
-     ],
-     "icon": "powergrid:generator_vertical_commutator"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_incomplete_circuit",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:incomplete_circuit",
-     "title": "Craft: Incomplete Circuit",
-     "title_it": "Crea: Circuito Incompleto",
-     "description": [
-      "Make Incomplete Circuit (mixing).",
-      "From: Unetched Circuit"
-     ],
-     "description_it": [
-      "Crea Circuito Incompleto (miscelazione).",
-      "Ingredienti: Circuito non Inciso"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "powergrid:unetched_circuit"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:incomplete_circuit",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_powergrid_0_entry"
-     ],
-     "icon": "powergrid:incomplete_circuit"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_pins",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:pins",
-     "title": "Craft: Pins",
-     "title_it": "Crea: Pins",
-     "description": [
-      "Make Pins (crafting).",
-      "From: Copper Nugget"
-     ],
-     "description_it": [
-      "Crea Pins (fabbricazione).",
-      "Ingredienti: Copper Nugget"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "spelunkery:copper_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:pins",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_powergrid_0_entry"
-     ],
-     "icon": "powergrid:pins"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_vertical_generator_housing",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:vertical_generator_housing",
-     "title": "Craft: Vertical Generator Housing",
-     "title_it": "Crea: Alloggiamento Generatore Verticale",
-     "description": [
-      "Make Vertical Generator Housing (crafting).",
-      "From: Generator Housing"
-     ],
-     "description_it": [
-      "Crea Alloggiamento Generatore Verticale (fabbricazione).",
-      "Ingredienti: Alloggiamento del Generatore"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "powergrid:generator_housing"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:vertical_generator_housing",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_powergrid_0_entry"
-     ],
-     "icon": "powergrid:vertical_generator_housing"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_generator_commutator",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:generator_commutator",
-     "title": "Craft: Generator Commutator",
-     "title_it": "Crea: Commutatore del Generatore",
-     "description": [
-      "Make Generator Commutator (crafting).",
-      "From: Vertical Generator Commutator"
-     ],
-     "description_it": [
-      "Crea Commutatore del Generatore (fabbricazione).",
-      "Ingredienti: Commutatore del Generatore Verticale"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "powergrid:generator_vertical_commutator"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:generator_commutator",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_generator_vertical_commutator"
-     ],
-     "icon": "powergrid:generator_commutator"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_generator_housing",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:generator_housing",
-     "title": "Craft: Generator Housing",
-     "title_it": "Crea: Alloggiamento del Generatore",
-     "description": [
-      "Make Generator Housing (crafting).",
-      "From: Vertical Generator Housing"
-     ],
-     "description_it": [
-      "Crea Alloggiamento del Generatore (fabbricazione).",
-      "Ingredienti: Alloggiamento Generatore Verticale"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "powergrid:vertical_generator_housing"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:generator_housing",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_vertical_generator_housing"
-     ],
-     "icon": "powergrid:generator_housing"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_voltage_gauge",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:voltage_gauge",
-     "title": "Craft: Voltage Gauge",
-     "title_it": "Crea: Misuratore di Tensione",
-     "description": [
-      "Make Voltage Gauge (crafting).",
-      "From: Current Gauge"
-     ],
-     "description_it": [
-      "Crea Misuratore di Tensione (fabbricazione).",
-      "Ingredienti: Misuratore di Corrente"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "powergrid:current_gauge"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:voltage_gauge",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_current_gauge"
-     ],
-     "icon": "powergrid:voltage_gauge"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_generator_clutch",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:generator_clutch",
-     "title": "Craft: Generator Clutch",
-     "title_it": "Crea: Frizione del Generatore",
-     "description": [
-      "Make Generator Clutch (crafting).",
-      "From: Clutch, Andesite Alloy"
-     ],
-     "description_it": [
-      "Crea Frizione del Generatore (fabbricazione).",
-      "Ingredienti: Frizione, Lega di andesite"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "create:clutch",
-      "create:andesite_alloy"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:generator_clutch",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_create_andesite_alloy"
-     ],
-     "icon": "powergrid:generator_clutch"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_magnet",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:magnet",
-     "title": "Craft: Magnet",
-     "title_it": "Crea: Magnete",
-     "description": [
-      "Make Magnet (magnetization).",
-      "From: Andesite Alloy"
-     ],
-     "description_it": [
-      "Crea Magnete (magnetizzazione).",
-      "Ingredienti: Lega di andesite"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "create:andesite_alloy"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:magnet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_create_andesite_alloy"
-     ],
-     "icon": "powergrid:magnet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_empty_circuit",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:empty_circuit",
-     "title": "Craft: Empty Circuit",
-     "title_it": "Crea: Circuito Vuoto",
-     "description": [
-      "Make Empty Circuit (cutting).",
-      "From: Oak Slab"
-     ],
-     "description_it": [
-      "Crea Circuito Vuoto (taglio).",
-      "Ingredienti: Lastra di quercia"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "minecraft:oak_slab"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:empty_circuit",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_powergrid_0_entry"
-     ],
-     "icon": "powergrid:empty_circuit"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_integrated_circuit",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:integrated_circuit",
-     "title": "Craft: Integrated Circuit",
-     "title_it": "Crea: Circuito Integrato",
-     "description": [
-      "Make Integrated Circuit (mechanical crafting).",
-      "From: Lapis Lazuli, Redstone Dust, Polished Rose Quartz, Gold Nugget"
-     ],
-     "description_it": [
-      "Crea Circuito Integrato (fabbricazione meccanica).",
-      "Ingredienti: Lapislazzuli, Polvere di redstone, Quarzo rosa levigato, Pepita d'oro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:lapis_lazuli",
-      "minecraft:redstone",
-      "create:polished_rose_quartz",
-      "minecraft:gold_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:integrated_circuit",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_lapis_lazuli",
-      "cx_g_minecraft_redstone",
-      "cx_w_create_polished_rose_quartz"
-     ],
-     "icon": "powergrid:integrated_circuit"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_light_bulb",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:light_bulb",
-     "title": "Craft: Light Bulb (Create: Power Grid)",
-     "title_it": "Crea: Lampadina (Create: Power Grid)",
-     "description": [
-      "Make Light Bulb (crafting).",
-      "From: Glass Pane, Iron Wire, Iron Plate"
-     ],
-     "description_it": [
-      "Crea Lampadina (fabbricazione).",
-      "Ingredienti: Pannello di vetro, Cavo di ferro, Piastra di ferro"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:glass_pane",
-      "createaddition:iron_wire",
-      "create:iron_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:light_bulb",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_createaddition_iron_wire",
-      "cx_w_create_iron_sheet"
-     ],
-     "icon": "powergrid:light_bulb"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_resistive_coil",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:resistive_coil",
-     "title": "Craft: Resistive Coil",
-     "title_it": "Crea: Bobina Resistiva",
-     "description": [
-      "Make Resistive Coil (crafting).",
-      "From: Iron Wire, Stick"
-     ],
-     "description_it": [
-      "Crea Bobina Resistiva (fabbricazione).",
-      "Ingredienti: Cavo di ferro, Bastone"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "createaddition:iron_wire",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:resistive_coil",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_createaddition_iron_wire",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "powergrid:resistive_coil"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_conductive_casing",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:conductive_casing",
-     "title": "Craft: Conductive Casing",
-     "title_it": "Crea: Involucro Conduttivo",
-     "description": [
-      "Make Conductive Casing (item application).",
-      "From: Andesite Casing, Zinc Ingot"
-     ],
-     "description_it": [
-      "Crea Involucro Conduttivo (applicazione).",
-      "Ingredienti: Rivestimento di andesite, Lingotto di zinco"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "create:andesite_casing",
-      "create:zinc_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:conductive_casing",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_create_zinc_ingot",
-      "cx_w_create_andesite_casing"
-     ],
-     "icon": "powergrid:conductive_casing"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_copper_plating",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:copper_plating",
-     "title": "Craft: Copper Plating",
-     "title_it": "Crea: Rame Plating",
-     "description": [
-      "Make Copper Plating (deploying).",
-      "From: Block of Copper, Copper Plate"
-     ],
-     "description_it": [
-      "Crea Copper Plating (assemblaggio).",
-      "Ingredienti: Blocco di rame, Piastra di rame"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "minecraft:copper_block",
-      "create:copper_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:copper_plating",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_create_copper_sheet",
-      "cx_w_minecraft_copper_block"
-     ],
-     "icon": "powergrid:copper_plating"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_capacitor",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:capacitor",
-     "title": "Craft: Capacitor (Create: Power Grid)",
-     "title_it": "Crea: Condensatore (Create: Power Grid)",
-     "description": [
-      "Make Capacitor (crafting).",
-      "From: Iron Plate, Zinc Sheet, Paper, Copper Plate"
-     ],
-     "description_it": [
-      "Crea Condensatore (fabbricazione).",
-      "Ingredienti: Piastra di ferro, Zinc Sheet, Carta, Piastra di rame"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "create:iron_sheet",
-      "createdeco:zinc_sheet",
-      "minecraft:paper",
-      "create:copper_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:capacitor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_create_copper_sheet",
-      "cx_w_create_iron_sheet",
-      "cx_w_minecraft_paper"
-     ],
-     "icon": "powergrid:capacitor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_copper_coil",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:copper_coil",
-     "title": "Craft: Copper Coil",
-     "title_it": "Crea: Bobina di Rame",
-     "description": [
-      "Make Copper Coil (crafting).",
-      "From: Copper Wire, Cardboard, Stick"
-     ],
-     "description_it": [
-      "Crea Bobina di Rame (fabbricazione).",
-      "Ingredienti: Filo di rame, Cartone, Bastone"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "immersiveengineering:wire_copper",
-      "create:cardboard",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:copper_coil",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_create_cardboard",
-      "cx_w_immersiveengineering_wire_copper",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "powergrid:copper_coil"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_portable_drill",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:portable_drill",
-     "title": "Craft: Portable Drill",
-     "title_it": "Crea: Portable Trivella",
-     "description": [
-      "Make Portable Drill (mechanical crafting).",
-      "From: Andesite Alloy, Zinc Sheet, Diamond, Precision Mechanism, Electrical Gizmo, Zinc Ingot"
-     ],
-     "description_it": [
-      "Crea Portable Drill (fabbricazione meccanica).",
-      "Ingredienti: Lega di andesite, Zinc Sheet, Diamante, Meccanismo di precisione, Coso Elettrico, Lingotto di zinco"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "create:andesite_alloy",
-      "createdeco:zinc_sheet",
-      "minecraft:diamond",
-      "create:precision_mechanism",
-      "powergrid:electrical_gizmo",
-      "create:zinc_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:portable_drill",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_create_andesite_alloy",
-      "cx_g_create_zinc_ingot",
-      "cx_g_minecraft_diamond"
-     ],
-     "icon": "powergrid:portable_drill"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_portable_saw",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:portable_saw",
-     "title": "Craft: Portable Saw",
-     "title_it": "Crea: Portable Saw",
-     "description": [
-      "Make Portable Saw (mechanical crafting).",
-      "From: Iron Plate, Zinc Sheet, Andesite Alloy, Precision Mechanism, Electrical Gizmo, Zinc Ingot"
-     ],
-     "description_it": [
-      "Crea Portable Saw (fabbricazione meccanica).",
-      "Ingredienti: Piastra di ferro, Zinc Sheet, Lega di andesite, Meccanismo di precisione, Coso Elettrico, Lingotto di zinco"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "create:iron_sheet",
-      "createdeco:zinc_sheet",
-      "create:andesite_alloy",
-      "create:precision_mechanism",
-      "powergrid:electrical_gizmo",
-      "create:zinc_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:portable_saw",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_create_andesite_alloy",
-      "cx_g_create_zinc_ingot",
-      "cx_w_create_iron_sheet"
-     ],
-     "icon": "powergrid:portable_saw"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_potato_battery",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:potato_battery",
-     "title": "Craft: Potato Battery",
-     "title_it": "Crea: Batteria Patata",
-     "description": [
-      "Make Potato Battery (crafting).",
-      "From: Potato, Zinc Sheet, Copper Plate"
-     ],
-     "description_it": [
-      "Crea Batteria Patata (fabbricazione).",
-      "Ingredienti: Patata, Zinc Sheet, Piastra di rame"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "minecraft:potato",
-      "createdeco:zinc_sheet",
-      "create:copper_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:potato_battery",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_create_copper_sheet"
-     ],
-     "icon": "powergrid:potato_battery"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_socket",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:socket",
-     "title": "Craft: Socket",
-     "title_it": "Crea: Presa",
-     "description": [
-      "Make Socket (crafting).",
-      "From: Copper Plate, Conductive Casing, Brass Sheet"
-     ],
-     "description_it": [
-      "Crea Presa (fabbricazione).",
-      "Ingredienti: Piastra di rame, Involucro Conduttivo, Lamiera di ottone"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "create:copper_sheet",
-      "powergrid:conductive_casing",
-      "create:brass_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:socket",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_conductive_casing",
-      "cx_w_create_brass_sheet",
-      "cx_w_create_copper_sheet"
-     ],
-     "icon": "powergrid:socket"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_solar_panel_bearing",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:solar_panel_bearing",
-     "title": "Craft: Solar Panel Bearing",
-     "title_it": "Crea: Solare Panel Bearing",
-     "description": [
-      "Make Solar Panel Bearing (crafting).",
-      "From: Oak Slab, Copper Plating, Conductive Casing"
-     ],
-     "description_it": [
-      "Crea Solar Panel Bearing (fabbricazione).",
-      "Ingredienti: Lastra di quercia, Copper Plating, Involucro Conduttivo"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "minecraft:oak_slab",
-      "powergrid:copper_plating",
-      "powergrid:conductive_casing"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:solar_panel_bearing",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_conductive_casing",
-      "cx_w_powergrid_copper_plating"
-     ],
-     "icon": "powergrid:solar_panel_bearing"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_circuit_design_table",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:circuit_design_table",
-     "title": "Craft: Circuit Design Table",
-     "title_it": "Crea: Tavolo di Progettazione Circuiti",
-     "description": [
-      "Make Circuit Design Table (crafting).",
-      "From: Electron Tube, Empty Schematic, Socket, Copper Plating, Conductive Casing"
-     ],
-     "description_it": [
-      "Crea Tavolo di Progettazione Circuiti (fabbricazione).",
-      "Ingredienti: Valvola termoionica, Progetto vuoto, Presa, Copper Plating, Involucro Conduttivo"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "create:electron_tube",
-      "create:empty_schematic",
-      "powergrid:socket",
-      "powergrid:copper_plating",
-      "powergrid:conductive_casing"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:circuit_design_table",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_conductive_casing",
-      "cx_w_powergrid_copper_plating",
-      "cx_w_powergrid_socket"
-     ],
-     "icon": "powergrid:circuit_design_table"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_copper_cord",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:copper_cord",
-     "title": "Craft: Copper Cord",
-     "title_it": "Crea: Cavo in rame",
-     "description": [
-      "Make Copper Cord (crafting).",
-      "From: Insulated Copper Wire, Dried Kelp"
-     ],
-     "description_it": [
-      "Crea Cavo in rame (fabbricazione).",
-      "Ingredienti: Cavo di rame isolato, Alga essiccata"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "powergrid:insulated_copper_wire",
-      "minecraft:dried_kelp"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:copper_cord",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_dried_kelp"
-     ],
-     "icon": "powergrid:copper_cord"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_display_module",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:display_module",
-     "title": "Craft: Display Module",
-     "title_it": "Crea: Display Module",
-     "description": [
-      "Make Display Module (crafting).",
-      "From: Andesite Alloy, Iron Plate, Copper Coil, Paper"
-     ],
-     "description_it": [
-      "Crea Display Module (fabbricazione).",
-      "Ingredienti: Lega di andesite, Piastra di ferro, Bobina di Rame, Carta"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "create:andesite_alloy",
-      "create:iron_sheet",
-      "powergrid:copper_coil",
-      "minecraft:paper"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:display_module",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_copper_coil",
-      "cx_g_create_andesite_alloy",
-      "cx_w_create_iron_sheet"
-     ],
-     "icon": "powergrid:display_module"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_electric_motor",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:electric_motor",
-     "title": "Craft: Electric Motor (Create: Power Grid)",
-     "title_it": "Crea: Motore Elettrico (Create: Power Grid)",
-     "description": [
-      "Make Electric Motor (mechanical crafting).",
-      "From: Iron Plate, Copper Coil, Magnet, Shaft, Conductive Casing"
-     ],
-     "description_it": [
-      "Crea Motore Elettrico (fabbricazione meccanica).",
-      "Ingredienti: Piastra di ferro, Bobina di Rame, Magnete, Asta, Involucro Conduttivo"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "create:iron_sheet",
-      "powergrid:copper_coil",
-      "powergrid:magnet",
-      "create:shaft",
-      "powergrid:conductive_casing"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:electric_motor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_conductive_casing",
-      "cx_w_powergrid_copper_coil",
-      "cx_w_powergrid_magnet"
-     ],
-     "icon": "powergrid:electric_motor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_electrobaton",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:electrobaton",
-     "title": "Craft: Electro-Baton",
-     "title_it": "Crea: Manganello Elettrico",
-     "description": [
-      "Make Electro-Baton (mechanical crafting).",
-      "From: Copper Coil, Electrical Gizmo, Zinc Ingot, Andesite Alloy"
-     ],
-     "description_it": [
-      "Crea Manganello Elettrico (fabbricazione meccanica).",
-      "Ingredienti: Bobina di Rame, Coso Elettrico, Lingotto di zinco, Lega di andesite"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "powergrid:copper_coil",
-      "powergrid:electrical_gizmo",
-      "create:zinc_ingot",
-      "create:andesite_alloy"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:electrobaton",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_copper_coil",
-      "cx_g_create_andesite_alloy",
-      "cx_g_create_zinc_ingot"
-     ],
-     "icon": "powergrid:electrobaton"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_generator_induction_rotor",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:generator_induction_rotor",
-     "title": "Craft: Generator Induction Rotor",
-     "title_it": "Crea: Rotore a Induzione del Generatore",
-     "description": [
-      "Make Generator Induction Rotor (mechanical crafting).",
-      "From: Andesite Alloy, Copper Coil, Shaft"
-     ],
-     "description_it": [
-      "Crea Rotore a Induzione del Generatore (fabbricazione meccanica).",
-      "Ingredienti: Lega di andesite, Bobina di Rame, Asta"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "create:andesite_alloy",
-      "powergrid:copper_coil",
-      "create:shaft"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:generator_induction_rotor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_copper_coil",
-      "cx_g_create_andesite_alloy",
-      "cx_w_create_shaft"
-     ],
-     "icon": "powergrid:generator_induction_rotor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_portable_battery",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:portable_battery",
-     "title": "Craft: Portable Battery",
-     "title_it": "Crea: Batteria Portatile",
-     "description": [
-      "Make Portable Battery (crafting).",
-      "From: Device Connector, Zinc Sheet, Electrical Gizmo, Battery"
-     ],
-     "description_it": [
-      "Crea Batteria Portatile (fabbricazione).",
-      "Ingredienti: Connettore di Dispositivi, Zinc Sheet, Coso Elettrico, Batteria"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "powergrid:device_connector",
-      "createdeco:zinc_sheet",
-      "powergrid:electrical_gizmo",
-      "powergrid:battery"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:portable_battery",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_powergrid_0_entry"
-     ],
-     "icon": "powergrid:portable_battery"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_relay",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:relay",
-     "title": "Craft: Relay",
-     "title_it": "Crea: Relè",
-     "description": [
-      "Make Relay (crafting).",
-      "From: Copper Coil, Iron Plate, Andesite Alloy"
-     ],
-     "description_it": [
-      "Crea Relè (fabbricazione).",
-      "Ingredienti: Bobina di Rame, Piastra di ferro, Lega di andesite"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "powergrid:copper_coil",
-      "create:iron_sheet",
-      "create:andesite_alloy"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:relay",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_copper_coil",
-      "cx_g_create_andesite_alloy",
-      "cx_w_create_iron_sheet"
-     ],
-     "icon": "powergrid:relay"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_constant_speed_motor",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:constant_speed_motor",
-     "title": "Craft: Constant Speed Motor",
-     "title_it": "Crea: Motore a velocità costante",
-     "description": [
-      "Make Constant Speed Motor (crafting).",
-      "From: Electric Motor, Precision Mechanism"
-     ],
-     "description_it": [
-      "Crea Motore a velocità costante (fabbricazione).",
-      "Ingredienti: Motore Elettrico, Meccanismo di precisione"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "powergrid:electric_motor",
-      "create:precision_mechanism"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:constant_speed_motor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_electric_motor"
-     ],
-     "icon": "powergrid:constant_speed_motor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_electric_pump",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:electric_pump",
-     "title": "Craft: Electric Pump (Create: Power Grid)",
-     "title_it": "Crea: Electric Pompa (Create: Power Grid)",
-     "description": [
-      "Make Electric Pump (crafting).",
-      "From: Electric Motor, Fluid Pipe"
-     ],
-     "description_it": [
-      "Crea Electric Pump (fabbricazione).",
-      "Ingredienti: Motore Elettrico, Tubo per fluidi"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "powergrid:electric_motor",
-      "create:fluid_pipe"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:electric_pump",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_electric_motor",
-      "cx_w_create_fluid_pipe"
-     ],
-     "icon": "powergrid:electric_pump"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_generator_large_induction_rotor",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:generator_large_induction_rotor",
-     "title": "Craft: Generator Large Induction Rotor",
-     "title_it": "Crea: Generatore Large Induction Rotor",
-     "description": [
-      "Make Generator Large Induction Rotor (mechanical crafting).",
-      "From: Iron Plate, Andesite Alloy, Copper Coil, Generator Induction Rotor"
-     ],
-     "description_it": [
-      "Crea Generator Large Induction Rotor (fabbricazione meccanica).",
-      "Ingredienti: Piastra di ferro, Lega di andesite, Bobina di Rame, Rotore a Induzione del Generatore"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "create:iron_sheet",
-      "create:andesite_alloy",
-      "powergrid:copper_coil",
-      "powergrid:generator_induction_rotor"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:generator_large_induction_rotor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_copper_coil",
-      "cx_w_powergrid_generator_induction_rotor",
-      "cx_g_create_andesite_alloy"
-     ],
-     "icon": "powergrid:generator_large_induction_rotor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_powergrid_string_light_cord",
-     "age": 9,
-     "ns": "powergrid",
-     "item": "powergrid:string_light_cord",
-     "title": "Craft: String Light Cord",
-     "title_it": "Crea: Cavo con luci",
-     "description": [
-      "Make String Light Cord (deploying).",
-      "From: Copper Cord, Light Bulb"
-     ],
-     "description_it": [
-      "Crea Cavo con luci (assemblaggio).",
-      "Ingredienti: Cavo in rame, Lampadina"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "powergrid:copper_cord",
-      "powergrid:light_bulb"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "powergrid:string_light_cord",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_powergrid_copper_cord",
-      "cx_w_powergrid_light_bulb"
-     ],
-     "icon": "powergrid:string_light_cord"
-    }
-   ]
-  },
-  {
-   "slug": "w_chemica_0",
-   "title": "Workshop: Chemica",
-   "title_it": "Officina: Chemica",
-   "icon": "chemica:hydrogen_turbine_blade",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a09_w_chemica_0_entry",
-     "age": 9,
-     "title": "Workshop: Chemica",
-     "title_it": "Officina: Chemica",
-     "description": [
-      "Electrical Age Codex: Workshop: Chemica.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Elettrica: Officina: Chemica.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a09_start"
-     ],
-     "icon": "chemica:hydrogen_turbine_blade",
-     "depth": -1
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_crushed_graphite",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:crushed_graphite",
-     "title": "Craft: Crushed Graphite",
-     "title_it": "Crea: Crushed Graphite",
-     "description": [
-      "Make Crushed Graphite (crushing).",
-      "From: Deepslate Graphite"
-     ],
-     "description_it": [
-      "Crea Crushed Graphite (frantumazione).",
-      "Ingredienti: Deepslate Graphite"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "chemica:deepslate_graphite_ore"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:crushed_graphite",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_chemica_0_entry"
-     ],
-     "icon": "chemica:crushed_graphite"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_crushed_raw_cobalt",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:crushed_raw_cobalt",
-     "title": "Craft: Crushed Raw Cobalt",
-     "title_it": "Crea: Crushed Grezzo Cobalt",
-     "description": [
-      "Make Crushed Raw Cobalt (crushing).",
-      "From: Deepslate Cobalt Ore"
-     ],
-     "description_it": [
-      "Crea Crushed Raw Cobalt (frantumazione).",
-      "Ingredienti: Deepslate Cobalt Ore"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "chemica:deepslate_cobalt_ore"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:crushed_raw_cobalt",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_chemica_0_entry"
-     ],
-     "icon": "chemica:crushed_raw_cobalt"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_cured_epoxy_sheet",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:cured_epoxy_sheet",
-     "title": "Craft: Cured Epoxy Sheet",
-     "title_it": "Crea: Cured Epoxy Sheet",
-     "description": [
-      "Make Cured Epoxy Sheet (cutting).",
-      "From: Cured Epoxy Block"
-     ],
-     "description_it": [
-      "Crea Cured Epoxy Sheet (taglio).",
-      "Ingredienti: Cured Epoxy Block"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "chemica:cured_epoxy_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:cured_epoxy_sheet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_chemica_0_entry"
-     ],
-     "icon": "chemica:cured_epoxy_sheet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_rutile_crystal",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:rutile_crystal",
-     "title": "Craft: Rutile Crystal",
-     "title_it": "Crea: Rutile Cristallo",
-     "description": [
-      "Make Rutile Crystal (crushing).",
-      "From: Deepslate Rutile"
-     ],
-     "description_it": [
-      "Crea Rutile Crystal (frantumazione).",
-      "Ingredienti: Deepslate Rutile"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "chemica:deepslate_rutile_ore"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:rutile_crystal",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_chemica_0_entry"
-     ],
-     "icon": "chemica:rutile_crystal"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_tin_nugget",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tin_nugget",
-     "title": "Craft: Tin Nugget (Chemica)",
-     "title_it": "Crea: Tin Pepita (Chemica)",
-     "description": [
-      "Make Tin Nugget (smelting).",
-      "From: Tin Node"
-     ],
-     "description_it": [
-      "Crea Tin Nugget (fusione).",
-      "Ingredienti: Tin Node"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "malum:tin_node"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tin_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_chemica_0_entry"
-     ],
-     "icon": "chemica:tin_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_antimony_nugget",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:antimony_nugget",
-     "title": "Craft: Antimony Nugget",
-     "title_it": "Crea: Antimony Pepita",
-     "description": [
-      "Make Antimony Nugget (crafting).",
-      "From: Antimony Ingot"
-     ],
-     "description_it": [
-      "Crea Antimony Nugget (fabbricazione).",
-      "Ingredienti: Antimony Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "chemica:antimony_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:antimony_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_antimony_ingot"
-     ],
-     "icon": "chemica:antimony_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_carbon_fiber_strands",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:carbon_fiber_strands",
-     "title": "Craft: Carbon Fiber Strands",
-     "title_it": "Crea: Carbon Fiber Strands",
-     "description": [
-      "Make Carbon Fiber Strands (compacting).",
-      "From: Stabilized Fibers"
-     ],
-     "description_it": [
-      "Crea Carbon Fiber Strands (compattazione).",
-      "Ingredienti: Stabilized Fibers"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "chemica:stabilized_fibers"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:carbon_fiber_strands",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_chemica_0_entry"
-     ],
-     "icon": "chemica:carbon_fiber_strands"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_chromium_nugget",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:chromium_nugget",
-     "title": "Craft: Chromium Nugget",
-     "title_it": "Crea: Chromium Pepita",
-     "description": [
-      "Make Chromium Nugget (crafting).",
-      "From: Chromium Ingot"
-     ],
-     "description_it": [
-      "Crea Chromium Nugget (fabbricazione).",
-      "Ingredienti: Chromium Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "chemica:chromium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:chromium_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_chromium_ingot"
-     ],
-     "icon": "chemica:chromium_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_cobalt_catalyst",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:cobalt_catalyst",
-     "title": "Craft: Cobalt Catalyst",
-     "title_it": "Crea: Cobalt Catalyst",
-     "description": [
-      "Make Cobalt Catalyst (mixing).",
-      "From: Cobalt Dust, Caustic Soda Dust"
-     ],
-     "description_it": [
-      "Crea Cobalt Catalyst (miscelazione).",
-      "Ingredienti: Cobalt Dust, Caustic Soda Dust"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "chemica:cobalt_dust",
-      "chemica:caustic_soda_dust"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:cobalt_catalyst",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_caustic_soda_dust",
-      "cx_g_chemica_cobalt_dust"
-     ],
-     "icon": "chemica:cobalt_catalyst"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_empty_epoxy_circuit_board",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:empty_epoxy_circuit_board",
-     "title": "Craft: Empty Epoxy Circuit Board",
-     "title_it": "Crea: Empty Epoxy Circuit Board",
-     "description": [
-      "Make Empty Epoxy Circuit Board (crafting).",
-      "From: Gray Dye, Cured Epoxy Sheet"
-     ],
-     "description_it": [
-      "Crea Empty Epoxy Circuit Board (fabbricazione).",
-      "Ingredienti: Colorante grigio, Cured Epoxy Sheet"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:gray_dye",
-      "chemica:cured_epoxy_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:empty_epoxy_circuit_board",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_cured_epoxy_sheet"
-     ],
-     "icon": "chemica:empty_epoxy_circuit_board"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_empty_pvc_circuit_board",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:empty_pvc_circuit_board",
-     "title": "Craft: Empty PVC Circuit Board",
-     "title_it": "Crea: Empty PVC Circuit Board",
-     "description": [
-      "Make Empty PVC Circuit Board (crafting).",
-      "From: Light Gray Dye, Polyvinyl Chloride Sheet"
-     ],
-     "description_it": [
-      "Crea Empty PVC Circuit Board (fabbricazione).",
-      "Ingredienti: Colorante grigio chiaro, Polyvinyl Chloride Sheet"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:light_gray_dye",
-      "chemica:polyvinyl_chloride_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:empty_pvc_circuit_board",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_a09_w_chemica_0_entry"
-     ],
-     "icon": "chemica:empty_pvc_circuit_board"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_iridium_nugget",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:iridium_nugget",
-     "title": "Craft: Iridium Nugget",
-     "title_it": "Crea: Iridium Pepita",
-     "description": [
-      "Make Iridium Nugget (crafting).",
-      "From: Iridium Ingot"
-     ],
-     "description_it": [
-      "Crea Iridium Nugget (fabbricazione).",
-      "Ingredienti: Iridium Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "chemica:iridium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:iridium_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_iridium_ingot"
-     ],
-     "icon": "chemica:iridium_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_platinum_block",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:platinum_block",
-     "title": "Craft: Platinum Block",
-     "title_it": "Crea: Platinum Blocco",
-     "description": [
-      "Make Platinum Block (crafting).",
-      "From: Platinum Ingot"
-     ],
-     "description_it": [
-      "Crea Platinum Block (fabbricazione).",
-      "Ingredienti: Platinum Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "oritech:platinum_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:platinum_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_oritech_platinum_ingot"
-     ],
-     "icon": "chemica:platinum_block"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_purified_graphite_flakes",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:purified_graphite_flakes",
-     "title": "Craft: Purified Graphite Flakes",
-     "title_it": "Crea: Purified Graphite Flakes",
-     "description": [
-      "Make Purified Graphite Flakes (splashing).",
-      "From: Crushed Graphite"
-     ],
-     "description_it": [
-      "Crea Purified Graphite Flakes (lavaggio).",
-      "Ingredienti: Crushed Graphite"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "chemica:crushed_graphite"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:purified_graphite_flakes",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_crushed_graphite"
-     ],
-     "icon": "chemica:purified_graphite_flakes"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_raw_platinum_block",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:raw_platinum_block",
-     "title": "Craft: Raw Platinum Block",
-     "title_it": "Crea: Grezzo Platinum Blocco",
-     "description": [
-      "Make Raw Platinum Block (crafting).",
-      "From: Raw Platinum"
-     ],
-     "description_it": [
-      "Crea Raw Platinum Block (fabbricazione).",
-      "Ingredienti: Raw Platinum"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "oritech:raw_platinum"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:raw_platinum_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_oritech_raw_platinum"
-     ],
-     "icon": "chemica:raw_platinum_block"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_tungsten_nugget",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tungsten_nugget",
-     "title": "Craft: Tungsten Nugget",
-     "title_it": "Crea: Tungsten Pepita",
-     "description": [
-      "Make Tungsten Nugget (crafting).",
-      "From: Tungsten Ingot"
-     ],
-     "description_it": [
-      "Crea Tungsten Nugget (fabbricazione).",
-      "Ingredienti: Tungsten Ingot"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "chemica:tungsten_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tungsten_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_tungsten_ingot"
-     ],
-     "icon": "chemica:tungsten_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_carbon_fiber_composite_sheet",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:carbon_fiber_composite_sheet",
-     "title": "Craft: Carbon Fiber Composite Sheet",
-     "title_it": "Crea: Carbon Fiber Composite Sheet",
-     "description": [
-      "Make Carbon Fiber Composite Sheet (vat).",
-      "From: Carbon Fiber Strands"
-     ],
-     "description_it": [
-      "Crea Carbon Fiber Composite Sheet (vasca di reazione).",
-      "Ingredienti: Carbon Fiber Strands"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "chemica:carbon_fiber_strands"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:carbon_fiber_composite_sheet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_carbon_fiber_strands"
-     ],
-     "icon": "chemica:carbon_fiber_composite_sheet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_cobalt_nugget",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:cobalt_nugget",
-     "title": "Craft: Cobalt Nugget",
-     "title_it": "Crea: Cobalt Pepita",
-     "description": [
-      "Make Cobalt Nugget (crafting).",
-      "From: Cobalt Ingot"
-     ],
-     "description_it": [
-      "Crea Cobalt Nugget (fabbricazione).",
-      "Ingredienti: Cobalt Ingot"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "chemica:cobalt_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:cobalt_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_cobalt_ingot"
-     ],
-     "icon": "chemica:cobalt_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_graphite_nugget",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:graphite_nugget",
-     "title": "Craft: Graphite Nugget",
-     "title_it": "Crea: Graphite Pepita",
-     "description": [
-      "Make Graphite Nugget (crafting).",
-      "From: Graphite Ingot"
-     ],
-     "description_it": [
-      "Crea Graphite Nugget (fabbricazione).",
-      "Ingredienti: Graphite Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "chemica:graphite_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:graphite_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_graphite_ingot"
-     ],
-     "icon": "chemica:graphite_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_graphite_sheet",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:graphite_sheet",
-     "title": "Craft: Graphite Sheet",
-     "title_it": "Crea: Graphite Sheet",
-     "description": [
-      "Make Graphite Sheet (pressing).",
-      "From: Graphite Ingot"
-     ],
-     "description_it": [
-      "Crea Graphite Sheet (pressatura).",
-      "Ingredienti: Graphite Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "chemica:graphite_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:graphite_sheet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_graphite_ingot"
-     ],
-     "icon": "chemica:graphite_sheet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_nickel_catalyst",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:nickel_catalyst",
-     "title": "Craft: Nickel Catalyst",
-     "title_it": "Crea: Nickel Catalyst",
-     "description": [
-      "Make Nickel Catalyst (mixing).",
-      "From: Nickel Dust, Aluminum Nugget, Caustic Soda Dust"
-     ],
-     "description_it": [
-      "Crea Nickel Catalyst (miscelazione).",
-      "Ingredienti: Nickel Dust, Aluminum Nugget, Caustic Soda Dust"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "immersiveengineering:dust_nickel",
-      "immersiveengineering:nugget_aluminum",
-      "chemica:caustic_soda_dust"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:nickel_catalyst",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_caustic_soda_dust",
-      "cx_g_immersiveengineering_dust_nickel"
-     ],
-     "icon": "chemica:nickel_catalyst"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_coated_pvc_circuit_board",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:coated_pvc_circuit_board",
-     "title": "Craft: Coated PVC Circuit Board",
-     "title_it": "Crea: Coated PVC Circuit Board",
-     "description": [
-      "Make Coated PVC Circuit Board (deploying).",
-      "From: Empty PVC Circuit Board, Silver Plate"
-     ],
-     "description_it": [
-      "Crea Coated PVC Circuit Board (assemblaggio).",
-      "Ingredienti: Empty PVC Circuit Board, Piastra di argento"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "chemica:empty_pvc_circuit_board",
-      "immersiveengineering:plate_silver"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:coated_pvc_circuit_board",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_empty_pvc_circuit_board",
-      "cx_w_immersiveengineering_plate_silver"
-     ],
-     "icon": "chemica:coated_pvc_circuit_board"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_copper_catalyst",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:copper_catalyst",
-     "title": "Craft: Copper Catalyst",
-     "title_it": "Crea: Rame Catalyst",
-     "description": [
-      "Make Copper Catalyst (mixing).",
-      "From: Copper Dust, Sulfur Dust"
-     ],
-     "description_it": [
-      "Crea Copper Catalyst (miscelazione).",
-      "Ingredienti: Copper Dust, Sulfur Dust"
-     ],
-     "depth": 5,
-     "ingredients": [
-      "immersiveengineering:dust_copper",
-      "spelunkery:sulfur"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:copper_catalyst",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_immersiveengineering_dust_copper",
-      "cx_g_spelunkery_sulfur"
-     ],
-     "icon": "chemica:copper_catalyst"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_etched_pvc_circuit_board",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:etched_pvc_circuit_board",
-     "title": "Craft: Etched PVC Circuit Board",
-     "title_it": "Crea: Etched PVC Circuit Board",
-     "description": [
-      "Make Etched PVC Circuit Board (vat).",
-      "From: Coated PVC Circuit Board"
-     ],
-     "description_it": [
-      "Crea Etched PVC Circuit Board (vasca di reazione).",
-      "Ingredienti: Coated PVC Circuit Board"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "chemica:coated_pvc_circuit_board"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:etched_pvc_circuit_board",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_coated_pvc_circuit_board"
-     ],
-     "icon": "chemica:etched_pvc_circuit_board"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_high_octane_engine_cylinder",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:high_octane_engine_cylinder",
-     "title": "Craft: High Octane Engine Cylinder",
-     "title_it": "Crea: High Octane Motore Cylinder",
-     "description": [
-      "Make High Octane Engine Cylinder (crafting).",
-      "From: Spark Plug, Diesel Engine Cylinder, Precision Mechanism"
-     ],
-     "description_it": [
-      "Crea High Octane Engine Cylinder (fabbricazione).",
-      "Ingredienti: Spark Plug, Diesel Engine Cylinder, Meccanismo di precisione"
-     ],
-     "depth": 8,
-     "ingredients": [
-      "tfmg:spark_plug",
-      "tfmg:diesel_engine_cylinder",
-      "create:precision_mechanism"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:high_octane_engine_cylinder",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_tfmg_diesel_engine_cylinder",
-      "cx_w_tfmg_spark_plug"
-     ],
-     "icon": "chemica:high_octane_engine_cylinder"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_biodiesel_engine_cylinder",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:biodiesel_engine_cylinder",
-     "title": "Craft: Biodiesel Engine Cylinder",
-     "title_it": "Crea: Biodiesel Motore Cylinder",
-     "description": [
-      "Make Biodiesel Engine Cylinder (crafting).",
-      "From: Rebar, Diesel Engine Cylinder, Flint and Steel"
-     ],
-     "description_it": [
-      "Crea Biodiesel Engine Cylinder (fabbricazione).",
-      "Ingredienti: Rebar, Diesel Engine Cylinder, Acciarino"
-     ],
-     "depth": 12,
-     "ingredients": [
-      "tfmg:rebar",
-      "tfmg:diesel_engine_cylinder",
-      "minecraft:flint_and_steel"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:biodiesel_engine_cylinder",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_flint_and_steel",
-      "cx_w_tfmg_diesel_engine_cylinder",
-      "cx_w_tfmg_rebar"
-     ],
-     "icon": "chemica:biodiesel_engine_cylinder"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_high_cetane_engine_cylinder",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:high_cetane_engine_cylinder",
-     "title": "Craft: High Cetane Engine Cylinder",
-     "title_it": "Crea: High Cetane Motore Cylinder",
-     "description": [
-      "Make High Cetane Engine Cylinder (crafting).",
-      "From: Fire Charge, Diesel Engine Cylinder, Precision Mechanism"
-     ],
-     "description_it": [
-      "Crea High Cetane Engine Cylinder (fabbricazione).",
-      "Ingredienti: Carica di fuoco, Diesel Engine Cylinder, Meccanismo di precisione"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:fire_charge",
-      "tfmg:diesel_engine_cylinder",
-      "create:precision_mechanism"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:high_cetane_engine_cylinder",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_tfmg_diesel_engine_cylinder"
-     ],
-     "icon": "chemica:high_cetane_engine_cylinder"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_coated_epoxy_circuit_board",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:coated_epoxy_circuit_board",
-     "title": "Craft: Coated Epoxy Circuit Board",
-     "title_it": "Crea: Coated Epoxy Circuit Board",
-     "description": [
-      "Make Coated Epoxy Circuit Board (deploying).",
-      "From: Empty Epoxy Circuit Board, Gold Plate"
-     ],
-     "description_it": [
-      "Crea Coated Epoxy Circuit Board (assemblaggio).",
-      "Ingredienti: Empty Epoxy Circuit Board, Piastra di oro"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "chemica:empty_epoxy_circuit_board",
-      "create:golden_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:coated_epoxy_circuit_board",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_empty_epoxy_circuit_board"
-     ],
-     "icon": "chemica:coated_epoxy_circuit_board"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_ethanol_engine_cylinder",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:ethanol_engine_cylinder",
-     "title": "Craft: Ethanol Engine Cylinder",
-     "title_it": "Crea: Ethanol Motore Cylinder",
-     "description": [
-      "Make Ethanol Engine Cylinder (crafting).",
-      "From: Flint and Steel, Iron Plate"
-     ],
-     "description_it": [
-      "Crea Ethanol Engine Cylinder (fabbricazione).",
-      "Ingredienti: Acciarino, Piastra di ferro"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:flint_and_steel",
-      "create:iron_sheet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:ethanol_engine_cylinder",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_create_iron_sheet",
-      "cx_w_minecraft_flint_and_steel"
-     ],
-     "icon": "chemica:ethanol_engine_cylinder"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_etched_epoxy_circuit_board",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:etched_epoxy_circuit_board",
-     "title": "Craft: Etched Epoxy Circuit Board",
-     "title_it": "Crea: Etched Epoxy Circuit Board",
-     "description": [
-      "Make Etched Epoxy Circuit Board (vat).",
-      "From: Coated Epoxy Circuit Board"
-     ],
-     "description_it": [
-      "Crea Etched Epoxy Circuit Board (vasca di reazione).",
-      "Ingredienti: Coated Epoxy Circuit Board"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "chemica:coated_epoxy_circuit_board"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:etched_epoxy_circuit_board",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_coated_epoxy_circuit_board"
-     ],
-     "icon": "chemica:etched_epoxy_circuit_board"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_chemica_hydrogen_turbine_blade",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:hydrogen_turbine_blade",
-     "title": "Craft: Hydrogen Turbine Blade",
-     "title_it": "Crea: Hydrogen Turbine Blade",
-     "description": [
-      "Make Hydrogen Turbine Blade (crafting).",
-      "From: Screws, Carbon Fiber Composite Sheet, Heavy Plate, Turbine Blade"
-     ],
-     "description_it": [
-      "Crea Hydrogen Turbine Blade (fabbricazione).",
-      "Ingredienti: Screws, Carbon Fiber Composite Sheet, Heavy Plate, Turbine Blade"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "tfmg:screw",
-      "chemica:carbon_fiber_composite_sheet",
-      "immersiveengineering:plate_steel",
-      "tfmg:turbine_blade"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:hydrogen_turbine_blade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_w_chemica_carbon_fiber_composite_sheet",
-      "cx_w_tfmg_turbine_blade"
-     ],
-     "icon": "chemica:hydrogen_turbine_blade"
-    }
-   ]
-  },
-  {
    "slug": "w_refinedstorage_0",
    "title": "Workshop: Refined Storage",
    "title_it": "Officina: Refined Storage",
@@ -13181,86 +10487,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_tfmg_n_semiconductor",
-     "age": 9,
-     "ns": "tfmg",
-     "item": "tfmg:n_semiconductor",
-     "title": "Craft: N-Semiconductor",
-     "title_it": "Crea: N-Semiconductor",
-     "description": [
-      "Make N-Semiconductor (mixing).",
-      "From: Silicon Ingot, Antimony Dust"
-     ],
-     "description_it": [
-      "Crea N-Semiconductor (miscelazione).",
-      "Ingredienti: Silicon Ingot, Antimony Dust"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "tfmg:silicon_ingot",
-      "chemica:antimony_dust"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "tfmg:n_semiconductor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_antimony_dust",
-      "cx_g_tfmg_silicon_ingot"
-     ],
-     "icon": "tfmg:n_semiconductor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_tfmg_p_semiconductor",
-     "age": 9,
-     "ns": "tfmg",
-     "item": "tfmg:p_semiconductor",
-     "title": "Craft: P-Semiconductor",
-     "title_it": "Crea: P-Semiconductor",
-     "description": [
-      "Make P-Semiconductor (mixing).",
-      "From: Silicon Ingot, Iridium Dust"
-     ],
-     "description_it": [
-      "Crea P-Semiconductor (miscelazione).",
-      "Ingredienti: Silicon Ingot, Iridium Dust"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "tfmg:silicon_ingot",
-      "chemica:iridium_dust"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "tfmg:p_semiconductor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_chemica_iridium_dust",
-      "cx_g_tfmg_silicon_ingot"
-     ],
-     "icon": "tfmg:p_semiconductor"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_toms_storage_trim",
      "age": 9,
      "ns": "toms_storage",
@@ -13717,1734 +10943,6 @@
      ],
      "icon": "minecraft:raw_iron",
      "depth": -1
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_advanced_composite_tough_alloy",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:advanced_composite_tough_alloy",
-     "title": "Gather: Advanced Composite Tough Alloy",
-     "title_it": "Raccogli: Advanced Composite Tough Alloy",
-     "description": [
-      "Collect 8 Advanced Composite Tough Alloy.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Advanced Composite Tough Alloy.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:advanced_composite_tough_alloy",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:advanced_composite_tough_alloy"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_ammonium_persulfate",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:ammonium_persulfate",
-     "title": "Gather: Ammonium Persulfate",
-     "title_it": "Raccogli: Ammonium Persulfate",
-     "description": [
-      "Collect 8 Ammonium Persulfate.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Ammonium Persulfate.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:ammonium_persulfate",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:ammonium_persulfate"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_antimony_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:antimony_dust",
-     "title": "Gather: Antimony Dust",
-     "title_it": "Raccogli: Antimony Polvere",
-     "description": [
-      "Collect 8 Antimony Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Antimony Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:antimony_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:antimony_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_antimony_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:antimony_ingot",
-     "title": "Gather: Antimony Ingot",
-     "title_it": "Raccogli: Antimony Lingotto",
-     "description": [
-      "Collect 8 Antimony Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Antimony Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:antimony_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:antimony_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_arsenic_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:arsenic_dust",
-     "title": "Gather: Arsenic Dust",
-     "title_it": "Raccogli: Arsenic Polvere",
-     "description": [
-      "Collect 8 Arsenic Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Arsenic Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:arsenic_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:arsenic_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_ash",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:ash",
-     "title": "Gather: Ash (Chemica)",
-     "title_it": "Raccogli: Ash (Chemica)",
-     "description": [
-      "Collect 8 Ash.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Ash.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:ash",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:ash"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_caustic_soda_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:caustic_soda_dust",
-     "title": "Gather: Caustic Soda Dust",
-     "title_it": "Raccogli: Caustic Soda Polvere",
-     "description": [
-      "Collect 8 Caustic Soda Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Caustic Soda Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:caustic_soda_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:caustic_soda_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_charcoal_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:charcoal_dust",
-     "title": "Gather: Charcoal Dust (Chemica)",
-     "title_it": "Raccogli: Charcoal Polvere (Chemica)",
-     "description": [
-      "Collect 8 Charcoal Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Charcoal Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:charcoal_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:charcoal_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_chromium_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:chromium_dust",
-     "title": "Gather: Chromium Dust",
-     "title_it": "Raccogli: Chromium Polvere",
-     "description": [
-      "Collect 8 Chromium Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Chromium Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:chromium_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:chromium_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_chromium_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:chromium_ingot",
-     "title": "Gather: Chromium Ingot",
-     "title_it": "Raccogli: Chromium Lingotto",
-     "description": [
-      "Collect 8 Chromium Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Chromium Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:chromium_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:chromium_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_cobalt_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:cobalt_dust",
-     "title": "Gather: Cobalt Dust",
-     "title_it": "Raccogli: Cobalt Polvere",
-     "description": [
-      "Collect 8 Cobalt Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Cobalt Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:cobalt_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:cobalt_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_cobalt_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:cobalt_ingot",
-     "title": "Gather: Cobalt Ingot",
-     "title_it": "Raccogli: Cobalt Lingotto",
-     "description": [
-      "Collect 8 Cobalt Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Cobalt Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:cobalt_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:cobalt_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_fluorite_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:fluorite_dust",
-     "title": "Gather: Fluorite Dust (Chemica)",
-     "title_it": "Raccogli: Fluorite Polvere (Chemica)",
-     "description": [
-      "Collect 8 Fluorite Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Fluorite Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:fluorite_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:fluorite_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_graphite_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:graphite_ingot",
-     "title": "Gather: Graphite Ingot",
-     "title_it": "Raccogli: Graphite Lingotto",
-     "description": [
-      "Collect 8 Graphite Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Graphite Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:graphite_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:graphite_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_heat_resistant_tough_alloy",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:heat_resistant_tough_alloy",
-     "title": "Gather: Heat Resistant Tough Alloy",
-     "title_it": "Raccogli: Heat Resistant Tough Alloy",
-     "description": [
-      "Collect 8 Heat Resistant Tough Alloy.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Heat Resistant Tough Alloy.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:heat_resistant_tough_alloy",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:heat_resistant_tough_alloy"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_iridium_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:iridium_dust",
-     "title": "Gather: Iridium Dust",
-     "title_it": "Raccogli: Iridium Polvere",
-     "description": [
-      "Collect 8 Iridium Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Iridium Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:iridium_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:iridium_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_iridium_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:iridium_ingot",
-     "title": "Gather: Iridium Ingot",
-     "title_it": "Raccogli: Iridium Lingotto",
-     "description": [
-      "Collect 8 Iridium Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Iridium Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:iridium_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:iridium_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_lightweight_tough_alloy",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:lightweight_tough_alloy",
-     "title": "Gather: Lightweight Tough Alloy",
-     "title_it": "Raccogli: Lightweight Tough Alloy",
-     "description": [
-      "Collect 8 Lightweight Tough Alloy.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Lightweight Tough Alloy.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:lightweight_tough_alloy",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:lightweight_tough_alloy"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_magnesium_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:magnesium_dust",
-     "title": "Gather: Magnesium Dust",
-     "title_it": "Raccogli: Magnesium Polvere",
-     "description": [
-      "Collect 8 Magnesium Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Magnesium Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:magnesium_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:magnesium_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_magnesium_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:magnesium_ingot",
-     "title": "Gather: Magnesium Ingot",
-     "title_it": "Raccogli: Magnesium Lingotto",
-     "description": [
-      "Collect 8 Magnesium Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Magnesium Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:magnesium_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:magnesium_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_molybdenum_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:molybdenum_ingot",
-     "title": "Gather: Molybdenum Ingot",
-     "title_it": "Raccogli: Molybdenum Lingotto",
-     "description": [
-      "Collect 8 Molybdenum Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Molybdenum Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:molybdenum_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:molybdenum_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_nylon_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:nylon_ingot",
-     "title": "Gather: Nylon Ingot",
-     "title_it": "Raccogli: Nylon Lingotto",
-     "description": [
-      "Collect 8 Nylon Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Nylon Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:nylon_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:nylon_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_nylon_salt",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:nylon_salt",
-     "title": "Gather: Nylon Salt",
-     "title_it": "Raccogli: Nylon Salt",
-     "description": [
-      "Collect 8 Nylon Salt.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Nylon Salt.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:nylon_salt",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:nylon_salt"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_phosphorus_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:phosphorus_dust",
-     "title": "Gather: Phosphorus Dust",
-     "title_it": "Raccogli: Phosphorus Polvere",
-     "description": [
-      "Collect 8 Phosphorus Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Phosphorus Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:phosphorus_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:phosphorus_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_raw_antimony",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:raw_antimony",
-     "title": "Gather: Raw Antimony",
-     "title_it": "Raccogli: Grezzo Antimony",
-     "description": [
-      "Collect 8 Raw Antimony.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Antimony.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:raw_antimony",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:raw_antimony"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_raw_chromite",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:raw_chromite",
-     "title": "Gather: Raw Chromite",
-     "title_it": "Raccogli: Grezzo Chromite",
-     "description": [
-      "Collect 8 Raw Chromite.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Chromite.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:raw_chromite",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:raw_chromite"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_raw_cobalt",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:raw_cobalt",
-     "title": "Gather: Raw Cobalt",
-     "title_it": "Raccogli: Grezzo Cobalt",
-     "description": [
-      "Collect 8 Raw Cobalt.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Cobalt.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:raw_cobalt",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:raw_cobalt"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_raw_molybdenum",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:raw_molybdenum",
-     "title": "Gather: Raw Molybdenum",
-     "title_it": "Raccogli: Grezzo Molybdenum",
-     "description": [
-      "Collect 8 Raw Molybdenum.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Molybdenum.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:raw_molybdenum",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:raw_molybdenum"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_raw_tungsten",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:raw_tungsten",
-     "title": "Gather: Raw Tungsten",
-     "title_it": "Raccogli: Grezzo Tungsten",
-     "description": [
-      "Collect 8 Raw Tungsten.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Tungsten.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:raw_tungsten",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:raw_tungsten"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_raw_vanadium",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:raw_vanadium",
-     "title": "Gather: Raw Vanadium",
-     "title_it": "Raccogli: Grezzo Vanadium",
-     "description": [
-      "Collect 8 Raw Vanadium.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Vanadium.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:raw_vanadium",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:raw_vanadium"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_rutile_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:rutile_dust",
-     "title": "Gather: Rutile Dust",
-     "title_it": "Raccogli: Rutile Polvere",
-     "description": [
-      "Collect 8 Rutile Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Rutile Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:rutile_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:rutile_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_silicon_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:silicon_dust",
-     "title": "Gather: Silicon Dust",
-     "title_it": "Raccogli: Silicon Polvere",
-     "description": [
-      "Collect 8 Silicon Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Silicon Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:silicon_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:silicon_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_soda_ash",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:soda_ash",
-     "title": "Gather: Soda Ash",
-     "title_it": "Raccogli: Soda Ash",
-     "description": [
-      "Collect 8 Soda Ash.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Soda Ash.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:soda_ash",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:soda_ash"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_sodium_bisulfate_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:sodium_bisulfate_dust",
-     "title": "Gather: Sodium Bisulfate Dust",
-     "title_it": "Raccogli: Sodium Bisulfate Polvere",
-     "description": [
-      "Collect 8 Sodium Bisulfate Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Sodium Bisulfate Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:sodium_bisulfate_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:sodium_bisulfate_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_sodium_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:sodium_dust",
-     "title": "Gather: Sodium Dust",
-     "title_it": "Raccogli: Sodium Polvere",
-     "description": [
-      "Collect 8 Sodium Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Sodium Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:sodium_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:sodium_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_sodium_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:sodium_ingot",
-     "title": "Gather: Sodium Ingot",
-     "title_it": "Raccogli: Sodium Lingotto",
-     "description": [
-      "Collect 8 Sodium Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Sodium Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:sodium_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:sodium_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_sodium_persulfate",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:sodium_persulfate",
-     "title": "Gather: Sodium Persulfate",
-     "title_it": "Raccogli: Sodium Persulfate",
-     "description": [
-      "Collect 8 Sodium Persulfate.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Sodium Persulfate.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:sodium_persulfate",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:sodium_persulfate"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_steel_based_tough_alloy",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:steel_based_tough_alloy",
-     "title": "Gather: Steel Based Tough Alloy",
-     "title_it": "Raccogli: Acciaio Based Tough Alloy",
-     "description": [
-      "Collect 8 Steel Based Tough Alloy.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Steel Based Tough Alloy.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:steel_based_tough_alloy",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:steel_based_tough_alloy"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_tantalum_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tantalum_dust",
-     "title": "Gather: Tantalum Dust",
-     "title_it": "Raccogli: Tantalum Polvere",
-     "description": [
-      "Collect 8 Tantalum Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Tantalum Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tantalum_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:tantalum_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_tantalum_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tantalum_ingot",
-     "title": "Gather: Tantalum Ingot",
-     "title_it": "Raccogli: Tantalum Lingotto",
-     "description": [
-      "Collect 8 Tantalum Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Tantalum Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tantalum_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:tantalum_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_titanium_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:titanium_dust",
-     "title": "Gather: Titanium Dust",
-     "title_it": "Raccogli: Titanium Polvere",
-     "description": [
-      "Collect 8 Titanium Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Titanium Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:titanium_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:titanium_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_tungsten_carbide_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tungsten_carbide_dust",
-     "title": "Gather: Tungsten Carbide Dust",
-     "title_it": "Raccogli: Tungsten Carbide Polvere",
-     "description": [
-      "Collect 8 Tungsten Carbide Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Tungsten Carbide Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tungsten_carbide_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:tungsten_carbide_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_tungsten_carbide_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tungsten_carbide_ingot",
-     "title": "Gather: Tungsten Carbide Ingot",
-     "title_it": "Raccogli: Tungsten Carbide Lingotto",
-     "description": [
-      "Collect 8 Tungsten Carbide Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Tungsten Carbide Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tungsten_carbide_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:tungsten_carbide_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_tungsten_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tungsten_dust",
-     "title": "Gather: Tungsten Dust",
-     "title_it": "Raccogli: Tungsten Polvere",
-     "description": [
-      "Collect 8 Tungsten Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Tungsten Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tungsten_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:tungsten_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_tungsten_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:tungsten_ingot",
-     "title": "Gather: Tungsten Ingot",
-     "title_it": "Raccogli: Tungsten Lingotto",
-     "description": [
-      "Collect 8 Tungsten Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Tungsten Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:tungsten_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:tungsten_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_vanadium_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:vanadium_dust",
-     "title": "Gather: Vanadium Dust",
-     "title_it": "Raccogli: Vanadium Polvere",
-     "description": [
-      "Collect 8 Vanadium Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Vanadium Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:vanadium_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:vanadium_dust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_vanadium_ingot",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:vanadium_ingot",
-     "title": "Gather: Vanadium Ingot",
-     "title_it": "Raccogli: Vanadium Lingotto",
-     "description": [
-      "Collect 8 Vanadium Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Vanadium Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:vanadium_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:vanadium_ingot"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_chemica_zinc_dust",
-     "age": 9,
-     "ns": "chemica",
-     "item": "chemica:zinc_dust",
-     "title": "Gather: Zinc Dust",
-     "title_it": "Raccogli: Zinc Polvere",
-     "description": [
-      "Collect 8 Zinc Dust.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Zinc Dust.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "chemica:zinc_dust",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "chemica:zinc_dust"
     },
     {
      "kind": "resources",
@@ -17241,146 +12739,6 @@
       "cx_a09_atlas_0_entry"
      ],
      "icon": "minecraft:compass"
-    }
-   ]
-  },
-  {
-   "slug": "bestiary_0",
-   "title": "Bestiary",
-   "title_it": "Bestiario",
-   "icon": "minecraft:iron_sword",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a09_bestiary_0_entry",
-     "age": 9,
-     "title": "Bestiary",
-     "title_it": "Bestiario",
-     "description": [
-      "Electrical Age Codex: Bestiary.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Elettrica: Bestiario.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a09_start"
-     ],
-     "icon": "minecraft:iron_sword",
-     "depth": -1
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_legendary_monsters_overgrown_colossus",
-     "age": 9,
-     "ns": "legendary_monsters",
-     "entity": "legendary_monsters:overgrown_colossus",
-     "boss": true,
-     "title": "Defeat Overgrown Colossus",
-     "title_it": "Sconfiggi Invadente Colosso",
-     "description": [
-      "Defeat Overgrown Colossus.",
-      "Prepare armor and food before you go."
-     ],
-     "description_it": [
-      "Sconfiggi Invadente Colosso.",
-      "Prepara armatura e cibo prima di partire."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "legendary_monsters:overgrown_colossus",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 150
-      }
-     ],
-     "depends_on": [
-      "cx_a09_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    }
-   ]
-  },
-  {
-   "slug": "landmarks_0",
-   "title": "Landmarks",
-   "title_it": "Luoghi notevoli",
-   "icon": "minecraft:map",
-   "quests": [
-    {
-     "kind": "entry",
-     "key": "cx_a09_landmarks_0_entry",
-     "age": 9,
-     "title": "Landmarks",
-     "title_it": "Luoghi notevoli",
-     "description": [
-      "Electrical Age Codex: Landmarks.",
-      "Every quest here is optional and gives experience."
-     ],
-     "description_it": [
-      "Codice dell'Età Elettrica: Luoghi notevoli.",
-      "Ogni missione qui è facoltativa e dà esperienza."
-     ],
-     "tasks": [
-      {
-       "type": "checkmark"
-      }
-     ],
-     "rewards": [],
-     "depends_on": [
-      "a09_start"
-     ],
-     "icon": "minecraft:map",
-     "depth": -1
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_legendary_monsters_mossy_temple",
-     "age": 9,
-     "ns": "legendary_monsters",
-     "structure": "legendary_monsters:mossy_temple",
-     "title": "Locate: Mossy Temple",
-     "title_it": "Trova: Mossy Tempio",
-     "description": [
-      "Find a Mossy Temple (Legendary Monsters).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Mossy Temple (Legendary Monsters).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "legendary_monsters:mossy_temple"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 61
-      }
-     ],
-     "depends_on": [
-      "cx_a09_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
     }
    ]
   }
