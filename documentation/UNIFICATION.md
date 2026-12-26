@@ -37,7 +37,7 @@ A recipe output can therefore only move to the same Age or an earlier one. `gen_
 - Metals: ingots, nuggets, raw materials, storage blocks, raw storage blocks, dusts, plates, rods and gears.
 - Minerals: dusts only (coal, charcoal, diamond, emerald, lapis, quartz, obsidian, sulfur, saltpeter, salt, fluorite,
   amethyst).
-- In all: 120 tags. 265 items are folded into their target.
+- In all: 120 tags. 265 items are folded into their target *(2026-12-14 baseline; current `gen_unify.py --check` on the MC 26.4 registry snapshot unifies **119 tags / 220 folded items**)*.
 
 **Left alone, on purpose.**
 - Ores. Ore blocks exist in the world and world generation unification is off. Spelunkery's stone variants and the
@@ -81,7 +81,7 @@ and boot logs come from `python scripts/au_measure.py off|on`; for `off`, take t
 **Quests.** The Codex had 114 optional quests (101 Resources, 13 Workshop) asking for an item that no recipe or loot
 gives any more, such as "Gather: Tin Ingot (Mekanism)". `python scripts/gen_codex.py --unify` removed them. The 205
 quests that depended on them now depend on the target item's quest, or on their chapter entry. Icons and ingredient
-lists name the target. The other quest keys are unchanged, so saved progress stays. The Codex now has 7,056 quests.
+lists name the target. The other quest keys are unchanged, so saved progress stays. The Codex had 7,056 quests at the time of that 2026-12-14 pass (as of `v1.0.26`, `quests/codex/` holds **6,199** source quests and `config/ftbquests/` emits **1,385** consolidated quests across 32 chapters).
 A full Codex rebuild from a dump taken with Almost Unified skips the replaced items by itself: they carry the
 `almostunified:hide` tag. The Age chapters needed no change.
 

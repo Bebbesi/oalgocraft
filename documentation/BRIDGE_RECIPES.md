@@ -98,4 +98,4 @@ mixer, come from **Mekanism The Factory Must Grow Compatibility** (`mekanism-tfm
 by AkacioBahno, MIT License (https://modrinth.com/mod/mekanism-tfmg-compat). These recipes were
 rewritten for this pack and are not a copy of its files. TFMG -> Mekanism now goes through the Rotary
 Condensentrator, so Mekanism fluids do not reach Age 8. The fluid ingredients use the `neoforge:single`
-format that Create 6.0.10's own recipes use, at 250 mB. The Chemica fluid pairs are new.
+format that Create 6.0.10+ recipes use, at 250 mB. The Chemica fluid pairs are new.
