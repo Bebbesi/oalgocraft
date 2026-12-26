@@ -1,0 +1,67 @@
+---
+navigation:
+  title: Medieval Arms & Armor
+  parent: index.md
+  position: 30
+  icon: oalgocraft:medieval_steel_chestplate
+item_ids:
+  - oalgocraft:medieval_steel_pickaxe
+  - oalgocraft:medieval_steel_axe
+  - oalgocraft:medieval_steel_shovel
+  - oalgocraft:medieval_steel_sword
+  - oalgocraft:medieval_steel_spear
+  - oalgocraft:medieval_steel_helmet
+  - oalgocraft:medieval_steel_chestplate
+  - oalgocraft:medieval_steel_leggings
+  - oalgocraft:medieval_steel_boots
+  - minecraft:netherite_ingot
+---
+
+# 3. Medieval Arms & Armor
+
+The Nether, Undergarden, and Wither reward heavy steel protection. Every core tool and armor piece crafted from unified **Steel Ingots** counts toward Age 6 mastery.
+
+## Mandatory Tools
+
+| Quest | Item | Notes |
+|---|---|---|
+| **Medieval Steel Pickaxe** | <ItemLink id="oalgocraft:medieval_steel_pickaxe" /> | 3 steel + 2 sticks; mines fast through Netherrack and quartz |
+| **Medieval Steel Axe** | <ItemLink id="oalgocraft:medieval_steel_axe" /> | 3 steel + 2 sticks; high burst vs shields/armored foes |
+| **Medieval Steel Shovel** | <ItemLink id="oalgocraft:medieval_steel_shovel" /> | 1 steel + 2 sticks; clears soul sand rapidly |
+| **Medieval Steel Hoe** | <ItemLink id="oalgocraft:medieval_steel_hoe" /> | 2 steel + 2 sticks |
+
+<RecipeFor id="oalgocraft:medieval_steel_pickaxe" />
+
+## Weapons
+
+- **Mandatory — Medieval Steel Sword:** Craft <ItemLink id="oalgocraft:medieval_steel_sword" /> — reliable damage against Blazes and Wither Skeletons.
+- **Optional — Medieval Steel Spear:** Craft <ItemLink id="oalgocraft:medieval_steel_spear" /> for safe reach when holding narrow fortress bridges against Wither Skeletons!
+
+## Mandatory Armor Set
+
+<ItemGrid>
+  <ItemIcon id="oalgocraft:medieval_steel_helmet" />
+  <ItemIcon id="oalgocraft:medieval_steel_chestplate" />
+  <ItemIcon id="oalgocraft:medieval_steel_leggings" />
+  <ItemIcon id="oalgocraft:medieval_steel_boots" />
+</ItemGrid>
+
+- **Medieval Steel Helmet** — <ItemLink id="oalgocraft:medieval_steel_helmet" /> (5 steel)
+- **Medieval Steel Chestplate** — <ItemLink id="oalgocraft:medieval_steel_chestplate" /> (8 steel)
+- **Medieval Steel Leggings** — <ItemLink id="oalgocraft:medieval_steel_leggings" /> (7 steel)
+- **Medieval Steel Boots** — <ItemLink id="oalgocraft:medieval_steel_boots" /> (4 steel)
+
+<RecipeFor id="oalgocraft:medieval_steel_chestplate" />
+
+> **Total cost:** **35** steel ingots for the mandatory tools (9), sword (2), and armor set (24), plus **4** for the Relic = **39** (**40** with the optional spear).
+
+## Bonus Gear Unlocked at Age 6
+
+- **Netherite:** Once you mine Ancient Debris beneath Y = 15 in the Nether, smelt scrap into <ItemLink id="minecraft:netherite_ingot" /> (Age 6!).
+- **Immersive Armors & Armor of the Ages:** Try specialty sets like <ItemLink id="immersive_armors:heavy_chestplate" /> for knockback resistance and stylish historical plates.
+- **Epic Knights:** Great selection of shields, lances, and heraldic armor.
+- **Twilight Forest Fiery Tools:** Fiery Sword and Fiery Pickaxe unlock cleanly in Age 6.
+
+## Next Step
+
+Light the obsidian frame and stock your alchemy lab in [The Nether & Alchemy](04_nether_and_alchemy.md).

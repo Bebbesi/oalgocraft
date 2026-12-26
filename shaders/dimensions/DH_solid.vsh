@@ -46,12 +46,8 @@ void main() {
 
 	// gl_Position = toClipSpace4alt(position);
 
-	vec4 vPos = gl_Vertex;
-
-	vec3 cameraOffset = fract(cameraPosition);
-	vPos.xyz = floor(vPos.xyz + cameraOffset + 0.5) - cameraOffset;
-
-	vec4 viewPos = gl_ModelViewMatrix * vPos;
+	// Preserve sub-block vertices and Iris micro-offsets from gl_Vertex instead of snapping to whole blocks.
+	vec4 viewPos = gl_ModelViewMatrix * gl_Vertex;
 	localPos = gbufferModelViewInverse * viewPos;
 
 	#ifdef PLANET_CURVATURE
