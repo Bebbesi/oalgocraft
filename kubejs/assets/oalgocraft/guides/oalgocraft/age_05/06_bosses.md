@@ -7,7 +7,6 @@ navigation:
 item_ids:
   - aether:bronze_dungeon_key
   - mowziesmobs:ice_crystal
-  - aether:zanite_gemstone
   - aether:valkyrie_cape
 ---
 
@@ -15,7 +14,7 @@ item_ids:
 
 Age 5 features **one optional sky boss** (the Aether Slider) and **one mandatory Age Boss** (the Frostmaw). Both reward tight dodging and the right weapon choice over raw button-mashing.
 
-## Optional Boss — The Aether Slider (`a05_slider_trial`)
+## Optional Boss — Defeat the Aether Slider
 
 Found inside **Bronze Dungeons** carved into the sides of Aether islands. Enter the carved stone corridor, defeat or pass the sentry rooms, and awaken the giant cube inside the boss chamber.
 
@@ -23,15 +22,15 @@ Found inside **Bronze Dungeons** carved into the sides of Aether islands. Enter 
 - **Tactics:** Stay near pillars so its charge slams into rock instead of pinning you against a wall. After it turns red below half health, dodge diagonally — it charges faster and summons extra bursts.
 - **Loot:** Drops a <ItemLink id="aether:bronze_dungeon_key" /> to unlock the treasure chest behind the arena (possible <ItemLink id="aether:valkyrie_cape" />, Neptune gear, or Cloud Staff).
 
-## Mandatory Age Boss — The Frostmaw (`a05_age_boss`)
+## Mandatory Age Boss — Defeat the Frostmaw
 
 <ItemImage id="mowziesmobs:ice_crystal" scale="2.5" />
 
-Defeating the **Frostmaw** (`mowziesmobs:frostmaw`) is **mandatory** to complete Age 5 (`a05_age_boss` unlocks after `a05_sword` and `a05_boots`).
+Defeating the **Frostmaw** is **mandatory** to complete Age 5 (unlocks after crafting your **Wrought Iron Sword** and **Wrought Iron Boots**).
 
 ### Finding It
 
-Frostmaws spawn asleep in **cold, snowy Overworld biomes** (`mowziesmobs:frostmaw_spawn`). Use your <ItemLink id="explorerscompass:explorerscompass" /> to locate `mowziesmobs:frostmaw_spawn`, or search snowy plains and frozen peaks with <ItemLink id="naturescompass:naturescompass" />.
+Frostmaws spawn asleep in **cold, snowy Overworld biomes** inside a **Frostmaw Spawn**. Use your <ItemLink id="explorerscompass:explorerscompass" /> to locate it directly, or search snowy plains and frozen peaks with <ItemLink id="naturescompass:naturescompass" />.
 
 ### Combat Preparation
 

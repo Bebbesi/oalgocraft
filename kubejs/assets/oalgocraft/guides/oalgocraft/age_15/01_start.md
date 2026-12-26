@@ -6,11 +6,7 @@ navigation:
   icon: cataclysm:flame_eye
 item_ids:
   - cataclysm:flame_eye
-  - cataclysm:cursed_eye
-  - cataclysm:mech_eye
   - cataclysm:abyss_eye
-  - cataclysm:void_eye
-  - cataclysm:desert_eye
   - cataclysm:storm_eye
   - cataclysm:monstrous_eye
   - oalgocraft:abyssal_ingot
@@ -18,9 +14,9 @@ item_ids:
 
 # 1. Flame Eyes & Abyssal Metal
 
-Confirm chapter entry (**`a15_start`**) and craft your first Cataclysm tracking Eye before building Abyssal metallurgy.
+Confirm chapter entry (**Enter the Age of Oblivion**) and craft your first Cataclysm tracking Eye before building Abyssal metallurgy.
 
-## Field Kit: Flame Eye (`a15_field_kit`)
+## Field Kit: Flame Eye — **Attune a flame eye**
 
 Craft and carry a <ItemLink id="cataclysm:flame_eye" /> (uses Blaze Powder, Netherite Scrap, and an Eye of Ender). Right-click it inside **The Nether** to float toward Cataclysm's **Burning Arena**, where Ignis waits.
 
@@ -46,7 +42,7 @@ Every major Cataclysm dungeon has its own Eye — keep them organized in a boss 
 - <ItemLink id="cataclysm:desert_eye" /> -> Cursed Pyramid (**Ancient Remnant** & Ancient Metal).
 - <ItemLink id="cataclysm:void_eye" /> -> Ruined Citadel in the End (**Ender Guardian**, drops Void Core).
 
-## Signature Material: Abyssal Ingot (`a15_signature_material`)
+## Signature Material: Abyssal Ingot — **Secure abyssal alloy**
 
 Forge **4×** <ItemLink id="oalgocraft:abyssal_ingot" /> (rewards **4×** <ItemLink id="goety:shadow_essence" />). Each ingot fuses **Netherite Scrap**, **Soul Sand**, and a **Wither Skeleton Skull** — farm Wither Skeletons (or Mystical Agriculture seeds) before gearing up the whole set!
 

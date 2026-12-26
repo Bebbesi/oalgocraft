@@ -16,7 +16,7 @@ item_ids:
 
 Traccia rotte sicure prima di entrare nei santuari degli illager e affrontare il loro incantatore.
 
-## `a02_frontier` — Traccia mappe al tavolo da cartografia (Facoltativa)
+## Traccia mappe al tavolo da cartografia (Facoltativa)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:cartography_table" scale="1.5" />
@@ -30,12 +30,12 @@ Usa il tavolo da cartografia per ampliare le <ItemLink id="minecraft:map" /> con
 
 <RecipeFor id="minecraft:cartography_table" />
 
-## `a02_age_boss` — Sconfiggi un Evocatore
+## Sconfiggi un Evocatore
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:totem_of_undying" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi 1x **Evocatore** (`minecraft:evoker`)<br />
+    **Obiettivo:** sconfiggi 1x **Evocatore**<br />
     **Ricompense:** 12x <ItemLink id="minecraft:emerald" /> + 2 livelli XP
   </Column>
 </Row>
@@ -49,7 +49,7 @@ Usa il tavolo da cartografia per ampliare le <ItemLink id="minecraft:map" /> con
 
 - **Evita le zanne magiche:** quando l'Evocatore solleva le braccia con scintille gialle, scatta di lato fuori dalla linea delle mascelle.
 - **Priorità ai Vex:** con le braccia luminose bianche evoca i **Vex**, che attraversano i muri. Combatti in cortili o sale ampie per non essere colpito alle spalle.
-- **Chiudi subito la distanza:** mangia le **4 <ItemLink id="minecraft:golden_carrot" />** ricevute da `a02_boots` prima di entrare e pressalo con la <ItemLink id="oalgocraft:stone_sword" /> (o la <ItemLink id="oalgocraft:stone_spear" />).
+- **Chiudi subito la distanza:** mangia le **4 <ItemLink id="minecraft:golden_carrot" />** ricevute da **Stivali di Pietra** prima di entrare e pressalo con la <ItemLink id="oalgocraft:stone_sword" /> (o la <ItemLink id="oalgocraft:stone_spear" />).
 - **Bottino prezioso:** rilascia un <ItemLink id="minecraft:totem_of_undying" /> — tienilo nella mano secondaria per lo scontro sottomarino dell'Età 3!
 
 **Avanti:** [6. Reliquia e Passaggio all'Età del Rame](06_advancement.md)

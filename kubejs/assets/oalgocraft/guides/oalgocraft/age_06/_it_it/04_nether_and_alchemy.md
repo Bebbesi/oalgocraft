@@ -17,9 +17,9 @@ item_ids:
 
 # 4. Il Nether e l'Alchimia
 
-Il **Nether** (`minecraft:the_nether`) si apre nell'Età 6 (`a06_frontier` è una tappa facoltativa, ma entrarvi è indispensabile per le missioni obbligatorie della Fortezza!).
+Il **Nether** si apre nell'Età 6 (**Esplora il Nether** è una tappa facoltativa, ma entrarvi è indispensabile per le missioni obbligatorie della Fortezza!).
 
-## Ingresso Sicuro (`a06_frontier`)
+## Ingresso Sicuro — Esplora il Nether
 
 - Accendi la cornice d'ossidiana con l'<ItemLink id="minecraft:flint_and_steel" />.
 - Proteggi subito il portale con un piccolo bunker di pietrisco per evitare che i Ghast lo spengano.
@@ -29,11 +29,11 @@ Il **Nether** (`minecraft:the_nether`) si apre nell'Età 6 (`a06_frontier` è un
 
 ## Progressione nella Fortezza del Nether
 
-Individua una **Fortezza del Nether** (`minecraft:fortress`, ora cercabile con la Explorer's Compass!).
+Individua una **Fortezza del Nether** (ora cercabile con la Explorer's Compass!).
 
-1. **Caccia i Blaze (`a06_step_blaze_rod`):** Raccogli **4** <ItemLink id="minecraft:blaze_rod" /> sui balconi degli spawner. Trasforma le verghe in eccesso in <ItemLink id="minecraft:blaze_powder" /> per l'alambicco e i futuri Occhi di Ender.
-2. **Raccogli verruche del Nether (`a06_step_nether_wart`):** Porta a casa **8** <ItemLink id="minecraft:nether_wart" /> e almeno **8** <ItemLink id="minecraft:soul_sand" /> per coltivarle al sicuro alla base (ti serviranno **4** blocchi di sabbia delle anime anche per evocare il Wither!).
-3. **Distilla la prima pozione (`a06_step_brewing_stand`):** Costruisci **1** <ItemLink id="minecraft:brewing_stand" />.
+1. **Caccia i blaze:** Raccogli **4** <ItemLink id="minecraft:blaze_rod" /> sui balconi degli spawner. Trasforma le verghe in eccesso in <ItemLink id="minecraft:blaze_powder" /> per l'alambicco e i futuri Occhi di Ender.
+2. **Raccogli verruche del Nether:** Porta a casa **8** <ItemLink id="minecraft:nether_wart" /> e almeno **8** <ItemLink id="minecraft:soul_sand" /> per coltivarle al sicuro alla base (ti serviranno **4** blocchi di sabbia delle anime anche per evocare il Wither!).
+3. **Distilla la prima pozione:** Costruisci **1** <ItemLink id="minecraft:brewing_stand" />.
 
 <RecipeFor id="minecraft:brewing_stand" />
 

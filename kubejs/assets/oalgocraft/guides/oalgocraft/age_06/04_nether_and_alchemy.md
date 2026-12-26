@@ -17,9 +17,9 @@ item_ids:
 
 # 4. The Nether & Alchemy
 
-**The Nether** (`minecraft:the_nether`) opens in Age 6 (`a06_frontier`, optional dimension checkmark, though you must enter it for the mandatory Fortress steps!).
+**The Nether** opens in Age 6 (**Enter The Nether**, an optional dimension checkmark, though you must enter it for the mandatory Fortress steps!).
 
-## Entering Safely (`a06_frontier`)
+## Entering Safely — Enter The Nether
 
 - Spark your obsidian frame with <ItemLink id="minecraft:flint_and_steel" />.
 - Immediately build a small cobblestone bunker around the Nether-side portal so Ghast fireballs can't extinguish it or blow you into lava.
@@ -29,11 +29,11 @@ item_ids:
 
 ## Mandatory Fortress Progression
 
-Find a **Nether Fortress** (`minecraft:fortress` — now unlocked in Explorer's Compass!).
+Find a **Nether Fortress** (now unlocked in Explorer's Compass!).
 
-1. **Hunt Blazes (`a06_step_blaze_rod`):** Defeat Blazes along fortress balconies to gather **4** <ItemLink id="minecraft:blaze_rod" />. Craft spare rods into <ItemLink id="minecraft:blaze_powder" /> for brewing fuel and Eyes of Ender later.
-2. **Harvest Nether Wart (`a06_step_nether_wart`):** Grab **8** <ItemLink id="minecraft:nether_wart" /> **and** at least **8** <ItemLink id="minecraft:soul_sand" /> from fortress stairwells so you can farm wart indoors at base (remember: **4** Soul Sand is also needed to summon the Wither!).
-3. **Brew Your First Potion (`a06_step_brewing_stand`):** Craft **1** <ItemLink id="minecraft:brewing_stand" />.
+1. **Hunt blazes:** Defeat Blazes along fortress balconies to gather **4** <ItemLink id="minecraft:blaze_rod" />. Craft spare rods into <ItemLink id="minecraft:blaze_powder" /> for brewing fuel and Eyes of Ender later.
+2. **Harvest nether wart:** Grab **8** <ItemLink id="minecraft:nether_wart" /> **and** at least **8** <ItemLink id="minecraft:soul_sand" /> from fortress stairwells so you can farm wart indoors at base (remember: **4** Soul Sand is also needed to summon the Wither!).
+3. **Brew your first potion:** Craft **1** <ItemLink id="minecraft:brewing_stand" />.
 
 <RecipeFor id="minecraft:brewing_stand" />
 

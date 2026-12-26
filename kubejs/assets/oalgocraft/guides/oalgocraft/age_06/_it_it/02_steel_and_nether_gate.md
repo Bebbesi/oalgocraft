@@ -15,24 +15,24 @@ item_ids:
 
 # 2. Acciaio e Portale del Nether
 
-La progressione medievale ruota attorno all'**Acciaio** (`#c:ingots/steel`) e a un accesso sicuro e fortificato verso il **Nether**.
+La progressione medievale ruota attorno all'**Acciaio** (qualsiasi lingotto d'acciaio unificato) e a un accesso sicuro e fortificato verso il **Nether**.
 
-## Materiale Simbolo — Acciaio (`a06_signature_material`)
+## Materiale Simbolo — Ottieni l'acciaio medievale
 
-Raccogli **4** lingotti d'acciaio (<ItemLink id="mekanism:ingot_steel" /> oppure <ItemLink id="immersiveengineering:ingot_steel" />: grazie al tag comune `#c:ingots/steel`, tutti i lingotti d'acciaio compatibili funzionano allo stesso modo nelle ricette dell'Età 6!).
+Raccogli **4** lingotti d'acciaio (<ItemLink id="mekanism:ingot_steel" /> oppure <ItemLink id="immersiveengineering:ingot_steel" />: grazie al tag comune dei lingotti d'acciaio, tutte le varianti compatibili funzionano allo stesso modo nelle ricette dell'Età 6!).
 
-> **Consiglio:** Grazie ad **Almost Unified** (`c:ingots/steel` → `mekanism`), sia il ferro fuso di **Epic Knights** (<ItemLink id="magistuarmory:steel_ingot" />) sia la ricetta **2 ferro + 2 carbone** si unificano direttamente in <ItemLink id="mekanism:ingot_steel" />! Controlla JEI (tasto `R`) e prepara oltre **40 lingotti** per utensili, armatura e reliquia.
+> **Consiglio:** Grazie ad **Almost Unified**, sia il ferro raffinato in altoforno di **Epic Knights** (<ItemLink id="magistuarmory:steel_ingot" />) sia la ricetta **2 ferro + 2 carbone** si unificano direttamente in <ItemLink id="mekanism:ingot_steel" />! Controlla JEI (tasto **R** sull'acciaio) e prepara **39 lingotti** per utensili, armatura e reliquia (**40** con la lancia facoltativa).
 
 ## Passi Obbligatori: Portale e Balestra
 
-1. **Estrai ossidiana (`a06_step_obsidian`):** Raccogli **10** <ItemLink id="minecraft:obsidian" /> con un **piccone di diamante** (o colando acqua su lava). Costruisci una cornice **4×5** (angoli facoltativi) dentro una stanza di pietra resistente alle esplosioni.
-2. **Arma una balestra (`a06_step_crossbow`):** Costruisci **1** <ItemLink id="minecraft:crossbow" />. Tenerla già carica ti permette di colpire subito Ghast e Blaze quando sporgi dagli angoli.
+1. **Estrai ossidiana:** Raccogli **10** <ItemLink id="minecraft:obsidian" /> con un **piccone di diamante** (o colando acqua su lava). Costruisci una cornice **4×5** (angoli facoltativi) dentro una stanza di pietra resistente alle esplosioni.
+2. **Arma una balestra:** Costruisci **1** <ItemLink id="minecraft:crossbow" />. Tenerla già carica ti permette di colpire subito Ghast e Blaze quando sporgi dagli angoli.
    <RecipeFor id="minecraft:crossbow" />
 
 ## Ricerca e Automazione
 
-- **Obbligatoria (`a06_research`):** Raccogli **4** <ItemLink id="minecraft:ender_pearl" /> dagli Enderman (molto frequenti nelle Foreste Deformate del Nether).
-- **Facoltativa (`a06_automation`):** Costruisci **4** <ItemLink id="minecraft:comparator" /> per gestire smistamenti automatici e alambicchi.
+- **Obbligatoria — Raccogli perle di ender:** Raccogli **4** <ItemLink id="minecraft:ender_pearl" /> dagli Enderman (molto frequenti nelle Foreste Deformate del Nether).
+- **Facoltativa — Costruisci comparatori:** Costruisci **4** <ItemLink id="minecraft:comparator" /> per gestire smistamenti automatici e alambicchi.
 
 <ItemGrid>
   <ItemIcon id="mekanism:ingot_steel" />

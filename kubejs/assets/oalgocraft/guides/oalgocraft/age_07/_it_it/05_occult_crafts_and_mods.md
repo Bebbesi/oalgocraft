@@ -23,7 +23,7 @@ item_ids:
 
 Ars Nouveau e Iron's Spells sono solo metà della biblioteca del Rinascimento. Altre quattro mod esoteriche e le bacchette edilizie si sbloccano nell'**Età 7** — tutte facoltative, ma ricche di bonus.
 
-## Malum (`malum`)
+## Malum
 
 Alchimia spirituale basata sulla raccolta di spiriti con la falce:
 - Consulta l'<ItemLink id="malum:encyclopedia_arcana" /> per la disposizione degli altari.
@@ -32,22 +32,22 @@ Alchimia spirituale basata sulla raccolta di spiriti con la falce:
 
 <RecipeFor id="malum:spirit_altar" />
 
-## Hexerei (`hexerei`)
+## Hexerei
 
 Stregoneria, calderoni erbali e **volo anticipato**:
 - Inizia col <ItemLink id="hexerei:book_of_shadows" /> e un <ItemLink id="hexerei:mixing_cauldron" />.
 - Costruisci una <ItemLink id="hexerei:mahogany_broom" /> per volare agevolmente tra le **isole sospese delle Terre dell'Alchimista**!
 
-## Forbidden & Arcanus (`forbidden_arcanus`)
+## Forbidden & Arcanus
 
 - Estrai i brillanti <ItemLink id="forbidden_arcanus:arcane_crystal" /> azzurri e crea la <ItemLink id="forbidden_arcanus:mundabitur_dust" />.
 - Assembla la <ItemLink id="forbidden_arcanus:hephaestus_forge" /> per accedere in seguito a riparazioni indistruttibili (Eternal Stella) e potenti cimeli.
 
-## Eidolon Repraised (`eidolon_repraised`)
+## Eidolon Repraised
 
 - Allestisci <ItemLink id="eidolon_repraised:worktable" /> e <ItemLink id="eidolon_repraised:crucible" /> per trasmutazioni, talismani e rituali notturni.
 
-## Building Wands (`wands`)
+## Building Wands
 
 - Forgia una <ItemLink id="wands:iron_wand" /> per estendere muri, tetti e ponti in un solo clic — preziosissima per le fabbriche dell'Età 8!
 
@@ -63,4 +63,4 @@ Stregoneria, calderoni erbali e **volo anticipato**:
 
 ## Prossimo Passo
 
-Forgia il **Sigillo di Sintonia `age07`**, esplora le isole di cristallo e affronta il **Guardiano Wilden** in [Terre dell'Alchimista e Wilden](06_alchemists_reach_and_wilden.md).
+Forgia il **Sigillo di Sintonia per le Terre dell'Alchimista**, esplora le isole di cristallo e affronta il **Guardiano Wilden** in [Terre dell'Alchimista e Wilden](06_alchemists_reach_and_wilden.md).

@@ -25,11 +25,11 @@ item_ids:
 
 L'automazione dell'Età 14 punta su macchinari compatti e leggeri per le prestazioni, indispensabili prima che Draconic Evolution richieda milioni di FE.
 
-## Crafter facoltativo (`a14_storage`)
+## Crafter facoltativo — **Installa un crafter avanzato**
 
 Forgia un <ItemLink id="rftoolsutility:crafter1" /> (Livello 1, 2 ricette; ricompensa: **2×** lingotti di Netherite!).
 
-- Potenzialo a <ItemLink id="rftoolsutility:crafter2" /> (4 ricette) o <ItemLink id="rftoolsutility:crafter3" /> (8 ricette) per concatenare l'intera compressione delle essenze di **Mystical Agriculture** (`Inferium -> ... -> Insanium`) in un unico blocco con modalità *Int* (ricicla il Master Infusion Crystal internamente)!
+- Potenzialo a <ItemLink id="rftoolsutility:crafter2" /> (4 ricette) o <ItemLink id="rftoolsutility:crafter3" /> (8 ricette) per concatenare l'intera compressione delle essenze di **Mystical Agriculture** (**Inferium → … → Insanium**) in un unico blocco con modalità *Int* (ricicla il Master Infusion Crystal internamente)!
 - Porta una <ItemLink id="rftoolsbase:smartwrench" /> per ruotare i telai e gestire i collegamenti.
 
 <RecipeFor id="rftoolsutility:crafter1" fallbackText="Controlla in JEI la ricetta del Crafter RFTools." />

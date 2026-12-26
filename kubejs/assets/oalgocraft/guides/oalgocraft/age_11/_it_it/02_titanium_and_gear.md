@@ -20,29 +20,23 @@ item_ids:
 
 # 2. Titanio ed Equipaggiamento
 
-## Ottieni il Titanio (`a11_signature_material`)
+## Ottieni il titanio
 
-Raccogli **4x <ItemLink id="oalgocraft:titanium_ingot" />** (premia con **12x <ItemLink id="ae2:fluix_crystal" />**). Ogni lingotto usa **4 lingotti d'acciaio** (`#c:ingots/steel`), **4 diamanti** e **1 pietrarossa**:
+Raccogli **4x <ItemLink id="oalgocraft:titanium_ingot" />** (premia con **12x <ItemLink id="ae2:fluix_crystal" />**). Ogni lingotto usa **4 lingotti d'acciaio** (qualsiasi acciaio unificato), **4 diamanti** e **1 polvere di pietrarossa**.
 
-```text
-[ Acciaio  ] [ Diamante ] [ Acciaio  ]
-[ Diamante ] [Pietraros.] [ Diamante ]
-[ Acciaio  ] [ Diamante ] [ Acciaio  ]
-```
+<RecipeFor id="oalgocraft:titanium_ingot" fallbackText="Forgia il Titanio con 4 lingotti d'acciaio, 4 diamanti e 1 pietrarossa." />
 
-<RecipeFor id="oalgocraft:titanium_ingot" fallbackText="Forgia il Titanio con 4 acciaio, 4 diamanti e 1 pietrarossa." />
-
-*Scorte totali:* servono **34 lingotti** per utensili e armatura obbligatori, più **4** per la Reliquia Futuristica (**38+ lingotti totali**).
+*Scorte totali:* servono **35 lingotti** per utensili e armatura obbligatori (**11** per i 5 attrezzi + **24** per i 4 pezzi d'armatura), più **4** per la Reliquia Futuristica (**39+ lingotti totali**, o **41** con la Lancia facoltativa).
 
 ## Utensili e Arma Obbligatori
 
 | Missione | Oggetto | Note |
 | --- | --- | --- |
-| `a11_pickaxe` | <ItemLink id="oalgocraft:titanium_pickaxe" /> | Sblocca la spada; premia con 12 quarzo certus |
-| `a11_axe` | <ItemLink id="oalgocraft:titanium_axe" /> | Apre armatura e `a11_storage`; premia con 4 processori logici |
-| `a11_shovel` | <ItemLink id="oalgocraft:titanium_shovel" /> | Scavo veloce; premia con 8 cristalli fluix |
-| `a11_hoe` | <ItemLink id="oalgocraft:titanium_hoe" /> | Cura dei campi; premia con 4 cristalli fluix |
-| `a11_sword` | <ItemLink id="oalgocraft:titanium_sword" /> | Richiesta per il Warden; premia con 8 formaggio lunare |
+| **Piccone di Titanio** | <ItemLink id="oalgocraft:titanium_pickaxe" /> | Sblocca la spada; premia con 12 quarzo certus |
+| **Ascia di Titanio** | <ItemLink id="oalgocraft:titanium_axe" /> | Apre armatura e **Formatta una cella ME 4k**; premia con 4 processori logici |
+| **Pala di Titanio** | <ItemLink id="oalgocraft:titanium_shovel" /> | Scavo veloce; premia con 8 cristalli fluix |
+| **Zappa di Titanio** | <ItemLink id="oalgocraft:titanium_hoe" /> | Cura dei campi; premia con 4 cristalli fluix |
+| **Spada di Titanio** | <ItemLink id="oalgocraft:titanium_sword" /> | Richiesta per il Warden; premia con 8 formaggio lunare |
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:titanium_pickaxe" />
@@ -53,11 +47,11 @@ Raccogli **4x <ItemLink id="oalgocraft:titanium_ingot" />** (premia con **12x <I
   <ItemIcon id="oalgocraft:titanium_spear" />
 </ItemGrid>
 
-- **Lancia di Titanio (`a11_spear`, facoltativa):** Ottima portata per tenere lontane le creature del Deep Dark.
+- **Lancia di Titanio (facoltativa):** Ottima portata per tenere lontane le creature del Deep Dark.
 
 ## Armatura Completa Obbligatoria
 
-Costruisci tutti e quattro i pezzi (`a11_axe` -> elmo -> corazza -> gambali -> stivali):
+Costruisci tutti e quattro i pezzi dopo **Ascia di Titanio**:
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:titanium_helmet" />
@@ -66,7 +60,7 @@ Costruisci tutti e quattro i pezzi (`a11_axe` -> elmo -> corazza -> gambali -> s
   <ItemIcon id="oalgocraft:titanium_boots" />
 </ItemGrid>
 
-- **<ItemLink id="oalgocraft:titanium_helmet" />** (`a11_helmet`)
-- **<ItemLink id="oalgocraft:titanium_chestplate" />** (`a11_chestplate`) — premia con 4 formaggio lunare
-- **<ItemLink id="oalgocraft:titanium_leggings" />** (`a11_leggings`)
-- **<ItemLink id="oalgocraft:titanium_boots" />** (`a11_boots`) — premia con **4x <ItemLink id="ae2:logic_processor" />** per accelerare l'avvio di AE2!
+- **Elmo di Titanio:** <ItemLink id="oalgocraft:titanium_helmet" />
+- **Corazza di Titanio:** <ItemLink id="oalgocraft:titanium_chestplate" /> — premia con 4 formaggio lunare
+- **Gambali di Titanio:** <ItemLink id="oalgocraft:titanium_leggings" />
+- **Stivali di Titanio:** <ItemLink id="oalgocraft:titanium_boots" /> — premia con **4x <ItemLink id="ae2:logic_processor" />** per accelerare l'avvio di AE2!

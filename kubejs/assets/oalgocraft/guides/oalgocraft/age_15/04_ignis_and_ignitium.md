@@ -5,7 +5,6 @@ navigation:
   position: 40
   icon: cataclysm:the_incinerator
 item_ids:
-  - cataclysm:flame_eye
   - cataclysm:ignitium_ingot
   - cataclysm:burning_ashes
   - cataclysm:the_incinerator
@@ -18,7 +17,7 @@ item_ids:
 
 Ignis is the signature mandatory boss of Age 15 — and defeating him is the **only** source of Ignitium ingots for Step 3/5!
 
-## Age Boss: Ignis (`a15_ignis_trial`)
+## Age Boss: Ignis — **Defeat Ignis**
 
 Unlocked by crafting <ItemLink id="oalgocraft:abyssal_sword" /> and <ItemLink id="oalgocraft:abyssal_boots" />.
 
@@ -30,7 +29,7 @@ Unlocked by crafting <ItemLink id="oalgocraft:abyssal_sword" /> and <ItemLink id
    - When Ignis enters his blue **Soul Flame phase**, damage ramps sharply and his arena-wide slams ignite more intensely — save your golden apples for this phase.
 5. Quest reward: **2×** <ItemLink id="minecraft:nether_star" /> and **7 XP levels**.
 
-## Step 3/5: Claim Ignitium (`a15_step_ignitium`)
+## Step 3/5: Claim ignitium
 
 Collect **3×** <ItemLink id="cataclysm:ignitium_ingot" />.
 

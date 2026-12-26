@@ -27,10 +27,10 @@ Forgia tutti e quattro gli utensili base (oltre alla zappa del Capitolo 1):
 
 | Missione | Oggetto | Note Ricetta |
 |---|---|---|
-| `a05_pickaxe` | <ItemLink id="oalgocraft:wrought_iron_pickaxe" /> | 3 ferro battuto + 2 bastoni |
-| `a05_axe` | <ItemLink id="oalgocraft:wrought_iron_axe" /> | 3 ferro battuto + 2 bastoni |
-| `a05_shovel` | <ItemLink id="oalgocraft:wrought_iron_shovel" /> | 1 ferro battuto + 2 bastoni |
-| `a05_hoe` | <ItemLink id="oalgocraft:wrought_iron_hoe" /> | 2 ferro battuto + 2 bastoni |
+| **Piccone di Ferro Battuto** | <ItemLink id="oalgocraft:wrought_iron_pickaxe" /> | 3 ferro battuto + 2 bastoni |
+| **Ascia di Ferro Battuto** | <ItemLink id="oalgocraft:wrought_iron_axe" /> | 3 ferro battuto + 2 bastoni |
+| **Pala di Ferro Battuto** | <ItemLink id="oalgocraft:wrought_iron_shovel" /> | 1 ferro battuto + 2 bastoni |
+| **Zappa di Ferro Battuto** | <ItemLink id="oalgocraft:wrought_iron_hoe" /> | 2 ferro battuto + 2 bastoni |
 
 <RecipeFor id="oalgocraft:wrought_iron_pickaxe" />
 
@@ -38,9 +38,9 @@ Forgia tutti e quattro gli utensili base (oltre alla zappa del Capitolo 1):
 
 ## Armi e Scudo
 
-- **Obbligatoria (`a05_sword`):** Forgia la <ItemLink id="oalgocraft:wrought_iron_sword" />, solida e veloce per scontri in grotta e boss.
-- **Facoltativa (`a05_spear`):** Crea la <ItemLink id="oalgocraft:wrought_iron_spear" /> per tenere a distanza nemici pericolosi sui ponti stretti.
-- **Obbligatoria (`a05_step_shield`):** Costruisci uno <ItemLink id="minecraft:shield" />! Parare i colpi pesanti del Frostmaw e le frecce risparmia mele d'oro e pozioni.
+- **Obbligatoria — Spada di Ferro Battuto:** Forgia la <ItemLink id="oalgocraft:wrought_iron_sword" />, solida e veloce per scontri in grotta e boss.
+- **Facoltativa — Lancia di Ferro Battuto:** Crea la <ItemLink id="oalgocraft:wrought_iron_spear" /> per tenere a distanza nemici pericolosi sui ponti stretti.
+- **Obbligatoria — Alza uno scudo:** Costruisci uno <ItemLink id="minecraft:shield" />! Parare i colpi pesanti del Frostmaw e le frecce risparmia mele d'oro e pozioni.
 
 <RecipeFor id="minecraft:shield" />
 
@@ -48,7 +48,7 @@ Con gli stessi lingotti puoi forgiare anche pugnale, spadone, alabarda e ascia d
 
 ## Armatura Completa in Ferro Battuto
 
-Tutti e quattro i pezzi sono **obbligatori** prima della sfida col Frostmaw (`a05_age_boss` richiede `a05_sword` e `a05_boots`):
+Tutti e quattro i pezzi sono **obbligatori** prima della sfida col Frostmaw (**Sconfiggi il Frostmaw** si sblocca forgiando sia la **Spada di Ferro Battuto** che gli **Stivali di Ferro Battuto**):
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:wrought_iron_helmet" />
@@ -57,14 +57,14 @@ Tutti e quattro i pezzi sono **obbligatori** prima della sfida col Frostmaw (`a0
   <ItemIcon id="oalgocraft:wrought_iron_boots" />
 </ItemGrid>
 
-- `a05_helmet` — <ItemLink id="oalgocraft:wrought_iron_helmet" /> (5 lingotti)
-- `a05_chestplate` — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 lingotti)
-- `a05_leggings` — <ItemLink id="oalgocraft:wrought_iron_leggings" /> (7 lingotti)
-- `a05_boots` — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 lingotti)
+- **Elmo di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_helmet" /> (5 lingotti)
+- **Corazza di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_chestplate" /> (8 lingotti)
+- **Gambali di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_leggings" /> (7 lingotti)
+- **Stivali di Ferro Battuto** — <ItemLink id="oalgocraft:wrought_iron_boots" /> (4 lingotti)
 
 <RecipeFor id="oalgocraft:wrought_iron_chestplate" />
 
-> **Costo totale** per 4 pezzi d'armatura + 5 utensili + spada: **40 lingotti di Ferro Battuto** (oltre ai 4 per la Reliquia).
+> **Costo totale** per 4 pezzi d'armatura (24) + 4 utensili (9) + spada (2): **35 lingotti di Ferro Battuto** (più **4** per la Reliquia = **39**, oppure **40** con la lancia facoltativa).
 
 ## Prossimo Passo
 

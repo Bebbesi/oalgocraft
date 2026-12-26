@@ -6,14 +6,13 @@ navigation:
   icon: minecraft:wither_skeleton_skull
 item_ids:
   - minecraft:wither_skeleton_skull
-  - minecraft:soul_sand
   - minecraft:milk_bucket
   - minecraft:golden_apple
 ---
 
 # 6. Boss: Il Wither
 
-Sconfiggere il **Wither** (`minecraft:wither`) è la **prova obbligatoria** per concludere l'Età Medievale (`a06_wither_trial`, richiede `a06_sword` e `a06_boots`).
+Sconfiggere il **Wither** (**Affronta il Wither**, sbloccato dopo aver forgiato la **Spada d'Acciaio Medievale** e gli **Stivali d'Acciaio Medievale**) è la **prova obbligatoria** per concludere l'Età Medievale.
 
 <ItemImage id="minecraft:wither_skeleton_skull" scale="2.5" />
 

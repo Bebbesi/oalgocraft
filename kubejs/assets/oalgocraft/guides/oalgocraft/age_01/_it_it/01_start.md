@@ -5,7 +5,6 @@ navigation:
   position: 10
   icon: minecraft:torch
 item_ids:
-  - oalgocraft:age_guide
   - minecraft:torch
   - minecraft:campfire
   - minecraft:cooked_beef
@@ -16,11 +15,11 @@ item_ids:
 
 Il primo giorno determina il ritmo dell'intera avventura. Prima di scendere in caverna o allontanarti troppo, conferma il capitolo e assicurati luce, fuoco e un punto di riferimento chiaro.
 
-## `a01_start` — Entra nell'Età Primitiva
+## Entra nell'Età Primitiva
 
-Apri il capitolo **Età Primitiva** in FTB Quests e spunta la missione iniziale **`a01_start`** (*Inizia l'Età Primitiva*). Confermare la frontiera ti consegna questa guida e i primi punti esperienza (`35 XP`).
+Apri il capitolo **Età Primitiva** in FTB Quests e spunta la missione iniziale **Entra nell'Età Primitiva**. Confermare la frontiera ti consegna questa guida e i primi **35 XP**.
 
-## `a01_field_kit` — Prepara torce da campo
+## Prepara torce da campo
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:torch" scale="1.5" />
@@ -32,7 +31,7 @@ Apri il capitolo **Età Primitiva** in FTB Quests e spunta la missione iniziale 
 
 Le grotte buie e i boschi fitti diventano letali quando hai ancora solo equipaggiamento primitivo. Crea **8 torce** non appena trovi carbone in superficie oppure ricava <ItemLink id="minecraft:charcoal" /> su un <ItemLink id="minecraft:campfire" />.
 
-- **Scorciatoia del carbone:** una volta forgiato, il <ItemLink id="oalgocraft:primitive_pickaxe" /> scava direttamente il <ItemLink id="minecraft:coal_ore" /> in superficie, senza attendere la fornace di pietra.
+- **Scorciatoia del carbone:** una volta realizzato, il <ItemLink id="oalgocraft:primitive_pickaxe" /> scava direttamente il <ItemLink id="minecraft:coal_ore" /> in superficie, senza attendere la fornace di pietra.
 - **Riconosci il rifugio:** segna guadi e sentieri con torce e accendi un <ItemLink id="minecraft:campfire" /> così la colonna di fumo resta visibile da lontano.
 - **Cucinare prima dell'Età 2:** le fornaci di pietra si sbloccano nell'Età della Pietra; per carne, pesce e patate usa sempre il falò.
 
@@ -48,7 +47,7 @@ Le grotte buie e i boschi fitti diventano letali quando hai ancora solo equipagg
   <ItemIcon id="gravestone:obituary" />
 </ItemGrid>
 
-- **Dieta variata (`Nourished`):** consulta presto <ItemLink id="nourished:nourished_book" /> — alternare carne, frutta, verdura, cereali e dolci attiva bonus preziosi.
+- **Dieta variata (Nourished):** consulta presto <ItemLink id="nourished:nourished_book" /> — alternare carne, frutta, verdura, cereali e dolci attiva bonus preziosi.
 - **Cartografia:** porta un <ItemLink id="antiqueatlas:antique_atlas" /> per annotare villaggi, spiagge e banchi di ghiaia.
 - **Inventario sicuro:** in caso di morte, **Gravestone** custodisce gli oggetti e ti consegna un necrologio con le coordinate.
 

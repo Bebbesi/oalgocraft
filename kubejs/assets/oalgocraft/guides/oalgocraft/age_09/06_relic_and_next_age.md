@@ -6,32 +6,24 @@ navigation:
   icon: oalgocraft:relic_electrical
 item_ids:
   - oalgocraft:relic_electrical
-  - oalgocraft:voltaic_alloy_ingot
-  - minecraft:redstone_block
   - minecraft:glowstone_dust
 ---
 
 # 6. Electrical Relic & Next Age
 
-## Complete the Electrical Age (`a09_complete`)
+## Complete the Electrical Age
 
 Before presenting the relic, double-check all **19 prerequisite mandatory quests**:
 
-- Chapter start (`a09_start`), insulated cables (`a09_field_kit`), and 4x Voltaic Alloy (`a09_signature_material`).
-- All 5 tools (`a09_pickaxe`, `a09_axe`, `a09_shovel`, `a09_hoe`, `a09_sword`).
-- All 4 armor pieces (`a09_helmet`, `a09_chestplate`, `a09_leggings`, `a09_boots`).
-- Research & power chain (`a09_research`, `a09_step_energy_cell`, `a09_step_furnator`, `a09_step_rs_controller`, `a09_step_redstone_block`, `a09_step_solar`).
-- Boss victory (`a09_age_boss` — Forgotten Guardian).
+- **Enter the Electrical Age**, **Bundle insulated cables**, and **Secure voltaic alloy** (4x Voltaic Alloy Ingots).
+- All 5 tools: **Voltaic Alloy Pickaxe**, **Voltaic Alloy Axe**, **Voltaic Alloy Shovel**, **Voltaic Alloy Hoe**, and **Voltaic Alloy Sword**.
+- All 4 armor pieces: **Voltaic Alloy Helmet**, **Voltaic Alloy Chestplate**, **Voltaic Alloy Leggings**, and **Voltaic Alloy Boots**.
+- Research & power chain: **Alloy energetic metal**, **Store energy**, **Burn fuel for power**, **Wire a storage network**, **Stockpile redstone**, and **Catch the sun**.
+- Boss victory: **Defeat the Forgotten Guardian**.
 
 ### Crafting the Electrical Age Relic
 
-Craft **1x <ItemLink id="oalgocraft:relic_electrical" />** with **4x <ItemLink id="oalgocraft:voltaic_alloy_ingot" />** and **1x <ItemLink id="minecraft:redstone_block" />**:
-
-```text
-[  Empty ] [Voltaic Alloy] [  Empty ]
-[Voltaic Alloy] [Redstone Block] [Voltaic Alloy]
-[  Empty ] [Voltaic Alloy] [  Empty ]
-```
+Craft **1x <ItemLink id="oalgocraft:relic_electrical" />** with **4x <ItemLink id="oalgocraft:voltaic_alloy_ingot" />** around **1x <ItemLink id="minecraft:redstone_block" />**.
 
 <RecipeFor id="oalgocraft:relic_electrical" fallbackText="Craft the Electrical Relic from 4 Voltaic Alloy ingots around 1 Redstone Block." />
 
@@ -44,8 +36,8 @@ Craft **1x <ItemLink id="oalgocraft:relic_electrical" />** with **4x <ItemLink i
 
 ### Chapter Rewards
 
-- Unlocks **Age 10 — Atomic Age** (`/oalgocraft age unlock @s 10`).
-- **+2 class skill points** (`puffish_skills:classes`).
+- Automatically unlocks **Age 10 — Atomic Age**.
+- **+2 class skill points**.
 - **+7 XP levels**.
 
 ## Prep Checklist for the Atomic Age
@@ -54,5 +46,5 @@ Gather these before cracking open Age 10:
 
 - **Lead & Uranium ingots:** Required for Irradiated Alloy (unlocked in Age 10).
 - **Osmium ore:** Mekanism's foundation metal—bring Fortune mining tools.
-- **Glowstone dust & redstone:** Feeds Irradiated Alloy and Mekanism Metallurgic Infusers.
+- **<ItemLink id="minecraft:glowstone_dust" /> & redstone:** Feeds Irradiated Alloy and Mekanism Metallurgic Infusers.
 - **Ender Pearls & Blaze Powder:** You will hunt the **Ender Dragon** in Age 10!

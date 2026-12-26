@@ -17,14 +17,14 @@ item_ids:
 
 # 3. Rilievi Planetari (Obbligatori!)
 
-A differenza dell'Età 11, **tutte e quattro le visite planetarie qui sotto sono OBBLIGATORIE** per sbloccare `a12_complete`! Ognuna premia con **8x <ItemLink id="ad_astra:cheese" />** + 225 XP.
+A differenza dell'Età 11, **tutte e quattro le visite planetarie qui sotto sono OBBLIGATORIE** per sbloccare **Completa l'Età Cosmica**! Ognuna premia con **8x <ItemLink id="ad_astra:cheese" />** + **225 XP**.
 
-| Pianeta | Chiave Missione | Razzo | Minerale / Note |
+| Pianeta | Missione | Razzo | Minerale / Note |
 | --- | --- | --- | --- |
-| **Marte** (`ad_astra:mars`) | `a12_frontier_extra_ad_astra_mars` | Livello 2 | Grotte profonde ricche di **Ostrum** e ghiaccio; porta ossigeno extra |
-| **Venere** (`ad_astra:venus`) | `a12_frontier_extra_ad_astra_venus` | Livello 3 | Calore estremo e pioggia acida — usa **Tuta in Netherite / Jet Suit**! Contiene **Calorite** |
-| **Mercurio** (`ad_astra:mercury`) | `a12_frontier_extra_ad_astra_mercury` | Livello 3 | Superficie rovente, **Calorite** abbondante sottoterra; porta Resistenza al Fuoco |
-| **Glacio** (`ad_astra:glacio`) | `a12_frontier_extra_ad_astra_glacio` | Livello 4 | Mondo ghiacciato respirabile, ricco di minerali e <ItemLink id="ad_astra:ice_shard" /> |
+| **Marte** | **Esplora Marte** | Livello 2 | Grotte profonde ricche di **Ostrum** e ghiaccio; porta ossigeno extra |
+| **Venere** | **Esplora Venere** | Livello 3 | Calore estremo e pioggia acida — usa **Tuta in Netherite / Jet Suit**! Contiene **Calorite** |
+| **Mercurio** | **Esplora Mercurio** | Livello 3 | Superficie rovente, **Calorite** abbondante sottoterra; porta Resistenza al Fuoco |
+| **Glacio** | **Esplora Glacio** | Livello 4 | Mondo ghiacciato respirabile, ricco di minerali e <ItemLink id="ad_astra:ice_shard" /> |
 
 <ItemGrid>
   <ItemIcon id="ad_astra:mars_stone" />
@@ -39,6 +39,6 @@ A differenza dell'Età 11, **tutte e quattro le visite planetarie qui sotto sono
 - Non atterrare mai su **Venere** o **Mercurio** senza la **Tuta in Netherite** (<ItemLink id="ad_astra:netherite_space_suit" />) o la **Jet Suit**: la tuta base si surriscalda immediatamente!
 - Piazza una pietra del ritorno (Waystone) su ogni pianeta per tornare a raccogliere Ostrum, Calorite o ghiaccio senza sprecare lanci.
 
-## Rotte Orbitali Facoltative (`a12_orbital_routes`)
+## Facoltativa — Mappa le rotte orbitali
 
-Visita tutte e quattro le orbite planetarie — **Orbita di Glacio**, **Orbita di Marte**, **Orbita di Mercurio** e **Orbita di Venere** — per ottenere **8x <ItemLink id="ad_astra:cheese" />** + 320 XP.
+Visita tutte e quattro le orbite planetarie — **Orbita di Glacio**, **Orbita di Marte**, **Orbita di Mercurio** e **Orbita di Venere** — per ottenere **8x <ItemLink id="ad_astra:cheese" />** + **320 XP**. Le stazioni orbitali sono ottime basi solari di rifornimento.

@@ -6,7 +6,6 @@ navigation:
   icon: oalgocraft:attunement_age07
 item_ids:
   - oalgocraft:attunement_age07
-  - oalgocraft:arcane_steel_ingot
   - minecraft:amethyst_shard
   - minecraft:respawn_anchor
   - ars_nouveau:wilden_tribute
@@ -18,7 +17,7 @@ item_ids:
 
 L'Età 7 apre la prima dimensione personalizzata di OalgoCraft — **Le Terre dell'Alchimista** — insieme a due reami facoltativi e allo scontro obbligatorio con il **Guardiano Wilden**.
 
-## Sigillo di Sintonia (Facoltativo) — `oalgocraft:attunement_age07`
+## Sigillo di Sintonia (Facoltativo)
 
 <ItemImage id="oalgocraft:attunement_age07" scale="2.5" />
 
@@ -26,23 +25,23 @@ Forgia il sigillo mettendo **4** <ItemLink id="oalgocraft:arcane_steel_ingot" />
 
 <RecipeFor id="oalgocraft:attunement_age07" />
 
-- **Come Funziona:** **Tasto destro** per teletrasportarti in sicurezza in **`oalgocraft:age07` (Le Terre dell'Alchimista)**. Usa di nuovo il tasto destro dentro `age07` per **tornare subito nell'Overworld**! Il sigillo **non si consuma mai**.
+- **Come Funziona:** **Tasto destro** per teletrasportarti in sicurezza nelle **Terre dell'Alchimista**. Usa di nuovo il tasto destro dentro la dimensione per **tornare subito nell'Overworld**! Il sigillo **non si consuma mai**.
 
-## Esplorare Le Terre dell'Alchimista (`a07_frontier`)
+## Esplorare Le Terre dell'Alchimista
 
-La missione facoltativa `a07_frontier` registra il tuo ingresso in `oalgocraft:age07`:
-- **Aspetto:** Isole sospese di calcite e muschio sotto un crepuscolo eterno viola e ottanio (`crystal_spires` e `arcane_groves`), con guglie d'ametista e spore fluttuanti.
+La missione facoltativa **Esplora le Terre dell'Alchimista** registra il tuo ingresso:
+- **Aspetto:** Isole sospese di calcite e muschio sotto un crepuscolo eterno viola e ottanio (**Guglie di Cristallo** e **Boschi Arcani**), con guglie d'ametista e spore fluttuanti.
 - **Risorse:** Abbondanti **geodi d'ametista**, ricche vene di **lapislazzuli e smeraldi** e grappoli di **prismarino e lanterne marine**.
-- **Pericoli:** **Caduta nel vuoto** tra le isole (porta scopa, paracadute o perle!), spawns ostili al buio (`witch`, `enderman`, `skeleton`, `breeze`) e **i letti esplodono** — usa un <ItemLink id="minecraft:respawn_anchor" /> se vuoi fissare la rinascita!
+- **Pericoli:** **Caduta nel vuoto** tra le isole (porta scopa, paracadute o perle!), creature ostili al buio (**streghe, enderman, scheletri e breeze**) e **i letti esplodono** — usa un <ItemLink id="minecraft:respawn_anchor" /> se vuoi fissare la rinascita!
 
 ## Dimensioni Opzionali
 
-- **Dimensione Tascabile (`a07_frontier_extra_irons_spellbooks_pocket_dimension`):** Raggiungi `irons_spellbooks:pocket_dimension` per ottenere **8 Essenza Arcana** e 150 XP.
-- **Trivella Cremisi (`a07_frontier_extra_crimson_curse_drill`):** Affronta `crimson_curse:drill` con scorte di cura e pergamene di ritorno (8 Essenza Arcana + 150 XP).
+- **Esplora la Dimensione Tascabile:** Raggiungi la **Dimensione Tascabile** per ottenere **8 Essenza Arcana** e **150 XP**.
+- **Esplora la Trivella Cremisi:** Affronta la **Trivella Cremisi** con scorte di cura e pergamene di ritorno (**8 Essenza Arcana** e **150 XP**).
 
-## Boss Obbligatorio — Il Guardiano Wilden (`a07_arcane_trial`)
+## Boss Obbligatorio — Sconfiggi il Guardiano Wilden
 
-Sconfiggere **`ars_nouveau:wilden_boss`** (Chimera Wilden) è **obbligatorio** (`a07_arcane_trial` richiede `a07_sword` e `a07_boots`).
+Sconfiggere il **Guardiano Wilden** (Chimera Wilden) è **obbligatorio** (si sblocca dopo aver forgiato la **Spada d'Acciaio Arcano** e gli **Stivali d'Acciaio Arcano**).
 
 ### Come Evocare la Chimera Wilden
 

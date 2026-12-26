@@ -19,18 +19,18 @@ item_ids:
 
 # Utensili, Armi e Armatura di Rame
 
-Tutto il set **di Rame** si forgia con **<ItemLink id="minecraft:copper_ingot" />** (`#c:ingots/copper`) e manici in **<ItemLink id="minecraft:stick" />**.
+Tutto il set **di Rame** si forgia con **<ItemLink id="minecraft:copper_ingot" />** e manici in **<ItemLink id="minecraft:stick" />**.
 
 ## Utensili Obbligatori
 
-Dipendono tutti direttamente da **`a03_signature_material`**:
+Dipendono tutti direttamente da **Ottieni il rame lavorato**:
 
 | Missione | Oggetto | Costo | Ricompensa |
 | --- | --- | --- | --- |
-| `a03_pickaxe` | <ItemLink id="oalgocraft:copper_pickaxe" /> | 3 rame + 2 bastoni | 8x <ItemLink id="minecraft:raw_copper" />, 61 XP |
-| `a03_axe` | <ItemLink id="oalgocraft:copper_axe" /> | 3 rame + 2 bastoni | 4x <ItemLink id="minecraft:copper_ingot" />, 50 XP |
-| `a03_shovel` | <ItemLink id="oalgocraft:copper_shovel" /> | 1 rame + 2 bastoni | 16x <ItemLink id="minecraft:gravel" />, 48 XP |
-| `a03_hoe` | <ItemLink id="oalgocraft:copper_hoe" /> | 2 rame + 2 bastoni | 8x <ItemLink id="minecraft:gravel" />, 48 XP |
+| Piccone di Rame | <ItemLink id="oalgocraft:copper_pickaxe" /> | 3 rame + 2 bastoni | 8x <ItemLink id="minecraft:raw_copper" />, 61 XP |
+| Ascia di Rame | <ItemLink id="oalgocraft:copper_axe" /> | 3 rame + 2 bastoni | 4x <ItemLink id="minecraft:copper_ingot" />, 50 XP |
+| Pala di Rame | <ItemLink id="oalgocraft:copper_shovel" /> | 1 rame + 2 bastoni | 16x <ItemLink id="minecraft:gravel" />, 48 XP |
+| Zappa di Rame | <ItemLink id="oalgocraft:copper_hoe" /> | 2 rame + 2 bastoni | 8x <ItemLink id="minecraft:gravel" />, 48 XP |
 
 <Row gap="8">
   <Column><RecipeFor id="oalgocraft:copper_pickaxe" /></Column>
@@ -39,8 +39,8 @@ Dipendono tutti direttamente da **`a03_signature_material`**:
 
 ## Armi: Spada e Lancia Facoltativa
 
-- **`a03_sword` (obbligatoria):** forgia <ItemLink id="oalgocraft:copper_sword" /> (2 rame + 1 bastone) — ricompensa 8x <ItemLink id="minecraft:cooked_salmon" /> + 75 XP.
-- **`a03_spear` (facoltativa):** forgia <ItemLink id="oalgocraft:copper_spear" /> (1 rame + 2 bastoni) per mantenere le distanze dai Guardiani sott'acqua.
+- **Spada di Rame (obbligatoria):** forgia <ItemLink id="oalgocraft:copper_sword" /> (2 rame + 1 bastone) — ricompensa 8x <ItemLink id="minecraft:cooked_salmon" /> + 75 XP.
+- **Lancia di Rame (facoltativa):** forgia <ItemLink id="oalgocraft:copper_spear" /> (1 rame + 2 bastoni) per mantenere le distanze dai Guardiani sott'acqua.
 
 Varianti aggiuntive forgiabili con lo stesso metallo:
 
@@ -53,15 +53,15 @@ Varianti aggiuntive forgiabili con lo stesso metallo:
 
 ## Set d'Armatura di Rame (1/4 – 4/4)
 
-Da forgiare in ordine dopo `a03_axe` (**24 lingotti di rame in totale**):
+Da forgiare in ordine dopo **Ascia di Rame** (**24 lingotti di rame in totale**):
 
-1. **`a03_helmet`** — <ItemLink id="oalgocraft:copper_helmet" /> (5 rame, 50 XP)
-2. **`a03_chestplate`** — <ItemLink id="oalgocraft:copper_chestplate" /> (8 rame, 4x <ItemLink id="minecraft:cooked_salmon" /> + 75 XP)
-3. **`a03_leggings`** — <ItemLink id="oalgocraft:copper_leggings" /> (7 rame, 61 XP)
-4. **`a03_boots`** — <ItemLink id="oalgocraft:copper_boots" /> (4 rame, 12x <ItemLink id="minecraft:lapis_lazuli" /> + 61 XP)
+1. **Elmo di Rame** — <ItemLink id="oalgocraft:copper_helmet" /> (5 rame, 50 XP)
+2. **Corazza di Rame** — <ItemLink id="oalgocraft:copper_chestplate" /> (8 rame, 4x <ItemLink id="minecraft:cooked_salmon" /> + 75 XP)
+3. **Gambali di Rame** — <ItemLink id="oalgocraft:copper_leggings" /> (7 rame, 61 XP)
+4. **Stivali di Rame** — <ItemLink id="oalgocraft:copper_boots" /> (4 rame, 12x <ItemLink id="minecraft:lapis_lazuli" /> + 61 XP)
 
 <RecipeFor id="oalgocraft:copper_chestplate" />
 
-Tieni da parte almeno 1 dei **12 <ItemLink id="minecraft:lapis_lazuli" />** di `a03_boots` per forgiare <ItemLink id="oalgocraft:relic_copper" />! Completare `a03_sword` e `a03_boots` sblocca lo scontro con il **Guardiano antico** (`05_exploration_boss.md`).
+Tieni da parte almeno 1 dei **12 <ItemLink id="minecraft:lapis_lazuli" />** di **Stivali di Rame** per forgiare <ItemLink id="oalgocraft:relic_copper" />! Completare **Spada di Rame** e **Stivali di Rame** sblocca lo scontro con il **Guardiano antico** in [5. Oceani e Prova del Guardiano Antico](05_exploration_boss.md).
 
 **Avanti:** [4. Officine, Archeologia e Terreno Fertile](04_workshops.md)

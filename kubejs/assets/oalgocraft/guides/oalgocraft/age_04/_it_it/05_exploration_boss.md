@@ -17,12 +17,12 @@ item_ids:
 
 Con l'armatura di bronzo completa e le **perle di ender** sbloccate, visita la tua prima dimensione extra prima di sfidare il sovrano della savana.
 
-## `a04_frontier` — Esplora il Bumblezone (Facoltativa)
+## Esplora il Bumblezone (Facoltativa)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:honey_block" scale="1.5" />
   <Column>
-    **Requisito:** raggiungi `the_bumblezone:the_bumblezone`<br />
+    **Requisito:** raggiungi **il Bumblezone**<br />
     **Ricompense:** 4x <ItemLink id="minecraft:ender_pearl" /> + 130 XP
   </Column>
 </Row>
@@ -40,12 +40,12 @@ Lancia una **<ItemLink id="minecraft:ender_pearl" />** direttamente contro un <I
 - **Diplomazia con le api:** **non colpire le api** e non rompere blocchi di miele davanti a loro senza essere pronto all'ira dell'alveare! Porta fiori o polline e crea una <ItemLink id="the_bumblezone:honey_compass" /> per individuare le strutture reali.
 - **Utile per il boss:** pappa reale (<ItemLink id="the_bumblezone:royal_jelly_bottle" />) e <ItemLink id="the_bumblezone:bee_bread" /> forniscono ottimi bonus anche contro Umvuthi!
 
-## `a04_age_boss` — Sconfiggi Umvuthi, l'Uccello del Sole
+## Sconfiggi Umvuthi, l'Uccello del Sole
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:sunflower" scale="1.5" />
   <Column>
-    **Obiettivo:** sconfiggi 1x **Umvuthi, l'Uccello del Sole** (`mowziesmobs:umvuthi`)<br />
+    **Obiettivo:** sconfiggi 1x **Umvuthi, l'Uccello del Sole**<br />
     **Ricompense:** 12x <ItemLink id="minecraft:gold_ingot" /> + 3 livelli XP
   </Column>
 </Row>

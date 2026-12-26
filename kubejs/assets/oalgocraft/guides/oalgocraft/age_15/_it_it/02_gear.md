@@ -40,12 +40,12 @@ Il set Abissale supera i 3.000 punti di durabilità utensili e raggiunge 29 punt
 
 ## Utensili e armi obbligatorie
 
-- **`a15_pickaxe`** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (danno 6,9).
-- **`a15_axe`** — <ItemLink id="oalgocraft:abyssal_axe" /> (apre la linea d'armatura).
-- **`a15_shovel`** — <ItemLink id="oalgocraft:abyssal_shovel" />.
-- **`a15_hoe`** — <ItemLink id="oalgocraft:abyssal_hoe" /> (parte da `a15_field_kit`).
-- **`a15_sword`** — <ItemLink id="oalgocraft:abyssal_sword" /> (danno 8,9, velocità 1,95; premia con un Totem dell'Immortalità!).
-- *(Facoltativa)* **`a15_spear`** — <ItemLink id="oalgocraft:abyssal_spear" /> (danno 8,1).
+- **Piccone Abissale** — <ItemLink id="oalgocraft:abyssal_pickaxe" /> (danno 6,9).
+- **Ascia Abissale** — <ItemLink id="oalgocraft:abyssal_axe" /> (apre la linea d'armatura).
+- **Pala Abissale** — <ItemLink id="oalgocraft:abyssal_shovel" />.
+- **Zappa Abissale** — <ItemLink id="oalgocraft:abyssal_hoe" /> (parte da **Sintonizza un occhio di fiamma**).
+- **Spada Abissale** — <ItemLink id="oalgocraft:abyssal_sword" /> (danno 8,9, velocità 1,95; premia con un Totem dell'Immortalità!).
+- *(Facoltativa)* **Lancia Abissale** — <ItemLink id="oalgocraft:abyssal_spear" /> (danno 8,1).
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_pickaxe" />
@@ -58,12 +58,12 @@ Il set Abissale supera i 3.000 punti di durabilità utensili e raggiunge 29 punt
 
 ## Armatura obbligatoria
 
-Forgia in sequenza a partire da **`a15_axe`**:
+Forgia in sequenza a partire da **Ascia Abissale**:
 
-1. **`a15_helmet`** — <ItemLink id="oalgocraft:abyssal_helmet" />
-2. **`a15_chestplate`** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (premia con un Totem dell'Immortalità)
-3. **`a15_leggings`** — <ItemLink id="oalgocraft:abyssal_leggings" />
-4. **`a15_boots`** — <ItemLink id="oalgocraft:abyssal_boots" /> (insieme alla spada sblocca **`a15_ignis_trial`**!)
+1. **Elmo Abissale** — <ItemLink id="oalgocraft:abyssal_helmet" />
+2. **Corazza Abissale** — <ItemLink id="oalgocraft:abyssal_chestplate" /> (premia con un Totem dell'Immortalità)
+3. **Gambali Abissali** — <ItemLink id="oalgocraft:abyssal_leggings" />
+4. **Stivali Abissali** — <ItemLink id="oalgocraft:abyssal_boots" /> (insieme alla spada sblocca **Sconfiggi Ignis**!)
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:abyssal_helmet" />

@@ -7,7 +7,6 @@ navigation:
 item_ids:
   - aether:bronze_dungeon_key
   - mowziesmobs:ice_crystal
-  - aether:zanite_gemstone
   - aether:valkyrie_cape
 ---
 
@@ -15,7 +14,7 @@ item_ids:
 
 L'Età 5 propone **un boss celeste facoltativo** (lo Slider dell'Aether) e **il boss obbligatorio dell'Età** (il Frostmaw). Entrambi premiano il movimento e l'arma giusta più della forza bruta.
 
-## Boss Facoltativo — Lo Slider dell'Aether (`a05_slider_trial`)
+## Boss Facoltativo — Sconfiggi lo Slider dell'Aether
 
 Si nasconde nei **Dungeon di Bronzo** scavati nei fianchi delle isole dell'Aether. Supera le stanze di guardia e risveglia il gigantesco blocco di pietra nella sala centrale.
 
@@ -23,15 +22,15 @@ Si nasconde nei **Dungeon di Bronzo** scavati nei fianchi delle isole dell'Aethe
 - **Tattica:** Sfrutta i pilastri per fermare le cariche. Sotto metà vita diventa rosso e accelera: schiva sempre in diagonale.
 - **Bottino:** Lascia una <ItemLink id="aether:bronze_dungeon_key" /> per aprire il forziere dietro la sala (possibili <ItemLink id="aether:valkyrie_cape" />, equipaggiamento Neptune o Cloud Staff).
 
-## Boss Obbligatorio — Il Frostmaw (`a05_age_boss`)
+## Boss Obbligatorio — Sconfiggi il Frostmaw
 
 <ItemImage id="mowziesmobs:ice_crystal" scale="2.5" />
 
-Sconfiggere il **Frostmaw** (`mowziesmobs:frostmaw`) è **obbligatorio** per chiudere l'Età 5 (`a05_age_boss` si sblocca dopo `a05_sword` e `a05_boots`).
+Sconfiggere il **Frostmaw** è **obbligatorio** per chiudere l'Età 5 (si sblocca dopo aver forgiato la **Spada di Ferro Battuto** e gli **Stivali di Ferro Battuto**).
 
 ### Dove Trovarlo
 
-Il Frostmaw dorme nei **biomi freddi e innevati dell'Overworld** (`mowziesmobs:frostmaw_spawn`). Usa l'<ItemLink id="explorerscompass:explorerscompass" /> per puntare dritto a `mowziesmobs:frostmaw_spawn`, oppure cerca pianure e picchi ghiacciati con la <ItemLink id="naturescompass:naturescompass" />.
+Il Frostmaw dorme nei **biomi freddi e innevati dell'Overworld**, nella sua tana (**Frostmaw Spawn**). Usa l'<ItemLink id="explorerscompass:explorerscompass" /> per puntare dritto alla sua struttura, oppure cerca pianure e picchi ghiacciati con la <ItemLink id="naturescompass:naturescompass" />.
 
 ### Preparazione Consigliata
 

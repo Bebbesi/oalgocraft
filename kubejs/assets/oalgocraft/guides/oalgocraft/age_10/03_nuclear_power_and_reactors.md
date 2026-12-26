@@ -19,7 +19,7 @@ item_ids:
 
 # 3. Reactors & Radiation Safety
 
-## Optional Milestone — Fission Reactor Port (`a10_fission`)
+## Optional Milestone — Build a fission reactor port
 
 Craft **1x <ItemLink id="mekanismgenerators:fission_reactor_port" />** (rewards 2x <ItemLink id="minecraft:ender_eye" />) to unlock nuclear containment planning. Build your reactor **far from your main storage room** (or inside a dedicated bunker chunk-loaded separately!).
 
@@ -37,11 +37,11 @@ Craft **1x <ItemLink id="mekanismgenerators:fission_reactor_port" />** (rewards 
 
 - **Wear full Hazmat Gear** whenever handling radioactive gases or nuclear waste: <ItemLink id="mekanism:hazmat_mask" />, <ItemLink id="mekanism:hazmat_gown" />, <ItemLink id="mekanism:hazmat_pants" />, and <ItemLink id="mekanism:hazmat_boots" />.
 - **Never break pipes containing nuclear waste!** Pipe waste cleanly via <ItemLink id="mekanism:basic_pressurized_tube" /> into <ItemLink id="mekanism:radioactive_waste_barrel" /> blocks to decay safely, or reprocess into <ItemLink id="mekanism:pellet_plutonium" /> and <ItemLink id="mekanism:pellet_polonium" />.
-- **Coolant loop first:** Pair the Fission Reactor with an **Industrial Turbine** (`turbine_casing` + `turbine_rotor`) and redundant water pumps so steam turns into massive FE and cooled water loops back into the core.
-- **Redstone kill-switch:** Always wire logic ports to shut down control rods automatically if core damage exceeds `1%` or coolant drops low.
+- **Coolant loop first:** Pair the Fission Reactor with an **Industrial Turbine** (<ItemLink id="mekanismgenerators:turbine_casing" /> + <ItemLink id="mekanismgenerators:turbine_rotor" />) and redundant water pumps so steam turns into massive FE and cooled water loops back into the core.
+- **Redstone kill-switch:** Always wire logic ports to shut down control rods automatically if core damage exceeds **1%** or coolant drops low.
 
 ## Alternative Reactor Mods Unlocked at Age 10
 
-- **Extreme Reactors (`bigreactors`):** No meltdown explosions! Build a simple starter core from <ItemLink id="bigreactors:basic_reactorcasing" />, <ItemLink id="bigreactors:basic_reactorcontroller" />, <ItemLink id="bigreactors:basic_reactorfuelrod" />, <ItemLink id="bigreactors:basic_reactorcontrolrod" />, and <ItemLink id="bigreactors:basic_reactorpowertapfe_active" /> fueled with <ItemLink id="bigreactors:yellorium_ingot" /> (outputs <ItemLink id="bigreactors:cyanite_ingot" />).
-- **Create Nuclear (`createnuclear`):** Kinetic-meets-atomic reactors using <ItemLink id="createnuclear:reactor_casing" />, <ItemLink id="createnuclear:reactor_controller" />, and <ItemLink id="createnuclear:uranium_rod" />.
+- **Extreme Reactors:** No meltdown explosions! Build a simple starter core from <ItemLink id="bigreactors:basic_reactorcasing" />, <ItemLink id="bigreactors:basic_reactorcontroller" />, <ItemLink id="bigreactors:basic_reactorfuelrod" />, <ItemLink id="bigreactors:basic_reactorcontrolrod" />, and <ItemLink id="bigreactors:basic_reactorpowertapfe_active" /> fueled with <ItemLink id="bigreactors:yellorium_ingot" /> (outputs <ItemLink id="bigreactors:cyanite_ingot" />).
+- **Create Nuclear:** Kinetic-meets-atomic reactors using <ItemLink id="createnuclear:reactor_casing" />, <ItemLink id="createnuclear:reactor_controller" />, and <ItemLink id="createnuclear:uranium_rod" />.
 - **Cleaner alternatives:** Scale early power with <ItemLink id="mekanismgenerators:gas_burning_generator" /> (ethylene!) before jumping to fission, or aim late-game toward <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.

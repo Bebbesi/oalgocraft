@@ -20,29 +20,23 @@ item_ids:
 
 # 2. Irradiated Alloy & Gear
 
-## Secure Irradiated Alloy (`a10_signature_material`)
+## Secure irradiated alloy
 
-Collect **4x <ItemLink id="oalgocraft:irradiated_alloy_ingot" />** (rewards **6x <ItemLink id="minecraft:diamond" />**). Each ingot uses **4 lead ingots** (`#c:ingots/lead`), **4 uranium ingots** (`#c:ingots/uranium`), and **1 glowstone dust**:
-
-```text
-[  Lead   ] [ Uranium ] [  Lead   ]
-[ Uranium ] [Glowstone] [ Uranium ]
-[  Lead   ] [ Uranium ] [  Lead   ]
-```
+Collect **4x <ItemLink id="oalgocraft:irradiated_alloy_ingot" />** (rewards **6x <ItemLink id="minecraft:diamond" />**). Each ingot uses **4 lead ingots** (any unified lead ingot), **4 uranium ingots** (any unified uranium ingot), and **1 glowstone dust**.
 
 <RecipeFor id="oalgocraft:irradiated_alloy_ingot" fallbackText="Craft Irradiated Alloy from 4 lead ingots, 4 uranium ingots, and 1 glowstone dust." />
 
-*Stock check:* All mandatory gear needs **34 ingots**, plus **4 more** for the Atomic Relic (**38+ ingots total**). Remember lead and uranium are tag-unified across Mekanism, Immersive Engineering, and Create Nuclear.
+*Stock check:* All mandatory gear needs **35 ingots** (**11** for the 5 tools + **24** for the 4 armor pieces), plus **4 more** for the Atomic Relic (**39+ ingots total**, or **41** with the optional Spear). Remember lead and uranium are tag-unified across Mekanism, Immersive Engineering, and Create Nuclear.
 
 ## Mandatory Tools & Weapons
 
 | Quest | Item | Notes |
 | --- | --- | --- |
-| `a10_pickaxe` | <ItemLink id="oalgocraft:irradiated_pickaxe" /> | Unlocks `a10_sword`; rewards 8x osmium |
-| `a10_axe` | <ItemLink id="oalgocraft:irradiated_axe" /> | Unlocks armor line & `a10_storage`; rewards 4x infused alloy |
-| `a10_shovel` | <ItemLink id="oalgocraft:irradiated_shovel" /> | Clears ground rapidly; rewards 6x infused alloy |
-| `a10_hoe` | <ItemLink id="oalgocraft:irradiated_hoe" /> | Fast field tending; rewards 3x infused alloy |
-| `a10_sword` | <ItemLink id="oalgocraft:irradiated_sword" /> | Required before facing the Ender Dragon; rewards 4x golden apples |
+| **Irradiated Alloy Pickaxe** | <ItemLink id="oalgocraft:irradiated_pickaxe" /> | Unlocks **Irradiated Alloy Sword**; rewards 8x osmium |
+| **Irradiated Alloy Axe** | <ItemLink id="oalgocraft:irradiated_axe" /> | Unlocks the armor line & **Build a personal chest**; rewards 4x infused alloy |
+| **Irradiated Alloy Shovel** | <ItemLink id="oalgocraft:irradiated_shovel" /> | Clears ground rapidly; rewards 6x infused alloy |
+| **Irradiated Alloy Hoe** | <ItemLink id="oalgocraft:irradiated_hoe" /> | Fast field tending; rewards 3x infused alloy |
+| **Irradiated Alloy Sword** | <ItemLink id="oalgocraft:irradiated_sword" /> | Required before facing the Ender Dragon; rewards 4x golden apples |
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:irradiated_pickaxe" />
@@ -53,12 +47,12 @@ Collect **4x <ItemLink id="oalgocraft:irradiated_alloy_ingot" />** (rewards **6x
   <ItemIcon id="oalgocraft:irradiated_spear" />
 </ItemGrid>
 
-- **Irradiated Alloy Spear (`a10_spear`, optional):** Extended reach for safe melee hits against Endermen and swooping dragons.
-- **Pack radiation-zone rations (`a10_farm`, optional):** Stock **4x <ItemLink id="minecraft:golden_apple" />** for emergency healing against dragon breath and nuclear accidents (rewards 4x <ItemLink id="mekanism:basic_control_circuit" />).
+- **Irradiated Alloy Spear (optional):** Extended reach for safe melee hits against Endermen and swooping dragons.
+- **Pack radiation-zone rations (optional):** Stock **4x <ItemLink id="minecraft:golden_apple" />** for emergency healing against dragon breath and nuclear accidents (rewards 4x <ItemLink id="mekanism:basic_control_circuit" />).
 
 ## Mandatory Armor Set
 
-Craft all four pieces (`a10_axe` -> helmet -> chestplate -> leggings -> boots):
+Craft all four pieces after **Irradiated Alloy Axe**:
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:irradiated_helmet" />
@@ -67,7 +61,7 @@ Craft all four pieces (`a10_axe` -> helmet -> chestplate -> leggings -> boots):
   <ItemIcon id="oalgocraft:irradiated_boots" />
 </ItemGrid>
 
-- **<ItemLink id="oalgocraft:irradiated_helmet" />** (`a10_helmet`)
-- **<ItemLink id="oalgocraft:irradiated_chestplate" />** (`a10_chestplate`) — rewards 2x golden apples
-- **<ItemLink id="oalgocraft:irradiated_leggings" />** (`a10_leggings`)
-- **<ItemLink id="oalgocraft:irradiated_boots" />** (`a10_boots`) — **Key unlock:** rewards **4x <ItemLink id="mekanism:basic_control_circuit" />**, immediately satisfying `a10_research`!
+- **Irradiated Alloy Helmet:** <ItemLink id="oalgocraft:irradiated_helmet" />
+- **Irradiated Alloy Chestplate:** <ItemLink id="oalgocraft:irradiated_chestplate" /> — rewards 2x golden apples
+- **Irradiated Alloy Leggings:** <ItemLink id="oalgocraft:irradiated_leggings" />
+- **Irradiated Alloy Boots:** <ItemLink id="oalgocraft:irradiated_boots" /> — **Key unlock:** rewards **4x <ItemLink id="mekanism:basic_control_circuit" />**, immediately satisfying **Print control circuits**!

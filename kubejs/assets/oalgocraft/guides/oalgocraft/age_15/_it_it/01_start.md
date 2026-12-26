@@ -6,11 +6,7 @@ navigation:
   icon: cataclysm:flame_eye
 item_ids:
   - cataclysm:flame_eye
-  - cataclysm:cursed_eye
-  - cataclysm:mech_eye
   - cataclysm:abyss_eye
-  - cataclysm:void_eye
-  - cataclysm:desert_eye
   - cataclysm:storm_eye
   - cataclysm:monstrous_eye
   - oalgocraft:abyssal_ingot
@@ -18,9 +14,9 @@ item_ids:
 
 # 1. Occhi di Fiamma e Lega Abissale
 
-Conferma l'ingresso nel capitolo (**`a15_start`**) e prepara il tuo primo Occhio di Cataclysm prima di avviare la metallurgia abissale.
+Conferma l'ingresso nel capitolo (**Entra nell'Età dell'Oblio**) e prepara il tuo primo Occhio di Cataclysm prima di avviare la metallurgia abissale.
 
-## Kit da campo: Occhio di Fiamma (`a15_field_kit`)
+## Kit da campo: Occhio di Fiamma — **Sintonizza un occhio di fiamma**
 
 Forgia un <ItemLink id="cataclysm:flame_eye" /> (polvere di blaze, frammento di Netherite e occhio di Ender). Usalo nel **Nether** per individuare l'**Arena Ardente** di Cataclysm, dimora di Ignis.
 
@@ -46,7 +42,7 @@ Ogni arena ha un proprio Occhio tracciante:
 - <ItemLink id="cataclysm:desert_eye" /> -> Piramide Maledetta (**Ancient Remnant** e Metallo Antico).
 - <ItemLink id="cataclysm:void_eye" /> -> Cittadella in Rovina nell'End (**Ender Guardian**, droppa il Nucleo del Vuoto).
 
-## Materiale chiave: Lega Abissale (`a15_signature_material`)
+## Materiale chiave: Lega Abissale — **Ottieni la lega abissale**
 
 Forgia **4×** <ItemLink id="oalgocraft:abyssal_ingot" /> (ricompensa: **4×** <ItemLink id="goety:shadow_essence" />). Ogni lingotto richiede **frammenti di Netherite**, **sabbia delle anime** e **teschi di scheletro Wither**: fai scorta di teschi prima di completare l'intera armatura!
 

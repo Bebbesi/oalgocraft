@@ -38,15 +38,15 @@ Con le fabbriche attive, razionalizza i depositi di massa, spicca il volo con ae
   <ItemIcon id="vs_eureka:oak_ship_helm" />
 </ItemGrid>
 
-## Boss Obbligatorio — Il Ferrous Wroughtnaut (`a08_age_boss`)
+## Boss Obbligatorio — Sconfiggi il Ferrous Wroughtnaut
 
 <ItemImage id="mowziesmobs:wrought_axe" scale="2.5" />
 
-Sconfiggere il **Ferrous Wroughtnaut** (`mowziesmobs:ferrous_wroughtnaut`) è **obbligatorio** per completare l'Età 8 (`a08_age_boss` richiede `a08_sword` e `a08_boots`).
+Sconfiggere il **Ferrous Wroughtnaut** è **obbligatorio** per completare l'Età 8 (si sblocca dopo aver forgiato la **Spada d'Acciaio Industriale** e gli **Stivali d'Acciaio Industriale**).
 
 ### Trovare la Camera di Ferro
 
-Cerca **`mowziesmobs:wrought_chamber`** sottoterra (**ora visibile nella Explorer's Compass!**, di solito attorno a Y = 30..50). Avvicinati al cavaliere immobile nella sala di pietra per risvegliarlo.
+Cerca una **Camera di Ferro** sottoterra (**ora visibile nella Explorer's Compass!**, di solito attorno a Y = 30..50). Avvicinati al cavaliere immobile nella sala di pietra per risvegliarlo.
 
 ### Meccanica Chiave — Invulnerabilità Frontale!
 

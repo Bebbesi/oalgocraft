@@ -16,11 +16,11 @@ item_ids:
 
 L'Età del Rame ti porta in burroni profondi e grotte costiere allagate. Prepara scale mobili e strumenti di orientamento prima di scendere.
 
-## `a03_start` — Entra nell'Età del Rame
+## Entra nell'Età del Rame
 
-Spunta **`a03_start`** (*Inizia l'Età del Rame*) dopo aver chiuso `a02_complete` per ottenere `65 XP` e questa guida.
+Spunta **Entra nell'Età del Rame** dopo aver chiuso **Completa l'Età della Pietra** per ottenere **65 XP** e questa guida.
 
-## `a03_field_kit` — Prepara scale di corda
+## Prepara scale di corda
 
 <Row gap="6" alignItems="center">
   <ItemImage id="spelunkery:rope_ladder" scale="1.5" />

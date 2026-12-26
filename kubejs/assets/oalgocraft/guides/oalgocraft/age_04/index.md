@@ -3,9 +3,7 @@ navigation:
   title: Bronze Age
   icon: bronze:bronze_ingot
 item_ids:
-  - bronze:bronze_ingot
-  - bronze:tin_ingot
-  - oalgocraft:relic_bronze
+  - bronze:bronze_horse_armor
 ---
 
 # Bronze Age Guide
@@ -25,11 +23,11 @@ Welcome to the **Bronze Age** — the culmination of early metallurgy. By alloyi
 
 ## Age Goals at a Glance
 
-1. Confirm your start (`a04_start`) and gather honey remedies (`a04_field_kit`).
-2. Smelt tin (`a04_research`), alloy <ItemLink id="bronze:bronze_ingot" /> (`a04_signature_material`), and craft your **Bronze** tools and full armor (`a04_pickaxe` – `a04_boots`).
-3. Visit **The Bumblezone** (`a04_frontier`, optional — and also your best source of honeycombs before Age 5 shears!) and complete the 5 apiary & bronze steps (`a04_step_bronze_stock` – `a04_step_lantern`).
-4. Defeat **Umvuthi, the Sunbird** (`a04_age_boss`) in a savanna Umvuthana Grove.
-5. Present <ItemLink id="oalgocraft:relic_bronze" /> (`a04_complete`) to unlock the **Iron Age (Age 5)** and earn **2 class points**.
+1. Confirm **Enter the Bronze Age** and complete **Stock honey remedies**.
+2. Complete **Smelt tin for bronze**, alloy <ItemLink id="bronze:bronze_ingot" /> (**Secure bronze**), and craft your **Bronze** tools and full armor (**Bronze Pickaxe** through **Bronze Boots**).
+3. Complete **Enter The Bumblezone** (optional — and also your best source of honeycombs before Age 5 shears!) and complete the 5 apiary & bronze steps (**Compact bronze blocks** through **Pour beeswax candles**).
+4. Complete **Defeat Umvuthi, the Sunbird** in a savanna Umvuthana Grove.
+5. Present <ItemLink id="oalgocraft:relic_bronze" /> in **Complete the Bronze Age** to unlock the **Iron Age (Age 5)** and earn **2 class points**.
 
 ## Key Unlocked Mods
 
@@ -44,14 +42,5 @@ Welcome to the **Bronze Age** — the culmination of early metallurgy. By alloyi
 ## Recovering This Book
 
 Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="bronze:bronze_ingot" /> in any crafting grid to restore this codex.
-
-## Chapters
-
-- [1. Starting Out & Honey Remedies](01_start.md)
-- [2. Tin Smelting & Bronze Alloying](02_resources.md)
-- [3. Bronze Tools, Weapons & Armor](03_gear.md)
-- [4. Apiaries, Bumblezone & Candles](04_workshops.md)
-- [5. The Bumblezone & Umvuthi's Trial](05_exploration_boss.md)
-- [6. Relic Seal & Entering the Iron Age](06_advancement.md)
 
 <SubPages icons={true} />

@@ -23,7 +23,7 @@ item_ids:
 
 ## Ars Nouveau Spellcraft
 
-### Step — Open a Spell Book (`a07_step_spell_book`)
+### Step — Open a spell book
 
 Craft the <ItemLink id="ars_nouveau:novice_spell_book" /> (book + basic iron tools) and keep the <ItemLink id="ars_nouveau:worn_notebook" /> handy for recipe/ritual diagrams.
 
@@ -35,7 +35,7 @@ Craft the <ItemLink id="ars_nouveau:novice_spell_book" /> (book + basic iron too
 
 ## Iron's Spells 'n Spellbooks
 
-### Step — Inscribe Spells (`a07_step_inscription`)
+### Step — Inscribe spells
 
 Craft **1** <ItemLink id="irons_spellbooks:inscription_table" /> to slot discovered spell scrolls into your spellbooks.
 

@@ -6,34 +6,26 @@ navigation:
   icon: oalgocraft:relic_cosmic
 item_ids:
   - oalgocraft:relic_cosmic
-  - oalgocraft:quantum_crystal
-  - eternal_starlight:starlit_diamond
   - minecraft:nether_star
   - minecraft:gold_ingot
 ---
 
 # 6. Cosmic Relic & Next Age
 
-## Complete the Cosmic Age (`a12_complete`)
+## Complete the Cosmic Age
 
 Before sealing the chapter, double-check all **23 prerequisite mandatory quests**:
 
-- Chapter start (`a12_start`), Entro crystals (`a12_field_kit`), and 4x Quantum Crystal (`a12_signature_material`).
-- All 5 tools (`a12_pickaxe`, `a12_axe`, `a12_shovel`, `a12_hoe`, `a12_sword`).
-- All 4 armor pieces (`a12_helmet`, `a12_chestplate`, `a12_leggings`, `a12_boots`).
-- Research & aerospace/quantum steps (`a12_research`, `a12_step_desh`, `a12_step_rocket_2`, `a12_step_ostrum`, `a12_step_starlit`, `a12_step_quantum`).
-- Mandatory planet surveys (`a12_frontier_extra_ad_astra_mars`, `a12_frontier_extra_ad_astra_venus`, `a12_frontier_extra_ad_astra_mercury`, `a12_frontier_extra_ad_astra_glacio`).
-- Boss victory (`a12_gatekeeper_trial` — Sun Spirit).
+- **Enter the Cosmic Age**, **Gather entro crystals**, and **Secure quantum crystal** (4x Quantum Crystals).
+- All 5 tools: **Quantum Pickaxe**, **Quantum Axe**, **Quantum Shovel**, **Quantum Hoe**, and **Quantum Sword**.
+- All 4 armor pieces: **Quantum Helmet**, **Quantum Chestplate**, **Quantum Leggings**, and **Quantum Boots**.
+- Research & aerospace/quantum steps: **Refine calorite alloy**, **Refine desh**, **Build a tier 2 rocket**, **Refine ostrum**, **Gather starlit diamonds**, and **Forge quantum alloy**.
+- Mandatory planet surveys: **Chart Mars**, **Chart Venus**, **Chart Mercury**, and **Chart Glacio**.
+- Boss victory: **Confront the Sun Spirit**.
 
 ### Crafting the Cosmic Age Relic
 
-Craft **1x <ItemLink id="oalgocraft:relic_cosmic" />** using **4x <ItemLink id="oalgocraft:quantum_crystal" />** and **1x <ItemLink id="eternal_starlight:starlit_diamond" />** (falls back to an Echo Shard if Eternal Starlight is ever absent):
-
-```text
-[   Empty   ] [ Quantum Crystal ] [   Empty   ]
-[Quantum Crystal] [Starlit Diamond] [Quantum Crystal]
-[   Empty   ] [ Quantum Crystal ] [   Empty   ]
-```
+Craft **1x <ItemLink id="oalgocraft:relic_cosmic" />** using **4x <ItemLink id="oalgocraft:quantum_crystal" />** around **1x <ItemLink id="eternal_starlight:starlit_diamond" />** (falls back to an Echo Shard if Eternal Starlight is ever absent).
 
 <RecipeFor id="oalgocraft:relic_cosmic" fallbackText="Craft the Cosmic Relic from 4 Quantum Crystals around 1 Starlit Diamond (or Echo Shard)." />
 
@@ -46,8 +38,8 @@ Craft **1x <ItemLink id="oalgocraft:relic_cosmic" />** using **4x <ItemLink id="
 
 ### Chapter Rewards
 
-- Unlocks **Age 13 — Divine Age** (`/oalgocraft age unlock @s 13`).
-- **+2 class skill points** (`puffish_skills:classes`).
+- Automatically unlocks **Age 13 — Divine Age**.
+- **+2 class skill points**.
 - **+9 XP levels**.
 
 ## Prep Checklist for the Divine Age

@@ -19,7 +19,7 @@ item_ids:
 
 Beyond vanilla iron, **Age 5** unlocks some of the pack's best quality-of-life and tool-smithing mods. Spending twenty minutes here saves hours across the rest of the progression.
 
-## Tinkers' Construct (`tconstruct`)
+## Tinkers' Construct
 
 Start your modular foundry by crafting a <ItemLink id="tconstruct:crafting_station" /> (which stays linked to an adjacent chest) and reading <ItemLink id="tconstruct:materials_and_you" />.
 
@@ -42,7 +42,7 @@ To build a compact early **Smeltery**, gather grout (clay, sand, gravel), smelt 
 
 ## Scouting Compasses
 
-- <ItemLink id="explorerscompass:explorerscompass" /> — searches for **structures unlocked at your current Age or lower** (e.g., `mowziesmobs:frostmaw_spawn`!). Note: the server Age gate blocks locating structures from Age 6+ until you advance.
+- <ItemLink id="explorerscompass:explorerscompass" /> — searches for **structures unlocked at your current Age or lower** (such as the **Frostmaw Spawn**!). Note: the Age gate blocks locating structures from Age 6+ until you advance.
 - <ItemLink id="naturescompass:naturescompass" /> — locates specific Overworld biomes (handy for snowy plains where the Frostmaw sleeps!).
 
 <ItemGrid>
@@ -57,9 +57,9 @@ To build a compact early **Smeltery**, gather grout (clay, sand, gravel), smelt 
 
 ## Also Unlocked Here
 
-- **Alex's Caves (`alexscaves`):** Underground cavern anomalies open up — look for Cave Tablets and examine them on an <ItemLink id="alexscaves:spelunkery_table" />. (Nuclear/uranium content remains locked until Age 10!)
-- **Artifacts (`artifacts`):** Rare dungeon curios such as <ItemLink id="artifacts:umbrella" /> and <ItemLink id="artifacts:scarf_of_invisibility" />.
-- **Garnished (`garnished`):** Rich foods and decorative nut/stone blocks.
+- **Alex's Caves:** Underground cavern anomalies open up — look for Cave Tablets and examine them on an <ItemLink id="alexscaves:spelunkery_table" />. (Nuclear/uranium content remains locked until Age 10!)
+- **Artifacts:** Rare dungeon curios such as <ItemLink id="artifacts:umbrella" /> and <ItemLink id="artifacts:scarf_of_invisibility" />.
+- **Garnished:** Rich foods and decorative nut/stone blocks.
 
 ## Next Step
 

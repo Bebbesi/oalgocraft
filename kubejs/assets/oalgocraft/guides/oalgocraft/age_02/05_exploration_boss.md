@@ -16,7 +16,7 @@ item_ids:
 
 Chart your surroundings properly before challenging the spell-casting leader of the illagers.
 
-## `a02_frontier` — Draft Maps at a Cartography Table (Optional)
+## Draft Maps at a Cartography Table (Optional)
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:cartography_table" scale="1.5" />
@@ -30,12 +30,12 @@ Use a cartography table to expand <ItemLink id="minecraft:map" /> sheets cheaply
 
 <RecipeFor id="minecraft:cartography_table" />
 
-## `a02_age_boss` — Defeat an Evoker
+## Defeat an Evoker
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:totem_of_undying" scale="1.5" />
   <Column>
-    **Target:** Kill 1x **Evoker** (`minecraft:evoker`)<br />
+    **Target:** Kill 1x **Evoker**<br />
     **Rewards:** 12x <ItemLink id="minecraft:emerald" /> + 2 XP levels
   </Column>
 </Row>
@@ -49,7 +49,7 @@ Use a cartography table to expand <ItemLink id="minecraft:map" /> sheets cheaply
 
 - **Keep moving against Fangs:** When the Evoker raises its arms and glows yellow, sprint sideways out of the line of snapping jaws.
 - **Rush down the Vex summons:** White glowing arms mean flying **Vexes** are incoming — they phase straight through walls! Fight in open courtyards or wide halls so they cannot ambush you from behind stone.
-- **Close the gap fast:** Evokers cannot cast continuously if pressured. Eat the **4 <ItemLink id="minecraft:golden_carrot" />** rewarded by `a02_boots` right before pulling, and rush with your <ItemLink id="oalgocraft:stone_sword" /> (or <ItemLink id="oalgocraft:stone_spear" /> for quick pokes).
+- **Close the gap fast:** Evokers cannot cast continuously if pressured. Eat the **4 <ItemLink id="minecraft:golden_carrot" />** rewarded by **Stone Boots** right before pulling, and rush with your <ItemLink id="oalgocraft:stone_sword" /> (or <ItemLink id="oalgocraft:stone_spear" /> for quick pokes).
 - **Bonus prize:** Slain Evokers drop a <ItemLink id="minecraft:totem_of_undying" /> — hold it in your off-hand for safety in the Ocean Monument boss fight next Age!
 
 **Next:** [6. Relic Seal & Entering the Copper Age](06_advancement.md)

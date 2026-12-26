@@ -3,9 +3,7 @@ navigation:
   title: Età del Bronzo
   icon: bronze:bronze_ingot
 item_ids:
-  - bronze:bronze_ingot
-  - bronze:tin_ingot
-  - oalgocraft:relic_bronze
+  - bronze:bronze_horse_armor
 ---
 
 # Guida all'Età del Bronzo
@@ -25,11 +23,11 @@ Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legan
 
 ## Obiettivi dell'Età
 
-1. Conferma l'inizio (`a04_start`) e prepara scorte di miele (`a04_field_kit`).
-2. Fondi lo stagno (`a04_research`), lega il <ItemLink id="bronze:bronze_ingot" /> (`a04_signature_material`) e forgia utensili e armatura **di Bronzo** (`a04_pickaxe` – `a04_boots`).
-3. Visita il **Bumblezone** (`a04_frontier`, facoltativa — ma ottima fonte di favi prima delle cesoie!) e completa i 5 passi apicoli e del bronzo (`a04_step_bronze_stock` – `a04_step_lantern`).
-4. Sconfiggi **Umvuthi, l'Uccello del Sole** (`a04_age_boss`) in un boschetto Umvuthana nella savana.
-5. Mostra <ItemLink id="oalgocraft:relic_bronze" /> (`a04_complete`) per sbloccare l'**Età del Ferro (Età 5)** e ottenere **2 punti classe**.
+1. Conferma **Entra nell'Età del Bronzo** e completa **Prepara scorte di miele**.
+2. Completa **Fondi lo stagno per il bronzo**, lega il <ItemLink id="bronze:bronze_ingot" /> (**Ottieni il bronzo**) e realizza utensili e armatura **di Bronzo** (da **Piccone di Bronzo** a **Stivali di Bronzo**).
+3. Completa **Esplora il Bumblezone** (facoltativa — ma ottima fonte di favi prima delle cesoie!) e i 5 passi apicoli e del bronzo (da **Compatta blocchi di bronzo** a **Crea candele di cera d'api**).
+4. Completa **Sconfiggi Umvuthi, l'Uccello del Sole** in un boschetto Umvuthana nella savana.
+5. Mostra <ItemLink id="oalgocraft:relic_bronze" /> in **Completa l'Età del Bronzo** per sbloccare l'**Età del Ferro (Età 5)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate
 
@@ -44,14 +42,5 @@ Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legan
 ## Recuperare questo Libro
 
 Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="bronze:bronze_ingot" /> in qualsiasi griglia di crafting per riottenere la guida.
-
-## Capitoli
-
-- [1. Inizio e Scorte di Miele](01_start.md)
-- [2. Stagno e Lega di Bronzo](02_resources.md)
-- [3. Utensili, Armi e Armatura di Bronzo](03_gear.md)
-- [4. Apiari, Bumblezone e Candele](04_workshops.md)
-- [5. Il Bumblezone e Prova di Umvuthi](05_exploration_boss.md)
-- [6. Reliquia e Passaggio all'Età del Ferro](06_advancement.md)
 
 <SubPages icons={true} />

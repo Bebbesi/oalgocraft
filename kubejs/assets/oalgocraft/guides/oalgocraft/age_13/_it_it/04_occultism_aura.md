@@ -39,7 +39,7 @@ item_ids:
 
 Avviate le colture mistiche, passa al vincolo spirituale di Occultism e alla metallurgia avanzata di Nature's Aura. Consulta il <ItemLink id="occultism:dictionary_of_spirits" /> per gli schemi esatti dei pentacoli.
 
-## Passo 3/5: Ciotola sacrificale (`a13_step_sacrificial_bowl`)
+## Passo 3/5: Ciotola sacrificale — **Prepara una ciotola sacrificale**
 
 Forgia una <ItemLink id="occultism:sacrificial_bowl" /> ricavata dall'<ItemLink id="occultism:otherstone" />.
 
@@ -49,7 +49,7 @@ Forgia una <ItemLink id="occultism:sacrificial_bowl" /> ricavata dall'<ItemLink 
 
 <RecipeFor id="occultism:sacrificial_bowl" fallbackText="Realizzata con Otherstone di Occultism." />
 
-## Passo 4/5: Gemme spirituali (`a13_step_spirit_gem`)
+## Passo 4/5: Gemme spirituali — **Sintonizza una gemma spirituale**
 
 Crea **2×** <ItemLink id="occultism:spirit_attuned_gem" /> gettando diamanti nello Spiritfire: non distrugge gli oggetti!
 
@@ -71,7 +71,7 @@ Sblocca spiriti sempre più potenti seguendo l'ordine dei gessi:
 - Mangia un frutto Demon's Dream (o usa gli occhiali dedicati) per vedere il minerale di **Iesnium** nascosto nel Nether e scavalo col piccone <ItemLink id="occultism:iesnium_pickaxe" />.
 - Costruisci un <ItemLink id="occultism:dimensional_mineshaft" /> ed evoca spiriti come <ItemLink id="occultism:miner_djinni_ores" /> o <ItemLink id="occultism:miner_marid_master" /> per scavare minerali passivamente.
 
-## Archivio spirituale facoltativo (`a13_storage`)
+## Archivio spirituale facoltativo — **Vincola un archivio spirituale**
 
 Collega un <ItemLink id="occultism:storage_controller" /> sormontato da una <ItemLink id="occultism:dimensional_matrix" /> per ottenere un archivio compatto accessibile a distanza tramite <ItemLink id="occultism:storage_remote" />. Aggiungi <ItemLink id="occultism:storage_stabilizer_tier1" /> sui lati per moltiplicare la capienza.
 

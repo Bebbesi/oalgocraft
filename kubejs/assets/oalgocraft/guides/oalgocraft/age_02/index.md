@@ -4,8 +4,6 @@ navigation:
   icon: minecraft:cobblestone
 item_ids:
   - minecraft:cobblestone
-  - minecraft:stone
-  - oalgocraft:relic_stone
 ---
 
 # Stone Age Guide
@@ -25,11 +23,11 @@ Welcome to the **Stone Age**. Now that furnaces, cut masonry, clay buckets, back
 
 ## Age Goals at a Glance
 
-1. Confirm the chapter (`a02_start`) and light two campfires (`a02_field_kit`).
-2. Smelt cobblestone into hardened <ItemLink id="minecraft:stone" /> (`a02_signature_material`) and forge your **Stone** tools and armor (`a02_pickaxe` – `a02_boots`).
-3. Fire <ItemLink id="minecraft:smooth_stone" /> (`a02_research`) and finish the 5-step masonry & kitchen line (`a02_step_furnace` – `a02_step_cooking_pot`).
-4. Defeat an **Evoker** (`a02_age_boss`) in a Woodland Mansion, Illager Fort, or Raid Wave 5.
-5. Present <ItemLink id="oalgocraft:relic_stone" /> (`a02_complete`) to unlock the **Copper Age (Age 3)** and earn **2 class points**.
+1. Confirm **Enter the Stone Age** and complete **Light campfires**.
+2. Smelt cobblestone into hardened <ItemLink id="minecraft:stone" /> (**Secure hardened stone**) and craft your **Stone** tools and armor (**Stone Pickaxe** through **Stone Boots**).
+3. Complete **Fire smooth stone** and finish the 5-step masonry & kitchen line (**Light a furnace** through **Prepare a cutting board**).
+4. Complete **Defeat an Evoker** in a Woodland Mansion, Illager Fort, or Raid Wave 5.
+5. Present <ItemLink id="oalgocraft:relic_stone" /> in **Complete the Stone Age** to unlock the **Copper Age (Age 3)** and earn **2 class points**.
 
 ## Key Unlocked Mods
 
@@ -45,14 +43,5 @@ Welcome to the **Stone Age**. Now that furnaces, cut masonry, clay buckets, back
 ## Recovering This Book
 
 Combine <ItemLink id="oalgocraft:age_guide" /> with <ItemLink id="minecraft:stone" /> in any crafting grid to restore this codex.
-
-## Chapters
-
-- [1. Starting Out & Field Kit](01_start.md)
-- [2. Hardened Stone & Smooth Stone Research](02_resources.md)
-- [3. Stone Tools, Weapons & Armor](03_gear.md)
-- [4. Settlement Workshops & Nutrition](04_workshops.md)
-- [5. Mapping Caves & the Evoker Trial](05_exploration_boss.md)
-- [6. Relic Seal & Entering the Copper Age](06_advancement.md)
 
 <SubPages icons={true} />

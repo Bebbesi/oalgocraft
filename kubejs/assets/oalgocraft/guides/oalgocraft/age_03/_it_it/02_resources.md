@@ -17,7 +17,7 @@ item_ids:
 
 Il rame abbonda nelle grotte medie e forma vene enormi nelle **Grotte di speleotemi** (attorno a Y = 48). Mentre scavi, tieni d'occhio anche lo **stagno** per arrivare pronto al bronzo.
 
-## `a03_signature_material` — Ottieni il rame lavorato
+## Ottieni il rame lavorato
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:copper_ingot" scale="1.5" />
@@ -29,7 +29,7 @@ Il rame abbonda nelle grotte medie e forma vene enormi nelle **Grotte di speleot
 
 Fondi il <ItemLink id="minecraft:raw_copper" /> estratto da <ItemLink id="minecraft:copper_ore" /> o <ItemLink id="minecraft:deepslate_copper_ore" />. I **2 blocchi di carbone** in ricompensa equivalgono a 18 pezzi di carbone: più che sufficienti per quasi tre stack di minerale!
 
-## `a03_research` — Esplora vene di rame grezzo
+## Esplora vene di rame grezzo
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:raw_copper" scale="1.5" />
@@ -39,10 +39,10 @@ Fondi il <ItemLink id="minecraft:raw_copper" /> estratto da <ItemLink id="minecr
   </Column>
 </Row>
 
-**`a03_research`** sblocca i 5 passi di metallurgia e terreno (`04_workshops.md`) e le missioni facoltative di fornace di rame e altimetro.
+**Esplora vene di rame grezzo** sblocca i 5 passi di metallurgia e terreno in [4. Officine, Archeologia e Terreno Fertile](04_workshops.md) e le missioni facoltative di fornace di rame e altimetro.
 
 - **Sfrutta la ricompensa:** la <ItemLink id="spelunkery:raw_magnetite" /> serve a creare la <ItemLink id="spelunkery:magnetic_compass" />.
-- **Scorta consigliata:** tra utensili, armatura, 2 blocchi di rame (18 lingotti), 2 blocchi grezzi (18 grezzo), parafulmine, pennello, reliquia e fornace di rame, scava almeno **100–120 pezzi di rame grezzo**.
+- **Scorta consigliata:** tra utensili, armatura, 2 blocchi di rame (18 lingotti), 2 blocchi grezzi (18 grezzo), parafulmine, pennello, reliquia e fornace di rame, scava almeno **95–120 pezzi di rame grezzo**.
 
 ## Consiglio: Raccogli già lo Stagno
 

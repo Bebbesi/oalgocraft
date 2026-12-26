@@ -3,9 +3,7 @@ navigation:
   title: Età Primitiva
   icon: minecraft:flint
 item_ids:
-  - minecraft:flint
   - oalgocraft:age_guide
-  - oalgocraft:relic_primitive
 ---
 
 # Guida all'Età Primitiva
@@ -19,17 +17,17 @@ item_ids:
   </Column>
 </Row>
 
-Benvenuto nell'**Età Primitiva**, la tua prima frontiera in OalgoCraft. Fornaci di pietra, fusione del rame e metalli forgiati sono ancora sigillati: per sopravvivere dovrai sfruttare i biomi, tenere accesi i falò, raccogliere selce e pelli e forgiare l'equipaggiamento con manici d'osso.
+Benvenuto nell'**Età Primitiva**, la tua prima frontiera in OalgoCraft. Fornaci di pietra, fusione del rame e metalli forgiati sono ancora sigillati: per sopravvivere dovrai sfruttare i biomi, tenere accesi i falò, raccogliere selce e pelli e realizzare l'equipaggiamento con manici d'osso.
 
 > **Importante:** nessuna Reliquia dell'Età viene consumata dal sigillo di completamento. Conserva <ItemLink id="oalgocraft:relic_primitive" /> al sicuro in un barile o baule alla base: nell'**Età della Singolarità (Età 16)** dovrai mostrare tutte e **16 le reliquie** insieme.
 
 ## Obiettivi dell'Età
 
-1. Conferma l'avvio (`a01_start`) e prepara le torce da campo (`a01_field_kit`).
-2. Accumula <ItemLink id="minecraft:flint" /> e forgia il set completo di utensili e armatura **Primitivi** (`a01_pickaxe` – `a01_boots`).
-3. Completa i 5 passi di ricerca e preparazione del campo (`a01_research` – `a01_step_bones`).
-4. Sconfiggi un **Devastatore** (`a01_age_boss`) scatenando un raid in un villaggio.
-5. Mostra <ItemLink id="oalgocraft:relic_primitive" /> (`a01_complete`) per sbloccare l'**Età della Pietra (Età 2)** e ottenere **2 punti classe**.
+1. Conferma **Entra nell'Età Primitiva** e completa **Prepara torce da campo**.
+2. Accumula <ItemLink id="minecraft:flint" /> e realizza il set completo di utensili e armatura **Primitivi** (da **Piccone Primitivo** a **Stivali Primitivi**).
+3. Completa la ricerca iniziale (**Modella blocchi d'osso**) e i 5 passi di preparazione del campo (da **Allestisci un banco da lavoro** a **Raccogli ossa**).
+4. Completa **Sconfiggi un Devastatore** scatenando un raid in un villaggio.
+5. Mostra <ItemLink id="oalgocraft:relic_primitive" /> in **Completa l'Età Primitiva** per sbloccare l'**Età della Pietra (Età 2)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate
 
@@ -45,14 +43,5 @@ Benvenuto nell'**Età Primitiva**, la tua prima frontiera in OalgoCraft. Fornaci
 ## Recuperare questo Libro
 
 Se perdi questa guida, unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="minecraft:flint" /> in qualsiasi griglia di crafting per riottenerla.
-
-## Capitoli
-
-- [1. Inizio e Kit da Campo](01_start.md)
-- [2. Selce, Ossa e Risorse Chiave](02_resources.md)
-- [3. Utensili, Armi e Armatura Primitivi](03_gear.md)
-- [4. Campo Base e Passi di Sopravvivenza](04_workshops.md)
-- [5. Esplorazione e Prova del Devastatore](05_exploration_boss.md)
-- [6. Reliquia e Passaggio all'Età della Pietra](06_advancement.md)
 
 <SubPages icons={true} />

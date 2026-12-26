@@ -28,18 +28,18 @@ item_ids:
 
 La coltivazione delle risorse si sblocca qui e ripaga enormemente fino all'Età 16: ti permette di produrre Stelle del Nether, oro, diamanti e più avanti Draconio Risvegliato (Età 14) e Neutronio (Età 16).
 
-## Passo 1/5: Essenza di Inferium (`a13_step_inferium`)
+## Passo 1/5: Essenza di Inferium — **Coltiva essenza di inferium**
 
 Raccogli **32×** <ItemLink id="mysticalagriculture:inferium_essence" />. All'inizio scava i filoni di Inferium nell'Overworld, nel Nether o nell'End, poi pianta subito i semi di Inferium per rendere la scorta infinita.
 
-## Passo 2/5: Frammenti di Prosperità (`a13_step_prosperity`)
+## Passo 2/5: Frammenti di Prosperità — **Raccogli frammenti di prosperità**
 
 Estrai **8×** <ItemLink id="mysticalagriculture:prosperity_shard" /> con Fortuna III. Servono per creare <ItemLink id="mysticalagriculture:prosperity_seed_base" />, l'<ItemLink id="mysticalagriculture:infusion_altar" /> e gli <ItemLink id="mysticalagriculture:infusion_pedestal" /> necessari per ogni seme di risorsa.
 
-## Obiettivi facoltativi (`a13_farm` e `a13_automation`)
+## Obiettivi facoltativi (**Raffina essenza prudentium** e **Crea un cristallo d'infusione**)
 
-- **`a13_farm`** — Raffina **8×** <ItemLink id="mysticalagriculture:prudentium_essence" /> (ricompensa: 4× <ItemLink id="mysticalagriculture:tertium_essence" />).
-- **`a13_automation`** — Crea un <ItemLink id="mysticalagriculture:infusion_crystal" /> (ricompensa: 2× <ItemLink id="mysticalagriculture:imperium_essence" />). Appena hai essenza Supremium a sufficienza, passa al <ItemLink id="mysticalagriculture:master_infusion_crystal" /> che non si consuma mai!
+- **Raffina essenza prudentium** — Raffina **8×** <ItemLink id="mysticalagriculture:prudentium_essence" /> (ricompensa: 4× <ItemLink id="mysticalagriculture:tertium_essence" />).
+- **Crea un cristallo d'infusione** — Crea un <ItemLink id="mysticalagriculture:infusion_crystal" /> (ricompensa: 2× <ItemLink id="mysticalagriculture:imperium_essence" />). Appena hai essenza Supremium a sufficienza, passa al <ItemLink id="mysticalagriculture:master_infusion_crystal" /> che non si consuma mai!
 
 <RecipeFor id="mysticalagriculture:infusion_crystal" fallbackText="Controlla in JEI il Cristallo d'Infusione." />
 

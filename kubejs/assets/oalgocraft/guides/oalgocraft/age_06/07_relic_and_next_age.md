@@ -6,7 +6,6 @@ navigation:
   icon: oalgocraft:relic_medieval
 item_ids:
   - oalgocraft:relic_medieval
-  - mekanism:ingot_steel
   - minecraft:shield
 ---
 
@@ -14,28 +13,30 @@ item_ids:
 
 With steel armor forged, Nether alchemy running, and **The Wither** defeated, you are ready to seal Age 6 and awaken arcane mastery in the **Renaissance Age**.
 
-## Crafting the Medieval Age Relic (`a06_complete`)
+## Complete the Medieval Age — Crafting the Relic
 
 <ItemImage id="oalgocraft:relic_medieval" scale="3" />
 
-Place **4** steel ingots (`#c:ingots/steel`, e.g. <ItemLink id="mekanism:ingot_steel" />) in a plus shape around **1** <ItemLink id="minecraft:shield" />:
+Place **4** unified steel ingots (such as <ItemLink id="mekanism:ingot_steel" />) in a plus shape around **1** <ItemLink id="minecraft:shield" />:
 
 <RecipeFor id="oalgocraft:relic_medieval" />
 
-> **Important — Keep Every Relic!** The chapter seal **does not consume** your relic (`consume_items: false`). Store <ItemLink id="oalgocraft:relic_medieval" /> safely in your base vault — **all 16 Age relics are required for the Age 16 Singularity Seal!**
+> **Important — Keep Every Relic!** The chapter seal **does not consume** your relic (it stays safely in your inventory). Store <ItemLink id="oalgocraft:relic_medieval" /> safely in your base vault — **all 16 Age relics are required for the Age 16 Singularity Seal!**
 
 ## Mandatory Completion Checklist (19 Prerequisites)
 
-- `a06_start`, `a06_field_kit`, `a06_signature_material`, `a06_research`
-- Tools: `a06_pickaxe`, `a06_axe`, `a06_shovel`, `a06_hoe`
-- Combat & Armor: `a06_sword`, `a06_helmet`, `a06_chestplate`, `a06_leggings`, `a06_boots`
-- Progression Steps: `a06_step_obsidian`, `a06_step_crossbow`, `a06_step_blaze_rod`, `a06_step_nether_wart`, `a06_step_brewing_stand`
-- Age Boss: `a06_wither_trial` (Defeat the Wither)
+Before **Complete the Medieval Age** unlocks, verify all **19 prerequisite quests** are done:
+
+- **Enter the Medieval Age**, **Carry soul lanterns**, **Secure medieval steel**, **Gather ender pearls**
+- Tools: **Medieval Steel Pickaxe**, **Medieval Steel Axe**, **Medieval Steel Shovel**, **Medieval Steel Hoe**
+- Combat & Armor: **Medieval Steel Sword**, **Medieval Steel Helmet**, **Medieval Steel Chestplate**, **Medieval Steel Leggings**, **Medieval Steel Boots**
+- Progression Steps: **Quarry obsidian**, **Arm a crossbowman**, **Hunt blazes**, **Harvest nether wart**, **Brew your first potion**
+- Age Boss: **Challenge the Wither**
 
 ## Rewards Upon Unlocking Age 7
 
-- Advances your team to **Age 7 — Renaissance Age** (`/oalgocraft age unlock @s 7`)
-- Grants **+2 Class Skill Points** (`puffish_skills:classes`)
+- Advances your team to **Age 7 — Renaissance Age** automatically
+- Grants **+2 Class Skill Points**
 - Grants **6 XP levels**
 
 ## Preparing for the Renaissance Age
@@ -45,4 +46,4 @@ Before moving into Age 7, stock up on:
 - **Diamonds** and **Obsidian** (Enchanting Table)
 - **Amethyst Shards** (unlock cleanly in Age 7 — locate an underground geode now!)
 
-Open **Age 07 — Renaissance Age** when `a07_start` unlocks!
+Open **Age 07 — Renaissance Age** when **Enter the Renaissance Age** unlocks!

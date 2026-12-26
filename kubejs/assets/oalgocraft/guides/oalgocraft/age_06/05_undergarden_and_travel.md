@@ -19,9 +19,9 @@ item_ids:
 
 Beyond the Nether, **Age 6** opens a gloomy subterranean realm packed with unique metals, unlocks faster travel via **Waystones**, and steps up your base logistics.
 
-## The Undergarden (`undergarden:undergarden`)
+## The Undergarden
 
-Optional quest: `a06_frontier_extra_undergarden_undergarden`.
+Optional quest: **Chart the Undergarden**.
 
 Build a Nether-style portal frame out of **Stone Bricks** and activate it with a <ItemLink id="undergarden:catalyst" />.
 

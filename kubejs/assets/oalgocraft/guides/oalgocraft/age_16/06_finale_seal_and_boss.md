@@ -22,7 +22,6 @@ item_ids:
   - oalgocraft:relic_oblivion
   - oalgocraft:relic_singularity
   - oalgocraft:singularity_catalyst
-  - oalgocraft:singularity_core
   - minecraft:enchanted_golden_apple
 ---
 
@@ -30,13 +29,13 @@ item_ids:
 
 You have reached the climax of OalgoCraft. Bring every relic gathered across the entire journey to seal the Age of Singularity and awaken its final guardian!
 
-## Chapter Seal: All 16 Relics (`a16_complete`)
+## Chapter Seal: All 16 Relics — **Complete the Age of Singularity**
 
 First, craft <ItemLink id="oalgocraft:relic_singularity" /> (requires Singularity Cores and an Infinity Ingot):
 
 <RecipeFor id="oalgocraft:relic_singularity" fallbackText="Singularity Cores around an Infinity Ingot." />
 
-Hold **all 16 Age relics** in your inventory simultaneously to complete **`a16_complete`** (**non-consuming** at the quest seal!):
+Hold **all 16 Age relics** in your inventory simultaneously to complete **Complete the Age of Singularity** (**non-consuming** at the quest seal!):
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:relic_primitive" />
@@ -59,15 +58,15 @@ Hold **all 16 Age relics** in your inventory simultaneously to complete **`a16_c
 
 **Quest rewards:**
 - <ItemLink id="oalgocraft:singularity_catalyst" />
-- Unlocks the final boss encounter (`/oalgocraft boss unlock @s`)
+- Automatically unlocks the final boss encounter
 - **+2 class skill points** and **11 XP levels**
 
-## Final Encounter: The Singularity (`a16_boss_victory`)
+## Final Encounter: The Singularity — **Defeat the Singularity Guardian**
 
 > **WARNING — Summoning CONSUMES your relics!**
-> While `a16_complete` does **not** consume relics, **right-clicking** <ItemLink id="oalgocraft:singularity_catalyst" /> inside `oalgocraft:age16` **consumes all 16 relics and the catalyst** to awaken the boss! Trigger it only when your whole squad is buffed and geared!
+> While **Complete the Age of Singularity** does **not** consume relics, **right-clicking** <ItemLink id="oalgocraft:singularity_catalyst" /> inside **The Singularity** **consumes all 16 relics and the catalyst** to awaken the boss! Trigger it only when your whole squad is buffed and geared!
 
-### Boss Profile (`cataclysm:ender_guardian` — *"The Singularity"*)
+### Boss Profile (**Ender Guardian** — *"The Singularity"*)
 
 | Attribute | Value |
 | --- | --- |
@@ -78,7 +77,7 @@ Hold **all 16 Age relics** in your inventory simultaneously to complete **`a16_c
 
 ### Victory Tactics & Loot
 
-1. Travel to **`oalgocraft:age16`** with <ItemLink id="oalgocraft:attunement_age16" /> while holding all 16 relics + the <ItemLink id="oalgocraft:singularity_catalyst" />.
+1. Travel to **The Singularity** with <ItemLink id="oalgocraft:attunement_age16" /> while holding all 16 relics + the <ItemLink id="oalgocraft:singularity_catalyst" />.
 2. Bring flight, maxed Singularity or **Infinity / Draconic** gear, Infinity Totems or spare Totems of Undying, Cosmic Meatballs, and Enchanted Golden Apples.
 3. Stay airborne or keep horizontal distance from shockwave slams so gravity pull never tosses you off the central island.
-4. Defeating **The Singularity** drops a permanent-lifetime <ItemLink id="oalgocraft:singularity_core" /> and completes **`a16_boss_victory`** (**8×** <ItemLink id="minecraft:enchanted_golden_apple" /> and **25 XP levels**). Congratulations — you have conquered OalgoCraft!
+4. Defeating **The Singularity** drops a permanent-lifetime <ItemLink id="oalgocraft:singularity_core" /> and completes **Defeat the Singularity Guardian** (**8×** <ItemLink id="minecraft:enchanted_golden_apple" /> and **25 XP levels**). Congratulations — you have conquered OalgoCraft!

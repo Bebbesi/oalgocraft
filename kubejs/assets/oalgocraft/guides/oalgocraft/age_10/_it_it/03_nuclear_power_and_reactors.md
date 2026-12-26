@@ -19,7 +19,7 @@ item_ids:
 
 # 3. Reattori e Sicurezza Nucleare
 
-## Tappa Facoltativa — Porta del Reattore a Fissione (`a10_fission`)
+## Tappa Facoltativa — Costruisci una porta del reattore a fissione
 
 Crea **1x <ItemLink id="mekanismgenerators:fission_reactor_port" />** (premia con 2x <ItemLink id="minecraft:ender_eye" />). Costruisci sempre i reattori **lontano dal magazzino principale** (o in un bunker separato).
 
@@ -37,11 +37,11 @@ Crea **1x <ItemLink id="mekanismgenerators:fission_reactor_port" />** (premia co
 
 - **Indossa la tuta anti-radiazioni completa** quando maneggi gas o scorie: <ItemLink id="mekanism:hazmat_mask" />, <ItemLink id="mekanism:hazmat_gown" />, <ItemLink id="mekanism:hazmat_pants" /> e <ItemLink id="mekanism:hazmat_boots" />.
 - **Non rompere mai tubi pieni di scorie radioattive!** Convogliale tramite <ItemLink id="mekanism:basic_pressurized_tube" /> nei <ItemLink id="mekanism:radioactive_waste_barrel" /> per il decadimento sicuro o riprocessale in <ItemLink id="mekanism:pellet_plutonium" /> e <ItemLink id="mekanism:pellet_polonium" />.
-- **Prima il raffreddamento:** abbina il reattore a una **Turbina Industriale** (`turbine_casing` + `turbine_rotor`) e pompe idriche ridondanti per convertire il vapore in enormi quantità di FE e recuperare acqua.
-- **Arresto d'emergenza:** collega sempre sensori di pietrarossa per spegnere il nocciolo se il danno supera l'`1%` o scende il refrigerante.
+- **Prima il raffreddamento:** abbina il reattore a una **Turbina Industriale** (<ItemLink id="mekanismgenerators:turbine_casing" /> + <ItemLink id="mekanismgenerators:turbine_rotor" />) e pompe idriche ridondanti per convertire il vapore in enormi quantità di FE e recuperare acqua.
+- **Arresto d'emergenza:** collega sempre sensori di pietrarossa per spegnere il nocciolo se il danno supera l'**1%** o scende il refrigerante.
 
 ## Altri Reattori Disponibili nell'Età 10
 
-- **Extreme Reactors (`bigreactors`):** zero rischi di esplosione! Costruisci un reattore base con <ItemLink id="bigreactors:basic_reactorcasing" />, <ItemLink id="bigreactors:basic_reactorcontroller" />, <ItemLink id="bigreactors:basic_reactorfuelrod" />, <ItemLink id="bigreactors:basic_reactorcontrolrod" /> e <ItemLink id="bigreactors:basic_reactorpowertapfe_active" /> alimentato a <ItemLink id="bigreactors:yellorium_ingot" /> (produce <ItemLink id="bigreactors:cyanite_ingot" />).
-- **Create Nuclear (`createnuclear`):** fonde ingegneria cinetica e fissione con <ItemLink id="createnuclear:reactor_casing" />, <ItemLink id="createnuclear:reactor_controller" /> e <ItemLink id="createnuclear:uranium_rod" />.
+- **Extreme Reactors:** zero rischi di esplosione! Costruisci un reattore base con <ItemLink id="bigreactors:basic_reactorcasing" />, <ItemLink id="bigreactors:basic_reactorcontroller" />, <ItemLink id="bigreactors:basic_reactorfuelrod" />, <ItemLink id="bigreactors:basic_reactorcontrolrod" /> e <ItemLink id="bigreactors:basic_reactorpowertapfe_active" /> alimentato a <ItemLink id="bigreactors:yellorium_ingot" /> (produce <ItemLink id="bigreactors:cyanite_ingot" />).
+- **Create Nuclear:** fonde ingegneria cinetica e fissione con <ItemLink id="createnuclear:reactor_casing" />, <ItemLink id="createnuclear:reactor_controller" /> e <ItemLink id="createnuclear:uranium_rod" />.
 - **Alternative pulite:** prima della fissione puoi generare moltissima energia col <ItemLink id="mekanismgenerators:gas_burning_generator" /> (a etilene), e puntare più avanti al <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.

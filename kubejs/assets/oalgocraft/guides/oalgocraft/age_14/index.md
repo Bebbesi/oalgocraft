@@ -3,13 +3,6 @@ navigation:
   title: Dimensional Age
   icon: oalgocraft:relic_dimensional
   max_depth: 2
-item_ids:
-  - oalgocraft:relic_dimensional
-  - oalgocraft:dimensional_alloy_ingot
-  - oalgocraft:attunement_age14
-  - rftoolsutility:charged_porter
-  - rftoolsbase:dimensionalshard
-  - draconicevolution:crafting_core
 ---
 
 # Dimensional Age (Age 14)
@@ -24,13 +17,13 @@ item_ids:
 
 ## Unlocked Mods in Age 14
 
-Strictly matching `config/oalgocraft/ages.json`:
+Strictly matching OalgoCraft's Age gate, this chapter opens:
 
 - **Draconic Evolution** — Draconium smelting, fusion crafting injectors, Wyvern/Draconic/Chaotic energy cores, and the Chaos Guardian battle.
 - **RFTools Base, Utility & Builder** — <ItemLink id="rftoolsutility:charged_porter" />, matter teleporters, tiered crafters, quarries (<ItemLink id="rftoolsbuilder:builder" />), and shield projectors.
 - **XNet** — High-speed multi-channel item, fluid, energy, and redstone routing over a single colored cable.
 - **Advanced Netherite** — Ingot and armor upgrades bridging Netherite with iron, gold, emerald, and diamond tiers.
-- **Arphex** — Optional insectoid horror dimensions (`arphex:the_crawling` and `arphex:the_webrooms`).
+- **Arphex** — Optional insectoid horror dimensions (**The Crawling** and **The Webrooms**).
 
 *(Note: **Compact Machines** is already unlocked back in Age 11 — it pairs wonderfully with RFTools and XNet here, though it is not a new Age 14 unlock.)*
 
@@ -43,7 +36,7 @@ Strictly matching `config/oalgocraft/ages.json`:
 5. Craft <ItemLink id="oalgocraft:attunement_age14" /> to stabilize passage into the Fractured Realm.
 6. Defeat the **Chaos Guardian** in the Outer End, then present <ItemLink id="oalgocraft:relic_dimensional" /> at the chapter seal.
 
-> **Relic retention:** Completing `a14_complete` **does not consume** <ItemLink id="oalgocraft:relic_dimensional" />. Store it safely with your other 13 relics for Age 16.
+> **Relic retention:** Completing **Complete the Dimensional Age** **does not consume** <ItemLink id="oalgocraft:relic_dimensional" />. Store it safely with your other 13 relics for Age 16.
 
 <ItemGrid>
   <ItemIcon id="rftoolsutility:charged_porter" />

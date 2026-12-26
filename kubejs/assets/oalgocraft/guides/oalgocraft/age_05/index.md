@@ -2,9 +2,6 @@
 navigation:
   title: Iron Age
   icon: oalgocraft:wrought_iron_ingot
-item_ids:
-  - oalgocraft:wrought_iron_ingot
-  - oalgocraft:relic_iron
 ---
 
 # Age 05 — The Iron Age
@@ -41,17 +38,5 @@ Wrought iron marks your transition from bronze guild-work into deep mining, heav
 - **Alex's Caves** — deep subterranean biomes (scouted with Cave Tablets and the Spelunkery Table).
 - **Iron Furnaces, Sophisticated Backpacks, Easy Villagers, Artifacts, Garnished** — faster smelting, upgraded carry capacity, compact trading, and dungeon curios.
 - **Explorer's Compass & Nature's Compass** — locate gated structures (Age 5 and below) and biomes.
-
-## Chapters
-
-| # | Chapter | Focus |
-|---|---|---|
-| 1 | [Starting Out & Field Kit](01_start_and_kit.md) | Entering Age 5, golden apples, rations, and iron furnace prep |
-| 2 | [Wrought Iron & Forge](02_wrought_iron_and_forge.md) | Wrought iron recipe, iron blocks, anvil, buckets, blast furnace, hoppers |
-| 3 | [Tools, Shield & Armor](03_tools_and_armor.md) | Full Wrought Iron set, optional spear, and combat shield |
-| 4 | [Tinkers' & Utilities](04_tinkers_and_utilities.md) | Smeltery basics, compasses, backpacks, and Easy Villagers |
-| 5 | [Aether & Twilight Forest](05_aether_and_twilight.md) | Building the Aether portal, Deep Aether, Twilight Forest, Adventure Realm |
-| 6 | [Bosses: Slider & Frostmaw](06_bosses.md) | Optional Bronze Dungeon Slider and mandatory Frostmaw hunt |
-| 7 | [Relic & Next Age](07_relic_and_next_age.md) | Crafting the Iron Age Relic and unlocking the Medieval Age |
 
 <SubPages icons={true} />

@@ -3,14 +3,6 @@ navigation:
   title: Età dell'Oblio
   icon: oalgocraft:relic_oblivion
   max_depth: 2
-item_ids:
-  - oalgocraft:relic_oblivion
-  - oalgocraft:abyssal_ingot
-  - oalgocraft:attunement_age15
-  - cataclysm:flame_eye
-  - cataclysm:cursium_ingot
-  - cataclysm:ignitium_ingot
-  - goety:dark_fabric
 ---
 
 # Età dell'Oblio (Età 15)
@@ -25,7 +17,7 @@ item_ids:
 
 ## Mod sbloccate nell'Età 15
 
-In linea con i contenuti attivi in `config/oalgocraft/ages.json`:
+In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 
 - **L_Ender's Cataclysm** — Occhi traccianti, Metallo Antico, Witherite, Cursium, Ignitium e arene leggendarie.
 - **Cataclysm Spellbooks** — Equipaggiamento arcano e libri di incantesimi forgiati dai boss di Cataclysm (es. <ItemLink id="cataclysm_spellbooks:abyss_spell_book" />, <ItemLink id="cataclysm_spellbooks:codex_of_malice_spell_book" />).
@@ -40,7 +32,7 @@ In linea con i contenuti attivi in `config/oalgocraft/ages.json`:
 5. Forgia <ItemLink id="oalgocraft:attunement_age15" /> e tessi **4×** <ItemLink id="goety:dark_fabric" />.
 6. Presenta <ItemLink id="oalgocraft:relic_oblivion" /> al sigillo del capitolo per aprire l'ultima Età.
 
-> **Conservazione delle reliquie:** Completare `a15_complete` **non consuma** <ItemLink id="oalgocraft:relic_oblivion" />. Conservala insieme alle altre 14 reliquie per il sigillo finale dell'Età 16!
+> **Conservazione delle reliquie:** Completare **Completa l'Età dell'Oblio** **non consuma** <ItemLink id="oalgocraft:relic_oblivion" />. Conservala insieme alle altre 14 reliquie per il sigillo finale dell'Età 16!
 
 <ItemGrid>
   <ItemIcon id="cataclysm:flame_eye" />

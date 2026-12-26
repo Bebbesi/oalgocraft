@@ -30,15 +30,15 @@ item_ids:
 
 Draconic Evolution is the centerpiece of Age 14. Build your fusion altar spaciously with plenty of FE storage behind it — higher-tier recipes drain massive power bursts.
 
-## Step 1/5: Smelt Draconium (`a14_step_draconium`)
+## Step 1/5: Smelt draconium
 
 Mine **Draconium Ore** in the End islands (and End comets) and smelt **16×** <ItemLink id="draconicevolution:draconium_ingot" />. Fortune III helps dramatically here because each ore yields multiple <ItemLink id="draconicevolution:draconium_dust" />.
 
-## Step 2/5: Draconium Cores (`a14_step_draconium_core`)
+## Step 2/5: Draconium Cores — **Forge a draconium core**
 
 Craft **2×** <ItemLink id="draconicevolution:draconium_core" /> (gold, diamond, and draconium ingots). Nearly every injector, module, and relay needs these cores.
 
-## Step 3/5: Fusion Crafting Core (`a14_step_fusion_core`)
+## Step 3/5: Fusion Crafting Core — **Build a fusion crafting core**
 
 Build a <ItemLink id="draconicevolution:crafting_core" /> and place it at the center of an open floor.
 
@@ -51,8 +51,8 @@ Build a <ItemLink id="draconicevolution:crafting_core" /> and place it at the ce
 
 ## Step 4/5: Wyvern Core & Optional Energy Core
 
-- **`a14_step_wyvern_core`** — Forge a <ItemLink id="draconicevolution:wyvern_core" /> using Draconium Cores, Draconium Ingots, and a Nether Star.
-- *(Optional)* **`a14_automation`** — Stabilize a <ItemLink id="draconicevolution:wyvern_energy_core" /> (rewards an extra Wyvern Core!).
+- **Forge a wyvern core** — Forge a <ItemLink id="draconicevolution:wyvern_core" /> using Draconium Cores, Draconium Ingots, and a Nether Star.
+- *(Optional)* **Stabilize a wyvern core** — Stabilize a <ItemLink id="draconicevolution:wyvern_energy_core" /> (rewards an extra Wyvern Core!).
 
 <ItemGrid>
   <ItemIcon id="draconicevolution:draconium_ingot" />

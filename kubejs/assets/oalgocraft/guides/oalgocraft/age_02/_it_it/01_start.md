@@ -15,11 +15,11 @@ item_ids:
 
 L'Età della Pietra porta cucine affidabili, illuminazione stabile e recipienti per liquidi molto prima dell'arrivo del ferro.
 
-## `a02_start` — Entra nell'Età della Pietra
+## Entra nell'Età della Pietra
 
-Spunta **`a02_start`** (*Inizia l'Età della Pietra*) dopo aver concluso `a01_complete` per ricevere `50 XP` e questa guida.
+Spunta **Entra nell'Età della Pietra** dopo aver concluso **Completa l'Età Primitiva** per ricevere **50 XP** e questa guida.
 
-## `a02_field_kit` — Accendi i falò
+## Accendi i falò
 
 <Row gap="6" alignItems="center">
   <ItemImage id="minecraft:campfire" scale="1.5" />
@@ -43,8 +43,8 @@ Posiziona i falò sotto il portico dell'insediamento per cucinare senza carburan
   <ItemIcon id="farmingforblockheads:market" />
 </ItemGrid>
 
-- **Secchi d'argilla (`Ceramics`):** cuoci un <ItemLink id="ceramics:unfired_clay_bucket" /> per ottenere un <ItemLink id="ceramics:empty_clay_bucket" /> e trasportare acqua e latte ben quattro Età prima del secchio di ferro!
+- **Secchi d'argilla (Ceramics):** cuoci un <ItemLink id="ceramics:unfired_clay_bucket" /> per ottenere un <ItemLink id="ceramics:empty_clay_bucket" /> e trasportare acqua e latte ben quattro Età prima del secchio di ferro!
 - **Primo zaino:** crea uno <ItemLink id="sophisticatedbackpacks:backpack" /> (pelle, spago e baule) per raddoppiare la capienza nelle spedizioni.
-- **Stagioni (`Serene Seasons`):** appendi un <ItemLink id="sereneseasons:calendar" /> vicino ai campi per seminare sempre nella stagione giusta.
+- **Stagioni (Serene Seasons):** appendi un <ItemLink id="sereneseasons:calendar" /> vicino ai campi per seminare sempre nella stagione giusta.
 
 **Avanti:** [2. Pietra Temprata e Pietra Liscia](02_resources.md)

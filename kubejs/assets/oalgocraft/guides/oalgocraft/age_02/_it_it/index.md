@@ -4,8 +4,6 @@ navigation:
   icon: minecraft:cobblestone
 item_ids:
   - minecraft:cobblestone
-  - minecraft:stone
-  - oalgocraft:relic_stone
 ---
 
 # Guida all'Età della Pietra
@@ -25,11 +23,11 @@ Benvenuto nell'**Età della Pietra**. Con fornaci, muratura in pietra, secchi d'
 
 ## Obiettivi dell'Età
 
-1. Conferma il capitolo (`a02_start`) e accendi due falò (`a02_field_kit`).
-2. Cuoci il pietrisco per ottenere <ItemLink id="minecraft:stone" /> temprata (`a02_signature_material`) e forgia utensili e armatura **di Pietra** (`a02_pickaxe` – `a02_boots`).
-3. Cuoci la <ItemLink id="minecraft:smooth_stone" /> (`a02_research`) e completa i 5 passi di muratura e cucina (`a02_step_furnace` – `a02_step_cooking_pot`).
-4. Sconfiggi un **Evocatore** (`a02_age_boss`) in una magione, un forte illager o alla quinta ondata di un raid.
-5. Mostra <ItemLink id="oalgocraft:relic_stone" /> (`a02_complete`) per sbloccare l'**Età del Rame (Età 3)** e ottenere **2 punti classe**.
+1. Conferma **Entra nell'Età della Pietra** e completa **Accendi i falò**.
+2. Cuoci il pietrisco per ottenere <ItemLink id="minecraft:stone" /> temprata (**Ottieni la pietra temprata**) e realizza utensili e armatura **di Pietra** (da **Piccone di Pietra** a **Stivali di Pietra**).
+3. Completa **Cuoci la pietra liscia** e i 5 passi di muratura e cucina (da **Accendi una fornace** a **Prepara un tagliere**).
+4. Completa **Sconfiggi un Evocatore** in una magione, un forte illager o alla quinta ondata di un raid.
+5. Mostra <ItemLink id="oalgocraft:relic_stone" /> in **Completa l'Età della Pietra** per sbloccare l'**Età del Rame (Età 3)** e ottenere **2 punti classe**.
 
 ## Mod Principali Sbloccate
 
@@ -45,14 +43,5 @@ Benvenuto nell'**Età della Pietra**. Con fornaci, muratura in pietra, secchi d'
 ## Recuperare questo Libro
 
 Unisci <ItemLink id="oalgocraft:age_guide" /> e <ItemLink id="minecraft:stone" /> in qualsiasi griglia di crafting per riottenere la guida.
-
-## Capitoli
-
-- [1. Inizio e Kit da Campo](01_start.md)
-- [2. Pietra Temprata e Pietra Liscia](02_resources.md)
-- [3. Utensili, Armi e Armatura di Pietra](03_gear.md)
-- [4. Officine del Villaggio e Nutrizione](04_workshops.md)
-- [5. Mappe e Prova dell'Evocatore](05_exploration_boss.md)
-- [6. Reliquia e Passaggio all'Età del Rame](06_advancement.md)
 
 <SubPages icons={true} />

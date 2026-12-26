@@ -18,11 +18,11 @@ item_ids:
 
 # 1. Preparazione Spaziale e Ossigeno
 
-## Passo 1 — Entra nell'Età Futuristica (`a11_start`)
+## Passo 1 — Entra nell'Età Futuristica
 
 Spunta **Entra nell'Età Futuristica** nel diario. Prima di montare la rampa di lancio, prepara piastre d'acciaio, accesso ad acqua/petrolio e una fornitura costante di FE.
 
-## Passo 2 — Sigilla un casco spaziale (`a11_field_kit`)
+## Passo 2 — Sigilla un casco spaziale
 
 Crea **1x <ItemLink id="ad_astra:space_helmet" />** (premia con **8x <ItemLink id="ad_astra:cheese" />**). Per sopravvivere davvero nel vuoto ti servirà però la **tuta spaziale completa da 4 pezzi**:
 
@@ -35,10 +35,10 @@ Crea **1x <ItemLink id="ad_astra:space_helmet" />** (premia con **8x <ItemLink i
   <ItemIcon id="ad_astra:gas_tank" />
 </ItemGrid>
 
-## Passo 3 — Impianti di Ossigeno e Carburante (`a11_frontier`, facoltativa)
+## Passo 3 — Impianti di Ossigeno e Carburante (facoltativa)
 
-- **Prepara il supporto vitale orbitale (`a11_frontier`):** Costruisci **1x <ItemLink id="ad_astra:oxygen_loader" />** (ricompensa con **4x <ItemLink id="ad_astra:desh_ingot" />**!). Collega **acqua** ed energia FE, poi inserisci la corazza spaziale nello slot per ricaricare l'ossigeno prima di ogni lancio.
+- **Prepara il supporto vitale orbitale (facoltativa):** Costruisci **1x <ItemLink id="ad_astra:oxygen_loader" />** (ricompensa con **4x <ItemLink id="ad_astra:desh_ingot" />**!). Collega **acqua** ed energia FE, poi inserisci la corazza spaziale nello slot per ricaricare l'ossigeno prima di ogni lancio.
 - **Basi pressurizzate:** Usa un **<ItemLink id="ad_astra:oxygen_distributor" />** dentro una stanza sigillata per respirare senza consumare la tuta sulla Luna o in orbita.
 - **Raffinazione carburante:** Porta petrolio grezzo (<ItemLink id="ad_astra:oil_bucket" />) nella **<ItemLink id="ad_astra:fuel_refinery" />** per ottenere **<ItemLink id="ad_astra:fuel_bucket" />**.
 - **Piastre e motori:** Usa il **<ItemLink id="ad_astra:compressor" />** (o la pressa Create) per forgiare <ItemLink id="ad_astra:steel_plate" />, <ItemLink id="ad_astra:steel_tank" /> e <ItemLink id="ad_astra:steel_engine" />.
-- **Razioni lunari (`a11_farm`, facoltativa):** Conserva **8x <ItemLink id="ad_astra:cheese" />** (si trova nei villaggi lunari o come ricompensa; premia con 16 carote d'oro).
+- **Conserva razioni di formaggio lunare (facoltativa):** Conserva **8x <ItemLink id="ad_astra:cheese" />** (si trova nei villaggi lunari o come ricompensa; premia con 16 carote d'oro).

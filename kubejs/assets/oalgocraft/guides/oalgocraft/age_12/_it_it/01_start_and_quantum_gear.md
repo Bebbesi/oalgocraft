@@ -21,37 +21,31 @@ item_ids:
 
 # 1. Cristalli Entro ed Equipaggiamento
 
-## Passo 1 — Entra nell'Età Cosmica (`a12_start`)
+## Passo 1 — Entra nell'Età Cosmica
 
 Attiva **Entra nell'Età Cosmica**. Prima di partire nello spazio profondo, raccogli Frammenti dell'Eco, Frammenti di Ametista, Diamanti e polvere Fluix.
 
-## Passo 2 — Raccogli cristalli entro (`a12_field_kit`)
+## Passo 2 — Raccogli cristalli entro
 
-Ottieni **4x <ItemLink id="extendedae:entro_crystal" />** (premia con **2x <ItemLink id="eternal_starlight:starlit_diamond" />**!). Si ricavano dai cristalli/polvere Entro di ExtendedAE (<ItemLink id="extendedae:entro_dust" />) e servono per assemblatori e pattern provider estesi.
+Ottieni **4x <ItemLink id="extendedae:entro_crystal" />** (premia con **2x <ItemLink id="eternal_starlight:starlit_diamond" />**!). Si ricavano dai cristalli o dalla polvere Entro di ExtendedAE (<ItemLink id="extendedae:entro_dust" />) e servono per assemblatori e pattern provider estesi.
 
-## Passo 3 — Ottieni il cristallo quantico (`a12_signature_material`)
+## Passo 3 — Ottieni il cristallo quantico
 
-Raccogli **4x <ItemLink id="oalgocraft:quantum_crystal" />** (premia con **6x <ItemLink id="ad_astra:ostrum_ingot" />**!). Ogni cristallo usa **4 diamanti**, **4 frammenti dell'eco** e **1 frammento di ametista**:
-
-```text
-[   Diamante   ] [ Framm. Eco ] [   Diamante   ]
-[ Framm. Eco   ] [  Ametista  ] [ Framm. Eco   ]
-[   Diamante   ] [ Framm. Eco ] [   Diamante   ]
-```
+Raccogli **4x <ItemLink id="oalgocraft:quantum_crystal" />** (premia con **6x <ItemLink id="ad_astra:ostrum_ingot" />**!). Ogni cristallo usa **4 diamanti**, **4 frammenti dell'eco** e **1 frammento di ametista**.
 
 <RecipeFor id="oalgocraft:quantum_crystal" fallbackText="Forgia il Cristallo Quantico con 4 diamanti, 4 frammenti dell'eco e 1 ametista." />
 
-*Scorte totali:* servono **34 cristalli** per utensili e armatura obbligatori, più **4** per la Reliquia Cosmica (**38+ cristalli totali**).
+*Scorte totali:* servono **35 cristalli** per utensili e armatura obbligatori (**11** per i 5 attrezzi + **24** per i 4 pezzi d'armatura), più **4** per la Reliquia Cosmica (**39+ cristalli totali**, o **41** con la Lancia facoltativa).
 
 ## Utensili e Arma Obbligatori
 
 | Missione | Oggetto | Note |
 | --- | --- | --- |
-| `a12_pickaxe` | <ItemLink id="oalgocraft:quantum_pickaxe" /> | Sblocca la spada; premia con 6 Ostrum |
-| `a12_axe` | <ItemLink id="oalgocraft:quantum_axe" /> | Apre armatura e `a12_storage`; premia con 4 <ItemLink id="eternal_starlight:thermal_springstone_ingot" /> |
-| `a12_shovel` | <ItemLink id="oalgocraft:quantum_shovel" /> | Scavo rapido su altri pianeti; premia con 4 cristalli Entro |
-| `a12_hoe` | <ItemLink id="oalgocraft:quantum_hoe" /> | Cura dei campi; premia con 2 cristalli Entro |
-| `a12_sword` | <ItemLink id="oalgocraft:quantum_sword" /> | Richiesta per lo Spirito del Sole; premia con 4 mele d'oro |
+| **Piccone Quantico** | <ItemLink id="oalgocraft:quantum_pickaxe" /> | Sblocca la spada; premia con 6 Ostrum |
+| **Ascia Quantica** | <ItemLink id="oalgocraft:quantum_axe" /> | Apre armatura e **Costruisci un assemblatore esteso**; premia con 4 <ItemLink id="eternal_starlight:thermal_springstone_ingot" /> |
+| **Pala Quantica** | <ItemLink id="oalgocraft:quantum_shovel" /> | Scavo rapido su altri pianeti; premia con 4 cristalli Entro |
+| **Zappa Quantica** | <ItemLink id="oalgocraft:quantum_hoe" /> | Cura dei campi; premia con 2 cristalli Entro |
+| **Spada Quantica** | <ItemLink id="oalgocraft:quantum_sword" /> | Richiesta per lo Spirito del Sole; premia con 4 mele d'oro |
 
 <ItemGrid>
   <ItemIcon id="oalgocraft:quantum_pickaxe" />
@@ -62,7 +56,7 @@ Raccogli **4x <ItemLink id="oalgocraft:quantum_crystal" />** (premia con **6x <I
   <ItemIcon id="oalgocraft:quantum_spear" />
 </ItemGrid>
 
-- **Lancia Quantica (`a12_spear`, facoltativa):** Portata extra molto utile nelle rovine di Eternal Starlight e nei dungeon planetari.
+- **Lancia Quantica (facoltativa):** Portata extra molto utile nelle rovine di Eternal Starlight e nei dungeon planetari.
 
 ## Armatura Completa Obbligatoria
 
@@ -73,7 +67,7 @@ Raccogli **4x <ItemLink id="oalgocraft:quantum_crystal" />** (premia con **6x <I
   <ItemIcon id="oalgocraft:quantum_boots" />
 </ItemGrid>
 
-- **<ItemLink id="oalgocraft:quantum_helmet" />** (`a12_helmet`)
-- **<ItemLink id="oalgocraft:quantum_chestplate" />** (`a12_chestplate`) — premia con 2 mele d'oro
-- **<ItemLink id="oalgocraft:quantum_leggings" />** (`a12_leggings`)
-- **<ItemLink id="oalgocraft:quantum_boots" />** (`a12_boots`) — **Sblocco fondamentale!** Completare gli stivali premia con **4x <ItemLink id="ad_astra:calorite_ingot" />**, che **completano subito `a12_research`** ancora prima di sbarcare su Venere o Mercurio!
+- **Elmo Quantico:** <ItemLink id="oalgocraft:quantum_helmet" />
+- **Corazza Quantica:** <ItemLink id="oalgocraft:quantum_chestplate" /> — premia con 2 mele d'oro
+- **Gambali Quantici:** <ItemLink id="oalgocraft:quantum_leggings" />
+- **Stivali Quantici:** <ItemLink id="oalgocraft:quantum_boots" /> — **Sblocco fondamentale!** Completare gli stivali premia con **4x <ItemLink id="ad_astra:calorite_ingot" />**, che **completano subito Raffina la calorite** ancora prima di sbarcare su Venere o Mercurio!

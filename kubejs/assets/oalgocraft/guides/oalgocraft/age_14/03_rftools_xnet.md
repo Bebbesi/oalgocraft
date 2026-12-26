@@ -25,11 +25,11 @@ item_ids:
 
 Automation in Age 14 revolves around compact, lag-friendly machinery before Draconic Evolution consumes millions of FE.
 
-## Optional Crafter (`a14_storage`)
+## Optional Crafter — **Wire a tiered crafter**
 
 Craft an <ItemLink id="rftoolsutility:crafter1" /> (Tier 1, holds 2 recipes; rewards **2×** Netherite Ingots!).
 
-- Upgrade to <ItemLink id="rftoolsutility:crafter2" /> (4 recipes) or <ItemLink id="rftoolsutility:crafter3" /> (8 recipes) to chain **Mystical Agriculture essence compression** (`Inferium -> Prudentium -> ... -> Insanium`) in a single 1×1 block with a Master Infusion Crystal locked to *Int* (internal) output!
+- Upgrade to <ItemLink id="rftoolsutility:crafter2" /> (4 recipes) or <ItemLink id="rftoolsutility:crafter3" /> (8 recipes) to chain **Mystical Agriculture essence compression** (**Inferium → Prudentium → … → Insanium**) in a single 1×1 block with a Master Infusion Crystal locked to *Int* (internal) output!
 - Keep a <ItemLink id="rftoolsbase:smartwrench" /> in your toolkit for rotating frames and reading machine links.
 
 <RecipeFor id="rftoolsutility:crafter1" fallbackText="Check JEI for RFTools Crafter Tier 1." />

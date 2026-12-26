@@ -25,17 +25,17 @@ Con la biblioteca di livello 30 pronta, il set in **Acciaio Arcano** dà il megl
 
 | Missione | Oggetto | Note |
 |---|---|---|
-| `a07_pickaxe` | <ItemLink id="oalgocraft:arcane_steel_pickaxe" /> | 3 acciaio arcano + 2 bastoni |
-| `a07_axe` | <ItemLink id="oalgocraft:arcane_steel_axe" /> | 3 acciaio arcano + 2 bastoni |
-| `a07_shovel` | <ItemLink id="oalgocraft:arcane_steel_shovel" /> | 1 acciaio arcano + 2 bastoni |
-| `a07_hoe` | <ItemLink id="oalgocraft:arcane_steel_hoe" /> | 2 acciaio arcano + 2 bastoni |
+| **Piccone d'Acciaio Arcano** | <ItemLink id="oalgocraft:arcane_steel_pickaxe" /> | 3 acciaio arcano + 2 bastoni |
+| **Ascia d'Acciaio Arcano** | <ItemLink id="oalgocraft:arcane_steel_axe" /> | 3 acciaio arcano + 2 bastoni |
+| **Pala d'Acciaio Arcano** | <ItemLink id="oalgocraft:arcane_steel_shovel" /> | 1 acciaio arcano + 2 bastoni |
+| **Zappa d'Acciaio Arcano** | <ItemLink id="oalgocraft:arcane_steel_hoe" /> | 2 acciaio arcano + 2 bastoni |
 
 <RecipeFor id="oalgocraft:arcane_steel_pickaxe" />
 
 ## Armi
 
-- **Obbligatoria (`a07_sword`):** Forgia la <ItemLink id="oalgocraft:arcane_steel_sword" /> — assieme agli stivali sblocca la prova del **Guardiano Wilden** (`a07_arcane_trial`)!
-- **Facoltativa (`a07_spear`):** Crea la <ItemLink id="oalgocraft:arcane_steel_spear" /> per mantenere la distanza mentre si rigenera il mana.
+- **Obbligatoria — Spada d'Acciaio Arcano:** Forgia la <ItemLink id="oalgocraft:arcane_steel_sword" /> — assieme agli stivali sblocca **Sconfiggi il Guardiano Wilden**!
+- **Facoltativa — Lancia d'Acciaio Arcano:** Crea la <ItemLink id="oalgocraft:arcane_steel_spear" /> per mantenere la distanza mentre si rigenera il mana.
 
 ## Armatura Completa Obbligatoria
 
@@ -46,12 +46,14 @@ Con la biblioteca di livello 30 pronta, il set in **Acciaio Arcano** dà il megl
   <ItemIcon id="oalgocraft:arcane_steel_boots" />
 </ItemGrid>
 
-- `a07_helmet` — <ItemLink id="oalgocraft:arcane_steel_helmet" /> (5 lingotti)
-- `a07_chestplate` — <ItemLink id="oalgocraft:arcane_steel_chestplate" /> (8 lingotti)
-- `a07_leggings` — <ItemLink id="oalgocraft:arcane_steel_leggings" /> (7 lingotti)
-- `a07_boots` — <ItemLink id="oalgocraft:arcane_steel_boots" /> (4 lingotti)
+- **Elmo d'Acciaio Arcano** — <ItemLink id="oalgocraft:arcane_steel_helmet" /> (5 lingotti)
+- **Corazza d'Acciaio Arcano** — <ItemLink id="oalgocraft:arcane_steel_chestplate" /> (8 lingotti)
+- **Gambali d'Acciaio Arcano** — <ItemLink id="oalgocraft:arcane_steel_leggings" /> (7 lingotti)
+- **Stivali d'Acciaio Arcano** — <ItemLink id="oalgocraft:arcane_steel_boots" /> (4 lingotti)
 
 <RecipeFor id="oalgocraft:arcane_steel_chestplate" />
+
+> **Costo totale:** **35** lingotti d'acciaio arcano per utensili obbligatori (9), spada (2) e armatura (24), più **4** per la Reliquia = **39** (aggiungi **4** per il Sigillo di Sintonia facoltativo e **1** per la lancia).
 
 ## Zaino di Diamante
 

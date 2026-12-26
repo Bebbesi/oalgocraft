@@ -6,7 +6,6 @@ navigation:
   icon: undergarden:forgotten_nugget
 item_ids:
   - oalgocraft:attunement_age09
-  - powah:crystal_niotic
   - undergarden:catalyst
   - undergarden:forgotten_nugget
   - undergarden:forgotten_ingot
@@ -14,15 +13,9 @@ item_ids:
 
 # 5. Voltaic Wastes & Boss
 
-## Optional Frontier — The Voltaic Wastes (`a09_frontier`)
+## Optional Frontier — Enter The Voltaic Wastes
 
-Craft the **<ItemLink id="oalgocraft:attunement_age09" />** sigil to link your portal to **The Voltaic Wastes** (`oalgocraft:age09`), a custom storm-swept mining realm (`Y -64..319`, beds work, dynamic day/night).
-
-```text
-[  Empty ] [Voltaic Alloy] [  Empty ]
-[Voltaic Alloy] [Redstone Dust] [Voltaic Alloy]
-[  Empty ] [Voltaic Alloy] [  Empty ]
-```
+Craft the **<ItemLink id="oalgocraft:attunement_age09" />** sigil (4 Voltaic Alloy ingots around 1 redstone dust) to link your portal to **The Voltaic Wastes**, a custom storm-swept mining realm (**Y -64 to 319**, beds work, dynamic day/night).
 
 <RecipeFor id="oalgocraft:attunement_age09" fallbackText="Craft Age 9 Attunement with 4 Voltaic Alloy ingots around 1 redstone dust." />
 
@@ -30,20 +23,20 @@ Craft the **<ItemLink id="oalgocraft:attunement_age09" />** sigil to link your p
 
 ### Biomes, Resources & Hazards
 
-- **Biomes:** `age09_copper_badlands` (coarse dirt, terracotta, exposed/oxidized copper veins) and `age09_fulgurite_crags` (tuff, basalt, blackstone ridges with raw copper blocks and lightning-rod spires).
+- **Biomes:** **Copper Badlands** (coarse dirt, terracotta, exposed/oxidized copper veins) and **Fulgurite Crags** (tuff, basalt, blackstone ridges with raw copper blocks and lightning-rod spires).
 - **Why visit:** Boosted surface and deep copper veins, rich redstone deposits, iron, coal, gold, and diamonds make this the premier Age 9 mining dimension.
 - **Dangers:** Heavy **creeper** spawns turn into **charged creepers** during constant thunderstorms! Bring a shield, ranged attacks, lightning protection, and watch for deep canyons and lava lakes.
 
-Reward for visiting (`a09_frontier`): **8x <ItemLink id="minecraft:ender_pearl" />** + 230 XP.
+Reward for visiting (**Enter The Voltaic Wastes**): **8x <ItemLink id="minecraft:ender_pearl" />** + **230 XP**.
 
-## Mandatory Boss — The Forgotten Guardian (`a09_age_boss`)
+## Mandatory Boss — Defeat the Forgotten Guardian
 
-To finish the Electrical Age combat trial, you need your <ItemLink id="oalgocraft:voltaic_sword" /> and full Voltaic Alloy armor (`a09_boots`), then **defeat the Forgotten Guardian** (`undergarden:forgotten_guardian`) inside the **Undergarden's Catacombs**.
+To finish the Electrical Age combat trial, you need your <ItemLink id="oalgocraft:voltaic_sword" /> and full Voltaic Alloy armor (including **Voltaic Alloy Boots**), then **defeat the Forgotten Guardian** inside the **Undergarden's Catacombs**.
 
 <Row gap="8" alignItems="center">
   <ItemImage id="undergarden:forgotten_nugget" scale="2.0" />
   <Column>
-    **Finding the Catacombs:** Re-enter the Undergarden (`undergarden:undergarden`, unlocked at Age 6 with <ItemLink id="undergarden:catalyst" /> on a stone brick portal frame) and use an Explorer's Compass or underground scouting to locate a **Catacombs** structure.
+    **Finding the Catacombs:** Re-enter the **Undergarden** (unlocked at Age 6 with <ItemLink id="undergarden:catalyst" /> on a stone brick portal frame) and use an Explorer's Compass or underground scouting to locate a **Catacombs** structure.
   </Column>
 </Row>
 

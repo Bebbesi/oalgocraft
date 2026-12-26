@@ -19,13 +19,13 @@ item_ids:
 
 Re-Avaritia introduces a progressive ladder of expanded crafting tables culminating in the legendary 9×9 grid.
 
-## Research: Double Compressed Crafting Table (`a16_research`)
+## Research: Double Compressed Crafting Table — **Compress crafting tables**
 
 Compress **9×** vanilla Crafting Tables into a <ItemLink id="avaritia:compressed_crafting_table" />, then compress **9×** of those (**81** tables total) into a <ItemLink id="avaritia:double_compressed_crafting_table" /> (rewards a <ItemLink id="minecraft:beacon" />!).
 
 - Keep it handy: it is the core ingredient for the Extreme Crafting Table recipe — crafted inside Re-Avaritia's Tier-3 **End Crafting Table**!
 
-## Step 1/5: Extreme Crafting Table (`a16_step_extreme_table`)
+## Step 1/5: Extreme Crafting Table — **Build an extreme crafting table**
 
 Climb the Re-Avaritia table tiers if you have not already:
 
@@ -42,7 +42,7 @@ Climb the Re-Avaritia table tiers if you have not already:
 
 <RecipeFor id="avaritia:extreme_crafting_table" fallbackText="Crafted on Avaritia's Tier-3 End Crafting Table — check JEI." />
 
-## Step 2/5: Crystal Matrix Ingots (`a16_step_crystal_matrix`)
+## Step 2/5: Crystal Matrix Ingots — **Forge crystal matrix ingots**
 
 Forge **4×** <ItemLink id="avaritia:crystal_matrix_ingot" /> (rewards **1×** Nether Star).
 
