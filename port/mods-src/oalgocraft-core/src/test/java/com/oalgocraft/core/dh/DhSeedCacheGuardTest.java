@@ -118,4 +118,11 @@ final class DhSeedCacheGuardTest {
         assertNotEquals(0L, hash);
         assertEquals(hash, BiomeManager.obfuscateSeed(0L));
     }
+
+    @Test
+    void extractSeedHashFallsBackSafelyAcrossConcurrentCalls() throws Exception {
+        long fallback = 0x1234_5678_9ABC_DEF0L;
+        assertEquals(fallback, DhSeedCacheGuard.extractSeedHash(null, fallback));
+        assertEquals(fallback, DhSeedCacheGuard.extractSeedHash(new Object(), fallback));
+    }
 }

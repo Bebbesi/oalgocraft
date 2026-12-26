@@ -157,6 +157,18 @@
       "apply": ["--apply", "{mods}"]
     },
     {
+      "script": "patch_w6_dh_shutdown_26_4.py",
+      "jars": ["DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_food_deco_26_4.py",
+      "jars": ["Quark-Suite-26.4.jar", "LetsDo-Suite-26.4.jar", "Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
       "script": "patch_swarm_w4_jer_entities_26_4.py",
       "jars": ["Abnormals-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar"],
       "check": ["--check", "{mods}"],
@@ -4429,6 +4441,12 @@
       "apply": ["--apply", "{mods}/Worldgen-Suite-26.4.jar"]
     },
     {
+      "script": "patch_w6_drake_net_wg_26_4.py",
+      "jars": ["Worldgen-Suite-26.4.jar", "Yungs-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/Yungs-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Worldgen-Suite-26.4.jar", "{mods}/Yungs-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_w4_slice27_26_4.py",
       "jars": ["iris-neoforge-1.12.5+mc26.4.1.jar"],
       "check": ["--check", "--target", "iris", "--jar", "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"],
@@ -4665,10 +4683,81 @@
       "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
     },
     {
-      "script": "patch_aether_titlescreen_modsbutton_26_4.py",
-      "jars": ["Aether-Suite-26.4.jar"],
-      "check": ["--check", "--jar", "{mods}/Aether-Suite-26.4.jar"],
-      "apply": ["--apply", "--jar", "{mods}/Aether-Suite-26.4.jar"]
+      "script": "patch_w6_ipn_qol_warns_26_4.py",
+      "jars": ["InventoryProfilesNext-neoforge-26.4-2.3.9.jar", "VisualsQoL-Shared-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_world_ecology_26_4.py",
+      "jars": ["Abnormals-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Abnormals-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Abnormals-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_vehicles_combat_26_4.py",
+      "jars": ["VS2-Suite-26.4.jar", "Immersive-Vehicles-26.4-24.0.0.jar", "Immersive-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_magic_26_4.py",
+      "jars": ["ArsNouveau-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar", "hexerei-26.4.jar", "eidolon_repraised-26.4.jar", "goety-3.2.3.jar"],
+      "check": ["--check", "{mods}/ArsNouveau-Suite-26.4.jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "{mods}/hexerei-26.4.jar", "{mods}/eidolon_repraised-26.4.jar", "{mods}/goety-3.2.3.jar"],
+      "apply": ["--apply", "{mods}/ArsNouveau-Suite-26.4.jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "{mods}/hexerei-26.4.jar", "{mods}/eidolon_repraised-26.4.jar", "{mods}/goety-3.2.3.jar"]
+    },
+    {
+      "script": "patch_w6_zerocore_er_26_4.py",
+      "jars": ["ExtremeReactors-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/ExtremeReactors-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/ExtremeReactors-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_tech_power_26_4.py",
+      "jars": [
+        "Powah-26.4.0-alpha.jar",
+        "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
+        "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "McJty-Suite-26.4.jar",
+        "Draconic-Suite-26.4.jar",
+        "compactmachines-neoforge-7.0.89.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Powah-26.4.0-alpha.jar",
+        "{mods}/FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
+        "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "{mods}/McJty-Suite-26.4.jar",
+        "{mods}/Draconic-Suite-26.4.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Powah-26.4.0-alpha.jar",
+        "{mods}/FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
+        "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "{mods}/McJty-Suite-26.4.jar",
+        "{mods}/Draconic-Suite-26.4.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar"
+      ]
+    },
+    {
+      "script": "patch_w6_tech_heavy_26_4.py",
+      "jars": ["EnderIO-Suite-26.4.jar", "oritech-2.0.0-exp18.jar", "FastWorkbench-NeoForge-26.4.jar", "ImmersiveEngineering-Suite-26.4.jar", "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_w6_ui_maps_social_26_4.py",
+      "jars": ["VoiceChat-Suite-26.4.jar", "journeymap-neoforge-26.4-6.0.12.jar"],
+      "check": ["--check", "{mods}/VoiceChat-Suite-26.4.jar", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"],
+      "apply": ["--apply", "{mods}/VoiceChat-Suite-26.4.jar", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"]
+    },
+    {
+      "script": "patch_w6_render_engine_26_4.py",
+      "jars": ["moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
+      "check": ["--check", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
+      "apply": ["--apply", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"]
     }
   ],
   "old": [

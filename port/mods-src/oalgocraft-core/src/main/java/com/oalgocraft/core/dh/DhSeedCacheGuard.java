@@ -27,6 +27,7 @@ public final class DhSeedCacheGuard {
     public static final String MARKER_FILE_NAME = ".oalgo-dh-seed";
     private static final String MARKER_PREFIX = "v1:";
 
+    private static final Object SEED_SHARING_LOCK = new Object();
     private static volatile boolean seedSharingChecked;
     private static volatile Method seedSharingSharedBasis;
     private static volatile Method worldBasisSeed;
@@ -67,16 +68,28 @@ public final class DhSeedCacheGuard {
         if (dimension == null) {
             return 0L;
         }
-        try {
-            if (!seedSharingChecked) {
-                seedSharingChecked = true;
-                Class<?> sharingCls = Class.forName("mobius.seedrenderer.net.SeedSharing");
-                Method sharedBasis = sharingCls.getMethod("sharedBasis", ResourceKey.class);
-                Class<?> basisCls = Class.forName("mobius.seedrenderer.dh.WorldBasis");
-                Method seedMethod = basisCls.getMethod("seed");
-                seedSharingSharedBasis = sharedBasis;
-                worldBasisSeed = seedMethod;
+        if (!seedSharingChecked) {
+            synchronized (SEED_SHARING_LOCK) {
+                if (!seedSharingChecked) {
+                    try {
+                        Class<?> sharingCls = Class.forName("mobius.seedrenderer.net.SeedSharing");
+                        Method sharedBasis = sharingCls.getMethod("sharedBasis", ResourceKey.class);
+                        Class<?> basisCls = Class.forName("mobius.seedrenderer.dh.WorldBasis");
+                        Method seedMethod = basisCls.getMethod("seed");
+                        // Publish method handles before setting the checked flag so concurrent
+                        // callers never observe seedSharingChecked == true with null handles.
+                        seedSharingSharedBasis = sharedBasis;
+                        worldBasisSeed = seedMethod;
+                        seedSharingChecked = true;
+                    } catch (ClassNotFoundException | NoSuchMethodException | LinkageError ignored) {
+                        seedSharingChecked = true;
+                    } catch (Throwable ignored) {
+                        return 0L;
+                    }
+                }
             }
+        }
+        try {
             Method sharedBasis = seedSharingSharedBasis;
             Method seedMethod = worldBasisSeed;
             if (sharedBasis != null && seedMethod != null) {
@@ -87,7 +100,7 @@ public final class DhSeedCacheGuard {
                 }
             }
         } catch (Throwable ignored) {
-            // SeedGen absent or not yet synced for this dimension; fall through cleanly.
+            // SeedGen not yet synced for this dimension; fall through cleanly.
         }
         return 0L;
     }

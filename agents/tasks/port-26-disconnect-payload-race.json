@@ -1,0 +1,11 @@
+{
+  "id": "port-26-disconnect-payload-race",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Drop stale queued play payloads on disconnect and fix DhSeedCacheGuard publication race",
+  "description": "Central oalgocraft-client fix for post-disconnect UnsupportedOperationException and NullPointerException bursts (neoforge:sync_attachments, eternal_starlight:sync_attachments, arphex:saved_data_sync, create:clientbound_chain_conveyor, create:server_speed, fzzy_config/subtle_effects, blueprint:update_entity_data, ars_nouveau:update_mana) caused by Minecraft.disconnect() calling dropAllTasks() before ClientPacketListener.close() and LevelEvent.Unload without clearing PacketProcessor.packetsToBeHandled, while NeoForge's ClientPayloadContext.enqueueWork() skips checking ClientPacketListener.isAcceptingMessages(). Adds DisconnectPayloadGuard, PacketProcessorAccessor, MinecraftDisconnectMixin, and ClientPayloadContextMixin (leaving configuration phase, login transition, and active play 100% untouched). Also fixes the volatile publication ordering race in DhSeedCacheGuard.extractFromSeedSharing() in oalgocraft-core.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Confirmed Plugin message executor rejected WARNs originate in DistantHorizons ClientApi.pluginMessageReceived (handled separately by DH shutdown patch). Verified zero disconnect-race changes needed in arphex, eternalstarlight, or fzzy_config; arphex stays completely intact. Audited legacy modsrc/ (1.21.1) vs port/mods-src/ (26.4) and techoptimizer (2/2 mixins match MC 26.4 descriptors)."
+}
