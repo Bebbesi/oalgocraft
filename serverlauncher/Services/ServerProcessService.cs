@@ -15,7 +15,7 @@ public sealed class ServerProcessService : IDisposable
     public bool IsRunning { get { lock (_gate) return _process is { HasExited: false }; } }
     public int? ProcessId { get { lock (_gate) return _process is { HasExited: false } p ? p.Id : null; } }
 
-    public void Start(string serverDirectory, string javaPath, string? additionalPath = null)
+    public void Start(string serverDirectory, string javaPath, string? additionalPath = null, int knownJavaMajor = 0)
     {
         if (!File.Exists(Path.Combine(serverDirectory, "run.bat")))
             throw new InvalidOperationException("This folder does not contain a NeoForge run.bat. Install the server first.");
@@ -34,8 +34,8 @@ public sealed class ServerProcessService : IDisposable
             var argsFile = OalgoPackService.FindArgsFile(serverDirectory)
                 ?? throw new InvalidOperationException("NeoForge's argument file was not found in libraries/. Install the server first.");
             var resolvedJava = JavaDiscovery.ResolveExecutable(javaPath);
-            var javaMajor = AotCacheService.ReadJavaMajorFromRelease(resolvedJava);
-            var aotPlan = AotCacheService.Prepare(serverDirectory, resolvedJava, argsFile);
+            var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : AotCacheService.ReadJavaMajorFromRelease(resolvedJava);
+            var aotPlan = AotCacheService.Prepare(serverDirectory, resolvedJava, argsFile, javaMajor);
             var start = new ProcessStartInfo
             {
                 FileName = resolvedJava,

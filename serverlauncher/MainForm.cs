@@ -410,7 +410,7 @@ public sealed class MainForm : Form
         controlsCard.AccentBarColor = Accent;
         _dashStartButton = MakeActionButton("▶  Start server", Good, () => StartServerAsync());
         _dashStopButton = MakeActionButton("■  Stop", SurfaceRaised, StopServer);
-        _toolTip.SetToolTip(_dashStopButton, "Stop (Graceful): sends /stop to save all chunks, players, and commit the Leyden AOT cache cleanly before exiting.");
+        _toolTip.SetToolTip(_dashStopButton, "Stop (Graceful): sends /stop to save all chunks, players, and (if enabled) commit the Leyden AOT cache cleanly before exiting.");
         _dashRestartButton = MakeActionButton("↻  Restart", SurfaceRaised, RestartServer);
         _dashKillButton = MakeActionButton("✕  Kill server", Danger, ForceStopServer);
         _toolTip.SetToolTip(_dashKillButton, "Kill server: immediately terminates the Java process without saving.");
@@ -418,7 +418,7 @@ public sealed class MainForm : Form
         var openPlayersBtn = MakeActionButton("Giocatori →", SurfaceRaised, () => SelectPage(2));
         AddActionButtons(controls, _dashStartButton, _dashStopButton, _dashRestartButton, _dashKillButton, openConsoleBtn, openPlayersBtn);
 
-        var (_, serverMetrics) = AddCard(stack, "Server metrics", "Live TPS, MSPT, and online players streamed from GPUCraft v2.0.4 (.oalgo-metrics.json) with automatic RCON fallback.", 162);
+        var (_, serverMetrics) = AddCard(stack, "Server metrics", "Live TPS, MSPT, and online players streamed from GPUCraft (.oalgo-metrics.json) with automatic RCON fallback.", 162);
         var metricRow = new TableLayoutPanel { Width = 930, Height = 76, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = Padding.Empty };
         for (var i = 0; i < 4; i++) metricRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
         metricRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -876,7 +876,7 @@ public sealed class MainForm : Form
             }
             else if (metrics.Available)
             {
-                var srcLabel = metrics.Source == "gpucraft-json" ? "GPUCraft v2.0.4 Live" : "RCON Fallback";
+                var srcLabel = metrics.Source == "gpucraft-json" ? "GPUCraft Live" : "RCON Fallback";
                 _playersSummaryLabel.Text = $"{metrics.OnlinePlayers} / {metrics.MaxPlayers} online  ·  Source: {srcLabel}";
                 _playersSummaryLabel.ForeColor = metrics.OnlinePlayers > 0 ? Good : OalgoTheme.Ink2;
             }
@@ -905,7 +905,7 @@ public sealed class MainForm : Form
         var dimShort = p.Dimension.Contains(':') ? p.Dimension[(p.Dimension.IndexOf(':') + 1)..] : p.Dimension;
         var subText = p.PingMs >= 0
             ? $"{dimShort}  ·  {p.Gamemode}  ·  HP {p.Health:0.#}/{p.MaxHealth:0.#}  ·  Food {p.Food}/20  ·  XP Lv {p.XpLevel}"
-            : "Connected (RCON basic mode — install GPUCraft v2.0.4 for exact ping & stats)";
+            : "Connected (RCON basic mode — install GPUCraft for exact ping & stats)";
 
         var rightReserve = 128;
         var nameRect = new Rectangle(e.Bounds.X + 14, e.Bounds.Y + 6, Math.Max(100, e.Bounds.Width - rightReserve - 20), 22);
@@ -1579,7 +1579,7 @@ public sealed class MainForm : Form
             if (!java.IsCompatible) throw new InvalidOperationException($"Java {PackPlatform.JavaMajor} or newer is required. Found {java.VersionText}.");
             var runtime = NvidiaToolkitDetector.Detect(refresh: true);
             string? cudaBin = runtime.SupportedForGpuCraft ? runtime.BinDirectory : null;
-            _heapGigabytes = _heapBox is not null ? (int)_heapBox.Value : _settings.HeapGigabytes;
+            _heapGigabytes = Math.Clamp(_heapBox is not null ? (int)_heapBox.Value : _settings.HeapGigabytes, 2, 128);
             ServerFilesService.SetHeap(directory, _heapGigabytes);
             SaveCurrentSettings();
             _serverStartedAt = DateTime.Now;
@@ -1591,7 +1591,7 @@ public sealed class MainForm : Form
             _hangForceKillTriggered = false;
             if (resetCrashLoop) _watchdog.ResetCrashLoop();
             _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
-            _server.Start(directory, _settings.JavaPath, cudaBin);
+            _server.Start(directory, _settings.JavaPath, cudaBin, java.MajorVersion);
             UpdateServerState();
         }
         catch (Exception ex) { ShowError(ex.Message); }
@@ -1607,7 +1607,7 @@ public sealed class MainForm : Form
             _userRequestedStop = true;
             _server.RequestStop();
             _stopRequestedAt = DateTime.UtcNow;
-            AppendLog("Graceful stop requested (/stop). Waiting for the server to save chunks and AOT cache cleanly…");
+            AppendLog("Graceful stop requested (/stop). Waiting for the server to save chunks and shut down cleanly…");
             return true;
         }
         catch (Exception ex) { ShowError(ex.Message); return false; }
@@ -1633,14 +1633,13 @@ public sealed class MainForm : Form
 
     private async Task<string> SendServerCommandWithReplyAsync(string command)
     {
-        var sanitized = (command ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
+        var sanitized = (command ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim().TrimStart('/').Trim();
         if (string.IsNullOrEmpty(sanitized))
             throw new InvalidOperationException("Command cannot be empty.");
 
         if (_server.IsRunning)
         {
-            if (sanitized.Equals("stop", StringComparison.OrdinalIgnoreCase) ||
-                sanitized.Equals("/stop", StringComparison.OrdinalIgnoreCase))
+            if (sanitized.Equals("stop", StringComparison.OrdinalIgnoreCase))
             {
                 _userRequestedStop = true;
                 _stopRequestedAt = DateTime.UtcNow;
@@ -2041,7 +2040,7 @@ public sealed class MainForm : Form
 
     private void SaveCurrentSettings()
     {
-        if (_serverPathBox is not null) _settings.ServerDirectory = _serverPathBox.Text.Trim();
+        if (_serverPathBox is not null && !string.IsNullOrWhiteSpace(_serverPathBox.Text)) _settings.ServerDirectory = _serverPathBox.Text.Trim();
         if (_versionBox is not null) _settings.NeoForgeVersion = _versionBox.Text.Trim();
         if (_javaPathBox is not null && !string.IsNullOrWhiteSpace(_javaPathBox.Text)) _settings.JavaPath = _javaPathBox.Text.Trim();
         if (_heapBox is not null) _settings.HeapGigabytes = (int)_heapBox.Value;
@@ -2065,7 +2064,8 @@ public sealed class MainForm : Form
             {
                 e.Cancel = true;
                 _closeAfterStop = true;
-                StopServer();
+                if (!TryStopServer())
+                    _closeAfterStop = false;
                 return;
             }
         }
