@@ -13,7 +13,7 @@ Learn to read the land, keep a fire, and shape flint with bone.
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `minecraft:ravager`
 - Dimensions unlocked: `minecraft:overworld`
-- Mods whose items unlock here: additionalstructures, adorabuild_structures, almanac, alternate_current, antiqueatlas, attributefix, autumnity, beachparty, bloomingnature, blueprint, bookshelf, buzzier_bees, catnip, cluttered, comforts, crazy_chambers, crittersandcompanions, ctov, ecologics, enchdesc, explorify, fastfurnace, fastsuite, flib, ftblibrary, ftbquests, ftbteams, ftbxmodcompat, glodium, gravestone, guideme, improved_village_placement, jade, jeed, jei, jeresources, justenoughbreeding, justenoughprofessions, leavesbegone, letmedespawn, lithostitched, lootjs, lootr, mansions, minecraft, mr_lukis_crazychambers, mr_lukis_grandcapitals, mr_lukis_strongholds, mr_lukis_woodlandmansions, mr_trek, naturalist, notreepunchingremastered, nourished, nyfsspiders, overflowingbars, particle_core, patchouli, philipsruins, pingwheel, placebo, polymorph, ponder, prickle, primity, puffish_attributes, puffish_skills, repurposed_structures, rottencreatures, shatterlib, simple_flint_tools, smart_bounds, smartbounds, sparsestructures, spearsmod, species, strongholds, structory, t_and_t, tectonic, terralith, tipsmod, toughasnails, travelerstitles, twigs, unionlib_potionfluid, wildernature
+- Mods whose items unlock here: additionalstructures, adorabuild_structures, almanac, alternate_current, antiqueatlas, aquaculturedelight, atmospheric, attributefix, autumnity, barbequesdelight, beachparty, biomesoplenty, bloomingnature, blueprint, bookshelf, buzzier_bees, catnip, cluttered, comforts, corn_delight, cratedelight, crazy_chambers, crittersandcompanions, ctov, cuisinedelight, culturaldelights, ecologics, enchdesc, environmental, expandeddelight, explorify, fastfurnace, fastsuite, flib, fruitsdelight, ftblibrary, ftbquests, ftbteams, ftbxmodcompat, glodium, gravestone, guideme, improved_village_placement, jade, jeed, jei, jeresources, justenoughbreeding, justenoughprofessions, leavesbegone, letmedespawn, lithostitched, lootjs, lootr, mansions, meadow, minecraft, minersdelight, moredelight, mr_lukis_crazychambers, mr_lukis_grandcapitals, mr_lukis_strongholds, mr_lukis_woodlandmansions, mr_trek, naturalist, neapolitan, notreepunchingremastered, nourished, nyfsspiders, oceansdelight, overflowingbars, particle_core, patchouli, philipsruins, pingwheel, placebo, polymorph, ponder, prickle, primity, puffish_attributes, puffish_skills, repurposed_structures, rottencreatures, rusticdelight, shatterlib, simple_flint_tools, smart_bounds, smartbounds, sparsestructures, spearsmod, species, strongholds, structory, t_and_t, tectonic, terralith, tipsmod, toughasnails, travelerstitles, twigs, ubesdelight, unionlib_potionfluid, upgrade_aquatic, veggiesdelight, vinery, wildernature
 - Structures that open here: 913 (additionalstructures 132, adorabuild_structures 68, atmospheric 1, autumnity 1, bettermineshafts 13, betterwitchhuts 2, bloomingnature 8, ctov 74, dungeons_arise 3, ecologics 1, environmental 1, explorify 21, formationsoverworld 30, hopo 7, ivp 5, libraryferret 1, meadow 5, minecraft 46, mvs 126, nova_structures 106, philipsruins 13, repurposed_structures 63, structory 15, supplementaries 1, terralith 14, towns_and_towers 57, trek 99)
 
 ## 2. Stone Age
@@ -23,7 +23,7 @@ Stone walls and dependable tools turn a camp into a settlement.
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `minecraft:evoker`
 - Dimensions unlocked: —
-- Mods whose items unlock here: alexsmobs, amendments, another_furniture, aquaculture, aquaculturedelight, barbequesdelight, brewinandchewin, ceramics, chipped, citadel, connectedglass, constructionstick, cookingforblockheads, corn_delight, cratedelight, creeperoverhaul, cuisinedelight, culturaldelights, delightful, dramaticdoors, dungeonsdelight, effortlessbuilding, environmental, expandeddelight, farm_and_charm, farmersdelight, farmingforblockheads, framedblocks, friendsandfoes, fruitsdelight, handcrafted, hapi, herbalbrews, interiors, justhammers, mcwbridges, mcwdoors, mcwfences, mcwfurnitures, mcwlights, mcwpaths, mcwroofs, mcwstairs, mcwtrpdoors, mcwwindows, meadow, minersdelight, moonlight, moredelight, neapolitan, oceansdelight, quark, rechiseled, rusticdelight, sereneseasons, storagedelight, supplementaries, suppsquared, ubesdelight, veggiesdelight, vinery
+- Mods whose items unlock here: alexsmobs, amendments, another_furniture, aquaculture, brewinandchewin, ceramics, chipped, citadel, connectedglass, constructionstick, cookingforblockheads, creeperoverhaul, delightful, dramaticdoors, dungeonsdelight, effortlessbuilding, farm_and_charm, farmersdelight, farmingforblockheads, framedblocks, friendsandfoes, handcrafted, hapi, herbalbrews, interiors, justhammers, mcwbridges, mcwdoors, mcwfences, mcwfurnitures, mcwlights, mcwpaths, mcwroofs, mcwstairs, mcwtrpdoors, mcwwindows, moonlight, naturescompass, quark, rechiseled, sereneseasons, storagedelight, supplementaries, suppsquared
 - Structures that open here: 39 (adorabuild_structures 1, betterdeserttemples 1, betterdungeons 4, betterjungletemples 1, dungeons_arise 3, friendsandfoes 3, minecraft 1, nova_structures 7, repurposed_structures 10, trek 8); boss structures: `minecraft:mansion`
 
 ## 3. Copper Age
@@ -33,7 +33,7 @@ Copper unlocks sturdy fittings, prospecting, and early upgrades.
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `minecraft:elder_guardian`
 - Dimensions unlocked: —
-- Mods whose items unlock here: awesomedungeonocean, botanypots, botanypotstiers, botanytrees, galosphere, hybrid_aquatic, ironfurnaces, itemcollectors, lios_seafaring_dungeons, spelunkery, torchmaster, trashcans, upgrade_aquatic, xpbook
+- Mods whose items unlock here: awesomedungeonocean, botanypots, botanypotstiers, botanytrees, explorerscompass, galosphere, hybrid_aquatic, ironfurnaces, itemcollectors, lios_seafaring_dungeons, spelunkery, torchmaster, trashcans, xpbook
 - Structures that open here: 84 (additionalstructures 17, adorabuild_structures 9, awesomedungeonocean 7, betteroceanmonuments 1, hopo 1, minecraft 2, nova_structures 14, philipsruins 4, repurposed_structures 4, seafaring 5, spelunkery 1, trek 19); boss structures: `minecraft:monument`
 
 ## 4. Bronze Age
@@ -43,7 +43,7 @@ Bronze joins the first guilds and opens the road to the Bumblezone.
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `mowziesmobs:umvuthi`
 - Dimensions unlocked: `the_bumblezone:the_bumblezone`
-- Mods whose items unlock here: atmospheric, biomesoplenty, block_factorys_bosses, bronze, dragonlib, dungeons_arise, integrated_dungeons_arise, productivebees, productivelib, the_bumblezone
+- Mods whose items unlock here: block_factorys_bosses, bronze, dragonlib, dungeons_arise, integrated_dungeons_arise, productivebees, productivelib, the_bumblezone
 - Structures that open here: 51 (adorabuild_structures 2, atmospheric 2, dungeons_arise 9, mowziesmobs 1, nova_structures 3, philipsruins 1, repurposed_structures 1, the_bumblezone 32); boss structures: `mowziesmobs:umvuthana_grove`
 
 ## 5. Iron Age
@@ -53,7 +53,7 @@ Wrought iron supports deep mines, anvils, and the floating Aether.
 - Quests: 28 (20 mandatory, 8 optional)
 - Boss: `aether:slider`, `mowziesmobs:frostmaw`
 - Dimensions unlocked: `aether:the_aether`, `bloxysstructures:adventure_realm`, `twilightforest:twilight_forest`
-- Mods whose items unlock here: aether, alexscaves, artifacts, battletowers, bloxysstructures, deep_aether, easy_villagers, explorerscompass, garnished, mantle, mowziesmobs, naturescompass, tconstruct, tlc, twilightforest, unionlib
+- Mods whose items unlock here: aether, alexscaves, artifacts, battletowers, bloxysstructures, deep_aether, easy_villagers, garnished, mantle, mowziesmobs, tconstruct, tlc, twilightforest, unionlib
 - Structures that open here: 73 (aether 4, aether_villages 1, alexscaves 14, bloxysstructures 9, deep_aether 1, dungeons_arise 5, explore_ruins_aether 7, mowziesmobs 2, nova_structures 1, tconstruct 4, tlc 1, twilight_treehouses 4, twilightforest 20); boss structures: `aether:bronze_dungeon`, `mowziesmobs:frostmaw_spawn`
 
 ## 6. Medieval Age

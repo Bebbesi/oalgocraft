@@ -38,21 +38,29 @@ def from_jar(path, code):
     return out
 
 
+def minecraft_version():
+    with open(os.path.join(ROOT, "scripts", "platform.json"), encoding="utf-8") as fh:
+        return json.load(fh)["minecraft"]
+
+
 def vanilla_it():
     idx = sorted(glob.glob(os.path.join(ROOT, "_client", "assets", "indexes", "*.json")))
     for p in reversed(idx):
-        objs = json.load(open(p, encoding="utf-8")).get("objects", {})
+        with open(p, encoding="utf-8") as fh:
+            objs = json.load(fh).get("objects", {})
         h = (objs.get("minecraft/lang/it_it.json") or {}).get("hash")
         if h:
             f = os.path.join(ROOT, "_client", "assets", "objects", h[:2], h)
             if os.path.exists(f):
-                return read_json(open(f, "rb").read())
+                with open(f, "rb") as fh:
+                    return read_json(fh.read())
     return {}
 
 
 def build(code):
     names = {}
-    vjar = os.path.join(ROOT, "_client", "versions", "1.21.1", "1.21.1.jar")
+    mc = minecraft_version()
+    vjar = os.path.join(ROOT, "_client", "versions", mc, f"{mc}.jar")
     names.update(from_jar(vjar, "en_us"))      # English base, so untranslated keys still get a readable name
     if code == "it_it":
         names.update(vanilla_it())
@@ -61,7 +69,8 @@ def build(code):
             names.update({k: v for k, v in from_jar(jar, "en_us").items() if k not in names})
         names.update(from_jar(jar, code))
     for p in glob.glob(os.path.join(ROOT, "kubejs", "assets", "*", "lang", code + ".json")):
-        names.update(read_json(open(p, "rb").read()))
+        with open(p, "rb") as fh:
+            names.update(read_json(fh.read()))
     return names
 
 
@@ -69,7 +78,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for code in ("en_us", "it_it"):
         names = build(code)
-        json.dump(names, open(os.path.join(OUT, f"names_{code}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        with open(os.path.join(OUT, f"names_{code}.json"), "w", encoding="utf-8") as fh:
+            json.dump(names, fh, ensure_ascii=False)
         print(code, len(names), "keys")
 
 
