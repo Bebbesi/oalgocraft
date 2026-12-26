@@ -40,13 +40,13 @@
      "ns": "garnished",
      "item": "garnished:abyssal_stone",
      "title": "Craft: Abyssal Stone",
-     "title_it": "Crea: Abissale Pietra",
+     "title_it": "Crea: Pietra Abissale",
      "description": [
       "Obtain Abyssal Stone for your Age 5 workshop.",
       "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Ottieni Abissale Pietra per la tua officina dell'Età del Ferro.",
+      "Ottieni Pietra Abissale per la tua officina dell'Età del Ferro.",
       "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 1,
@@ -78,7 +78,7 @@
      "ns": "garnished",
      "item": "garnished:amber_remnant_block",
      "title": "Craft: Block of Amber Remnant",
-     "title_it": "Crea: Blocco of Amber Remnant",
+     "title_it": "Crea: Blocco di residuo d'ambra",
      "description": [
       "Make Block of Amber Remnant (crafting).",
       "From: Amber Remnant"
@@ -116,7 +116,7 @@
      "ns": "garnished",
      "item": "garnished:brown_zultanite_bricks",
      "title": "Craft: Cut Brown Zultanite Bricks",
-     "title_it": "Crea: Cut Brown Zultanite Mattoni",
+     "title_it": "Crea: Mattoni di zultanite marrone intagliata",
      "description": [
       "Make Cut Brown Zultanite Bricks (stonecutting).",
       "From: Brown Zultanite"
@@ -192,7 +192,7 @@
      "ns": "garnished",
      "item": "garnished:cooked_tenebrous_meat",
      "title": "Craft: Cooked Tenebrous Meat",
-     "title_it": "Crea: Cotto Tenebrous Carne",
+     "title_it": "Crea: Carne tenebrosa cotta",
      "description": [
       "Make Cooked Tenebrous Meat (campfire cooking).",
       "From: Raw Tenebrous Meat"
@@ -230,7 +230,7 @@
      "ns": "garnished",
      "item": "garnished:cut_brown_zultanite",
      "title": "Craft: Cut Brown Zultanite",
-     "title_it": "Crea: Cut Brown Zultanite",
+     "title_it": "Crea: Zultanite marrone intagliata",
      "description": [
       "Make Cut Brown Zultanite (stonecutting).",
       "From: Brown Zultanite"
@@ -344,7 +344,7 @@
      "ns": "garnished",
      "item": "garnished:polished_brown_zultanite",
      "title": "Craft: Polished Brown Zultanite",
-     "title_it": "Crea: Polished Brown Zultanite",
+     "title_it": "Crea: Zultanite marrone levigata",
      "description": [
       "Make Polished Brown Zultanite (stonecutting).",
       "From: Brown Zultanite"
@@ -458,7 +458,7 @@
      "ns": "garnished",
      "item": "garnished:sepia_planks",
      "title": "Craft: Sepia Planks",
-     "title_it": "Crea: Sepia Assi",
+     "title_it": "Crea: Assi di seppia",
      "description": [
       "Make Sepia Planks (crafting).",
       "From: Sepia Stem"
@@ -496,7 +496,7 @@
      "ns": "garnished",
      "item": "garnished:small_brown_zultanite_bricks",
      "title": "Craft: Small Brown Zultanite Bricks",
-     "title_it": "Crea: Small Brown Zultanite Mattoni",
+     "title_it": "Crea: Mattoncini di zultanite marrone",
      "description": [
       "Make Small Brown Zultanite Bricks (stonecutting).",
       "From: Brown Zultanite"
@@ -572,13 +572,13 @@
      "ns": "garnished",
      "item": "garnished:abyssal_stone_bricks",
      "title": "Craft: Cut Abyssal Stone Bricks",
-     "title_it": "Crea: Cut Abissale Pietra Mattoni",
+     "title_it": "Crea: Mattoni di pietra abissale intagliata",
      "description": [
       "Make Cut Abyssal Stone Bricks (stonecutting).",
       "From: Cut Magenta Zultanite Bricks"
      ],
      "description_it": [
-      "Crea Cut Abissale Pietra Mattoni (tagliapietre).",
+      "Crea Cut Pietra Abissale Mattoni (tagliapietre).",
       "Ingredienti: Cut Magenta Zultanite Bricks"
      ],
      "depth": 2,
@@ -648,7 +648,7 @@
      "ns": "garnished",
      "item": "garnished:carnotite_bricks",
      "title": "Craft: Cut Carnotite Bricks",
-     "title_it": "Crea: Cut Carnotite Mattoni",
+     "title_it": "Crea: Mattoni di carnotite intagliata",
      "description": [
       "Make Cut Carnotite Bricks (stonecutting).",
       "From: Carnotite"
@@ -763,13 +763,13 @@
      "ns": "garnished",
      "item": "garnished:cut_abyssal_stone",
      "title": "Craft: Cut Abyssal Stone",
-     "title_it": "Crea: Cut Abissale Pietra",
+     "title_it": "Crea: Pietra abissale intagliata",
      "description": [
       "Make Cut Abyssal Stone (stonecutting).",
       "From: Cut Purple Zultanite"
      ],
      "description_it": [
-      "Crea Cut Abissale Pietra (tagliapietre).",
+      "Crea Cut Pietra Abissale (tagliapietre).",
       "Ingredienti: Cut Purple Zultanite"
      ],
      "depth": 2,
@@ -801,7 +801,7 @@
      "ns": "garnished",
      "item": "garnished:cut_carnotite",
      "title": "Craft: Cut Carnotite",
-     "title_it": "Crea: Cut Carnotite",
+     "title_it": "Crea: Carnotite intagliata",
      "description": [
       "Make Cut Carnotite (stonecutting).",
       "From: Carnotite"
@@ -1219,7 +1219,7 @@
      "ns": "garnished",
      "item": "garnished:polished_carnotite",
      "title": "Craft: Polished Cut Carnotite",
-     "title_it": "Crea: Polished Cut Carnotite",
+     "title_it": "Crea: Carnotite intagliata levigata",
      "description": [
       "Make Polished Cut Carnotite (stonecutting).",
       "From: Carnotite"
@@ -1868,7 +1868,7 @@
      "ns": "garnished",
      "item": "garnished:chiseled_unstable_stone_bricks",
      "title": "Craft: Chiseled Unstable Stone Bricks",
-     "title_it": "Crea: Chiseled Unstable Pietra Mattoni",
+     "title_it": "Crea: Mattoni di pietra instabile cesellati",
      "description": [
       "Make Chiseled Unstable Stone Bricks (stonecutting).",
       "From: Unstable Stone"
@@ -1906,7 +1906,7 @@
      "ns": "garnished",
      "item": "garnished:cut_unstable_stone",
      "title": "Craft: Cut Unstable Stone",
-     "title_it": "Crea: Cut Unstable Pietra",
+     "title_it": "Crea: Pietra instabile intagliata",
      "description": [
       "Make Cut Unstable Stone (stonecutting).",
       "From: Unstable Stone"
@@ -2101,7 +2101,7 @@
      "ns": "garnished",
      "item": "garnished:polished_unstable_stone",
      "title": "Craft: Polished Cut Unstable Stone",
-     "title_it": "Crea: Polished Cut Unstable Pietra",
+     "title_it": "Crea: Pietra instabile intagliata levigata",
      "description": [
       "Make Polished Cut Unstable Stone (stonecutting).",
       "From: Unstable Stone"
@@ -2177,7 +2177,7 @@
      "ns": "garnished",
      "item": "garnished:small_unstable_stone_bricks",
      "title": "Craft: Small Unstable Stone Bricks",
-     "title_it": "Crea: Small Unstable Pietra Mattoni",
+     "title_it": "Crea: Mattoncini di pietra instabile",
      "description": [
       "Make Small Unstable Stone Bricks (stonecutting).",
       "From: Unstable Stone"
@@ -2215,7 +2215,7 @@
      "ns": "garnished",
      "item": "garnished:smooth_unstable_stone",
      "title": "Craft: Smooth Unstable Stone",
-     "title_it": "Crea: Smooth Unstable Pietra",
+     "title_it": "Crea: Pietra instabile liscia",
      "description": [
       "Make Smooth Unstable Stone (smelting).",
       "From: Unstable Stone"
@@ -2294,7 +2294,7 @@
      "ns": "garnished",
      "item": "garnished:unstable_stone_bricks",
      "title": "Craft: Cut Unstable Stone Bricks",
-     "title_it": "Crea: Cut Unstable Pietra Mattoni",
+     "title_it": "Crea: Mattoni di pietra instabile intagliata",
      "description": [
       "Make Cut Unstable Stone Bricks (stonecutting).",
       "From: Unstable Stone"
@@ -2332,7 +2332,7 @@
      "ns": "garnished",
      "item": "garnished:wooden_hatchet",
      "title": "Craft: Wooden Hatchet",
-     "title_it": "Crea: Wooden Hatchet",
+     "title_it": "Crea: Accetta di legno",
      "description": [
       "Make Wooden Hatchet (crafting).",
       "From: String, Oak Planks, Stick"
@@ -2373,7 +2373,7 @@
      "ns": "garnished",
      "item": "garnished:cut_dragon_stone",
      "title": "Craft: Cut Wyvern Stone",
-     "title_it": "Crea: Cut Viverna Pietra",
+     "title_it": "Crea: Pietra di viverna intagliata",
      "description": [
       "Make Cut Wyvern Stone (stonecutting).",
       "From: Wyvern Stone"
@@ -2411,7 +2411,7 @@
      "ns": "garnished",
      "item": "garnished:dragon_stone_bricks",
      "title": "Craft: Cut Wyvern Stone Bricks",
-     "title_it": "Crea: Cut Viverna Pietra Mattoni",
+     "title_it": "Crea: Mattoni di pietra di viverna intagliata",
      "description": [
       "Make Cut Wyvern Stone Bricks (stonecutting).",
       "From: Cut Unstable Stone Bricks"
@@ -2527,13 +2527,13 @@
      "ns": "garnished",
      "item": "garnished:mastic_block",
      "title": "Craft: Block of Mastic Resin",
-     "title_it": "Crea: Blocco of Mastic Resin",
+     "title_it": "Crea: Blocco di resina di mastice",
      "description": [
       "Obtain Block of Mastic Resin for your Age 5 workshop.",
       "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Ottieni Blocco of Mastic Resin per la tua officina dell'Età del Ferro.",
+      "Ottieni Blocco di Mastic Resin per la tua officina dell'Età del Ferro.",
       "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 6,
@@ -4845,7 +4845,7 @@
      "ns": "deep_aether",
      "item": "deep_aether:polished_clorite",
      "title": "Craft: Polished Clorite",
-     "title_it": "Crea: Polished Clorite",
+     "title_it": "Crea: Clorite levigata",
      "description": [
       "Make Polished Clorite (stonecutting).",
       "From: Clorite"
@@ -6884,250 +6884,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_block_factorys_bosses_big_chain",
-     "age": 5,
-     "ns": "block_factorys_bosses",
-     "item": "block_factorys_bosses:big_chain",
-     "title": "Craft: Big Chain",
-     "title_it": "Crea: Big Chain",
-     "description": [
-      "Make Big Chain (crafting).",
-      "From: Iron Ingot, Iron Nugget"
-     ],
-     "description_it": [
-      "Crea Big Chain (fabbricazione).",
-      "Ingredienti: Lingotto di ferro, Pepita di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:iron_ingot",
-      "minecraft:iron_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "block_factorys_bosses:big_chain",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_iron_nugget"
-     ],
-     "icon": "block_factorys_bosses:big_chain"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_block_factorys_bosses_cannonball",
-     "age": 5,
-     "ns": "block_factorys_bosses",
-     "item": "block_factorys_bosses:cannonball",
-     "title": "Craft: Cannonball",
-     "title_it": "Crea: Cannonball",
-     "description": [
-      "Make Cannonball (crafting).",
-      "From: Iron Ingot"
-     ],
-     "description_it": [
-      "Crea Cannonball (fabbricazione).",
-      "Ingredienti: Lingotto di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:iron_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "block_factorys_bosses:cannonball",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot"
-     ],
-     "icon": "block_factorys_bosses:cannonball"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_block_factorys_bosses_underwold_wall_torch",
-     "age": 5,
-     "ns": "block_factorys_bosses",
-     "item": "block_factorys_bosses:underwold_wall_torch",
-     "title": "Craft: Soul Wall Torch",
-     "title_it": "Crea: Soul Wall Torch",
-     "description": [
-      "Make Soul Wall Torch (crafting).",
-      "From: Coal, Soul Sand, Iron Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Soul Wall Torch (fabbricazione).",
-      "Ingredienti: Carbone, Sabbia delle anime, Lingotto di ferro, Bastone"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:coal",
-      "minecraft:soul_sand",
-      "minecraft:iron_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "block_factorys_bosses:underwold_wall_torch",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_coal",
-      "cx_w_minecraft_soul_sand"
-     ],
-     "icon": "block_factorys_bosses:underwold_wall_torch"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_block_factorys_bosses_wall_torch",
-     "age": 5,
-     "ns": "block_factorys_bosses",
-     "item": "block_factorys_bosses:wall_torch",
-     "title": "Craft: Wall Torch",
-     "title_it": "Crea: Wall Torch",
-     "description": [
-      "Make Wall Torch (crafting).",
-      "From: Coal, Iron Nugget, Iron Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Wall Torch (fabbricazione).",
-      "Ingredienti: Carbone, Pepita di ferro, Lingotto di ferro, Bastone"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:coal",
-      "minecraft:iron_nugget",
-      "minecraft:iron_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "block_factorys_bosses:wall_torch",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_coal",
-      "cx_w_minecraft_iron_nugget"
-     ],
-     "icon": "block_factorys_bosses:wall_torch"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_block_factorys_bosses_prison_door",
-     "age": 5,
-     "ns": "block_factorys_bosses",
-     "item": "block_factorys_bosses:prison_door",
-     "title": "Craft: Prison Door",
-     "title_it": "Crea: Prigione Door",
-     "description": [
-      "Make Prison Door (crafting).",
-      "From: Iron Bars, Iron Nugget"
-     ],
-     "description_it": [
-      "Crea Prison Door (fabbricazione).",
-      "Ingredienti: Sbarre di ferro, Pepita di ferro"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:iron_bars",
-      "minecraft:iron_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "block_factorys_bosses:prison_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_iron_bars",
-      "cx_w_minecraft_iron_nugget"
-     ],
-     "icon": "block_factorys_bosses:prison_door"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_block_factorys_bosses_rusty_prison_door",
-     "age": 5,
-     "ns": "block_factorys_bosses",
-     "item": "block_factorys_bosses:rusty_prison_door",
-     "title": "Craft: Rusty Prison Door",
-     "title_it": "Crea: Rusty Prigione Door",
-     "description": [
-      "Make Rusty Prison Door (crafting).",
-      "From: Iron Bars, Gold Nugget"
-     ],
-     "description_it": [
-      "Crea Rusty Prison Door (fabbricazione).",
-      "Ingredienti: Sbarre di ferro, Pepita d'oro"
-     ],
-     "depth": 18,
-     "ingredients": [
-      "minecraft:iron_bars",
-      "minecraft:gold_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "block_factorys_bosses:rusty_prison_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_gold_nugget",
-      "cx_w_minecraft_iron_bars"
-     ],
-     "icon": "block_factorys_bosses:rusty_prison_door"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_bloxysstructures_loreo_planks",
      "age": 5,
      "ns": "bloxysstructures",
@@ -7600,7 +7356,7 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_polished_blackstone_bricks_botany_pot",
      "title": "Craft: Elite Polished Blackstone Brick Botany Pot",
-     "title_it": "Crea: Elite Polished Blackstone Mattone Botany Pot",
+     "title_it": "Crea: Vaso botanico élite in mattoni di pietranera levigata",
      "description": [
       "Make Elite Polished Blackstone Brick Botany Pot (crafting).",
       "From: Ender Pearl, Polished Blackstone Brick Botany Pot, Block of Iron"
@@ -8090,7 +7846,7 @@
      "ns": "dramaticdoors",
      "item": "dramaticdoors:short_aether_skyroot_door",
      "title": "Craft: Short Skyroot Door",
-     "title_it": "Crea: Short Skyroot Door",
+     "title_it": "Crea: Porta bassa di skyroot",
      "description": [
       "Make Short Skyroot Door (stonecutting).",
       "From: Skyroot Door"
@@ -8198,210 +7954,6 @@
       "cx_w_minecraft_cobweb"
      ],
      "icon": "explorerscompass:explorerscompass"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_hybrid_aquatic_barbed_hook",
-     "age": 5,
-     "ns": "hybrid_aquatic",
-     "item": "hybrid_aquatic:barbed_hook",
-     "title": "Craft: Barbed Hook",
-     "title_it": "Crea: Barbed Hook",
-     "description": [
-      "Make Barbed Hook (crafting).",
-      "From: Iron Nugget"
-     ],
-     "description_it": [
-      "Crea Barbed Hook (fabbricazione).",
-      "Ingredienti: Pepita di ferro"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:iron_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "hybrid_aquatic:barbed_hook",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_iron_nugget"
-     ],
-     "icon": "hybrid_aquatic:barbed_hook"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_hybrid_aquatic_depth_charge",
-     "age": 5,
-     "ns": "hybrid_aquatic",
-     "item": "hybrid_aquatic:depth_charge",
-     "title": "Craft: Depth Charge",
-     "title_it": "Crea: Depth Charge",
-     "description": [
-      "Make Depth Charge (crafting).",
-      "From: Sulfur, Iron Nugget"
-     ],
-     "description_it": [
-      "Crea Depth Charge (fabbricazione).",
-      "Ingredienti: Sulfur, Pepita di ferro"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "hybrid_aquatic:sulfur",
-      "minecraft:iron_nugget"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "hybrid_aquatic:depth_charge",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_w_hybrid_aquatic_sulfur",
-      "cx_w_minecraft_iron_nugget"
-     ],
-     "icon": "hybrid_aquatic:depth_charge"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_hybrid_aquatic_argonaut",
-     "age": 5,
-     "ns": "hybrid_aquatic",
-     "item": "hybrid_aquatic:argonaut",
-     "title": "Craft: Argonaut",
-     "title_it": "Crea: Argonaut",
-     "description": [
-      "Make Argonaut (crafting).",
-      "From: Iron Ingot, Barrel, Furnace, Glowslime, Comically Large Nautilus Shell, Chest"
-     ],
-     "description_it": [
-      "Crea Argonaut (fabbricazione).",
-      "Ingredienti: Lingotto di ferro, Barile, Fornace, Glowslime, Comically Large Nautilus Shell, Baule"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:iron_ingot",
-      "minecraft:barrel",
-      "minecraft:furnace",
-      "hybrid_aquatic:glowslime",
-      "hybrid_aquatic:comically_large_nautilus_shell",
-      "minecraft:chest",
-      "minecraft:white_wool"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "hybrid_aquatic:argonaut",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_hybrid_aquatic_glowslime",
-      "cx_w_minecraft_barrel"
-     ],
-     "icon": "hybrid_aquatic:argonaut"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_hybrid_aquatic_diving_weight",
-     "age": 5,
-     "ns": "hybrid_aquatic",
-     "item": "hybrid_aquatic:diving_weight",
-     "title": "Craft: Diving Weight",
-     "title_it": "Crea: Diving Weight",
-     "description": [
-      "Make Diving Weight (crafting).",
-      "From: Iron Ingot, Block of Iron"
-     ],
-     "description_it": [
-      "Crea Diving Weight (fabbricazione).",
-      "Ingredienti: Lingotto di ferro, Blocco di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:iron_ingot",
-      "minecraft:iron_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "hybrid_aquatic:diving_weight",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_iron_block"
-     ],
-     "icon": "hybrid_aquatic:diving_weight"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_hybrid_aquatic_magnetic_hook",
-     "age": 5,
-     "ns": "hybrid_aquatic",
-     "item": "hybrid_aquatic:magnetic_hook",
-     "title": "Craft: Magnetic Hook",
-     "title_it": "Crea: Magnetic Hook",
-     "description": [
-      "Make Magnetic Hook (crafting).",
-      "From: Iron Nugget, Iron Ingot"
-     ],
-     "description_it": [
-      "Crea Magnetic Hook (fabbricazione).",
-      "Ingredienti: Pepita di ferro, Lingotto di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:iron_nugget",
-      "minecraft:iron_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "hybrid_aquatic:magnetic_hook",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_iron_nugget"
-     ],
-     "icon": "hybrid_aquatic:magnetic_hook"
     },
     {
      "kind": "workshop",
