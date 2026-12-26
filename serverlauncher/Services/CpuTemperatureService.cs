@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.MemoryMappedFiles;
 using System.Management;
 using System.Runtime.InteropServices;
@@ -218,7 +219,7 @@ public sealed class CpuTemperatureService : IDisposable
                         !name.Contains("Tctl", StringComparison.OrdinalIgnoreCase) &&
                         !name.Contains("Tdie", StringComparison.OrdinalIgnoreCase))
                         continue;
-                    if (obj["Value"] is not null && double.TryParse(obj["Value"].ToString(), out var val) && val is >= 5.0 and <= 130.0)
+                    if (TryConvertDouble(obj["Value"], out var val) && val is >= 5.0 and <= 130.0)
                     {
                         var rank = GetSensorRank(name);
                         if (rank < bestRank)
@@ -340,7 +341,7 @@ public sealed class CpuTemperatureService : IDisposable
             foreach (ManagementObject obj in results)
             using (obj)
             {
-                if (obj["CurrentTemperature"] is not null && double.TryParse(obj["CurrentTemperature"].ToString(), out var raw))
+                if (TryConvertDouble(obj["CurrentTemperature"], out var raw))
                 {
                     var celsius = (raw / 10.0) - 273.15;
                     if (celsius is >= 5.0 and <= 130.0)
@@ -357,13 +358,13 @@ public sealed class CpuTemperatureService : IDisposable
             foreach (ManagementObject obj in results)
             using (obj)
             {
-                if (obj["HighPrecisionTemperature"] is not null && double.TryParse(obj["HighPrecisionTemperature"].ToString(), out var hp) && hp > 0)
+                if (TryConvertDouble(obj["HighPrecisionTemperature"], out var hp) && hp > 0)
                 {
                     var celsius = (hp / 10.0) - 273.15;
                     if (celsius is >= 5.0 and <= 130.0)
                         return new CpuTemperatureReading(celsius, $"{celsius:F0}°C", "ThermalZone", $"Windows ThermalZoneInformation: {celsius:F1}°C");
                 }
-                if (obj["Temperature"] is not null && double.TryParse(obj["Temperature"].ToString(), out var t) && t > 273)
+                if (TryConvertDouble(obj["Temperature"], out var t) && t > 273)
                 {
                     var celsius = t - 273.15;
                     if (celsius is >= 5.0 and <= 130.0)
@@ -374,6 +375,23 @@ public sealed class CpuTemperatureService : IDisposable
         catch { }
 
         return null;
+    }
+
+    private static bool TryConvertDouble(object? raw, out double value)
+    {
+        if (raw is null) { value = 0; return false; }
+        if (raw is string text)
+            return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        try
+        {
+            value = Convert.ToDouble(raw, CultureInfo.InvariantCulture);
+            return true;
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+        {
+            value = 0;
+            return false;
+        }
     }
 
     private static string ReadNullTerminatedAscii(byte[] bytes)

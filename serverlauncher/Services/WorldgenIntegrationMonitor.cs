@@ -182,6 +182,8 @@ public static class WorldgenIntegrationMonitor
     {
         if (!Directory.Exists(modsDirectory)) return null;
         return Directory.GetFiles(modsDirectory, "gpucraft-*.jar", SearchOption.TopDirectoryOnly)
+            .Where(p => !p.EndsWith("-sources.jar", StringComparison.OrdinalIgnoreCase) &&
+                        !p.EndsWith("-javadoc.jar", StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(File.GetLastWriteTimeUtc)
             .FirstOrDefault();
     }
