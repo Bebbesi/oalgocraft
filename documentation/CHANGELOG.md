@@ -481,6 +481,30 @@ RAM (plan from a 6-analyst team; measured on the test server at the shipped 8 GB
   - Resolved Track 3 (`pack.mcmeta` `PackFormat`, Easy Mob Farm debug warn, dead mixin refmaps `#385`), Track 5 (Create, Quark, Draconic, GlitchCore suites `#386`), Track 8 (Macabre renderer, AE2 `ScreenStyle`, `builtin/entity`, Sophisticated fallback `#387`), and Track 2 (Blueprint & legacy structure `.nbt` schema patcher `#388`).
 - **NVIDIA NOCA 4-Rig QA & Live Server Verification:** Verified across `kay` (RTX 5090), `asus-rog`, `flyinguwu` (GTX 1060 6 GB), `nerv` (RTX 3070), and `drake` dedicated server (**20.000 TPS**, **1.886 ms/t** Overworld, `Done 9.876s`, **36** loaded dimensions).
 
+## v1.0.23 — Distant Horizons 3.4.1 / SeedGen Fixes, G1GC #674 & Launcher Hardening — 2026-12-26
+
+- **Distant Horizons `3.4.1` + SeedGen `0.9.1` + Bliss-Vulkan DH fixes (`#955`, `#959`–`#963`):** Eliminated coarse LOD cubes and sped up multiplayer LOD downloads, tuned DH defaults with disabled-by-default `config/seedgen.json` and idempotent launcher migration (`DistantHorizonsConfigMigration`), gated remaining unconditional SeedGen mixins, guarded DH zoom priority/season tint/Vulkan fallback, and fixed 4 P0 + 2 P1 DH shader defects in `OalgoCraft-Bliss-Vulkan`.
+- **Worldgen difficulty deadlock & Wave 3–4 suite fixes (`#745`, `#918`–`#952`, `#1008`):** Prevented off-thread `ServerLevel.getCurrentDifficultyAt()` deadlocks during worldgen alongside Quark/ZeroCore/Spelunkery fixes, guarded orphan pending BlockEntities, repaired 299 structure NBTs, and guarded SophisticatedCore shutdown NPEs.
+- **JVM & launchers (`#674`, `#753`, `#755`, `#984`):** Raised G1GC `InitiatingHeapOccupancyPercent` `50 -> 65` and `MaxHeapFreeRatio` `55 -> 60`, unclamped `ParallelGCThreads` on `<=8` logical CPUs, added `-Dmax.bg.threads=2`/`1`, built/tested the installer in CI, and hardened launcher/server-manager file-lock cleanup, SHA-256 verification, Watchdog, RCON, and stop handling.
+
+## v1.0.24 — Wave-6 JEI/Suite Fixes, 16-Age Quest Audit & 16 GuideME Books — 2026-12-26
+
+- **Wave-6 stabilization & JEI performance (`#985`–`#1006`, `#1012`, `#1013`, `#1017`):** Optimized Create, Create Dragons Plus, Tinkers, Malum, Occultism, JEED, and JER JEI plugins (`Starting JEI` `-14.2%`, Render-thread `Sending Runtime` `8.9x` faster); fixed Titanium/KubeJS off-thread tooltip races, mob `NonNullList.clear()` crashes, MoreCulling/SoundPhysics/JourneyMap/VS2/Blueprint/DH/worldgen defects, `AetherTitleScreen` `ModsButton`, and Vulkan `CubeMap` preload (`CubeMapPreloadMixin`).
+- **16-Age quest & Codex audit (`#1010`):** Audited all 427 main Age quests (`1,385` emitted `.json5` quests, `6,199` Codex source quests), fixed `minecraft:ominous_bottle` Age 1 softlock, recipe/dependency/IT grammar defects, and added `guideme:guide` rewards to `a01_start`–`a16_start`.
+- **16 bilingual chaptered GuideME Age books (`#1011`):** Added `age_01`–`age_16` (`116` EN + `116` IT = `232` pages) with custom icons and JSX boolean compliance.
+- **Release (`#1018`):** Registered `patch_w6_iaf_bliss_iris_26_4.py` in `port/jar-patches.json` and bumped launcher to `1.0.24`.
+
+## v1.0.25 — GuideME Age Books Polish & Strict Validator — 2026-12-26
+
+- **GuideME polish & regression checks (`#1035`):** Updated `230/232` EN + `_it_it` pages across all 16 Age books to eliminate `1,607` raw internal quest keys, `231` raw `modid:id` strings in prose, `22` dev-jargon strings, `104` EN + `104` IT duplicate `item_ids:` `UniqueIndex` warnings, and `2,045` stray backtick spans; added 6 strict checks to `scripts/check_age_books.py` (`0` problems).
+- **Release (`#1052`):** Bumped launcher to `1.0.25`.
+
+## v1.0.26 — Asymmetric Day/Night Cycle & Live Deadlock Fix Distribution — 2026-12-26
+
+- **Asymmetric day/night cycle (`#1054`):** Added `DayNightCycleConfig` and `DayNightCycleController` in `oalgocraft-core` for a **15-minute day / 5-minute night** Overworld cycle configured by `config/oalgocraft/day_night_cycle.json`.
+- **Published worldgen deadlock & Vulkan `CubeMap` builds:** Distributed rebuilt `oalgocraft-core` (`ServerLevelDifficultyDeadlockMixin`), patched `Quark-Suite` (`patch_quark_forgotten_worldgen_deadlock_26_4.py`, `CHECK_OK 1/1`), and rebuilt `oalgocraft-client` (`CubeMapPreloadMixin`).
+- **Release (`#1067`):** Bumped launcher to `1.0.26`. Verified CI `6/6` green, `check_age_books.py` `16 age(s), 0 problem(s)`, `ci_checks.py` `0 problem(s)`, `ci_coverage.py` `10719/10719`, and live dedicated server boot `Done (5.417s)!` with `0` ERRORs.
+
 ## Not verified in-game
 
 See the README's *Testing status and limits*: a full unassisted survival playthrough through all 16 Ages, late-game boss balance tuning, claiming all quest rewards directly from the quest book, full AE2/RS autocrafting and Chemica/Power Grid/TFMG production lines, individual class skills in combat, voice casting with a microphone, and a full Italian-locale playthrough.
