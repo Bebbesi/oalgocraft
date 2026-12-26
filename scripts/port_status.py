@@ -1,104 +1,224 @@
 #!/usr/bin/env python3
-"""Write documentation/PORT_26_4.md: which pack mods have a Minecraft 26.4 build (Modrinth API).
+"""Report OalgoCraft Minecraft 26.4 port status from repository metadata.
+
+Runs offline by default and never overwrites documentation/PORT_26_4.md unless
+--write <path> is passed explicitly. Pass --check-upstream to query Modrinth
+for NeoForge 26.4 builds of legacy mods in scripts/modlist.lock.json.
 
   python scripts/port_status.py
+  python scripts/port_status.py --json
+  python scripts/port_status.py --check-upstream
 """
-import collections,datetime,json,os,re,subprocess,sys,tomllib,urllib.parse,urllib.request,zipfile
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-UA={'User-Agent':'modpack-port-check','Content-Type':'application/json'}
-def req(u,body=None):
-    r=urllib.request.Request(u,data=json.dumps(body).encode() if body else None,headers=UA)
-    return json.load(urllib.request.urlopen(r,timeout=90))
-mods=json.load(open('scripts/modlist.lock.json',encoding='utf-8'))['mods']
-h=[m.get('upstream_sha512') or m['sha512'] for m in mods if m.get('sha512')]
-res={}
-for key,loader,gv in (('neoforge','neoforge',['26.4']),('fabric','fabric',['26.4']),('older','neoforge',['26.1','26.1.1','26.1.2','26.2','26.3'])):
-    res[key]=req('https://api.modrinth.com/v2/version_files/update',{'hashes':h,'algorithm':'sha512','loaders':[loader],'game_versions':gv})
-ids={m['slug']:m['url'].split('/data/')[1].split('/')[0] for m in mods if 'cdn.modrinth.com/data/' in (m.get('url') or '')}
-al=sorted(set(ids.values()));proj={}
-for i in range(0,len(al),100):
-    for p in req('https://api.modrinth.com/v2/projects?ids='+urllib.parse.quote(json.dumps(al[i:i+100]))):proj[p['id']]=p
-lock=mods
-gl={}
-scan=subprocess.run([sys.executable,'scripts/scan_gl_calls.py','mods'],capture_output=True,text=True,check=True).stdout
-for l in scan.splitlines():
-    m=re.match(r'(.+\.jar): \d+ methods, (\d+) distinct',l)
-    if m:gl[m[1]]=int(m[2])
-# dependency graph from jar metadata
-provides,needs={},{}
-for m in lock:
-    p='mods/'+m['filename']
-    if not os.path.exists(p):continue
-    try:
-        z=zipfile.ZipFile(p);t=tomllib.loads(z.read('META-INF/neoforge.mods.toml').decode('utf-8-sig'))
-    except Exception:continue
-    for x in t.get('mods',[]):provides[x['modId']]=m['slug']
-    needs[m['slug']]={x['modId'] for v in (t.get('dependencies') if isinstance(t.get('dependencies'),dict) else {}).values() for x in (v if isinstance(v,list) else []) if isinstance(x,dict) and str(x.get('type','required')).lower()=='required'}
-users=collections.defaultdict(set)
-for s,ds in needs.items():
-    for i in ds:
-        if i in provides and provides[i]!=s:users[provides[i]].add(s)
-def alldeps(s,seen):
-    for u in users[s]:
-        if u not in seen:seen.add(u);alldeps(u,seen)
-    return seen
-DROP={'vulkanmodneoforge':'26.4 ha Vulkan nativo','forgified-fabric-api':'serviva a VulkanMod; tenere solo se altri la richiedono'}
-def vkey(v):return [int(x) for x in v.split('.')]
-rows=[]
-for m in lock:
-    s=m['slug'];h=m.get('upstream_sha512') or m.get('sha512');p=proj.get(ids.get(s),{})
-    rel=[v for v in p.get('game_versions',[]) if re.fullmatch(r'\d+(\.\d+)+',v)]
-    last=max(rel,key=vkey) if rel else '?'
-    new=''
-    if s in DROP:st='RIMUOVERE';new=DROP[s]
-    elif h in res['neoforge']:st='BUMP';new=res['neoforge'][h]['version_number']
-    elif h in res['older']:st='ATTESA (NeoForge 26.x)';new=res['older'][h]['version_number']
-    elif h in res['fabric']:st='SOLO-FABRIC';new=res['fabric'][h]['version_number']
-    elif not p:st='MANUALE'
-    elif last.startswith('26.'):st='PORT (ha 26.x)'
-    elif last=='1.21.11' or (last.startswith('1.21.') and vkey(last)>[1,21,1]):st='PORT (ha 1.21.x)'
-    else:st='PORT (fermo a 1.21.1)'
-    n=len(alldeps(s,set()))
-    rows.append(dict(s=s,t=m['title'],e='sì' if m['explicit'] else 'no',st=st,new=new,last=last,upd=p.get('updated','')[:10],gl=gl.get(m['filename'],''),n=n,lic=m.get('license',''),side=m.get('server_side')))
-order=['PORT (fermo a 1.21.1)','PORT (ha 1.21.x)','PORT (ha 26.x)','ATTESA (NeoForge 26.x)','SOLO-FABRIC','MANUALE','BUMP','RIMUOVERE']
-c=collections.Counter(r['st'] for r in rows);ce=collections.Counter(r['st'] for r in rows if r['e']=='sì')
-o=['# Brief: porting di OalgoCraft a Minecraft 26.4 (Vulkan nativo)','',
-f'Generato il {datetime.date.today()} da `scripts/modlist.lock.json` ({len(lock)} mod) e dall\'API Modrinth. Sorgente del pack: MC 1.21.1, NeoForge 21.1.268, Java 21/25.','',
-'## Obiettivo e vincoli','',
-'- Target: Minecraft **26.4**, NeoForge **26.4.0.x** (ultima vista: 26.4.0.32-beta), **Java 25**.',
-'- Renderer: il backend **Vulkan di Mojang** (default in 26.4, secondo fonti terze: verificare). VulkanMod non ha build 26.4 e va rimosso, con il patch in `modsrc/vulkanmod-patch/` e `scripts/patch_vulkanmod.py`.',
-'- Le chiamate OpenGL dirette non funzionano su Vulkan: la colonna `GL` indica quante ne fa il jar 1.21.1 (scan `scripts/scan_gl_calls.py`, tarato su VulkanMod: è un indicatore per difetto, perché esclude le chiamate che VulkanMod emulava e il backend di Mojang non le emula). Vale per il jar 1.21.1, anche nelle righe `BUMP`.',
-'- Lavorare in un branch/worktree nuovo. Il branch `memory-fix` ha modifiche non committate: non toccarle.',
-'- Prima di portare un mod a mano: controllare licenza (ARR = non redistribuibile modificato) e se l\'autore ha già un branch 26.x. Se non è fattibile, proporre un sostituto o la rimozione e chiedere all\'utente.','',
-'Prima di iniziare rilanciare `python scripts/port_status.py`: NeoForge 26.4 è recente e le build escono ogni giorno.','',
-'## Ordine di lavoro','',
-'1. Piattaforma vuota 26.4 + NeoForge + Java 25, client Vulkan e server dedicato che partono.',
-'2. Aggiornare i mod `BUMP` e verificare l\'avvio a gruppi.',
-'3. I **bloccanti del pack** (sezione sotto), poi librerie e radici (colonna `Dip.` alta) e i loro addon. Fare lo scan GL anche sui jar 26.4 delle righe `BUMP`.',
-'4. Mod foglia; per quelli non portabili, decidere sostituto/rimozione.',
-'5. Contenuti propri (sotto).','',
-'## Contenuti propri da portare','',
-'- `modsrc/oalgocraft-core` e `modsrc/oalgocraft-client` (Java).',
-'- `modsrc/mixin-strip` e le patch di `scripts/patch_mods.py` (rivedere: quasi tutte nate per VulkanMod).',
-'- `kubejs/` (dipende da un KubeJS 26.4), `config/`, quest FTB, `config/oalgocraft/ages.json` (registry ID e formato dati cambiati), 6 dimensioni custom, script `scripts/gen_*.py` e `check_*.py`.','',
-'## Riepilogo','','| Stato | Mod | di cui espliciti |','|---|---|---|']
-o+=[f'| {k} | {c[k]} | {ce[k]} |' for k in order if c[k]]
-o+=['','- `BUMP`: esiste una build NeoForge 26.4 su Modrinth. `SOLO-FABRIC`: esiste per Fabric, serve port di loader.',
-'- `ATTESA`: c\'è una build NeoForge 26.1–26.3; probabilmente basta aspettare.',
-'- `PORT (...)`: nessuna build 26.4 né NeoForge 26.x; la parentesi indica la versione più alta pubblicata (qualsiasi loader).',
-'- `MANUALE`: non è su Modrinth (FTB: maven FTB arriva a 26.1.2; Antique Atlas: controllare CurseForge).',
-'- Alcuni mod `PORT` potrebbero avere una 26.4 solo su CurseForge o GitHub: controllare prima di portare.',
-'- `Dip.` = mod del pack che ne dipendono, anche indirettamente.','']
-BLOCK={'ftb-quests':'richiesto da oalgocraft-core; tutta la progressione','ftb-library':'richiesto da FTB Quests','ftb-teams':'richiesto da FTB Quests','ftb-xmod-compat':'integrazione quest',
-'architectury-api':'API usata da oalgocraft-core','curios':'integrazione di core (lock degli slot)','accessories':'integrazione di core (lock degli slot)','jei':'core nasconde gli oggetti futuri',
-'kubejs':'224 oggetti, reliquie, catalizzatore','rhino':'motore di KubeJS','skills':'classi e alberi abilità','almostunified':'unificazione risorse','nourished':'nutrizione'}
-by={r['s']:r for r in rows};assert not set(BLOCK)-set(by),set(BLOCK)-set(by)
-o+=['## Bloccanti del pack','','Da risolvere per primi: senza di questi il pack non funziona, anche se pochi mod ne dipendono.','','| Mod | Stato | Versione / ultima MC | Perché |','|---|---|---|---|']
-o+=[f"| {by[s]['t']} | {by[s]['st']} | {by[s]['new'] or by[s]['last']} | {w} |" for s,w in BLOCK.items()]+['']
-for k in order:
-    g=sorted([r for r in rows if r['st']==k],key=lambda r:(-r['n'],r['e']!='sì',r['s']))
-    if not g:continue
-    o+=[f'## {k} ({len(g)})','','| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |','|---|---|---|---|---|---|---|---|---|']
-    o+=['| '+' | '.join(str(x).replace('|','/') for x in (r['t'],r['s'],r['e'],r['n'],r['gl'],r['last'],r['upd'],r['new'],r['lic']))+' |' for r in g]+['']
-open('documentation/PORT_26_4.md','w',encoding='utf-8',newline='\n').write('\n'.join(o))
-print(dict(c));print({s:by[s]['st'] for s in BLOCK})
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime
+import json
+import re
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "port" / "tools"))
+import jar_patches  # noqa: E402
+
+UA = {"User-Agent": "oalgocraft-port-status", "Content-Type": "application/json"}
+
+
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _launcher_version() -> str:
+    csproj = ROOT / "launcher" / "OalgoCraft.Launcher.csproj"
+    if not csproj.is_file():
+        return "unknown"
+    match = re.search(r"<Version>([^<]+)</Version>", csproj.read_text(encoding="utf-8"))
+    return match.group(1).strip() if match else "unknown"
+
+
+def _mods_src_status() -> list[dict]:
+    base = ROOT / "port" / "mods-src"
+    if not base.is_dir():
+        return []
+    modules = []
+    for child in sorted(p for p in base.iterdir() if p.is_dir()):
+        wrapper = child / "gradle" / "wrapper" / "gradle-wrapper.properties"
+        gradle_ver = None
+        if wrapper.is_file():
+            m = re.search(r"gradle-([0-9.]+)-", wrapper.read_text(encoding="utf-8"))
+            gradle_ver = m.group(1) if m else None
+        build_gradle = child / "build.gradle"
+        external_jar_dep = False
+        if build_gradle.is_file():
+            txt = build_gradle.read_text(encoding="utf-8")
+            external_jar_dep = bool(re.search(r"compileOnly\s+files\(", txt))
+        test_dir = child / "src" / "test"
+        test_files = sum(1 for p in test_dir.rglob("*.java")) if test_dir.is_dir() else 0
+        modules.append({
+            "name": child.name,
+            "gradle_wrapper": gradle_ver,
+            "has_gradlew": (child / "gradlew").is_file(),
+            "test_files": test_files,
+            "external_jar_dep": external_jar_dep,
+            "standalone_ci": not external_jar_dep,
+        })
+    return modules
+
+
+def _modrinth_req(url: str, body: dict | None = None):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, headers=UA)
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        return json.load(resp)
+
+
+def _check_upstream(mc_version: str) -> dict:
+    lock = _read_json(ROOT / "scripts" / "modlist.lock.json")["mods"]
+    hashes = [m.get("upstream_sha512") or m["sha512"] for m in lock if m.get("sha512")]
+    nf = _modrinth_req(
+        "https://api.modrinth.com/v2/version_files/update",
+        {"hashes": hashes, "algorithm": "sha512", "loaders": ["neoforge"], "game_versions": [mc_version]},
+    )
+    fab = _modrinth_req(
+        "https://api.modrinth.com/v2/version_files/update",
+        {"hashes": hashes, "algorithm": "sha512", "loaders": ["fabric"], "game_versions": [mc_version]},
+    )
+    ids = {
+        m["slug"]: m["url"].split("/data/")[1].split("/")[0]
+        for m in lock
+        if "cdn.modrinth.com/data/" in (m.get("url") or "")
+    }
+    all_ids = sorted(set(ids.values()))
+    projects = {}
+    for i in range(0, len(all_ids), 100):
+        q = urllib.parse.quote(json.dumps(all_ids[i : i + 100]))
+        for proj in _modrinth_req(f"https://api.modrinth.com/v2/projects?ids={q}"):
+            projects[proj["id"]] = proj
+    counts: collections.Counter[str] = collections.Counter()
+    for m in lock:
+        h = m.get("upstream_sha512") or m.get("sha512")
+        if h in nf:
+            counts["neoforge_target"] += 1
+        elif h in fab:
+            counts["fabric_only_target"] += 1
+        elif ids.get(m["slug"]) not in projects:
+            counts["non_modrinth"] += 1
+        else:
+            counts["no_target_release"] += 1
+    return {"legacy_lock_mods": len(lock), "target_mc": mc_version, "counts": dict(counts)}
+
+
+def collect_status(check_upstream: bool = False) -> dict:
+    platform = _read_json(ROOT / "scripts" / "platform.json")
+    manifest = jar_patches.load()
+    scripts = jar_patches.patch_scripts()
+    patch_errors, unlisted = jar_patches.problems(manifest, scripts)
+    listed_unique = sorted({p["script"] for p in manifest["patches"]})
+    lock_26_4 = _read_json(ROOT / "port" / "modlist.26.4.lock.json")
+    patches_dir = ROOT / "port" / "patches"
+    patch_dirs = sum(1 for p in patches_dir.iterdir() if p.is_dir()) if patches_dir.is_dir() else 0
+
+    status = {
+        "date": str(datetime.date.today()),
+        "launcher_version": _launcher_version(),
+        "platform": {
+            "minecraft": platform["minecraft"],
+            "neoforge": platform["neoforge"],
+            "java": platform["java"],
+        },
+        "modlist_26_4_lock": {
+            "mc": lock_26_4.get("mc"),
+            "neoforge": lock_26_4.get("neoforge"),
+            "moddev_gradle": lock_26_4.get("moddev_gradle"),
+            "fml_loader": lock_26_4.get("fml_loader"),
+            "renderer": lock_26_4.get("renderer"),
+            "mods_count": len(lock_26_4.get("mods", [])),
+        },
+        "jar_patches": {
+            "patch_scripts_total": len(scripts),
+            "listed_entries": len(manifest["patches"]),
+            "listed_unique": len(listed_unique),
+            "old_to_sort": len(manifest["old"]),
+            "unlisted": unlisted,
+            "errors": patch_errors,
+            "patch_dirs": patch_dirs,
+        },
+        "mods_src": _mods_src_status(),
+    }
+    if check_upstream:
+        status["upstream"] = _check_upstream(platform["minecraft"])
+    return status
+
+
+def format_markdown(status: dict) -> str:
+    p = status["platform"]
+    jp = status["jar_patches"]
+    lk = status["modlist_26_4_lock"]
+    lines = [
+        f"# OalgoCraft MC {p['minecraft']} Port Status (`v{status['launcher_version']}`)",
+        "",
+        f"Generated on {status['date']} from repository metadata (`scripts/platform.json`, `port/jar-patches.json`, `port/modlist.26.4.lock.json`, `port/mods-src/`).",
+        "",
+        "## Platform",
+        "",
+        f"- Minecraft: `{p['minecraft']}`",
+        f"- NeoForge: `{p['neoforge']}` (MDG `{lk['moddev_gradle']}`, FML `{lk['fml_loader']}`)",
+        f"- Java: `{p['java']}`",
+        f"- Renderer: `{lk['renderer']}`",
+        f"- `port/modlist.26.4.lock.json` entries: `{lk['mods_count']}`",
+        "",
+        "## Jar Patch Registry",
+        "",
+        f"- `port/tools/patch_*.py`: `{jp['patch_scripts_total']}`",
+        f"- Registered in `port/jar-patches.json`: `{jp['listed_unique']}` unique (`{jp['listed_entries']}` entries)",
+        f"- Grandfathered in `old`: `{jp['old_to_sort']}`",
+        f"- Unlisted: `{len(jp['unlisted'])}`",
+        f"- Errors: `{len(jp['errors'])}`",
+        f"- `port/patches/` directories: `{jp['patch_dirs']}`",
+        "",
+        "## `port/mods-src/` Modules",
+        "",
+        "| Module | Wrapper Gradle | Test Files | Standalone CI |",
+        "|---|---|---:|---|",
+    ]
+    for m in status["mods_src"]:
+        gw = m["gradle_wrapper"] or "none"
+        ci = "yes" if m["standalone_ci"] else "no (external JAR)"
+        lines.append(f"| `{m['name']}` | `{gw}` | {m['test_files']} | {ci} |")
+    if jp["unlisted"]:
+        lines += ["", "Unlisted patchers:", ""] + [f"- `{name}`" for name in jp["unlisted"]]
+    if jp["errors"]:
+        lines += ["", "Manifest errors:", ""] + [f"- {err}" for err in jp["errors"]]
+    if "upstream" in status:
+        up = status["upstream"]
+        lines += [
+            "",
+            f"## Upstream Check (legacy `scripts/modlist.lock.json` -> MC {up['target_mc']})",
+            "",
+        ] + [f"- `{k}`: {v}" for k, v in sorted(up["counts"].items())]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--json", action="store_true", help="Print JSON instead of Markdown")
+    parser.add_argument("--check-upstream", action="store_true", help="Query Modrinth API for legacy lock updates")
+    parser.add_argument("--write", type=Path, help="Optional output file path (never writes automatically)")
+    args = parser.parse_args()
+
+    status = collect_status(check_upstream=args.check_upstream)
+    output = (json.dumps(status, indent=2) + "\n") if args.json else format_markdown(status)
+    if args.write:
+        args.write.parent.mkdir(parents=True, exist_ok=True)
+        args.write.write_text(output, encoding="utf-8", newline="\n")
+    else:
+        sys.stdout.write(output)
+    return 1 if status["jar_patches"]["errors"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
