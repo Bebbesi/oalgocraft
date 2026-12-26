@@ -4711,6 +4711,35 @@
       "jars": ["ExtremeReactors-Suite-26.4.jar"],
       "check": ["--check", "{mods}/ExtremeReactors-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/ExtremeReactors-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w6_tech_power_26_4.py",
+      "jars": [
+        "Powah-26.4.0-alpha.jar",
+        "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
+        "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "McJty-Suite-26.4.jar",
+        "Draconic-Suite-26.4.jar",
+        "compactmachines-neoforge-7.0.89.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Powah-26.4.0-alpha.jar",
+        "{mods}/FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
+        "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "{mods}/McJty-Suite-26.4.jar",
+        "{mods}/Draconic-Suite-26.4.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Powah-26.4.0-alpha.jar",
+        "{mods}/FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
+        "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "{mods}/McJty-Suite-26.4.jar",
+        "{mods}/Draconic-Suite-26.4.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar"
+      ]
     }
   ],
   "old": [
