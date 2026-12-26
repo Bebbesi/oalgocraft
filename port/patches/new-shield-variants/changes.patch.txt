@@ -1,0 +1,189 @@
+diff --git a/build.gradle b/build.gradle
+index 5eda677..e102ead 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,6 +1,3 @@
+ plugins {
+-    // see https://fabricmc.net/develop/ for new versions
+-    id 'net.fabricmc.fabric-loom' version '1.15.5' apply false
+-    // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.141' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/io/github/jason13official/new_shield_variants/impl/common/shield/ShieldTickInteractions.java b/common/src/main/java/io/github/jason13official/new_shield_variants/impl/common/shield/ShieldTickInteractions.java
+index 7ec71da..d2422ef 100644
+--- a/common/src/main/java/io/github/jason13official/new_shield_variants/impl/common/shield/ShieldTickInteractions.java
++++ b/common/src/main/java/io/github/jason13official/new_shield_variants/impl/common/shield/ShieldTickInteractions.java
+@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.sounds.SoundSource;
+-import net.minecraft.util.Mth;
++import net.minecraft.tags.BlockTags;
+ import net.minecraft.world.effect.MobEffectInstance;
+ import net.minecraft.world.effect.MobEffects;
+ import net.minecraft.world.entity.LivingEntity;
+@@ -61,7 +61,7 @@ public class ShieldTickInteractions {
+     Level level = livingEntity.level();
+ 
+     double randomXPosRange = livingEntity.getX() + (livingEntity.getRandom().nextDouble() - 0.5) * 16.0;
+-    double randomYPosRange = Mth.clamp(livingEntity.getY() + (double) (livingEntity.getRandom().nextInt(16) - 8),
++    double randomYPosRange = Math.clamp(livingEntity.getY() + (double) (livingEntity.getRandom().nextInt(16) - 8),
+         level.getMinY(), level.getMinY() + ((ServerLevel) level).getLogicalHeight() - 1);
+     double randomZPosRange = livingEntity.getZ() + (livingEntity.getRandom().nextDouble() - 0.5) * 16.0;
+     if (livingEntity.isPassenger()) {
+@@ -69,7 +69,7 @@ public class ShieldTickInteractions {
+     }
+ 
+     Vec3 entityPos = livingEntity.position();
+-    if (livingEntity.randomTeleport(randomXPosRange, randomYPosRange, randomZPosRange, true)) {
++    if (livingEntity.randomTeleport(randomXPosRange, randomYPosRange, randomZPosRange, true, BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO)) {
+       level.gameEvent(GameEvent.TELEPORT, entityPos, GameEvent.Context.of(livingEntity));
+       level.playSound(null, BlockPos.containing(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ()),
+           SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.NEUTRAL);
+diff --git a/common/src/main/resources/data/c/tags/items/shields.json b/common/src/main/resources/data/c/tags/item/shields.json
+similarity index 100%
+rename from common/src/main/resources/data/c/tags/items/shields.json
+rename to common/src/main/resources/data/c/tags/item/shields.json
+diff --git a/common/src/main/resources/new_shield_variants.mixins.json b/common/src/main/resources/new_shield_variants.mixins.json
+index 2b92c57..593a02d 100644
+--- a/common/src/main/resources/new_shield_variants.mixins.json
++++ b/common/src/main/resources/new_shield_variants.mixins.json
+@@ -3,7 +3,7 @@
+   "minVersion": "0.8",
+   "package": "io.github.jason13official.new_shield_variants.mixin",
+   "refmap": "${mod_id}.refmap.json",
+-  "compatibilityLevel": "JAVA_18",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "SignalGetterMixin"
+   ],
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+index 2caa62f..7fd24b6 100644
+--- a/common/src/main/resources/pack.mcmeta
++++ b/common/src/main/resources/pack.mcmeta
+@@ -1,7 +1,7 @@
+ {
+     "pack": {
+         "description": "${mod_name}",
+-        "min_format": 101.0,
+-        "max_format": 101.1
++        "min_format": 104,
++        "max_format": 129
+     }
+ }
+\ No newline at end of file
+diff --git a/gradle.properties b/gradle.properties
+index a6aa763..11dcf11 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,13 +4,13 @@ org.gradle.jvmargs=-Xmx4G
+ org.gradle.daemon=false
+ 
+ # Minecraft / Loader Settings
+-minecraft_version=26.1.2
+-neo_form_version=26.1.2-1
+-neoforge_minecraft_version_range=[26.1, 26.2)
+-fabric_minecraft_version_range=>=26.1 <26.2
++minecraft_version=26.4
++neo_form_version=26.4-1
++neoforge_minecraft_version_range=[26.4,26.5)
++fabric_minecraft_version_range=>=26.4 <26.5
+ fabric_version=0.146.1+26.1.2
+ fabric_loader_version=0.18.4
+-neoforge_version=26.1.2.17-beta
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Mod Details
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index bad7c24..c61a118 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.2.0-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/src/main/java/io/github/jason13official/new_shield_variants/NewShieldVariantsClientNeoForge.java b/neoforge/src/main/java/io/github/jason13official/new_shield_variants/NewShieldVariantsClientNeoForge.java
+index 310a8a1..309bfff 100644
+--- a/neoforge/src/main/java/io/github/jason13official/new_shield_variants/NewShieldVariantsClientNeoForge.java
++++ b/neoforge/src/main/java/io/github/jason13official/new_shield_variants/NewShieldVariantsClientNeoForge.java
+@@ -3,14 +3,19 @@ package io.github.jason13official.new_shield_variants;
+ import io.github.jason13official.new_shield_variants.impl.common.registry.ModEntities;
+ import io.github.jason13official.new_shield_variants.impl.common.registry.ModItems;
+ import io.github.jason13official.new_shield_variants.impl.common.registry.ModTabs;
++import io.github.jason13official.new_shield_variants.impl.common.shield.projectile.ThrownFireCharge;
++import io.github.jason13official.new_shield_variants.impl.common.shield.projectile.ThrownTNT;
+ import java.util.function.Consumer;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ public class NewShieldVariantsClientNeoForge {
+ 
+@@ -30,9 +35,13 @@ public class NewShieldVariantsClientNeoForge {
+       }
+     });
+ 
+-    modEventBus.addListener((Consumer<EntityRenderersEvent.RegisterRenderers>) event -> {
+-      event.registerEntityRenderer(ModEntities.THROWN_TNT, ThrownItemRenderer::new);
+-      event.registerEntityRenderer(ModEntities.THROWN_FIRE_CHARGE, ThrownItemRenderer::new);
++    modEventBus.addListener((Consumer<RegisterEvent>) event -> {
++      event.register(ClientRegistries.ENTITY_RENDERER,
++          BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.THROWN_TNT),
++          () -> (EntityRendererProvider<ThrownTNT>) ThrownItemRenderer::new);
++      event.register(ClientRegistries.ENTITY_RENDERER,
++          BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.THROWN_FIRE_CHARGE),
++          () -> (EntityRendererProvider<ThrownFireCharge>) ThrownItemRenderer::new);
+     });
+   }
+ }
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 6d96bec..0caeb81 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -22,7 +22,7 @@ issueTrackerURL="${mod_url}/issues" #optional
+ [[dependencies.${mod_id}]] #optional
+     modId = "neoforge" #mandatory
+     type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+-    versionRange = "[${neoforge_version},)" #mandatory
++    versionRange = "[26.4,)" #mandatory
+     ordering = "NONE" # The order that this dependency should load in relation to your mod, required to be either 'BEFORE' or 'AFTER' if the dependency is not mandatory
+     side = "BOTH" # Side this dependency is applied on - 'BOTH', 'CLIENT' or 'SERVER'
+ 
+diff --git a/neoforge/src/main/resources/new_shield_variants.neoforge.mixins.json b/neoforge/src/main/resources/new_shield_variants.neoforge.mixins.json
+index b0418c6..bcb2f13 100644
+--- a/neoforge/src/main/resources/new_shield_variants.neoforge.mixins.json
++++ b/neoforge/src/main/resources/new_shield_variants.neoforge.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "io.github.jason13official.new_shield_variants.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [],
+   "client": [
+     "NeoForgeTitleScreenMixin"
+diff --git a/settings.gradle b/settings.gradle
+index eb246f1..bf50b83 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -23,5 +23,4 @@ plugins {
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = rootProject.projectDir.getName()
+ include('common')
+-include('fabric')
+ include('neoforge')
