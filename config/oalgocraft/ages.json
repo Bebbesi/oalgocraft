@@ -145,7 +145,7 @@
     "appliedtacz": 11,
     "appmek": 12,
     "aquaculture": 2,
-    "aquaculturedelight": 2,
+    "aquaculturedelight": 1,
     "aquamirae": 6,
     "armoroftheages": 6,
     "arphex": 14,
@@ -154,19 +154,19 @@
     "ars_ocultas": 13,
     "arseng": 11,
     "artifacts": 5,
-    "atmospheric": 4,
+    "atmospheric": 1,
     "attributefix": 1,
     "autumnity": 1,
     "avaritia": 16,
     "awesomedungeonocean": 3,
     "azimuth": 8,
     "ballastmod": 8,
-    "barbequesdelight": 2,
+    "barbequesdelight": 1,
     "battletowers": 5,
     "beachparty": 1,
     "bellsandwhistles": 8,
     "bigreactors": 10,
-    "biomesoplenty": 4,
+    "biomesoplenty": 1,
     "bits_n_bobs": 8,
     "block_factorys_bosses": 4,
     "bloomingnature": 1,
@@ -204,8 +204,8 @@
     "constructionstick": 2,
     "cookingforblockheads": 2,
     "copycats": 8,
-    "corn_delight": 2,
-    "cratedelight": 2,
+    "corn_delight": 1,
+    "cratedelight": 1,
     "crazy_chambers": 1,
     "create": 8,
     "create_access_denied": 8,
@@ -278,8 +278,8 @@
     "crowns": 10,
     "ctl": 8,
     "ctov": 1,
-    "cuisinedelight": 2,
-    "culturaldelights": 2,
+    "cuisinedelight": 1,
+    "culturaldelights": 1,
     "deep_aether": 5,
     "deeperdarker": 11,
     "delightful": 2,
@@ -307,11 +307,11 @@
     "endersdelight": 6,
     "ends_delight": 6,
     "engineered_schematics": 8,
-    "environmental": 2,
+    "environmental": 1,
     "eternal_starlight": 12,
-    "expandeddelight": 2,
+    "expandeddelight": 1,
     "experiencelib": 11,
-    "explorerscompass": 5,
+    "explorerscompass": 3,
     "explorify": 1,
     "extendedae": 12,
     "extendedae_plus": 12,
@@ -329,7 +329,7 @@
     "forbidden_arcanus": 7,
     "framedblocks": 2,
     "friendsandfoes": 2,
-    "fruitsdelight": 2,
+    "fruitsdelight": 1,
     "ftblibrary": 1,
     "ftbquests": 1,
     "ftbteams": 1,
@@ -408,7 +408,7 @@
     "mcwstairs": 2,
     "mcwtrpdoors": 2,
     "mcwwindows": 2,
-    "meadow": 2,
+    "meadow": 1,
     "mechanical_botany": 8,
     "mechanicals": 8,
     "medieval_end": 10,
@@ -430,12 +430,12 @@
     "mekaweapons": 10,
     "merequester": 11,
     "minecraft": 1,
-    "minersdelight": 2,
+    "minersdelight": 1,
     "modonomicon": 7,
     "modularrouters": 9,
     "moonlight": 2,
     "more_immersive_wires": 9,
-    "moredelight": 2,
+    "moredelight": 1,
     "moremekanismprocessing": 10,
     "morenucleosynthesizerrecipes": 10,
     "mowziesmobs": 5,
@@ -453,8 +453,8 @@
     "mysticalagriculture": 13,
     "naturalist": 1,
     "naturesaura": 13,
-    "naturescompass": 5,
-    "neapolitan": 2,
+    "naturescompass": 2,
+    "neapolitan": 1,
     "notreepunchingremastered": 1,
     "nourished": 1,
     "ntgl": 8,
@@ -463,7 +463,7 @@
     "nyfsspiders": 1,
     "oalgocraft": 16,
     "occultism": 13,
-    "oceansdelight": 2,
+    "oceansdelight": 1,
     "offroad": 8,
     "oritech": 9,
     "overflowingbars": 1,
@@ -501,7 +501,7 @@
     "rftoolsbuilder": 14,
     "rftoolsutility": 14,
     "rottencreatures": 1,
-    "rusticdelight": 2,
+    "rusticdelight": 1,
     "s_a_b": 8,
     "schematicenergistics": 11,
     "sereneseasons": 2,
@@ -556,14 +556,14 @@
     "turbines": 8,
     "twigs": 1,
     "twilightforest": 5,
-    "ubesdelight": 2,
+    "ubesdelight": 1,
     "undergarden": 6,
     "unionlib": 5,
     "unionlib_potionfluid": 1,
-    "upgrade_aquatic": 3,
+    "upgrade_aquatic": 1,
     "valkyrienskies": 8,
-    "veggiesdelight": 2,
-    "vinery": 2,
+    "veggiesdelight": 1,
+    "vinery": 1,
     "vintage": 8,
     "voicespells": 7,
     "vs_eureka": 8,
@@ -952,6 +952,280 @@
     "ad_astra:sky_stone": 12,
     "immersiveengineering:slab_storage_uranium": 10,
     "oritech:jetpack_exo_elytra": 10,
+    "farmersdelight:tomato": 1,
+    "farmersdelight:cabbage": 1,
+    "farmersdelight:cabbage_leaf": 1,
+    "farmersdelight:onion": 1,
+    "farmersdelight:rice": 1,
+    "farmersdelight:rice_panicle": 1,
+    "farmersdelight:rotten_tomato": 1,
+    "farmersdelight:pumpkin_slice": 1,
+    "farmersdelight:straw": 1,
+    "farmersdelight:rope": 1,
+    "farmersdelight:canvas": 1,
+    "farmersdelight:minced_beef": 1,
+    "farmersdelight:bacon": 1,
+    "farmersdelight:cooked_bacon": 1,
+    "farmersdelight:chicken_cuts": 1,
+    "farmersdelight:cooked_chicken_cuts": 1,
+    "farmersdelight:cod_slice": 1,
+    "farmersdelight:cooked_cod_slice": 1,
+    "farmersdelight:salmon_slice": 1,
+    "farmersdelight:cooked_salmon_slice": 1,
+    "farmersdelight:mutton_chops": 1,
+    "farmersdelight:cooked_mutton_chops": 1,
+    "farmersdelight:ham": 1,
+    "farmersdelight:smoked_ham": 1,
+    "farmersdelight:fried_egg": 1,
+    "farmersdelight:melon_popsicle": 1,
+    "farmersdelight:fruit_salad": 1,
+    "farmersdelight:milk_bottle": 1,
+    "farm_and_charm:barley": 1,
+    "farm_and_charm:corn": 1,
+    "farm_and_charm:kernels": 1,
+    "farm_and_charm:lettuce": 1,
+    "farm_and_charm:oat": 1,
+    "farm_and_charm:onion": 1,
+    "farm_and_charm:strawberry": 1,
+    "farm_and_charm:tomato": 1,
+    "farm_and_charm:bacon": 1,
+    "farm_and_charm:chicken_parts": 1,
+    "farm_and_charm:lamb_ham": 1,
+    "farm_and_charm:minced_beef": 1,
+    "delightful:acorn": 1,
+    "delightful:roasted_acorn": 1,
+    "delightful:cantaloupe": 1,
+    "delightful:cantaloupe_slice": 1,
+    "delightful:cantaloupe_seeds": 1,
+    "delightful:cantaloupe_popsicle": 1,
+    "delightful:mini_melon": 1,
+    "delightful:salmonberries": 1,
+    "delightful:salmonberry_pips": 1,
+    "delightful:wild_salmonberries": 1,
+    "delightful:cactus_flesh": 1,
+    "delightful:cactus_steak": 1,
+    "delightful:chopped_clover": 1,
+    "delightful:green_tea_leaf": 1,
+    "delightful:raw_goat": 1,
+    "delightful:cooked_goat": 1,
+    "delightful:venison_chops": 1,
+    "delightful:cooked_venison_chops": 1,
+    "delightful:animal_fat": 1,
+    "delightful:sturgeon_roe": 1,
+    "delightful:aged_roe": 1,
+    "delightful:caviar": 1,
+    "delightful:marshmallow_stick": 1,
+    "delightful:cooked_marshmallow_stick": 1,
+    "alexsmobs:banana": 1,
+    "alexsmobs:banana_peel": 1,
+    "alexsmobs:acacia_blossom": 1,
+    "alexsmobs:maggot": 1,
+    "alexsmobs:raw_catfish": 1,
+    "alexsmobs:cooked_catfish": 1,
+    "alexsmobs:lobster_tail": 1,
+    "alexsmobs:cooked_lobster_tail": 1,
+    "alexsmobs:flying_fish": 1,
+    "alexsmobs:blobfish": 1,
+    "aquaculture:algae": 1,
+    "aquaculture:arapaima": 1,
+    "aquaculture:atlantic_cod": 1,
+    "aquaculture:atlantic_halibut": 1,
+    "aquaculture:atlantic_herring": 1,
+    "aquaculture:bayad": 1,
+    "aquaculture:blackfish": 1,
+    "aquaculture:bluegill": 1,
+    "aquaculture:boulti": 1,
+    "aquaculture:brown_shrooma": 1,
+    "aquaculture:brown_trout": 1,
+    "aquaculture:capitaine": 1,
+    "aquaculture:carp": 1,
+    "aquaculture:catfish": 1,
+    "aquaculture:fish_fillet_cooked": 1,
+    "aquaculture:fish_fillet_raw": 1,
+    "aquaculture:gar": 1,
+    "aquaculture:goldfish": 1,
+    "aquaculture:largemouth_bass": 1,
+    "aquaculture:muskellunge": 1,
+    "aquaculture:pacific_halibut": 1,
+    "aquaculture:perch": 1,
+    "aquaculture:pink_salmon": 1,
+    "aquaculture:piranha": 1,
+    "aquaculture:pollock": 1,
+    "aquaculture:rainbow_trout": 1,
+    "aquaculture:red_grouper": 1,
+    "aquaculture:red_shrooma": 1,
+    "aquaculture:smallmouth_bass": 1,
+    "aquaculture:sushi": 1,
+    "aquaculture:synodontis": 1,
+    "aquaculture:tambaqui": 1,
+    "aquaculture:tuna": 1,
+    "aquaculture:turtle_soup": 1,
+    "herbalbrews:coffee_beans": 1,
+    "herbalbrews:green_tea_leaf": 1,
+    "herbalbrews:rooibos_leaf": 1,
+    "herbalbrews:yerba_mate_leaf": 1,
+    "herbalbrews:tea_blossom": 1,
+    "herbalbrews:hibiscus": 1,
+    "herbalbrews:lavender": 1,
+    "herbalbrews:lavender_blossom": 1,
+    "quark:ancient_boat": 1,
+    "quark:ancient_bookshelf": 1,
+    "quark:ancient_button": 1,
+    "quark:ancient_chest": 1,
+    "quark:ancient_chest_boat": 1,
+    "quark:ancient_door": 1,
+    "quark:ancient_fence": 1,
+    "quark:ancient_fence_gate": 1,
+    "quark:ancient_fruit": 1,
+    "quark:ancient_hanging_sign": 1,
+    "quark:ancient_hedge": 1,
+    "quark:ancient_ladder": 1,
+    "quark:ancient_leaf_carpet": 1,
+    "quark:ancient_leaves": 1,
+    "quark:ancient_log": 1,
+    "quark:ancient_planks": 1,
+    "quark:ancient_planks_slab": 1,
+    "quark:ancient_planks_stairs": 1,
+    "quark:ancient_planks_vertical_slab": 1,
+    "quark:ancient_post": 1,
+    "quark:ancient_pressure_plate": 1,
+    "quark:ancient_sapling": 1,
+    "quark:ancient_sign": 1,
+    "quark:ancient_trapdoor": 1,
+    "quark:ancient_wood": 1,
+    "quark:hollow_ancient_log": 1,
+    "quark:stripped_ancient_log": 1,
+    "quark:stripped_ancient_post": 1,
+    "quark:stripped_ancient_wood": 1,
+    "quark:azalea_boat": 1,
+    "quark:azalea_bookshelf": 1,
+    "quark:azalea_button": 1,
+    "quark:azalea_chest": 1,
+    "quark:azalea_chest_boat": 1,
+    "quark:azalea_door": 1,
+    "quark:azalea_fence": 1,
+    "quark:azalea_fence_gate": 1,
+    "quark:azalea_hanging_sign": 1,
+    "quark:azalea_hedge": 1,
+    "quark:azalea_ladder": 1,
+    "quark:azalea_leaf_carpet": 1,
+    "quark:azalea_log": 1,
+    "quark:azalea_planks": 1,
+    "quark:azalea_planks_slab": 1,
+    "quark:azalea_planks_stairs": 1,
+    "quark:azalea_planks_vertical_slab": 1,
+    "quark:azalea_post": 1,
+    "quark:azalea_pressure_plate": 1,
+    "quark:azalea_sign": 1,
+    "quark:azalea_trapdoor": 1,
+    "quark:azalea_wood": 1,
+    "quark:hollow_azalea_log": 1,
+    "quark:stripped_azalea_log": 1,
+    "quark:stripped_azalea_post": 1,
+    "quark:stripped_azalea_wood": 1,
+    "quark:blossom_boat": 1,
+    "quark:blossom_bookshelf": 1,
+    "quark:blossom_button": 1,
+    "quark:blossom_chest": 1,
+    "quark:blossom_chest_boat": 1,
+    "quark:blossom_door": 1,
+    "quark:blossom_fence": 1,
+    "quark:blossom_fence_gate": 1,
+    "quark:blossom_hanging_sign": 1,
+    "quark:blossom_ladder": 1,
+    "quark:blossom_log": 1,
+    "quark:blossom_planks": 1,
+    "quark:blossom_planks_slab": 1,
+    "quark:blossom_planks_stairs": 1,
+    "quark:blossom_planks_vertical_slab": 1,
+    "quark:blossom_post": 1,
+    "quark:blossom_pressure_plate": 1,
+    "quark:blossom_sign": 1,
+    "quark:blossom_trapdoor": 1,
+    "quark:blossom_wood": 1,
+    "quark:hollow_blossom_log": 1,
+    "quark:stripped_blossom_log": 1,
+    "quark:stripped_blossom_post": 1,
+    "quark:stripped_blossom_wood": 1,
+    "quark:blue_blossom_hedge": 1,
+    "quark:blue_blossom_leaf_carpet": 1,
+    "quark:blue_blossom_leaves": 1,
+    "quark:blue_blossom_sapling": 1,
+    "quark:lavender_blossom_hedge": 1,
+    "quark:lavender_blossom_leaf_carpet": 1,
+    "quark:lavender_blossom_leaves": 1,
+    "quark:lavender_blossom_sapling": 1,
+    "quark:orange_blossom_hedge": 1,
+    "quark:orange_blossom_leaf_carpet": 1,
+    "quark:orange_blossom_leaves": 1,
+    "quark:orange_blossom_sapling": 1,
+    "quark:red_blossom_hedge": 1,
+    "quark:red_blossom_leaf_carpet": 1,
+    "quark:red_blossom_leaves": 1,
+    "quark:red_blossom_sapling": 1,
+    "quark:yellow_blossom_hedge": 1,
+    "quark:yellow_blossom_leaf_carpet": 1,
+    "quark:yellow_blossom_leaves": 1,
+    "quark:yellow_blossom_sapling": 1,
+    "delightful:copper_knife": 3,
+    "delightful:tin_knife": 3,
+    "dungeonsdelight:iron_cleaver": 5,
+    "dungeonsdelight:golden_cleaver": 5,
+    "dungeonsdelight:diamond_cleaver": 5,
+    "dungeonsdelight:ironwood_cleaver": 5,
+    "dungeonsdelight:knightmetal_cleaver": 5,
+    "dungeonsdelight:steeleaf_cleaver": 5,
+    "dungeonsdelight:zanite_cleaver": 5,
+    "dungeonsdelight:gravitite_cleaver": 5,
+    "dungeonsdelight:ironwood_knife": 5,
+    "dungeonsdelight:knightmetal_knife": 5,
+    "dungeonsdelight:steeleaf_knife": 5,
+    "dungeonsdelight:zanite_knife": 5,
+    "dungeonsdelight:gravitite_knife": 5,
+    "delightful:holystone_knife": 5,
+    "delightful:skyroot_knife": 5,
+    "delightful:zanite_knife": 5,
+    "delightful:gravitite_knife": 5,
+    "delightful:skyjade_knife": 5,
+    "delightful:stratus_knife": 5,
+    "delightful:ironwood_knife": 5,
+    "delightful:knightmetal_knife": 5,
+    "delightful:steeleaf_knife": 5,
+    "delightful:emerald_knife": 5,
+    "delightful:lapis_lazuli_knife": 5,
+    "dungeonsdelight:netherite_cleaver": 6,
+    "dungeonsdelight:steel_cleaver": 6,
+    "dungeonsdelight:fiery_cleaver": 6,
+    "dungeonsdelight:fiery_knife": 6,
+    "delightful:steel_knife": 6,
+    "delightful:silver_knife": 6,
+    "delightful:cloggrum_knife": 6,
+    "delightful:froststeel_knife": 6,
+    "delightful:utherium_knife": 6,
+    "delightful:forgotten_knife": 6,
+    "delightful:gilded_netherite_knife": 6,
+    "delightful:netherite_opal_knife": 6,
+    "delightful:nether_quartz_knife": 6,
+    "delightful:gilded_quartz_knife": 6,
+    "delightful:soul_steel_knife": 6,
+    "delightful:blazing_knife": 6,
+    "delightful:amethyst_knife": 7,
+    "delightful:large_amethyst_knife": 7,
+    "delightful:draco_arcanus_knife": 7,
+    "delightful:brass_knife": 8,
+    "delightful:zinc_knife": 8,
+    "delightful:aluminum_knife": 8,
+    "delightful:constantan_knife": 8,
+    "delightful:electrum_knife": 8,
+    "delightful:lead_knife": 8,
+    "delightful:nickel_knife": 8,
+    "delightful:invar_knife": 8,
+    "delightful:rose_gold_knife": 8,
+    "delightful:osmium_knife": 10,
+    "delightful:refined_glowstone_knife": 10,
+    "delightful:refined_obsidian_knife": 10,
+    "delightful:warden_knife": 11,
+    "delightful:resonarium_knife": 11,
     "storagedrawers:creative_storage_upgrade": 16,
     "refinedstorage:creative_controller": 16,
     "refinedstorage:creative_fluid_storage_disk": 16,
@@ -1041,6 +1315,7 @@
     "dramaticdoors:tall_hexerei_mahogany_door": 7,
     "dramaticdoors:tall_hexerei_willow_door": 7,
     "dramaticdoors:tall_hexerei_witch_hazel_door": 7,
+    "productivebees:expansion_box_biomesoplenty_hellbark": 6,
     "supplementaries:undergarden/cannon_boat_ancient_root": 6,
     "supplementaries:ars_nouveau/cannon_boat_archwood": 7,
     "supplementaries:forbidden_arcanus/cannon_boat_aurum": 7,
@@ -1053,37 +1328,24 @@
     "supplementaries:eternal_starlight/cannon_boat_cradlewood": 12,
     "supplementaries:deep_aether/cannon_boat_cruderoot": 5,
     "supplementaries:twilightforest/cannon_boat_dark": 5,
-    "supplementaries:biomesoplenty/cannon_boat_dead": 4,
-    "supplementaries:upgrade_aquatic/cannon_boat_driftwood": 3,
     "supplementaries:deeperdarker/cannon_boat_echo": 11,
     "supplementaries:forbidden_arcanus/cannon_boat_edelwood": 7,
-    "supplementaries:biomesoplenty/cannon_boat_empyreal": 4,
-    "supplementaries:atmospheric/cannon_boat_grimwood": 4,
+    "supplementaries:biomesoplenty/cannon_boat_empyreal": 10,
     "supplementaries:undergarden/cannon_boat_grongle": 6,
     "supplementaries:goety/cannon_boat_haunted": 15,
-    "supplementaries:biomesoplenty/cannon_boat_hellbark": 4,
-    "supplementaries:biomesoplenty/cannon_boat_jacaranda": 4,
+    "supplementaries:biomesoplenty/cannon_boat_hellbark": 6,
     "supplementaries:eternal_starlight/cannon_boat_jinglestem": 12,
-    "supplementaries:atmospheric/cannon_boat_kousa": 4,
-    "supplementaries:atmospheric/cannon_boat_laurel": 4,
     "supplementaries:bloxysstructures/cannon_boat_loreo": 5,
     "supplementaries:eternal_starlight/cannon_boat_lunar": 12,
-    "supplementaries:biomesoplenty/cannon_boat_magic": 4,
     "supplementaries:hexerei/cannon_boat_mahogany": 7,
     "supplementaries:twilightforest/cannon_boat_mangrove": 5,
     "supplementaries:goety/cannon_boat_marsh": 15,
     "supplementaries:twilightforest/cannon_boat_mining": 5,
     "supplementaries:bloxysstructures/cannon_boat_mjin": 5,
-    "supplementaries:atmospheric/cannon_boat_morado": 4,
     "supplementaries:eternal_starlight/cannon_boat_northland": 12,
     "supplementaries:garnished/cannon_boat_nut": 5,
-    "supplementaries:biomesoplenty/cannon_boat_origin_oak": 4,
-    "supplementaries:biomesoplenty/cannon_boat_palm": 4,
     "supplementaries:alexscaves/cannon_boat_pewen": 5,
-    "supplementaries:biomesoplenty/cannon_boat_redwood": 4,
-    "supplementaries:upgrade_aquatic/cannon_boat_river": 3,
     "supplementaries:deep_aether/cannon_boat_roseroot": 5,
-    "supplementaries:atmospheric/cannon_boat_rosewood": 4,
     "supplementaries:goety/cannon_boat_rotten": 15,
     "supplementaries:malum/cannon_boat_runewood": 7,
     "supplementaries:eternal_starlight/cannon_boat_scarlet": 12,
@@ -1097,14 +1359,12 @@
     "supplementaries:eternal_starlight/cannon_boat_torreya": 12,
     "supplementaries:twilightforest/cannon_boat_transformation": 5,
     "supplementaries:twilightforest/cannon_boat_twilight_oak": 5,
-    "supplementaries:biomesoplenty/cannon_boat_umbran": 4,
     "supplementaries:bloxysstructures/cannon_boat_verdant": 5,
     "supplementaries:undergarden/cannon_boat_wigglewood": 6,
     "supplementaries:hexerei/cannon_boat_willow": 7,
     "supplementaries:goety/cannon_boat_windswept": 15,
     "supplementaries:bloxysstructures/cannon_boat_xiza": 5,
     "supplementaries:deep_aether/cannon_boat_yagroot": 5,
-    "supplementaries:atmospheric/cannon_boat_yucca": 4,
     "supplementaries:undergarden/way_sign_ancient_root": 6,
     "supplementaries:ars_nouveau/way_sign_archwood": 7,
     "supplementaries:eternal_starlight/way_sign_banyin": 12,
@@ -1117,39 +1377,26 @@
     "supplementaries:eternal_starlight/way_sign_cradlewood": 12,
     "supplementaries:deep_aether/way_sign_cruderoot": 5,
     "supplementaries:twilightforest/way_sign_dark": 5,
-    "supplementaries:biomesoplenty/way_sign_dead": 4,
-    "supplementaries:upgrade_aquatic/way_sign_driftwood": 3,
     "supplementaries:deeperdarker/way_sign_echo": 11,
-    "supplementaries:biomesoplenty/way_sign_empyreal": 4,
+    "supplementaries:biomesoplenty/way_sign_empyreal": 10,
     "supplementaries:tconstruct/way_sign_enderbark": 5,
     "supplementaries:tconstruct/way_sign_greenheart": 5,
-    "supplementaries:atmospheric/way_sign_grimwood": 4,
     "supplementaries:undergarden/way_sign_grongle": 6,
     "supplementaries:goety/way_sign_haunted": 15,
-    "supplementaries:biomesoplenty/way_sign_hellbark": 4,
-    "supplementaries:biomesoplenty/way_sign_jacaranda": 4,
+    "supplementaries:biomesoplenty/way_sign_hellbark": 6,
     "supplementaries:eternal_starlight/way_sign_jinglestem": 12,
-    "supplementaries:atmospheric/way_sign_kousa": 4,
-    "supplementaries:atmospheric/way_sign_laurel": 4,
     "supplementaries:bloxysstructures/way_sign_loreo": 5,
     "supplementaries:eternal_starlight/way_sign_lunar": 12,
-    "supplementaries:biomesoplenty/way_sign_magic": 4,
     "supplementaries:hexerei/way_sign_mahogany": 7,
     "supplementaries:twilightforest/way_sign_mangrove": 5,
     "supplementaries:goety/way_sign_marsh": 15,
     "supplementaries:twilightforest/way_sign_mining": 5,
     "supplementaries:bloxysstructures/way_sign_mjin": 5,
-    "supplementaries:atmospheric/way_sign_morado": 4,
     "supplementaries:eternal_starlight/way_sign_northland": 12,
     "supplementaries:garnished/way_sign_nut": 5,
-    "supplementaries:biomesoplenty/way_sign_origin_oak": 4,
-    "supplementaries:biomesoplenty/way_sign_palm": 4,
     "supplementaries:alexscaves/way_sign_pewen": 5,
     "supplementaries:mynethersdelight/way_sign_powdery": 6,
-    "supplementaries:biomesoplenty/way_sign_redwood": 4,
-    "supplementaries:upgrade_aquatic/way_sign_river": 3,
     "supplementaries:deep_aether/way_sign_roseroot": 5,
-    "supplementaries:atmospheric/way_sign_rosewood": 4,
     "supplementaries:goety/way_sign_rotten": 15,
     "supplementaries:malum/way_sign_runewood": 7,
     "supplementaries:eternal_starlight/way_sign_scarlet": 12,
@@ -1164,15 +1411,13 @@
     "supplementaries:eternal_starlight/way_sign_torreya": 12,
     "supplementaries:twilightforest/way_sign_transformation": 5,
     "supplementaries:twilightforest/way_sign_twilight_oak": 5,
-    "supplementaries:biomesoplenty/way_sign_umbran": 4,
     "supplementaries:bloxysstructures/way_sign_verdant": 5,
     "supplementaries:undergarden/way_sign_wigglewood": 6,
     "supplementaries:hexerei/way_sign_willow": 7,
     "supplementaries:goety/way_sign_windswept": 15,
     "supplementaries:hexerei/way_sign_witch_hazel": 7,
     "supplementaries:bloxysstructures/way_sign_xiza": 5,
-    "supplementaries:deep_aether/way_sign_yagroot": 5,
-    "supplementaries:atmospheric/way_sign_yucca": 4
+    "supplementaries:deep_aether/way_sign_yagroot": 5
   },
   "patterns": [
     {
@@ -1396,11 +1641,99 @@
       "age": 5
     },
     {
+      "pattern": "aquaculture:gold_fillet_knife",
+      "age": 5
+    },
+    {
+      "pattern": "aquaculture:neptunium_*",
+      "age": 5
+    },
+    {
+      "pattern": "aquaculture:neptunes_bounty",
+      "age": 5
+    },
+    {
+      "pattern": "aquaculturedelight:neptunium_knife",
+      "age": 5
+    },
+    {
+      "pattern": "farmingforblockheads:iron_scythe",
+      "age": 5
+    },
+    {
+      "pattern": "moredelight:stone_knife",
+      "age": 2
+    },
+    {
+      "pattern": "farmersdelight:wild_*",
+      "age": 1
+    },
+    {
+      "pattern": "farmersdelight:*_seeds",
+      "age": 1
+    },
+    {
+      "pattern": "farmersdelight:copper_knife",
+      "age": 3
+    },
+    {
+      "pattern": "farmersdelight:golden_knife",
+      "age": 5
+    },
+    {
       "pattern": "farmersdelight:iron_knife",
       "age": 5
     },
     {
       "pattern": "farmersdelight:diamond_knife",
+      "age": 5
+    },
+    {
+      "pattern": "farmersdelight:crimson_cabinet",
+      "age": 6
+    },
+    {
+      "pattern": "farmersdelight:warped_cabinet",
+      "age": 6
+    },
+    {
+      "pattern": "farmersdelight:nether_salad",
+      "age": 6
+    },
+    {
+      "pattern": "farm_and_charm:wild_*",
+      "age": 1
+    },
+    {
+      "pattern": "farm_and_charm:*_seeds",
+      "age": 1
+    },
+    {
+      "pattern": "farm_and_charm:silo_copper",
+      "age": 3
+    },
+    {
+      "pattern": "farm_and_charm:iron_cleaver",
+      "age": 5
+    },
+    {
+      "pattern": "farm_and_charm:diamond_cleaver",
+      "age": 5
+    },
+    {
+      "pattern": "herbalbrews:wild_*",
+      "age": 1
+    },
+    {
+      "pattern": "herbalbrews:copper_tea_kettle",
+      "age": 3
+    },
+    {
+      "pattern": "ubesdelight:kalan",
+      "age": 2
+    },
+    {
+      "pattern": "ubesdelight:rolling_pin_gold",
       "age": 5
     },
     {
@@ -1414,6 +1747,398 @@
     {
       "pattern": "ubesdelight:rolling_pin_netherite",
       "age": 6
+    },
+    {
+      "pattern": "fruitsdelight:chorus_*",
+      "age": 10
+    },
+    {
+      "pattern": "fruitsdelight:*_cauldron",
+      "age": 2
+    },
+    {
+      "pattern": "neapolitan:chillbox",
+      "age": 2
+    },
+    {
+      "pattern": "neapolitan:primal_armor_trim_smithing_template",
+      "age": 5
+    },
+    {
+      "pattern": "culturaldelights:oven",
+      "age": 2
+    },
+    {
+      "pattern": "culturaldelights:vat",
+      "age": 2
+    },
+    {
+      "pattern": "culturaldelights:brick_counter",
+      "age": 2
+    },
+    {
+      "pattern": "culturaldelights:ash_brick_counter",
+      "age": 2
+    },
+    {
+      "pattern": "culturaldelights:acid",
+      "age": 6
+    },
+    {
+      "pattern": "culturaldelights:bloody_mary",
+      "age": 6
+    },
+    {
+      "pattern": "expandeddelight:juicer",
+      "age": 2
+    },
+    {
+      "pattern": "expandeddelight:cask",
+      "age": 2
+    },
+    {
+      "pattern": "expandeddelight:cinnamon_hanging_sign",
+      "age": 3
+    },
+    {
+      "pattern": "oceansdelight:*guardian*",
+      "age": 3
+    },
+    {
+      "pattern": "minersdelight:copper_pot",
+      "age": 3
+    },
+    {
+      "pattern": "minersdelight:copper_cup",
+      "age": 3
+    },
+    {
+      "pattern": "minersdelight:copper_carrot",
+      "age": 3
+    },
+    {
+      "pattern": "minersdelight:milk_cup",
+      "age": 3
+    },
+    {
+      "pattern": "minersdelight:water_cup",
+      "age": 3
+    },
+    {
+      "pattern": "barbequesdelight:grill",
+      "age": 2
+    },
+    {
+      "pattern": "barbequesdelight:basin",
+      "age": 2
+    },
+    {
+      "pattern": "barbequesdelight:tray",
+      "age": 2
+    },
+    {
+      "pattern": "cuisinedelight:cuisine_skillet",
+      "age": 2
+    },
+    {
+      "pattern": "cuisinedelight:spatula",
+      "age": 2
+    },
+    {
+      "pattern": "vinery:chorus_wine",
+      "age": 10
+    },
+    {
+      "pattern": "vinery:vinery_standard",
+      "age": 6
+    },
+    {
+      "pattern": "vinery:fermentation_barrel",
+      "age": 2
+    },
+    {
+      "pattern": "vinery:apple_press",
+      "age": 2
+    },
+    {
+      "pattern": "vinery:grapevine_pot",
+      "age": 2
+    },
+    {
+      "pattern": "vinery:storage_pot",
+      "age": 2
+    },
+    {
+      "pattern": "vinery:*_wine_rack_*",
+      "age": 2
+    },
+    {
+      "pattern": "vinery:wine_box",
+      "age": 2
+    },
+    {
+      "pattern": "storagedelight:*crimson*",
+      "age": 6
+    },
+    {
+      "pattern": "storagedelight:*warped*",
+      "age": 6
+    },
+    {
+      "pattern": "storagedelight:*polished_blackstone*",
+      "age": 6
+    },
+    {
+      "pattern": "delightful:chorus_*",
+      "age": 10
+    },
+    {
+      "pattern": "delightful:ender_nectar",
+      "age": 10
+    },
+    {
+      "pattern": "delightful:basalt_cabinet",
+      "age": 6
+    },
+    {
+      "pattern": "delightful:quartz_cabinet",
+      "age": 6
+    },
+    {
+      "pattern": "dungeonsdelight:breeze_cream_cone",
+      "age": 3
+    },
+    {
+      "pattern": "dungeonsdelight:aurora_ice_cream",
+      "age": 5
+    },
+    {
+      "pattern": "dungeonsdelight:polterghast_pizza*",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:sculk_*",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:wardenzola*",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:au_rotten_potatoes",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:bloated_baked_potato",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:croak_monster",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:devilish_eggs",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:embedded_eggs",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:gyudon",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:malicious_sandwich",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:monster_burger",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:poisonous_poutine",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:takoyaki",
+      "age": 11
+    },
+    {
+      "pattern": "dungeonsdelight:*ghast*",
+      "age": 6
+    },
+    {
+      "pattern": "dungeonsdelight:shiokara",
+      "age": 6
+    },
+    {
+      "pattern": "dungeonsdelight:blazing_blood_sausage",
+      "age": 6
+    },
+    {
+      "pattern": "dungeonsdelight:hydra_fricassee",
+      "age": 6
+    },
+    {
+      "pattern": "dungeonsdelight:amethyst_rock_candy",
+      "age": 7
+    },
+    {
+      "pattern": "biomesoplenty:*hellbark*",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:*orpiment*",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:*sphalerite*",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:*flesh*",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:*burning_blossom",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:*rose_quartz*",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:pus_bubble",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:eyebulb",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:hair",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:blood",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:blood_bucket",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:blackstone_bulb",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:blackstone_spines",
+      "age": 6
+    },
+    {
+      "pattern": "biomesoplenty:*empyreal*",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:*end_stone",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:*endbloom",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:enderphyte",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:null_*",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:liquid_null*",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:anomaly",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:lumaloop*",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:wispjelly",
+      "age": 10
+    },
+    {
+      "pattern": "biomesoplenty:*_hanging_sign",
+      "age": 5
+    },
+    {
+      "pattern": "supplementaries:biomesoplenty/*hellbark*",
+      "age": 6
+    },
+    {
+      "pattern": "supplementaries:biomesoplenty/*empyreal*",
+      "age": 10
+    },
+    {
+      "pattern": "dramaticdoors:*_bop_hellbark_door",
+      "age": 6
+    },
+    {
+      "pattern": "dramaticdoors:*_bop_empyreal_door",
+      "age": 10
+    },
+    {
+      "pattern": "atmospheric:ender_dragon_fruit",
+      "age": 10
+    },
+    {
+      "pattern": "atmospheric:*_armor_trim_smithing_template",
+      "age": 5
+    },
+    {
+      "pattern": "atmospheric:*_hanging_sign",
+      "age": 5
+    },
+    {
+      "pattern": "environmental:bog_iron*",
+      "age": 5
+    },
+    {
+      "pattern": "environmental:keeper_armor_trim_smithing_template",
+      "age": 5
+    },
+    {
+      "pattern": "upgrade_aquatic:*prismarine*",
+      "age": 3
+    },
+    {
+      "pattern": "upgrade_aquatic:elder_eye",
+      "age": 3
+    },
+    {
+      "pattern": "upgrade_aquatic:*tooth*",
+      "age": 3
+    },
+    {
+      "pattern": "meadow:alpine_diamond_ore",
+      "age": 5
+    },
+    {
+      "pattern": "meadow:alpine_emerald_ore",
+      "age": 5
+    },
+    {
+      "pattern": "meadow:*warped*",
+      "age": 6
+    },
+    {
+      "pattern": "meadow:*amethyst*",
+      "age": 7
     },
     {
       "pattern": "dramaticdoors:*_aa_steel_door",
