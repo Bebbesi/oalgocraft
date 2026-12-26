@@ -21,13 +21,15 @@ SKIP = {"quest_index_cache.json"}  # a cache check_quest_content.py rebuilds
 
 
 def stamp(lock_path=LOCK):
-    mods = json.load(open(lock_path, encoding="utf-8"))["mods"]
+    with open(lock_path, encoding="utf-8") as fh:
+        mods = json.load(fh)["mods"]
     keys = sorted(f"{m['slug']}@{m['version']}" for m in mods if m.get("server_side") != "unsupported")
     return hashlib.sha256("\n".join(keys).encode()).hexdigest()
 
 
 def read_tsv(path):
-    lines = open(path, encoding="utf-8").read().splitlines()
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
     head = lines[0].split("\t")
     return [dict(zip(head, l.split("\t"))) for l in lines[1:] if l]
 
@@ -64,8 +66,10 @@ def resolve_ages(config, items, item_tags):
 
 
 def write_item_ages(dump=DUMP, ages_path=AGES):
-    config = json.load(open(ages_path, encoding="utf-8"))
-    items = [l.strip() for l in open(os.path.join(dump, "items.txt"), encoding="utf-8") if ":" in l]
+    with open(ages_path, encoding="utf-8") as fh:
+        config = json.load(fh)
+    with open(os.path.join(dump, "items.txt"), encoding="utf-8") as fh:
+        items = [l.strip() for l in fh if ":" in l]
     tags = {r["item"]: set(filter(None, r["tags"].split(","))) for r in read_tsv(os.path.join(dump, "item_tags.tsv"))}
     ages = resolve_ages(config, items, tags)
     with open(os.path.join(dump, "item_ages.tsv"), "w", encoding="utf-8", newline="\n") as f:
@@ -80,20 +84,28 @@ def main():
         for old in os.listdir(SNAP):
             os.remove(os.path.join(SNAP, old))
         for name in sorted(os.listdir(DUMP)):
-            if name not in SKIP and os.path.isfile(os.path.join(DUMP, name)):
-                data = open(os.path.join(DUMP, name), "rb").read()
-                open(os.path.join(SNAP, name + ".xz"), "wb").write(lzma.compress(data, preset=9))
-        open(os.path.join(SNAP, "STAMP"), "w", encoding="utf-8", newline="\n").write(stamp() + "\n")
+            full = os.path.join(DUMP, name)
+            if name not in SKIP and os.path.isfile(full):
+                with open(full, "rb") as fh:
+                    data = fh.read()
+                with open(os.path.join(SNAP, name + ".xz"), "wb") as out:
+                    out.write(lzma.compress(data, preset=9))
+        with open(os.path.join(SNAP, "STAMP"), "w", encoding="utf-8", newline="\n") as out:
+            out.write(stamp() + "\n")
         print(f"packed {len(os.listdir(SNAP)) - 1} files into ci/registry")
     elif cmd == "unpack":
         os.makedirs(DUMP, exist_ok=True)
         for name in os.listdir(SNAP):
             if name.endswith(".xz"):
-                open(os.path.join(DUMP, name[:-3]), "wb").write(lzma.decompress(open(os.path.join(SNAP, name), "rb").read()))
+                with open(os.path.join(SNAP, name), "rb") as fh:
+                    data = fh.read()
+                with open(os.path.join(DUMP, name[:-3]), "wb") as out:
+                    out.write(lzma.decompress(data))
         write_item_ages()
         print("unpacked ci/registry into _build/registry; item_ages.tsv recomputed from ages.json")
     elif cmd == "check":
-        want = open(os.path.join(SNAP, "STAMP"), encoding="utf-8").read().strip()
+        with open(os.path.join(SNAP, "STAMP"), encoding="utf-8") as fh:
+            want = fh.read().strip()
         if want != stamp():
             print("the server-side mods changed since the registry snapshot: run `/oalgocraft dump` on a server with "
                   "this lock, copy the dump to _build/registry, then `python scripts/ci_registry.py pack`")

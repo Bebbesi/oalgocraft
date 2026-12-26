@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from jvm_flags import client_args  # noqa: E402
 from launch_client import real_java  # noqa: E402
 
-JCMD = os.path.join(os.path.dirname(real_java()), "jcmd.exe")   # same JDK as the client, PATH may lack it
+JCMD = os.path.join(os.path.dirname(real_java()), "jcmd.exe" if os.name == "nt" else "jcmd")   # same JDK as the client, PATH may lack it
 
 VARIANTS = {
     "base": {"jvm": [], "mf": []},
