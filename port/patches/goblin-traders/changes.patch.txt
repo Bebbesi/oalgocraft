@@ -1,0 +1,899 @@
+diff --git a/build.gradle b/build.gradle
+index 787b683..80c5efb 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -7,5 +7,5 @@ buildscript {
+ plugins {
+     id 'org.jetbrains.gradle.plugin.idea-ext' version '1.1.7'
+     id 'net.fabricmc.fabric-loom' version '1.16-SNAPSHOT' apply false
+-    id 'net.neoforged.moddev' version '2.0.141' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+diff --git a/buildSrc/src/main/groovy/multiloader-common.gradle b/buildSrc/src/main/groovy/multiloader-common.gradle
+index 6afcdea..a615be8 100644
+--- a/buildSrc/src/main/groovy/multiloader-common.gradle
++++ b/buildSrc/src/main/groovy/multiloader-common.gradle
+@@ -29,6 +29,7 @@ def getPackagesRepo() {
+ }
+ 
+ repositories {
++    mavenLocal()
+     mavenCentral()
+     exclusiveContent {
+         forRepository {
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/client/renderer/entity/GoblinTraderRenderer.java b/common/src/main/java/com/mrcrayfish/goblintraders/client/renderer/entity/GoblinTraderRenderer.java
+index 33f475a..b56ce4f 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/client/renderer/entity/GoblinTraderRenderer.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/client/renderer/entity/GoblinTraderRenderer.java
+@@ -38,7 +38,7 @@ public class GoblinTraderRenderer extends MobRenderer<AbstractGoblinEntity, Gobl
+         ArmedEntityRenderState.extractArmedEntityRenderState(goblin, state, this.itemModelResolver, partialTick);
+         state.sitting = goblin.isSitting();
+         state.usingItem = goblin.isUsingItem();
+-        state.attackTime = goblin.getAttackAnim(partialTick);
++        state.attackTime = goblin.getSwingAnimation(partialTick);
+         state.holdingItem = !goblin.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
+         state.texture = goblin.getTexture();
+         state.headTilt = goblin.getHeadTilt(partialTick);
+@@ -66,9 +66,9 @@ public class GoblinTraderRenderer extends MobRenderer<AbstractGoblinEntity, Gobl
+         if(renderState.stunned && renderState.alive)
+         {
+             float progress = Math.min(10F, renderState.stunCounter) / 10F;
+-            stack.mulPose(Axis.YP.rotationDegrees(-renderState.stunRot));
+-            stack.mulPose(Axis.XP.rotationDegrees(90F * progress));
+-            stack.mulPose(Axis.YP.rotationDegrees(renderState.stunRot));
++            stack.rotateDegrees(Axis.YP, -renderState.stunRot);
++            stack.rotateDegrees(Axis.XP, 90F * progress);
++            stack.rotateDegrees(Axis.YP, renderState.stunRot);
+         }
+         super.submit(renderState, stack, collector, cameraState);
+         stack.popPose();
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/core/ModItems.java b/common/src/main/java/com/mrcrayfish/goblintraders/core/ModItems.java
+index dcf4cdf..d4bb3b5 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/core/ModItems.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/core/ModItems.java
+@@ -12,6 +12,6 @@ import net.minecraft.world.item.SpawnEggItem;
+ @RegistryContainer
+ public class ModItems
+ {
+-    public static final RegistryEntry<SpawnEggItem> GOBLIN_TRADER_SPAWN_EGG = RegistryEntry.item(Utils.id("goblin_trader_spawn_egg"), SpawnEggItem::new, () -> new Item.Properties().spawnEgg(ModEntities.GOBLIN_TRADER.get()));
+-    public static final RegistryEntry<SpawnEggItem> VEIN_GOBLIN_TRADER_SPAWN_EGG = RegistryEntry.item(Utils.id("vein_goblin_trader_spawn_egg"), SpawnEggItem::new, () -> new Item.Properties().spawnEgg(ModEntities.VEIN_GOBLIN_TRADER.get()));
++    public static final RegistryEntry<SpawnEggItem> GOBLIN_TRADER_SPAWN_EGG = RegistryEntry.item(Utils.id("goblin_trader_spawn_egg"), SpawnEggItem::new, () -> new Item.Properties().spawns(ModEntities.GOBLIN_TRADER.get()));
++    public static final RegistryEntry<SpawnEggItem> VEIN_GOBLIN_TRADER_SPAWN_EGG = RegistryEntry.item(Utils.id("vein_goblin_trader_spawn_egg"), SpawnEggItem::new, () -> new Item.Properties().spawns(ModEntities.VEIN_GOBLIN_TRADER.get()));
+ }
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/datagen/GoblinLootTableProvider.java b/common/src/main/java/com/mrcrayfish/goblintraders/datagen/GoblinLootTableProvider.java
+index c61420b..9f77ba9 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/datagen/GoblinLootTableProvider.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/datagen/GoblinLootTableProvider.java
+@@ -1,11 +1,10 @@
+ package com.mrcrayfish.goblintraders.datagen;
+ 
+ import com.mrcrayfish.goblintraders.core.ModEntities;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.data.PackOutput;
++import net.minecraft.core.Holder;
+ import net.minecraft.data.loot.EntityLootSubProvider;
+ import net.minecraft.data.loot.LootTableProvider;
+-import net.minecraft.resources.ResourceKey;
++import net.minecraft.data.loot.LootTableSubProvider;
+ import net.minecraft.world.entity.EntityType;
+ import net.minecraft.world.flag.FeatureFlags;
+ import net.minecraft.world.item.Items;
+@@ -15,46 +14,45 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
+ import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
+ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
++import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
++import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+ 
+ import java.util.List;
+ import java.util.Set;
+-import java.util.concurrent.CompletableFuture;
+-import java.util.function.BiConsumer;
++import java.util.stream.Stream;
+ 
+ /**
+  * Author: MrCrayfish
+  */
+ public class GoblinLootTableProvider extends LootTableProvider
+ {
+-    public GoblinLootTableProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries)
++    public GoblinLootTableProvider()
+     {
+-        super(output, Set.of(), List.of(
++        super(Set.of(), List.of(
+             new SubProviderEntry(Entity::new, LootContextParamSets.ENTITY)
+-        ), registries);
++        ));
+     }
+ 
+     private static class Entity extends EntityLootSubProvider
+     {
+-        protected Entity(HolderLookup.Provider registries)
++        protected Entity(LootTableSubProvider.Context output)
+         {
+-            super(FeatureFlags.REGISTRY.allFlags(), registries);
++            super(FeatureFlags.REGISTRY.allFlags(), output);
+         }
+ 
+         @Override
+-        public void generate() {}
+-
+-        @Override
+-        public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer)
++        public void generate()
+         {
+-            this.add(ModEntities.GOBLIN_TRADER.get(), consumer, LootTable.lootTable().withPool(new LootPool.Builder().setRolls(ConstantValue.exactly(1)).add(LootItem.lootTableItem(Items.APPLE).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 3))).apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F))))));
+-            this.add(ModEntities.VEIN_GOBLIN_TRADER.get(), consumer, LootTable.lootTable().withPool(new LootPool.Builder().setRolls(ConstantValue.exactly(1)).add(LootItem.lootTableItem(Items.CARROT).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 3))).apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F))))));
++            this.add(ModEntities.GOBLIN_TRADER.get(), LootTable.lootTable().withPool(new LootPool.Builder().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(Items.APPLE).apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 3))).apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.enchantments, ContextFloatProviders.between(0.0F, 1.0F))))));
++            this.add(ModEntities.VEIN_GOBLIN_TRADER.get(), LootTable.lootTable().withPool(new LootPool.Builder().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(Items.CARROT).apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 3))).apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.enchantments, ContextFloatProviders.between(0.0F, 1.0F))))));
+         }
+ 
+-        private void add(EntityType<?> type, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer, LootTable.Builder builder)
++        protected Stream<Holder.Reference<EntityType<?>>> getKnownEntityTypes()
+         {
+-            type.getDefaultLootTable().ifPresent(key -> consumer.accept(key, builder));
++            return Stream.of(
++                ModEntities.GOBLIN_TRADER.get().builtInRegistryHolder(),
++                ModEntities.VEIN_GOBLIN_TRADER.get().builtInRegistryHolder()
++            );
+         }
+     }
+ }
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/datagen/RegistriesProvider.java b/common/src/main/java/com/mrcrayfish/goblintraders/datagen/RegistriesProvider.java
+index edb41cf..9db9b1c 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/datagen/RegistriesProvider.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/datagen/RegistriesProvider.java
+@@ -9,5 +9,6 @@ public class RegistriesProvider
+ {
+     public static final RegistrySetBuilder GOBLIN_REGISTRY_SET = new RegistrySetBuilder()
+         .add(Registries.TRADE_SET, GoblinTradeSets::bootstrap)
+-        .add(Registries.VILLAGER_TRADE, GoblinTrades::bootstrap);
++        .add(Registries.VILLAGER_TRADE, GoblinTrades::bootstrap)
++        .add(Registries.LOOT_TABLE, new GoblinLootTableProvider());
+ }
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/entity/AbstractGoblinEntity.java b/common/src/main/java/com/mrcrayfish/goblintraders/entity/AbstractGoblinEntity.java
+index 5d2bbfe..e3647a4 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/entity/AbstractGoblinEntity.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/entity/AbstractGoblinEntity.java
+@@ -161,7 +161,6 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity implemen
+         }
+ 
+         super.baseTick();
+-        this.updateSwingTime(); //TODO test
+         if(this.stunDelay > 0)
+         {
+             this.stunDelay--;
+@@ -255,9 +254,9 @@ public abstract class AbstractGoblinEntity extends TraderCreatureEntity implemen
+             LootContext context = new LootContext.Builder(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, this.position()).withParameter(LootContextParams.THIS_ENTITY, this).withParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED, Unit.INSTANCE).create(LootContextParamSets.VILLAGER_TRADE)).create(tradeSet.randomSequence());
+             int numberOfOffers = tradeSet.calculateNumberOfTrades(context);
+             if(tradeSet.allowDuplicates()) {
+-                ADD_OFFERS_FROM_ITEM_LISTINGS_METHOD.invoke(null, context, offers, tradeSet.getTrades(), numberOfOffers);
++                ADD_OFFERS_FROM_ITEM_LISTINGS_METHOD.invoke(null, context, offers, tradeSet.trades(), numberOfOffers);
+             } else {
+-                ADD_OFFERS_FROM_ITEM_LISTINGS_WITHOUT_DUPLICATES_METHOD.invoke(null, context, offers, tradeSet.getTrades(), numberOfOffers);
++                ADD_OFFERS_FROM_ITEM_LISTINGS_WITHOUT_DUPLICATES_METHOD.invoke(null, context, offers, tradeSet.trades(), numberOfOffers);
+             }
+         }, () -> {
+             Constants.LOG.debug("Trade set doesn't exist: {}", key);
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/AttackRevengeTargetGoal.java b/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/AttackRevengeTargetGoal.java
+index 945d0b9..ae5d4c4 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/AttackRevengeTargetGoal.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/AttackRevengeTargetGoal.java
+@@ -5,6 +5,7 @@ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.ai.goal.Goal;
+ import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.component.SwingAnimation;
+ 
+ import java.util.EnumSet;
+ 
+@@ -41,7 +42,7 @@ public class AttackRevengeTargetGoal extends Goal
+             else
+             {
+                 revengeTarget.hurt(this.entity.damageSources().mobAttack(this.entity), 1.0F);
+-                this.entity.swing(InteractionHand.MAIN_HAND);
++                this.entity.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
+                 this.entity.setLastHurtByMob(null);
+             }
+         }
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/FirePanicGoal.java b/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/FirePanicGoal.java
+index a60c3a9..3592373 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/FirePanicGoal.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/FirePanicGoal.java
+@@ -78,8 +78,22 @@ public class FirePanicGoal extends Goal
+     {
+         Level level = this.goblin.level();
+         BlockPos entityPos = this.goblin.blockPosition();
+-        return BlockPos.findClosestMatch(entityPos, HORIZONTAL_SEARCH_RANGE, VERTICAL_SEARCH_RANGE, pos -> {
+-            return level.getFluidState(pos).is(FluidTags.WATER);
+-        }).orElse(null);
++        BlockPos closest = null;
++        double closestDistSqr = Double.MAX_VALUE;
++        for(BlockPos pos : BlockPos.betweenClosed(
++            entityPos.offset(-HORIZONTAL_SEARCH_RANGE, -VERTICAL_SEARCH_RANGE, -HORIZONTAL_SEARCH_RANGE),
++            entityPos.offset(HORIZONTAL_SEARCH_RANGE, VERTICAL_SEARCH_RANGE, HORIZONTAL_SEARCH_RANGE)))
++        {
++            if(level.getFluidState(pos).is(FluidTags.WATER))
++            {
++                double distSqr = pos.distSqr(entityPos);
++                if(distSqr < closestDistSqr)
++                {
++                    closestDistSqr = distSqr;
++                    closest = pos.immutable();
++                }
++            }
++        }
++        return closest;
+     }
+ }
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/TradeWithPlayerGoal.java b/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/TradeWithPlayerGoal.java
+index cd38dcb..d4caaf9 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/TradeWithPlayerGoal.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/entity/ai/goal/TradeWithPlayerGoal.java
+@@ -34,7 +34,7 @@ public class TradeWithPlayerGoal extends Goal
+         {
+             return false;
+         }
+-        else if(this.entity.hurtMarked)
++        else if(this.entity.needsSync)
+         {
+             return false;
+         }
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/loot_functions/IncreaseDurabilityFunction.java b/common/src/main/java/com/mrcrayfish/goblintraders/loot_functions/IncreaseDurabilityFunction.java
+index 2dacce9..97fbfc5 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/loot_functions/IncreaseDurabilityFunction.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/loot_functions/IncreaseDurabilityFunction.java
+@@ -3,13 +3,15 @@ package com.mrcrayfish.goblintraders.loot_functions;
+ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.MapCodec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
++import net.minecraft.core.Holder;
+ import net.minecraft.core.component.DataComponents;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.storage.loot.LootContext;
++import net.minecraft.world.level.storage.loot.ValidationContext;
+ import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
+ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+ 
+-import java.util.List;
++import java.util.Optional;
+ 
+ public class IncreaseDurabilityFunction extends LootItemConditionalFunction
+ {
+@@ -19,9 +21,9 @@ public class IncreaseDurabilityFunction extends LootItemConditionalFunction
+ 
+     private final double durabilityScale;
+ 
+-    private IncreaseDurabilityFunction(List<LootItemCondition> predicates, double durabilityScale)
++    private IncreaseDurabilityFunction(Optional<Holder<LootItemCondition>> condition, double durabilityScale)
+     {
+-        super(predicates);
++        super(condition);
+         this.durabilityScale = durabilityScale;
+     }
+ 
+@@ -30,6 +32,11 @@ public class IncreaseDurabilityFunction extends LootItemConditionalFunction
+         return MAP_CODEC;
+     }
+ 
++    @Override
++    protected void validateCustom(ValidationContext context)
++    {
++    }
++
+     public ItemStack run(ItemStack stack, LootContext context)
+     {
+         stack.set(DataComponents.MAX_DAMAGE, (int) (stack.getMaxDamage() * this.durabilityScale));
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTradeSets.java b/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTradeSets.java
+index e056a7c..a343c55 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTradeSets.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTradeSets.java
+@@ -6,8 +6,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.trading.TradeSet;
+ import net.minecraft.world.item.trading.TradeSets;
+-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
++import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+ 
+ public final class GoblinTradeSets
+ {
+@@ -24,16 +23,16 @@ public final class GoblinTradeSets
+ 
+     public static void bootstrap(BootstrapContext<TradeSet> context)
+     {
+-        TradeSets.register(context, GOBLIN_TRADER_COMMON, GoblinTradeTags.GOBLIN_TRADER_COMMON, UniformGenerator.between(5, 8));
+-        TradeSets.register(context, GOBLIN_TRADER_UNCOMMON, GoblinTradeTags.GOBLIN_TRADER_UNCOMMON, UniformGenerator.between(3, 5));
+-        TradeSets.register(context, GOBLIN_TRADER_RARE, GoblinTradeTags.GOBLIN_TRADER_RARE, UniformGenerator.between(2, 3));
+-        TradeSets.register(context, GOBLIN_TRADER_EPIC, GoblinTradeTags.GOBLIN_TRADER_EPIC, UniformGenerator.between(1, 2));
+-        TradeSets.register(context, GOBLIN_TRADER_LEGENDARY, GoblinTradeTags.GOBLIN_TRADER_LEGENDARY, ConstantValue.exactly(1));
+-        TradeSets.register(context, VEIN_GOBLIN_TRADER_COMMON, GoblinTradeTags.VEIN_GOBLIN_TRADER_COMMON, UniformGenerator.between(5, 8));
+-        TradeSets.register(context, VEIN_GOBLIN_TRADER_UNCOMMON, GoblinTradeTags.VEIN_GOBLIN_TRADER_UNCOMMON, UniformGenerator.between(3, 5));
+-        TradeSets.register(context, VEIN_GOBLIN_TRADER_RARE, GoblinTradeTags.VEIN_GOBLIN_TRADER_RARE, UniformGenerator.between(2, 3));
+-        TradeSets.register(context, VEIN_GOBLIN_TRADER_EPIC, GoblinTradeTags.VEIN_GOBLIN_TRADER_EPIC, UniformGenerator.between(1, 2));
+-        TradeSets.register(context, VEIN_GOBLIN_TRADER_LEGENDARY, GoblinTradeTags.VEIN_GOBLIN_TRADER_LEGENDARY, ConstantValue.exactly(1));
++        TradeSets.register(context, GOBLIN_TRADER_COMMON, GoblinTradeTags.GOBLIN_TRADER_COMMON, ContextIntProviders.between(5, 8));
++        TradeSets.register(context, GOBLIN_TRADER_UNCOMMON, GoblinTradeTags.GOBLIN_TRADER_UNCOMMON, ContextIntProviders.between(3, 5));
++        TradeSets.register(context, GOBLIN_TRADER_RARE, GoblinTradeTags.GOBLIN_TRADER_RARE, ContextIntProviders.between(2, 3));
++        TradeSets.register(context, GOBLIN_TRADER_EPIC, GoblinTradeTags.GOBLIN_TRADER_EPIC, ContextIntProviders.between(1, 2));
++        TradeSets.register(context, GOBLIN_TRADER_LEGENDARY, GoblinTradeTags.GOBLIN_TRADER_LEGENDARY, ContextIntProviders.exactly(1));
++        TradeSets.register(context, VEIN_GOBLIN_TRADER_COMMON, GoblinTradeTags.VEIN_GOBLIN_TRADER_COMMON, ContextIntProviders.between(5, 8));
++        TradeSets.register(context, VEIN_GOBLIN_TRADER_UNCOMMON, GoblinTradeTags.VEIN_GOBLIN_TRADER_UNCOMMON, ContextIntProviders.between(3, 5));
++        TradeSets.register(context, VEIN_GOBLIN_TRADER_RARE, GoblinTradeTags.VEIN_GOBLIN_TRADER_RARE, ContextIntProviders.between(2, 3));
++        TradeSets.register(context, VEIN_GOBLIN_TRADER_EPIC, GoblinTradeTags.VEIN_GOBLIN_TRADER_EPIC, ContextIntProviders.between(1, 2));
++        TradeSets.register(context, VEIN_GOBLIN_TRADER_LEGENDARY, GoblinTradeTags.VEIN_GOBLIN_TRADER_LEGENDARY, ContextIntProviders.exactly(1));
+     }
+ 
+     public static ResourceKey<TradeSet> createKey(String name)
+diff --git a/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTrades.java b/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTrades.java
+index 257c520..83555b6 100644
+--- a/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTrades.java
++++ b/common/src/main/java/com/mrcrayfish/goblintraders/trades/GoblinTrades.java
+@@ -5,6 +5,8 @@ import com.mrcrayfish.goblintraders.loot_functions.IncreaseDurabilityFunction;
+ import com.mrcrayfish.goblintraders.util.Utils;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.core.Holder;
++import net.minecraft.core.HolderGetter;
++import net.minecraft.core.HolderSet;
+ import net.minecraft.core.component.DataComponentPatch;
+ import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.Registries;
+@@ -28,8 +30,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
+ import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+ import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
+ import net.minecraft.world.level.storage.loot.functions.*;
+-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
++import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
++import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
+@@ -183,13 +185,14 @@ public final class GoblinTrades
+ 
+     public static void bootstrap(BootstrapContext<VillagerTrade> context)
+     {
+-        registerGoblinTraderTrades(context);
++        HolderGetter<Structure> structures = context.lookup(Registries.STRUCTURE);
++        registerGoblinTraderTrades(context, structures);
+         registerVeinGoblinTraderTrades(context);
+     }
+ 
+     // .component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, (int)(attackDuration * 20.0F)))
+ 
+-    private static void registerGoblinTraderTrades(BootstrapContext<VillagerTrade> context)
++    private static void registerGoblinTraderTrades(BootstrapContext<VillagerTrade> context, HolderGetter<Structure> structures)
+     {
+         /* ************************************************************************************** *
+          *                                    COMMON                                              *
+@@ -303,7 +306,7 @@ public final class GoblinTrades
+          *                                      LEGENDARY                                         *
+          * ************************************************************************************** */
+         register(context, GOBLIN_TRADER_LEGENDARY_EMERALDS_AND_APPLES_FOR_MOON_BOOTS, createMoonBootsTrade());
+-        register(context, GOBLIN_TRADER_LEGENDARY_EMERALDS_FOR_MYSTERY_MAP, createMysteryMapTrade());
++        register(context, GOBLIN_TRADER_LEGENDARY_EMERALDS_FOR_MYSTERY_MAP, createMysteryMapTrade(structures));
+         register(context, GOBLIN_TRADER_LEGENDARY_NETHER_STAR_AND_DRAGON_HEAD_FOR_GOBLIN_TUNED_PICKAXE, createGoblinTunedTool(Items.DIAMOND_PICKAXE));
+         register(context, GOBLIN_TRADER_LEGENDARY_NETHER_STAR_AND_DRAGON_HEAD_FOR_GOBLIN_TUNED_AXE, createGoblinTunedTool(Items.DIAMOND_AXE));
+         register(context, GOBLIN_TRADER_LEGENDARY_NETHER_STAR_AND_DRAGON_HEAD_FOR_GOBLIN_TUNED_SHOVEL, createGoblinTunedTool(Items.DIAMOND_SHOVEL));
+@@ -371,131 +374,118 @@ public final class GoblinTrades
+ 
+     private static VillagerTrade create(ItemLike cost, int costCount, Item gives, int giveCount, int maxUse, int exp)
+     {
+-        return new VillagerTrade(new TradeCost(cost, costCount), new ItemStackTemplate(gives, giveCount), maxUse, exp, 0, Optional.empty(), List.of());
++        return VillagerTrade.builder(new TradeCost(cost, costCount), new ItemStackTemplate(gives, giveCount), maxUse, exp, 0F).build();
+     }
+ 
+     private static VillagerTrade create(ItemLike cost, int costCount, ItemLike secondCost, int secondCostCount, Item gives, int giveCount, int maxUse, int exp)
+     {
+-        return new VillagerTrade(new TradeCost(cost, costCount), Optional.of(new TradeCost(secondCost, secondCostCount)), new ItemStackTemplate(gives, giveCount), maxUse, exp, 0, Optional.empty(), List.of());
++        return VillagerTrade.builder(new TradeCost(cost, costCount), new TradeCost(secondCost, secondCostCount), new ItemStackTemplate(gives, giveCount), maxUse, exp, 0F).build();
+     }
+ 
+     private static VillagerTrade create(ItemLike cost, int costCount, ItemLike secondCost, int secondCostCount, ItemStackTemplate template, int maxUse, int exp)
+     {
+-        return new VillagerTrade(new TradeCost(cost, costCount), Optional.of(new TradeCost(secondCost, secondCostCount)), template, maxUse, exp, 0, Optional.empty(), List.of());
++        return VillagerTrade.builder(new TradeCost(cost, costCount), new TradeCost(secondCost, secondCostCount), template, maxUse, exp, 0F).build();
+     }
+ 
+     private static VillagerTrade create(ItemLike cost, int minCostCount, int maxCostCount, Item gives, int giveCount, int maxUse, int exp)
+     {
+-        return new VillagerTrade(new TradeCost(cost, UniformGenerator.between(minCostCount, maxCostCount)), new ItemStackTemplate(gives, giveCount), maxUse, exp, 0, Optional.empty(), List.of());
++        return VillagerTrade.builder(new TradeCost(cost, ContextIntProviders.between(minCostCount, maxCostCount)), new ItemStackTemplate(gives, giveCount), maxUse, exp, 0F).build();
+     }
+ 
+     private static VillagerTrade createGoblinTunedChainmailTrade(Item item, EquipmentSlotGroup slot)
+     {
+-        return new VillagerTrade(
+-            new TradeCost(Items.EMERALD, UniformGenerator.between(6, 14)),
+-            Optional.of(new TradeCost(Items.IRON_INGOT, UniformGenerator.between(1, 3))),
++        return VillagerTrade.builder(
++            new TradeCost(Items.EMERALD, ContextIntProviders.between(6, 14)),
++            new TradeCost(Items.IRON_INGOT, ContextIntProviders.between(1, 3)),
+             new ItemStackTemplate(item),
+-            1, 150, 0F,
+-            Optional.empty(),
+-            lootFunctionBuilder().goblinTunedArmor(slot, 1).build()
+-        );
++            1, 150, 0F
++        ).addModifiers(lootFunctionBuilder().goblinTunedArmor(slot, 1).build()).build();
+     }
+ 
+     private static VillagerTrade createGoblinTunedCopperTrade(Item item, EquipmentSlotGroup slot)
+     {
+-        return new VillagerTrade(
++        return VillagerTrade.builder(
+             new TradeCost(Items.NETHER_STAR, 1),
+-            Optional.of(new TradeCost(Items.DRAGON_HEAD, 1)),
++            new TradeCost(Items.DRAGON_HEAD, 1),
+             new ItemStackTemplate(item),
+-            1, 150, 0F,
+-            Optional.empty(),
+-            lootFunctionBuilder().goblinTunedArmor(slot, 1).build()
+-        );
++            1, 150, 0F
++        ).addModifiers(lootFunctionBuilder().goblinTunedArmor(slot, 1).build()).build();
+     }
+ 
+     private static VillagerTrade createGoblinTunedNetherite(Item item, EquipmentSlotGroup slot)
+     {
+-        return new VillagerTrade(
++        return VillagerTrade.builder(
+             new TradeCost(Items.NETHER_STAR, 1),
+-            Optional.of(new TradeCost(Items.DRAGON_HEAD, 1)),
++            new TradeCost(Items.DRAGON_HEAD, 1),
+             new ItemStackTemplate(item),
+-            1, 300, 0F,
+-            Optional.empty(),
+-            lootFunctionBuilder().goblinTunedArmor(slot, 2).build()
+-        );
++            1, 300, 0F
++        ).addModifiers(lootFunctionBuilder().goblinTunedArmor(slot, 2).build()).build();
+     }
+ 
+     private static VillagerTrade createGoblinTunedTool(Item item)
+     {
+-        return new VillagerTrade(
++        return VillagerTrade.builder(
+             new TradeCost(Items.NETHER_STAR, 1),
+-            Optional.of(new TradeCost(Items.DRAGON_HEAD, 1)),
++            new TradeCost(Items.DRAGON_HEAD, 1),
+             new ItemStackTemplate(item),
+-            1, 300, 0F,
+-            Optional.empty(),
+-            lootFunctionBuilder().goblinTunedTool(EquipmentSlotGroup.HAND).build()
+-        );
++            1, 300, 0F
++        ).addModifiers(lootFunctionBuilder().goblinTunedTool(EquipmentSlotGroup.HAND).build()).build();
+     }
+ 
+     private static VillagerTrade createGoblinTunedWeapon(Item item)
+     {
+-        return new VillagerTrade(
++        return VillagerTrade.builder(
+             new TradeCost(Items.NETHER_STAR, 1),
+-            Optional.of(new TradeCost(Items.DRAGON_HEAD, 3)),
++            new TradeCost(Items.DRAGON_HEAD, 3),
+             new ItemStackTemplate(item),
+-            1, 1000, 0F,
+-            Optional.empty(),
+-            lootFunctionBuilder().goblinTunedSword(EquipmentSlotGroup.HAND).build()
+-        );
++            1, 1000, 0F
++        ).addModifiers(lootFunctionBuilder().goblinTunedSword(EquipmentSlotGroup.HAND).build()).build();
+     }
+ 
+     private static VillagerTrade createMoonBootsTrade()
+     {
+-        return new VillagerTrade(
++        return VillagerTrade.builder(
+             new TradeCost(Items.APPLE, 8),
+-            Optional.of(new TradeCost(Items.EMERALD, UniformGenerator.between(8, 32))),
++            new TradeCost(Items.EMERALD, ContextIntProviders.between(8, 32)),
+             new ItemStackTemplate(Items.LEATHER_BOOTS),
+-            1, 150, 0F,
+-            Optional.empty(),
++            1, 150, 0F
++        ).addModifiers(
+             lootFunctionBuilder()
+                 .name(Component.translatable("custom.goblintraders.moon_boots"))
+                 .glint()
+                 .gravity(0.835F, EquipmentSlotGroup.FEET)
+                 .rarity(Rarity.EPIC)
+                 .build()
+-        );
++        ).build();
+     }
+ 
+-    private static VillagerTrade createMysteryMapTrade()
++    private static VillagerTrade createMysteryMapTrade(HolderGetter<Structure> structures)
+     {
+-        return new VillagerTrade(
+-            new TradeCost(Items.EMERALD, UniformGenerator.between(8, 14)),
+-            Optional.empty(),
++        return VillagerTrade.builder(
++            new TradeCost(Items.EMERALD, ContextIntProviders.between(8, 14)),
+             new ItemStackTemplate(Items.MAP),
+             2,
+             100,
+-            0F,
+-            Optional.empty(),
++            0F
++        ).addModifiers(
+             lootFunctionBuilder()
+                 .name(Component.translatable("custom.goblintraders.mystery_map"))
+-                .map(TagKey.create(Registries.STRUCTURE, Utils.id("on_mystery_maps")), MapDecorationTypes.TARGET_X)
++                .map(structures.getOrThrow(TagKey.create(Registries.STRUCTURE, Utils.id("on_mystery_maps"))), MapDecorationTypes.TARGET_X)
+                 .lore(Component.translatable("custom.goblintraders.mystery_map.lore").withStyle(ChatFormatting.GRAY))
+                 .glint()
+                 .rarity(Rarity.EPIC)
+                 .build()
+-        );
++        ).build();
+     }
+ 
+     private static VillagerTrade createGoblinTunedElytra()
+     {
+-        return new VillagerTrade(
++        return VillagerTrade.builder(
+                 new TradeCost(Items.ELYTRA, 1),
+-                Optional.of(new TradeCost(Items.EMERALD, UniformGenerator.between(24, 36))),
++                new TradeCost(Items.EMERALD, ContextIntProviders.between(24, 36)),
+                 new ItemStackTemplate(Items.ELYTRA),
+-                1, 500, 0F,
+-                Optional.empty(),
+-                lootFunctionBuilder().goblinTuned().build()
+-        );
++                1, 500, 0F
++        ).addModifiers(lootFunctionBuilder().goblinTuned().build()).build();
+     }
+ 
+     public static ResourceKey<VillagerTrade> createKey(String name)
+@@ -510,9 +500,9 @@ public final class GoblinTrades
+ 
+     private static class LootFunctionBuilder
+     {
+-        private final List<LootItemFunction> functions = new ArrayList<>();
++        private final List<Holder<LootItemFunction>> functions = new ArrayList<>();
+ 
+-        public List<LootItemFunction> build()
++        public List<Holder<LootItemFunction>> build()
+         {
+             return ImmutableList.copyOf(this.functions);
+         }
+@@ -522,114 +512,113 @@ public final class GoblinTrades
+             this.durability(10);
+             this.rarity(Rarity.EPIC);
+             this.glint();
+-            this.functions.add(SetLoreFunction.setLore()
++            this.functions.add(Holder.direct(SetLoreFunction.setLore()
+                 .setMode(ListOperation.Append.INSTANCE)
+                 .addLine(Component.translatable("custom.goblintraders.tuned").withStyle(ChatFormatting.GREEN))
+                 .addLine(Component.translatable("custom.goblintraders.lore").withStyle(ChatFormatting.GRAY))
+                 .addLine(Component.translatable("custom.goblintraders.durability_buff").withStyle(ChatFormatting.GOLD))
+-                .build());
++                .build()));
+             return this;
+         }
+ 
+         public LootFunctionBuilder goblinTunedArmor(EquipmentSlotGroup group, int scale)
+         {
+             this.goblinTuned();
+-            this.functions.add(SetAttributesFunction.setAttributes()
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_armour"), Attributes.ARMOR, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly(1 * scale)).forSlot(group))
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_knockback_resistance"), Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly(0.05F * scale)).forSlot(group))
+-                .build());
+-            this.functions.add(SetLoreFunction.setLore()
++            this.functions.add(Holder.direct(SetAttributesFunction.setAttributes()
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_armour"), Attributes.ARMOR, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly(1 * scale)).forSlot(group))
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_knockback_resistance"), Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly(0.05F * scale)).forSlot(group))
++                .build()));
++            this.functions.add(Holder.direct(SetLoreFunction.setLore()
+                 .setMode(ListOperation.Append.INSTANCE)
+                 .addLine(Component.translatable("custom.goblintraders.armor_buff").withStyle(ChatFormatting.GOLD))
+                 .addLine(Component.translatable("custom.goblintraders.knockback_reduction").withStyle(ChatFormatting.GOLD))
+-                .build());
++                .build()));
+             return this;
+         }
+ 
+         public LootFunctionBuilder goblinTunedTool(EquipmentSlotGroup slot)
+         {
+             this.goblinTuned();
+-            this.functions.add(SetAttributesFunction.setAttributes()
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_block_range"), Attributes.BLOCK_INTERACTION_RANGE, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly(2)).forSlot(slot))
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_break_speed"), Attributes.BLOCK_BREAK_SPEED, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly(1)).forSlot(slot))
+-                .build());
+-            this.functions.add(SetLoreFunction.setLore()
++            this.functions.add(Holder.direct(SetAttributesFunction.setAttributes()
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_block_range"), Attributes.BLOCK_INTERACTION_RANGE, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly(2)).forSlot(slot))
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_break_speed"), Attributes.BLOCK_BREAK_SPEED, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly(1)).forSlot(slot))
++                .build()));
++            this.functions.add(Holder.direct(SetLoreFunction.setLore()
+                 .setMode(ListOperation.Append.INSTANCE)
+                 .addLine(Component.translatable("custom.goblintraders.extended_range").withStyle(ChatFormatting.GOLD))
+                 .addLine(Component.translatable("custom.goblintraders.increased_break_speed").withStyle(ChatFormatting.GOLD))
+-                .build());
++                .build()));
+             return this;
+         }
+ 
+         public LootFunctionBuilder goblinTunedSword(EquipmentSlotGroup slot)
+         {
+             this.goblinTuned();
+-            this.functions.add(SetComponentsFunction.setComponent(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, 10)).build());
+-            this.functions.add(SetAttributesFunction.setAttributes()
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_attack_damage"), Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly(2)).forSlot(slot))
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_range"), Attributes.ENTITY_INTERACTION_RANGE, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly(1.5F)).forSlot(slot))
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_attack_speed"), Attributes.ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly(10)).forSlot(slot))
+-                .build());
+-            this.functions.add(SetLoreFunction.setLore()
++            this.functions.add(Holder.direct(SetComponentsFunction.setComponent(DataComponents.ATTACK_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, 10)).build()));
++            this.functions.add(Holder.direct(SetAttributesFunction.setAttributes()
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_attack_damage"), Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly(2)).forSlot(slot))
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_range"), Attributes.ENTITY_INTERACTION_RANGE, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly(1.5F)).forSlot(slot))
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_attack_speed"), Attributes.ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly(10)).forSlot(slot))
++                .build()));
++            this.functions.add(Holder.direct(SetLoreFunction.setLore()
+                 .setMode(ListOperation.Append.INSTANCE)
+                 .addLine(Component.translatable("custom.goblintraders.more_damage").withStyle(ChatFormatting.GOLD))
+                 .addLine(Component.translatable("custom.goblintraders.extended_range").withStyle(ChatFormatting.GOLD))
+-                .build());
++                .build()));
+             return this;
+         }
+ 
+         private LootFunctionBuilder durability(double scale)
+         {
+-            this.functions.add(IncreaseDurabilityFunction.apply(scale).build());
++            this.functions.add(Holder.direct(IncreaseDurabilityFunction.apply(scale).build()));
+             return this;
+         }
+ 
+         private LootFunctionBuilder rarity(Rarity rarity)
+         {
+-            this.functions.add(SetComponentsFunction.setComponent(DataComponents.RARITY, rarity).build());
++            this.functions.add(Holder.direct(SetComponentsFunction.setComponent(DataComponents.RARITY, rarity).build()));
+             return this;
+         }
+ 
+         private LootFunctionBuilder glint()
+         {
+-            this.functions.add(SetComponentsFunction.setComponent(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true).build());
++            this.functions.add(Holder.direct(SetComponentsFunction.setComponent(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true).build()));
+             return this;
+         }
+ 
+         private LootFunctionBuilder gravity(float scale, EquipmentSlotGroup slot)
+         {
+-            this.functions.add(SetAttributesFunction.setAttributes()
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_gravity"), Attributes.GRAVITY, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly((float) (-Attributes.GRAVITY.value().getDefaultValue() * scale))).forSlot(slot))
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_fall_damage"), Attributes.FALL_DAMAGE_MULTIPLIER, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly((float) (-Attributes.FALL_DAMAGE_MULTIPLIER.value().getDefaultValue() * scale))).forSlot(slot))
+-                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_safe_fall"), Attributes.SAFE_FALL_DISTANCE, AttributeModifier.Operation.ADD_VALUE, ConstantValue.exactly((float) (Attributes.SAFE_FALL_DISTANCE.value().getDefaultValue() * 5))).forSlot(slot))
+-                .build());
++            this.functions.add(Holder.direct(SetAttributesFunction.setAttributes()
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_gravity"), Attributes.GRAVITY, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly((float) (-Attributes.GRAVITY.value().getDefaultValue() * scale))).forSlot(slot))
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_fall_damage"), Attributes.FALL_DAMAGE_MULTIPLIER, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly((float) (-Attributes.FALL_DAMAGE_MULTIPLIER.value().getDefaultValue() * scale))).forSlot(slot))
++                .withModifier(SetAttributesFunction.modifier(Utils.id("goblins_safe_fall"), Attributes.SAFE_FALL_DISTANCE, AttributeModifier.Operation.ADD_VALUE, ContextFloatProviders.exactly((float) (Attributes.SAFE_FALL_DISTANCE.value().getDefaultValue() * 5))).forSlot(slot))
++                .build()));
+             return this;
+         }
+ 
+         public LootFunctionBuilder name(Component name)
+         {
+-            this.functions.add(SetComponentsFunction.setComponent(DataComponents.ITEM_NAME, name).build());
++            this.functions.add(Holder.direct(SetComponentsFunction.setComponent(DataComponents.ITEM_NAME, name).build()));
+             return this;
+         }
+ 
+-        public LootFunctionBuilder map(TagKey<Structure> structureKey, Holder<MapDecorationType> mapDecoration)
++        public LootFunctionBuilder map(HolderSet<Structure> structureKey, Holder<MapDecorationType> mapDecoration)
+         {
+-            this.functions.add(ExplorationMapFunction.makeExplorationMap()
++            this.functions.add(Holder.direct(ExplorationMapFunction.makeExplorationMap(structureKey)
+                 .setMapDecoration(mapDecoration)
+-                .setDestination(structureKey)
+                 .setSkipKnownStructures(true)
+                 .setZoom((byte) 2)
+                 .build()
+-            );
++            ));
+             return this;
+         }
+ 
+         public LootFunctionBuilder lore(Component lore)
+         {
+-            this.functions.add(SetLoreFunction.setLore()
++            this.functions.add(Holder.direct(SetLoreFunction.setLore()
+                 .setMode(ListOperation.Append.INSTANCE)
+                 .addLine(lore)
+-                .build());
++                .build()));
+             return this;
+         }
+     }
+diff --git a/common/src/main/resources/goblintraders.common.mixins.json b/common/src/main/resources/goblintraders.common.mixins.json
+index 41f2569..2065620 100644
+--- a/common/src/main/resources/goblintraders.common.mixins.json
++++ b/common/src/main/resources/goblintraders.common.mixins.json
+@@ -2,7 +2,7 @@
+     "required": true,
+     "minVersion": "0.8",
+     "package": "com.mrcrayfish.goblintraders.mixin",
+-    "compatibilityLevel": "JAVA_17",
++    "compatibilityLevel": "JAVA_25",
+     "refmap": "${mod_id}.refmap.json",
+     "mixins": [
+         "AbstractContainerMenuMixin",
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+index 10f480a..6a8d6bb 100644
+--- a/common/src/main/resources/pack.mcmeta
++++ b/common/src/main/resources/pack.mcmeta
+@@ -1,8 +1,8 @@
+ {
+     "pack": {
+         "description": "${mod_name}",
+-        "pack_format": 32,
+-        "forge:resource_pack_format": 32,
+-        "forge:data_pack_format": 41
++        "pack_format": 104,
++        "min_format": 104,
++        "max_format": 129
+     }
+ }
+\ No newline at end of file
+diff --git a/gradle.properties b/gradle.properties
+index 3b1960f..1a88a4f 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -5,8 +5,8 @@ group=com.mrcrayfish
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.2
+-neo_form_version=26.2-1
++minecraft_version=26.4
++neo_form_version=26.4-1
+ 
+ # Fabric
+ fabric_version=0.152.2+26.2
+@@ -14,8 +14,8 @@ fabric_loader_version=0.19.3
+ fabric_minecraft_version_range=~26.2-
+ 
+ # NeoForge
+-neoforge_version=26.2.0.3-beta
+-neoforge_version_range=[26.2,)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4,)
+ neoforge_loader_version_range=[2,)
+ 
+ # Mod options
+@@ -30,7 +30,7 @@ mod_issues=https://github.com/MrCrayfish/GoblinTraders/issues
+ mod_license=MIT
+ 
+ # Dependency options
+-framework_version=0.13.26
++framework_version=0.14.6
+ catalogue_version=1.12.3
+ 
+ # Gradle
+diff --git a/neoforge/src/main/java/com/mrcrayfish/goblintraders/client/ClientHandler.java b/neoforge/src/main/java/com/mrcrayfish/goblintraders/client/ClientHandler.java
+index ca615f9..0f7223d 100644
+--- a/neoforge/src/main/java/com/mrcrayfish/goblintraders/client/ClientHandler.java
++++ b/neoforge/src/main/java/com/mrcrayfish/goblintraders/client/ClientHandler.java
+@@ -9,12 +9,17 @@ import com.mrcrayfish.goblintraders.core.ModEntities;
+ import com.mrcrayfish.goblintraders.core.ModItems;
+ import com.mrcrayfish.goblintraders.core.ModMenuTypes;
+ import com.mrcrayfish.goblintraders.datagen.*;
++import com.mrcrayfish.goblintraders.entity.AbstractGoblinEntity;
++import com.mrcrayfish.goblintraders.trades.GoblinTradeSets;
++import com.mrcrayfish.goblintraders.trades.GoblinTrades;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.gui.screens.MenuScreens;
+ import net.minecraft.client.gui.screens.inventory.MerchantScreen;
++import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.core.HolderLookup;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.data.DataGenerator;
+-import net.minecraft.data.PackOutput;
+ import net.minecraft.data.tags.TagsProvider;
++import net.minecraft.world.inventory.MerchantMenu;
+ import net.minecraft.world.item.CreativeModeTabs;
+ import net.minecraft.world.item.trading.VillagerTrade;
+ import net.neoforged.api.distmarker.Dist;
+@@ -22,13 +27,10 @@ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+-import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
+ import net.neoforged.neoforge.data.event.GatherDataEvent;
++import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
+ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+-
+-import java.util.Set;
+-import java.util.concurrent.CompletableFuture;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ /**
+  * Author: MrCrayfish
+@@ -43,10 +45,15 @@ public class ClientHandler
+     }
+ 
+     @SubscribeEvent
+-    private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event)
++    private static void onRegisterClientRegistries(RegisterEvent event)
+     {
+-        event.registerEntityRenderer(ModEntities.GOBLIN_TRADER.get(), GoblinTraderRenderer::new);
+-        event.registerEntityRenderer(ModEntities.VEIN_GOBLIN_TRADER.get(), GoblinTraderRenderer::new);
++        event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
++            helper.register(ModEntities.GOBLIN_TRADER.getId(), (EntityRendererProvider<AbstractGoblinEntity>) GoblinTraderRenderer::new);
++            helper.register(ModEntities.VEIN_GOBLIN_TRADER.getId(), (EntityRendererProvider<AbstractGoblinEntity>) GoblinTraderRenderer::new);
++        });
++        event.register(ClientRegistries.MENU_SCREEN, helper -> {
++            helper.register(ModMenuTypes.GOBLIN_MERCHANT.getId(), (MenuScreens.ScreenConstructor<MerchantMenu, MerchantScreen>) MerchantScreen::new);
++        });
+     }
+ 
+     @SubscribeEvent
+@@ -67,26 +74,23 @@ public class ClientHandler
+     }
+ 
+     @SubscribeEvent
+-    private static void registerMenuScreens(RegisterMenuScreensEvent event)
++    public static void onGatherDataRegistries(GatherDataRegistryEntriesEvent event)
+     {
+-        event.register(ModMenuTypes.GOBLIN_MERCHANT.get(), MerchantScreen::new);
++        event.add(Registries.TRADE_SET, GoblinTradeSets::bootstrap);
++        event.add(Registries.VILLAGER_TRADE, GoblinTrades::bootstrap);
++        event.add(Registries.LOOT_TABLE, new GoblinLootTableProvider());
+     }
+ 
+     @SubscribeEvent
+     @SuppressWarnings({"unchecked", "UnstableApiUsage"})
+     public static void onGatherData(GatherDataEvent.Client event)
+     {
+-        DataGenerator generator = event.getGenerator();
+-        PackOutput output = generator.getPackOutput();
+-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+-        event.createProvider(GoblinLootTableProvider::new);
+-        event.addProvider(new FrameworkModelProvider(output, GoblinItemModelProvider::new));
+-        event.addProvider(new TagsProvider<VillagerTrade>(output, Registries.VILLAGER_TRADE, lookupProvider) {
++        event.addProvider(output -> new FrameworkModelProvider(output, GoblinItemModelProvider::new));
++        event.addProvider(output -> new TagsProvider<VillagerTrade>(output, Registries.VILLAGER_TRADE, event.registries()) {
+             @Override
+             protected void addTags(HolderLookup.Provider provider) {
+                 GoblinTradeTagsProvider.addTags(this::tag);
+             }
+         });
+-        event.addProvider(new DatapackBuiltinEntriesProvider(output, lookupProvider, RegistriesProvider.GOBLIN_REGISTRY_SET, Set.of(Constants.MOD_ID)));
+     }
+ }
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 9df5a8f..6f10eb7 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -25,7 +25,7 @@ side = "BOTH"
+ [[dependencies.${mod_id}]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[${minecraft_version},)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+diff --git a/settings.gradle b/settings.gradle
+index 379870d..7f54070 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -66,7 +66,7 @@ def includeModloader(String name) {
+ 
+ rootProject.name = 'GoblinTraders'
+ include("common")
+-includeModloader("fabric")
+-includeModloader("neoforge")
++//includeModloader("fabric")
++include("neoforge")
+ 
+ 
