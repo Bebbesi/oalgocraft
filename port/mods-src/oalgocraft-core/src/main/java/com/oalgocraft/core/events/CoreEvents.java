@@ -54,6 +54,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 @EventBusSubscriber(modid = OalgoCraft.MOD_ID)
 public final class CoreEvents {
@@ -180,19 +181,53 @@ public final class CoreEvents {
         if (AgeLock.isLocked(player, held)) cancelInteraction(event, player);
     }
 
+    public enum RightClickBlockAction {
+        ALLOW,
+        DENY_ITEM_USE_ONLY,
+        CANCEL
+    }
+
+    /**
+     * Pure decision helper for {@link #onRightClickBlock(PlayerInteractEvent.RightClickBlock)}:
+     * checks the clicked block entity first, then allows opening an unlocked container while
+     * holding a sealed item (unless sneaking) by denying only held-item use.
+     */
+    public static RightClickBlockAction resolveRightClickBlock(
+            boolean hasBlockEntity,
+            BooleanSupplier isBlockItemLocked,
+            BooleanSupplier isHeldItemLocked,
+            boolean isShiftKeyDown) {
+        if (hasBlockEntity && isBlockItemLocked.getAsBoolean()) {
+            return RightClickBlockAction.CANCEL;
+        }
+        if (!isHeldItemLocked.getAsBoolean()) {
+            return RightClickBlockAction.ALLOW;
+        }
+        return (!isShiftKeyDown && hasBlockEntity)
+                ? RightClickBlockAction.DENY_ITEM_USE_ONLY
+                : RightClickBlockAction.CANCEL;
+    }
+
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (AgeLock.isLocked(player, player.getItemInHand(event.getHand()))) {
-            cancelInteraction(event, player);
-            return;
-        }
         // Machines / blocks from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
         BlockState state = player.level().getBlockState(event.getPos());
-        if (!state.hasBlockEntity()) return; // only machines and containers; doors, beds, buttons stay usable
-        ItemStack blockItem = new ItemStack(state.getBlock().asItem());
-        if (!blockItem.isEmpty() && AgeLock.isLocked(player, blockItem)) {
-            cancelInteraction(event, player);
+        boolean hasBlockEntity = state.hasBlockEntity();
+        RightClickBlockAction action = resolveRightClickBlock(
+                hasBlockEntity,
+                () -> {
+                    ItemStack blockItem = new ItemStack(state.getBlock().asItem());
+                    return !blockItem.isEmpty() && AgeLock.isLocked(player, blockItem);
+                },
+                () -> AgeLock.isLocked(player, player.getItemInHand(event.getHand())),
+                player.isShiftKeyDown()
+        );
+        switch (action) {
+            case DENY_ITEM_USE_ONLY -> event.setUseItem(TriState.FALSE);
+            case CANCEL -> cancelInteraction(event, player);
+            case ALLOW -> {
+            }
         }
     }
 
