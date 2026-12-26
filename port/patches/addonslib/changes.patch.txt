@@ -1,0 +1,350 @@
+diff --git a/26.3-Multi/build.gradle b/26.3-Multi/build.gradle
+index 2cef100..87f499e 100644
+--- a/26.3-Multi/build.gradle
++++ b/26.3-Multi/build.gradle
+@@ -2,7 +2,7 @@ plugins {
+     // see https://maven.fabricmc.net/fabric-loom/fabric-loom.gradle.plugin/maven-metadata.xml for new versions
+     id 'net.fabricmc.fabric-loom' version '1.18.1' apply false
+     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.147' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+     // see https://maven.minecraftforge.net/net/minecraftforge/gradle/ForgeGradle/ for new versions
+     id 'net.minecraftforge.gradle' version '[7.0.17,8)' apply false
+ }
+diff --git a/26.3-Multi/common/build.gradle b/26.3-Multi/common/build.gradle
+index bd28e91..d7bfd97 100644
+--- a/26.3-Multi/common/build.gradle
++++ b/26.3-Multi/common/build.gradle
+@@ -45,10 +45,11 @@ artifacts {
+ sourceSets {
+     main {
+         java {
+-            srcDirs 'src/main/java', '../../_AddonsLibJavaBase/JavaBase/src/'
++            srcDir '../../_AddonsLibJavaBase/JavaBase/src/'
+         }
+         resources {
+-            srcDirs 'src/main/resources', '../../_GlobalRsc/common/'
++            // src/main/java and src/main/resources are already default directories; listing them twice fails on duplicates
++            srcDir '../../_GlobalRsc/common/'
+         }
+     }
+ }
+diff --git a/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/McwProperties.java b/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/McwProperties.java
+index 222f2d0..869f7e2 100644
+--- a/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/McwProperties.java
++++ b/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/McwProperties.java
+@@ -2,7 +2,7 @@ package fr.samlegamer.addonslib.registry;
+ 
+ import fr.addonslib.api.data.ModType;
+ import net.minecraft.world.level.block.Blocks;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ 
+ public class McwProperties
+@@ -19,17 +19,17 @@ public class McwProperties
+ 
+     private static BlockBehaviour.Properties getStairsWoodProperties()
+     {
+-        return BlockBehaviour.Properties.of().strength(2.0F, 2.3F).sound(SoundType.WOOD);
++        return BlockBehaviour.Properties.of().strength(2.0F, 2.3F).sound(BlockSoundSets.WOOD);
+     }
+ 
+     private static BlockBehaviour.Properties getStairsStoneProperties()
+     {
+-        return BlockBehaviour.Properties.of().strength(2.0F, 2.3F).sound(SoundType.STONE);
++        return BlockBehaviour.Properties.of().strength(2.0F, 2.3F).sound(BlockSoundSets.STONE);
+     }
+ 
+     private static BlockBehaviour.Properties getDoorsJapWoodProperties()
+     {
+-        return BlockBehaviour.Properties.of().noOcclusion().strength(1.5F, 1.0F).sound(SoundType.SCAFFOLDING);
++        return BlockBehaviour.Properties.of().noOcclusion().strength(1.5F, 1.0F).sound(BlockSoundSets.SCAFFOLDING);
+     }
+ 
+     private static BlockBehaviour.Properties getDoorsNormalWoodProperties()
+@@ -44,7 +44,7 @@ public class McwProperties
+ 
+     private static BlockBehaviour.Properties getFencesCurvedWoodProperties()
+     {
+-        return BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion();
++        return BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).noOcclusion();
+     }
+ 
+     private static BlockBehaviour.Properties getFencesStoneProperties()
+@@ -54,12 +54,12 @@ public class McwProperties
+ 
+     private static BlockBehaviour.Properties getRoofsWoodProperties()
+     {
+-        return BlockBehaviour.Properties.of().strength(2.0F, 2.3F).sound(SoundType.WOOD);
++        return BlockBehaviour.Properties.of().strength(2.0F, 2.3F).sound(BlockSoundSets.WOOD);
+     }
+ 
+     private static BlockBehaviour.Properties getRoofsStoneProperties()
+     {
+-        return BlockBehaviour.Properties.of().strength(1.5F, 3.0F).sound(SoundType.STONE).requiresCorrectToolForDrops();
++        return BlockBehaviour.Properties.of().strength(1.5F, 3.0F).sound(BlockSoundSets.STONE).requiresCorrectToolForDrops();
+     }
+ 
+     private static BlockBehaviour.Properties getPathsWoodProperties()
+@@ -69,7 +69,7 @@ public class McwProperties
+ 
+     private static BlockBehaviour.Properties getWindowsWoodProperties()
+     {
+-        return BlockBehaviour.Properties.of().sound(SoundType.WOOD).strength(0.6F, 1.2F);
++        return BlockBehaviour.Properties.of().sound(BlockSoundSets.WOOD).strength(0.6F, 1.2F);
+     }
+ 
+     private static BlockBehaviour.Properties getTrapdoorsWoodProperties()
+diff --git a/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/RegistryUtils.java b/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/RegistryUtils.java
+index 2ce54e9..fe4f23c 100644
+--- a/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/RegistryUtils.java
++++ b/26.3-Multi/common/src/main/java/fr/samlegamer/addonslib/registry/RegistryUtils.java
+@@ -1,6 +1,8 @@
+ package fr.samlegamer.addonslib.registry;
+ 
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.properties.BlockSetType;
+ import net.minecraft.world.level.block.state.properties.WoodType;
+ 
+@@ -12,9 +14,9 @@ public final class RegistryUtils
+ {
+     private RegistryUtils() {}
+ 
+-    public static Map<String, SoundType> makeDefaultFromList(List<String> list, SoundType soundType)
++    public static Map<String, ResourceKey<BlockSoundSet>> makeDefaultFromList(List<String> list, ResourceKey<BlockSoundSet> soundType)
+     {
+-        Map<String, SoundType> map = new LinkedHashMap<>();
++        Map<String, ResourceKey<BlockSoundSet>> map = new LinkedHashMap<>();
+ 
+         for(String str : list)
+         {
+@@ -24,31 +26,31 @@ public final class RegistryUtils
+         return map;
+     }
+ 
+-    public static BlockSetType getBlockSetType(SoundType soundType)
++    public static BlockSetType getBlockSetType(ResourceKey<BlockSoundSet> soundType)
+     {
+-        if(soundType == SoundType.CHERRY_WOOD) {
++        if(soundType == BlockSoundSets.CHERRY_WOOD) {
+             return BlockSetType.CHERRY;
+         }
+-        else if(soundType == SoundType.NETHER_WOOD) {
++        else if(soundType == BlockSoundSets.NETHER_WOOD) {
+             return BlockSetType.CRIMSON;
+         }
+-        else if(soundType == SoundType.BAMBOO_WOOD) {
++        else if(soundType == BlockSoundSets.BAMBOO_WOOD) {
+             return BlockSetType.BAMBOO;
+         }
+         else {
+-            return BlockSetType.OAK;
++            return BlockSetType.DEFAULT_WOOD;
+         }
+     }
+ 
+-    public static WoodType getWoodType(SoundType soundType)
++    public static WoodType getWoodType(ResourceKey<BlockSoundSet> soundType)
+     {
+-        if(soundType == SoundType.CHERRY_WOOD) {
++        if(soundType == BlockSoundSets.CHERRY_WOOD) {
+             return WoodType.CHERRY;
+         }
+-        else if(soundType == SoundType.NETHER_WOOD) {
++        else if(soundType == BlockSoundSets.NETHER_WOOD) {
+             return WoodType.CRIMSON;
+         }
+-        else if(soundType == SoundType.BAMBOO_WOOD) {
++        else if(soundType == BlockSoundSets.BAMBOO_WOOD) {
+             return WoodType.BAMBOO;
+         }
+         else {
+diff --git a/26.3-Multi/gradle.properties b/26.3-Multi/gradle.properties
+index 4dce3e8..3d9c479 100644
+--- a/26.3-Multi/gradle.properties
++++ b/26.3-Multi/gradle.properties
+@@ -3,22 +3,22 @@
+ 
+ # Project
+ java_version=25
+-minecraft_version=26.3
+-minecraft_version_range=[26.3, 26.4)
++minecraft_version=26.4
++minecraft_version_range=[26.4, 26.5)
+ 
+ # Common
+-version=26.3-1.0
++version=26.4-1.0
+ 
+ ## This is the version of minecraft that the 'common' project uses, you can find a list of all versions here
+ ## https://projects.neoforged.net/neoforged/neoform
+-neo_form_version=26.3-1
++neo_form_version=26.4-1
+ 
+ # Fabric, see https://fabricmc.net/develop/ for new versions
+ fabric_version=0.160.6+26.3
+ fabric_loader_version=0.19.5
+ 
+ # NeoForge, see https://projects.neoforged.net/neoforged/neoforge for new versions
+-neoforge_version=26.3.0.1-beta
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Forge, see https://maven.minecraftforge.net/net/minecraftforge/forge/ for new versions
+diff --git a/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwBlockTags.java b/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwBlockTags.java
+index 564b0dc..c49a132 100644
+--- a/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwBlockTags.java
++++ b/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwBlockTags.java
+@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
+ public abstract class McwBlockTags extends BlockTagsProvider implements ITag
+ {
+     public McwBlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId) {
+-        super(output, lookupProvider, modId);
++        super(output, lookupProvider);
+     }
+ 
+     @Override
+diff --git a/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwItemTags.java b/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwItemTags.java
+index cf1d55d..960b492 100644
+--- a/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwItemTags.java
++++ b/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/generation/tags/McwItemTags.java
+@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
+ public abstract class McwItemTags extends ItemTagsProvider implements ITag
+ {
+     public McwItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId) {
+-        super(output, lookupProvider, modId);
++        super(output, lookupProvider);
+     }
+ 
+     @Override
+diff --git a/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/registry/McwRegistry.java b/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/registry/McwRegistry.java
+index 0a9b1bb..f716b30 100644
+--- a/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/registry/McwRegistry.java
++++ b/26.3-Multi/neoforge/src/main/java/fr/samlegamer/addonslib/registry/McwRegistry.java
+@@ -10,6 +10,8 @@ import fr.samlegamer.addonslib.util.ModListNeoForge;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.level.block.*;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.properties.BlockSetType;
+ import net.minecraft.world.level.block.state.properties.WoodType;
+@@ -30,20 +32,20 @@ public final class McwRegistry
+ 
+     public static void setRegistriesWood(List<String> list, DeferredRegister.Blocks block, DeferredRegister.Items item, ModType... type)
+     {
+-        setRegistriesWood(makeDefaultFromList(list, SoundType.WOOD), block, item, type);
++        setRegistriesWood(makeDefaultFromList(list, BlockSoundSets.WOOD), block, item, type);
+     }
+ 
+-    public static void setRegistriesWood(Map<String, SoundType> stringSoundTypeMap, DeferredRegister.Blocks block, DeferredRegister.Items item, ModType... type)
++    public static void setRegistriesWood(Map<String, ResourceKey<BlockSoundSet>> stringSoundTypeMap, DeferredRegister.Blocks block, DeferredRegister.Items item, ModType... type)
+     {
+         ModListNeoForge modList = new ModListNeoForge();
+-        Map<String, SoundType> orderedMap = new LinkedHashMap<>(stringSoundTypeMap);
++        Map<String, ResourceKey<BlockSoundSet>> orderedMap = new LinkedHashMap<>(stringSoundTypeMap);
+ 
+         for(ModType mod : type)
+         {
+-            for(Map.Entry<String, SoundType> map : orderedMap.entrySet())
++            for(Map.Entry<String, ResourceKey<BlockSoundSet>> map : orderedMap.entrySet())
+             {
+                 String mat = map.getKey();
+-                SoundType soundType = map.getValue();
++                ResourceKey<BlockSoundSet> soundType = map.getValue();
+                 BlockSetType blockSetType = getBlockSetType(soundType);
+                 WoodType woodType = getWoodType(soundType);
+ 
+@@ -55,7 +57,7 @@ public final class McwRegistry
+                     BlockBehaviour.Properties prop;
+                     boolean isModLoaded = modList.isLoaded(mcwBlockIdBase.modid());
+ 
+-                    if(soundType == SoundType.GLASS)
++                    if(soundType == BlockSoundSets.GLASS)
+                     {
+                         prop = McwProperties.getWoodProperties(mat, mod).noOcclusion().sound(soundType);
+                     }
+@@ -95,21 +97,21 @@ public final class McwRegistry
+ 
+     public static void setRegistriesLeave(List<String> list, DeferredRegister.Blocks block, DeferredRegister.Items item)
+     {
+-        setRegistriesLeave(makeDefaultFromList(list, SoundType.GRASS), block, item);
++        setRegistriesLeave(makeDefaultFromList(list, BlockSoundSets.GRASS), block, item);
+     }
+ 
+-    public static void setRegistriesLeave(Map<String, SoundType> stringSoundTypeMap, DeferredRegister.Blocks block, DeferredRegister.Items item)
++    public static void setRegistriesLeave(Map<String, ResourceKey<BlockSoundSet>> stringSoundTypeMap, DeferredRegister.Blocks block, DeferredRegister.Items item)
+     {
+         ModListNeoForge modList = new ModListNeoForge();
+-        Map<String, SoundType> orderedMap = new LinkedHashMap<>(stringSoundTypeMap);
++        Map<String, ResourceKey<BlockSoundSet>> orderedMap = new LinkedHashMap<>(stringSoundTypeMap);
+ 
+         McwBlockIdBase mcwBlockIdBase = McwBlocksIdBase.getBlocksWithModidLeave(ModType.FENCES);
+         for(BlockId blockId : mcwBlockIdBase.blocks())
+         {
+-            for(Map.Entry<String, SoundType> map : orderedMap.entrySet())
++            for(Map.Entry<String, ResourceKey<BlockSoundSet>> map : orderedMap.entrySet())
+             {
+                 String mat = map.getKey();
+-                SoundType soundType = map.getValue();
++                ResourceKey<BlockSoundSet> soundType = map.getValue();
+ 
+                 String id = McwBlocksIdBase.replacement(blockId.id(), mat);
+                 BlockBehaviour.Properties prop;
+@@ -130,20 +132,20 @@ public final class McwRegistry
+ 
+     public static void setRegistriesStone(List<String> list, DeferredRegister.Blocks block, DeferredRegister.Items item, ModType... type)
+     {
+-        setRegistriesStone(makeDefaultFromList(list, SoundType.STONE), block, item, type);
++        setRegistriesStone(makeDefaultFromList(list, BlockSoundSets.STONE), block, item, type);
+     }
+ 
+-    public static void setRegistriesStone(Map<String, SoundType> stringSoundTypeMap, DeferredRegister.Blocks block, DeferredRegister.Items item, ModType... type)
++    public static void setRegistriesStone(Map<String, ResourceKey<BlockSoundSet>> stringSoundTypeMap, DeferredRegister.Blocks block, DeferredRegister.Items item, ModType... type)
+     {
+         ModListNeoForge modList = new ModListNeoForge();
+-        Map<String, SoundType> orderedMap = new LinkedHashMap<>(stringSoundTypeMap);
++        Map<String, ResourceKey<BlockSoundSet>> orderedMap = new LinkedHashMap<>(stringSoundTypeMap);
+ 
+         for(ModType mod : type)
+         {
+-            for(Map.Entry<String, SoundType> map : orderedMap.entrySet())
++            for(Map.Entry<String, ResourceKey<BlockSoundSet>> map : orderedMap.entrySet())
+             {
+                 String mat = map.getKey();
+-                SoundType soundType = map.getValue();
++                ResourceKey<BlockSoundSet> soundType = map.getValue();
+                 WoodType woodType = getWoodType(soundType);
+ 
+                 McwBlockIdBase mcwBlockIdBase = McwBlocksIdBase.getBlocksWithModidStone(mod);
+diff --git a/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 60246b6..08f6934 100644
+--- a/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/26.3-Multi/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -15,7 +15,7 @@ description='''${mod_description}'''
+ [[dependencies.${mod_id}]] #optional
+ modId = "neoforge" #mandatory
+ type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+-versionRange = "[${neoforge_version},)" #mandatory
++versionRange = "[26.4,)" #mandatory
+ ordering = "NONE" # The order that this dependency should load in relation to your mod, required to be either 'BEFORE' or 'AFTER' if the dependency is not mandatory
+ side = "BOTH" # Side this dependency is applied on - 'BOTH', 'CLIENT' or 'SERVER'
+ 
+diff --git a/26.3-Multi/settings.gradle b/26.3-Multi/settings.gradle
+index 1f1be2a..0e7d127 100644
+--- a/26.3-Multi/settings.gradle
++++ b/26.3-Multi/settings.gradle
+@@ -24,6 +24,6 @@ plugins {
+ rootProject.name = 'AddonsLib-MultiLoader-26.3'
+ includeBuild('build-logic')
+ include('common')
+-include('fabric')
++// include('fabric')
+ include('neoforge')
+-include('forge')
++// include('forge')
