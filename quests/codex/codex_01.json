@@ -152,25 +152,21 @@
      "key": "cx_w_minecraft_chain",
      "age": 1,
      "ns": "minecraft",
-     "item": "minecraft:chain",
-     "title": "Craft: Chain",
-     "title_it": "Crea: Catena",
+     "item": "minecraft:iron_chain",
+     "title": "Craft: Iron Chain",
+     "title_it": "Crea: Catena di ferro",
      "description": [
-      "Make Chain (crafting).",
-      "From: Broken Links"
+      "Craft an Iron Chain from iron nuggets and an iron ingot (or find one in mineshafts/bastions)."
      ],
      "description_it": [
-      "Crea Catena (fabbricazione).",
-      "Ingredienti: Maglie in frantumi"
+      "Crea una Catena di ferro con pepite di ferro e un lingotto di ferro (oppure trovala in miniere/bastioni)."
      ],
      "depth": 1,
-     "ingredients": [
-      "species:broken_links"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
-       "item": "minecraft:chain",
+       "item": "minecraft:iron_chain",
        "count": 1
       }
      ],
@@ -183,7 +179,7 @@
      "depends_on": [
       "cx_a01_w_minecraft_0_entry"
      ],
-     "icon": "minecraft:chain"
+     "icon": "minecraft:iron_chain"
     },
     {
      "kind": "workshop",
@@ -460,17 +456,13 @@
      "title": "Craft: Rotten Flesh",
      "title_it": "Crea: Carne marcia",
      "description": [
-      "Make Rotten Flesh (campfire cooking).",
-      "From: Frozen Rotten Flesh"
+      "Drop from zombies and husks, or loot from dungeon chests."
      ],
      "description_it": [
-      "Crea Carne marcia (cottura sul falò).",
-      "Ingredienti: Frozen Rotten Flesh"
+      "Ottenibile da zombi e zombi secchi, oppure nei bauli dei dungeon."
      ],
      "depth": 1,
-     "ingredients": [
-      "rottencreatures:frozen_rotten_flesh"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -651,15 +643,14 @@
      "title_it": "Crea: Freccia",
      "description": [
       "Make Arrow (crafting).",
-      "From: Werefang, Stick"
+      "From: Flint, Stick, Feather"
      ],
      "description_it": [
       "Crea Freccia (fabbricazione).",
-      "Ingredienti: Zanna di lupo, Bastone"
+      "Ingredienti: Selce, Bastone, Piuma"
      ],
      "depth": 2,
      "ingredients": [
-      "species:werefang",
       "minecraft:stick"
      ],
      "tasks": [
@@ -766,16 +757,14 @@
      "title_it": "Crea: Blocco d'ossa",
      "description": [
       "Make Bone Block (crafting).",
-      "From: Bone Vertebra"
+      "From: Bone Meal"
      ],
      "description_it": [
       "Crea Blocco d'ossa (fabbricazione).",
-      "Ingredienti: Vertebre"
+      "Ingredienti: Farina d'ossa"
      ],
      "depth": 2,
-     "ingredients": [
-      "species:bone_vertebra"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -9819,44 +9808,6 @@
       "cx_a01_w_ecologics_0_entry"
      ],
      "icon": "ecologics:maple_planks"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_ecologics_snow_bricks",
-     "age": 1,
-     "ns": "ecologics",
-     "item": "ecologics:snow_bricks",
-     "title": "Craft: Snow Bricks (Ecologics)",
-     "title_it": "Crea: Mattoni di neve (Ecologics)",
-     "description": [
-      "Make Snow Bricks (Ecologics) (crafting).",
-      "From: Snow Block"
-     ],
-     "description_it": [
-      "Crea Mattoni di neve (Ecologics) (fabbricazione).",
-      "Ingredienti: Blocco di neve"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "minecraft:snow_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ecologics:snow_bricks",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 6
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_snow_block"
-     ],
-     "icon": "ecologics:snow_bricks"
     },
     {
      "kind": "workshop",

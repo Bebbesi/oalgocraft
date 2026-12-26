@@ -18935,44 +18935,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_dramaticdoors_tall_chipped_pressed_oak_door",
-     "age": 2,
-     "ns": "dramaticdoors",
-     "item": "dramaticdoors:tall_chipped_pressed_oak_door",
-     "title": "Craft: Tall Pressed Oak Door",
-     "title_it": "Crea: Tall Pressed Oak Door",
-     "description": [
-      "Make Tall Pressed Oak Door (crafting).",
-      "From: Pressed Oak Door"
-     ],
-     "description_it": [
-      "Crea Tall Pressed Oak Door (fabbricazione).",
-      "Ingredienti: Pressed Oak Door"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "chipped:pressed_oak_door"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "dramaticdoors:tall_chipped_pressed_oak_door",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a02_w_misc_2_entry"
-     ],
-     "icon": "dramaticdoors:tall_chipped_pressed_oak_door"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_dramaticdoors_short_eco_flowering_azalea_door",
      "age": 2,
      "ns": "dramaticdoors",
