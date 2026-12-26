@@ -103,7 +103,7 @@
     "age_10": [
       { "item": "mekanism:ingot_osmium", "min": 2, "max": 6 },
       { "item": "mekanism:alloy_infused", "min": 1, "max": 3 },
-      { "item": "minecraft:echo_shard", "min": 1, "max": 2 },
+      { "item": "minecraft:ender_eye", "min": 1, "max": 2 },
       { "item": "minecraft:redstone", "min": 4, "max": 10 },
       { "item": "minecraft:diamond", "min": 2, "max": 4 }
     ],

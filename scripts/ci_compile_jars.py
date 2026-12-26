@@ -13,23 +13,33 @@ import concurrent.futures, glob, hashlib, json, os, re, sys, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def fetch(entry, mods):
+def fetch(entry, mods, *, use_upstream=True):
     """Download one lock entry into mods/ unless a file with the right hash is there already (the CI cache)."""
-    algo = "sha512" if entry.get("upstream_sha512") or entry.get("sha512") else "sha1"
-    want = entry.get("upstream_sha512") or entry[algo]
-    path = os.path.join(mods, entry.get("upstream_filename") or entry["filename"])
-    if os.path.isfile(path) and hashlib.new(algo, open(path, "rb").read()).hexdigest() == want:
-        return path
+    if use_upstream:
+        algo = "sha512" if entry.get("upstream_sha512") or entry.get("sha512") else "sha1"
+        want = entry.get("upstream_sha512") or entry[algo]
+        path = os.path.join(mods, entry.get("upstream_filename") or entry["filename"])
+    else:
+        algo = "sha512" if entry.get("sha512") else "sha1"  # FTB mods come from maven.ftb.dev with a SHA-1 only
+        want = entry[algo]
+        path = os.path.join(mods, entry["filename"])
+    if os.path.isfile(path):
+        with open(path, "rb") as fh:
+            if hashlib.new(algo, fh.read()).hexdigest() == want:
+                return path
     req = urllib.request.Request(entry["url"], headers={"User-Agent": "oalgocraft-ci/1.0"})
-    data = urllib.request.urlopen(req, timeout=300).read()
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        data = resp.read()
     if hashlib.new(algo, data).hexdigest() != want:
         raise SystemExit(f"{algo} mismatch for {entry['filename']}")
-    open(path, "wb").write(data)
+    with open(path, "wb") as fh:
+        fh.write(data)
     return path
 
 
 def download_all():
-    lock = json.load(open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8"))["mods"]
+    with open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8") as fh:
+        lock = json.load(fh)["mods"]
     mods = os.path.join(ROOT, "mods")
     os.makedirs(mods, exist_ok=True)
     wanted = [m for m in lock if not m.get("manual")]
@@ -50,20 +60,17 @@ def main():
         return download_all()
     prefixes = set()
     for gradle in glob.glob(os.path.join(ROOT, "modsrc", "*", "build.gradle")):
-        prefixes |= set(re.findall(r"packJar\('([^']+)'\)", open(gradle, encoding="utf-8").read()))
-    lock = json.load(open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8"))["mods"]
+        with open(gradle, encoding="utf-8") as fh:
+            prefixes |= set(re.findall(r"packJar\('([^']+)'\)", fh.read()))
+    with open(os.path.join(ROOT, "scripts", "modlist.lock.json"), encoding="utf-8") as fh:
+        lock = json.load(fh)["mods"]
     mods = os.path.join(ROOT, "mods")
     os.makedirs(mods, exist_ok=True)
     for prefix in sorted(prefixes):
         entry = next((m for m in lock if m["filename"].startswith(prefix)), None)
         if entry is None:
             sys.exit(f"no locked jar starts with {prefix!r}")
-        req = urllib.request.Request(entry["url"], headers={"User-Agent": "oalgocraft-ci/1.0"})
-        data = urllib.request.urlopen(req, timeout=120).read()
-        algo = "sha512" if entry.get("sha512") else "sha1"  # FTB mods come from maven.ftb.dev with a SHA-1 only
-        if hashlib.new(algo, data).hexdigest() != entry[algo]:
-            sys.exit(f"{algo} mismatch for {entry['filename']}")
-        open(os.path.join(mods, entry["filename"]), "wb").write(data)
+        fetch(entry, mods, use_upstream=False)
         print(f"{prefix:28} -> {entry['filename']}")
 
 
