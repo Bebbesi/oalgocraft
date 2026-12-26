@@ -1,0 +1,1010 @@
+diff --git a/build.gradle b/build.gradle
+index e77be4b9cc4101e5d94e59a35f0f004f29775b2e..b9097a07157da7d0a69f9297750050508fb0b94f 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,6 +1,6 @@
+ plugins {
+     id 'java'
+-    id 'net.neoforged.moddev' version '2.0.141'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ version = project.mod_version
+@@ -41,13 +41,13 @@ dependencies {
+     // package tree is org.xiyu.spartanweaponryunofficial. Depend on the file rather than a
+     // coordinate: it is not on any maven, and pointing at a live instance folder breaks the moment
+     // the user renames or disables it.
+-    compileOnly files('libs/spartan_weaponry_unofficial-1.2.2-1.21.1.jar')
++    compileOnly fileTree(dir: 'libs', include: '*.jar')
+ 
+     compileOnly "io.github.llamalad7:mixinextras-common:0.4.1"
+     annotationProcessor "io.github.llamalad7:mixinextras-common:0.4.1"
+ }
+ 
+-def targetJavaVersion = 21
++def targetJavaVersion = 25
+ 
+ java {
+     toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+diff --git a/gradle.properties b/gradle.properties
+index cc7f922e0e0b43da13b2613603415aa652e51a09..1734d3605150b61cf6b12faa98d9ea0ec1c31f4c 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,21 +4,21 @@ org.gradle.caching=true
+ org.gradle.parallel=true
+ 
+ ## Environment Properties
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1,1.22)
+-neoforge_version=21.1.233
+-neoforge_version_range=[21.1.0,)
+-loader_version_range=[4,)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4,)
++loader_version_range=[5,)
+ 
+ ## Mod Properties
+ mod_id=spartantoolkit
+ mod_name=Spartan Weaponry Addon Toolkit
+ mod_license=MIT License
+-mod_version=1.21.1-1.6.1-unofficial
++mod_version=26.4-1.6.1-unofficial
+ mod_issue_tracker=https://github.com/KreloX/SpartanToolkit/issues
+ mod_homepage=https://modrinth.com/mod/spartan-weaponry-addon-toolkit
+ mod_credits=
+ mod_group_id=krelox.spartantoolkit
+ mod_authors=KreloX
+ mod_description=Developer tools for easier creation of Spartan Weaponry addons.
+-pack_format_number=48
++pack_format_number=94
+diff --git a/src/main/java/krelox/spartantoolkit/BetterWeaponTrait.java b/src/main/java/krelox/spartantoolkit/BetterWeaponTrait.java
+index 6a8c845e1148e9c8b1534cc615539b85ee303898..2a8697f55160b660adfcadac4963b659717e0dcf 100644
+--- a/src/main/java/krelox/spartantoolkit/BetterWeaponTrait.java
++++ b/src/main/java/krelox/spartantoolkit/BetterWeaponTrait.java
+@@ -6,7 +6,7 @@ import org.xiyu.spartanweaponryunofficial.api.trait.*;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.InteractionHand;
+-import net.minecraft.world.InteractionResultHolder;
++import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.damagesource.DamageSource;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.LivingEntity;
+@@ -78,8 +78,8 @@ public class BetterWeaponTrait extends WeaponTrait implements IBetterWeaponTrait
+     }
+ 
+     @Override
+-    public InteractionResultHolder<ItemStack> use(ItemStack stack, Level level, Player player, InteractionHand hand) {
+-        return InteractionResultHolder.pass(stack);
++    public InteractionResult use(ItemStack stack, Level level, Player player, InteractionHand hand) {
++        return InteractionResult.PASS;
+     }
+ 
+     @Override
+diff --git a/src/main/java/krelox/spartantoolkit/SpartanAddon.java b/src/main/java/krelox/spartantoolkit/SpartanAddon.java
+index f159d35b044d5c3de2dd6175b1866861e2917f08..fedf80ffc2fd976d4a18aa2328c36a4566710cc9 100644
+--- a/src/main/java/krelox/spartantoolkit/SpartanAddon.java
++++ b/src/main/java/krelox/spartantoolkit/SpartanAddon.java
+@@ -1,47 +1,53 @@
+ package krelox.spartantoolkit;
+ 
+-import org.xiyu.spartanweaponryunofficial.api.WeaponTraits;
+-import org.xiyu.spartanweaponryunofficial.api.data.model.ModelGenerator;
+-import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
+-import org.xiyu.spartanweaponryunofficial.data.ModWeaponTraitTagsProvider;
+-import org.xiyu.spartanweaponryunofficial.init.ModCreativeTabs;
+ import it.unimi.dsi.fastutil.Pair;
+-import net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance;
+-import net.minecraft.advancements.critereon.ItemPredicate;
++import net.minecraft.advancements.predicates.DataComponentMatchers;
++import net.minecraft.advancements.predicates.ItemPredicate;
++import net.minecraft.advancements.predicates.MinMaxBounds;
++import net.minecraft.advancements.triggers.Criterion;
++import net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance;
++import net.minecraft.client.data.models.BlockModelGenerators;
++import net.minecraft.client.data.models.ItemModelGenerators;
++import net.minecraft.client.data.models.ModelProvider;
++import net.minecraft.core.Holder;
+ import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderSet;
++import net.minecraft.core.component.DataComponents;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.data.DataProvider;
+-import net.minecraft.advancements.Criterion;
+ import net.minecraft.data.recipes.RecipeOutput;
+ import net.minecraft.data.recipes.RecipeProvider;
+-import net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender;
+-import net.minecraft.data.tags.ItemTagsProvider;
++import net.minecraft.data.tags.TagAppender;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.Item;
++import net.minecraft.world.item.Rarity;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.block.Block;
+-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
++import net.neoforged.bus.api.IEventBus;
++import net.neoforged.fml.ModList;
+ import net.neoforged.neoforge.common.data.BlockTagsProvider;
++import net.neoforged.neoforge.common.data.ItemTagsProvider;
+ import net.neoforged.neoforge.common.data.LanguageProvider;
+ import net.neoforged.neoforge.data.event.GatherDataEvent;
+-import net.neoforged.fml.ModList;
+-import net.neoforged.bus.api.IEventBus;
+-import net.minecraft.core.component.DataComponents;
+-import net.minecraft.world.item.Rarity;
++import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
+ import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+-import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.minecraft.core.registries.BuiltInRegistries;
+ import net.neoforged.neoforge.registries.DeferredHolder;
++import net.neoforged.neoforge.registries.DeferredRegister;
+ import org.apache.commons.lang3.math.NumberUtils;
+ import org.jetbrains.annotations.NotNull;
++import org.xiyu.spartanweaponryunofficial.api.WeaponTraits;
++import org.xiyu.spartanweaponryunofficial.api.data.model.ModelGenerator;
++import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
++import org.xiyu.spartanweaponryunofficial.data.ModWeaponTraitTagsProvider;
++import org.xiyu.spartanweaponryunofficial.init.ModCreativeTabs;
+ 
+ import java.util.*;
+-import java.util.function.Consumer;
+ import java.util.function.Function;
+ import java.util.function.Supplier;
+ import java.util.stream.Collectors;
++import java.util.stream.Stream;
+ 
+ public abstract class SpartanAddon {
+     protected final List<SpartanMaterial> materials = getMaterials();
+@@ -55,13 +61,15 @@ public abstract class SpartanAddon {
+                 registerSpartanWeapon(items, material, type);
+             }
+         }
+-        bus.addListener(this::gatherData);
++        bus.addListener(this::gatherDataClient);
++        bus.addListener(this::gatherDataServer);
++        bus.addListener(this::gatherRegistryEntries);
+         bus.addListener(this::modifyDefaultComponents);
+     }
+ 
+     /**
+      * Item.rarity was a mutable field on 1.20.1 and the weapon mixins wrote to it in the
+-     * constructor. On 1.21.1 rarity is the DataComponents.RARITY default component, built from
++     * constructor. On 1.21.1+ rarity is the DataComponents.RARITY default component, built from
+      * Item.Properties, and the weapons are constructed by Spartan Weaponry's own factory methods -
+      * so there is no Properties for an addon to touch. NeoForge's ModifyDefaultComponentsEvent is
+      * the supported way in: apply each material's rarity to the items made from it.
+@@ -70,7 +78,7 @@ public abstract class SpartanAddon {
+         getWeaponMap().forEach((key, holder) -> {
+             Rarity rarity = key.first().getRarity();
+             if (rarity != Rarity.COMMON) {
+-                event.modify(holder.get(), patch -> patch.set(DataComponents.RARITY, rarity));
++                event.modify(holder.get(), (builder, registries, item) -> builder.set(DataComponents.RARITY, rarity));
+             }
+         });
+     }
+@@ -83,7 +91,7 @@ public abstract class SpartanAddon {
+ 
+     @SuppressWarnings("unused")
+     public static DeferredRegister<Item> itemRegister(String modid) {
+-        return DeferredRegister.create(BuiltInRegistries.ITEM, modid);
++        return DeferredRegister.create(Registries.ITEM, modid);
+     }
+ 
+     @SuppressWarnings("unused")
+@@ -115,12 +123,15 @@ public abstract class SpartanAddon {
+ 
+     @SuppressWarnings("unused")
+     protected static Criterion<TriggerInstance> has(ItemLike itemLike) {
+-        return TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemLike).build());
++        return TriggerInstance.hasItems(itemLike);
+     }
+ 
+     @SuppressWarnings("unused")
+     protected static Criterion<TriggerInstance> has(TagKey<Item> tag) {
+-        return TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tag).build());
++        return TriggerInstance.hasItems(new ItemPredicate(
++                Optional.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag)),
++                MinMaxBounds.Ints.ANY,
++                DataComponentMatchers.ANY));
+     }
+ 
+     protected void addTranslations(LanguageProvider provider, Function<DeferredHolder<?, ?>, String> formatName) {
+@@ -136,32 +147,24 @@ public abstract class SpartanAddon {
+     }
+ 
+     @SuppressWarnings("unused")
+-    protected void registerModels(ItemModelProvider provider, ModelGenerator generator) {
++    protected void registerModels(ItemModelGenerators generators, ModelGenerator generator) {
+         getWeaponMap().forEach((pair, item) -> pair.second().createModel.apply(generator, item.get()));
+     }
+ 
+     @SuppressWarnings("unused")
+-    protected void addBlockTags(BlockTagsProvider provider, Function<TagKey<Block>, IntrinsicTagAppender<Block>> tag) {
++    protected void addBlockTags(BlockTagsProvider provider, Function<TagKey<Block>, TagAppender<Block>> tag) {
+     }
+ 
+     @SuppressWarnings("unused")
+-    protected void addItemTags(ItemTagsProvider provider, Function<TagKey<Item>, IntrinsicTagAppender<Item>> tag) {
++    protected void addItemTags(ItemTagsProvider provider, Function<TagKey<Item>, TagAppender<Item>> tag) {
+     }
+ 
+     protected void buildCraftingRecipes(RecipeOutput consumer) {
+         getWeaponMap().forEach((pair, item) -> pair.second().recipe.accept(getWeaponMap(), consumer, pair.first()));
+     }
+ 
+-    public void gatherData(GatherDataEvent event) {
+-        var generator = event.getGenerator();
+-        var fileHelper = event.getExistingFileHelper();
+-        var packOutput = generator.getPackOutput();
+-        var lookupProvider = event.getLookupProvider();
+-
+-        Consumer<DataProvider> client = provider -> generator.addProvider(event.includeClient(), provider);
+-        Consumer<DataProvider> server = provider -> generator.addProvider(event.includeServer(), provider);
+-
+-        client.accept(new LanguageProvider(packOutput, modid(), "en_us") {
++    public void gatherDataClient(GatherDataEvent.Client event) {
++        event.addProvider(packOutput -> new LanguageProvider(packOutput, "en_us") {
+             @Override
+             protected void addTranslations() {
+                 SpartanAddon.this.addTranslations(this, registryObject ->
+@@ -183,40 +186,45 @@ public abstract class SpartanAddon {
+                 }
+             }
+         });
+-        client.accept(new ItemModelProvider(packOutput, modid(), fileHelper) {
++        event.addProvider(packOutput -> new ModelProvider(packOutput) {
+             @Override
+-            protected void registerModels() {
+-                SpartanAddon.this.registerModels(this, new ModelGenerator(this));
++            protected Stream<? extends Holder<Block>> getKnownBlocks() {
++                return Stream.empty();
++            }
++
++            @Override
++            protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
++                SpartanAddon.this.registerModels(itemModels, new ModelGenerator(itemModels));
+             }
+         });
++    }
+ 
+-        server.accept(new ModWeaponTraitTagsProvider(packOutput, lookupProvider, fileHelper) {
++    public void gatherDataServer(GatherDataEvent.Server event) {
++        var registries = event.registries();
++
++        event.addProvider(packOutput -> new ModWeaponTraitTagsProvider(packOutput, registries) {
+             @Override
+-            protected void addTags(HolderLookup.Provider registry) {
+-                materials.forEach(material -> tag(material.getTraitsTag()).add(material.traits.stream().map(DeferredHolder::get).toArray(WeaponTrait[]::new)));
++            protected void addTags(HolderLookup.@NotNull Provider registry) {
++                materials.forEach(material -> {
++                    var appender = tag(material.getTraitsTag());
++                    material.traits.forEach(trait -> appender.add(trait.key()));
++                });
+             }
+         });
+-        var blockTags = new BlockTagsProvider(packOutput, lookupProvider, modid(), fileHelper) {
++        event.addProvider(packOutput -> new BlockTagsProvider(packOutput, registries) {
+             @Override
+             protected void addTags(@NotNull HolderLookup.Provider provider) {
+                 addBlockTags(this, this::tag);
+             }
+-        };
+-        server.accept(blockTags);
+-        server.accept(new ItemTagsProvider(packOutput, lookupProvider, blockTags.contentsGetter(), modid(), fileHelper) {
++        });
++        event.addProvider(packOutput -> new ItemTagsProvider(packOutput, registries) {
+             @Override
+             protected void addTags(@NotNull HolderLookup.Provider provider) {
+-                getWeaponMap().forEach((pair, item) -> tag(pair.second().tag).add(item.get()));
++                getWeaponMap().forEach((pair, item) -> tag(pair.second().tag).add(item.key()));
+                 addItemTags(this, this::tag);
+             }
+         });
+-        server.accept(new RecipeProvider(packOutput, lookupProvider) {
+-            @Override
+-            protected void buildRecipes(@NotNull RecipeOutput consumer) {
+-                buildCraftingRecipes(consumer);
+-            }
+-        });
+-        server.accept(new WeaponAttributeProvider(packOutput, fileHelper) {
++        event.addProvider(packOutput -> new WeaponAttributeProvider(packOutput) {
+             @Override
+             protected void registerAttributes() {
+                 spartanAttributes(getWeaponMap());
+@@ -224,6 +232,15 @@ public abstract class SpartanAddon {
+         });
+     }
+ 
++    public void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
++        event.add(RecipeProvider.asBootstrap((recipeContext, advancementContext) -> new RecipeProvider(recipeContext, advancementContext) {
++            @Override
++            protected void buildRecipes() {
++                buildCraftingRecipes(this.output);
++            }
++        }));
++    }
++
+     protected Set<Pair<SpartanMaterial, WeaponType>> getBlacklist() {
+         return Set.of();
+     }
+@@ -232,9 +249,9 @@ public abstract class SpartanAddon {
+         var map = new HashMap<DeferredHolder<WeaponTrait, WeaponTrait>, String>();
+         var registry = WeaponTraits.registry();
+         registry.entrySet().stream()
+-                .filter(entry -> entry.getKey().location().getNamespace().equals(modid()))
++                .filter(entry -> entry.getKey().identifier().getNamespace().equals(modid()))
+                 .filter(entry -> entry.getValue() instanceof BetterWeaponTrait)
+-                .forEach(entry -> map.put(DeferredHolder.create(WeaponTraits.REGISTRY_KEY, entry.getKey().location()), ((BetterWeaponTrait) entry.getValue()).getDescription()));
++                .forEach(entry -> map.put(DeferredHolder.create(WeaponTraits.REGISTRY_KEY, entry.getKey().identifier()), ((BetterWeaponTrait) entry.getValue()).getDescription()));
+         return map;
+     }
+ 
+diff --git a/src/main/java/krelox/spartantoolkit/SpartanMaterial.java b/src/main/java/krelox/spartantoolkit/SpartanMaterial.java
+index 0c94652232fa4a355c25caa45641121055e13ad8..a1907397a967729bb524c268b4a9cc3b655bae22 100644
+--- a/src/main/java/krelox/spartantoolkit/SpartanMaterial.java
++++ b/src/main/java/krelox/spartantoolkit/SpartanMaterial.java
+@@ -4,13 +4,13 @@ import org.xiyu.spartanweaponryunofficial.api.WeaponMaterial;
+ import org.xiyu.spartanweaponryunofficial.api.tags.ModWeaponTraitTags;
+ import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
+ import org.xiyu.spartanweaponryunofficial.init.ModItems;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.ItemTags;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.Rarity;
+-import net.minecraft.world.item.Tier;
++import net.minecraft.world.item.ToolMaterial;
+ import net.minecraft.world.item.enchantment.Enchantment;
+ import net.minecraft.world.level.ItemLike;
+ import net.neoforged.neoforge.common.Tags;
+@@ -35,22 +35,22 @@ public class SpartanMaterial extends WeaponMaterial {
+     private Supplier<? extends ItemLike> handle = ModItems.HANDLE;
+     private Supplier<? extends ItemLike> pole = ModItems.POLE;
+ 
+-    public SpartanMaterial(String name, String modid, Tier tier, TagKey<Item> repairMaterial,
++    public SpartanMaterial(String name, String modid, ToolMaterial tier, TagKey<Item> repairMaterial,
+                            Collection<DeferredHolder<WeaponTrait, WeaponTrait>> traits, Map<Supplier<Enchantment>, Integer> enchantments) {
+-        super(name, modid, tier, repairMaterial, ModWeaponTraitTags.create(ResourceLocation.fromNamespaceAndPath(modid, name)));
++        super(name, modid, tier, repairMaterial, ModWeaponTraitTags.create(Identifier.fromNamespaceAndPath(modid, name)));
+         this.traits = traits;
+         this.enchantments = enchantments;
+     }
+ 
+     @Deprecated(since = "1.4.0", forRemoval = true)
+-    public SpartanMaterial(String name, String modid, Tier tier, TagKey<Item> repairMaterial,
++    public SpartanMaterial(String name, String modid, ToolMaterial tier, TagKey<Item> repairMaterial,
+                            Set<DeferredHolder<WeaponTrait, WeaponTrait>> traits, Map<Supplier<Enchantment>, Integer> enchantments) {
+         this(name, modid, tier, repairMaterial, (Collection<DeferredHolder<WeaponTrait, WeaponTrait>>) traits, enchantments);
+     }
+ 
+     @SafeVarargs
+     @SuppressWarnings("unused")
+-    public SpartanMaterial(String name, String modid, Tier tier, TagKey<Item> repairMaterial,
++    public SpartanMaterial(String name, String modid, ToolMaterial tier, TagKey<Item> repairMaterial,
+                            DeferredHolder<WeaponTrait, WeaponTrait>... traits) {
+         this(name, modid, tier, repairMaterial, List.of(traits), Map.of());
+     }
+diff --git a/src/main/java/krelox/spartantoolkit/SpartanToolkit.java b/src/main/java/krelox/spartantoolkit/SpartanToolkit.java
+index 5aa12d5094f2bb277e029e7c5bf3cdc0b84a4aed..8470582852b52bb264c4d2c248b34c7c06b89de4 100644
+--- a/src/main/java/krelox/spartantoolkit/SpartanToolkit.java
++++ b/src/main/java/krelox/spartantoolkit/SpartanToolkit.java
+@@ -6,7 +6,6 @@ import org.xiyu.spartanweaponryunofficial.util.WeaponType;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.player.Player;
+ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.fml.common.EventBusSubscriber;
+diff --git a/src/main/java/krelox/spartantoolkit/WeaponAttributeProvider.java b/src/main/java/krelox/spartantoolkit/WeaponAttributeProvider.java
+index 23185320f6959b91e618d418c91a7a96ddbee277..67d33e52d87ab784976cda0936e0dd7c535d6fb1 100644
+--- a/src/main/java/krelox/spartantoolkit/WeaponAttributeProvider.java
++++ b/src/main/java/krelox/spartantoolkit/WeaponAttributeProvider.java
+@@ -2,13 +2,11 @@ package krelox.spartantoolkit;
+ 
+ import com.google.common.base.Preconditions;
+ import com.google.gson.JsonObject;
+-import org.xiyu.spartanweaponryunofficial.ModSpartanWeaponry;
+ import net.minecraft.data.CachedOutput;
+ import net.minecraft.data.DataProvider;
+ import net.minecraft.data.PackOutput;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.server.packs.PackType;
+-import net.neoforged.neoforge.common.data.ExistingFileHelper;
++import net.minecraft.resources.Identifier;
++import org.xiyu.spartanweaponryunofficial.ModSpartanWeaponry;
+ 
+ import java.util.HashMap;
+ import java.util.Locale;
+@@ -16,25 +14,20 @@ import java.util.Map;
+ import java.util.concurrent.CompletableFuture;
+ 
+ public abstract class WeaponAttributeProvider implements DataProvider {
+-    protected static final ExistingFileHelper.ResourceType WEAPON_ATTRIBUTES = new ExistingFileHelper.ResourceType(PackType.SERVER_DATA, ".json", "weapon_attributes");
+     protected final PackOutput.PathProvider attributePathProvider;
+-    protected final Map<ResourceLocation, JsonObject> generatedAttributes = new HashMap<>();
+-    protected final ExistingFileHelper existingFileHelper;
++    protected final Map<Identifier, JsonObject> generatedAttributes = new HashMap<>();
+ 
+     protected abstract void registerAttributes();
+ 
+-    protected WeaponAttributeProvider(PackOutput output, ExistingFileHelper fileHelper) {
+-        attributePathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "weapon_attributes");
++    protected WeaponAttributeProvider(PackOutput output) {
+         Preconditions.checkNotNull(output);
+-        Preconditions.checkNotNull(fileHelper);
+-        existingFileHelper = fileHelper;
++        attributePathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "weapon_attributes");
+     }
+ 
+-    public void spartanAttributes(ResourceLocation location, WeaponType type) {
++    public void spartanAttributes(Identifier location, WeaponType type) {
+         if (type == WeaponType.BOOMERANG || type == WeaponType.HEAVY_CROSSBOW || type == WeaponType.LONGBOW) return;
+         var attributes = new JsonObject();
+         attributes.addProperty("parent", ModSpartanWeaponry.ID + ":base/" + type.name().toLowerCase(Locale.US));
+-        existingFileHelper.trackGenerated(location, WEAPON_ATTRIBUTES);
+         generatedAttributes.put(location, attributes);
+     }
+ 
+diff --git a/src/main/java/krelox/spartantoolkit/WeaponType.java b/src/main/java/krelox/spartantoolkit/WeaponType.java
+index cb037f20a8a7b647a0b03375f043d4c11a42fcd9..5711359a0737da06727e216cdc4eb4ad3a04f034 100644
+--- a/src/main/java/krelox/spartantoolkit/WeaponType.java
++++ b/src/main/java/krelox/spartantoolkit/WeaponType.java
+@@ -5,8 +5,9 @@ import org.xiyu.spartanweaponryunofficial.api.WeaponMaterial;
+ import org.xiyu.spartanweaponryunofficial.api.data.model.ModelGenerator;
+ import org.xiyu.spartanweaponryunofficial.api.data.recipe.RecipeProviderHelper;
+ import org.xiyu.spartanweaponryunofficial.api.tags.ModItemTags;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.data.recipes.RecipeOutput;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.Item;
+ import org.apache.logging.log4j.util.TriConsumer;
+@@ -78,7 +79,7 @@ public enum WeaponType {
+     private static void poleRecipe(RecipeOutput consumer, SpartanMaterial material, Item result,
+                                    String group, String... pattern) {
+         var builder = net.minecraft.data.recipes.ShapedRecipeBuilder
+-                .shaped(net.minecraft.data.recipes.RecipeCategory.COMBAT, result)
++                .shaped(BuiltInRegistries.ITEM, net.minecraft.data.recipes.RecipeCategory.COMBAT, result)
+                 .define('#', material.getRepairTag())
+                 .define('/', material.getPole());
+         for (String row : pattern) {
+@@ -86,17 +87,16 @@ public enum WeaponType {
+         }
+         builder.group(SpartanWeaponryAPI.MOD_ID + ":" + group)
+                 .unlockedBy("has_" + material.getMaterialName(),
+-                        net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(
+-                                net.minecraft.advancements.critereon.ItemPredicate.Builder.item().of(material.getRepairTag()).build()))
++                        RecipeProviderHelper.hasItem(material.getRepairTag()))
+                 .save(consumer);
+     }
+ 
+     public final TagKey<Item> tag;
+     public final Function<WeaponMaterial, Item> createItem;
+-    public final BiFunction<ModelGenerator, Item, ResourceLocation> createModel;
++    public final BiFunction<ModelGenerator, Item, Identifier> createModel;
+     public final TriConsumer<WeaponMap, RecipeOutput, SpartanMaterial> recipe;
+ 
+-    WeaponType(TagKey<Item> tag, Function<WeaponMaterial, Item> createItem, BiFunction<ModelGenerator, Item, ResourceLocation> createModel, TriConsumer<WeaponMap, RecipeOutput, SpartanMaterial> recipe) {
++    WeaponType(TagKey<Item> tag, Function<WeaponMaterial, Item> createItem, BiFunction<ModelGenerator, Item, Identifier> createModel, TriConsumer<WeaponMap, RecipeOutput, SpartanMaterial> recipe) {
+         this.tag = tag;
+         this.createItem = createItem;
+         this.createModel = createModel;
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/CommonEventHandlerMixin.java b/src/main/java/krelox/spartantoolkit/mixin/CommonEventHandlerMixin.java
+index e745c7f8c095c065dd518b30f9899b6f00efcb3f..be258f389e014b799fb9efd0e33eeefb1f8f297b 100644
+--- a/src/main/java/krelox/spartantoolkit/mixin/CommonEventHandlerMixin.java
++++ b/src/main/java/krelox/spartantoolkit/mixin/CommonEventHandlerMixin.java
+@@ -29,7 +29,7 @@ public class CommonEventHandlerMixin {
+ 
+     @Redirect(
+             method = "onLivingHurt",
+-            at = @At(value = "INVOKE", target = "Ljava/util/Optional;isPresent()Z", ordinal = 1),
++            at = @At(value = "INVOKE", target = "Ljava/util/Optional;isPresent()Z", ordinal = 2),
+             remap = false
+     )
+     private static boolean spartantoolkit_onLivingHurtTaken(Optional<IMeleeTraitCallback> opt, LivingIncomingDamageEvent event) {
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/ExistingFileHelperMixin.java b/src/main/java/krelox/spartantoolkit/mixin/ExistingFileHelperMixin.java
+deleted file mode 100644
+index 93e670911d0e37407ba2fd778247fe6ee62ab8ca..0000000000000000000000000000000000000000
+--- a/src/main/java/krelox/spartantoolkit/mixin/ExistingFileHelperMixin.java
++++ /dev/null
+@@ -1,22 +0,0 @@
+-package krelox.spartantoolkit.mixin;
+-
+-import org.xiyu.spartanweaponryunofficial.ModSpartanWeaponry;
+-import net.minecraft.resources.ResourceLocation;
+-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+-
+-@Mixin(ExistingFileHelper.class)
+-public class ExistingFileHelperMixin {
+-    @Inject(
+-            method = "exists(Lnet/minecraft/resources/ResourceLocation;Lnet/neoforged/neoforge/common/data/ExistingFileHelper$IResourceType;)Z",
+-            at = @At("RETURN"),
+-            cancellable = true,
+-            remap = false
+-    )
+-    private void spartantoolkit_exists(ResourceLocation loc, ExistingFileHelper.IResourceType type, CallbackInfoReturnable<Boolean> cir) {
+-        cir.setReturnValue(cir.getReturnValue() || loc.getNamespace().equals(ModSpartanWeaponry.ID));
+-    }
+-}
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/HeavyCrossbowItemMixin.java b/src/main/java/krelox/spartantoolkit/mixin/HeavyCrossbowItemMixin.java
+index a432c0f1f5c4fa3bae47d289347540429323da63..24fa4ec2ed8806d1016bca9fa573838a453d4c2d 100644
+--- a/src/main/java/krelox/spartantoolkit/mixin/HeavyCrossbowItemMixin.java
++++ b/src/main/java/krelox/spartantoolkit/mixin/HeavyCrossbowItemMixin.java
+@@ -8,7 +8,9 @@ import org.xiyu.spartanweaponryunofficial.util.WeaponType;
+ import krelox.spartantoolkit.IBetterWeaponTrait;
+ import krelox.spartantoolkit.SpartanMaterial;
+ import krelox.spartantoolkit.WeaponItem;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.item.CrossbowItem;
+ import net.minecraft.world.item.ItemStack;
+@@ -38,7 +40,7 @@ public class HeavyCrossbowItemMixin extends CrossbowItem implements WeaponItem {
+ 
+ 
+     @Redirect(
+-            method = "spawnProjectile(Lnet/minecraft/world/item/ItemStack;Lorg/xiyu/spartanweaponryunofficial/item/BoltItem;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;ZFFI)V",
++            method = "spawnProjectile(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;ZFFI)V",
+             at = @At(value = "INVOKE", target = "Ljava/util/Optional;ifPresent(Ljava/util/function/Consumer;)V"),
+             remap = false
+     )
+@@ -47,12 +49,12 @@ public class HeavyCrossbowItemMixin extends CrossbowItem implements WeaponItem {
+     }
+ 
+     @Redirect(
+-            method = "appendHoverText",
++            method = "appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V",
+             at = @At(
+                     value = "INVOKE",
+-                    target = "Lorg/xiyu/spartanweaponryunofficial/api/WeaponMaterial;hasAnyBonusTraits(Lorg/xiyu/spartanweaponryunofficial/util/WeaponType;)Z",
+-                    remap = false
+-            )
++                    target = "Lorg/xiyu/spartanweaponryunofficial/api/WeaponMaterial;hasAnyBonusTraits(Lorg/xiyu/spartanweaponryunofficial/util/WeaponType;)Z"
++            ),
++            remap = false
+     )
+     private boolean spartantoolkit_appendHoverText(WeaponMaterial material, WeaponType type) {
+         return material.getBonusTraits(type).stream().anyMatch(trait -> ((IBetterWeaponTrait) trait).isEnabled(material, getDefaultInstance()));
+@@ -73,9 +75,11 @@ public class HeavyCrossbowItemMixin extends CrossbowItem implements WeaponItem {
+     }
+ 
+     @Override
+-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
+-        triggerEnabledTraits(rangedTraits, trait ->
+-                ((IBetterWeaponTrait) trait).onRangedItemUpdate(material, stack, level, (LivingEntity) entity, itemSlot, isSelected), stack);
++    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
++        if (entity instanceof LivingEntity living) {
++            triggerEnabledTraits(rangedTraits, trait ->
++                    ((IBetterWeaponTrait) trait).onRangedItemUpdate(material, stack, level, living, slot == null ? -1 : slot.getIndex(), slot == EquipmentSlot.MAINHAND), stack);
++        }
+     }
+ 
+     @Override
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/I18nMixin.java b/src/main/java/krelox/spartantoolkit/mixin/I18nMixin.java
+index 7ca56fe7ee87a6c69380969f3f22bd39c73ab2a7..579b6798704b7f18a59a7d0e0338ac89a8b22bcf 100644
+--- a/src/main/java/krelox/spartantoolkit/mixin/I18nMixin.java
++++ b/src/main/java/krelox/spartantoolkit/mixin/I18nMixin.java
+@@ -1,15 +1,15 @@
+ package krelox.spartantoolkit.mixin;
+ 
+-import net.minecraft.client.resources.language.I18n;
++import net.minecraft.client.resources.language.ClientLanguage;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+-@Mixin(I18n.class)
++@Mixin(ClientLanguage.class)
+ public class I18nMixin {
+-    @Inject(method = "exists", at = @At("RETURN"), cancellable = true)
+-    private static void i18nExists(String key, CallbackInfoReturnable<Boolean> cir) {
++    @Inject(method = "has", at = @At("RETURN"), cancellable = true)
++    private void i18nExists(String key, CallbackInfoReturnable<Boolean> cir) {
+         if (key.matches("^tooltip\\.\\w+\\.trait\\.\\w+\\.desc$")) {
+             cir.setReturnValue(true);
+         }
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/LongbowItemMixin.java b/src/main/java/krelox/spartantoolkit/mixin/LongbowItemMixin.java
+index 38d0e1c40d163d641d62daa550cea5df0fe22ad3..ca43354c7d5a311001250b932bb59cb38b9c053a 100644
+--- a/src/main/java/krelox/spartantoolkit/mixin/LongbowItemMixin.java
++++ b/src/main/java/krelox/spartantoolkit/mixin/LongbowItemMixin.java
+@@ -8,7 +8,9 @@ import krelox.spartantoolkit.IBetterWeaponTrait;
+ import krelox.spartantoolkit.SpartanMaterial;
+ import krelox.spartantoolkit.WeaponItem;
+ import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.item.BowItem;
+ import net.minecraft.world.item.Item;
+@@ -46,18 +48,18 @@ public class LongbowItemMixin extends BowItem implements WeaponItem {
+     }
+ 
+     @Redirect(
+-            method = "appendHoverText",
++            method = "appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V",
+             at = @At(
+                     value = "INVOKE",
+-                    target = "Lorg/xiyu/spartanweaponryunofficial/api/WeaponMaterial;hasAnyBonusTraits(Lorg/xiyu/spartanweaponryunofficial/util/WeaponType;)Z",
+-                    remap = false
+-            )
++                    target = "Lorg/xiyu/spartanweaponryunofficial/api/WeaponMaterial;hasAnyBonusTraits(Lorg/xiyu/spartanweaponryunofficial/util/WeaponType;)Z"
++            ),
++            remap = false
+     )
+     private boolean spartantoolkit_appendHoverText(WeaponMaterial instance, WeaponType type) {
+         return material.getBonusTraits(type).stream().anyMatch(trait -> ((IBetterWeaponTrait) trait).isEnabled(material, getDefaultInstance()));
+     }
+ 
+-    @Inject(method = "appendHoverText", at = @At("HEAD"))
++    @Inject(method = "appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V", at = @At("HEAD"), remap = false)
+     private void spartantoolkit_appendHoverText(ItemStack stack, Item.TooltipContext levelIn, List<Component> tooltip, TooltipFlag flagIn, CallbackInfo ci) {
+         drawTime = 1.25f;
+         triggerEnabledTraits(rangedTraits, trait -> trait.getRangedCallback()
+@@ -72,9 +74,11 @@ public class LongbowItemMixin extends BowItem implements WeaponItem {
+     }
+ 
+     @Override
+-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
+-        triggerEnabledTraits(rangedTraits, trait ->
+-                ((IBetterWeaponTrait) trait).onRangedItemUpdate(material, stack, level, (LivingEntity) entity, itemSlot, isSelected), stack);
++    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
++        if (entity instanceof LivingEntity living) {
++            triggerEnabledTraits(rangedTraits, trait ->
++                    ((IBetterWeaponTrait) trait).onRangedItemUpdate(material, stack, level, living, slot == null ? -1 : slot.getIndex(), slot == EquipmentSlot.MAINHAND), stack);
++        }
+     }
+ 
+     @Override
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/SwordBaseItemMixin.java b/src/main/java/krelox/spartantoolkit/mixin/SwordBaseItemMixin.java
+index 4dea08a72341a7f5b3362fa5f8363b6dbf22375e..44c091cad561ac74a08dda9daddd08eea2d534b9 100644
+--- a/src/main/java/krelox/spartantoolkit/mixin/SwordBaseItemMixin.java
++++ b/src/main/java/krelox/spartantoolkit/mixin/SwordBaseItemMixin.java
+@@ -1,55 +1,35 @@
+ package krelox.spartantoolkit.mixin;
+ 
+ import com.google.common.collect.ImmutableMultimap;
+-import com.google.common.collect.Multimap;
+-import org.xiyu.spartanweaponryunofficial.api.WeaponMaterial;
+-import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
+-import org.xiyu.spartanweaponryunofficial.item.SwordBaseItem;
+-import org.xiyu.spartanweaponryunofficial.util.WeaponArchetype;
+ import krelox.spartantoolkit.IBetterWeaponTrait;
+ import krelox.spartantoolkit.SpartanMaterial;
+ import krelox.spartantoolkit.WeaponItem;
+-import net.minecraft.core.BlockPos;
+-import net.minecraft.world.InteractionHand;
+-import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.InteractionResultHolder;
+-import net.minecraft.world.entity.EquipmentSlot;
+-import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.world.entity.EquipmentSlotGroup;
+ import net.minecraft.world.entity.ai.attributes.Attribute;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ import net.minecraft.world.entity.ai.attributes.Attributes;
+-import net.minecraft.core.Holder;
+-import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.world.entity.EquipmentSlotGroup;
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.component.ItemAttributeModifiers;
+-import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.SwordItem;
+-import net.minecraft.world.item.Tier;
+-import net.minecraft.world.item.UseAnim;
+-import net.minecraft.world.item.context.UseOnContext;
+-import net.minecraft.world.level.Level;
+-import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.item.component.ItemAttributeModifiers;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.Redirect;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
++import org.xiyu.spartanweaponryunofficial.item.SwordBaseItem;
+ 
+ import java.util.Collection;
+ import java.util.List;
+-import java.util.Optional;
+ import java.util.function.Consumer;
+ 
+ @Mixin(SwordBaseItem.class)
+-public abstract class SwordBaseItemMixin extends SwordItem implements WeaponItem {
++public abstract class SwordBaseItemMixin extends Item implements WeaponItem {
+     // The action-trait redirects that used to live here (useOn/use/releaseUsing/onUseTick/
+     // getUseDuration/getUseAnimation/doesSneakBypassUse) moved to WeaponActionDispatcherMixin:
+-    // the 1.21.1 Spartan Weaponry fork routes all of them through a single dispatcher class, so
+-    // the old per-item redirects matched nothing and failed the injection check at load.
++    // the Spartan Weaponry fork routes all of them through a single dispatcher class.
+ 
+     @Shadow(remap = false)
+     public abstract float getDirectAttackDamage();
+@@ -63,14 +43,6 @@ public abstract class SwordBaseItemMixin extends SwordItem implements WeaponItem
+     @Shadow(remap = false)
+     protected ItemAttributeModifiers modifiers;
+ 
+-
+-    /**
+-     * 1.20.1 exposed getAttributeModifiers(EquipmentSlot, ItemStack) returning a Multimap; 1.21
+-     * replaced it with getDefaultAttributeModifiers(ItemStack) returning the ItemAttributeModifiers
+-     * component, and attribute modifiers are keyed by ResourceLocation instead of UUID with
+-     * Operation.ADDITION renamed to ADD_VALUE. Spartan Weaponry's trait callback still hands out an
+-     * ImmutableMultimap builder, so build one as before and convert it at the end.
+-     */
+     @Inject(method = "getDefaultAttributeModifiers", at = @At("HEAD"), remap = false)
+     public void spartantoolkit_getDefaultAttributeModifiers(ItemStack stack, CallbackInfoReturnable<ItemAttributeModifiers> cir) {
+         ImmutableMultimap.Builder<Attribute, AttributeModifier> mapBuilder = ImmutableMultimap.builder();
+@@ -92,16 +64,18 @@ public abstract class SwordBaseItemMixin extends SwordItem implements WeaponItem
+     }
+ 
+     @Redirect(
+-            method = "inventoryTick",
+-            at = @At(value = "INVOKE", target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V")
++            method = "inventoryTick(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;IZ)V",
++            at = @At(value = "INVOKE", target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"),
++            remap = false
+     )
+     private void spartantoolkit_inventoryTick(List<WeaponTrait> traits, Consumer<WeaponTrait> consumer, ItemStack stack) {
+         triggerEnabledTraits(traits, consumer, stack);
+     }
+ 
+     @Redirect(
+-            method = "appendHoverText",
+-            at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z")
++            method = "appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V",
++            at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z"),
++            remap = false
+     )
+     private boolean spartantoolkit_appendHoverText(List<WeaponTrait> traits, ItemStack stack) {
+         return traits.stream().noneMatch(trait -> ((IBetterWeaponTrait) trait).isEnabled(getMaterial(), stack));
+@@ -115,27 +89,16 @@ public abstract class SwordBaseItemMixin extends SwordItem implements WeaponItem
+         triggerEnabledTraits(traits, consumer, stack);
+     }
+ 
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+     @Redirect(
+-            method = "onCraftedBy",
+-            at = @At(value = "INVOKE", target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V")
++            method = "onCraftedBy(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V",
++            at = @At(value = "INVOKE", target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"),
++            remap = false
+     )
+     private void spartantoolkit_onCraftedBy(List<WeaponTrait> traits, Consumer<WeaponTrait> consumer, ItemStack stack) {
+         triggerEnabledTraits(traits, consumer, stack);
+     }
+ 
+-    private SwordBaseItemMixin(Tier tier, Properties properties) {
+-        super(tier, properties);
++    private SwordBaseItemMixin(Properties properties) {
++        super(properties);
+     }
+ }
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/ThrowingWeaponItemMixin.java b/src/main/java/krelox/spartantoolkit/mixin/ThrowingWeaponItemMixin.java
+index 2fd91cd5423f54bdef0ca540e60dace3d3699273..cbe639488e8b83ee8643ecf2b5e5054fdbcf5f50 100644
+--- a/src/main/java/krelox/spartantoolkit/mixin/ThrowingWeaponItemMixin.java
++++ b/src/main/java/krelox/spartantoolkit/mixin/ThrowingWeaponItemMixin.java
+@@ -1,31 +1,24 @@
+ package krelox.spartantoolkit.mixin;
+ 
+ import com.google.common.collect.ImmutableMultimap;
+-import com.google.common.collect.Multimap;
+-import org.xiyu.spartanweaponryunofficial.api.WeaponMaterial;
+-import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
+-import org.xiyu.spartanweaponryunofficial.item.ThrowingWeaponItem;
+-import org.xiyu.spartanweaponryunofficial.util.WeaponArchetype;
+-import krelox.spartantoolkit.IBetterWeaponTrait;
+-import krelox.spartantoolkit.SpartanMaterial;
+ import krelox.spartantoolkit.WeaponItem;
+-import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.world.entity.EquipmentSlotGroup;
+ import net.minecraft.world.entity.ai.attributes.Attribute;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ import net.minecraft.world.entity.ai.attributes.Attributes;
+-import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.world.entity.EquipmentSlotGroup;
+-import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.component.ItemAttributeModifiers;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.component.ItemAttributeModifiers;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.Redirect;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
++import org.xiyu.spartanweaponryunofficial.item.ThrowingWeaponItem;
++import krelox.spartantoolkit.IBetterWeaponTrait;
+ 
+ import java.util.Collection;
+ import java.util.List;
+@@ -46,7 +39,6 @@ public abstract class ThrowingWeaponItemMixin extends Item implements WeaponItem
+     @Shadow(remap = false)
+     protected ItemAttributeModifiers modifiers;
+ 
+-
+     @Inject(method = "getDefaultAttributeModifiers", at = @At("HEAD"), remap = false)
+     public void spartantoolkit_getDefaultAttributeModifiers(ItemStack stack, CallbackInfoReturnable<ItemAttributeModifiers> cir) {
+         ImmutableMultimap.Builder<Attribute, AttributeModifier> mapBuilder = ImmutableMultimap.builder();
+@@ -63,11 +55,12 @@ public abstract class ThrowingWeaponItemMixin extends Item implements WeaponItem
+     }
+ 
+     @Redirect(
+-            method = "inventoryTick",
++            method = "inventoryTick(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;IZ)V",
+             at = @At(
+                     value = "INVOKE",
+                     target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"
+-            )
++            ),
++            remap = false
+     )
+     private void spartantoolkit_inventoryTick(List<WeaponTrait> traits, Consumer<WeaponTrait> consumer, ItemStack stack) {
+         triggerEnabledTraits(traits, consumer, stack);
+@@ -96,18 +89,19 @@ public abstract class ThrowingWeaponItemMixin extends Item implements WeaponItem
+     }
+ 
+     @Redirect(
+-            method = "onCraftedBy",
++            method = "onCraftedBy(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V",
+             at = @At(
+                     value = "INVOKE",
+                     target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"
+-            )
++            ),
++            remap = false
+     )
+     private void spartantoolkit_onCraftedBy(List<WeaponTrait> traits, Consumer<WeaponTrait> consumer, ItemStack stack) {
+         triggerEnabledTraits(traits, consumer, stack);
+     }
+ 
+     @Redirect(
+-            method = "getMaxChargeTicks",
++            method = "getMaxChargeTicks(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/RegistryAccess;)I",
+             at = @At(
+                     value = "INVOKE",
+                     target = "Ljava/util/Optional;isPresent()Z"
+diff --git a/src/main/java/krelox/spartantoolkit/mixin/WeaponMaterialMixin.java b/src/main/java/krelox/spartantoolkit/mixin/WeaponMaterialMixin.java
+index 1b3748a29832dba817bc95613766d47d29752c58..b60a8c48c6337a4dd01a83d9a3c19f9bd7cf0833 100644
+--- a/src/main/java/krelox/spartantoolkit/mixin/WeaponMaterialMixin.java
++++ b/src/main/java/krelox/spartantoolkit/mixin/WeaponMaterialMixin.java
+@@ -1,8 +1,5 @@
+ package krelox.spartantoolkit.mixin;
+ 
+-import org.xiyu.spartanweaponryunofficial.api.WeaponMaterial;
+-import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
+-import org.xiyu.spartanweaponryunofficial.util.WeaponType;
+ import krelox.spartantoolkit.IBetterWeaponTrait;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.item.ItemStack;
+@@ -12,10 +9,11 @@ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.Redirect;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++import org.xiyu.spartanweaponryunofficial.api.WeaponMaterial;
++import org.xiyu.spartanweaponryunofficial.api.trait.WeaponTrait;
++import org.xiyu.spartanweaponryunofficial.util.WeaponType;
+ 
+ import java.util.List;
+-import java.util.function.Predicate;
+-import java.util.stream.Stream;
+ 
+ @Mixin(WeaponMaterial.class)
+ public abstract class WeaponMaterialMixin {
+@@ -26,13 +24,12 @@ public abstract class WeaponMaterialMixin {
+             method = "reload",
+             at = @At(
+                     value = "INVOKE",
+-                    target = "Ljava/util/stream/Stream;filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;",
+-                    ordinal = 0
++                    target = "Lorg/xiyu/spartanweaponryunofficial/api/trait/WeaponTrait;isActionTrait()Z"
+             ),
+             remap = false
+     )
+-    private <T> Stream<T> spartantoolkit_skipActionTraitCheck(Stream<T> stream, Predicate<? super T> predicate) {
+-        return stream;
++    private boolean spartantoolkit_skipActionTraitCheck(WeaponTrait trait) {
++        return false;
+     }
+ 
+     @Redirect(
+@@ -47,11 +44,9 @@ public abstract class WeaponMaterialMixin {
+         return material.hasAnyBonusTraits(type) && material.getBonusTraits(type).stream().anyMatch(trait -> ((IBetterWeaponTrait) trait).isEnabled(material, stack));
+     }
+ 
+-    // Synthetic lambda indices are a compilation detail, not API: the fork numbers this one $1,
+-    // while official Spartan Weaponry 1.20.1 numbered it $2 (there, $2 is the Pair-taking lambda of
+-    // the other addTraitsToTooltip overload). Verified against the class BootstrapMethods table -
+-    // the WeaponType overload binds lambda$addTraitsToTooltip$1(ItemStack, List, boolean, WeaponTrait).
+-    @Inject(method = "lambda$addTraitsToTooltip$1", at = @At("HEAD"), cancellable = true, remap = false)
++    // Synthetic lambda index verified against compiled WeaponMaterial BootstrapMethods table.
++    // The WeaponType overload binds lambda$addTraitsToTooltip$0(ItemStack, List, boolean, WeaponTrait).
++    @Inject(method = "lambda$addTraitsToTooltip$0", at = @At("HEAD"), cancellable = true, remap = false)
+     private static void spartantoolkit_cancelForEach(ItemStack stack, List<Component> tooltip, boolean isShiftPressed, WeaponTrait trait, CallbackInfo ci) {
+         ci.cancel();
+     }
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index e32d7364270a78853d2e7533d87aac6323748729..67078499ad582fc369d1c5569d21f802fce83816 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -29,11 +29,11 @@ config="spartantoolkit.mixins.json"
+     ordering="NONE"
+     side="BOTH"
+ 
+-# Spartan Weaponry has no official 1.21.1 release. This port targets Mai_xiyu's fork, which
+-# publishes under a different mod id and package root, so the dependency is on that id.
++# Spartan Weaponry has no official 26.4 release. This port targets Mai_xiyu's fork (26.4 port),
++# which publishes under a different mod id and package root, so the dependency is on that id.
+ [[dependencies.${mod_id}]]
+     modId="spartan_weaponry_unofficial"
+     type="required"
+-    versionRange="[1.2.0,)"
++    versionRange="[1.0.9,)"
+     ordering="AFTER"
+     side="BOTH"
+diff --git a/src/main/resources/pack.mcmeta b/src/main/resources/pack.mcmeta
+index 7bcc5b91f70ebba47860cbccbb6df700c0ca8458..f33225151b31e87c2707a7961fd82f10f30a6dbd 100644
+--- a/src/main/resources/pack.mcmeta
++++ b/src/main/resources/pack.mcmeta
+@@ -3,6 +3,8 @@
+     "description": {
+       "text": "${mod_id} resources"
+     },
+-    "pack_format": ${pack_format_number}
++    "pack_format": 104,
++    "min_format": 104,
++    "max_format": 129
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/main/resources/spartantoolkit.mixins.json b/src/main/resources/spartantoolkit.mixins.json
+index e830a1da70924e0a2459553f9a3d57a41c551ca6..bdfa5c954ad8fb7f51cebfdf4753d2f1d5a5e68e 100644
+--- a/src/main/resources/spartantoolkit.mixins.json
++++ b/src/main/resources/spartantoolkit.mixins.json
+@@ -2,11 +2,9 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "krelox.spartantoolkit.mixin",
+-  "compatibilityLevel": "JAVA_21",
+-  "refmap": "spartantoolkit.refmap.json",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "CommonEventHandlerMixin",
+-    "ExistingFileHelperMixin",
+     "HeavyCrossbowItemMixin",
+     "LongbowItemMixin",
+     "SwordBaseItemMixin",
