@@ -2,13 +2,19 @@ package com.oalgocraft.core.rules;
 
 import com.oalgocraft.core.progression.AgeState;
 import com.oalgocraft.core.sync.ClientState;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** Shared lock predicate used by server events and client presentation. */
+/** Shared lock predicate and player-facing sealed-item messages used by server events and client presentation. */
 public final class AgeLock {
-    public static final Component HIDDEN_NAME = Component.literal("???");
+    public static final String SEALED_NOTICE_KEY = "message.oalgocraft.sealed_item";
+    public static final String SEALED_NOTICE_FALLBACK =
+            "Sealed until your Age unlocks it — you can store it for later, but cannot craft, equip, or use it yet.";
+    public static final String REQUIRES_AGE_KEY = "tooltip.oalgocraft.requires_age";
+    public static final String REQUIRES_AGE_FALLBACK = "Requires the %s";
+    public static final String SEALED_STORAGE_HINT_KEY = "tooltip.oalgocraft.sealed_storage_hint";
+    public static final String SEALED_STORAGE_HINT_FALLBACK =
+            "Can be stored for later; cannot craft, equip, or use yet.";
 
     private AgeLock() {
     }

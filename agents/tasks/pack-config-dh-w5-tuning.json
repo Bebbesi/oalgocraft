@@ -1,0 +1,19 @@
+{
+  "id": "pack-config-dh-w5-tuning",
+  "block": "pack-config",
+  "priority": 1,
+  "status": "done",
+  "title": "Tune DH defaults on top of #955, add seedgen.json, and migrate existing DH configs in launcher",
+  "description": "Rebased onto PR #955 (aa48c5c0): keeps #955's crisp quality and high transfer limits in config/DistantHorizons.toml while enabling ditherDhFade, setting lodBiomeBlending=1, disabling enableCloudRendering, raising maxGenerationRequestDistance=384 and realTimeUpdateDistanceRadiusInChunks=64, and rotating levelKeyPrefix to v7. Adds config/seedgen.json with enabled=false, shareSeedWithClients=false, serverGeneration=false (intentionally omitted from UserSettingsGuard so pack defaults sync while disabled). Adds idempotent, section-aware DistantHorizonsConfigMigration invoked from PackSyncService (preserving user quality settings and unlimited 0 caps), updates 4-core fresh-install DH defaults in ClientSetupService, and adds unit tests.",
+  "depends_on": [],
+  "touches": [
+    "config/DistantHorizons.toml",
+    "config/seedgen.json",
+    "launcher/Services/DistantHorizonsConfigMigration.cs",
+    "launcher/Services/PackSyncService.cs",
+    "launcher/Services/ClientSetupService.cs",
+    "launcher/OalgoCraft.Launcher.Tests/DistantHorizonsConfigMigrationTests.cs",
+    "launcher/OalgoCraft.Launcher.Tests/FourCoreFreshInstallProfileTests.cs"
+  ],
+  "notes": "Verified with dotnet build -c Release, dotnet test -c Release, py scripts/ci_checks.py, py scripts/agents.py validate, tomllib, and json.load."
+}
