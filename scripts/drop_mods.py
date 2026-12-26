@@ -7,15 +7,26 @@ dropped mods needed stay locked; drop them by name too if they should go.
 """
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if len(sys.argv) < 3:
+    raise SystemExit("usage: drop_mods.py \"reason\" slug [slug...]")
 reason, slugs = sys.argv[1], set(sys.argv[2:])
-p = os.path.join(ROOT, "scripts", "modlist.json"); c = json.load(open(p, encoding="utf-8"))
+p = os.path.join(ROOT, "scripts", "modlist.json")
+with open(p, encoding="utf-8") as fh:
+    c = json.load(fh)
+removed_from_list = {m["slug"] for m in c["mods"] if m["slug"] in slugs}
 c["mods"] = [m for m in c["mods"] if m["slug"] not in slugs]
-c.setdefault("excluded", []).extend({"slug": s, "reason": reason} for s in slugs)
-json.dump(c, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-lp = os.path.join(ROOT, "scripts", "modlist.lock.json"); lock = json.load(open(lp, encoding="utf-8"))
+lp = os.path.join(ROOT, "scripts", "modlist.lock.json")
+with open(lp, encoding="utf-8") as fh:
+    lock = json.load(fh)
 gone = [m for m in lock["mods"] if m["slug"] in slugs]
 lock["mods"] = [m for m in lock["mods"] if m["slug"] not in slugs]
-json.dump(lock, open(lp, "w", encoding="utf-8"), indent=1)
+already_excluded = {e["slug"] for e in c.get("excluded", [])}
+removed_any = removed_from_list | {m["slug"] for m in gone}
+c.setdefault("excluded", []).extend({"slug": s, "reason": reason} for s in sorted(removed_any - already_excluded))
+with open(p, "w", encoding="utf-8") as fh:
+    json.dump(c, fh, indent=1, ensure_ascii=False)
+with open(lp, "w", encoding="utf-8") as fh:
+    json.dump(lock, fh, indent=1)
 for m in gone:
     print("unlocked", m["slug"], m["version"])
 for s in sorted(slugs - {m["slug"] for m in gone}):
