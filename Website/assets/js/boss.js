@@ -21,6 +21,10 @@
       where: "In ocean monuments, three per monument.",
       how: "While alive they inflict Mining Fatigue over a wide area around the monument: killing one is enough for the quest."
     },
+    "mowziesmobs:umvuthi": {
+      where: "In the Umvuthana Grove, found in savanna biomes.",
+      how: "Bring your full Bronze Age armor set, weapon and healing supplies before challenging the Sunbird."
+    },
     "mowziesmobs:frostmaw": {
       where: "Sleeps in snowy biomes, excluding oceans, rivers, beaches, forests and taigas. Mowzie's Mobs does not generate its bosses in biomes added by other mods.",
       how: "It regenerates while asleep. If you die and respawn nearby, it returns to full health."
@@ -32,7 +36,7 @@
     "minecraft:wither": {
       where: "Summoned: four blocks of Soul Sand (or Soul Soil) in a T shape with three Wither Skeleton Skulls on top. Wither Skeletons live in Nether fortresses.",
       how: "Summon it far from your base: it explodes when it appears and destroys blocks.",
-      warn: "The Nether Star it drops belongs to Age 13: at Age 6 you cannot pick it up and it stays on the ground until it despawns. If you need one later, you will have to summon another Wither."
+      warn: "The Nether Star unlocks in Age 6, while crafting a Beacon stays sealed until Age 13."
     },
     "ars_nouveau:wilden_boss": {
       where: "Summoned with Ars Nouveau's Summon Wilden ritual on the Ritual Brazier, augmented with a Wilden Spike, a Wilden Horn and a Wilden Wing. The Spike drops from the Wilden Defender (cold biomes), the Horn from the Wilden Hunter, the Wing from the Wilden Stalker.",
@@ -42,6 +46,10 @@
       where: "Locked in its Wrought Chamber, in any biome except oceans. Here too only Minecraft biomes count.",
       how: "If you die and respawn nearby, it returns to full health."
     },
+    "undergarden:forgotten_guardian": {
+      where: "Inside the Catacombs structure in The Undergarden.",
+      how: "Bring your full Electrical Age armor set, weapon and healing supplies."
+    },
     "minecraft:ender_dragon": {
       where: "In the End, on the central island. The portal is found in strongholds: Eyes of Ender show the way.",
       how: "First destroy the End crystals on top of the pillars: they heal the dragon."
@@ -49,6 +57,14 @@
     "minecraft:warden": {
       where: "In ancient cities, in the Deep Dark. It appears when Sculk Shriekers are activated repeatedly.",
       how: "It is almost blind and hunts by sound: move while sneaking."
+    },
+    "aether:sun_spirit": {
+      where: "In the Gold Dungeon in The Aether.",
+      how: "Speak to the Sun Spirit and deflect its ice orbs back to break its shield and damage it."
+    },
+    "aether:valkyrie_queen": {
+      where: "In the Silver Dungeon in The Aether.",
+      how: "Collect ten Victory Medals from Valkyries in the Silver Dungeon to challenge the Queen."
     },
     "draconicevolution:draconic_guardian": {
       where: "On the Chaos Island, in the End. The islands sit on a 10,000 block grid: in a test world the first one was at X 10000, Z 0.",
