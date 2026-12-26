@@ -8,8 +8,8 @@ item_ids:
   - spelunkery:rope_ladder
   - spelunkery:tangle_roots
   - minecraft:emerald
-  - torchmaster:megatorch
-  - naturescompass:naturescompass
+  - spelunkery:magnetic_compass
+  - trashcans:item_trash_can
 ---
 
 # Inizio e Kit da Grotta
@@ -39,14 +39,14 @@ Realizza le scale di corda con **<ItemLink id="spelunkery:tangle_roots" />** (pe
 <ItemGrid>
   <ItemIcon id="spelunkery:depth_gauge" />
   <ItemIcon id="spelunkery:glowstick" />
-  <ItemIcon id="torchmaster:megatorch" />
+  <ItemIcon id="spelunkery:raw_magnetite" />
   <ItemIcon id="sophisticatedbackpacks:copper_backpack" />
-  <ItemIcon id="naturescompass:naturescompass" />
-  <ItemIcon id="xpbook:xp_tome" />
+  <ItemIcon id="spelunkery:magnetic_compass" />
+  <ItemIcon id="trashcans:item_trash_can" />
 </ItemGrid>
 
 - **Discese sicure:** usa il <ItemLink id="spelunkery:depth_gauge" /> per leggere la quota esatta e lancia <ItemLink id="spelunkery:glowstick" /> nelle voragini buie.
-- **Base al sicuro:** una <ItemLink id="torchmaster:megatorch" /> impedisce la comparsa naturale di mostri ostili attorno all'insediamento.
-- **Ricerca biomi:** la <ItemLink id="naturescompass:naturescompass" /> trova subito oceani profondi, grotte di speleotemi (ricche di rame!) o savane per l'Età 4.
+- **Inventario pulito:** abbina uno zaino <ItemLink id="sophisticatedbackpacks:copper_backpack" /> a un <ItemLink id="trashcans:item_trash_can" /> per scartare pietra e scarti nelle lunghe discese.
+- **Orientamento e strumenti futuri:** usa la <ItemLink id="spelunkery:magnetic_compass" /> (a magnetite) e segui la costa o la minimappa verso grotte di speleotemi (ricche di rame!) e oceani profondi. *(**XP Tome** e **Item Collectors** arrivano nell'Età 4; **Torchmaster** e **Nature's Compass** nell'Età 5.)*
 
 **Avanti:** [2. Vene di Rame e Stagno](02_resources.md)

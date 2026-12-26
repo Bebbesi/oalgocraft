@@ -50,7 +50,7 @@ Throw an **<ItemLink id="minecraft:ender_pearl" />** directly into any <ItemLink
   </Column>
 </Row>
 
-Use your <ItemLink id="naturescompass:naturescompass" /> to locate a **Savanna** biome and search for an **Umvuthana Grove** (wooden mask shrines surrounded by feathered tribesfolk). Approach the golden shrine at the center to awaken Umvuthi!
+Explore warm, dry overland biomes (or scan your minimap) to locate a **Savanna** biome and search for an **Umvuthana Grove** (wooden mask shrines surrounded by feathered tribesfolk). Approach the golden shrine at the center to awaken Umvuthi!
 
 ### Practical Combat Strategy
 

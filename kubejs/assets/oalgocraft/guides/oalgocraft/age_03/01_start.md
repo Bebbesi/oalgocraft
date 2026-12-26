@@ -8,8 +8,8 @@ item_ids:
   - spelunkery:rope_ladder
   - spelunkery:tangle_roots
   - minecraft:emerald
-  - torchmaster:megatorch
-  - naturescompass:naturescompass
+  - spelunkery:magnetic_compass
+  - trashcans:item_trash_can
 ---
 
 # Starting Out & Caving Kit
@@ -39,14 +39,14 @@ Craft rope ladders from **<ItemLink id="spelunkery:tangle_roots" />** (found han
 <ItemGrid>
   <ItemIcon id="spelunkery:depth_gauge" />
   <ItemIcon id="spelunkery:glowstick" />
-  <ItemIcon id="torchmaster:megatorch" />
+  <ItemIcon id="spelunkery:raw_magnetite" />
   <ItemIcon id="sophisticatedbackpacks:copper_backpack" />
-  <ItemIcon id="naturescompass:naturescompass" />
-  <ItemIcon id="xpbook:xp_tome" />
+  <ItemIcon id="spelunkery:magnetic_compass" />
+  <ItemIcon id="trashcans:item_trash_can" />
 </ItemGrid>
 
 - **Safe caves:** Combine <ItemLink id="spelunkery:depth_gauge" /> (reads exact Y-level) with throwable <ItemLink id="spelunkery:glowstick" /> lights to inspect drops safely.
-- **Mob-proof your base:** Build a <ItemLink id="torchmaster:megatorch" /> early to block natural hostile spawns within a wide radius around your settlement.
-- **Biome hunting:** Craft a <ItemLink id="naturescompass:naturescompass" /> to locate deep oceans, dripstone caves (huge copper veins!), or savannas for Age 4.
+- **Clean inventory:** Pair a <ItemLink id="sophisticatedbackpacks:copper_backpack" /> with a <ItemLink id="trashcans:item_trash_can" /> to clear cobble and junk on long digs while keeping ore drops organized.
+- **Navigation & future tools:** Use a <ItemLink id="spelunkery:magnetic_compass" /> (powered by magnetite) and follow coastlines or minimap markers toward dripstone caves (huge copper veins!) and deep oceans. *(**XP Tome** and **Item Collectors** unlock in Age 4; **Torchmaster** and **Nature's Compass** unlock in Age 5.)*
 
 **Next:** [2. Copper Veins & Early Tin Prospecting](02_resources.md)

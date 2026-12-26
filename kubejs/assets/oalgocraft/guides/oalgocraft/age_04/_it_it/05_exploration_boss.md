@@ -50,7 +50,7 @@ Lancia una **<ItemLink id="minecraft:ender_pearl" />** direttamente contro un <I
   </Column>
 </Row>
 
-Usa la <ItemLink id="naturescompass:naturescompass" /> per trovare una **Savana** e cerca un **boschetto Umvuthana** (santuari di maschere circondati da seguaci piumati). Avvicinati al trono dorato per risvegliare Umvuthi!
+Esplora i biomi caldi e secchi in superficie (o controlla la minimappa) per trovare una **Savana** e cerca un **boschetto Umvuthana** (santuari di maschere circondati da seguaci piumati). Avvicinati al trono dorato per risvegliare Umvuthi!
 
 ### Strategia di Combattimento
 

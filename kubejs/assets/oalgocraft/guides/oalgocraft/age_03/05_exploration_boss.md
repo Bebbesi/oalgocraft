@@ -42,7 +42,7 @@ Check your depth cleanly as you trace ravines and flooded coastal tunnels, and c
   </Column>
 </Row>
 
-Use your <ItemLink id="naturescompass:naturescompass" /> to locate a **Deep Ocean** biome, then boat across until the glowing prismarine silhouette of an **Ocean Monument** appears beneath the waves. (Each monument holds **3 Elder Guardians** — defeating just one completes the quest!)
+Follow a coastline by boat (or scan your minimap) to locate a **Deep Ocean** biome, then sail across until the glowing prismarine silhouette of an **Ocean Monument** appears beneath the waves. (Each monument holds **3 Elder Guardians** — defeating just one completes the quest!)
 
 ### Practical Monument Tactics
 

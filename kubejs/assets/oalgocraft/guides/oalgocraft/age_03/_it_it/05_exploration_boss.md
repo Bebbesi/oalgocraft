@@ -42,7 +42,7 @@ Usa l'altimetro per controllare la profondità esatta nelle spedizioni in grotta
   </Column>
 </Row>
 
-Usa la <ItemLink id="naturescompass:naturescompass" /> per individuare un **Oceano profondo** e cerca il bagliore azzurro del **Monumento oceanico**. Ogni monumento ospita **3 Guardiani antichi**: ne basta uno per chiudere la missione!
+Segui la costa in barca (o controlla la minimappa) per individuare un **Oceano profondo** e cerca il bagliore azzurro del **Monumento oceanico**. Ogni monumento ospita **3 Guardiani antichi**: ne basta uno per chiudere la missione!
 
 ### Tattiche Pratiche Sott'acqua
 
