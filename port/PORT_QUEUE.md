@@ -1,6 +1,6 @@
-# Coda di porting MC 26.4 — COMPLETATA (`v1.0.22` LIVE)
+# Coda di porting MC 26.4 — COMPLETATA (`v1.0.26` LIVE)
 
-> **Stato:** **CODA VUOTA — `0` mod pendenti, `0` bloccanti aperti** (`v1.0.22`, 2026-12-23).
+> **Stato:** **CODA VUOTA — `0` mod pendenti, `0` bloccanti aperti** (`v1.0.26`, 2026-12-26).
 >
 > Riferimenti autorevoli:
 > - Riepilogo completo, 567 righe riconciliate e cronologia Waves 1–32 / Zero-Warn Blitz: [`documentation/PORT_26_4.md`](../documentation/PORT_26_4.md)
@@ -53,3 +53,4 @@
 - **Wave 2 Deep Java Optimizations (`#328`–`#375`):** `-1.1 GiB` VRAM atlanti (`mip=2`), `-1.0+ GB` RAM (`FerriteCore` + `VS2` + `TaCZ`/`GeckoLib`/`AzureLib` + `oalgocraft-core`), eliminazione Krunch JNI storm su dimensioni senza navi (`#366`), eliminazione 4x Creative tab rebuild (`#375`).
 - **v5 30-Suite Fusion (`#369`–`#379`):** `207 -> 130` JAR client, `202 -> 120` JAR server (`11` client-only JAR rimossi dal server).
 - **Zero-Warn Blitz (`#380`–`#389`):** `23` TOML config sincronizzati, `23.996/23.996` `.nbt` strutturali verificati (`FAIL=0`), `0` `ERROR`/`FATAL` sul server live (`20.000 TPS`, `1.886 ms/t`, `Done 9.876s`, `RSS 7.62 GB`) e 4-rig client QA verde.
+- **Post-lancio `v1.0.23`–`v1.0.26`:** DH `3.4.1`/SeedGen `0.9.1`/Bliss-Vulkan (`#963`), deadlock guard `ServerLevel.getCurrentDifficultyAt` (`#1008`), 16 libri GuideME EN/IT (`#1011`, `#1035`), preload Vulkan `CubeMap` (`#1017`), ciclo giorno/notte 15m/5m (`#1054`), **`772`** `patch_*.py` (`659` unici registrati / `113` `old` / `0` warning CI).
