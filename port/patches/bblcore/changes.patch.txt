@@ -1,0 +1,811 @@
+diff --git a/build.gradle b/build.gradle
+index 4236cc3..426ef6a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -3,7 +3,7 @@ plugins {
+     id 'eclipse'
+     id 'idea'
+     id 'maven-publish'
+-    id 'net.neoforged.moddev' version '2.0.140'
++    id 'net.neoforged.moddev' version '2.0.150'
+     id 'net.darkhax.curseforgegradle' version '1.1.24'
+     id "com.modrinth.minotaur" version "2.+"
+ }
+diff --git a/gradle.properties b/gradle.properties
+index 54ce1e1..a2328d8 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -6,10 +6,10 @@ org.gradle.debug=false
+ neogradle.subsystems.conventions.runs.create-default-run-per-type=false
+ 
+ ## Environment Properties
+-minecraft_version=26.1.2
+-minecraft_version_range=[26.1.2]
+-neo_version=26.1.2.99
+-neo_version_range=[26.1.2.99,)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neo_version=26.4.0.32-beta
++neo_version_range=[26.4,)
+ loader_version_range=[4,)
+ 
+ ## Mod Properties
+@@ -22,8 +22,8 @@ mod_group_id=com.benbenlaw.core
+ mod_authors=benbenlaw
+ mod_description=Provide a lot of useful utilities and feature for mods and modpacks
+ 
+-jei_mc_version=26.1.2
+-jei_version=29.5.0.24
++jei_mc_version=26.4
++jei_version=32.5.0.16
+ 
+ ## Auto Updates
+ curseforge_id=1135181
+diff --git a/src/main/java/com/benbenlaw/core/block/SyncableBlock.java b/src/main/java/com/benbenlaw/core/block/SyncableBlock.java
+index 4daad21..f9b8e0c 100644
+--- a/src/main/java/com/benbenlaw/core/block/SyncableBlock.java
++++ b/src/main/java/com/benbenlaw/core/block/SyncableBlock.java
+@@ -1,6 +1,5 @@
+ package com.benbenlaw.core.block;
+ 
+-import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.world.item.context.BlockPlaceContext;
+@@ -36,8 +35,7 @@ public abstract class SyncableBlock extends BaseEntityBlock {
+         );
+     }
+ 
+-    @Override
+-    protected abstract @NotNull MapCodec<? extends BaseEntityBlock> codec();
++
+ 
+     @Override
+     protected void neighborChanged(@NotNull BlockState state, Level level, @NotNull BlockPos pos,
+diff --git a/src/main/java/com/benbenlaw/core/block/entity/SyncableBlockEntity.java b/src/main/java/com/benbenlaw/core/block/entity/SyncableBlockEntity.java
+index 93d709f..80fe450 100644
+--- a/src/main/java/com/benbenlaw/core/block/entity/SyncableBlockEntity.java
++++ b/src/main/java/com/benbenlaw/core/block/entity/SyncableBlockEntity.java
+@@ -1,7 +1,7 @@
+ package com.benbenlaw.core.block.entity;
+ 
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.Connection;
+@@ -58,7 +58,7 @@ public class SyncableBlockEntity extends BlockEntity {
+     }
+ 
+     @Override
+-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider provider) {
++    public @NotNull CompoundTag getUpdateTag(HolderGetter.@NotNull Provider provider) {
+         return saveWithoutMetadata(provider);
+     }
+ 
+diff --git a/src/main/java/com/benbenlaw/core/block/entity/handler/fluid/FilterFluidHandler.java b/src/main/java/com/benbenlaw/core/block/entity/handler/fluid/FilterFluidHandler.java
+index d254d44..75d0f01 100644
+--- a/src/main/java/com/benbenlaw/core/block/entity/handler/fluid/FilterFluidHandler.java
++++ b/src/main/java/com/benbenlaw/core/block/entity/handler/fluid/FilterFluidHandler.java
+@@ -56,7 +56,7 @@ public class FilterFluidHandler extends FluidStacksResourceHandler implements IF
+ 
+             hasAnyFilter = true;
+ 
+-            if (resource.getFluid().isSame(stack.getFluid())) {
++            if (resource.getFluid() == stack.getFluid()) {
+                 return whitelist;
+             }
+         }
+@@ -78,7 +78,7 @@ public class FilterFluidHandler extends FluidStacksResourceHandler implements IF
+ 
+             boolean matches;
+             if (ignoreNbt) {
+-                matches = filterResource.getFluid().isSame(resource.getFluid());
++                matches = filterResource.getFluid() == resource.getFluid();
+             } else {
+                 matches = filterResource.matches(resource.toStack(1000));
+             }
+diff --git a/src/main/java/com/benbenlaw/core/data/recipe/ShapedComponentCopyRecipeProvider.java b/src/main/java/com/benbenlaw/core/data/recipe/ShapedComponentCopyRecipeProvider.java
+index 1724cd0..7ac20e2 100644
+--- a/src/main/java/com/benbenlaw/core/data/recipe/ShapedComponentCopyRecipeProvider.java
++++ b/src/main/java/com/benbenlaw/core/data/recipe/ShapedComponentCopyRecipeProvider.java
+@@ -5,8 +5,8 @@ import com.benbenlaw.core.recipe.ShapedComponentCopyRecipe;
+ import net.minecraft.advancements.Advancement;
+ import net.minecraft.advancements.AdvancementRequirements;
+ import net.minecraft.advancements.AdvancementRewards;
+-import net.minecraft.advancements.Criterion;
+-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
++import net.minecraft.advancements.triggers.Criterion;
++import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.data.recipes.RecipeBuilder;
+ import net.minecraft.data.recipes.RecipeCategory;
+@@ -79,7 +79,7 @@ public class ShapedComponentCopyRecipeProvider implements RecipeBuilder {
+     @Override
+     public void save(@NotNull RecipeOutput recipeOutput, @NotNull ResourceKey<Recipe<?>> resourceKey) {
+         Advancement.Builder builder = Advancement.Builder.advancement()
+-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceKey))
++                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(resourceKey)))
+                 .rewards(AdvancementRewards.Builder.recipe(resourceKey))
+                 .requirements(AdvancementRequirements.Strategy.OR);
+         this.criteria.forEach(builder::addCriterion);
+diff --git a/src/main/java/com/benbenlaw/core/data/recipe/ShapedTagOutputRecipeProvider.java b/src/main/java/com/benbenlaw/core/data/recipe/ShapedTagOutputRecipeProvider.java
+index 44060e3..e28bae4 100644
+--- a/src/main/java/com/benbenlaw/core/data/recipe/ShapedTagOutputRecipeProvider.java
++++ b/src/main/java/com/benbenlaw/core/data/recipe/ShapedTagOutputRecipeProvider.java
+@@ -5,8 +5,8 @@ import com.benbenlaw.core.recipe.ShapedTagOutputRecipe;
+ import net.minecraft.advancements.Advancement;
+ import net.minecraft.advancements.AdvancementRequirements;
+ import net.minecraft.advancements.AdvancementRewards;
+-import net.minecraft.advancements.Criterion;
+-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
++import net.minecraft.advancements.triggers.Criterion;
++import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.data.recipes.RecipeBuilder;
+ import net.minecraft.data.recipes.RecipeOutput;
+@@ -73,7 +73,7 @@ public class ShapedTagOutputRecipeProvider implements RecipeBuilder {
+     @Override
+     public void save(@NotNull RecipeOutput recipeOutput, @NotNull ResourceKey<Recipe<?>> resourceKey) {
+         Advancement.Builder builder = Advancement.Builder.advancement()
+-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceKey))
++                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(resourceKey)))
+                 .rewards(AdvancementRewards.Builder.recipe(resourceKey))
+                 .requirements(AdvancementRequirements.Strategy.OR);
+         this.criteria.forEach(builder::addCriterion);
+diff --git a/src/main/java/com/benbenlaw/core/fluid/FluidDeferredRegister.java b/src/main/java/com/benbenlaw/core/fluid/FluidDeferredRegister.java
+index afb98d5..ec2c2fa 100644
+--- a/src/main/java/com/benbenlaw/core/fluid/FluidDeferredRegister.java
++++ b/src/main/java/com/benbenlaw/core/fluid/FluidDeferredRegister.java
+@@ -2,10 +2,7 @@ package com.benbenlaw.core.fluid;
+ 
+ import com.benbenlaw.core.Core;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.Holder;
+-import net.minecraft.core.dispenser.BlockSource;
+-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+-import net.minecraft.core.dispenser.DispenseItemBehavior;
++import net.minecraft.core.dispenser.DispenseBehaviorIds;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+@@ -20,7 +17,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
+ import net.minecraft.world.item.*;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.DispenserBlock;
+ import net.minecraft.world.level.block.LiquidBlock;
+ import net.minecraft.world.level.material.Fluid;
+ import net.minecraft.world.level.material.MapColor;
+@@ -31,16 +27,13 @@ import net.neoforged.neoforge.common.NeoForgeMod;
+ import net.neoforged.neoforge.common.SoundActions;
+ import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.FluidType;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+ import org.jetbrains.annotations.NotNull;
+ 
+ import java.util.Collection;
+-import java.util.Iterator;
+ import java.util.List;
+-import java.util.function.BiFunction;
++import java.util.function.Supplier;
+ import java.util.function.UnaryOperator;
+ 
+ public class FluidDeferredRegister {
+@@ -53,61 +46,43 @@ public class FluidDeferredRegister {
+     private static final Identifier RENDER_OVERLAY = Identifier.withDefaultNamespace("textures/misc/underwater.png");
+     private static final Identifier LIQUID = Core.identifier( "block/liquid");
+     private static final Identifier LIQUID_FLOW = Core.identifier( "block/liquid_flow");
+-    private static final DispenseItemBehavior BUCKET_DISPENSE_BEHAVIOR = new DefaultDispenseItemBehavior() {
+-        public @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+-            Level world = source.level();
+-            DispensibleContainerItem bucket = (DispensibleContainerItem) stack.getItem();
+-            BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+-            if (bucket.emptyContents(null, world, pos, null, stack)) {
+-                bucket.checkExtraContent(null, world, stack, pos);
+-                return new ItemStack(Items.BUCKET);
+-            } else {
+-                return super.execute(source, stack);
+-            }
+-        }
+-    };
+-    private final DeferredRegister<FluidType> fluidTypeRegister;
+     private final DeferredRegister<Fluid> fluidRegister;
+     private final DeferredRegister<Block> blockRegister;
+     private final DeferredRegister<Item> itemRegister;
+ 
+-    public static FluidType.Properties getBaseBuilder() {
+-        return FluidType.Properties.create().sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL).sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
++    public static Fluid.Properties getBaseBuilder() {
++        // The fill sound is a vanilla fluid property since 26.4, 1 was the default resistance of BaseFlowingFluid.Properties
++        return Fluid.Properties.of().soundEvent(SoundEvents.BUCKET_FILL).sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY).explosionResistance(1.0F);
+     }
+ 
+     public FluidDeferredRegister(String modid) {
+         this.blockRegister = DeferredRegister.create(Registries.BLOCK, modid);
+         this.fluidRegister = DeferredRegister.create(Registries.FLUID, modid);
+-        this.fluidTypeRegister = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, modid);
+         this.itemRegister = DeferredRegister.create(Registries.ITEM, modid);
+     }
+ 
+-    public FluidRegistryObject<CoreFluidTypes, BaseFlowingFluid.Source, BaseFlowingFluid.Flowing, LiquidBlock, BucketItem> register(String name, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
++    public FluidRegistryObject<CoreFluid, LiquidBlock, BucketItem> register(String name, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
+         return this.register(name, UnaryOperator.identity(), renderProperties);
+     }
+ 
+-    public FluidRegistryObject<CoreFluidTypes, BaseFlowingFluid.Source, BaseFlowingFluid.Flowing, LiquidBlock, BucketItem> register(String name, UnaryOperator<FluidType.Properties> properties, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
++    public FluidRegistryObject<CoreFluid, LiquidBlock, BucketItem> register(String name, UnaryOperator<Fluid.Properties> properties, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
+         return this.register(name, BucketItem::new, properties, renderProperties);
+     }
+ 
+-    public <BUCKET extends BucketItem> FluidRegistryObject<CoreFluidTypes, BaseFlowingFluid.Source, BaseFlowingFluid.Flowing, LiquidBlock, BUCKET> register(String name, BucketCreator<BUCKET> bucketCreator, UnaryOperator<FluidType.Properties> fluidProperties, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
+-        return this.register(name, (FluidType.Properties) fluidProperties.apply(getBaseBuilder()), renderProperties.apply(FluidTypeRenderProperties.builder()), bucketCreator, CoreFluidTypes::new);
++    public <BUCKET extends BucketItem> FluidRegistryObject<CoreFluid, LiquidBlock, BUCKET> register(String name, BucketCreator<BUCKET> bucketCreator, UnaryOperator<Fluid.Properties> fluidProperties, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
++        return this.register(name, fluidProperties.apply(getBaseBuilder()), renderProperties.apply(FluidTypeRenderProperties.builder()), bucketCreator, CoreFluid::new);
+     }
+ 
+-    public <BUCKET extends BucketItem> FluidRegistryObject<CoreFluidTypes, BaseFlowingFluid.Source, BaseFlowingFluid.Flowing, LiquidBlock, BUCKET> register(String name, FluidType.Properties properties, FluidTypeRenderProperties renderProperties, BucketCreator<BUCKET> bucketCreator, BiFunction<FluidType.Properties, FluidTypeRenderProperties, CoreFluidTypes> fluidTypeCreator) {
+-        DeferredHolder<FluidType, CoreFluidTypes> fluidType = this.fluidTypeRegister.register(name, (rl) -> {
+-            properties.descriptionId(Util.makeDescriptionId("block", rl));
+-            properties.temperature(renderProperties.temperature);
+-            return fluidTypeCreator.apply(properties, renderProperties);
+-        });
++    public <BUCKET extends BucketItem> FluidRegistryObject<CoreFluid, LiquidBlock, BUCKET> register(String name, Fluid.Properties properties, FluidTypeRenderProperties renderProperties, BucketCreator<BUCKET> bucketCreator, FluidCreator<CoreFluid> fluidCreator) {
+         Identifier baseKey = Identifier.fromNamespaceAndPath(this.fluidRegister.getNamespace(), name);
+-        BaseFlowingFluid.Properties fluidProperties = (new BaseFlowingFluid.Properties(fluidType, DeferredHolder.create(Registries.FLUID, baseKey), DeferredHolder.create(Registries.FLUID, baseKey.withPrefix("flowing_")))).bucket(DeferredHolder.create(Registries.ITEM, baseKey.withSuffix("_bucket"))).block(DeferredHolder.create(Registries.BLOCK, baseKey));
+-        DeferredHolder<Fluid, BaseFlowingFluid.Source> stillFluid = this.fluidRegister.register(name, () -> new BaseFlowingFluid.Source(fluidProperties));
+-        DeferredHolder<Fluid, BaseFlowingFluid.Flowing> flowingFluid = this.fluidRegister.register("flowing_" + name, () -> new BaseFlowingFluid.Flowing(fluidProperties));
+-        DeferredHolder<Item, BUCKET> bucket = this.itemRegister.register(name + "_bucket", () -> bucketCreator.create(stillFluid.get(), (new Item.Properties()).stacksTo(1).craftRemainder(Items.BUCKET).setId(ResourceKey.create(Registries.ITEM, baseKey.withSuffix("_bucket")))));
++        ResourceKey<Item> bucketKey = ResourceKey.create(Registries.ITEM, baseKey.withSuffix("_bucket"));
++        DeferredHolder<Block, LiquidBlock> blockHolder = DeferredHolder.create(Registries.BLOCK, baseKey);
++        properties.descriptionId(Util.makeDescriptionId("block", baseKey)).bucketItem(bucketKey);
++        DeferredHolder<Fluid, CoreFluid> fluid = this.fluidRegister.register(name, () -> fluidCreator.create(properties, blockHolder, renderProperties));
++        DeferredHolder<Item, BUCKET> bucket = this.itemRegister.register(name + "_bucket", () -> bucketCreator.create(fluid.get(), (new Item.Properties()).stacksTo(1).craftRemainder(Items.BUCKET).dispensed(DispenseBehaviorIds.FILLED_BUCKET).setId(bucketKey)));
+         MapColor color = getClosestColor(renderProperties.color);
+-        DeferredHolder<Block, LiquidBlock> block = this.blockRegister.register(name, () -> new LiquidBlock(stillFluid.get(), net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().noCollision().strength(100.0F).noLootTable().replaceable().pushReaction(PushReaction.DESTROY).liquid().mapColor(color).setId(ResourceKey.create(Registries.BLOCK, baseKey))));
+-        return new FluidRegistryObject<>(fluidType, stillFluid, flowingFluid, bucket, block);
++        DeferredHolder<Block, LiquidBlock> block = this.blockRegister.register(name, () -> new LiquidBlock(fluid.get(), net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().noCollision().strength(100.0F).noLootTable().replaceable().pushReaction(PushReaction.POPPED).liquid().mapColor(color).setId(ResourceKey.create(Registries.BLOCK, baseKey))));
++        return new FluidRegistryObject<>(fluid, bucket, block);
+     }
+ 
+     static MapColor[] NONE = List.of(MapColor.NONE).toArray(new MapColor[0]);
+@@ -153,14 +128,9 @@ public class FluidDeferredRegister {
+     public void register(IEventBus bus) {
+         this.blockRegister.register(bus);
+         this.fluidRegister.register(bus);
+-        this.fluidTypeRegister.register(bus);
+         this.itemRegister.register(bus);
+     }
+ 
+-    public Collection<DeferredHolder<FluidType, ? extends FluidType>> getFluidTypeEntries() {
+-        return this.fluidTypeRegister.getEntries();
+-    }
+-
+     public Collection<DeferredHolder<Fluid, ? extends Fluid>> getFluidEntries() {
+         return this.fluidRegister.getEntries();
+     }
+@@ -173,14 +143,17 @@ public class FluidDeferredRegister {
+         return this.itemRegister.getEntries();
+     }
+ 
++    /**
++     * Since 26.4 dispenser behavior is an item component. {@link #register} adds the vanilla filled bucket behavior to the
++     * bucket properties, so there is nothing left to do here.
++     */
++    @Deprecated
+     public void registerBucketDispenserBehavior() {
+-        Iterator var1 = this.getBucketEntries().iterator();
+-
+-        while (var1.hasNext()) {
+-            Holder<Item> bucket = (Holder) var1.next();
+-            DispenserBlock.registerBehavior(bucket.value(), BUCKET_DISPENSE_BEHAVIOR);
+-        }
++    }
+ 
++    @FunctionalInterface
++    public interface FluidCreator<FLUID extends CoreFluid> {
++        FLUID create(Fluid.Properties properties, Supplier<? extends LiquidBlock> block, FluidTypeRenderProperties renderProperties);
+     }
+ 
+     @FunctionalInterface
+@@ -249,24 +222,33 @@ public class FluidDeferredRegister {
+         LAVA
+     }
+ 
+-    public static class CoreFluidTypes extends FluidType {
++    /**
++     * Fluid types were merged into the fluids in 26.4, and one fluid now has both the source and the flowing states.
++     */
++    public static class CoreFluid extends BaseFlowingFluid {
+         public final Identifier stillTexture;
+         public final Identifier flowingTexture;
+         public final Identifier overlayTexture;
+         public final Identifier renderOverlayTexture;
+         public final int color;
++        private final int temperature;
+         private final MovementBehavior movementBehavior;
+ 
+-        public CoreFluidTypes(Properties properties, FluidTypeRenderProperties renderProperties) {
+-            super(properties);
++        public CoreFluid(Fluid.Properties properties, Supplier<? extends LiquidBlock> block, FluidTypeRenderProperties renderProperties) {
++            super(properties, block);
+             this.stillTexture = renderProperties.stillTexture;
+             this.flowingTexture = renderProperties.flowingTexture;
+             this.overlayTexture = renderProperties.overlayTexture;
+             this.renderOverlayTexture = renderProperties.renderOverlayTexture;
+             this.color = renderProperties.color;
++            this.temperature = renderProperties.temperature;
+             this.movementBehavior = renderProperties.movementBehavior;
+         }
+ 
++        public int getTemperature() {
++            return this.temperature;
++        }
++
+         @Override
+         public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
+             boolean isFalling = entity.getDeltaMovement().y <= 0;
+@@ -285,6 +267,7 @@ public class FluidDeferredRegister {
+             };
+         }
+ 
++        @Override
+         public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
+             return false;
+         }
+diff --git a/src/main/java/com/benbenlaw/core/fluid/FluidRegistryObject.java b/src/main/java/com/benbenlaw/core/fluid/FluidRegistryObject.java
+index 8a7cdb3..4e36d47 100644
+--- a/src/main/java/com/benbenlaw/core/fluid/FluidRegistryObject.java
++++ b/src/main/java/com/benbenlaw/core/fluid/FluidRegistryObject.java
+@@ -6,37 +6,30 @@ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.LiquidBlock;
+ import net.minecraft.world.level.material.Fluid;
+-import net.neoforged.neoforge.fluids.FluidType;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ 
+ //FROM Mekanism//
+ //https://github.com/mekanism/Mekanism/blob/1.21.x/src/main/java/mekanism/common/registration/impl/FluidRegistryObject.java//
+ //Under MIT License//
+-public class FluidRegistryObject<TYPE extends FluidType, STILL extends Fluid, FLOWING extends Fluid, BLOCK extends LiquidBlock, BUCKET extends BucketItem> {
+-    private final DeferredHolder<FluidType, TYPE> fluidType;
+-    private final DeferredHolder<Fluid, STILL> still;
+-    private final DeferredHolder<Fluid, FLOWING> flowing;
++public class FluidRegistryObject<FLUID extends Fluid, BLOCK extends LiquidBlock, BUCKET extends BucketItem> {
++    private final DeferredHolder<Fluid, FLUID> fluid;
+     private final DeferredHolder<Item, BUCKET> bucket;
+     private final DeferredHolder<Block, BLOCK> block;
+ 
+-    FluidRegistryObject(DeferredHolder<FluidType, TYPE> fluidType, DeferredHolder<Fluid, STILL> still, DeferredHolder<Fluid, FLOWING> flowing, DeferredHolder<Item, BUCKET> bucket, DeferredHolder<Block, BLOCK> block) {
+-        this.fluidType = fluidType;
+-        this.still = still;
+-        this.flowing = flowing;
++    FluidRegistryObject(DeferredHolder<Fluid, FLUID> fluid, DeferredHolder<Item, BUCKET> bucket, DeferredHolder<Block, BLOCK> block) {
++        this.fluid = fluid;
+         this.bucket = bucket;
+         this.block = block;
+     }
+ 
+-    public TYPE getFluidType() {
+-        return this.fluidType.get();
++    /** Source and flowing states belong to the same fluid since 26.4, so this is {@link #getFluid()}. */
++    public FLUID getStillFluid() {
++        return this.fluid.get();
+     }
+ 
+-    public STILL getStillFluid() {
+-        return this.still.get();
+-    }
+-
+-    public FLOWING getFlowingFluid() {
+-        return this.flowing.get();
++    /** Source and flowing states belong to the same fluid since 26.4, so this is {@link #getFluid()}. */
++    public FLUID getFlowingFluid() {
++        return this.fluid.get();
+     }
+ 
+     public BLOCK getBlock() {
+@@ -47,7 +40,7 @@ public class FluidRegistryObject<TYPE extends FluidType, STILL extends Fluid, FL
+         return this.bucket.get();
+     }
+ 
+-    public STILL getFluid() {
+-        return this.getStillFluid();
++    public FLUID getFluid() {
++        return this.fluid.get();
+     }
+ }
+\ No newline at end of file
+diff --git a/src/main/java/com/benbenlaw/core/fluid/TestFluid.java b/src/main/java/com/benbenlaw/core/fluid/TestFluid.java
+index a60e89d..ad4d621 100644
+--- a/src/main/java/com/benbenlaw/core/fluid/TestFluid.java
++++ b/src/main/java/com/benbenlaw/core/fluid/TestFluid.java
+@@ -5,7 +5,6 @@ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.item.BucketItem;
+ import net.minecraft.world.level.block.LiquidBlock;
+-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+ 
+ import javax.xml.transform.Source;
+ 
+@@ -28,7 +27,7 @@ public class TestFluid {
+     //Give fluids a name in lang files and bucket item a name
+     //since
+ 
+-    public static final FluidRegistryObject<FluidDeferredRegister.CoreFluidTypes, BaseFlowingFluid.Source, BaseFlowingFluid.Flowing, LiquidBlock, BucketItem> HEAVY_WATER = FLUIDS.register("heavy_water",
++    public static final FluidRegistryObject<FluidDeferredRegister.CoreFluid, LiquidBlock, BucketItem> HEAVY_WATER = FLUIDS.register("heavy_water",
+             renderProperties -> renderProperties.texture(Core.identifier("block/liquid"),
+                    Core.identifier("block/liquid_flow")).tint(0xFF0D1455).moveLikeLava());
+ 
+diff --git a/src/main/java/com/benbenlaw/core/integration/jei/GhostFilter.java b/src/main/java/com/benbenlaw/core/integration/jei/GhostFilter.java
+index c7533a2..c8732f7 100644
+--- a/src/main/java/com/benbenlaw/core/integration/jei/GhostFilter.java
++++ b/src/main/java/com/benbenlaw/core/integration/jei/GhostFilter.java
+@@ -26,7 +26,7 @@ public class GhostFilter<T extends AbstractContainerScreen<?>> implements IGhost
+         List<Target<I>> targets = new ArrayList<>();
+ 
+         for (Slot slot : gui.getMenu().slots) {
+-            Rect2i bounds = new Rect2i(gui.getGuiLeft() + slot.x, gui.getGuiTop() + slot.y, 16, 16);
++            Rect2i bounds = new Rect2i(gui.getLeftPos() + slot.x, gui.getTopPos() + slot.y, 16, 16);
+ 
+             if (ingredient.getIngredient() instanceof ItemStack && (slot instanceof FilterSlot)) {
+                 targets.add(new Target<I>() {
+diff --git a/src/main/java/com/benbenlaw/core/loot/condition/WorldTypeLootCondition.java b/src/main/java/com/benbenlaw/core/loot/condition/WorldTypeLootCondition.java
+index 0242dd9..5da360f 100644
+--- a/src/main/java/com/benbenlaw/core/loot/condition/WorldTypeLootCondition.java
++++ b/src/main/java/com/benbenlaw/core/loot/condition/WorldTypeLootCondition.java
+@@ -1,9 +1,11 @@
+ package com.benbenlaw.core.loot.condition;
+ 
++import net.minecraft.world.level.storage.loot.ValidationContext;
++import org.jspecify.annotations.Nullable;
+ import com.benbenlaw.core.world.WorldInfoCache;
+ import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.HolderSet;
+-import net.minecraft.core.RegistryCodecs;
++import net.minecraft.core.registries.codec.RegistryCodecs;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.level.chunk.ChunkGenerator;
+ import net.minecraft.world.level.storage.loot.LootContext;
+@@ -12,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
+ 
+ public record WorldTypeLootCondition(HolderSet<MapCodec<? extends ChunkGenerator>> worldTypes) implements LootItemCondition {
+ 
+-    public static final MapCodec<WorldTypeLootCondition> CODEC = RegistryCodecs.homogeneousList(Registries.CHUNK_GENERATOR)
++    public static final MapCodec<WorldTypeLootCondition> CODEC = RegistryCodecs.holderSet(Registries.CHUNK_GENERATOR)
+             .fieldOf("world_type").xmap(WorldTypeLootCondition::new, WorldTypeLootCondition::worldTypes);
+ 
+ 
+@@ -21,6 +23,15 @@ public record WorldTypeLootCondition(HolderSet<MapCodec<? extends ChunkGenerator
+     //public @NotNull LootItemConditionType getType() {
+     //    return CoreLootModifierCondition.WORLD_TYPE_CONDITION.get();
+     //}
++    @Override
++    public @Nullable Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
++        return null;
++    }
++
++    @Override
++    public void validate(ValidationContext context) {
++    }
++
+     @Override
+     public boolean test(LootContext lootContext) {
+         return WorldInfoCache.matches(worldTypes);
+diff --git a/src/main/java/com/benbenlaw/core/mixin/client/IntegratedServerMixin.java b/src/main/java/com/benbenlaw/core/mixin/client/IntegratedServerMixin.java
+index 80443c7..4e6f3df 100644
+--- a/src/main/java/com/benbenlaw/core/mixin/client/IntegratedServerMixin.java
++++ b/src/main/java/com/benbenlaw/core/mixin/client/IntegratedServerMixin.java
+@@ -1,5 +1,6 @@
+ package com.benbenlaw.core.mixin.client;
+ 
++import net.minecraft.server.notifications.NotificationManager;
+ import com.benbenlaw.core.Core;
+ import com.benbenlaw.core.client.CoreClient;
+ import com.mojang.datafixers.DataFixer;
+@@ -21,8 +22,8 @@ import java.util.Optional;
+ 
+ @Mixin(IntegratedServer.class)
+ public abstract class IntegratedServerMixin extends MinecraftServer {
+-    public IntegratedServerMixin(Thread serverThread, LevelStorageSource.LevelStorageAccess storageSource, PackRepository packRepository, WorldStem worldStem, Optional<GameRules> gameRules, Proxy proxy, DataFixer fixerUpper, Services services, LevelLoadListener progressListenerFactory, boolean propagatesCrashes) {
+-        super(serverThread, storageSource, packRepository, worldStem, gameRules, proxy, fixerUpper, services, progressListenerFactory, propagatesCrashes);
++    public IntegratedServerMixin(Thread serverThread, LevelStorageSource.LevelStorageAccess storageSource, PackRepository packRepository, WorldStem worldStem, Optional<GameRules> gameRules, Proxy proxy, DataFixer fixerUpper, Services services, LevelLoadListener progressListenerFactory, boolean propagatesCrashes, NotificationManager notificationManager, long minRekeyTimeMs) {
++        super(serverThread, storageSource, packRepository, worldStem, gameRules, proxy, fixerUpper, services, progressListenerFactory, propagatesCrashes, notificationManager, minRekeyTimeMs);
+     }
+ 
+ 
+diff --git a/src/main/java/com/benbenlaw/core/multiblock/CoreMultiblockDetector.java b/src/main/java/com/benbenlaw/core/multiblock/CoreMultiblockDetector.java
+index 738cb3f..1458c7f 100644
+--- a/src/main/java/com/benbenlaw/core/multiblock/CoreMultiblockDetector.java
++++ b/src/main/java/com/benbenlaw/core/multiblock/CoreMultiblockDetector.java
+@@ -138,8 +138,8 @@ public class CoreMultiblockDetector {
+                                                       Predicate<BlockState> validBlocks, Predicate<BlockState> validExtraBlocks,boolean optionalCorners,
+                                                       int radius, List<BlockPos> extraValidBlocks) {
+ 
+-        BlockPos firstCorner = new BlockPos(startPos);
+-        BlockPos secondCorner = new BlockPos(startPos);
++        BlockPos firstCorner = startPos.immutable();
++        BlockPos secondCorner = startPos.immutable();
+         BlockPos.MutableBlockPos pointer = new BlockPos.MutableBlockPos(startPos.getX(), startPos.getY(), startPos.getZ());
+ 
+         int turns = 0, maxSize = radius;
+diff --git a/src/main/java/com/benbenlaw/core/recipe/NoInventoryRecipe.java b/src/main/java/com/benbenlaw/core/recipe/NoInventoryRecipe.java
+index 342defe..fbcf4f4 100644
+--- a/src/main/java/com/benbenlaw/core/recipe/NoInventoryRecipe.java
++++ b/src/main/java/com/benbenlaw/core/recipe/NoInventoryRecipe.java
+@@ -2,9 +2,6 @@ package com.benbenlaw.core.recipe;
+ 
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.crafting.RecipeInput;
+-import net.neoforged.neoforge.items.ItemStackHandler;
+-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+ 
+ public class NoInventoryRecipe implements RecipeInput {
+     public static final NoInventoryRecipe INSTANCE = new NoInventoryRecipe();
+diff --git a/src/main/java/com/benbenlaw/core/recipe/WorldTypeCondition.java b/src/main/java/com/benbenlaw/core/recipe/WorldTypeCondition.java
+index 32936c6..776fecf 100644
+--- a/src/main/java/com/benbenlaw/core/recipe/WorldTypeCondition.java
++++ b/src/main/java/com/benbenlaw/core/recipe/WorldTypeCondition.java
+@@ -3,7 +3,7 @@ package com.benbenlaw.core.recipe;
+ import com.benbenlaw.core.world.WorldInfoCache;
+ import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.HolderSet;
+-import net.minecraft.core.RegistryCodecs;
++import net.minecraft.core.registries.codec.RegistryCodecs;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.level.chunk.ChunkGenerator;
+ import net.neoforged.neoforge.common.conditions.ICondition;
+@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
+ 
+ public record WorldTypeCondition(HolderSet<MapCodec<? extends ChunkGenerator>> worldTypes) implements ICondition {
+ 
+-    public static final MapCodec<WorldTypeCondition> CODEC = RegistryCodecs.homogeneousList(Registries.CHUNK_GENERATOR)
++    public static final MapCodec<WorldTypeCondition> CODEC = RegistryCodecs.holderSet(Registries.CHUNK_GENERATOR)
+             .fieldOf("world_type").xmap(WorldTypeCondition::new, WorldTypeCondition::worldTypes);
+     @Override
+     public MapCodec<? extends ICondition> codec() {
+diff --git a/src/main/java/com/benbenlaw/core/screen/SimpleAbstractContainerMenu.java b/src/main/java/com/benbenlaw/core/screen/SimpleAbstractContainerMenu.java
+index 2fa6097..e32ea20 100644
+--- a/src/main/java/com/benbenlaw/core/screen/SimpleAbstractContainerMenu.java
++++ b/src/main/java/com/benbenlaw/core/screen/SimpleAbstractContainerMenu.java
+@@ -91,14 +91,14 @@ public class SimpleAbstractContainerMenu extends AbstractContainerMenu {
+     protected void addPlayerInventory(Inventory playerInventory) {
+         for (int i = 0; i < 3; ++i) {
+             for (int l = 0; l < 9; ++l) {
+-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18));
++                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18, Slot.Section.INVENTORY));
+             }
+         }
+     }
+ 
+     protected void addPlayerHotbar(Inventory playerInventory) {
+         for (int i = 0; i < 9; ++i) {
+-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
++            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
+         }
+     }
+ 
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/DurationTooltip.java b/src/main/java/com/benbenlaw/core/screen/util/DurationTooltip.java
+index 3da1c0a..f83af0b 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/DurationTooltip.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/DurationTooltip.java
+@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.FormattedCharSequence;
+@@ -19,7 +19,7 @@ public class DurationTooltip {
+ 
+     public static void renderDurationTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, int x, int y, int xOffset, int yOffset, int progress, int totalDuration) {
+ 
+-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, 10, 10, 0, 0, x + xOffset, y + yOffset, 10, 10);
++        guiGraphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, 10, 10, 0, 0, x + xOffset, y + yOffset, 10, 10);
+ 
+         if (MouseUtil.isMouseAboveArea(mouseX, mouseY, x, y, xOffset, yOffset, 10, 10)) {
+             Component progressTick = Component.translatable("tooltip.core.duration_tooltip", progress, totalDuration);
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/FluidRenderingUtils.java b/src/main/java/com/benbenlaw/core/screen/util/FluidRenderingUtils.java
+index c6854ca..6bdb637 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/FluidRenderingUtils.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/FluidRenderingUtils.java
+@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.renderer.block.FluidModel;
+ import net.minecraft.client.renderer.block.FluidStateModelSet;
+ import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.material.Fluid;
+ import net.neoforged.neoforge.client.extensions.common.ClientExtensionsManager;
+-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+ import net.neoforged.neoforge.client.fluid.FluidTintSource;
+ import net.neoforged.neoforge.fluids.FluidStack;
+ import net.neoforged.neoforge.transfer.fluid.FluidResource;
+@@ -167,7 +166,7 @@ public class FluidRenderingUtils {
+                 int renderHeight = Math.min(spriteHeight, height - currentY);
+ 
+                 guiGraphics.blit(
+-                        RenderPipelines.GUI_TEXTURED,
++                        GuiPipeline.TEXTURED,
+                         sprite.atlasLocation(),
+                         x + currentX,
+                         y + currentY,
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/button/WhitelistButton.java b/src/main/java/com/benbenlaw/core/screen/util/button/WhitelistButton.java
+index bd14212..eb487ea 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/button/WhitelistButton.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/button/WhitelistButton.java
+@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -38,14 +38,14 @@ public class WhitelistButton extends Button {
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+         boolean hovered = this.isHovered();
+         Identifier currentTexture = this.whitelist
+                 ? (hovered ? Core.identifier("whitelist_button/whitelist_hover") : Core.identifier("whitelist_button/whitelist"))
+                 : (hovered ? Core.identifier("whitelist_button/blacklist_hover") : Core.identifier("whitelist_button/blacklist"));
+ 
+         // Draw button background
+-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, currentTexture, this.getX(), this.getY(), this.width, this.height);
++        guiGraphics.blitSprite(GuiPipeline.TEXTURED, currentTexture, this.getX(), this.getY(), this.width, this.height);
+ 
+         // Render tooltip if hovered
+         if (hovered) {
+@@ -57,7 +57,7 @@ public class WhitelistButton extends Button {
+ 
+             Component tooltip = Component.translatable("tooltip.bblcore.whitelist_button.mode", modeText);
+ 
+-            guiGraphics.setTooltipForNextFrame(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
++            guiGraphics.setTooltipForNextFrame(Minecraft.getInstance().font, tooltip, guiGraphics.mouseX(), guiGraphics.mouseY());
+         }
+     }
+ 
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/slot/CoreSlot.java b/src/main/java/com/benbenlaw/core/screen/util/slot/CoreSlot.java
+index 8d3a0a1..590d657 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/slot/CoreSlot.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/slot/CoreSlot.java
+@@ -12,7 +12,7 @@ public class CoreSlot extends ResourceHandlerSlot {
+     int index;
+ 
+     public CoreSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> slotModifier, int index, int xPosition, int yPosition) {
+-        super(handler, slotModifier, index, xPosition, yPosition);
++        super(handler, slotModifier, index, xPosition, yPosition, Section.CONTAINER);
+         this.handler = handler;
+         this.index = index;
+     }
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/slot/FilterFluidSlot.java b/src/main/java/com/benbenlaw/core/screen/util/slot/FilterFluidSlot.java
+index 4bce6d4..d61ba67 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/slot/FilterFluidSlot.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/slot/FilterFluidSlot.java
+@@ -20,7 +20,7 @@ public class FilterFluidSlot extends Slot {
+     private final int fluidIndex;
+ 
+     public FilterFluidSlot(SimpleContainer fakeInventory, FilterFluidHandler handler, int index, int xPosition, int yPosition) {
+-        super(fakeInventory, index, xPosition, yPosition);
++        super(fakeInventory, index, xPosition, yPosition, Section.CONTAINER);
+         this.handler = handler;
+         this.fluidIndex = index;
+     }
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/slot/FilterSlot.java b/src/main/java/com/benbenlaw/core/screen/util/slot/FilterSlot.java
+index 5eebf5f..4c37b5f 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/slot/FilterSlot.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/slot/FilterSlot.java
+@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
+ public class FilterSlot extends ResourceHandlerSlot {
+ 
+     public FilterSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> slotModifier, int index, int xPosition, int yPosition) {
+-        super(handler, slotModifier, index, xPosition, yPosition);
++        super(handler, slotModifier, index, xPosition, yPosition, Section.CONTAINER);
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/slot/InputSlot.java b/src/main/java/com/benbenlaw/core/screen/util/slot/InputSlot.java
+index 673ef52..2b596d3 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/slot/InputSlot.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/slot/InputSlot.java
+@@ -14,7 +14,7 @@ public class InputSlot extends ResourceHandlerSlot {
+     private int maxStackSize = -1;
+ 
+     public InputSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> slotModifier, int index, int xPosition, int yPosition) {
+-        super(handler, slotModifier, index, xPosition, yPosition);
++        super(handler, slotModifier, index, xPosition, yPosition, Section.INPUT);
+         this.handler = handler;
+         this.slotIndex = index;
+     }
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/slot/ResultSlot.java b/src/main/java/com/benbenlaw/core/screen/util/slot/ResultSlot.java
+index 7673d4f..3c67128 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/slot/ResultSlot.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/slot/ResultSlot.java
+@@ -14,7 +14,7 @@ public class ResultSlot extends ResourceHandlerSlot {
+     private int maxStackSize = -1;
+ 
+     public ResultSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> slotModifier, int index, int xPosition, int yPosition) {
+-        super(handler, slotModifier, index, xPosition, yPosition);
++        super(handler, slotModifier, index, xPosition, yPosition, Section.RESULT);
+         this.handler = handler;
+         this.slotIndex = index;
+     }
+diff --git a/src/main/java/com/benbenlaw/core/screen/util/slot/WhitelistSlot.java b/src/main/java/com/benbenlaw/core/screen/util/slot/WhitelistSlot.java
+index 8513a11..f367f0b 100644
+--- a/src/main/java/com/benbenlaw/core/screen/util/slot/WhitelistSlot.java
++++ b/src/main/java/com/benbenlaw/core/screen/util/slot/WhitelistSlot.java
+@@ -11,7 +11,7 @@ public class WhitelistSlot extends ResourceHandlerSlot {
+     private final ItemStack itemLike;
+ 
+     public WhitelistSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> slotModifier, int index, int xPosition, int yPosition, ItemStack itemLike) {
+-        super(handler, slotModifier, index, xPosition, yPosition);
++        super(handler, slotModifier, index, xPosition, yPosition, Section.INPUT);
+         this.itemLike = itemLike;
+     }
+ 
+diff --git a/src/main/java/com/benbenlaw/core/util/ColorUtils.java b/src/main/java/com/benbenlaw/core/util/ColorUtils.java
+index f0ebe68..0f69d0e 100644
+--- a/src/main/java/com/benbenlaw/core/util/ColorUtils.java
++++ b/src/main/java/com/benbenlaw/core/util/ColorUtils.java
+@@ -1,5 +1,7 @@
+ package com.benbenlaw.core.util;
+ 
++import net.minecraft.world.level.block.ColorCollection;
++import net.minecraft.util.CommonColors;
+ import net.minecraft.world.item.DyeColor;
+ 
+ public enum ColorUtils {
+@@ -20,6 +22,12 @@ public enum ColorUtils {
+     RED("red", DyeColor.RED),
+     BLACK("black", DyeColor.BLACK);
+ 
++    /// Sign text colors, in dye order. Vanilla only has them in a client class.
++    private static final ColorCollection<Integer> TEXT_COLORS = new ColorCollection<>(
++            0xFFFFFFFF, 0xFFFF681F, 0xFFFF00FF, 0xFF9AC0CD, 0xFFFFFF00, 0xFFBFFF00, 0xFFFF69B4, 0xFF808080,
++            0xFFD3D3D3, 0xFF00FFFF, 0xFFA020F0, 0xFF0000FF, 0xFF8B4513, 0xFF00FF00, 0xFFFF0000, 0xFF000000
++    );
++
+     private final String name;
+     private final DyeColor dyeColor;
+ 
+@@ -37,10 +45,10 @@ public enum ColorUtils {
+     }
+     /// Used for text color in GUIs
+     public int getTextColor() {
+-        return dyeColor.getTextColor();
++        return TEXT_COLORS.pick(dyeColor);
+     }
+     /// This is best used for tinting textures
+     public int getTextureColor() {
+-        return dyeColor.getTextureDiffuseColor();
++        return CommonColors.TEXTURE_TINT_COLORS.pick(dyeColor);
+     }
+ }
+diff --git a/src/main/java/com/benbenlaw/core/util/FluidRendererUtil.java b/src/main/java/com/benbenlaw/core/util/FluidRendererUtil.java
+index d5421bb..57c4022 100644
+--- a/src/main/java/com/benbenlaw/core/util/FluidRendererUtil.java
++++ b/src/main/java/com/benbenlaw/core/util/FluidRendererUtil.java
+@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
+ import net.minecraft.data.AtlasIds;
+ import net.minecraft.world.level.material.Fluid;
+ import net.minecraft.world.level.material.FluidState;
+-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+ import net.neoforged.neoforge.fluids.FluidStack;
+ 
+ public class FluidRendererUtil {
