@@ -20,7 +20,7 @@ public sealed class NeoForgeService
         var document = await XDocument.LoadAsync(stream, LoadOptions.None, cancellationToken);
         return document.Descendants().Where(node => node.Name.LocalName == "version")
             .Select(node => node.Value.Trim())
-            .Where(version => PackPlatform.IsTargetNeoForge(version) && Regex.IsMatch(version, @"^\d+(?:\.\d+){2,3}(?:-[A-Za-z0-9.]+)?$"))
+            .Where(version => PackPlatform.IsTargetNeoForge(version) && Regex.IsMatch(version, @"^\d+(?:\.\d+){2,3}(?:-[A-Za-z0-9.-]+)?$"))
             .Distinct(StringComparer.Ordinal)
             .Order(Comparer<string>.Create(PackPlatform.CompareVersions))
             .Reverse()

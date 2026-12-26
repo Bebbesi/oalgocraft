@@ -42,6 +42,9 @@ public static class SettingsStore
                 var data = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath));
                 if (data is not null)
                 {
+                    data.HeapGigabytes = Math.Clamp(data.HeapGigabytes, 2, 128);
+                    data.WatchdogFreezeTimeoutSeconds = Math.Max(30, data.WatchdogFreezeTimeoutSeconds);
+                    data.WatchdogScheduledRestartMinutes = Math.Clamp(data.WatchdogScheduledRestartMinutes, 0, 10080);
                     // Guard against explicit null values in edited JSON while preserving intentional empty strings.
                     data.WatchdogRconMessage5Min ??= AppSettings.DefaultWatchdogRconMessage5Min;
                     data.WatchdogRconMessage1Min ??= AppSettings.DefaultWatchdogRconMessage1Min;

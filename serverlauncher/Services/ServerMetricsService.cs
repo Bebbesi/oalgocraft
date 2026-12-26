@@ -36,7 +36,7 @@ public sealed record LiveServerMetrics(
 
 /// <summary>
 /// Reads live TPS, MSPT, spawn coordinates, and online player telemetry (exact ping ms, dimension,
-/// gamemode, HP, food, XP) from GPUCraft v2.0.2's atomic .oalgo-metrics.json with automatic Source RCON
+/// gamemode, HP, food, XP) from GPUCraft's atomic .oalgo-metrics.json with automatic Source RCON
 /// fallback (/tick query + /list) when the JSON file is absent or stale.
 /// </summary>
 public static class ServerMetricsService
