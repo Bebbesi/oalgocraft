@@ -38,6 +38,15 @@
         {
           "type": "xp",
           "amount": 95
+        },
+        {
+          "type": "item",
+          "item": "guideme:guide",
+          "count": 1,
+          "components": {
+            "guideme:guide_id": "oalgocraft:age_05",
+            "minecraft:item_model": "oalgocraft:age_book_05"
+          }
         }
       ],
       "shape": "hexagon"
@@ -261,7 +270,7 @@
       "category": "Farming",
       "mandatory": true,
       "depends_on": [
-        "a05_field_kit"
+        "a05_signature_material"
       ],
       "icon": "oalgocraft:wrought_iron_hoe",
       "tasks": [
@@ -511,7 +520,7 @@
     },
     {
       "key": "a05_research",
-      "title": "Refine wrought iron stock",
+      "title": "Refine iron stock",
       "title_it": "Raffina barre di ferro",
       "subtitle": "Research · Iron Age",
       "subtitle_it": "Ricerca · Età del Ferro",
@@ -532,7 +541,7 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Refine wrought iron stock",
+          "title": "Refine iron stock",
           "title_it": "Raffina barre di ferro",
           "item": "minecraft:iron_ingot",
           "count": 8
@@ -644,7 +653,7 @@
       ],
       "description_it": [
         "Imposta produzione ripetibile nell'Età del Ferro per ridurre il lavoro manuale.",
-        "Automatizzare i flussi legati a il ferro battuto ripaga subito tra fucine di ferro e isole sospese dell'Aether."
+        "Automatizzare i flussi legati al ferro battuto ripaga subito tra fucine di ferro e isole sospese dell'Aether."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -1010,11 +1019,11 @@
       "subtitle_it": "Dimensione · Età del Ferro",
       "description": [
         "Chart a safe landing or portal route to the Adventure Realm.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso il Regno dell'Avventura.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1051,11 +1060,11 @@
       "subtitle_it": "Dimensione · Età del Ferro",
       "description": [
         "Chart a safe landing or portal route to the Twilight Forest.",
-        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+        "Bring sturdy gear, healing supplies, and recall scrolls before crossing."
       ],
       "description_it": [
         "Traccia una rotta sicura verso la Foresta del Crepuscolo.",
-        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+        "Porta equipaggiamento robusto, scorte di cura e pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -1092,11 +1101,11 @@
       "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Wrought iron supports deep mines, anvils, and the floating Aether.",
-        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
+        "Present the Age relic (kept, not consumed) at the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
-        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
+        "Mostra la reliquia (non viene consumata) al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
