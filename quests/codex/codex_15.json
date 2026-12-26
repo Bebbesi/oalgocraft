@@ -153,21 +153,18 @@
      "age": 15,
      "ns": "goety",
      "item": "goety:ectoplasm",
-     "title": "Craft: Ectoplasm",
-     "title_it": "Crea: Ectoplasm",
+     "title": "Obtain: Ectoplasm",
+     "title_it": "Ottieni: Ectoplasma",
      "description": [
-      "Make Ectoplasm (crafting).",
-      "From: Ethereal Spirit, Fire Light Dust"
+      "Collect Ectoplasm from Goety undead.",
+      "Dropped by Wraiths, Necromancers, Reapers, and Wights, or found in crypt chests."
      ],
      "description_it": [
-      "Crea Ectoplasm (fabbricazione).",
-      "Ingredienti: Ethereal Spirit, Fire Light Dust"
+      "Raccogli Ectoplasma dai non morti di Goety.",
+      "Lasciato da Wraith, Necromanti, Mietitori e Spettri, oppure nei bauli delle cripte."
      ],
      "depth": 1,
-     "ingredients": [
-      "born_in_chaos_v1:ethereal_spirit",
-      "born_in_chaos_v1:fire_dust"
-     ],
+     "ingredients": [],
      "tasks": [
       {
        "type": "item",
@@ -6702,210 +6699,6 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:abyssal_sword"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_weeping_angels_coffin",
-     "age": 15,
-     "ns": "weeping_angels",
-     "item": "weeping_angels:coffin",
-     "title": "Craft: Coffin",
-     "title_it": "Crea: Coffin",
-     "description": [
-      "Make Coffin (crafting).",
-      "From: Dark Oak Log, Bone"
-     ],
-     "description_it": [
-      "Crea Coffin (fabbricazione).",
-      "Ingredienti: Tronco di quercia scura, Osso"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:dark_oak_log",
-      "minecraft:bone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "weeping_angels:coffin",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 34
-      }
-     ],
-     "depends_on": [
-      "cx_a15_w_misc_1_entry"
-     ],
-     "icon": "weeping_angels:coffin"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_weeping_angels_chisel",
-     "age": 15,
-     "ns": "weeping_angels",
-     "item": "weeping_angels:chisel",
-     "title": "Craft: Chisel",
-     "title_it": "Crea: Chisel",
-     "description": [
-      "Make Chisel (crafting).",
-      "From: Blackstone, String, Stick"
-     ],
-     "description_it": [
-      "Crea Chisel (fabbricazione).",
-      "Ingredienti: Pietranera, Cordicella, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "minecraft:blackstone",
-      "minecraft:string",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "weeping_angels:chisel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 34
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_blackstone",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "weeping_angels:chisel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_weeping_angels_plinth",
-     "age": 15,
-     "ns": "weeping_angels",
-     "item": "weeping_angels:plinth",
-     "title": "Craft: Plinth",
-     "title_it": "Crea: Plinth",
-     "description": [
-      "Make Plinth (crafting).",
-      "From: Stone, Smooth Stone, Quartz Pillar"
-     ],
-     "description_it": [
-      "Crea Plinth (fabbricazione).",
-      "Ingredienti: Pietra, Pietra liscia, Pilastro di quarzo"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "minecraft:stone",
-      "minecraft:smooth_stone",
-      "minecraft:quartz_pillar"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "weeping_angels:plinth",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 34
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_smooth_stone"
-     ],
-     "icon": "weeping_angels:plinth"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_weeping_angels_statue",
-     "age": 15,
-     "ns": "weeping_angels",
-     "item": "weeping_angels:statue",
-     "title": "Craft: Statue",
-     "title_it": "Crea: Statua",
-     "description": [
-      "Make Statue (crafting).",
-      "From: Stone, Smooth Stone"
-     ],
-     "description_it": [
-      "Crea Statue (fabbricazione).",
-      "Ingredienti: Pietra, Pietra liscia"
-     ],
-     "depth": 6,
-     "ingredients": [
-      "minecraft:stone",
-      "minecraft:smooth_stone"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "weeping_angels:statue",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 34
-      }
-     ],
-     "depends_on": [
-      "cx_w_minecraft_smooth_stone"
-     ],
-     "icon": "weeping_angels:statue"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_weeping_angels_timey_wimey_detector",
-     "age": 15,
-     "ns": "weeping_angels",
-     "item": "weeping_angels:timey_wimey_detector",
-     "title": "Craft: Timey Wimey Detector",
-     "title_it": "Crea: Timey Wimey Detector",
-     "description": [
-      "Make Timey Wimey Detector (crafting).",
-      "From: Redstone Repeater, Redstone Torch, Clock, Oak Planks, Redstone Dust, Bricks"
-     ],
-     "description_it": [
-      "Crea Timey Wimey Detector (fabbricazione).",
-      "Ingredienti: Ripetitore di redstone, Torcia di redstone, Orologio, Assi di quercia, Polvere di redstone, Mattoni"
-     ],
-     "depth": 19,
-     "ingredients": [
-      "minecraft:repeater",
-      "minecraft:redstone_torch",
-      "minecraft:clock",
-      "minecraft:oak_planks",
-      "minecraft:redstone",
-      "minecraft:bricks"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "weeping_angels:timey_wimey_detector",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 34
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_redstone",
-      "cx_w_minecraft_bricks",
-      "cx_w_minecraft_clock"
-     ],
-     "icon": "weeping_angels:timey_wimey_detector"
     }
    ]
   },
@@ -14256,41 +14049,6 @@
       {
        "type": "structure",
        "structure": "goety:wrecked_mansion"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 85
-      }
-     ],
-     "depends_on": [
-      "cx_a15_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
-     "key": "cx_s_weeping_angels_catacombs",
-     "age": 15,
-     "ns": "weeping_angels",
-     "structure": "weeping_angels:catacombs",
-     "title": "Locate: Catacombs (Weeping Angels)",
-     "title_it": "Trova: Catacombe (Weeping Angels)",
-     "description": [
-      "Find a Catacombs (Weeping Angels).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Catacombs (Weeping Angels).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "weeping_angels:catacombs"
       }
      ],
      "rewards": [

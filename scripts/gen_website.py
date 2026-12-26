@@ -23,6 +23,7 @@ Run:  python scripts/gen_website.py      (needs Node.js and an installed client)
 """
 from __future__ import annotations
 
+import argparse
 import fnmatch
 import io
 import json
@@ -33,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -41,12 +43,13 @@ WEB = ROOT / "Website"
 OUT_DATA = WEB / "assets" / "js" / "data.js"
 IMG = WEB / "assets" / "img"
 PORT_LOCK = ROOT / "port" / "modlist.26.4.lock.json"
+LAUNCHER_CSPROJ = ROOT / "launcher" / "OalgoCraft.Launcher.csproj"
 MC_VERSION = json.loads(PORT_LOCK.read_text(encoding="utf-8"))["mc"]
 # The installed client the OalgoCraft Launcher keeps (versions/, assets/, game/mods); OALGO_CLIENT points elsewhere.
 CLIENT = Path(os.environ.get("OALGO_CLIENT") or Path(os.environ.get("LOCALAPPDATA", "")) / "OalgoCraft" / "_client")
 MODS = CLIENT / "game" / "mods"
 CLIENT_JAR = CLIENT / "versions" / MC_VERSION / f"{MC_VERSION}.jar"
-TITLE_TEX = ROOT / "modsrc" / "oalgocraft-client" / "src" / "main" / "resources" / "assets" / "oalgocraft_client" / "textures" / "gui" / "title"
+TITLE_TEX = ROOT / "port" / "mods-src" / "oalgocraft-client" / "src" / "main" / "resources" / "assets" / "oalgocraft_client" / "textures" / "gui" / "title"
 ITEM_TEX = ROOT / "kubejs" / "assets" / "oalgocraft" / "textures" / "item"
 
 GEAR_TYPES = ["pickaxe", "axe", "shovel", "hoe", "sword", "spear", "dagger", "greatsword",
@@ -66,7 +69,7 @@ TAG_NAMES = {
 # Items whose name is not under item.<ns>.<path>: the Nourished guide is a Modonomicon book named by its book key.
 NAME_KEYS = {"nourished:nourished_book": "book.nourished.nourished_guide.name"}
 
-# Display names of the 27 dimensions in ages.json. The six OalgoCraft ones come from documentation/DIMENSIONS.md.
+# Display names of the dimensions in ages.json. The six OalgoCraft ones come from documentation/DIMENSIONS.md.
 DIMENSION_NAMES = {
     "minecraft:overworld": "Overworld",
     "minecraft:the_nether": "Nether",
@@ -97,12 +100,33 @@ DIMENSION_NAMES = {
     "crimson_curse:drill": "The Drill",
     "compactmachines:compact_world": "Compact Machines",
     "ae2:spatial_storage": "AE2 Spatial Storage",
+    "wcwt:practice": "Wireless Practice Room",
     "oalgocraft:age07": "The Alchemist's Reach",
     "oalgocraft:age09": "The Voltaic Wastes",
     "oalgocraft:age13": "The Celestial Realm",
     "oalgocraft:age14": "The Fractured Realm",
     "oalgocraft:age15": "Oblivion",
     "oalgocraft:age16": "The Singularity",
+}
+
+# Mods shipped outside the legacy 1.21.1/port lock files whose side is known explicitly.
+SIDE_OVERRIDES = {
+    "gpucraft": "server",
+    "fastbench": "both",
+    "scalablelux": "both",
+    "iris": "client",
+    "fancymenu": "client",
+    "justzoom": "client",
+    "konkrete": "client",
+    "melody": "client",
+    "sodium": "client",
+    "sodium_extra": "client",
+    "reeses_sodium_options": "client",
+}
+
+# Modrinth datapack JARs whose [[mods]] modId differs from the dimension/data namespace they provide.
+NAMESPACE_ALIASES = {
+    "mr_crimson_curse": ("crimson_curse",),
 }
 
 # Keybinds whose translation key is not in any lang file (Create Jetpack's toggles come from its bundled flight library;
@@ -492,7 +516,22 @@ def write_favicon(logo: Path, out: Path) -> None:
 
 # --------------------------------------------------------------------------------------------- main
 
+def read_release_version() -> str:
+    root = ET.parse(LAUNCHER_CSPROJ).getroot()
+    ver = root.findtext(".//Version")
+    check(bool(ver), f"missing <Version> in {LAUNCHER_CSPROJ}")
+    return ver if ver.startswith("v") else f"v{ver}"
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Build Website/assets/js/data.js and Website/assets/img/.")
+    ap.add_argument("--client-jars", type=int, default=None, help="Published client JAR count for meta.client_jars")
+    ap.add_argument("--server-jars", type=int, default=None, help="Published server JAR count for meta.server_jars")
+    ap.add_argument("--mod-ids", type=int, default=None, help="Total shipped mod ID count for meta.mod_ids")
+    ap.add_argument("--extra-mods", type=Path, default=None,
+                    help="Optional JSON list of mod entries whose client-only JARs are absent from OALGO_CLIENT")
+    args = ap.parse_args()
+
     ages_cfg = load_json(ROOT / "config" / "oalgocraft" / "ages.json")
     gear_spec = load_json(ROOT / "scripts" / "gear_spec.json")
     lock = load_json(ROOT / "scripts" / "modlist.lock.json")
@@ -503,6 +542,9 @@ def main() -> None:
     shipped = {"minecraft", "oalgocraft"}
     for info in names.mod_ids.values():
         shipped.update(info["ids"] + info["nested"])
+    for modid, extra_ns in NAMESPACE_ALIASES.items():
+        if modid in shipped:
+            shipped.update(extra_ns)
     os.environ["OC_SHIPPED"] = ",".join(sorted(shipped))
 
     # ---- recipes and gear registration, as the game builds them
@@ -620,6 +662,8 @@ def main() -> None:
                 if r["type"] == "item":
                     rewards.append({"type": "item", "item": r["item"], "count": r.get("count", 1)})
                     item_ids.add(r["item"])
+                elif r["type"] in ("xp", "xp_levels"):
+                    rewards.append({"type": r["type"], "amount": r["amount"]})
                 elif r["type"] == "command" and r["command"].startswith("/puffish_skills points add "):
                     m = re.fullmatch(r"/puffish_skills points add @s puffish_skills:classes (\d+)", r["command"])
                     check(m is not None, f"unknown command reward {r['command']}")
@@ -733,8 +777,8 @@ def main() -> None:
             version = str(t.get("version") or "")
             if "${" in version:
                 version = ""
-            side = None
-            if m:
+            side = SIDE_OVERRIDES.get(modid)
+            if side is None and m:
                 side = ("client" if m.get("server_side") == "unsupported"
                         else "server" if m.get("client_side") == "unsupported" else "both")
             url = None
@@ -743,6 +787,14 @@ def main() -> None:
                 url = "https://modrinth.com/project/" + mm.group(1)
             mods.append({"title": title, "version": version, "side": side, "library": bool(m) and not m.get("explicit"),
                          "url": url, "ids": [modid], "age": ns_age.get(modid)})
+    if args.extra_mods:
+        present_ids = {i for m in mods for i in m["ids"]}
+        for extra in load_json(args.extra_mods):
+            if any(i in present_ids for i in extra["ids"]):
+                continue
+            mods.append(extra)
+            for i in extra["ids"]:
+                ns_title.setdefault(i, extra["title"])
     mods.sort(key=lambda x: x["title"].lower())
     ns_title["minecraft"] = "Minecraft"
     ns_title.setdefault("oalgocraft", "OalgoCraft")
@@ -750,6 +802,10 @@ def main() -> None:
     for filename, info in names.mod_ids.items():
         for i in info.get("nested", []):
             ns_title.setdefault(i, title_by_file.get(filename, i))
+    for modid, extra_ns in NAMESPACE_ALIASES.items():
+        if modid in ns_title:
+            for ns in extra_ns:
+                ns_title.setdefault(ns, ns_title[modid])
 
     dims_out = [{"id": d, "age": a, "name": DIMENSION_NAMES[d], "mod": ns_title.get(d.split(":")[0], d.split(":")[0])}
                 for d, a in sorted(dimensions.items(), key=lambda kv: (kv[1], kv[0]))]
@@ -776,11 +832,25 @@ def main() -> None:
 
     overlaps = scan_overlaps(shaped, ages_cfg, names)
 
+    client_jars = args.client_jars if args.client_jars is not None else (
+        int(os.environ["OC_CLIENT_JARS"]) if os.environ.get("OC_CLIENT_JARS") else len(names.mod_ids))
+    server_jars = args.server_jars if args.server_jars is not None else (
+        int(os.environ["OC_SERVER_JARS"]) if os.environ.get("OC_SERVER_JARS") else None)
+    mod_ids = args.mod_ids if args.mod_ids is not None else (
+        int(os.environ["OC_MOD_IDS"]) if os.environ.get("OC_MOD_IDS") else len(shipped - {"minecraft", "oalgocraft"}))
+
+    meta = {
+        "mc": MC_VERSION, "neoforge": load_json(PORT_LOCK)["neoforge"], "mods": len(mods), "quests": quest_total,
+        "gear": sum(len(g["pieces"]) for g in gear), "item_rules": len(ages_cfg["items"]),
+        "patterns": len(ages_cfg["patterns"]), "namespaces": sum(ns in shipped for ns in ages_cfg["namespaces"]),
+        "dimensions": len(dimensions), "fallback_age": ages_cfg["fallback_age"],
+        "release": read_release_version(), "client_jars": client_jars, "mod_ids": mod_ids,
+    }
+    if server_jars is not None:
+        meta["server_jars"] = server_jars
+
     data = {
-        "meta": {"mc": MC_VERSION, "neoforge": load_json(PORT_LOCK)["neoforge"], "mods": len(mods), "quests": quest_total,
-                 "gear": sum(len(g["pieces"]) for g in gear), "item_rules": len(ages_cfg["items"]),
-                 "patterns": len(ages_cfg["patterns"]), "namespaces": sum(ns in shipped for ns in ages_cfg["namespaces"]),
-                 "dimensions": len(dimensions), "fallback_age": ages_cfg["fallback_age"]},
+        "meta": meta,
         "ages": ages_out,
         "items": items,
         "entities": entities,
