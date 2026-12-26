@@ -1,6 +1,8 @@
 package com.oalgocraft.core.mixin;
 
-import com.oalgocraft.core.rules.AgeLock;
+import com.oalgocraft.core.events.CoreEvents;
+import com.oalgocraft.core.rules.ContainerAgeLock;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -17,15 +19,12 @@ public abstract class AbstractContainerMenuMixin {
 
     @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$blockLockedContainerTransfers(int slotId, int button, ContainerInput clickType, Player player, CallbackInfo ci) {
-        // Dropping a locked stack is safe; it remains on the ground until progression catches up.
-        if (slotId == -999) return;
-        if (AgeLock.isLocked(player, getCarried())) {
-            ci.cancel();
-            return;
-        }
         AbstractContainerMenu self = (AbstractContainerMenu) (Object) this;
-        if (slotId >= 0 && slotId < self.slots.size() && AgeLock.isLocked(player, self.slots.get(slotId).getItem())) {
+        if (ContainerAgeLock.shouldCancelClick(self, slotId, button, clickType, player, getCarried())) {
             ci.cancel();
+            if (player instanceof ServerPlayer serverPlayer) {
+                CoreEvents.notifyLocked(serverPlayer);
+            }
         }
     }
 }
