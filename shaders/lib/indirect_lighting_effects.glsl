@@ -63,7 +63,7 @@ vec4 BilateralUpscale_SSAO(sampler2D tex, sampler2D depth, vec2 coord, float ref
 /////////////////////////////	RTAO/SSGI ///////////////////////////
 ////////////////////////////////////////////////////////////////////
 
-vec3 rayTrace_GI(vec3 dir,vec3 position,float dither, float quality){
+vec3 rayTrace_GI(vec3 dir, vec3 position, float dither, float quality, inout float CURVE){
 	vec3 clipPosition = toClipSpace3(position);
 	float rayLength = ((position.z + dir.z * far * sqrt(3.0)) > -near)
 					? (-near - position.z) / (abs(dir.z) > 1e-5 ? dir.z : -1e-5)
@@ -86,6 +86,8 @@ vec3 rayTrace_GI(vec3 dir,vec3 position,float dither, float quality){
 	spos += stepv * dither;
 
 	int maxIterations = int(quality * clamp(1.0 - position.z/far, 0.1, 1.0));
+	CURVE = 0.0;
+	float invMaxIter = 1.0 / float(max(maxIterations, 1));
 	#ifdef UseQuarterResDepth
 		ivec2 c4Max = textureSize(colortex4, 0) - 1;
 	#else
@@ -94,7 +96,8 @@ vec3 rayTrace_GI(vec3 dir,vec3 position,float dither, float quality){
 	for(int i = 0; i < maxIterations; i++){
 		if (any(lessThan(spos.xy, vec2(0.0))) || any(greaterThan(spos.xy, RENDER_SCALE))) break;
 		#ifdef UseQuarterResDepth
-			float sp = sqrt(max(texelFetch(colortex4, clamp(ivec2(spos.xy * viewSize * 0.25), ivec2(0), c4Max), 0).w, 0.0) / 65000.0);
+			float c4Raw = texelFetch(colortex4, clamp(ivec2(spos.xy * viewSize * 0.25), ivec2(0), c4Max), 0).w;
+			float sp = (c4Raw <= 2.5) ? 1.0 : sqrt(max(c4Raw, 0.0) / 65000.0);
 		#else
 			float sp = linZ(texelFetch(depthtex1, clamp(ivec2(spos.xy * viewSize), ivec2(0), d1Max), 0).r);
 		#endif
@@ -108,6 +111,7 @@ vec3 rayTrace_GI(vec3 dir,vec3 position,float dither, float quality){
 			return result;
 		}
 		spos += stepv;
+		CURVE += invMaxIter;
 	}
 	return vec3(1.1);
 }
@@ -156,7 +160,8 @@ vec3 RT_alternate(vec3 dir, vec3 position, float noise, float stepsizes, bool is
 		if (any(lessThan(spos, vec3(0.0))) || any(greaterThan(spos, vec3(1.0)))) return vec3(1.1);
 
 		#ifdef UseQuarterResDepth
-			float spLin = sqrt(max(texelFetch(colortex4, clamp(ivec2(spos.xy * viewSize * 0.25), ivec2(0), c4Max), 0).w, 0.0) / 65000.0);
+			float c4Raw = texelFetch(colortex4, clamp(ivec2(spos.xy * viewSize * 0.25), ivec2(0), c4Max), 0).w;
+			float spLin = (c4Raw <= 2.5) ? 1.0 : sqrt(max(c4Raw, 0.0) / 65000.0);
 			float sp = invLinZ(max(spLin, 1e-5));
 		#else
 			float sp = texelFetch(depthtex1, clamp(ivec2(spos.xy * viewSize), ivec2(0), d1Max), 0).r;
@@ -209,24 +214,24 @@ vec3 ApplySSRT(
 
 		#if indirect_RTGI == 0 || indirect_RTGI == 1
 			vec3 rayHit = RT_alternate(mvMat * rayDir, viewPos, noise.z, 10.0, isLOD, CURVE); // choc sspt 
-
-			float omc = 1.0 - CURVE;
-			float c2 = 1.0 - omc * omc;
-			float c4 = c2 * c2;
-			CURVE = 1.0 - (c4 * c2);
-			CURVE = mix(CURVE, 1.0, clamp(abs(viewPos.z)/far, 0.0, 1.0));
 		#elif indirect_RTGI == 2
-			vec3 rayHit = rayTrace_GI(mvMat * rayDir, viewPos, noise.z, 50.0); // ssr rt
+			vec3 rayHit = rayTrace_GI(mvMat * rayDir, viewPos, noise.z, 50.0, CURVE); // ssr rt
 		#endif
+
+		float omc = 1.0 - CURVE;
+		float c2 = 1.0 - omc * omc;
+		float c4 = c2 * c2;
+		CURVE = 1.0 - (c4 * c2);
+		CURVE = mix(CURVE, 1.0, clamp(abs(viewPos.z)/far, 0.0, 1.0));
 
 		#ifdef OVERWORLD_SHADER
 			skycontribution = doIndirectLighting(skyCloudsFromTex(rayDir, colortex4).rgb/1200.0, minimumLightColor, lightmap);
-			skycontribution = mix(skycontribution, vec3(luma(skycontribution)), 0.25) + blockLightColor;
+			skycontribution = mix(skycontribution, vec3(luma(skycontribution)), 0.25);
+			radiance += skycontribution + blockLightColor;
 		#else
 			skycontribution = volumetricsFromTex(rayDir, colortex4, 6.0).rgb/1200.0;
+			radiance += skycontribution;
 		#endif
-
-		radiance += skycontribution;
 
 		if (rayHit.z < 1.0){
 			#if indirect_RTGI == 1 || indirect_RTGI == 2
@@ -235,11 +240,15 @@ vec3 ApplySSRT(
 
 				previousPosition.xy = clamp(previousPosition.xy, 0.0, 1.0);
 				bouncedLight = texture2D(colortex5, previousPosition.xy).rgb;
+				radiance += bouncedLight * GI_Strength;
+				#ifdef OVERWORLD_SHADER
+					occlusion += (skycontribution + blockLightColor) * CURVE;
+				#else
+					occlusion += skycontribution * CURVE;
+				#endif
+			#else
+				occlusion += skycontribution * CURVE;
 			#endif
-
-			radiance += bouncedLight * GI_Strength;
-
-			occlusion += skycontribution * CURVE;
 		}
 	}
 	return max((radiance - occlusion) * invNrays, 0.0);

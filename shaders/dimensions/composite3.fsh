@@ -175,10 +175,12 @@ vec4 bilateralUpsample(out float outerEdgeResults, float referenceDepth, sampler
 	float edgeSum = 0.0;
 	float threshold = 0.005;
 
-	vec2 UV = gl_FragCoord.xy + 2.0 + vec2((ivec2(gl_FragCoord.xy) + frameCounter)%2)*2.0;
+	vec2 UV = gl_FragCoord.xy + 0.5;
 	const ivec2 SCALE = ivec2(1.0/VL_RENDER_RESOLUTION);
 	ivec2 UV_DEPTH = ivec2(UV*VL_RENDER_RESOLUTION)*SCALE;
 	ivec2 UV_COLOR = ivec2(UV*VL_RENDER_RESOLUTION);
+	ivec2 depthMax = textureSize(depth, 0) - 1;
+	ivec2 colorMax = max(ivec2(vec2(textureSize(colortex0, 0)) * VL_RENDER_RESOLUTION) - 1, ivec2(0));
 
 	ivec2[4] OFFSET = ivec2[4] (
 		ivec2(-2, -2),
@@ -188,17 +190,18 @@ vec4 bilateralUpsample(out float outerEdgeResults, float referenceDepth, sampler
 	);
 
 	for(int i = 0; i < 4; i++) {
- 
+		ivec2 fetchDepth = clamp(UV_DEPTH + OFFSET[i] * SCALE, ivec2(0), depthMax);
 		#ifdef DISTANT_HORIZONS
-			float offsetDepth = sqrt(texelFetch(depth, UV_DEPTH + OFFSET[i] * SCALE,0).a/65000.0);
+			float offsetDepth = sqrt(max(texelFetch(depth, fetchDepth, 0).a, 0.0)/65000.0);
 		#else
-			float offsetDepth = ld(texelFetch(depth, UV_DEPTH + OFFSET[i] * SCALE, 0).r);
+			float offsetDepth = ld(texelFetch(depth, fetchDepth, 0).r);
 		#endif
  
 		float edgeDiff = abs(offsetDepth - referenceDepth) < threshold ? 1.0 : 1e-7;
 		outerEdgeResults = max(outerEdgeResults, clamp(referenceDepth - offsetDepth,0.0,1.0));
 
-		vec4 offsetColor = texelFetch(colortex0, UV_COLOR + OFFSET[i], 0).rgba;
+		ivec2 fetchColor = clamp(UV_COLOR + OFFSET[i], ivec2(0), colorMax);
+		vec4 offsetColor = texelFetch(colortex0, fetchColor, 0).rgba;
 		colorSum += offsetColor*edgeDiff;
 		edgeSum += edgeDiff;
 	}
@@ -208,20 +211,21 @@ vec4 bilateralUpsample(out float outerEdgeResults, float referenceDepth, sampler
 	return colorSum / edgeSum;
 }
 
-vec4 VLTemporalFiltering(vec3 viewPos, in float referenceDepth, sampler2D depth){
+vec4 VLTemporalFiltering(vec3 viewPos, in float referenceDepth, sampler2D depth, bool isDH){
 	vec2 offsetTexcoord = gl_FragCoord.xy * texelSize;
 	vec2 VLtexCoord = offsetTexcoord * VL_RENDER_RESOLUTION;
 
+	vec4 currentFrame = texture2D(colortex0, VLtexCoord);
+
 	// get previous frames position stuff for UV
 	vec3 previousPosition = toPreviousPos(viewPos);
-	previousPosition = toClipSpace3Prev(previousPosition);
+	if (previousPosition.z >= -1e-4) return currentFrame;
+	previousPosition = toClipSpace3Prev_DH(previousPosition, isDH);
 
 	vec2 velocity = previousPosition.xy - offsetTexcoord;
 	previousPosition.xy = offsetTexcoord + velocity;
 
-	vec4 currentFrame = texture2D(colortex0, VLtexCoord);
-
-	if (previousPosition.x < 0.0 || previousPosition.y < 0.0 || previousPosition.x > 1.0 || previousPosition.y > 1.0) return currentFrame;
+	if (previousPosition.z < 0.0 || previousPosition.x < 0.0 || previousPosition.y < 0.0 || previousPosition.x > 1.0 || previousPosition.y > 1.0) return currentFrame;
 
 	// to fill pixel gaps in geometry edges, do a bilateral upsample.
 	// pass a mask to only show upsampled color around the edges of blocks. this is so it doesnt blur reprojected results.
@@ -244,14 +248,12 @@ vec4 VLTemporalFiltering(vec3 viewPos, in float referenceDepth, sampler2D depth)
 	if (any(isnan(frameHistory)) || any(isinf(frameHistory))) frameHistory = currentFrame;
 	vec4 clampedFrameHistory = clamp(frameHistory, colMin, colMax);
 
-	float blendingFactor = 0.1;
-
-	if(abs(clampedFrameHistory.a  - frameHistory.a) > 0.1) blendingFactor = 1.0;
+	float blendingFactor = mix(0.08, 0.35, smoothstep(0.05, 0.35, abs(clampedFrameHistory.a - frameHistory.a)));
 
 	vec4 reprojectFrame = mix(clampedFrameHistory, currentFrame, blendingFactor);
 
 	// return clamp(reprojectFrame,0.0,65000.0);
-	return clamp(mix(reprojectFrame, upsampledCurrentFrame, outerEdgeResults),0.0,65000.0);
+	return clamp(mix(reprojectFrame, mix(reprojectFrame, upsampledCurrentFrame, 0.35), outerEdgeResults), 0.0, 65000.0);
 }
 
 uniform float waterEnteredAltitude;
@@ -328,11 +330,16 @@ void main() {
 
   ////// --------------- get volumetrics
 
+	bool isDH = false;
+	#ifdef DISTANT_HORIZONS
+		isDH = z >= 1.0;
+	#endif
+
 	#ifdef OVERWORLD_SHADER 
-		float DH_mixedLinearZ = sqrt(texelFetch(colortex12,ivec2(gl_FragCoord.xy),0).a/65000.0);
-		vec4 temporallyFilteredVL = VLTemporalFiltering(viewPos, DH_mixedLinearZ, colortex12);
+		float DH_mixedLinearZ = sqrt(max(texelFetch(colortex12,ivec2(gl_FragCoord.xy),0).a, 0.0)/65000.0);
+		vec4 temporallyFilteredVL = VLTemporalFiltering(viewPos, DH_mixedLinearZ, colortex12, isDH);
 	#else
-		vec4 temporallyFilteredVL = VLTemporalFiltering(viewPos, frDepth, depthtex0);
+		vec4 temporallyFilteredVL = VLTemporalFiltering(viewPos, frDepth, depthtex0, isDH);
 	#endif
 
 	gl_FragData[2] = temporallyFilteredVL;
@@ -365,7 +372,7 @@ void main() {
 		float fog = 0.0;
 		if(swappedDepth < 1.0 && isEyeInWater == 0){
 			#ifdef DISTANT_HORIZONS
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / dhRenderDistance,0.0)*3.0,1.0)   );
+				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / dhRenderDistance,0.0)*6.0,1.0)   );
 			#else
 				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / far,0.0)*3.0,1.0)   );
 			#endif
@@ -414,15 +421,17 @@ void main() {
 			BiomeFogColor(cavefogCol);
 		#endif
 
-		cavefogCol *= 1.0-pow(1.0-pow(1.0 - max(1.0 - linearDistance/far,0.0),2.0),CaveFogFallOff);
+		#ifdef DISTANT_HORIZONS
+			cavefogCol *= 1.0-pow(1.0-pow(1.0 - max(1.0 - linearDistance/max(float(dhRenderDistance), far),0.0),2.0),CaveFogFallOff);
+		#else
+			cavefogCol *= 1.0-pow(1.0-pow(1.0 - max(1.0 - linearDistance/far,0.0),2.0),CaveFogFallOff);
+		#endif
 		cavefogCol *= exp(-7.0*clamp(normalize(playerPos_normalized).y*0.5+0.5,0.0,1.0)) * 0.999 + 0.001;
 		cavefogCol *= 0.3;
 
-		float shBase = max(playerPos_normalized.y - 0.6, 0.0) * 5.0;
-		float sh1 = clamp(1.0 - shBase * shBase, 0.0, 1.0);
-		float skyhole = sh1 * sh1;
-
-		color.rgb = mix(color.rgb + cavefogCol * caveDetection, cavefogCol, z >= 1.0 ? skyhole * caveDetection : 0.0);
+		if (swappedDepth < 1.0) {
+			color.rgb += cavefogCol * caveDetection;
+		}
 	}
 #endif
 
@@ -529,7 +538,7 @@ void main() {
 	#endif
 	// color.rgb = testThing.rgb;
 	gl_FragData[0].r = bloomyFogMult; // pass fog alpha so bloom can do bloomy fog
-	gl_FragData[1].rgb = clamp(color.rgb, 0.0,68000.0);
+	gl_FragData[1].rgb = clamp(color.rgb, 0.0, 64000.0);
 
 	// gl_FragData[1].rgb =  vec3(tangentNormals.xy,0.0) * 0.1  ;
 	// gl_FragData[1].rgb =  vec3(1.0) * ld((data.a > 0.0 ? data.a : texture2D(depthtex0, texcoord).x))   ;

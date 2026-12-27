@@ -237,20 +237,11 @@ void main() {
 /// --- Sky + clouds + fog 
 
 		if (gl_FragCoord.x > 18.+257. && gl_FragCoord.y > 1. && gl_FragCoord.x < 18+257+257.){
-			ivec2 fc = ivec2(gl_FragCoord.xy);
-			int checkerIdx = (fc.x & 1) + ((fc.y & 1) << 1);
-			if (frameCounter > 8 && !worldTimeChangeCheck && checkerIdx != (frameCounter & 3)) {
-				vec3 prevHist = texelFetch(colortex4, fc, 0).rgb;
-				if (any(isnan(prevHist)) || any(isinf(prevHist))) prevHist = vec3(0.0);
-				gl_FragData[0].rgb = clamp(prevHist, 0.0, 65000.);
-				return;
-			}
-			mixhistory = (frameCounter > 8 && !worldTimeChangeCheck) ? min(mixhistory * 4.0, 1.0) : mixhistory;
 			vec2 p = clamp(floor(gl_FragCoord.xy-vec2(18.+257,1.))/256.+tempOffsets/256.,0.0,1.0);
 			vec3 viewVector = cartToSphere(p);
 
 			vec3 viewPos = mat3(gbufferModelView)*viewVector*1024.0;
-			float noise = interleaved_gradientNoise_temporal();
+			float noise = fract(52.9829189*fract(0.06711056*gl_FragCoord.x + 0.00583715*gl_FragCoord.y));
 
 			WsunVec = normalize(toWorldSpace(sunPosition));// * (float(sunElevation > 1e-5)*2.0-1.0);
 			vec3 WmoonVec = normalize(toWorldSpace(moonPosition));

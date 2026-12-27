@@ -1,0 +1,11 @@
+{
+  "id": "client-bliss-ao-fog-cave-clouds",
+  "block": "client",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix Bliss AO crush, early DH fog, cave-sky blackout, cloud flicker, and cave GI/LPV",
+  "description": "Soften double nonlinear AO darkening in composite1.fsh and settings.glsl; scale non-storm volumetric fog and add near-distance haze ramp under DISTANT_HORIZONS plus later BorderFog; remove cave-sky/cloud skyhole blackout in composite2.fsh and composite3.fsh; stabilize volumetric cloud raymarch, bilateral upsample, temporal filtering, colortex4 LUT, colortex13 behind-translucent clouds, TAA jitter, and composite5 de-jitter; fix Medium profile indirect_RTGI, rayTrace_GI CURVE, ApplySSRT blocklight occlusion, quarter-res DH/sky depth in deferred1.fsh, and LPV blocklight scale/curve.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified with glslang across DISTANT_HORIZONS on/off, indirect_effect=0/1/2/3, indirect_RTGI=0/1/2, LPV_SHADOWS, NO_LPV, NO_CAVE_FOG, NO_MC_NORMAL_MAP, and COLORED_TRANSLUCENT_SHADOWS, plus Python 3D LPV diffusion simulation and repo CI checks."
+}
