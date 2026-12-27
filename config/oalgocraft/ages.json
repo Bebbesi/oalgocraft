@@ -358,6 +358,7 @@
     "immersive_machinery": 8,
     "immersiveconvergence": 8,
     "immersiveengineering": 8,
+    "immersivegeology": 8,
     "immersivepetroleum": 8,
     "immersiveposts": 8,
     "immersivetechnology": 9,
@@ -3149,6 +3150,7 @@
       "iceandfire": 6,
       "arphex": 14,
       "macabre": 13,
+      "immersivegeology": 8,
       "medieval_end": 10,
       "ae2lt": 12,
       "libraryferret": 1
