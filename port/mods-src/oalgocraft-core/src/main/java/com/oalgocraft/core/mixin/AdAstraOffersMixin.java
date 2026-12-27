@@ -22,8 +22,11 @@ public abstract class AdAstraOffersMixin {
     @Inject(method = "addOffersNoop", at = @At("HEAD"))
     private static void oalgocraft$addOffers(Object trader, MerchantOffers offers, MiscCompat.ItemListing[] listings,
                                              int count, CallbackInfo info) {
-        if (!(trader instanceof Entity entity)) return;
-        List<MiscCompat.ItemListing> left = new ArrayList<>(List.of(listings));
+        if (!(trader instanceof Entity entity) || listings == null || listings.length == 0) return;
+        List<MiscCompat.ItemListing> left = new ArrayList<>(listings.length);
+        for (MiscCompat.ItemListing listing : listings) {
+            if (listing != null) left.add(listing);
+        }
         for (int added = 0; added < count && !left.isEmpty(); ) {
             MerchantOffer offer = left.remove(entity.getRandom().nextInt(left.size())).getOffer(entity, entity.getRandom());
             if (offer == null) continue;

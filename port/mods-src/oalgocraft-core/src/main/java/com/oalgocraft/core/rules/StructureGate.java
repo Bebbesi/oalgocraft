@@ -48,7 +48,7 @@ public final class StructureGate {
         return RulesManager.server().rules().structures();
     }
 
-    public static void clearCache() {
+    public static synchronized void clearCache() {
         CACHE.clear();
         cacheRules = null;
         cacheRegistry = null;

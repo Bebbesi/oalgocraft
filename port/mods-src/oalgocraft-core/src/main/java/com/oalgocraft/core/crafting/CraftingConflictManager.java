@@ -338,13 +338,10 @@ public final class CraftingConflictManager {
             SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
         }
 
-        boolean recipeChanged = oldRecipe != recipe || result.getItem(0).isEmpty();
-        boolean dynamicChanged = recipe != null
+        boolean dynamicMismatch = recipe != null
                 && (recipe.value().isSpecial() || !recipe.value().getClass().getName().startsWith("net.minecraft"))
                 && !ItemStack.matches(itemstack, result.getItem(0));
-        boolean emptyChanged = recipe == null && !result.getItem(0).isEmpty();
-
-        if (recipeChanged || dynamicChanged || emptyChanged) {
+        if (shouldSyncFastBenchResult(oldRecipe == recipe, result.getItem(0).isEmpty(), recipe != null, dynamicMismatch)) {
             if (recipe != null) {
                 result.setRecipeUsed(serverPlayer, recipe);
             } else {
@@ -358,6 +355,17 @@ public final class CraftingConflictManager {
         }
 
         sendSnapshotIfChanged(serverPlayer, buildPayload(containerId, selection));
+    }
+
+    /** Avoids sending redundant empty-slot sync packets when both previous and new recipes are null. */
+    static boolean shouldSyncFastBenchResult(
+            boolean sameRecipe,
+            boolean resultEmpty,
+            boolean hasRecipe,
+            boolean dynamicMismatch) {
+        boolean recipeChanged = !sameRecipe || (hasRecipe && resultEmpty);
+        boolean emptyChanged = !hasRecipe && !resultEmpty;
+        return recipeChanged || dynamicMismatch || emptyChanged;
     }
 
     /** Ensures FastWorkbench shift-craft uses the player's sticky selected recipe before looping. */

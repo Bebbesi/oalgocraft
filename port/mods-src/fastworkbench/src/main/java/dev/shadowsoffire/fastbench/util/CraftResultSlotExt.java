@@ -68,38 +68,40 @@ public class CraftResultSlotExt extends ResultSlot {
         int top = pos.top();
         RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) this.inv.getRecipeUsed();
 
+        final Player prevCraftingPlayer = CommonHooks.getCraftingPlayer();
         CommonHooks.setCraftingPlayer(player);
+        try {
+            if (recipe != null && recipe.value().matches(input, player.level())) {
+                NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
 
-        if (recipe != null && recipe.value().matches(input, player.level())) {
-            NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
-
-            for (int x = 0; x < input.width(); x++) {
-                for (int y = 0; y < input.height(); y++) {
-                    int realIdx = x + left + (y + top) * this.craftSlots.getWidth();
-                    ItemStack current = this.craftSlots.getItem(realIdx);
-                    ItemStack remainder = remaining.get(x + y * input.width());
-                    if (!current.isEmpty()) {
-                        this.craftSlots.removeItem(realIdx, 1);
-                        current = this.craftSlots.getItem(realIdx);
-                    }
-
-                    if (!remainder.isEmpty()) {
-                        if (current.isEmpty()) {
-                            this.craftSlots.setItem(realIdx, remainder);
+                for (int x = 0; x < input.width(); x++) {
+                    for (int y = 0; y < input.height(); y++) {
+                        int realIdx = x + left + (y + top) * this.craftSlots.getWidth();
+                        ItemStack current = this.craftSlots.getItem(realIdx);
+                        ItemStack remainder = remaining.get(x + y * input.width());
+                        if (!current.isEmpty()) {
+                            this.craftSlots.removeItem(realIdx, 1);
+                            current = this.craftSlots.getItem(realIdx);
                         }
-                        else if (ItemStack.isSameItemSameComponents(current, remainder)) {
-                            remainder.grow(current.getCount());
-                            this.craftSlots.setItem(realIdx, remainder);
-                        }
-                        else if (!this.player.getInventory().add(remainder)) {
-                            this.player.drop(remainder, false, net.minecraft.util.Prediction.PREDICTED);
+
+                        if (!remainder.isEmpty()) {
+                            if (current.isEmpty()) {
+                                this.craftSlots.setItem(realIdx, remainder);
+                            }
+                            else if (ItemStack.isSameItemSameComponents(current, remainder)) {
+                                remainder.grow(current.getCount());
+                                this.craftSlots.setItem(realIdx, remainder);
+                            }
+                            else if (!this.player.getInventory().add(remainder)) {
+                                this.player.drop(remainder, false, net.minecraft.util.Prediction.PREDICTED);
+                            }
                         }
                     }
                 }
             }
+        } finally {
+            CommonHooks.setCraftingPlayer(prevCraftingPlayer);
         }
-
-        CommonHooks.setCraftingPlayer(null);
     }
 
     @Override

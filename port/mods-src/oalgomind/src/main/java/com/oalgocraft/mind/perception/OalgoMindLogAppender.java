@@ -75,6 +75,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
     private final Map<String, BurstState> activeBursts = new LinkedHashMap<>();
     private final Map<String, Long> countsByNoiseTag = new HashMap<>();
     private final AtomicLong seqGen = new AtomicLong(0L);
+    private final AtomicLong rawSeqGen = new AtomicLong(0L);
     private final AtomicLong totalCaptured = new AtomicLong(0L);
     private final AtomicLong totalEmitted = new AtomicLong(0L);
     private final AtomicLong totalSuppressed = new AtomicLong(0L);
@@ -407,7 +408,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
                 rawBuffer.pollFirst();
             }
             rawBuffer.addLast(new LogEntry(
-                    seqGen.get() + 1L, ts, levelName, intLevel, loggerName, threadName, message, stacktrace, noiseTag, 0
+                    rawSeqGen.incrementAndGet(), ts, levelName, intLevel, loggerName, threadName, message, stacktrace, noiseTag, 0
             ));
 
             if (dedupeWindowMs > 0L) {
@@ -636,7 +637,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
         long now = System.currentTimeMillis();
         synchronized (lock) {
             flushExpiredBurstsLocked(now, flushed, null);
-            currentLastSeq = seqGen.get();
+            currentLastSeq = dedupe ? seqGen.get() : rawSeqGen.get();
             Deque<LogEntry> source = dedupe ? buffer : rawBuffer;
             for (LogEntry entry : source) {
                 if (since > 0L && entry.seq() <= since) {

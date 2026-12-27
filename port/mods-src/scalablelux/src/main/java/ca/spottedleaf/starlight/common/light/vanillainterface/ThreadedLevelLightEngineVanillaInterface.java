@@ -125,9 +125,9 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
         };
         CompletableFuture<Void> future;
         if (ChunkSystemHooks.isTicketThreadSafe()) {
-            future = updateFuture.onComplete.thenAccept(cleanup);
+            future = updateFuture.onComplete.whenComplete((final Void ignore, final Throwable thr) -> cleanup.accept(null));
         } else {
-            future = updateFuture.onComplete.thenAcceptAsync(cleanup, world.getChunkSource().chunkMap.mainThreadExecutor);
+            future = updateFuture.onComplete.whenCompleteAsync((final Void ignore, final Throwable thr) -> cleanup.accept(null), world.getChunkSource().chunkMap.mainThreadExecutor);
         }
         future.whenComplete((final Void ignore, final Throwable thr) -> {
             if (thr != null) {

@@ -9,8 +9,10 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -26,6 +28,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(BlockEntityRenderDispatcher.class)
 public abstract class BlockEntityRenderDispatcherMixin {
+    @Shadow
+    private @Nullable Vec3 cameraPos;
+
     private static final String TARGET_TRY_EXTRACT =
         "tryExtractRenderState(Lnet/minecraft/world/level/block/entity/BlockEntity;"
             + "FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;"
@@ -58,6 +63,12 @@ public abstract class BlockEntityRenderDispatcherMixin {
         }
         BlockEntityRenderer<E, S> renderer = ((BlockEntityRenderDispatcher) (Object) this).getRenderer(blockEntity);
         if (renderer == null || !blockEntity.hasLevel() || !blockEntity.getType().isValid(blockEntity.getBlockState())) {
+            return;
+        }
+        if (isGloballyRendered != renderer.shouldRenderOffScreen()) {
+            return;
+        }
+        if (this.cameraPos != null && !renderer.shouldRender(blockEntity, this.cameraPos)) {
             return;
         }
         if (optimizer.shouldBypassBeforeBounds(blockEntity)) {

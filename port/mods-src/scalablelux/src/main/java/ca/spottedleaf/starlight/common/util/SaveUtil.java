@@ -40,28 +40,29 @@ public final class SaveUtil {
     private static void prepareSaveVanillaLightHookReal(final ServerLevel serverLevel, final ChunkAccess chunk, final SerializableChunkData data) {
         boolean avoidLightCopy = ChunkSystemHooks.avoidLightCopy();
 
-        // replace existing lighting data
-        SWMRNibbleArray.SaveState[] blockNibbleSaveStates = new SWMRNibbleArray.SaveState[((ExtendedChunk) chunk).scalablelux$getBlockNibbles().length];
-        SWMRNibbleArray.SaveState[] skyNibbleSaveStates = new SWMRNibbleArray.SaveState[((ExtendedChunk) chunk).scalablelux$getSkyNibbles().length];
-        {
-            SWMRNibbleArray[] nibbles = ((ExtendedChunk) chunk).scalablelux$getBlockNibbles();
-            for (int i = 0, nibblesLength = nibbles.length; i < nibblesLength; i++) {
-                blockNibbleSaveStates[i] = nibbles[i].getSaveState(!avoidLightCopy);
-            }
-        }
-        {
-            SWMRNibbleArray[] nibbles = ((ExtendedChunk) chunk).scalablelux$getSkyNibbles();
-            for (int i = 0, nibblesLength = nibbles.length; i < nibblesLength; i++) {
-                skyNibbleSaveStates[i] = nibbles[i].getSaveState(!avoidLightCopy);
-            }
+        final SWMRNibbleArray[] blockNibbles = ((ExtendedChunk) chunk).scalablelux$getBlockNibbles();
+        final SWMRNibbleArray[] skyNibbles = ((ExtendedChunk) chunk).scalablelux$getSkyNibbles();
+        if (blockNibbles == null || skyNibbles == null) {
+            throw new IllegalStateException("Chunk missing Starlight nibble arrays");
         }
 
+        // replace existing lighting data
+        SWMRNibbleArray.SaveState[] blockNibbleSaveStates = new SWMRNibbleArray.SaveState[blockNibbles.length];
+        SWMRNibbleArray.SaveState[] skyNibbleSaveStates = new SWMRNibbleArray.SaveState[skyNibbles.length];
+        for (int i = 0, nibblesLength = blockNibbles.length; i < nibblesLength; i++) {
+            blockNibbleSaveStates[i] = blockNibbles[i] != null ? blockNibbles[i].getSaveState(!avoidLightCopy) : null;
+        }
+        for (int i = 0, nibblesLength = skyNibbles.length; i < nibblesLength; i++) {
+            skyNibbleSaveStates[i] = skyNibbles[i] != null ? skyNibbles[i].getSaveState(!avoidLightCopy) : null;
+        }
+
+        final int minLightSection = WorldUtil.getMinLightSection(serverLevel);
         ListIterator<SerializableChunkData.SectionData> iterator = data.sectionData().listIterator(); // mutable in vanilla
         while (iterator.hasNext()) {
             SerializableChunkData.SectionData sectionData = iterator.next();
-            int index = sectionData.y() - WorldUtil.getMinLightSection(serverLevel);
-            byte[] blockRaw = blockNibbleSaveStates[index] != null ? blockNibbleSaveStates[index].data : null;
-            byte[] skyRaw = skyNibbleSaveStates[index] != null ? skyNibbleSaveStates[index].data : null;
+            int index = sectionData.y() - minLightSection;
+            byte[] blockRaw = (index >= 0 && index < blockNibbleSaveStates.length && blockNibbleSaveStates[index] != null) ? blockNibbleSaveStates[index].data : null;
+            byte[] skyRaw = (index >= 0 && index < skyNibbleSaveStates.length && skyNibbleSaveStates[index] != null) ? skyNibbleSaveStates[index].data : null;
             iterator.set(new SerializableChunkData.SectionData(sectionData.y(), sectionData.chunkSection(), blockRaw != null ? new DataLayer(blockRaw) : null, skyRaw != null ? new DataLayer(skyRaw) : null));
         }
     }
@@ -99,6 +100,9 @@ public final class SaveUtil {
             for (int i = 0, sectionDataSize = sectionData.size(); i < sectionDataSize; i++) {
                 SerializableChunkData.SectionData section = sectionData.get(i);
                 int y = section.y();
+                if (y < minSection || y > maxSection) {
+                    continue;
+                }
 
                 if (section.blockLight() != null) {
                     // this is where our diff is

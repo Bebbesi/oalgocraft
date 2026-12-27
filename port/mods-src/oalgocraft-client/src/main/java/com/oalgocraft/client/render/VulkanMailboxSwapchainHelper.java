@@ -71,6 +71,14 @@ public final class VulkanMailboxSwapchainHelper {
         return Math.max(currentMin, target);
     }
 
+    static int computeTargetImageCount(
+            int surfaceCapsStatus, int presentMode, int currentMin, int desired, int maxImageCount) {
+        if (surfaceCapsStatus != 0) {
+            return currentMin;
+        }
+        return computeTargetImageCount(presentMode, currentMin, desired, maxImageCount);
+    }
+
     public static int createSwapchain(
             VkDevice vkDevice,
             VkSwapchainCreateInfoKHR createInfo,
@@ -80,10 +88,11 @@ public final class VulkanMailboxSwapchainHelper {
         if (desired > 0 && createInfo.presentMode() == KHRSurface.VK_PRESENT_MODE_MAILBOX_KHR) {
             int currentMin = createInfo.minImageCount();
             if (currentMin < desired) {
+                int status;
                 int maxImages = 0;
                 try (MemoryStack stack = MemoryStack.stackPush()) {
                     VkSurfaceCapabilitiesKHR caps = VkSurfaceCapabilitiesKHR.calloc(stack);
-                    int status = KHRSurface.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
+                    status = KHRSurface.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
                             vkDevice.getPhysicalDevice(),
                             createInfo.surface(),
                             caps);
@@ -91,7 +100,7 @@ public final class VulkanMailboxSwapchainHelper {
                         maxImages = caps.maxImageCount();
                     }
                 }
-                int target = computeTargetImageCount(createInfo.presentMode(), currentMin, desired, maxImages);
+                int target = computeTargetImageCount(status, createInfo.presentMode(), currentMin, desired, maxImages);
                 if (target > currentMin) {
                     createInfo.minImageCount(target);
                     LOGGER.info(

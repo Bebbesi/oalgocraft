@@ -1,10 +1,17 @@
 package dev.shadowsoffire.fastbench.util;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import dev.shadowsoffire.fastbench.FastBench;
+import dev.shadowsoffire.fastbench.api.ICraftingContainer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.level.Level;
@@ -16,19 +23,48 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid = FastBench.MODID)
 public class SlotUpdateManager {
 
+    private static final Logger LOGGER = LogManager.getLogger(FastBench.MODID);
+
     /**
      * Map of scheduled updates. Updates are only executed on the server, as the client need not process recipe matches.
      */
     private static final Map<CraftingInventoryExt, Runnable> UPDATES = new IdentityHashMap<>();
 
     /**
-     * Queues an update for the grid that will execute after the next 5-tick window.
+     * Queues an update for the grid that will execute after the next gridUpdateInterval tick window.
      * Multiple queue-ups will not stack, and only the latest one will be processed.
      */
     public static void queueSlotUpdate(Level level, Player player, CraftingInventoryExt inv, ResultContainer result) {
         if (level instanceof ServerLevel sl) {
-            Runnable task = () -> FastBenchUtil.slotChangedCraftingGrid(sl, player, inv, result);
+            Runnable task = () -> {
+                if (player instanceof ServerPlayer sp && (sp.hasDisconnected() || sp.isRemoved() || sp.level() != sl)) {
+                    return;
+                }
+                if (player.containerMenu instanceof ICraftingContainer cc && cc.getResult() != result) {
+                    return;
+                }
+                FastBenchUtil.slotChangedCraftingGrid(sl, player, inv, result);
+            };
             UPDATES.putIfAbsent(inv, task);
+        }
+    }
+
+    static void enqueueRaw(CraftingInventoryExt inv, Runnable task) {
+        UPDATES.putIfAbsent(inv, task);
+    }
+
+    static void flushPending() {
+        if (UPDATES.isEmpty()) {
+            return;
+        }
+        List<Runnable> pending = new ArrayList<>(UPDATES.values());
+        UPDATES.clear();
+        for (Runnable task : pending) {
+            try {
+                task.run();
+            } catch (Throwable t) {
+                LOGGER.error("Failed to run queued crafting grid update", t);
+            }
         }
     }
 
@@ -37,8 +73,7 @@ public class SlotUpdateManager {
     @SubscribeEvent
     public static void serverTick(ServerTickEvent.Post e) {
         if (++serverTicks % FastBench.gridUpdateInterval == 0) {
-            UPDATES.values().forEach(Runnable::run);
-            UPDATES.clear();
+            flushPending();
         }
     }
 

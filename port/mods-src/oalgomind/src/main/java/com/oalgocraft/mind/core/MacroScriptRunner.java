@@ -1075,6 +1075,7 @@ public final class MacroScriptRunner {
         private boolean selectNextLeafLocked() {
             if (currentStep != null && leafRepeatRemaining > 0) {
                 leafRepeatRemaining--;
+                currentStepIndex = executedSteps;
                 resetStepRunStateLocked();
                 return true;
             }

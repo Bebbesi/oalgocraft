@@ -193,4 +193,23 @@ class AgeLootBalancerTest {
         assertFalse(AgeLootBalancer.isDirectGuardedTable("minecraft:gameplay/fishing"));
         assertFalse(AgeLootBalancer.isDirectGuardedTable("minecraft:pots/decorated_pot"));
     }
+
+    @Test
+    void selectFallbackEntryWrapsPastInvalidEntriesWithoutReturningEmpty() {
+        List<LootBalanceConfig.FallbackEntry> pool = List.of(
+                new LootBalanceConfig.FallbackEntry("minecraft:bread", 1, 2),
+                new LootBalanceConfig.FallbackEntry("missingmod:gone", 1, 1),
+                new LootBalanceConfig.FallbackEntry("create:over_age", 1, 1)
+        );
+        // Starting at index 1 (missingmod:gone) skips index 1 and 2, wrapping to index 0 (minecraft:bread).
+        String picked = AgeLootBalancer.selectFallbackEntry(
+                pool, 1, fb -> "minecraft:bread".equals(fb.itemId()) ? fb.itemId() : null);
+        assertEquals("minecraft:bread", picked);
+
+        // Handles negative startIndex and all-rejected pools cleanly.
+        assertEquals("minecraft:bread", AgeLootBalancer.selectFallbackEntry(
+                pool, -2, fb -> "minecraft:bread".equals(fb.itemId()) ? fb.itemId() : null));
+        assertNull(AgeLootBalancer.selectFallbackEntry(pool, 0, fb -> null));
+        assertNull(AgeLootBalancer.selectFallbackEntry(List.of(), 0, LootBalanceConfig.FallbackEntry::itemId));
+    }
 }

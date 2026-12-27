@@ -88,4 +88,29 @@ class AnimationManagerTest {
         assertFalse(manager.hasState(c1.asLong()));
         assertEquals(0, manager.getTrackedAnimationCount());
     }
+
+    @Test
+    void firstFrameAtLod2MatchesSubsequentFrozenFrameWithoutSnap() {
+        AnimationManager manager = new AnimationManager(10);
+        BlockPos pos = new BlockPos(48, 64, 0);
+
+        float first = manager.getInterpolatedPartialTick(pos, LodLevel.LOD2, 10L, 0.7f);
+        float second = manager.getInterpolatedPartialTick(pos, LodLevel.LOD2, 11L, 0.9f);
+        assertEquals(first, second, 1e-6f, "First LOD2 frame must match subsequent frozen frame without snapping");
+        assertEquals(0.0f, first, 1e-6f);
+    }
+
+    @Test
+    void nanPartialTickDoesNotPoisonAnimationState() {
+        AnimationManager manager = new AnimationManager(10);
+        BlockPos pos = new BlockPos(6, 64, 6);
+
+        float first = manager.getInterpolatedPartialTick(pos, LodLevel.LOD0, 1L, Float.NaN);
+        assertFalse(Float.isNaN(first));
+        assertEquals(0.0f, first, 1e-6f);
+
+        float stored = manager.getState(pos).getLastPartialTick();
+        assertFalse(Float.isNaN(stored));
+        assertEquals(0.0f, stored, 1e-6f);
+    }
 }

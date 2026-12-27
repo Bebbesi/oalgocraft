@@ -176,6 +176,10 @@ public final class RecipeKnowledgeIndex {
         }
     }
 
+    public void unregister() {
+        unregisterEvents();
+    }
+
     public void unregisterEvents() {
         synchronized (rebuildLock) {
             if (!eventsRegistered) {

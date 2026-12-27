@@ -133,6 +133,39 @@ final class LegacyDataMapBridgeTest {
     }
 
     @Test
+    void removeFollowedByValueOrReplaceRestoresOverrideOrder() {
+        LegacyDataMapBridge.ParsedEntries entries = new LegacyDataMapBridge.ParsedEntries();
+        Identifier bone = Identifier.fromNamespaceAndPath("farmersdelight", "onion");
+        Identifier cropTag = Identifier.fromNamespaceAndPath("farmersdelight", "crops");
+        Identifier fuel = Identifier.fromNamespaceAndPath("create", "blaze_cake");
+        Identifier fuelTag = Identifier.fromNamespaceAndPath("blueprint", "wooden_chests");
+
+        // File 1 adds, File 2 removes, File 3 re-adds -> File 3 must win (not be blocked by sticky remove set).
+        entries.parseCompostables("{\"values\":{\"farmersdelight:onion\":0.5,\"#farmersdelight:crops\":0.4}}", LOADED);
+        entries.parseCompostables("{\"remove\":[\"farmersdelight:onion\",\"#farmersdelight:crops\"]}", LOADED);
+        assertFalse(entries.directCompostables.containsKey(bone));
+        assertFalse(entries.tagCompostables.containsKey(cropTag));
+        assertTrue(entries.removedCompostableItems.contains(bone));
+        assertTrue(entries.removedCompostableTags.contains(cropTag));
+
+        entries.parseCompostables("{\"values\":{\"farmersdelight:onion\":0.85,\"#farmersdelight:crops\":0.65}}", LOADED);
+        assertEquals(0.85f, entries.directCompostables.get(bone));
+        assertEquals(0.65f, entries.tagCompostables.get(cropTag));
+        assertFalse(entries.removedCompostableItems.contains(bone));
+        assertFalse(entries.removedCompostableTags.contains(cropTag));
+
+        // Same contract for furnace fuels plus replace=true clearing removals.
+        entries.parseFurnaceFuels("{\"values\":{\"create:blaze_cake\":6400,\"#blueprint:wooden_chests\":300}}", LOADED);
+        entries.parseFurnaceFuels("{\"remove\":[\"create:blaze_cake\",\"#blueprint:wooden_chests\"]}", LOADED);
+        assertFalse(entries.directFuels.containsKey(fuel));
+        assertFalse(entries.tagFuels.containsKey(fuelTag));
+        entries.parseFurnaceFuels("{\"replace\":true,\"values\":{\"create:blaze_cake\":3200}}", LOADED);
+        assertEquals(3200, entries.directFuels.get(fuel));
+        assertTrue(entries.removedFuelItems.isEmpty());
+        assertTrue(entries.removedFuelTags.isEmpty());
+    }
+
+    @Test
     void mapsCompostableTiersAndCookingFuelTimes() {
         assertEquals(new Compostable(ContextIntProviders.COMPOSTABLE_LOW), LegacyDataMapBridge.toCompostable(0.30f));
         assertEquals(new Compostable(ContextIntProviders.COMPOSTABLE_LOW_MEDIUM), LegacyDataMapBridge.toCompostable(0.50f));

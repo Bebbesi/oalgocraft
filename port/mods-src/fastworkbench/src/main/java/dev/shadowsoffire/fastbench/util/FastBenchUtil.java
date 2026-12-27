@@ -7,6 +7,7 @@ import dev.shadowsoffire.fastbench.mixin.AbstractContainerMenuInvoker;
 import dev.shadowsoffire.fastbench.net.RecipePayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -19,7 +20,6 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @SuppressWarnings("unchecked")
@@ -43,7 +43,7 @@ public class FastBenchUtil {
      * @apiNote Use {@link #queueSlotUpdate(Level, Player, CraftingInventoryExt, ResultContainer)} unless you need immediate results for some reason.
      */
     public static void slotChangedCraftingGrid(ServerLevel level, Player player, CraftingInventoryExt inv, ResultContainer result) {
-        if (!inv.checkChanges) {
+        if (!inv.checkChanges || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
 
@@ -54,11 +54,22 @@ public class FastBenchUtil {
         RecipeHolder<CraftingRecipe> recipe = oldRecipe;
         if (recipe == null || !recipe.value().matches(input, level)) recipe = findRecipe(input, level);
 
-        if (recipe != null) itemstack = recipe.value().assemble(input);
+        if (recipe != null) {
+            if (result.setRecipeUsed(serverPlayer, recipe)) {
+                ItemStack assembled = recipe.value().assemble(input);
+                if (assembled.isItemEnabled(level.enabledFeatures())) {
+                    itemstack = assembled;
+                } else {
+                    recipe = null;
+                }
+            } else {
+                recipe = null;
+            }
+        }
 
         // Need to check if the output is empty, because if the recipe book is being used, the recipe will already be set.
-        if (oldRecipe != recipe || result.getItem(0).isEmpty()) {
-            PacketDistributor.sendToPlayer((ServerPlayer) player, new RecipePayload(itemstack));
+        if (oldRecipe != recipe || result.getItem(0).isEmpty() || (recipe == null && !result.getItem(0).isEmpty())) {
+            PacketDistributor.sendToPlayer(serverPlayer, new RecipePayload(itemstack));
             result.setItem(0, itemstack);
             result.setRecipeUsed(recipe);
         }
@@ -66,7 +77,7 @@ public class FastBenchUtil {
             // https://github.com/Shadows-of-Fire/FastWorkbench/issues/72 - Some modded recipes may update the output and not mark themselves as special, moderately
             // annoying but... bleh
             if (recipe.value().isSpecial() || !recipe.value().getClass().getName().startsWith("net.minecraft") && !ItemStack.matches(itemstack, result.getItem(0))) {
-                PacketDistributor.sendToPlayer((ServerPlayer) player, new RecipePayload(itemstack));
+                PacketDistributor.sendToPlayer(serverPlayer, new RecipePayload(itemstack));
                 result.setItem(0, itemstack);
                 result.setRecipeUsed(recipe);
             }
@@ -99,33 +110,43 @@ public class FastBenchUtil {
 
     public static ItemStack handleShiftCraft(Player player, AbstractContainerMenu container, Slot resultSlot, CraftingInventoryExt craftMatrix, ResultContainer craftResult, OutputMover mover) {
         ItemStack outputCopy = ItemStack.EMPTY;
-        CraftingInput input = craftMatrix.asCraftInput();
 
         if (resultSlot != null && resultSlot.hasItem()) {
             craftMatrix.checkChanges = false;
-            RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) craftResult.getRecipeUsed();
-            while (recipe != null && recipe.value().matches(input, player.level())) {
-                ItemStack recipeOutput = recipe.value().assemble(input);
-                if (recipeOutput.isEmpty()) {
-                    throw new RuntimeException("A recipe matched but produced an empty output - Offending Recipe : " + recipe.id() + " - This is NOT a bug in FastWorkbench!");
+            try {
+                RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) craftResult.getRecipeUsed();
+                while (recipe != null) {
+                    CraftingInput input = craftMatrix.asCraftInput();
+                    if (!recipe.value().matches(input, player.level())) {
+                        break;
+                    }
+                    ItemStack recipeOutput = recipe.value().assemble(input);
+                    if (recipeOutput.isEmpty()) {
+                        throw new RuntimeException("A recipe matched but produced an empty output - Offending Recipe : " + recipe.id() + " - This is NOT a bug in FastWorkbench!");
+                    }
+                    if (!recipeOutput.isItemEnabled(player.level().enabledFeatures())) {
+                        break;
+                    }
+
+                    outputCopy = recipeOutput.copy();
+
+                    if (!player.level().isClientSide() && mover.merge(container, recipeOutput)) {
+                        return ItemStack.EMPTY;
+                    }
+
+                    if (resultSlot instanceof ResultSlot rs) {
+                        rs.removeCount += outputCopy.getCount();
+                    }
+                    // Handles achievements/crafting events once with the full crafted count and removes input items.
+                    resultSlot.onTake(player, outputCopy);
+                    if (!player.level().isClientSide() && !recipeOutput.isEmpty()) {
+                        player.drop(recipeOutput, false, Prediction.PREDICTED);
+                        break;
+                    }
                 }
-
-                outputCopy = recipeOutput.copy();
-
-                recipeOutput.onCraftedBy(player, 1);
-                EventHooks.firePlayerCraftingEvent(player, recipeOutput, craftMatrix);
-
-                if (!player.level().isClientSide() && mover.merge(container, recipeOutput)) {
-                    craftMatrix.checkChanges = true;
-                    return ItemStack.EMPTY;
-                }
-
-                ((ResultSlot) resultSlot).removeCount += outputCopy.getCount();
-                // Handles the actual work of removing the input items.
-                resultSlot.onTake(player, recipeOutput);
-                resetStackedContents(input);
+            } finally {
+                craftMatrix.checkChanges = true;
             }
-            craftMatrix.checkChanges = true;
             if (player.level() instanceof ServerLevel sl) {
                 slotChangedCraftingGrid(sl, player, craftMatrix, craftResult);
             }

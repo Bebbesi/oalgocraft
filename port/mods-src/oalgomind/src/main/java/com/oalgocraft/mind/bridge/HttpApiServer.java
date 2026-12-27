@@ -502,7 +502,7 @@ public final class HttpApiServer implements AutoCloseable {
             if (dispatched.isPresent()) {
                 rpcCount.incrementAndGet();
                 String out = dispatched.get();
-                if (out == null || out.isBlank()) {
+                if (out == null || out.isBlank() || "[]".equals(out.trim())) {
                     sendEmpty(exchange, 204);
                 } else {
                     sendBytes(exchange, 200, "application/json; charset=utf-8",

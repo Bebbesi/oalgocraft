@@ -26,7 +26,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid = OalgoCraft.MOD_ID)
 public final class DayNightCycleController {
     private static final float RATE_EPSILON = 1.0E-4F;
+    private static final float VANILLA_RATE = 1.0F;
     private static volatile Holder<WorldClock> overworldClock;
+    private static volatile boolean appliedCustomRate;
+    private static volatile boolean startupResetCheckPending;
 
     private DayNightCycleController() {
     }
@@ -39,6 +42,8 @@ public final class DayNightCycleController {
                 .lookup(Registries.WORLD_CLOCK)
                 .flatMap(registry -> registry.get(WorldClocks.OVERWORLD))
                 .orElse(null);
+        startupResetCheckPending = true;
+        appliedCustomRate = false;
         syncRate(server);
     }
 
@@ -48,6 +53,7 @@ public final class DayNightCycleController {
             return;
         }
         DayNightCycleConfig.loadServer();
+        syncRate(event.getPlayerList().getServer());
     }
 
     @SubscribeEvent
@@ -58,6 +64,37 @@ public final class DayNightCycleController {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         overworldClock = null;
+        appliedCustomRate = false;
+        startupResetCheckPending = false;
+    }
+
+    static float resolveDesiredRate(
+            DayNightCycleConfig config,
+            long totalTicks,
+            float currentRate,
+            boolean isPaused,
+            boolean advanceTime,
+            boolean wasManaged,
+            boolean startupCheck
+    ) {
+        if (config == null || isPaused || !advanceTime) {
+            return Float.NaN;
+        }
+        if (!config.enabled()) {
+            if (wasManaged || (startupCheck && isKnownManagedRate(currentRate, config))) {
+                return Math.abs(currentRate - VANILLA_RATE) > RATE_EPSILON ? VANILLA_RATE : Float.NaN;
+            }
+            return Float.NaN;
+        }
+        float desiredRate = config.rateForTime(totalTicks);
+        return Math.abs(currentRate - desiredRate) > RATE_EPSILON ? desiredRate : Float.NaN;
+    }
+
+    private static boolean isKnownManagedRate(float rate, DayNightCycleConfig config) {
+        return Math.abs(rate - config.dayRate()) <= RATE_EPSILON
+                || Math.abs(rate - config.nightRate()) <= RATE_EPSILON
+                || Math.abs(rate - DayNightCycleConfig.DEFAULT_DAY_RATE) <= RATE_EPSILON
+                || Math.abs(rate - DayNightCycleConfig.DEFAULT_NIGHT_RATE) <= RATE_EPSILON;
     }
 
     private static void syncRate(MinecraftServer server) {
@@ -66,20 +103,39 @@ public final class DayNightCycleController {
         }
         DayNightCycleConfig config = DayNightCycleConfig.current();
         Holder<WorldClock> clock = overworldClock;
-        if (!config.enabled() || clock == null) {
+        if (clock == null) {
             return;
         }
-        if (!server.getGlobalGameRules().get(GameRules.ADVANCE_TIME)) {
-            return;
-        }
+        boolean advanceTime = server.getGlobalGameRules().get(GameRules.ADVANCE_TIME);
         ServerClockManager clockManager = server.clockManager();
         ServerClockManager.ServerClockInstance instance = clockManager.getInstance(clock);
-        if (instance.isPaused()) {
+        boolean wasManaged = appliedCustomRate;
+        boolean startupCheck = startupResetCheckPending;
+        float desiredRate = resolveDesiredRate(
+                config,
+                instance.totalTicks(),
+                instance.rate(),
+                instance.isPaused(),
+                advanceTime,
+                wasManaged,
+                startupCheck
+        );
+        if (!config.enabled()) {
+            if (advanceTime && !instance.isPaused()) {
+                appliedCustomRate = false;
+                startupResetCheckPending = false;
+            }
+            if (Float.isFinite(desiredRate)) {
+                clockManager.setRate(clock, desiredRate);
+            }
             return;
         }
-        float desiredRate = config.rateForTime(instance.totalTicks());
-        if (Math.abs(instance.rate() - desiredRate) > RATE_EPSILON) {
-            clockManager.setRate(clock, desiredRate);
+        if (advanceTime && !instance.isPaused()) {
+            startupResetCheckPending = false;
+            appliedCustomRate = true;
+            if (Float.isFinite(desiredRate)) {
+                clockManager.setRate(clock, desiredRate);
+            }
         }
     }
 }

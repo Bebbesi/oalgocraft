@@ -41,6 +41,7 @@ public final class BlockEntityTracker implements IMachineTracker {
     private final Long2ObjectOpenHashMap<LongOpenHashSet> chunkIndex = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<TrackedMachineState> byPos = new Long2ObjectOpenHashMap<>();
     private final LongArrayList roundRobinKeys = new LongArrayList();
+    private final LongOpenHashSet roundRobinKeySet = new LongOpenHashSet();
     private final Object indexLock = new Object();
     private volatile int trackedCount;
 
@@ -402,6 +403,7 @@ public final class BlockEntityTracker implements IMachineTracker {
                     int lastIdx = roundRobinKeys.size() - 1;
                     roundRobinKeys.set(roundRobinCursor, roundRobinKeys.getLong(lastIdx));
                     roundRobinKeys.removeLong(lastIdx);
+                    roundRobinKeySet.remove(posKey);
                     continue;
                 }
                 roundRobinCursor++;
@@ -433,21 +435,7 @@ public final class BlockEntityTracker implements IMachineTracker {
             if (Double.compare(state.distanceSq(), distanceSq) != 0
                 || state.lodLevel() != newLod
                 || state.updateIntervalTicks() != interval) {
-                TrackedMachineState refreshed = new TrackedMachineState(
-                    pos,
-                    state.blockEntityId(),
-                    state.modId(),
-                    state.category(),
-                    distanceSq,
-                    newLod,
-                    interval,
-                    state.lastVisualUpdateTick(),
-                    state.visibleInFrustum(),
-                    state.occluded(),
-                    state.whitelisted(),
-                    state.blacklisted()
-                );
-                putState(posKey, pos, refreshed);
+                updateExistingState(posKey, distanceSq, newLod, interval);
             }
             processed++;
         }
@@ -461,8 +449,15 @@ public final class BlockEntityTracker implements IMachineTracker {
             chunkIndex.clear();
             byPos.clear();
             roundRobinKeys.clear();
+            roundRobinKeySet.clear();
             roundRobinCursor = 0;
             trackedCount = 0;
+        }
+    }
+
+    int getRoundRobinQueueSize() {
+        synchronized (indexLock) {
+            return roundRobinKeys.size();
         }
     }
 
@@ -487,9 +482,39 @@ public final class BlockEntityTracker implements IMachineTracker {
                     chunkIndex.put(chunkKey, bucket);
                 }
                 bucket.add(posLong);
-                roundRobinKeys.add(posLong);
+                if (roundRobinKeySet.add(posLong)) {
+                    roundRobinKeys.add(posLong);
+                }
                 trackedCount = byPos.size();
             }
+        }
+    }
+
+    private void updateExistingState(long posLong, double distanceSq, LodLevel newLod, int interval) {
+        synchronized (indexLock) {
+            TrackedMachineState current = byPos.get(posLong);
+            if (current == null) {
+                return;
+            }
+            if (Double.compare(current.distanceSq(), distanceSq) == 0
+                && current.lodLevel() == newLod
+                && current.updateIntervalTicks() == interval) {
+                return;
+            }
+            byPos.put(posLong, new TrackedMachineState(
+                current.pos(),
+                current.blockEntityId(),
+                current.modId(),
+                current.category(),
+                distanceSq,
+                newLod,
+                interval,
+                current.lastVisualUpdateTick(),
+                current.visibleInFrustum(),
+                current.occluded(),
+                current.whitelisted(),
+                current.blacklisted()
+            ));
         }
     }
 

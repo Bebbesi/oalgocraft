@@ -88,6 +88,14 @@ public final class PerformanceMonitor {
     }
 
     /**
+     * Records the start timestamp of a render frame without clearing pre-frame tick counters
+     * such as particles suppressed during {@code ClientTickEvent}. Zero allocations.
+     */
+    public void markFrameStart() {
+        lastFrameStartNs = System.nanoTime();
+    }
+
+    /**
      * Resets per-frame counters without allocating.
      */
     public void resetFrameCounters() {

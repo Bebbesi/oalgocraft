@@ -34,12 +34,19 @@ public class MixinBackpackMenu extends InventoryMenu {
             final int shieldSlot = hotbarEnd;
             final int backpackStart = shieldSlot + 1;
             final int backpackEnd = backpackStart + 27;
-            ci.setReturnValue(FastBenchUtil.handleShiftCraft(this.ths().owner, this.ths(), this.ths().slots.get(0), (CraftingInventoryExt) this.ths().craftSlots, this.ths().resultSlots, (container, player) -> {
+            ci.setReturnValue(FastBenchUtil.handleShiftCraft(this.ths().owner, this.ths(), this.ths().slots.get(0), (CraftingInventoryExt) this.ths().craftSlots, this.ths().resultSlots, (container, stack) -> {
                 var c = (AbstractContainerMenuInvoker) container;
-                if (c._moveItemStackTo(player, backpackStart, backpackEnd, true)) return false;
-                if (c._moveItemStackTo(player, invStart, invEnd, true)) return false;
-                if (c._moveItemStackTo(player, hotbarStart, hotbarEnd, true)) return false;
-                return true;
+                boolean moved = false;
+                if (container.slots.size() >= backpackEnd) {
+                    moved |= c._moveItemStackTo(stack, backpackStart, backpackEnd, true);
+                }
+                if (!stack.isEmpty()) {
+                    moved |= c._moveItemStackTo(stack, invStart, invEnd, true);
+                }
+                if (!stack.isEmpty()) {
+                    moved |= c._moveItemStackTo(stack, hotbarStart, hotbarEnd, true);
+                }
+                return !moved;
             }));
         }
     }

@@ -3,7 +3,6 @@
   "minVersion": "0.8",
   "package": "com.techoptimizer.mixin.client",
   "compatibilityLevel": "JAVA_25",
-  "refmap": "techoptimizer.refmap.json",
   "client": [
     "BlockEntityRenderDispatcherMixin",
     "ParticleEngineMixin"

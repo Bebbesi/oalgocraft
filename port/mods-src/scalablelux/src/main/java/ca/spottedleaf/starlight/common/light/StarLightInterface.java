@@ -422,7 +422,7 @@ public final class StarLightInterface {
     }
 
     public LightQueue.ChunkTasks sectionChange(final SectionPos pos, final boolean newEmptyValue) {
-        if (this.world == null) { // empty world
+        if (this.world == null || pos.getY() < this.minSection || pos.getY() > this.maxSection) { // empty world or out-of-bounds padding section
             return null;
         }
 
@@ -554,6 +554,12 @@ public final class StarLightInterface {
         this.lightQueue.queueChunkLighting(pos, run);
     }
 
+    public void clearChunkTasks(final ChunkPos pos) {
+        if (this.lightQueue instanceof SimpleLightQueue simpleLightQueue) {
+            simpleLightQueue.removeChunk(pos);
+        }
+    }
+
     public CompletableFuture<Void> syncFuture(final int chunkX, final int chunkZ) {
         return this.lightQueue.getChunkSyncFuture(chunkX, chunkZ).thenApply(Function.identity());
     }
@@ -611,17 +617,15 @@ public final class StarLightInterface {
                         try {
                             final SkyStarLightEngine skyEngine = this.getSkyLightEngine();
                             final BlockStarLightEngine blockEngine = this.getBlockLightEngine();
-
-                            LightQueue.ChunkTasks tasks = queue.takeTask(pos);
-                            if (tasks != null) {
-                                try {
+                            try {
+                                LightQueue.ChunkTasks tasks = queue.takeTask(pos);
+                                if (tasks != null) {
                                     handleUpdateInternal(tasks, skyEngine, blockEngine);
-                                } finally {
-                                    this.releaseSkyLightEngine(skyEngine);
-                                    this.releaseBlockLightEngine(blockEngine);
+                                    threadedLevelLightEngine.tryScheduleUpdate();
                                 }
-
-                                threadedLevelLightEngine.tryScheduleUpdate();
+                            } finally {
+                                this.releaseSkyLightEngine(skyEngine);
+                                this.releaseBlockLightEngine(blockEngine);
                             }
                         } catch (Throwable t) {
                             t.printStackTrace();
@@ -642,34 +646,39 @@ public final class StarLightInterface {
 //    }
 
     private void handleUpdateInternal(LightQueue.ChunkTasks task, SkyStarLightEngine skyEngine, BlockStarLightEngine blockEngine) { // keep indentation
-        if (task.lightTasks != null) {
-            for (final Runnable run : task.lightTasks) {
-                run.run();
+        try {
+            if (task.lightTasks != null) {
+                for (final Runnable run : task.lightTasks) {
+                    run.run();
+                }
             }
-        }
 
-        final long coordinate = task.chunkCoordinate;
-        final int chunkX = CoordinateUtils.getChunkX(coordinate);
-        final int chunkZ = CoordinateUtils.getChunkZ(coordinate);
+            final long coordinate = task.chunkCoordinate;
+            final int chunkX = CoordinateUtils.getChunkX(coordinate);
+            final int chunkZ = CoordinateUtils.getChunkZ(coordinate);
 
-        final Set<BlockPos> positions = task.changedPositions;
-        final Boolean[] sectionChanges = task.changedSectionSet;
+            final Set<BlockPos> positions = task.changedPositions;
+            final Boolean[] sectionChanges = task.changedSectionSet;
 
-        if (skyEngine != null && (!positions.isEmpty() || sectionChanges != null)) {
-            skyEngine.blocksChangedInChunk(this.lightAccess, chunkX, chunkZ, positions, sectionChanges);
-        }
-        if (blockEngine != null && (!positions.isEmpty() || sectionChanges != null)) {
-            blockEngine.blocksChangedInChunk(this.lightAccess, chunkX, chunkZ, positions, sectionChanges);
-        }
+            if (skyEngine != null && (!positions.isEmpty() || sectionChanges != null)) {
+                skyEngine.blocksChangedInChunk(this.lightAccess, chunkX, chunkZ, positions, sectionChanges);
+            }
+            if (blockEngine != null && (!positions.isEmpty() || sectionChanges != null)) {
+                blockEngine.blocksChangedInChunk(this.lightAccess, chunkX, chunkZ, positions, sectionChanges);
+            }
 
-        if (skyEngine != null && task.queuedEdgeChecksSky != null) {
-            skyEngine.checkChunkEdges(this.lightAccess, chunkX, chunkZ, task.queuedEdgeChecksSky);
+            if (skyEngine != null && task.queuedEdgeChecksSky != null) {
+                skyEngine.checkChunkEdges(this.lightAccess, chunkX, chunkZ, task.queuedEdgeChecksSky);
+            }
+            if (blockEngine != null && task.queuedEdgeChecksBlock != null) {
+                blockEngine.checkChunkEdges(this.lightAccess, chunkX, chunkZ, task.queuedEdgeChecksBlock);
+            }
+        } catch (Throwable t) {
+            task.onComplete.completeExceptionally(t);
+            throw t;
+        } finally {
+            task.onComplete.complete(null);
         }
-        if (blockEngine != null && task.queuedEdgeChecksBlock != null) {
-            blockEngine.checkChunkEdges(this.lightAccess, chunkX, chunkZ, task.queuedEdgeChecksBlock);
-        }
-
-        task.onComplete.complete(null);
     }
 
 
@@ -693,7 +702,19 @@ public final class StarLightInterface {
 
         @Override
         public boolean isEmpty() {
-            return this.chunkTasks.isEmpty();
+            long stamp = this.tasksLock.tryOptimisticRead();
+            if (stamp != 0L) {
+                boolean empty = this.chunkTasks.isEmpty();
+                if (this.tasksLock.validate(stamp)) {
+                    return empty;
+                }
+            }
+            stamp = this.tasksLock.readLock();
+            try {
+                return this.chunkTasks.isEmpty();
+            } finally {
+                this.tasksLock.unlockRead(stamp);
+            }
         }
 
         @Override

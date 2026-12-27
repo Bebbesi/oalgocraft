@@ -31,6 +31,7 @@ public final class OcclusionCullingManager {
     private static final int DEFAULT_TTL_TICKS = 10;
     private static final int MAX_DDA_STEPS = 256;
     private static final double CORNER_INSET = 0.05;
+    private static final double MAX_SAFE_VOXEL_COORD = 30_000_000.0;
 
     /**
      * Abstraction for querying whether a block coordinate is an opaque full-cube occluder.
@@ -234,7 +235,7 @@ public final class OcclusionCullingManager {
         Objects.requireNonNull(level, "level");
         Objects.requireNonNull(bounds, "bounds");
 
-        if (shouldBypassOcclusionCulling(null, false, bounds)) {
+        if (shouldBypassOcclusionCulling(null, false, bounds) || !isWithinSafeVoxelBounds(bounds)) {
             return true;
         }
 
@@ -399,9 +400,9 @@ public final class OcclusionCullingManager {
         double x1 = maxBxExclusive - CORNER_INSET;
         double y1 = maxByExclusive - CORNER_INSET;
         double z1 = maxBzExclusive - CORNER_INSET;
-        double cx = (minBx + maxBxExclusive) * 0.5;
-        double cy = (minBy + maxByExclusive) * 0.5;
-        double cz = (minBz + maxBzExclusive) * 0.5;
+        double cx = ((double) minBx + (double) maxBxExclusive) * 0.5;
+        double cy = ((double) minBy + (double) maxByExclusive) * 0.5;
+        double cz = ((double) minBz + (double) maxBzExclusive) * 0.5;
 
         // Test center first (most common unobstructed case), then all 8 inset corners.
         return isRayClear(occluderLookup, camX, camY, camZ, cx, cy, cz, minBx, minBy, minBz, maxBxExclusive, maxByExclusive, maxBzExclusive)
@@ -577,6 +578,15 @@ public final class OcclusionCullingManager {
         z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
         z = z ^ (z >>> 31);
         return (int) z;
+    }
+
+    private static boolean isWithinSafeVoxelBounds(AABB bounds) {
+        return Math.abs(bounds.minX) <= MAX_SAFE_VOXEL_COORD
+            && Math.abs(bounds.minY) <= MAX_SAFE_VOXEL_COORD
+            && Math.abs(bounds.minZ) <= MAX_SAFE_VOXEL_COORD
+            && Math.abs(bounds.maxX) <= MAX_SAFE_VOXEL_COORD
+            && Math.abs(bounds.maxY) <= MAX_SAFE_VOXEL_COORD
+            && Math.abs(bounds.maxZ) <= MAX_SAFE_VOXEL_COORD;
     }
 
     private static int floorToInt(double value) {

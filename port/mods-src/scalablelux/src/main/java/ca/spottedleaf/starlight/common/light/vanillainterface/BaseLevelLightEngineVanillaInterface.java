@@ -150,15 +150,25 @@ public class BaseLevelLightEngineVanillaInterface extends LevelLightEngine imple
     @Override
     public void scalablelux$clientUpdateLight(final LightLayer lightType, final SectionPos pos,
                                               final DataLayer nibble, final boolean trustEdges) {
+        final Level world = this.lightEngine.getWorld();
+        if (world == null) {
+            return;
+        }
+        final int minLightSection = WorldUtil.getMinLightSection(world);
+        final int maxLightSection = WorldUtil.getMaxLightSection(world);
+        final int sectionY = pos.getY();
+        if (sectionY < minLightSection || sectionY > maxLightSection) {
+            return;
+        }
         // data storage changed with new light impl
         final ChunkAccess chunk = this.scalablelux$getLightEngine().getAnyChunkNow(pos.getX(), pos.getZ());
         switch (lightType) {
             case BLOCK: {
                 final SWMRNibbleArray[] blockNibbles = this.blockLightMap.computeIfAbsent(CoordinateUtils.getChunkKey(pos), (final long keyInMap) -> {
-                    return StarLightEngine.getFilledEmptyLight(this.lightEngine.getWorld());
+                    return StarLightEngine.getFilledEmptyLight(world);
                 });
 
-                blockNibbles[pos.getY() - WorldUtil.getMinLightSection(this.lightEngine.getWorld())] = SWMRNibbleArray.fromVanilla(nibble);
+                blockNibbles[sectionY - minLightSection] = SWMRNibbleArray.fromVanilla(nibble);
 
                 if (chunk != null) {
                     ((ExtendedChunk)chunk).scalablelux$setBlockNibbles(blockNibbles);
@@ -168,10 +178,10 @@ public class BaseLevelLightEngineVanillaInterface extends LevelLightEngine imple
             }
             case SKY: {
                 final SWMRNibbleArray[] skyNibbles = this.skyLightMap.computeIfAbsent(CoordinateUtils.getChunkKey(pos), (final long keyInMap) -> {
-                    return StarLightEngine.getFilledEmptyLight(this.lightEngine.getWorld());
+                    return StarLightEngine.getFilledEmptyLight(world);
                 });
 
-                skyNibbles[pos.getY() - WorldUtil.getMinLightSection(this.lightEngine.getWorld())] = SWMRNibbleArray.fromVanilla(nibble);
+                skyNibbles[sectionY - minLightSection] = SWMRNibbleArray.fromVanilla(nibble);
 
                 if (chunk != null) {
                     ((ExtendedChunk)chunk).scalablelux$setSkyNibbles(skyNibbles);
@@ -186,6 +196,8 @@ public class BaseLevelLightEngineVanillaInterface extends LevelLightEngine imple
     public void scalablelux$clientRemoveLightData(final ChunkPos chunkPos) {
         this.blockLightMap.remove(CoordinateUtils.getChunkKey(chunkPos));
         this.skyLightMap.remove(CoordinateUtils.getChunkKey(chunkPos));
+        this.lightingEnabledChunks.remove(chunkPos.pack());
+        this.lightEngine.clearChunkTasks(chunkPos);
     }
 
     @Override

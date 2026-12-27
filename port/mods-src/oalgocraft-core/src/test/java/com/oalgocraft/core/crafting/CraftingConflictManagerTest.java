@@ -240,4 +240,21 @@ class CraftingConflictManagerTest {
         assertTrue(CraftingConflictManager.shouldLogWarning(timestamps, "k", 31_000L, 30_000L));
         assertTrue(CraftingConflictManager.shouldLogWarning(timestamps, "other", 31_100L, 30_000L));
     }
+
+    @Test
+    void fastBenchSyncSkipsUnchangedEmptyResultAndFiresOnRealChanges() {
+        // Both previous and new recipe null, result slot already empty -> must NOT spam empty sync packets.
+        assertFalse(CraftingConflictManager.shouldSyncFastBenchResult(true, true, false, false));
+        // Same non-null recipe with non-empty slot and identical dynamic output -> no sync.
+        assertFalse(CraftingConflictManager.shouldSyncFastBenchResult(true, false, true, false));
+        // Same non-null recipe, slot unexpectedly empty -> re-sync.
+        assertTrue(CraftingConflictManager.shouldSyncFastBenchResult(true, true, true, false));
+        // Recipe changed (null -> match or match -> null or A -> B) -> sync.
+        assertTrue(CraftingConflictManager.shouldSyncFastBenchResult(false, true, true, false));
+        assertTrue(CraftingConflictManager.shouldSyncFastBenchResult(false, false, false, false));
+        // Recipe cleared but result slot still has stale item -> sync.
+        assertTrue(CraftingConflictManager.shouldSyncFastBenchResult(true, false, false, false));
+        // Same dynamic/modded recipe whose assembled stack changed -> sync.
+        assertTrue(CraftingConflictManager.shouldSyncFastBenchResult(true, false, true, true));
+    }
 }

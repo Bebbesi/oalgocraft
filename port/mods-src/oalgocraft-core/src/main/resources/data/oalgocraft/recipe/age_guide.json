@@ -2,7 +2,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:book",
-    "minecraft:compass"
+    "minecraft:stick"
   ],
   "neoforge:conditions": [
     {

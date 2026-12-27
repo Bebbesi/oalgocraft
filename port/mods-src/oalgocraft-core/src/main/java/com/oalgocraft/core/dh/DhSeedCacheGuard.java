@@ -199,17 +199,27 @@ public final class DhSeedCacheGuard {
     }
 
     private static void writeMarkerAtomically(Path dirPath, Path markerPath, String content) {
+        Path tmpPath = null;
         try {
             Files.createDirectories(dirPath);
-            Path tmpPath = dirPath.resolve(MARKER_FILE_NAME + ".tmp");
+            tmpPath = dirPath.resolve(
+                    MARKER_FILE_NAME + ".tmp." + Thread.currentThread().threadId() + "." + System.nanoTime());
             Files.writeString(tmpPath, content, StandardCharsets.UTF_8);
             try {
                 Files.move(tmpPath, markerPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(tmpPath, markerPath, StandardCopyOption.REPLACE_EXISTING);
             }
+            tmpPath = null;
         } catch (IOException e) {
             LOGGER.warn("[OalgoCraft] Failed writing {} in {}: {}", MARKER_FILE_NAME, dirPath, e.toString());
+        } finally {
+            if (tmpPath != null) {
+                try {
+                    Files.deleteIfExists(tmpPath);
+                } catch (IOException ignored) {
+                }
+            }
         }
     }
 }

@@ -98,9 +98,11 @@ public final class OalgoMindMod {
             "com.oalgocraft.mind.autonomy.SurvivalReflexEngine",
             "com.oalgocraft.mind.perception.AudioSenseEngine",
             "com.oalgocraft.mind.motor.UiController",
+            "com.oalgocraft.mind.motor.BlockInteractionEngine",
             CLS_VIRTUAL_INPUT,
             CLS_AIM_CONTROLLER,
-            "com.oalgocraft.mind.perception.ChatToastListener"
+            "com.oalgocraft.mind.perception.ChatToastListener",
+            "com.oalgocraft.mind.knowledge.RecipeKnowledgeIndex"
     );
 
     private final OalgoMindConfig config;

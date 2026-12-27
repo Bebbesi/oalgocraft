@@ -88,7 +88,7 @@ public final class UiController {
     private final CopyOnWriteArrayList<PendingTickWait> pendingWaits = new CopyOnWriteArrayList<>();
 
     private volatile MindMainThreadExecutor fallbackExecutor;
-    private Consumer<ClientTickEvent.Post> tickListener;
+    private volatile Consumer<ClientTickEvent.Post> tickListener;
 
     public UiController() {
         this(MindContext.get(), true);
@@ -129,8 +129,10 @@ public final class UiController {
         registerTickListener();
     }
 
-    /** Releases all held keybinds and fails any waiting tick futures during client shutdown. */
+    /** Releases all held keybinds, unregisters the tick hook, and fails any waiting tick futures during client shutdown. */
     public void shutdown() {
+        unregisterTickListener();
+        registered.set(false);
         for (PendingTickWait wait : pendingWaits) {
             wait.future.completeExceptionally(new IllegalStateException("UiController is shutting down"));
         }
@@ -154,6 +156,22 @@ public final class UiController {
                     }
                 }
             }
+        }
+    }
+
+    private void unregisterTickListener() {
+        if (!tickRegistered.compareAndSet(true, false)) {
+            return;
+        }
+        Consumer<ClientTickEvent.Post> listener = this.tickListener;
+        this.tickListener = null;
+        if (listener == null) {
+            return;
+        }
+        try {
+            NeoForge.EVENT_BUS.unregister(listener);
+        } catch (LinkageError | RuntimeException ignored) {
+            // Safe shutdown if event bus is unavailable or already torn down.
         }
     }
 

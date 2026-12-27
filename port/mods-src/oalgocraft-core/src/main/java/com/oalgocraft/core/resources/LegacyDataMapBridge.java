@@ -614,8 +614,21 @@ public final class LegacyDataMapBridge {
                 directCompostables.clear();
                 tagCompostables.clear();
                 villagerCompostables.clear();
+                removedCompostableItems.clear();
+                removedCompostableTags.clear();
             }
-            parseRemovals(root, removedCompostableItems, removedCompostableTags);
+            Set<Identifier> localRemovedItems = new HashSet<>();
+            Set<Identifier> localRemovedTags = new HashSet<>();
+            parseRemovals(root, localRemovedItems, localRemovedTags);
+            for (Identifier rem : localRemovedItems) {
+                directCompostables.remove(rem);
+                villagerCompostables.remove(rem);
+                removedCompostableItems.add(rem);
+            }
+            for (Identifier remTag : localRemovedTags) {
+                tagCompostables.remove(remTag);
+                removedCompostableTags.add(remTag);
+            }
             JsonObject values = getObject(root, "values");
             if (values == null) {
                 return;
@@ -650,8 +663,10 @@ public final class LegacyDataMapBridge {
                     continue;
                 }
                 if (isTag) {
+                    removedCompostableTags.remove(id);
                     tagCompostables.put(id, chance);
                 } else {
+                    removedCompostableItems.remove(id);
                     directCompostables.put(id, chance);
                     if (canVillager) {
                         villagerCompostables.add(id);
@@ -669,8 +684,20 @@ public final class LegacyDataMapBridge {
             if (isReplace(root)) {
                 directFuels.clear();
                 tagFuels.clear();
+                removedFuelItems.clear();
+                removedFuelTags.clear();
             }
-            parseRemovals(root, removedFuelItems, removedFuelTags);
+            Set<Identifier> localRemovedItems = new HashSet<>();
+            Set<Identifier> localRemovedTags = new HashSet<>();
+            parseRemovals(root, localRemovedItems, localRemovedTags);
+            for (Identifier rem : localRemovedItems) {
+                directFuels.remove(rem);
+                removedFuelItems.add(rem);
+            }
+            for (Identifier remTag : localRemovedTags) {
+                tagFuels.remove(remTag);
+                removedFuelTags.add(remTag);
+            }
             JsonObject values = getObject(root, "values");
             if (values == null) {
                 return;
@@ -699,8 +726,10 @@ public final class LegacyDataMapBridge {
                     continue;
                 }
                 if (isTag) {
+                    removedFuelTags.remove(id);
                     tagFuels.put(id, burnTime);
                 } else {
+                    removedFuelItems.remove(id);
                     directFuels.put(id, burnTime);
                 }
             }

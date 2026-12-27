@@ -148,9 +148,11 @@ public final class CuriosCompat {
                 if (active != null) {
                     found |= ejectDynamicHandler(active, h.getSlots(), h.getStackInSlot(), h.extractItem(), h.setStackInSlot(), locked, drop);
                 }
-                Object cosmetic = h.getCosmeticStacks().invokeExact(entry);
-                if (cosmetic != null) {
-                    found |= ejectDynamicHandler(cosmetic, h.getSlots(), h.getStackInSlot(), h.extractItem(), h.setStackInSlot(), locked, drop);
+                if ((boolean) h.hasCosmetic().invokeExact(entry)) {
+                    Object cosmetic = h.getCosmeticStacks().invokeExact(entry);
+                    if (cosmetic != null) {
+                        found |= ejectDynamicHandler(cosmetic, h.getSlots(), h.getStackInSlot(), h.extractItem(), h.setStackInSlot(), locked, drop);
+                    }
                 }
             }
             return found;

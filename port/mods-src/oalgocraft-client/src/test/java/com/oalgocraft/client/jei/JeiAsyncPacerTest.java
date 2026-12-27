@@ -219,6 +219,41 @@ class JeiAsyncPacerTest {
     }
 
     @Test
+    void shouldAbortAsyncWorkOnlyOnCancelledOrDisconnectedAsyncThread() throws InterruptedException {
+        AtomicBoolean aborted = new AtomicBoolean(false);
+        try {
+            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> true);
+            JeiAsyncPacer.setExternalAbortedSupplierForTest(aborted::get);
+
+            // Never aborts on the main/non-async thread even if cancelled.
+            aborted.set(true);
+            assertFalse(JeiAsyncPacer.shouldAbortAsyncWork());
+
+            // On JEI-AsyncStart: false when active and not cancelled, true once cancelled or disconnected.
+            aborted.set(false);
+            AtomicBoolean activeResult = new AtomicBoolean(true);
+            AtomicBoolean cancelledResult = new AtomicBoolean(false);
+            AtomicBoolean disconnectedResult = new AtomicBoolean(false);
+            Thread t = new Thread(() -> {
+                activeResult.set(JeiAsyncPacer.shouldAbortAsyncWork());
+                aborted.set(true);
+                cancelledResult.set(JeiAsyncPacer.shouldAbortAsyncWork());
+                aborted.set(false);
+                JeiAsyncPacer.setWorldActiveSupplierForTest(() -> false);
+                disconnectedResult.set(JeiAsyncPacer.shouldAbortAsyncWork());
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            t.start();
+            t.join(2000L);
+            assertFalse(activeResult.get());
+            assertTrue(cancelledResult.get());
+            assertTrue(disconnectedResult.get());
+        } finally {
+            JeiAsyncPacer.setWorldActiveSupplierForTest(null);
+            JeiAsyncPacer.setExternalAbortedSupplierForTest(null);
+        }
+    }
+
+    @Test
     void cancelAsyncStartHandlesThrowingHookSafely() {
         try {
             JeiAsyncPacer.setCancelHookForTest(() -> {

@@ -180,11 +180,11 @@ public final class AnimationManager {
 
     public float getInterpolatedPartialTick(long key, LodLevel lod, long tick, float rawPartialTick) {
         float clampedRaw = clamp01(rawPartialTick);
-        AnimationState state;
         synchronized (indexLock) {
-            state = states.get(key);
+            AnimationState state = states.get(key);
             if (state == null) {
-                state = new AnimationState(lod, tick, clampedRaw);
+                float initialPartial = lod.shouldRenderAnimations() ? clampedRaw : 0.0f;
+                state = new AnimationState(lod, tick, initialPartial);
                 states.put(key, state);
                 long cKey = chunkKey(BlockPos.getX(key) >> 4, BlockPos.getZ(key) >> 4);
                 LongOpenHashSet bucket = chunkIndex.get(cKey);
@@ -194,46 +194,46 @@ public final class AnimationManager {
                 }
                 bucket.add(key);
                 trackedCount = states.size();
-                return lod.shouldRenderAnimations() ? clampedRaw : 0.0f;
+                return initialPartial;
             }
-        }
 
-        state.lastSeenTick = tick;
-        LodLevel prevLod = state.lastLod;
+            state.lastSeenTick = tick;
+            LodLevel prevLod = state.lastLod;
 
-        // Detect transition from a non-animated/throttled tier to an animated tier -> start smooth resync.
-        if (!prevLod.shouldRenderAnimations() && lod.shouldRenderAnimations()) {
-            state.resyncing = true;
-            state.resyncStartTick = tick;
-            state.resyncStartPartialTick = state.lastPartialTick;
-        } else if (prevLod == LodLevel.LOD1 && lod == LodLevel.LOD0) {
-            state.resyncing = true;
-            state.resyncStartTick = tick;
-            state.resyncStartPartialTick = state.lastPartialTick;
-        }
-        state.lastLod = lod;
+            // Detect transition from a non-animated/throttled tier to an animated tier -> start smooth resync.
+            if (!prevLod.shouldRenderAnimations() && lod.shouldRenderAnimations()) {
+                state.resyncing = true;
+                state.resyncStartTick = tick;
+                state.resyncStartPartialTick = state.lastPartialTick;
+            } else if (prevLod == LodLevel.LOD1 && lod == LodLevel.LOD0) {
+                state.resyncing = true;
+                state.resyncStartTick = tick;
+                state.resyncStartPartialTick = state.lastPartialTick;
+            }
+            state.lastLod = lod;
 
-        float result;
-        if (lod == LodLevel.LOD0) {
-            result = applyResync(state, tick, clampedRaw);
-            state.lastUpdateTick = tick;
-        } else if (lod == LodLevel.LOD1) {
-            int interval = Math.max(2, lod.getDefaultIntervalTicks());
-            long elapsed = Math.max(0L, tick - state.lastUpdateTick);
-            if (elapsed >= interval) {
+            float result;
+            if (lod == LodLevel.LOD0) {
+                result = applyResync(state, tick, clampedRaw);
                 state.lastUpdateTick = tick;
-                elapsed = 0L;
+            } else if (lod == LodLevel.LOD1) {
+                int interval = Math.max(2, lod.getDefaultIntervalTicks());
+                long elapsed = Math.max(0L, tick - state.lastUpdateTick);
+                if (elapsed >= interval) {
+                    state.lastUpdateTick = tick;
+                    elapsed = 0L;
+                }
+                float windowProgress = clamp01(((float) elapsed + clampedRaw) / (float) interval);
+                result = applyResync(state, tick, windowProgress);
+            } else {
+                // LOD2, LOD3, SUSPENDED: freeze at last partialTick to eliminate jitter.
+                state.resyncing = false;
+                result = state.lastPartialTick;
             }
-            float windowProgress = clamp01(((float) elapsed + clampedRaw) / (float) interval);
-            result = applyResync(state, tick, windowProgress);
-        } else {
-            // LOD2, LOD3, SUSPENDED: freeze at last partialTick to eliminate jitter.
-            state.resyncing = false;
-            result = state.lastPartialTick;
-        }
 
-        state.lastPartialTick = result;
-        return result;
+            state.lastPartialTick = result;
+            return result;
+        }
     }
 
     /**
@@ -320,7 +320,7 @@ public final class AnimationManager {
     }
 
     private static float clamp01(float value) {
-        if (value < 0.0f) return 0.0f;
+        if (Float.isNaN(value) || value < 0.0f) return 0.0f;
         if (value > 1.0f) return 1.0f;
         return value;
     }

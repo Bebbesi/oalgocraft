@@ -63,6 +63,15 @@ public final class JeiAsyncPacer {
         return !isWorldActive();
     }
 
+    /**
+     * Returns {@code true} when background {@code JEI-AsyncStart} work should abort mid-plugin
+     * (e.g. inside {@code AnvilRecipeMaker.getBookEnchantmentRecipes}) because disconnect/cancellation
+     * started after the plugin callback had already begun.
+     */
+    public static boolean shouldAbortAsyncWork() {
+        return isAsyncJeiThread(Thread.currentThread()) && isCancelledOrDisconnected();
+    }
+
     private static Class<?> resolveAsyncStartClass() {
         if (asyncStartLookupDone) {
             return cachedAsyncStartClass;

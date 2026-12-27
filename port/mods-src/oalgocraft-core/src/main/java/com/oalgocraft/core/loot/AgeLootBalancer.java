@@ -179,23 +179,46 @@ public final class AgeLootBalancer {
         if (removed > 0 && items.isEmpty()) {
             List<LootBalanceConfig.FallbackEntry> pool = config.fallbackPoolForAge(targetAge);
             if (!pool.isEmpty()) {
-                int idx = context != null ? context.getRandom().nextInt(pool.size()) : 0;
-                LootBalanceConfig.FallbackEntry fb = pool.get(idx);
-                Identifier fbId = Identifier.tryParse(fb.itemId());
-                if (fbId != null) {
+                int startIdx = context != null ? context.getRandom().nextInt(pool.size()) : 0;
+                ItemStack chosen = selectFallbackEntry(pool, startIdx, fb -> {
+                    if (config.isBanned(fb.itemId())) return null;
+                    Identifier fbId = Identifier.tryParse(fb.itemId());
+                    if (fbId == null) return null;
                     Item item = BuiltInRegistries.ITEM.getOptional(fbId).orElse(null);
-                    if (item != null) {
-                        int count = fb.minCount() == fb.maxCount()
-                                ? fb.minCount()
-                                : fb.minCount() + (context != null ? context.getRandom().nextInt(fb.maxCount() - fb.minCount() + 1) : 0);
-                        ItemStack stack = new ItemStack(item, Math.max(1, count));
-                        if (!stack.isEmpty() && (!config.strictAgeGate() || ages.age(stack) <= targetAge)) {
-                            items.add(stack);
-                        }
-                    }
+                    if (item == null) return null;
+                    int count = fb.minCount() == fb.maxCount()
+                            ? fb.minCount()
+                            : fb.minCount() + (context != null ? context.getRandom().nextInt(fb.maxCount() - fb.minCount() + 1) : 0);
+                    ItemStack stack = new ItemStack(item, Math.max(1, count));
+                    if (stack.isEmpty() || (config.strictAgeGate() && ages.age(stack) > targetAge)) return null;
+                    return stack;
+                });
+                if (chosen != null) {
+                    items.add(chosen);
                 }
             }
         }
+    }
+
+    /**
+     * Scans {@code pool} starting at {@code startIndex} (wrapping modulo size) and returns the first
+     * non-null resolved candidate so a single missing, banned, or over-age fallback entry does not
+     * leave a Trial Vault or Archaeology roll completely empty.
+     */
+    static <T> T selectFallbackEntry(
+            List<LootBalanceConfig.FallbackEntry> pool,
+            int startIndex,
+            java.util.function.Function<LootBalanceConfig.FallbackEntry, T> resolver) {
+        if (pool == null || pool.isEmpty() || resolver == null) return null;
+        int n = pool.size();
+        int base = Math.floorMod(startIndex, n);
+        for (int i = 0; i < n; i++) {
+            LootBalanceConfig.FallbackEntry entry = pool.get((base + i) % n);
+            if (entry == null) continue;
+            T resolved = resolver.apply(entry);
+            if (resolved != null) return resolved;
+        }
+        return null;
     }
 
     /** Computes the maximum Age across this stack and any nested container/bundle contents (recursively). */

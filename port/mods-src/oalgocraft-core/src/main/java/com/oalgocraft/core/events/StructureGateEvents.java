@@ -224,10 +224,17 @@ public final class StructureGateEvents {
     }
 
     private static boolean isStandable(ServerLevel level, BlockPos.MutableBlockPos pos) {
-        if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return false;
+        if (!com.oalgocraft.core.progression.AttunementSpawnSafety.isSafeHeadroom(level, pos, level.getBlockState(pos))) {
+            return false;
+        }
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
-        if (!level.getBlockState(pos.set(x, y + 1, z)).getCollisionShape(level, pos).isEmpty()) return false;
-        return !level.getBlockState(pos.set(x, y - 1, z)).getCollisionShape(level, pos).isEmpty();
+        if (!com.oalgocraft.core.progression.AttunementSpawnSafety.isSafeHeadroom(
+                level, pos.set(x, y + 1, z), level.getBlockState(pos))) {
+            return false;
+        }
+        var floor = level.getBlockState(pos.set(x, y - 1, z));
+        return !floor.getCollisionShape(level, pos).isEmpty()
+                && !com.oalgocraft.core.progression.AttunementSpawnSafety.isHazardousFloor(floor);
     }
 
     private static double clamp(double v, int min, int max) {
