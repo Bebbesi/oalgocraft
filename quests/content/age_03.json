@@ -3,8 +3,8 @@
   "key": "copper",
   "chapter_title": "Copper Age",
   "chapter_title_it": "Età del Rame",
-  "chapter_subtitle": "Smelt copper, prospect deeper caverns, and defend the coast.",
-  "chapter_subtitle_it": "Fondi il rame, esplora caverne più profonde e difendi la costa.",
+  "chapter_subtitle": "Smelt copper, spin early Create machines, prospect caverns, and defend the coast.",
+  "chapter_subtitle_it": "Fondi il rame, avvia le prime macchine Create, esplora le caverne e difendi la costa.",
   "icon": "minecraft:copper_ingot",
   "quests": [
     {
@@ -970,6 +970,540 @@
         }
       ],
       "shape": "gear"
+    },
+    {
+      "key": "a03_create_zinc",
+      "title": "Smelt zinc ingots",
+      "title_it": "Fondi lingotti di zinco",
+      "subtitle": "Early Create · Copper Age",
+      "subtitle_it": "Primi Passi Create · Età del Rame",
+      "description": [
+        "Look for pale greenish zinc ore veins underground alongside your copper digging.",
+        "Smelt raw zinc into ingots and break spare ingots into nuggets for Andesite Alloy."
+      ],
+      "description_it": [
+        "Cerca nel sottosuolo le vene di zinco verde chiaro mentre scavi il rame.",
+        "Fondi lo zinco grezzo in lingotti e dividili in pepite per creare la Lega di Andesite."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a03_research"
+      ],
+      "icon": "create:zinc_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Smelt 8 zinc ingots",
+          "title_it": "Fondi 8 lingotti di zinco",
+          "item": "create:zinc_ingot",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:andesite",
+          "count": 32
+        },
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "key": "a03_create_alloy",
+      "title": "Mix andesite alloy",
+      "title_it": "Crea la lega di andesite",
+      "subtitle": "Early Create · Copper Age",
+      "subtitle_it": "Primi Passi Create · Età del Rame",
+      "description": [
+        "Combine two zinc nuggets and two andesite blocks diagonally to forge Andesite Alloy.",
+        "This versatile metal unlocks shafts, cogwheels, water wheels, and early Create automation."
+      ],
+      "description_it": [
+        "Unisci due pepite di zinco e due blocchi di andesite in diagonale per la Lega di Andesite.",
+        "Questo materiale versatile sblocca alberi, ingranaggi, ruote idrauliche e le prime macchine Create."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_zinc"
+      ],
+      "icon": "create:andesite_alloy",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 16 andesite alloy",
+          "title_it": "Crea 16 leghe di andesite",
+          "item": "create:andesite_alloy",
+          "count": 16
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:andesite_casing",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 68
+        }
+      ]
+    },
+    {
+      "key": "a03_create_waterwheel",
+      "title": "Build a water wheel",
+      "title_it": "Costruisci una ruota idraulica",
+      "subtitle": "Create Kinetics · Copper Age",
+      "subtitle_it": "Cinetica Create · Età del Rame",
+      "description": [
+        "Turn two alloy into shafts, then surround one shaft with eight planks for a water wheel.",
+        "Run flowing water across the paddles for quiet, dependable power with zero fuel needed."
+      ],
+      "description_it": [
+        "Trasforma due leghe in alberi, poi circonda un albero con otto assi per la ruota idraulica.",
+        "Fai scorrere acqua lungo le pale per energia continua e gratuita senza alcun combustibile."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_alloy"
+      ],
+      "icon": "create:water_wheel",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a water wheel",
+          "title_it": "Crea una ruota idraulica",
+          "item": "create:water_wheel",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:cogwheel",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 72
+        }
+      ]
+    },
+    {
+      "key": "a03_create_gearbox",
+      "title": "Assemble a gearbox",
+      "title_it": "Assembla un cambio",
+      "subtitle": "Create Kinetics · Copper Age",
+      "subtitle_it": "Cinetica Create · Età del Rame",
+      "description": [
+        "Right-click a stripped log with Andesite Alloy for a casing, then surround it with four cogwheels.",
+        "Gearboxes split and turn rotational power cleanly around walls, floors, and workshops."
+      ],
+      "description_it": [
+        "Usa una Lega di Andesite su un tronco scortecciato per il telaio, poi circondalo con quattro ingranaggi.",
+        "I cambi dividono e deviano la forza rotante lungo pareti, pavimenti e laboratori."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_waterwheel"
+      ],
+      "icon": "create:gearbox",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a gearbox",
+          "title_it": "Crea un cambio",
+          "item": "create:gearbox",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:large_cogwheel",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 68
+        }
+      ]
+    },
+    {
+      "key": "a03_create_millstone",
+      "title": "Install a millstone",
+      "title_it": "Installa una macina",
+      "subtitle": "Create Processing · Copper Age",
+      "subtitle_it": "Lavorazione Create · Età del Rame",
+      "description": [
+        "Stack a cogwheel atop an andesite casing and stone base to build your first millstone.",
+        "Feed it wheat, bones, or raw flowers to automate flour, bone meal, and bright dyes."
+      ],
+      "description_it": [
+        "Unisci ingranaggio, telaio di andesite e base di andesite per costruire la tua prima macina.",
+        "Inserisci grano, ossa o fiori per automatizzare farina, farina d'ossa e coloranti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_gearbox"
+      ],
+      "icon": "create:millstone",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a millstone",
+          "title_it": "Crea una macina",
+          "item": "create:millstone",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:wheat",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 78
+        }
+      ]
+    },
+    {
+      "key": "a03_create_flour",
+      "title": "Mill wheat flour",
+      "title_it": "Macina farina di grano",
+      "subtitle": "Create Bakery · Copper Age",
+      "subtitle_it": "Panificio Create · Età del Rame",
+      "description": [
+        "Drop wheat into your spinning millstone to grind fresh flour automatically.",
+        "Right-click the millstone to pull flour out and prepare hearty baking in the Bronze Age."
+      ],
+      "description_it": [
+        "Lascia cadere il grano nella macina in rotazione per ottenere farina fresca in automatico.",
+        "Clic destro sulla macina per raccoglierla e preparare i dolci dell'Età del Bronzo."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_millstone"
+      ],
+      "icon": "create:wheat_flour",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Mill 8 wheat flour",
+          "title_it": "Macina 8 farine di grano",
+          "item": "create:wheat_flour",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:bread",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 64
+        }
+      ]
+    },
+    {
+      "key": "a03_create_windmill",
+      "title": "Raise a windmill bearing",
+      "title_it": "Posa un perno da mulino",
+      "subtitle": "Create Kinetics · Copper Age",
+      "subtitle_it": "Cinetica Create · Età del Rame",
+      "description": [
+        "Combine a wooden slab, andesite, and a shaft to craft a rotating windmill bearing.",
+        "Attach wool sails on open hilltops for massive torque without running water lines."
+      ],
+      "description_it": [
+        "Unisci una lastra di legno, andesite e un albero per il perno rotante del mulino a vento.",
+        "Aggancia le vele sulle colline aperte per tanta potenza senza canalizzazioni idriche."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_waterwheel"
+      ],
+      "icon": "create:windmill_bearing",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a windmill bearing",
+          "title_it": "Crea un perno da mulino",
+          "item": "create:windmill_bearing",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:white_sail",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 74
+        }
+      ]
+    },
+    {
+      "key": "a03_create_belt",
+      "title": "Weave mechanical belts",
+      "title_it": "Intreccia nastri meccanici",
+      "subtitle": "Create Logistics · Copper Age",
+      "subtitle_it": "Logistica Create · Età del Rame",
+      "description": [
+        "Lay six dried kelp across two rows to weave a stretchy mechanical belt connector.",
+        "Link two aligned shafts to haul items smoothly across your workshop floor."
+      ],
+      "description_it": [
+        "Disponi sei alghe essiccate su due file per creare un nastro trasportatore elastico.",
+        "Collega due alberi allineati per muovere gli oggetti lungo l'intera officina."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_alloy"
+      ],
+      "icon": "create:belt_connector",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 mechanical belts",
+          "title_it": "Crea 2 nastri meccanici",
+          "item": "create:belt_connector",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:andesite_funnel",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 66
+        }
+      ]
+    },
+    {
+      "key": "a03_create_spout",
+      "title": "Craft a copper spout",
+      "title_it": "Crea un beccuccio di rame",
+      "subtitle": "Create Appliances · Copper Age",
+      "subtitle_it": "Accessori Create · Età del Rame",
+      "description": [
+        "Apply a copper ingot to a stripped log for a copper casing, then place dried kelp below it.",
+        "Keep your spout ready for the day full fluid tanks and pumps unlock in your foundry."
+      ],
+      "description_it": [
+        "Applica un lingotto di rame su un tronco scortecciato per il telaio, poi abbina l'alga essiccata.",
+        "Tieni pronto il beccuccio per quando si sbloccheranno cisterne e pompe nei laboratori futuri."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a03_create_belt"
+      ],
+      "icon": "create:spout",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a spout",
+          "title_it": "Crea un beccuccio",
+          "item": "create:spout",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:copper_casing",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 72
+        }
+      ]
+    },
+    {
+      "key": "a03_create_backtank",
+      "title": "Forge a copper backtank",
+      "title_it": "Forgia una bombola di rame",
+      "subtitle": "Optional Diving · Copper Age",
+      "subtitle_it": "Immersione Facoltativa · Età del Rame",
+      "description": [
+        "Assemble copper ingots, a copper block, alloy, and a shaft into a wearable air tank.",
+        "Charge it beside a spinning water wheel so you can explore flooded caves and wrecks longer."
+      ],
+      "description_it": [
+        "Assembla lingotti e blocco di rame, lega e un albero in una bombola d'aria indossabile.",
+        "Ricaricala vicino a una ruota idraulica per esplorare grotte sommerse e relitti più a lungo."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a03_step_copper_block"
+      ],
+      "icon": "create:copper_backtank",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a copper backtank",
+          "title_it": "Crea una bombola di rame",
+          "item": "create:copper_backtank",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:copper_diving_helmet",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a03_storage_functional",
+      "title": "Craft functional drawers",
+      "title_it": "Crea cassetti funzionali",
+      "subtitle": "Optional Storage · Copper Age",
+      "subtitle_it": "Deposito Facoltativo · Età del Rame",
+      "description": [
+        "Surround a chest with wooden planks to craft sleek Functional Storage bulk drawers.",
+        "Upgrade them with copper slots to stockpile ore, cobblestone, and kelp effortlessly."
+      ],
+      "description_it": [
+        "Circonda un baule con assi di legno per costruire cassetti bulk di Functional Storage.",
+        "Potenziali col rame per archiviare minerali, pietrisco e alghe senza sforzo."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a03_storage"
+      ],
+      "icon": "functionalstorage:oak_1",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a 1x1 oak drawer",
+          "title_it": "Crea un cassetto di quercia 1x1",
+          "item": "functionalstorage:oak_1",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "functionalstorage:copper_upgrade",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 64
+        }
+      ]
+    },
+    {
+      "key": "a03_storage_soph_copper",
+      "title": "Upgrade to copper barrel",
+      "title_it": "Potenzia al barile di rame",
+      "subtitle": "Optional Storage · Copper Age",
+      "subtitle_it": "Deposito Facoltativo · Età del Rame",
+      "description": [
+        "Surround a Sophisticated wooden barrel with eight copper ingots to boost its slots.",
+        "Or apply a copper tier upgrade directly onto a placed barrel without unloading a thing."
+      ],
+      "description_it": [
+        "Circonda un barile in legno potenziabile con otto lingotti di rame per ampliarne gli slot.",
+        "Oppure applica il potenziamento di rame direttamente sul barile già piazzato senza svuotarlo."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a03_storage_functional"
+      ],
+      "icon": "sophisticatedstorage:copper_barrel",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a copper barrel",
+          "title_it": "Crea un barile di rame",
+          "item": "sophisticatedstorage:copper_barrel",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "sophisticatedstorage:basic_to_copper_tier_upgrade",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 66
+        }
+      ]
+    },
+    {
+      "key": "a03_farm_botany_pot",
+      "title": "Set a botany pot",
+      "title_it": "Prepara un vaso botanico",
+      "subtitle": "Optional Farming · Copper Age",
+      "subtitle_it": "Agricoltura Facoltativa · Età del Rame",
+      "description": [
+        "Bake terracotta around a flower pot to craft a compact indoor botany pot.",
+        "Add soil and a seed or sapling to watch crops flourish cleanly right inside your workshop."
+      ],
+      "description_it": [
+        "Disponi la terracotta attorno a un vaso da fiori per un vaso botanico compatto da interni.",
+        "Aggiungi terra e semi o alberelli per coltivare comodamente dentro il tuo laboratorio."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a03_step_botany_pot"
+      ],
+      "icon": "botanypots:terracotta_botany_pot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a terracotta botany pot",
+          "title_it": "Crea un vaso botanico in terracotta",
+          "item": "botanypots:terracotta_botany_pot",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:terracotta",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 62
+        }
+      ]
     },
     {
       "key": "a03_complete",
