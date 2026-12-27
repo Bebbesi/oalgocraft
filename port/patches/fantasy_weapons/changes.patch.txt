@@ -1,0 +1,522 @@
+--- /dev/null
++++ b/neoforge-26.4/settings.gradle
+@@ -0,0 +1,10 @@
++pluginManagement {
++    repositories {
++        gradlePluginPortal()
++        maven { url = 'https://maven.neoforged.net/releases' }
++    }
++}
++plugins {
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
++}
++rootProject.name = 'fantasy_weapons'
+--- /dev/null
++++ b/neoforge-26.4/gradle.properties
+@@ -0,0 +1,8 @@
++org.gradle.jvmargs=-Xmx2G
++org.gradle.daemon=false
++mod_id=fantasy_weapons
++mod_name=Fantasy Weapons
++mod_version=1.0
++mod_group=net.kenddie.fantasyweapons
++neo_version=26.4.0.32-beta
++minecraft_version=26.4
+--- /dev/null
++++ b/neoforge-26.4/build.gradle
+@@ -0,0 +1,44 @@
++plugins {
++    id 'java-library'
++    id 'net.neoforged.moddev' version '2.0.150'
++}
++
++version = mod_version
++group = mod_group
++
++base {
++    archivesName = 'fantasy_weapons-neoforge-26.4'
++}
++
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
++
++repositories {
++    maven {
++        name = 'NeoForged'
++        url = 'https://maven.neoforged.net/releases'
++    }
++}
++
++neoForge {
++    version = neo_version
++    mods {
++        "${mod_id}" {
++            sourceSet sourceSets.main
++        }
++    }
++}
++
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++    options.release = 25
++}
++
++jar {
++    manifest {
++        attributes(
++            'Specification-Title': mod_name,
++            'Implementation-Title': mod_id,
++            'Implementation-Version': mod_version
++        )
++    }
++}
+--- /dev/null
++++ b/neoforge-26.4/src/main/java/net/kenddie/fantasyweapons/shared/ModConstants.java
+@@ -0,0 +1,8 @@
++package net.kenddie.fantasyweapons.shared;
++
++public final class ModConstants {
++    public static final String MOD_ID = "fantasy_weapons";
++    public static final String CREATIVE_TAB_TITLE = "itemGroup.fantasy_weapons.fw_tab";
++
++    private ModConstants() {}
++}
+--- /dev/null
++++ b/neoforge-26.4/src/main/resources/META-INF/neoforge.mods.toml
+@@ -0,0 +1,27 @@
++modLoader="javafml"
++loaderVersion="[5,)"
++license="DSMSLv2"
++
++[[mods]]
++modId="fantasy_weapons"
++version="1.0"
++displayName="Fantasy Weapons"
++logoFile="logo.png"
++authors="Kenddie, mon1tor"
++description='''Welcome to the world of fantasy equipment!
++This mod adds awesome weapons, such as swords, daggers spears, etc.
++Don't forget to try other mods from the Medieval Series as well!'''
++
++[[dependencies.fantasy_weapons]]
++modId="neoforge"
++type="required"
++versionRange="[26.4,)"
++ordering="NONE"
++side="BOTH"
++
++[[dependencies.fantasy_weapons]]
++modId="minecraft"
++type="required"
++versionRange="[26.4,26.5)"
++ordering="NONE"
++side="BOTH"
+--- /dev/null
++++ b/neoforge-26.4/src/main/resources/pack.mcmeta
+@@ -0,0 +1,8 @@
++{
++  "pack": {
++    "description": "Fantasy Weapons resources",
++    "pack_format": 104,
++    "min_format": 104,
++    "max_format": 129
++  }
++}
+--- /dev/null
++++ b/neoforge-26.4/src/main/resources/weapon_catalog.json
+@@ -0,0 +1,312 @@
++{
++  "tabIcon": "weapon_eclipse_soldier_spear",
++  "materials": [
++    "blazing_stone"
++  ],
++  "weapons": [
++    {
++      "id": "weapon_fates_beacon",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dragonslayer_halberd",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_eclipse_soldier_spear",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_hero_claymore",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_thief_dagger",
++      "largeModel": false
++    },
++    {
++      "id": "weapon_golden_horns_battleaxe",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_wandering_wizard_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dark_lord_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_sunset_wings_claymore",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_chess_board_knight_polearm",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_hefty_club",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_golden_halberd",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_old_broadsword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_old_dagger",
++      "largeModel": false
++    },
++    {
++      "id": "weapon_old_blade",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_kingslayer",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_cursed_blade",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_fury_of_the_storm",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dragons_doom",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_crimson_reaper",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_sharp_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_infected_sharp_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_sharp_curved_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_infected_sharp_curved_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_sharp_spear",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_infected_sharp_spear",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_black_katana",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_rivers_of_blood",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_wakizashi",
++      "largeModel": false
++    },
++    {
++      "id": "weapon_marai_executioner_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_nagakiba",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_hand_of_malenia",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_spider_fang",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_volcano_flame",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_savage_spear",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_savage_dagger",
++      "largeModel": false
++    },
++    {
++      "id": "weapon_savage_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_savage_hammer",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_fog_guard_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dark_cover_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_golden_execution_battleaxe",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_forgotten_trace_spear",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_spark_of_dawn_polearm",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_marika_hammer",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_desert_wind",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_phantom_needle",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_estoc",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_fog_guard_dagger",
++      "largeModel": false
++    },
++    {
++      "id": "weapon_great_katana",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_soldier_greatspear",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_misericorde",
++      "largeModel": false
++    },
++    {
++      "id": "weapon_knight_greatsword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_banished_knight_greatsword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dark_moon_greatsword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_zweihander",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_watchdog_greatsword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_royal_greatsword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_crucible_greatsword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_generic_rapier",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_knight_halberd",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dancing_blade_of_ranah",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_lady_maria_blade",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_ornstein_spear",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_grave_sentinel_halberd",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_wind_worshipper_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_flesh_of_the_feaster_rapier",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dead_gladiator_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_redeemer_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_twinned_glaive",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_evening_ghost_dagger",
++      "largeModel": false
++    },
++    {
++      "id": "weapon_ronin_katana",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_old_knight_hammer",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_silver_knight_sword",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_ashen_judgment_battleaxe",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_frostbite_axe",
++      "largeModel": true
++    },
++    {
++      "id": "weapon_dawncrest_glaive",
++      "largeModel": true
++    }
++  ]
++}
+--- /dev/null
++++ b/neoforge-26.4/src/main/resources/data/minecraft/tags/item/swords.json
+@@ -0,0 +1,81 @@
++{
++  "replace": false,
++  "values": [
++    "fantasy_weapons:weapon_fates_beacon",
++    "fantasy_weapons:weapon_dragonslayer_halberd",
++    "fantasy_weapons:weapon_eclipse_soldier_spear",
++    "fantasy_weapons:weapon_hero_claymore",
++    "fantasy_weapons:weapon_thief_dagger",
++    "fantasy_weapons:weapon_golden_horns_battleaxe",
++    "fantasy_weapons:weapon_wandering_wizard_sword",
++    "fantasy_weapons:weapon_dark_lord_sword",
++    "fantasy_weapons:weapon_sunset_wings_claymore",
++    "fantasy_weapons:weapon_chess_board_knight_polearm",
++    "fantasy_weapons:weapon_hefty_club",
++    "fantasy_weapons:weapon_golden_halberd",
++    "fantasy_weapons:weapon_old_broadsword",
++    "fantasy_weapons:weapon_old_dagger",
++    "fantasy_weapons:weapon_old_blade",
++    "fantasy_weapons:weapon_kingslayer",
++    "fantasy_weapons:weapon_cursed_blade",
++    "fantasy_weapons:weapon_fury_of_the_storm",
++    "fantasy_weapons:weapon_dragons_doom",
++    "fantasy_weapons:weapon_crimson_reaper",
++    "fantasy_weapons:weapon_sharp_sword",
++    "fantasy_weapons:weapon_infected_sharp_sword",
++    "fantasy_weapons:weapon_sharp_curved_sword",
++    "fantasy_weapons:weapon_infected_sharp_curved_sword",
++    "fantasy_weapons:weapon_sharp_spear",
++    "fantasy_weapons:weapon_infected_sharp_spear",
++    "fantasy_weapons:weapon_black_katana",
++    "fantasy_weapons:weapon_rivers_of_blood",
++    "fantasy_weapons:weapon_wakizashi",
++    "fantasy_weapons:weapon_marai_executioner_sword",
++    "fantasy_weapons:weapon_nagakiba",
++    "fantasy_weapons:weapon_hand_of_malenia",
++    "fantasy_weapons:weapon_spider_fang",
++    "fantasy_weapons:weapon_volcano_flame",
++    "fantasy_weapons:weapon_savage_spear",
++    "fantasy_weapons:weapon_savage_dagger",
++    "fantasy_weapons:weapon_savage_sword",
++    "fantasy_weapons:weapon_savage_hammer",
++    "fantasy_weapons:weapon_fog_guard_sword",
++    "fantasy_weapons:weapon_dark_cover_sword",
++    "fantasy_weapons:weapon_golden_execution_battleaxe",
++    "fantasy_weapons:weapon_forgotten_trace_spear",
++    "fantasy_weapons:weapon_spark_of_dawn_polearm",
++    "fantasy_weapons:weapon_marika_hammer",
++    "fantasy_weapons:weapon_desert_wind",
++    "fantasy_weapons:weapon_phantom_needle",
++    "fantasy_weapons:weapon_estoc",
++    "fantasy_weapons:weapon_fog_guard_dagger",
++    "fantasy_weapons:weapon_great_katana",
++    "fantasy_weapons:weapon_soldier_greatspear",
++    "fantasy_weapons:weapon_misericorde",
++    "fantasy_weapons:weapon_knight_greatsword",
++    "fantasy_weapons:weapon_banished_knight_greatsword",
++    "fantasy_weapons:weapon_dark_moon_greatsword",
++    "fantasy_weapons:weapon_zweihander",
++    "fantasy_weapons:weapon_watchdog_greatsword",
++    "fantasy_weapons:weapon_royal_greatsword",
++    "fantasy_weapons:weapon_crucible_greatsword",
++    "fantasy_weapons:weapon_generic_rapier",
++    "fantasy_weapons:weapon_knight_halberd",
++    "fantasy_weapons:weapon_dancing_blade_of_ranah",
++    "fantasy_weapons:weapon_lady_maria_blade",
++    "fantasy_weapons:weapon_ornstein_spear",
++    "fantasy_weapons:weapon_grave_sentinel_halberd",
++    "fantasy_weapons:weapon_wind_worshipper_sword",
++    "fantasy_weapons:weapon_flesh_of_the_feaster_rapier",
++    "fantasy_weapons:weapon_dead_gladiator_sword",
++    "fantasy_weapons:weapon_redeemer_sword",
++    "fantasy_weapons:weapon_twinned_glaive",
++    "fantasy_weapons:weapon_evening_ghost_dagger",
++    "fantasy_weapons:weapon_ronin_katana",
++    "fantasy_weapons:weapon_old_knight_hammer",
++    "fantasy_weapons:weapon_silver_knight_sword",
++    "fantasy_weapons:weapon_ashen_judgment_battleaxe",
++    "fantasy_weapons:weapon_frostbite_axe",
++    "fantasy_weapons:weapon_dawncrest_glaive"
++  ]
++}

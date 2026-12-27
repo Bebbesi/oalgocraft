@@ -1,0 +1,8 @@
+Full port from 1.20.1 Forge (mandragora-1.0.0.jar, CF 690188/4806765) to MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 (--release 25):
+- Rewrote Mandragora.java, BlockRegistry.java, MandragoraPlant.java, MandragoraItem.java, PotionRegistry.java, MandragoraTags.java, MandragoraPacket.java, MandragoraPacketHandler.java
+- Updated AnimalMixin.java, ItemEntityMixin.java, PanicGoalMixin.java, SensingMixin.java + mixins.mandragora.json (JAVA_25)
+- Removed legacy MandragoraChannel.java, ItemRegistry.java, BrewingRegistry.java, META-INF/mods.toml
+- Added data/mandragora/recipe/brewing/potion_awkward_mandragora.json (MC 26.4 native brewing schema)
+- Added assets/mandragora/items/mandragora.json, META-INF/neoforge.mods.toml, pack.mcmeta
+- Renamed loot_tables -> loot_table, tags/entity_types -> entity_type
+- Live QA fix (#1208/#1209): removed invalid @Shadow abstract void usePlayerItem from AnimalMixin (method declared on Mob, not Animal in MC 26.4) and repointed invokevirtual in feedMandragora to net/minecraft/world/entity/Mob.usePlayerItem

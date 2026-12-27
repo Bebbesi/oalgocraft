@@ -1,0 +1,2428 @@
+--- a/net/mcreator/farmerssandwiches/FarmersSandwichesMod.java
++++ b/net/mcreator/farmerssandwiches/FarmersSandwichesMod.java
+@@ -1,29 +1,9 @@
+ package net.mcreator.farmerssandwiches;
+ 
+-import it.unimi.dsi.fastutil.ints.IntObjectImmutablePair;
+-import it.unimi.dsi.fastutil.ints.IntObjectPair;
+-import java.util.Comparator;
+-import java.util.HashMap;
+-import java.util.Map;
+-import java.util.PriorityQueue;
+-import java.util.Queue;
+-import java.util.concurrent.ConcurrentLinkedQueue;
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModTabs;
+-import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.network.codec.StreamCodec;
+-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.server.TickTask;
+ import net.neoforged.bus.api.IEventBus;
+-import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.Mod;
+-import net.neoforged.fml.util.thread.SidedThreadGroups;
+-import net.neoforged.neoforge.common.NeoForge;
+-import net.neoforged.neoforge.event.tick.ServerTickEvent.Post;
+-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+-import net.neoforged.neoforge.network.handling.IPayloadHandler;
+-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ 
+@@ -31,54 +11,9 @@
+ public class FarmersSandwichesMod {
+    public static final Logger LOGGER = LogManager.getLogger(FarmersSandwichesMod.class);
+    public static final String MODID = "farmers_sandwiches";
+-   private static boolean networkingRegistered = false;
+-   private static final Map<Type<?>, FarmersSandwichesMod.NetworkMessage<?>> MESSAGES = new HashMap<>();
+-   private static final Queue<IntObjectPair<Runnable>> workToBeScheduled = new ConcurrentLinkedQueue<>();
+-   private static final PriorityQueue<TickTask> workQueue = new PriorityQueue<>(Comparator.comparingInt(TickTask::getTick));
+ 
+    public FarmersSandwichesMod(IEventBus modEventBus) {
+-      NeoForge.EVENT_BUS.register(this);
+-      modEventBus.addListener(this::registerNetworking);
+       FarmersSandwichesModItems.REGISTRY.register(modEventBus);
+       FarmersSandwichesModTabs.REGISTRY.register(modEventBus);
+    }
+-
+-   public static <T extends CustomPacketPayload> void addNetworkMessage(
+-      Type<T> id, StreamCodec<? extends FriendlyByteBuf, T> reader, IPayloadHandler<T> handler
+-   ) {
+-      if (networkingRegistered) {
+-         throw new IllegalStateException("Cannot register new network messages after networking has been registered");
+-      }
+-
+-      MESSAGES.put(id, new FarmersSandwichesMod.NetworkMessage(reader, handler));
+-   }
+-
+-   private void registerNetworking(RegisterPayloadHandlersEvent event) {
+-      PayloadRegistrar registrar = event.registrar("farmers_sandwiches");
+-      MESSAGES.forEach((id, networkMessage) -> registrar.playBidirectional(id, networkMessage.reader(), networkMessage.handler()));
+-      networkingRegistered = true;
+-   }
+-
+-   public static void queueServerWork(int delay, Runnable action) {
+-      if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER) {
+-         workToBeScheduled.add(new IntObjectImmutablePair(delay, action));
+-      }
+-   }
+-
+-   @SubscribeEvent
+-   public void tick(Post event) {
+-      int currentTick = event.getServer().getTickCount();
+-
+-      IntObjectPair<Runnable> work;
+-      while ((work = workToBeScheduled.poll()) != null) {
+-         workQueue.add(new TickTask(currentTick + work.leftInt(), (Runnable)work.right()));
+-      }
+-
+-      while (!workQueue.isEmpty() && currentTick >= workQueue.peek().getTick()) {
+-         workQueue.poll().run();
+-      }
+-   }
+-
+-   private record NetworkMessage<T extends CustomPacketPayload>(StreamCodec<? extends FriendlyByteBuf, T> reader, IPayloadHandler<T> handler) {
+-   }
+ }
+--- a/net/mcreator/farmerssandwiches/init/FarmersSandwichesModItems.java
++++ b/net/mcreator/farmerssandwiches/init/FarmersSandwichesModItems.java
+@@ -74,79 +74,78 @@
+ import net.minecraft.world.item.Item;
+ import net.neoforged.neoforge.registries.DeferredItem;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.neoforged.neoforge.registries.DeferredRegister.Items;
+ 
+ public class FarmersSandwichesModItems {
+-   public static final Items REGISTRY = DeferredRegister.createItems("farmers_sandwiches");
+-   public static final DeferredItem<Item> BREAD_SLICE = REGISTRY.register("bread_slice", BreadSliceItem::new);
+-   public static final DeferredItem<Item> TOAST = REGISTRY.register("toast", ToastItem::new);
+-   public static final DeferredItem<Item> JAR = REGISTRY.register("jar", JarItem::new);
+-   public static final DeferredItem<Item> BERRY_JAM = REGISTRY.register("berry_jam", BerryJamItem::new);
+-   public static final DeferredItem<Item> GLOW_BERRY_JAM = REGISTRY.register("glow_berry_jam", GlowBerryJamItem::new);
+-   public static final DeferredItem<Item> APPLE_JAM = REGISTRY.register("apple_jam", AppleJamItem::new);
+-   public static final DeferredItem<Item> MELON_JAM = REGISTRY.register("melon_jam", MelonJamItem::new);
+-   public static final DeferredItem<Item> CHORUS_FRUIT_JAM = REGISTRY.register("chorus_fruit_jam", ChorusFruitJamItem::new);
+-   public static final DeferredItem<Item> VEGIE_JAM = REGISTRY.register("vegie_jam", VegieJamItem::new);
+-   public static final DeferredItem<Item> GOLDEN_JAM = REGISTRY.register("golden_jam", GoldenJamItem::new);
+-   public static final DeferredItem<Item> MARINADE = REGISTRY.register("marinade", MarinadeItem::new);
+-   public static final DeferredItem<Item> PICKLES_JAR = REGISTRY.register("pickles_jar", PicklesJarItem::new);
+-   public static final DeferredItem<Item> PICKLES = REGISTRY.register("pickles", PicklesItem::new);
+-   public static final DeferredItem<Item> SAUCE_BOTTLE = REGISTRY.register("sauce_bottle", SauceBottleItem::new);
+-   public static final DeferredItem<Item> SEA_SALT = REGISTRY.register("sea_salt", SeaSaltItem::new);
+-   public static final DeferredItem<Item> VINEGAR = REGISTRY.register("vinegar", VinegarItem::new);
+-   public static final DeferredItem<Item> SWEET_AND_SOUR_SAUCE = REGISTRY.register("sweet_and_sour_sauce", SweetAndSourSauceItem::new);
+-   public static final DeferredItem<Item> CRIMSON_PEPPER = REGISTRY.register("crimson_pepper", CrimsonPepperItem::new);
+-   public static final DeferredItem<Item> MUSTARD = REGISTRY.register("mustard", MustardItem::new);
+-   public static final DeferredItem<Item> MAYONNAISE = REGISTRY.register("mayonnaise", MayonnaiseItem::new);
+-   public static final DeferredItem<Item> HOT_SAUCE = REGISTRY.register("hot_sauce", HotSauceItem::new);
+-   public static final DeferredItem<Item> THOUSAND_ISLAND_DRESSING = REGISTRY.register("thousand_island_dressing", ThousandIslandDressingItem::new);
+-   public static final DeferredItem<Item> TARTAR_SAUCE = REGISTRY.register("tartar_sauce", TartarSauceItem::new);
+-   public static final DeferredItem<Item> ALLIUM_JAM = REGISTRY.register("allium_jam", AlliumJamItem::new);
+-   public static final DeferredItem<Item> DANDELION_JAM = REGISTRY.register("dandelion_jam", DandelionJamItem::new);
+-   public static final DeferredItem<Item> CORNFLOWER_JAM = REGISTRY.register("cornflower_jam", CornflowerJamItem::new);
+-   public static final DeferredItem<Item> DAISY_JAM = REGISTRY.register("daisy_jam", DaisyJamItem::new);
+-   public static final DeferredItem<Item> POPPY_JAM = REGISTRY.register("poppy_jam", PoppyJamItem::new);
+-   public static final DeferredItem<Item> APPLE_JAM_SANDWICH = REGISTRY.register("apple_jam_sandwich", AppleJamSandwichItem::new);
+-   public static final DeferredItem<Item> BERRY_JAM_SANDWICH = REGISTRY.register("berry_jam_sandwich", BerryJamSandwichItem::new);
+-   public static final DeferredItem<Item> CHORUS_FRUIT_JAM_SANDWICH = REGISTRY.register("chorus_fruit_jam_sandwich", ChorusFruitJamSandwichItem::new);
+-   public static final DeferredItem<Item> GLOW_BERRY_JAM_SANDWICH = REGISTRY.register("glow_berry_jam_sandwich", GlowBerryJamSandwichItem::new);
+-   public static final DeferredItem<Item> MELON_JAM_SANDWICH = REGISTRY.register("melon_jam_sandwich", MelonJamSandwichItem::new);
+-   public static final DeferredItem<Item> VEGIE_JAM_SANDWICH = REGISTRY.register("vegie_jam_sandwich", VegieJamSandwichItem::new);
+-   public static final DeferredItem<Item> GOLDEN_TOAST = REGISTRY.register("golden_toast", GoldenToastItem::new);
+-   public static final DeferredItem<Item> ALLIUM_JAM_SANDWICH = REGISTRY.register("allium_jam_sandwich", AlliumJamSandwichItem::new);
+-   public static final DeferredItem<Item> DANDELION_JAM_SANDWICH = REGISTRY.register("dandelion_jam_sandwich", DandelionJamSandwichItem::new);
+-   public static final DeferredItem<Item> CORNFLOWER_JAM_SANDWICH = REGISTRY.register("cornflower_jam_sandwich", CornflowerJamSandwichItem::new);
+-   public static final DeferredItem<Item> DAISY_JAM_SANDWICH = REGISTRY.register("daisy_jam_sandwich", DaisyJamSandwichItem::new);
+-   public static final DeferredItem<Item> POPPY_JAM_SANDWICH = REGISTRY.register("poppy_jam_sandwich", PoppyJamSandwichItem::new);
+-   public static final DeferredItem<Item> PICKLED_FUNGUSES_JAR = REGISTRY.register("pickled_funguses_jar", PickledFungusesJarItem::new);
+-   public static final DeferredItem<Item> PICKLED_FUNGUSES = REGISTRY.register("pickled_funguses", PickledFungusesItem::new);
+-   public static final DeferredItem<Item> BERRY_COOKIE_SANDWICH = REGISTRY.register("berry_cookie_sandwich", BerryCookieSandwichItem::new);
+-   public static final DeferredItem<Item> EXOTIC_COOKIE_SANDWICH = REGISTRY.register("exotic_cookie_sandwich", ExoticCookieSandwichItem::new);
+-   public static final DeferredItem<Item> FARMERS_COOKIE_SANDWICH = REGISTRY.register("farmers_cookie_sandwich", FarmersCookieSandwichItem::new);
+-   public static final DeferredItem<Item> MINCED_CHICKEN = REGISTRY.register("minced_chicken", MincedChickenItem::new);
+-   public static final DeferredItem<Item> CHICKEN_PATTY = REGISTRY.register("chicken_patty", ChickenPattyItem::new);
+-   public static final DeferredItem<Item> MUSHROOM_MIXTURE = REGISTRY.register("mushroom_mixture", MushroomMixtureItem::new);
+-   public static final DeferredItem<Item> MUSHROOM_PATTY = REGISTRY.register("mushroom_patty", MushroomPattyItem::new);
+-   public static final DeferredItem<Item> SEED_MIX = REGISTRY.register("seed_mix", SeedMixItem::new);
+-   public static final DeferredItem<Item> ROASTED_SEEDS = REGISTRY.register("roasted_seeds", RoastedSeedsItem::new);
+-   public static final DeferredItem<Item> BURGER_BUNS = REGISTRY.register("burger_buns", BurgerBunsItem::new);
+-   public static final DeferredItem<Item> CHICKEN_BURGER = REGISTRY.register("chicken_burger", ChickenBurgerItem::new);
+-   public static final DeferredItem<Item> DOUBLE_CHICKEN_BURGER = REGISTRY.register("double_chicken_burger", DoubleChickenBurgerItem::new);
+-   public static final DeferredItem<Item> SPICY_CHICKEN_BURGER = REGISTRY.register("spicy_chicken_burger", SpicyChickenBurgerItem::new);
+-   public static final DeferredItem<Item> DOUBLE_HAMBURGER = REGISTRY.register("double_hamburger", DoubleHamburgerItem::new);
+-   public static final DeferredItem<Item> CRIMSON_HAMBURGER = REGISTRY.register("crimson_hamburger", CrimsonHamburgerItem::new);
+-   public static final DeferredItem<Item> MORNING_HAMBURGER = REGISTRY.register("morning_hamburger", MorningHamburgerItem::new);
+-   public static final DeferredItem<Item> VEGGIE_BURGER = REGISTRY.register("veggie_burger", VeggieBurgerItem::new);
+-   public static final DeferredItem<Item> PICKLED_SPORE_BLOSSOM_JAR = REGISTRY.register("pickled_spore_blossom_jar", PickledSporeBlossomJarItem::new);
+-   public static final DeferredItem<Item> PICKLED_PETAL = REGISTRY.register("pickled_petal", PickledPetalItem::new);
+-   public static final DeferredItem<Item> DOUBLE_VEGGIE_BURGER = REGISTRY.register("double_veggie_burger", DoubleVeggieBurgerItem::new);
+-   public static final DeferredItem<Item> FARMERS_BURGER = REGISTRY.register("farmers_burger", FarmersBurgerItem::new);
+-   public static final DeferredItem<Item> FISH_BURGER = REGISTRY.register("fish_burger", FishBurgerItem::new);
+-   public static final DeferredItem<Item> DOUBLE_FISH_BURGER = REGISTRY.register("double_fish_burger", DoubleFishBurgerItem::new);
+-   public static final DeferredItem<Item> BURGER_BASE = REGISTRY.register("burger_base", BurgerBaseItem::new);
+-   public static final DeferredItem<Item> SIMPLE_BURGER = REGISTRY.register("simple_burger", SimpleBurgerItem::new);
+-   public static final DeferredItem<Item> IMPROVISED_BURGER = REGISTRY.register("improvised_burger", ImprovisedBurgerItem::new);
+-   public static final DeferredItem<Item> SANDWICH_BASE = REGISTRY.register("sandwich_base", SandwichBaseItem::new);
+-   public static final DeferredItem<Item> SIMPLE_SANDWICH = REGISTRY.register("simple_sandwich", SimpleSandwichItem::new);
+-   public static final DeferredItem<Item> IMPROVISED_SANDWICH = REGISTRY.register("improvised_sandwich", ImprovisedSandwichItem::new);
++   public static final DeferredRegister.Items REGISTRY = DeferredRegister.createItems("farmers_sandwiches");
++   public static final DeferredItem<Item> JAR = REGISTRY.registerItem("jar", JarItem::new);
++   public static final DeferredItem<Item> BREAD_SLICE = REGISTRY.registerItem("bread_slice", BreadSliceItem::new);
++   public static final DeferredItem<Item> TOAST = REGISTRY.registerItem("toast", ToastItem::new);
++   public static final DeferredItem<Item> BERRY_JAM = REGISTRY.registerItem("berry_jam", BerryJamItem::new);
++   public static final DeferredItem<Item> GLOW_BERRY_JAM = REGISTRY.registerItem("glow_berry_jam", GlowBerryJamItem::new);
++   public static final DeferredItem<Item> APPLE_JAM = REGISTRY.registerItem("apple_jam", AppleJamItem::new);
++   public static final DeferredItem<Item> MELON_JAM = REGISTRY.registerItem("melon_jam", MelonJamItem::new);
++   public static final DeferredItem<Item> CHORUS_FRUIT_JAM = REGISTRY.registerItem("chorus_fruit_jam", ChorusFruitJamItem::new);
++   public static final DeferredItem<Item> VEGIE_JAM = REGISTRY.registerItem("vegie_jam", VegieJamItem::new);
++   public static final DeferredItem<Item> GOLDEN_JAM = REGISTRY.registerItem("golden_jam", GoldenJamItem::new);
++   public static final DeferredItem<Item> MARINADE = REGISTRY.registerItem("marinade", MarinadeItem::new);
++   public static final DeferredItem<Item> PICKLES_JAR = REGISTRY.registerItem("pickles_jar", PicklesJarItem::new);
++   public static final DeferredItem<Item> PICKLES = REGISTRY.registerItem("pickles", PicklesItem::new);
++   public static final DeferredItem<Item> SAUCE_BOTTLE = REGISTRY.registerItem("sauce_bottle", SauceBottleItem::new);
++   public static final DeferredItem<Item> SEA_SALT = REGISTRY.registerItem("sea_salt", SeaSaltItem::new);
++   public static final DeferredItem<Item> VINEGAR = REGISTRY.registerItem("vinegar", VinegarItem::new);
++   public static final DeferredItem<Item> SWEET_AND_SOUR_SAUCE = REGISTRY.registerItem("sweet_and_sour_sauce", SweetAndSourSauceItem::new);
++   public static final DeferredItem<Item> CRIMSON_PEPPER = REGISTRY.registerItem("crimson_pepper", CrimsonPepperItem::new);
++   public static final DeferredItem<Item> MUSTARD = REGISTRY.registerItem("mustard", MustardItem::new);
++   public static final DeferredItem<Item> MAYONNAISE = REGISTRY.registerItem("mayonnaise", MayonnaiseItem::new);
++   public static final DeferredItem<Item> HOT_SAUCE = REGISTRY.registerItem("hot_sauce", HotSauceItem::new);
++   public static final DeferredItem<Item> THOUSAND_ISLAND_DRESSING = REGISTRY.registerItem("thousand_island_dressing", ThousandIslandDressingItem::new);
++   public static final DeferredItem<Item> TARTAR_SAUCE = REGISTRY.registerItem("tartar_sauce", TartarSauceItem::new);
++   public static final DeferredItem<Item> ALLIUM_JAM = REGISTRY.registerItem("allium_jam", AlliumJamItem::new);
++   public static final DeferredItem<Item> DANDELION_JAM = REGISTRY.registerItem("dandelion_jam", DandelionJamItem::new);
++   public static final DeferredItem<Item> CORNFLOWER_JAM = REGISTRY.registerItem("cornflower_jam", CornflowerJamItem::new);
++   public static final DeferredItem<Item> DAISY_JAM = REGISTRY.registerItem("daisy_jam", DaisyJamItem::new);
++   public static final DeferredItem<Item> POPPY_JAM = REGISTRY.registerItem("poppy_jam", PoppyJamItem::new);
++   public static final DeferredItem<Item> APPLE_JAM_SANDWICH = REGISTRY.registerItem("apple_jam_sandwich", AppleJamSandwichItem::new);
++   public static final DeferredItem<Item> BERRY_JAM_SANDWICH = REGISTRY.registerItem("berry_jam_sandwich", BerryJamSandwichItem::new);
++   public static final DeferredItem<Item> CHORUS_FRUIT_JAM_SANDWICH = REGISTRY.registerItem("chorus_fruit_jam_sandwich", ChorusFruitJamSandwichItem::new);
++   public static final DeferredItem<Item> GLOW_BERRY_JAM_SANDWICH = REGISTRY.registerItem("glow_berry_jam_sandwich", GlowBerryJamSandwichItem::new);
++   public static final DeferredItem<Item> MELON_JAM_SANDWICH = REGISTRY.registerItem("melon_jam_sandwich", MelonJamSandwichItem::new);
++   public static final DeferredItem<Item> VEGIE_JAM_SANDWICH = REGISTRY.registerItem("vegie_jam_sandwich", VegieJamSandwichItem::new);
++   public static final DeferredItem<Item> GOLDEN_TOAST = REGISTRY.registerItem("golden_toast", GoldenToastItem::new);
++   public static final DeferredItem<Item> ALLIUM_JAM_SANDWICH = REGISTRY.registerItem("allium_jam_sandwich", AlliumJamSandwichItem::new);
++   public static final DeferredItem<Item> DANDELION_JAM_SANDWICH = REGISTRY.registerItem("dandelion_jam_sandwich", DandelionJamSandwichItem::new);
++   public static final DeferredItem<Item> CORNFLOWER_JAM_SANDWICH = REGISTRY.registerItem("cornflower_jam_sandwich", CornflowerJamSandwichItem::new);
++   public static final DeferredItem<Item> DAISY_JAM_SANDWICH = REGISTRY.registerItem("daisy_jam_sandwich", DaisyJamSandwichItem::new);
++   public static final DeferredItem<Item> POPPY_JAM_SANDWICH = REGISTRY.registerItem("poppy_jam_sandwich", PoppyJamSandwichItem::new);
++   public static final DeferredItem<Item> PICKLED_FUNGUSES_JAR = REGISTRY.registerItem("pickled_funguses_jar", PickledFungusesJarItem::new);
++   public static final DeferredItem<Item> PICKLED_FUNGUSES = REGISTRY.registerItem("pickled_funguses", PickledFungusesItem::new);
++   public static final DeferredItem<Item> BERRY_COOKIE_SANDWICH = REGISTRY.registerItem("berry_cookie_sandwich", BerryCookieSandwichItem::new);
++   public static final DeferredItem<Item> EXOTIC_COOKIE_SANDWICH = REGISTRY.registerItem("exotic_cookie_sandwich", ExoticCookieSandwichItem::new);
++   public static final DeferredItem<Item> FARMERS_COOKIE_SANDWICH = REGISTRY.registerItem("farmers_cookie_sandwich", FarmersCookieSandwichItem::new);
++   public static final DeferredItem<Item> MINCED_CHICKEN = REGISTRY.registerItem("minced_chicken", MincedChickenItem::new);
++   public static final DeferredItem<Item> CHICKEN_PATTY = REGISTRY.registerItem("chicken_patty", ChickenPattyItem::new);
++   public static final DeferredItem<Item> MUSHROOM_MIXTURE = REGISTRY.registerItem("mushroom_mixture", MushroomMixtureItem::new);
++   public static final DeferredItem<Item> MUSHROOM_PATTY = REGISTRY.registerItem("mushroom_patty", MushroomPattyItem::new);
++   public static final DeferredItem<Item> SEED_MIX = REGISTRY.registerItem("seed_mix", SeedMixItem::new);
++   public static final DeferredItem<Item> ROASTED_SEEDS = REGISTRY.registerItem("roasted_seeds", RoastedSeedsItem::new);
++   public static final DeferredItem<Item> BURGER_BUNS = REGISTRY.registerItem("burger_buns", BurgerBunsItem::new);
++   public static final DeferredItem<Item> CHICKEN_BURGER = REGISTRY.registerItem("chicken_burger", ChickenBurgerItem::new);
++   public static final DeferredItem<Item> DOUBLE_CHICKEN_BURGER = REGISTRY.registerItem("double_chicken_burger", DoubleChickenBurgerItem::new);
++   public static final DeferredItem<Item> SPICY_CHICKEN_BURGER = REGISTRY.registerItem("spicy_chicken_burger", SpicyChickenBurgerItem::new);
++   public static final DeferredItem<Item> DOUBLE_HAMBURGER = REGISTRY.registerItem("double_hamburger", DoubleHamburgerItem::new);
++   public static final DeferredItem<Item> CRIMSON_HAMBURGER = REGISTRY.registerItem("crimson_hamburger", CrimsonHamburgerItem::new);
++   public static final DeferredItem<Item> MORNING_HAMBURGER = REGISTRY.registerItem("morning_hamburger", MorningHamburgerItem::new);
++   public static final DeferredItem<Item> VEGGIE_BURGER = REGISTRY.registerItem("veggie_burger", VeggieBurgerItem::new);
++   public static final DeferredItem<Item> PICKLED_SPORE_BLOSSOM_JAR = REGISTRY.registerItem("pickled_spore_blossom_jar", PickledSporeBlossomJarItem::new);
++   public static final DeferredItem<Item> PICKLED_PETAL = REGISTRY.registerItem("pickled_petal", PickledPetalItem::new);
++   public static final DeferredItem<Item> DOUBLE_VEGGIE_BURGER = REGISTRY.registerItem("double_veggie_burger", DoubleVeggieBurgerItem::new);
++   public static final DeferredItem<Item> FARMERS_BURGER = REGISTRY.registerItem("farmers_burger", FarmersBurgerItem::new);
++   public static final DeferredItem<Item> FISH_BURGER = REGISTRY.registerItem("fish_burger", FishBurgerItem::new);
++   public static final DeferredItem<Item> DOUBLE_FISH_BURGER = REGISTRY.registerItem("double_fish_burger", DoubleFishBurgerItem::new);
++   public static final DeferredItem<Item> BURGER_BASE = REGISTRY.registerItem("burger_base", BurgerBaseItem::new);
++   public static final DeferredItem<Item> SIMPLE_BURGER = REGISTRY.registerItem("simple_burger", SimpleBurgerItem::new);
++   public static final DeferredItem<Item> IMPROVISED_BURGER = REGISTRY.registerItem("improvised_burger", ImprovisedBurgerItem::new);
++   public static final DeferredItem<Item> SANDWICH_BASE = REGISTRY.registerItem("sandwich_base", SandwichBaseItem::new);
++   public static final DeferredItem<Item> SIMPLE_SANDWICH = REGISTRY.registerItem("simple_sandwich", SimpleSandwichItem::new);
++   public static final DeferredItem<Item> IMPROVISED_SANDWICH = REGISTRY.registerItem("improvised_sandwich", ImprovisedSandwichItem::new);
+ }
+--- a/net/mcreator/farmerssandwiches/item/AlliumJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/AlliumJamItem.java
+@@ -5,12 +5,15 @@
+ import net.mcreator.farmerssandwiches.procedures.AlliumJamFinishUsingProcedure;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.item.Item.TooltipContext;
+ import net.minecraft.world.level.ItemLike;
+@@ -19,26 +22,20 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class AlliumJamItem extends Item {
+-   public AlliumJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()));
++   public AlliumJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
++   
+ 
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
+-
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.allium_jam.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.allium_jam.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+@@ -53,7 +50,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/AlliumJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/AlliumJamSandwichItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class AlliumJamSandwichItem extends Item {
+-   public AlliumJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
++   public AlliumJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.allium_jam_sandwich.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.allium_jam_sandwich.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/AppleJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/AppleJamItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class AppleJamItem extends Item {
+-   public AppleJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(9).saturationModifier(0.5F).build()));
++   public AppleJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(9).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/AppleJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/AppleJamSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class AppleJamSandwichItem extends Item {
+-   public AppleJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
++   public AppleJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/BerryCookieSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/BerryCookieSandwichItem.java
+@@ -7,8 +7,8 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class BerryCookieSandwichItem extends Item {
+-   public BerryCookieSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(4).saturationModifier(0.75F).build()));
++   public BerryCookieSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(4).saturationModifier(0.75F).build()));
+    }
+ 
+    public int getUseDuration(ItemStack itemstack, LivingEntity livingEntity) {
+--- a/net/mcreator/farmerssandwiches/item/BerryJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/BerryJamItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class BerryJamItem extends Item {
+-   public BerryJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(7).saturationModifier(0.5F).build()));
++   public BerryJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(7).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/BerryJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/BerryJamSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class BerryJamSandwichItem extends Item {
+-   public BerryJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(10).saturationModifier(0.8F).build()));
++   public BerryJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(10).saturationModifier(0.8F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/BreadSliceItem.java
++++ b/net/mcreator/farmerssandwiches/item/BreadSliceItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class BreadSliceItem extends Item {
+-   public BreadSliceItem() {
+-      super(new Properties().food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
++   public BreadSliceItem(Properties props) {
++      super(props.food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/BurgerBaseItem.java
++++ b/net/mcreator/farmerssandwiches/item/BurgerBaseItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class BurgerBaseItem extends Item {
+-   public BurgerBaseItem() {
+-      super(new Properties().food(new Builder().nutrition(7).saturationModifier(0.6F).build()));
++   public BurgerBaseItem(Properties props) {
++      super(props.food(new Builder().nutrition(7).saturationModifier(0.6F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/BurgerBunsItem.java
++++ b/net/mcreator/farmerssandwiches/item/BurgerBunsItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class BurgerBunsItem extends Item {
+-   public BurgerBunsItem() {
+-      super(new Properties().food(new Builder().nutrition(6).saturationModifier(0.6F).build()));
++   public BurgerBunsItem(Properties props) {
++      super(props.food(new Builder().nutrition(6).saturationModifier(0.6F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/ChickenBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/ChickenBurgerItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class ChickenBurgerItem extends Item {
+-   public ChickenBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
++   public ChickenBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/ChickenPattyItem.java
++++ b/net/mcreator/farmerssandwiches/item/ChickenPattyItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class ChickenPattyItem extends Item {
+-   public ChickenPattyItem() {
+-      super(new Properties().food(new Builder().nutrition(4).saturationModifier(0.8F).build()));
++   public ChickenPattyItem(Properties props) {
++      super(props.food(new Builder().nutrition(4).saturationModifier(0.8F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/ChorusFruitJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/ChorusFruitJamItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class ChorusFruitJamItem extends Item {
+-   public ChorusFruitJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(9).saturationModifier(0.5F).build()));
++   public ChorusFruitJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(9).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/ChorusFruitJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/ChorusFruitJamSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class ChorusFruitJamSandwichItem extends Item {
+-   public ChorusFruitJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
++   public ChorusFruitJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/CornflowerJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/CornflowerJamItem.java
+@@ -5,12 +5,15 @@
+ import net.mcreator.farmerssandwiches.procedures.CornflowerJamFinishUsingProcedure;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.item.Item.TooltipContext;
+ import net.minecraft.world.level.ItemLike;
+@@ -19,26 +22,20 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class CornflowerJamItem extends Item {
+-   public CornflowerJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()));
++   public CornflowerJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
++   
+ 
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
+-
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.cornflower_jam.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.cornflower_jam.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+@@ -53,7 +50,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/CornflowerJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/CornflowerJamSandwichItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class CornflowerJamSandwichItem extends Item {
+-   public CornflowerJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
++   public CornflowerJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.cornflower_jam_sandwich.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.cornflower_jam_sandwich.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/CrimsonHamburgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/CrimsonHamburgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class CrimsonHamburgerItem extends Item {
+-   public CrimsonHamburgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public CrimsonHamburgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.crimson_hamburger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.crimson_hamburger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/CrimsonPepperItem.java
++++ b/net/mcreator/farmerssandwiches/item/CrimsonPepperItem.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class CrimsonPepperItem extends Item {
+-   public CrimsonPepperItem() {
+-      super(new Properties());
++   public CrimsonPepperItem(Properties props) {
++      super(props);
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/DaisyJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/DaisyJamItem.java
+@@ -5,12 +5,15 @@
+ import net.mcreator.farmerssandwiches.procedures.DaisyJamFinishUsingProcedure;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.item.Item.TooltipContext;
+ import net.minecraft.world.level.ItemLike;
+@@ -19,26 +22,20 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DaisyJamItem extends Item {
+-   public DaisyJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()));
++   public DaisyJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
++   
+ 
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
+-
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.daisy_jam.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.daisy_jam.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+@@ -53,7 +50,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/DaisyJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/DaisyJamSandwichItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DaisyJamSandwichItem extends Item {
+-   public DaisyJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
++   public DaisyJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.daisy_jam_sandwich.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.daisy_jam_sandwich.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/DandelionJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/DandelionJamItem.java
+@@ -5,12 +5,15 @@
+ import net.mcreator.farmerssandwiches.procedures.DandelionJamFinishUsingProcedure;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.item.Item.TooltipContext;
+ import net.minecraft.world.level.ItemLike;
+@@ -19,26 +22,20 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DandelionJamItem extends Item {
+-   public DandelionJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()));
++   public DandelionJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
++   
+ 
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
+-
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.dandelion_jam.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.dandelion_jam.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+@@ -53,7 +50,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/DandelionJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/DandelionJamSandwichItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,15 +17,15 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DandelionJamSandwichItem extends Item {
+-   public DandelionJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
++   public DandelionJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.dandelion_jam_sandwich.description_0"));
+-      list.add(Component.translatable("item.farmers_sandwiches.dandelion_jam_sandwich.description_1"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.dandelion_jam_sandwich.description_0"));
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.dandelion_jam_sandwich.description_1"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/DoubleChickenBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/DoubleChickenBurgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DoubleChickenBurgerItem extends Item {
+-   public DoubleChickenBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public DoubleChickenBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.double_chicken_burger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.double_chicken_burger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/DoubleFishBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/DoubleFishBurgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DoubleFishBurgerItem extends Item {
+-   public DoubleFishBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public DoubleFishBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.double_fish_burger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.double_fish_burger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/DoubleHamburgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/DoubleHamburgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DoubleHamburgerItem extends Item {
+-   public DoubleHamburgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public DoubleHamburgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.double_hamburger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.double_hamburger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/DoubleVeggieBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/DoubleVeggieBurgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class DoubleVeggieBurgerItem extends Item {
+-   public DoubleVeggieBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public DoubleVeggieBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.double_veggie_burger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.double_veggie_burger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/ExoticCookieSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/ExoticCookieSandwichItem.java
+@@ -7,8 +7,8 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class ExoticCookieSandwichItem extends Item {
+-   public ExoticCookieSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(4).saturationModifier(0.75F).build()));
++   public ExoticCookieSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(4).saturationModifier(0.75F).build()));
+    }
+ 
+    public int getUseDuration(ItemStack itemstack, LivingEntity livingEntity) {
+--- a/net/mcreator/farmerssandwiches/item/FarmersBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/FarmersBurgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class FarmersBurgerItem extends Item {
+-   public FarmersBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public FarmersBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.farmers_burger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.farmers_burger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/FarmersCookieSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/FarmersCookieSandwichItem.java
+@@ -7,8 +7,8 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class FarmersCookieSandwichItem extends Item {
+-   public FarmersCookieSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(4).saturationModifier(0.75F).build()));
++   public FarmersCookieSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(4).saturationModifier(0.75F).build()));
+    }
+ 
+    public int getUseDuration(ItemStack itemstack, LivingEntity livingEntity) {
+--- a/net/mcreator/farmerssandwiches/item/FishBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/FishBurgerItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class FishBurgerItem extends Item {
+-   public FishBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
++   public FishBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/GlowBerryJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/GlowBerryJamItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class GlowBerryJamItem extends Item {
+-   public GlowBerryJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(7).saturationModifier(0.5F).build()));
++   public GlowBerryJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(7).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/GlowBerryJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/GlowBerryJamSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class GlowBerryJamSandwichItem extends Item {
+-   public GlowBerryJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(10).saturationModifier(0.8F).build()));
++   public GlowBerryJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(10).saturationModifier(0.8F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/GoldenJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/GoldenJamItem.java
+@@ -5,13 +5,16 @@
+ import net.mcreator.farmerssandwiches.procedures.GoldenJamFinishUsingProcedure;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Rarity;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.item.Item.TooltipContext;
+ import net.minecraft.world.level.ItemLike;
+@@ -20,27 +23,21 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class GoldenJamItem extends Item {
+-   public GoldenJamItem() {
+-      super(new Properties().stacksTo(16).rarity(Rarity.RARE).food(new Builder().nutrition(10).saturationModifier(0.5F).alwaysEdible().build()));
++   public GoldenJamItem(Properties props) {
++      super(props.stacksTo(16).rarity(Rarity.RARE).food(new Builder().nutrition(10).saturationModifier(0.5F).alwaysEdible().build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
++   
+ 
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
+-
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.golden_jam.description_0"));
+-      list.add(Component.translatable("item.farmers_sandwiches.golden_jam.description_1"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.golden_jam.description_0"));
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.golden_jam.description_1"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+@@ -55,7 +52,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/GoldenToastItem.java
++++ b/net/mcreator/farmerssandwiches/item/GoldenToastItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Rarity;
+@@ -16,16 +18,16 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class GoldenToastItem extends Item {
+-   public GoldenToastItem() {
+-      super(new Properties().rarity(Rarity.RARE).food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
++   public GoldenToastItem(Properties props) {
++      super(props.rarity(Rarity.RARE).food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.golden_toast.description_0"));
+-      list.add(Component.translatable("item.farmers_sandwiches.golden_toast.description_1"));
+-      list.add(Component.translatable("item.farmers_sandwiches.golden_toast.description_2"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.golden_toast.description_0"));
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.golden_toast.description_1"));
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.golden_toast.description_2"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/HotSauceItem.java
++++ b/net/mcreator/farmerssandwiches/item/HotSauceItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class HotSauceItem extends Item {
+-   public HotSauceItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()));
++   public HotSauceItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()).craftRemainder(FarmersSandwichesModItems.SAUCE_BOTTLE.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/ImprovisedBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/ImprovisedBurgerItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class ImprovisedBurgerItem extends Item {
+-   public ImprovisedBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(13).saturationModifier(0.7F).build()));
++   public ImprovisedBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(13).saturationModifier(0.7F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/ImprovisedSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/ImprovisedSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class ImprovisedSandwichItem extends Item {
+-   public ImprovisedSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(13).saturationModifier(0.7F).build()));
++   public ImprovisedSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(13).saturationModifier(0.7F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/JarItem.java
++++ b/net/mcreator/farmerssandwiches/item/JarItem.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class JarItem extends Item {
+-   public JarItem() {
+-      super(new Properties());
++   public JarItem(Properties props) {
++      super(props);
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/MarinadeItem.java
++++ b/net/mcreator/farmerssandwiches/item/MarinadeItem.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class MarinadeItem extends Item {
+-   public MarinadeItem() {
+-      super(new Properties().stacksTo(16));
++   public MarinadeItem(Properties props) {
++      super(props.stacksTo(16));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/MayonnaiseItem.java
++++ b/net/mcreator/farmerssandwiches/item/MayonnaiseItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class MayonnaiseItem extends Item {
+-   public MayonnaiseItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()));
++   public MayonnaiseItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()).craftRemainder(FarmersSandwichesModItems.SAUCE_BOTTLE.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/MelonJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/MelonJamItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class MelonJamItem extends Item {
+-   public MelonJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(7).saturationModifier(0.5F).build()));
++   public MelonJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(7).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/MelonJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/MelonJamSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class MelonJamSandwichItem extends Item {
+-   public MelonJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(10).saturationModifier(0.8F).build()));
++   public MelonJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(10).saturationModifier(0.8F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/MincedChickenItem.java
++++ b/net/mcreator/farmerssandwiches/item/MincedChickenItem.java
+@@ -9,8 +9,8 @@
+ import net.minecraft.world.level.Level;
+ 
+ public class MincedChickenItem extends Item {
+-   public MincedChickenItem() {
+-      super(new Properties().food(new Builder().nutrition(2).saturationModifier(0.5F).build()));
++   public MincedChickenItem(Properties props) {
++      super(props.food(new Builder().nutrition(2).saturationModifier(0.5F).build()));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/MorningHamburgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/MorningHamburgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class MorningHamburgerItem extends Item {
+-   public MorningHamburgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public MorningHamburgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.morning_hamburger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.morning_hamburger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/MushroomMixtureItem.java
++++ b/net/mcreator/farmerssandwiches/item/MushroomMixtureItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class MushroomMixtureItem extends Item {
+-   public MushroomMixtureItem() {
+-      super(new Properties().food(new Builder().nutrition(2).saturationModifier(0.5F).build()));
++   public MushroomMixtureItem(Properties props) {
++      super(props.food(new Builder().nutrition(2).saturationModifier(0.5F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/MushroomPattyItem.java
++++ b/net/mcreator/farmerssandwiches/item/MushroomPattyItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class MushroomPattyItem extends Item {
+-   public MushroomPattyItem() {
+-      super(new Properties().food(new Builder().nutrition(4).saturationModifier(0.8F).build()));
++   public MushroomPattyItem(Properties props) {
++      super(props.food(new Builder().nutrition(4).saturationModifier(0.8F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/MustardItem.java
++++ b/net/mcreator/farmerssandwiches/item/MustardItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class MustardItem extends Item {
+-   public MustardItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()));
++   public MustardItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()).craftRemainder(FarmersSandwichesModItems.SAUCE_BOTTLE.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/PickledFungusesItem.java
++++ b/net/mcreator/farmerssandwiches/item/PickledFungusesItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class PickledFungusesItem extends Item {
+-   public PickledFungusesItem() {
+-      super(new Properties().food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
++   public PickledFungusesItem(Properties props) {
++      super(props.food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/PickledFungusesJarItem.java
++++ b/net/mcreator/farmerssandwiches/item/PickledFungusesJarItem.java
+@@ -7,15 +7,9 @@
+ import net.minecraft.world.level.ItemLike;
+ 
+ public class PickledFungusesJarItem extends Item {
+-   public PickledFungusesJarItem() {
+-      super(new Properties().stacksTo(16));
++   public PickledFungusesJarItem(Properties props) {
++      super(props.stacksTo(16).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ }
+--- a/net/mcreator/farmerssandwiches/item/PickledPetalItem.java
++++ b/net/mcreator/farmerssandwiches/item/PickledPetalItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class PickledPetalItem extends Item {
+-   public PickledPetalItem() {
+-      super(new Properties().food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
++   public PickledPetalItem(Properties props) {
++      super(props.food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/PickledSporeBlossomJarItem.java
++++ b/net/mcreator/farmerssandwiches/item/PickledSporeBlossomJarItem.java
+@@ -7,15 +7,9 @@
+ import net.minecraft.world.level.ItemLike;
+ 
+ public class PickledSporeBlossomJarItem extends Item {
+-   public PickledSporeBlossomJarItem() {
+-      super(new Properties().stacksTo(16));
++   public PickledSporeBlossomJarItem(Properties props) {
++      super(props.stacksTo(16).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ }
+--- a/net/mcreator/farmerssandwiches/item/PicklesItem.java
++++ b/net/mcreator/farmerssandwiches/item/PicklesItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class PicklesItem extends Item {
+-   public PicklesItem() {
+-      super(new Properties().food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
++   public PicklesItem(Properties props) {
++      super(props.food(new Builder().nutrition(3).saturationModifier(0.5F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/PicklesJarItem.java
++++ b/net/mcreator/farmerssandwiches/item/PicklesJarItem.java
+@@ -7,15 +7,9 @@
+ import net.minecraft.world.level.ItemLike;
+ 
+ public class PicklesJarItem extends Item {
+-   public PicklesJarItem() {
+-      super(new Properties().stacksTo(16));
++   public PicklesJarItem(Properties props) {
++      super(props.stacksTo(16).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ }
+--- a/net/mcreator/farmerssandwiches/item/PoppyJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/PoppyJamItem.java
+@@ -5,12 +5,15 @@
+ import net.mcreator.farmerssandwiches.procedures.PoppyJamFinishUsingProcedure;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.item.Item.TooltipContext;
+ import net.minecraft.world.level.ItemLike;
+@@ -19,26 +22,20 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class PoppyJamItem extends Item {
+-   public PoppyJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()));
++   public PoppyJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(5).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
++   
+ 
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
+-
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.poppy_jam.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.poppy_jam.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+@@ -53,7 +50,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/PoppyJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/PoppyJamSandwichItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class PoppyJamSandwichItem extends Item {
+-   public PoppyJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
++   public PoppyJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(8).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.poppy_jam_sandwich.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.poppy_jam_sandwich.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/RoastedSeedsItem.java
++++ b/net/mcreator/farmerssandwiches/item/RoastedSeedsItem.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class RoastedSeedsItem extends Item {
+-   public RoastedSeedsItem() {
+-      super(new Properties());
++   public RoastedSeedsItem(Properties props) {
++      super(props);
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/SandwichBaseItem.java
++++ b/net/mcreator/farmerssandwiches/item/SandwichBaseItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class SandwichBaseItem extends Item {
+-   public SandwichBaseItem() {
+-      super(new Properties().food(new Builder().nutrition(7).saturationModifier(0.6F).build()));
++   public SandwichBaseItem(Properties props) {
++      super(props.food(new Builder().nutrition(7).saturationModifier(0.6F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/SauceBottleItem.java
++++ b/net/mcreator/farmerssandwiches/item/SauceBottleItem.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class SauceBottleItem extends Item {
+-   public SauceBottleItem() {
+-      super(new Properties());
++   public SauceBottleItem(Properties props) {
++      super(props);
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/SeaSaltItem.java
++++ b/net/mcreator/farmerssandwiches/item/SeaSaltItem.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class SeaSaltItem extends Item {
+-   public SeaSaltItem() {
+-      super(new Properties());
++   public SeaSaltItem(Properties props) {
++      super(props);
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/SeedMixItem.java
++++ b/net/mcreator/farmerssandwiches/item/SeedMixItem.java
+@@ -4,7 +4,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class SeedMixItem extends Item {
+-   public SeedMixItem() {
+-      super(new Properties());
++   public SeedMixItem(Properties props) {
++      super(props);
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/SimpleBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/SimpleBurgerItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class SimpleBurgerItem extends Item {
+-   public SimpleBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(11).saturationModifier(0.7F).build()));
++   public SimpleBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(11).saturationModifier(0.7F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/SimpleSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/SimpleSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class SimpleSandwichItem extends Item {
+-   public SimpleSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(11).saturationModifier(0.7F).build()));
++   public SimpleSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(11).saturationModifier(0.7F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/SpicyChickenBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/SpicyChickenBurgerItem.java
+@@ -5,6 +5,8 @@
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import java.util.function.Consumer;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+@@ -15,14 +17,14 @@
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+ public class SpicyChickenBurgerItem extends Item {
+-   public SpicyChickenBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
++   public SpicyChickenBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(14).saturationModifier(0.75F).build()));
+    }
+ 
+-   @OnlyIn(Dist.CLIENT)
+-   public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+-      super.appendHoverText(itemstack, context, list, flag);
+-      list.add(Component.translatable("item.farmers_sandwiches.spicy_chicken_burger.description_0"));
++   @Override
++   public void appendHoverText(ItemStack itemstack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
++      super.appendHoverText(itemstack, context, tooltipDisplay, tooltipAdder, flag);
++      tooltipAdder.accept(Component.translatable("item.farmers_sandwiches.spicy_chicken_burger.description_0"));
+    }
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+--- a/net/mcreator/farmerssandwiches/item/SweetAndSourSauceItem.java
++++ b/net/mcreator/farmerssandwiches/item/SweetAndSourSauceItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class SweetAndSourSauceItem extends Item {
+-   public SweetAndSourSauceItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()));
++   public SweetAndSourSauceItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(3).saturationModifier(0.3F).build()).craftRemainder(FarmersSandwichesModItems.SAUCE_BOTTLE.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/TartarSauceItem.java
++++ b/net/mcreator/farmerssandwiches/item/TartarSauceItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class TartarSauceItem extends Item {
+-   public TartarSauceItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(4).saturationModifier(0.4F).build()));
++   public TartarSauceItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(4).saturationModifier(0.4F).build()).craftRemainder(FarmersSandwichesModItems.SAUCE_BOTTLE.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/ThousandIslandDressingItem.java
++++ b/net/mcreator/farmerssandwiches/item/ThousandIslandDressingItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class ThousandIslandDressingItem extends Item {
+-   public ThousandIslandDressingItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(4).saturationModifier(0.4F).build()));
++   public ThousandIslandDressingItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(4).saturationModifier(0.4F).build()).craftRemainder(FarmersSandwichesModItems.SAUCE_BOTTLE.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/ToastItem.java
++++ b/net/mcreator/farmerssandwiches/item/ToastItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class ToastItem extends Item {
+-   public ToastItem() {
+-      super(new Properties().food(new Builder().nutrition(4).saturationModifier(0.5F).build()));
++   public ToastItem(Properties props) {
++      super(props.food(new Builder().nutrition(4).saturationModifier(0.5F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/VeggieBurgerItem.java
++++ b/net/mcreator/farmerssandwiches/item/VeggieBurgerItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class VeggieBurgerItem extends Item {
+-   public VeggieBurgerItem() {
+-      super(new Properties().food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
++   public VeggieBurgerItem(Properties props) {
++      super(props.food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/VegieJamItem.java
++++ b/net/mcreator/farmerssandwiches/item/VegieJamItem.java
+@@ -2,31 +2,26 @@
+ 
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class VegieJamItem extends Item {
+-   public VegieJamItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(9).saturationModifier(0.5F).build()));
++   public VegieJamItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(9).saturationModifier(0.5F).build()).craftRemainder(FarmersSandwichesModItems.JAR.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.JAR.get());
+@@ -36,7 +31,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/item/VegieJamSandwichItem.java
++++ b/net/mcreator/farmerssandwiches/item/VegieJamSandwichItem.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class VegieJamSandwichItem extends Item {
+-   public VegieJamSandwichItem() {
+-      super(new Properties().food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
++   public VegieJamSandwichItem(Properties props) {
++      super(props.food(new Builder().nutrition(12).saturationModifier(0.75F).build()));
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/item/VinegarItem.java
++++ b/net/mcreator/farmerssandwiches/item/VinegarItem.java
+@@ -3,31 +3,26 @@
+ import net.mcreator.farmerssandwiches.init.FarmersSandwichesModItems;
+ import net.mcreator.farmerssandwiches.procedures.VinegarFinishUsingProcedure;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties.Builder;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ 
+ public class VinegarItem extends Item {
+-   public VinegarItem() {
+-      super(new Properties().stacksTo(16).food(new Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
++   public VinegarItem(Properties props) {
++      super(props.stacksTo(16).food(new Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()).craftRemainder(FarmersSandwichesModItems.SAUCE_BOTTLE.get()));
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack itemstack) {
+-      return UseAnim.DRINK;
++   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
++      return ItemUseAnimation.DRINK;
+    }
+ 
+-   public boolean hasCraftingRemainingItem(ItemStack stack) {
+-      return true;
+-   }
+-
+-   public ItemStack getCraftingRemainingItem(ItemStack itemstack) {
+-      return new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+-   }
++   
+ 
+    public ItemStack finishUsingItem(ItemStack itemstack, Level world, LivingEntity entity) {
+       ItemStack retval = new ItemStack((ItemLike)FarmersSandwichesModItems.SAUCE_BOTTLE.get());
+@@ -41,7 +36,7 @@
+       }
+ 
+       if (entity instanceof Player player && !player.getAbilities().instabuild && !player.getInventory().add(retval)) {
+-         player.drop(retval, false);
++         player.drop(retval, false, Prediction.SERVER_ONLY);
+       }
+ 
+       return itemstack;
+--- a/net/mcreator/farmerssandwiches/procedures/AltBurgerFinishUsingProcedure.java
++++ b/net/mcreator/farmerssandwiches/procedures/AltBurgerFinishUsingProcedure.java
+@@ -1,32 +1,17 @@
+ package net.mcreator.farmerssandwiches.procedures;
+ 
+-import net.minecraft.commands.CommandSource;
+-import net.minecraft.commands.CommandSourceStack;
+-import net.minecraft.server.level.ServerLevel;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.effect.MobEffectInstance;
++import net.minecraft.world.effect.MobEffects;
+ import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.LivingEntity;
+ 
+ public class AltBurgerFinishUsingProcedure {
+    public static void execute(Entity entity) {
+-      if (entity != null) {
+-         Entity _ent = entity;
+-         if (!_ent.level().isClientSide() && _ent.getServer() != null) {
+-            _ent.getServer()
+-               .getCommands()
+-               .performPrefixedCommand(
+-                  new CommandSourceStack(
+-                     CommandSource.NULL,
+-                     _ent.position(),
+-                     _ent.getRotationVector(),
+-                     _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null,
+-                     4,
+-                     _ent.getName().getString(),
+-                     _ent.getDisplayName(),
+-                     _ent.level().getServer(),
+-                     _ent
+-                  ),
+-                  "effect give @p farmersdelight:nourishment 90 0 true"
+-               );
+-         }
++      if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
++         BuiltInRegistries.MOB_EFFECT.get(Identifier.parse("farmersdelight:nourishment"))
++            .ifPresent(eff -> _entity.addEffect(new MobEffectInstance(eff, 1800, 0, false, false)));
+       }
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/procedures/BurgerFinishUsingProcedure.java
++++ b/net/mcreator/farmerssandwiches/procedures/BurgerFinishUsingProcedure.java
+@@ -1,32 +1,17 @@
+ package net.mcreator.farmerssandwiches.procedures;
+ 
+-import net.minecraft.commands.CommandSource;
+-import net.minecraft.commands.CommandSourceStack;
+-import net.minecraft.server.level.ServerLevel;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.effect.MobEffectInstance;
++import net.minecraft.world.effect.MobEffects;
+ import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.LivingEntity;
+ 
+ public class BurgerFinishUsingProcedure {
+    public static void execute(Entity entity) {
+-      if (entity != null) {
+-         Entity _ent = entity;
+-         if (!_ent.level().isClientSide() && _ent.getServer() != null) {
+-            _ent.getServer()
+-               .getCommands()
+-               .performPrefixedCommand(
+-                  new CommandSourceStack(
+-                     CommandSource.NULL,
+-                     _ent.position(),
+-                     _ent.getRotationVector(),
+-                     _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null,
+-                     4,
+-                     _ent.getName().getString(),
+-                     _ent.getDisplayName(),
+-                     _ent.level().getServer(),
+-                     _ent
+-                  ),
+-                  "effect give @p farmersdelight:comfort 90 0 true"
+-               );
+-         }
++      if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
++         BuiltInRegistries.MOB_EFFECT.get(Identifier.parse("farmersdelight:comfort"))
++            .ifPresent(eff -> _entity.addEffect(new MobEffectInstance(eff, 1800, 0, false, false)));
+       }
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/procedures/CornflowerJamFinishUsingProcedure.java
++++ b/net/mcreator/farmerssandwiches/procedures/CornflowerJamFinishUsingProcedure.java
+@@ -9,7 +9,7 @@
+    public static void execute(Entity entity) {
+       if (entity != null) {
+          if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
+-            _entity.addEffect(new MobEffectInstance(MobEffects.JUMP, 240, 0, false, true));
++            _entity.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 240, 0, false, true));
+          }
+       }
+    }
+--- a/net/mcreator/farmerssandwiches/procedures/CornflowerJamSandwichFinishUsingProcedure.java
++++ b/net/mcreator/farmerssandwiches/procedures/CornflowerJamSandwichFinishUsingProcedure.java
+@@ -9,7 +9,7 @@
+    public static void execute(Entity entity) {
+       if (entity != null) {
+          if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
+-            _entity.addEffect(new MobEffectInstance(MobEffects.JUMP, 400, 0, false, true));
++            _entity.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 400, 0, false, true));
+          }
+       }
+    }
+--- a/net/mcreator/farmerssandwiches/procedures/DandelionJamSandwichFinishUsingProcedure.java
++++ b/net/mcreator/farmerssandwiches/procedures/DandelionJamSandwichFinishUsingProcedure.java
+@@ -1,8 +1,7 @@
+ package net.mcreator.farmerssandwiches.procedures;
+ 
+-import net.minecraft.commands.CommandSource;
+-import net.minecraft.commands.CommandSourceStack;
+-import net.minecraft.server.level.ServerLevel;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.effect.MobEffectInstance;
+ import net.minecraft.world.effect.MobEffects;
+ import net.minecraft.world.entity.Entity;
+@@ -10,30 +9,10 @@
+ 
+ public class DandelionJamSandwichFinishUsingProcedure {
+    public static void execute(Entity entity) {
+-      if (entity != null) {
+-         if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
+-            _entity.addEffect(new MobEffectInstance(MobEffects.SATURATION, 10, 0, false, true));
+-         }
+-
+-         Entity _ent = entity;
+-         if (!_ent.level().isClientSide() && _ent.getServer() != null) {
+-            _ent.getServer()
+-               .getCommands()
+-               .performPrefixedCommand(
+-                  new CommandSourceStack(
+-                     CommandSource.NULL,
+-                     _ent.position(),
+-                     _ent.getRotationVector(),
+-                     _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null,
+-                     4,
+-                     _ent.getName().getString(),
+-                     _ent.getDisplayName(),
+-                     _ent.level().getServer(),
+-                     _ent
+-                  ),
+-                  "/effect give @p farmersdelight:nourishment 20 0 false"
+-               );
+-         }
++      if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
++         _entity.addEffect(new MobEffectInstance(MobEffects.SATURATION, 10, 0, false, true));
++         BuiltInRegistries.MOB_EFFECT.get(Identifier.parse("farmersdelight:nourishment"))
++            .ifPresent(eff -> _entity.addEffect(new MobEffectInstance(eff, 400, 0, false, true)));
+       }
+    }
+ }
+--- a/net/mcreator/farmerssandwiches/procedures/GoldenToastFinishUsingProcedure.java
++++ b/net/mcreator/farmerssandwiches/procedures/GoldenToastFinishUsingProcedure.java
+@@ -1,8 +1,7 @@
+ package net.mcreator.farmerssandwiches.procedures;
+ 
+-import net.minecraft.commands.CommandSource;
+-import net.minecraft.commands.CommandSourceStack;
+-import net.minecraft.server.level.ServerLevel;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.effect.MobEffectInstance;
+ import net.minecraft.world.effect.MobEffects;
+ import net.minecraft.world.entity.Entity;
+@@ -10,34 +9,11 @@
+ 
+ public class GoldenToastFinishUsingProcedure {
+    public static void execute(Entity entity) {
+-      if (entity != null) {
+-         if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
+-            _entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 6000, 0, false, true));
+-         }
+-
+-         if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
+-            _entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, 1, false, true));
+-         }
+-
+-         Entity _ent = entity;
+-         if (!_ent.level().isClientSide() && _ent.getServer() != null) {
+-            _ent.getServer()
+-               .getCommands()
+-               .performPrefixedCommand(
+-                  new CommandSourceStack(
+-                     CommandSource.NULL,
+-                     _ent.position(),
+-                     _ent.getRotationVector(),
+-                     _ent.level() instanceof ServerLevel ? (ServerLevel)_ent.level() : null,
+-                     4,
+-                     _ent.getName().getString(),
+-                     _ent.getDisplayName(),
+-                     _ent.level().getServer(),
+-                     _ent
+-                  ),
+-                  "effect give @p farmersdelight:comfort 60 0 false"
+-               );
+-         }
++      if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
++         _entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 6000, 0, false, true));
++         _entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, 1, false, true));
++         BuiltInRegistries.MOB_EFFECT.get(Identifier.parse("farmersdelight:comfort"))
++            .ifPresent(eff -> _entity.addEffect(new MobEffectInstance(eff, 1200, 0, false, true)));
+       }
+    }
+ }

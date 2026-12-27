@@ -1,0 +1,6 @@
+Clean MC 26.4 / NeoForge 26.4.0.32-beta port of FTBTeam/FTB-JEI-Extras:
+- Replaced ResourceLocation -> Identifier in FTBJeiExtras and ExtendedPluginLoader
+- Compiled against JEI-Suite-26.4.jar (JEI 32.4 IModPlugin API, --release 25)
+- Skipped duplicate ExtendedAE categories (already provided natively by com.glodblock.github.extendedae.xmod.jei.JEIPlugin inside AE2-Suite-26.4.jar)
+- Skipped absent GeneticsResequencedPlugin (mod not present in pack)
+- Added MC 26.4 META-INF/neoforge.mods.toml and pack.mcmeta ([104,0]..[129,0])

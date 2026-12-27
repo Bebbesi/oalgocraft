@@ -1,0 +1,10 @@
+festive_delight 2.0.0 -> MC 26.4 / NeoForge 26.4.0.32-beta (Java 25, --release 25)
+- META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)"
+- Removed dead festive_delight.mixins.json (referenced nonexistent class)
+- Renamed plural data dirs (recipes->recipe, tags/blocks->tags/block, tags/items->tags/item, worldgen/configured_feature->worldgen/feature)
+- Flattened 8 legacy object-ingredient recipes, updated worldgen BlockState schema, generated items/*.json
+- FestiveDelightMod.java: AbstractMap.SimpleEntry replacing Tuple
+- RollingPinItem.java: Item(properties.sword(ToolMaterial, ...))
+- Injected .setId(ResourceKey) into 27 blocks, 26 items, and BlockItem/DoubleHighBlockItem helpers
+- SugarGlazeBlock.java: 8-arg updateShape; HotHeartMobEffect.java: applyEffectTick(ServerLevel, ...)
+- Migrated ItemUseAnimation, MobEffects.SLOWNESS, PushReaction.POPPED, Orientation, Prediction.SERVER_ONLY, SwingAnimation.DEFAULT, sendOverlayMessage, GameProfile.id(), SOUND_EVENT.getValue(), 4-arg clearOrCountMatchingItems, 5-arg appendHoverText

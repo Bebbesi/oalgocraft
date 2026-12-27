@@ -1,0 +1,130 @@
+diff --git a/common/src/main/java/dev/corgitaco/ohthetreesyoullgrow/mixin/MixinServerLevel.java b/common/src/main/java/dev/corgitaco/ohthetreesyoullgrow/mixin/MixinServerLevel.java
+index 9dd4bce..d819aae 100644
+--- a/common/src/main/java/dev/corgitaco/ohthetreesyoullgrow/mixin/MixinServerLevel.java
++++ b/common/src/main/java/dev/corgitaco/ohthetreesyoullgrow/mixin/MixinServerLevel.java
+@@ -25,8 +25,8 @@ import java.util.function.Supplier;
+ public abstract class MixinServerLevel extends Level {
+ 
+ 
+-    protected MixinServerLevel(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
+-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
++    protected MixinServerLevel(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, int maxChainedNeighborUpdates) {
++        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, maxChainedNeighborUpdates);
+     }
+ 
+     @Shadow
+diff --git a/gradle.properties b/gradle.properties
+index 0223538..e78c984 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -7,24 +7,24 @@ group=dev.corgitaco.ohthetreesyoullgrow
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.3
++minecraft_version=26.4
+ mod_name=Oh The Trees You'll Grow
+ mod_author=Corgi Taco
+ mod_id=ohthetreesyoullgrow
+ license=MPL 2.0
+ credits=
+ description=A Minecraft library that aims to give users incredible configurability by allowing the creation of trees with Minecraft's structure template `.nbt` files.
+-minecraft_version_range=[26.3, 26.4)
++minecraft_version_range=[26.4,26.5)
+ ## This is the version of minecraft that the 'common' project uses, you can find a list of all versions here
+ ## https://projects.neoforged.net/neoforged/neoform
+-neo_form_version=26.3-1
++neo_form_version=26.4-1
+ 
+ # Fabric, see https://fabricmc.net/develop/ for new versions
+ fabric_version=0.161.0+26.3
+ fabric_loader_version=0.19.5
+ 
+ # NeoForge, see https://projects.neoforged.net/neoforged/neoforge for new versions
+-neoforge_version=26.3.0.7-beta
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ forge_version=66.0.2
+diff --git a/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/data/TYGDataProvider.java b/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/data/TYGDataProvider.java
+index 6e1eada..cfc5f07 100644
+--- a/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/data/TYGDataProvider.java
++++ b/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/data/TYGDataProvider.java
+@@ -3,26 +3,17 @@ package dev.corgitaco.ohthetreesyoullgrow.neoforge.data;
+ import dev.corgitaco.ohthetreesyoullgrow.Constants;
+ import dev.corgitaco.ohthetreesyoullgrow.data.worldgen.features.TYGConfiguredFeatures;
+ import dev.corgitaco.ohthetreesyoullgrow.data.worldgen.features.TYGPlacedFeatures;
+-import net.minecraft.core.RegistrySetBuilder;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.data.DataGenerator;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
+-import net.neoforged.neoforge.data.event.GatherDataEvent;
+-
+-import java.util.Set;
++import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
+ 
+ @EventBusSubscriber(modid = Constants.MOD_ID)
+ class TYGDataProvider {
+ 
+-    private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
+-            .add(Registries.FEATURE, context -> TYGConfiguredFeatures.CONFIGURED_FEATURES_FACTORIES.forEach((configuredFeatureResourceKey, configuredFeatureFactory) -> context.register(configuredFeatureResourceKey, configuredFeatureFactory.generate(context))))
+-            .add(Registries.PLACED_FEATURE, context -> TYGPlacedFeatures.PLACED_FEATURE_FACTORIES.forEach((placedFeatureResourceKey, placedFeatureFactory) -> context.register(placedFeatureResourceKey, placedFeatureFactory.generate(context.lookup(Registries.FEATURE)))));
+-
+     @SubscribeEvent
+-    private static void onGatherData(GatherDataEvent.Server event) {
+-        final DataGenerator gen = event.getGenerator();
+-        gen.addProvider(event.includeDev(), DatapackBuiltinEntriesProvider.forWorldLayer(gen.getPackOutput(), "Oh The Trees You'll Grow worldgen", event.getWorldLookupProvider(), BUILDER, Set.of(Constants.MOD_ID)));
++    private static void onGatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
++        event.add(Registries.FEATURE, context -> TYGConfiguredFeatures.CONFIGURED_FEATURES_FACTORIES.forEach((configuredFeatureResourceKey, configuredFeatureFactory) -> context.register(configuredFeatureResourceKey, configuredFeatureFactory.generate(context))))
++                .add(Registries.PLACED_FEATURE, context -> TYGPlacedFeatures.PLACED_FEATURE_FACTORIES.forEach((placedFeatureResourceKey, placedFeatureFactory) -> context.register(placedFeatureResourceKey, placedFeatureFactory.generate(context.lookup(Registries.FEATURE)))));
+     }
+ }
+diff --git a/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/platform/NeoForgeModPlatform.java b/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/platform/NeoForgeModPlatform.java
+index 0914b07..1957a6c 100644
+--- a/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/platform/NeoForgeModPlatform.java
++++ b/neoforge/src/main/java/dev/corgitaco/ohthetreesyoullgrow/neoforge/platform/NeoForgeModPlatform.java
+@@ -36,6 +36,6 @@ public class NeoForgeModPlatform implements ModPlatform {
+ 
+     @Override
+     public <T> Supplier<T> register(Registry<? super T> registry, String name, Supplier<T> value) {
+-        return CACHED.computeIfAbsent(registry.key(), key -> DeferredRegister.create(registry.key().identifier(), Constants.MOD_ID)).register(name, value);
++        return CACHED.computeIfAbsent(registry.key(), key -> DeferredRegister.create(registry.key(), Constants.MOD_ID)).register(name, value);
+     }
+ }
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 6e1278f..f2ab202 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -17,14 +17,14 @@ logoFile = "logo.png"
+ [[dependencies.ohthetreesyoullgrow]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[26.1,)"
++versionRange = "[26.4,)"
+ ordering = "NONE"
+ side = "SERVER"
+ 
+ [[dependencies.ohthetreesyoullgrow]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[26.1,)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "SERVER"
+ 
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index f9f6362..02ab371 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -35,7 +35,7 @@ plugins {
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = "Oh The Trees You'll Grow"
+ include("common")
+-include("fabric")
++// include("fabric")
+ include("neoforge")
+-include("forge")
++// include("forge")
+ 

@@ -1,0 +1,10 @@
+--- a/META-INF/neoforge.mods.toml
++++ b/META-INF/neoforge.mods.toml
+@@ -36,4 +36,4 @@
+ [[dependencies.visualworkbench]]
+     modId = "puzzleslib"
+     mandatory = true
+     type = "REQUIRED"
+-    versionRange = "[26.4.2,)"
++    versionRange = "[26.4.1,)"
+     referralUrl = "https://www.curseforge.com/minecraft/mc-mods/puzzles-lib"

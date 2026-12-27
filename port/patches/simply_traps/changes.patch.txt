@@ -1,0 +1,28 @@
+--- a/src/main/java/com/talhakayaadam/simplytraps/TrapRegistry.java
++++ b/src/main/java/com/talhakayaadam/simplytraps/TrapRegistry.java
+@@ -20,3 +20,4 @@
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+@@ -63,6 +64,6 @@
+-   private static SoundType woodSound(String wood) {
+-      if (wood.equals("crimson") || wood.equals("warped")) return SoundType.STEM;
+-      else if (wood.equals("cherry")) return SoundType.CHERRY_WOOD;
+-      else return wood.equals("bamboo") ? SoundType.BAMBOO_WOOD : SoundType.WOOD;
++   private static ResourceKey<BlockSoundSet> woodSound(String wood) {
++      if (wood.equals("crimson") || wood.equals("warped")) return BlockSoundSets.STEM;
++      else if (wood.equals("cherry")) return BlockSoundSets.CHERRY_WOOD;
++      else return wood.equals("bamboo") ? BlockSoundSets.BAMBOO_WOOD : BlockSoundSets.WOOD;
+    }
+--- a/src/main/java/com/talhakayaadam/simplytraps/block/WaterloggableTrapBlock.java
++++ b/src/main/java/com/talhakayaadam/simplytraps/block/WaterloggableTrapBlock.java
+@@ -36,1 +36,1 @@
+-      return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++      return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -17,1 +17,1 @@
+-    versionRange="[26.3,26.4)"
++    versionRange="[26.4,26.5)"

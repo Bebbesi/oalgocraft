@@ -1,0 +1,708 @@
+--- a/net/ceziak/ricedelight/Config.java
++++ b/net/ceziak/ricedelight/Config.java
+@@ -2,7 +2,7 @@
+ 
+ import java.util.List;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.neoforge.common.ModConfigSpec;
+ import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+ import net.neoforged.neoforge.common.ModConfigSpec.Builder;
+@@ -20,6 +20,6 @@
+    static final ModConfigSpec SPEC = BUILDER.build();
+ 
+    private static boolean validateItemName(Object obj) {
+-      return obj instanceof String itemName && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(itemName));
++      return obj instanceof String itemName && BuiltInRegistries.ITEM.containsKey(Identifier.parse(itemName));
+    }
+ }
+--- a/net/ceziak/ricedelight/RiceDelight.java
++++ b/net/ceziak/ricedelight/RiceDelight.java
+@@ -2,19 +2,13 @@
+ 
+ import com.mojang.logging.LogUtils;
+ import net.ceziak.ricedelight.block.ModBlocks;
+-import net.ceziak.ricedelight.datagen.ModLootTables;
+ import net.ceziak.ricedelight.effect.ModEffects;
+ import net.ceziak.ricedelight.item.ModCreativeModeTabs;
+ import net.ceziak.ricedelight.item.ModItems;
+ import net.neoforged.bus.api.IEventBus;
+-import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.fml.config.ModConfig.Type;
+-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+-import net.neoforged.neoforge.common.NeoForge;
+-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+-import net.neoforged.neoforge.event.server.ServerStartingEvent;
+ import org.slf4j.Logger;
+ 
+ @Mod("rice_delight")
+@@ -23,24 +17,10 @@
+    public static final Logger LOGGER = LogUtils.getLogger();
+ 
+    public RiceDelight(IEventBus modEventBus, ModContainer modContainer) {
+-      modEventBus.addListener(this::commonSetup);
+-      modEventBus.addListener(ModLootTables::gatherData);
+-      NeoForge.EVENT_BUS.register(this);
+       ModCreativeModeTabs.register(modEventBus);
+       ModItems.register(modEventBus);
+       ModBlocks.register(modEventBus);
+       ModEffects.register(modEventBus);
+-      modEventBus.addListener(this::addCreative);
+-      modContainer.registerConfig(Type.COMMON, Config.SPEC);
+-   }
+-
+-   private void commonSetup(FMLCommonSetupEvent event) {
+-   }
+-
+-   private void addCreative(BuildCreativeModeTabContentsEvent event) {
+-   }
+-
+-   @SubscribeEvent
+-   public void onServerStarting(ServerStartingEvent event) {
++      modContainer.registerConfig(Type.LOCAL, Config.SPEC);
+    }
+ }
+--- a/net/ceziak/ricedelight/block/ModBlocks.java
++++ b/net/ceziak/ricedelight/block/ModBlocks.java
+@@ -5,44 +5,38 @@
+ import net.ceziak.ricedelight.block.custom.PepperCropBlock;
+ import net.ceziak.ricedelight.block.custom.WildCropBlock;
+ import net.ceziak.ricedelight.item.ModItems;
+-import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredBlock;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.neoforged.neoforge.registries.DeferredRegister.Blocks;
+ 
+ public final class ModBlocks {
+-   public static final Blocks BLOCKS = DeferredRegister.createBlocks("rice_delight");
++   public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("rice_delight");
+    public static final DeferredBlock<BasilCropBlock> BASIL_CROP = BLOCKS.registerBlock(
+-      "basil_crop", properties -> new BasilCropBlock(properties.noCollission().randomTicks().instabreak().sound(SoundType.CROP).noOcclusion())
++      "basil_crop", properties -> new BasilCropBlock(properties.noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP).noOcclusion())
+    );
+    public static final DeferredBlock<PepperCropBlock> PEPPER_CROP = BLOCKS.registerBlock(
+-      "bell_pepper_crop", properties -> new PepperCropBlock(properties.noCollission().randomTicks().instabreak().sound(SoundType.CROP).noOcclusion())
++      "bell_pepper_crop", properties -> new PepperCropBlock(properties.noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP).noOcclusion())
+    );
+    public static final DeferredBlock<WildCropBlock> WILD_BASIL = registerBlock(
+-      "wild_basil", properties -> new WildCropBlock(properties.noCollission().instabreak().sound(SoundType.GRASS).noOcclusion())
++      "wild_basil", properties -> new WildCropBlock(properties.noCollision().instabreak().sound(BlockSoundSets.GRASS).noOcclusion())
+    );
+    public static final DeferredBlock<WildCropBlock> WILD_BELL_PEPPERS = registerBlock(
+-      "wild_bell_peppers", properties -> new WildCropBlock(properties.noCollission().instabreak().sound(SoundType.GRASS).noOcclusion())
++      "wild_bell_peppers", properties -> new WildCropBlock(properties.noCollision().instabreak().sound(BlockSoundSets.GRASS).noOcclusion())
+    );
+    public static final DeferredBlock<Block> PEPPER_CRATE = registerBlock(
+-      "pepper_crate", properties -> new Block(properties.sound(SoundType.WOOD).strength(2.0F, 3.0F))
++      "pepper_crate", properties -> new Block(properties.sound(BlockSoundSets.WOOD).strength(2.0F, 3.0F))
+    );
+    public static final DeferredBlock<Block> BASIL_CRATE = registerBlock(
+-      "basil_crate", properties -> new Block(properties.sound(SoundType.WOOD).strength(2.0F, 3.0F))
++      "basil_crate", properties -> new Block(properties.sound(BlockSoundSets.WOOD).strength(2.0F, 3.0F))
+    );
+ 
+    private static <T extends Block> DeferredBlock<T> registerBlock(String name, Function<Properties, T> blockFactory) {
+       DeferredBlock<T> block = BLOCKS.registerBlock(name, blockFactory);
+-      registerBlockItem(name, block);
++      ModItems.ITEMS.registerSimpleBlockItem(name, block);
+       return block;
+-   }
+-
+-   private static <T extends Block> void registerBlockItem(String name, DeferredBlock<T> block) {
+-      ModItems.ITEMS.register(name, () -> new BlockItem((Block)block.get(), new net.minecraft.world.item.Item.Properties()));
+    }
+ 
+    public static void register(IEventBus eventBus) {
+--- a/net/ceziak/ricedelight/block/custom/WildCropBlock.java
++++ b/net/ceziak/ricedelight/block/custom/WildCropBlock.java
+@@ -4,24 +4,20 @@
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.BushBlock;
++import net.minecraft.world.level.block.VegetationBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+-public class WildCropBlock extends BushBlock {
+-   public static final MapCodec<WildCropBlock> CODEC = simpleCodec(WildCropBlock::new);
++public class WildCropBlock extends VegetationBlock {
+    private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
+ 
+    public WildCropBlock(Properties properties) {
+       super(properties);
+    }
+ 
+-   protected MapCodec<? extends BushBlock> codec() {
+-      return CODEC;
+-   }
+-
++   @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+       return SHAPE;
+    }
+--- a/net/ceziak/ricedelight/client/ClientHeartEvents.java
++++ b/net/ceziak/ricedelight/client/ClientHeartEvents.java
+@@ -1,18 +1,18 @@
+ package net.ceziak.ricedelight.client;
+ 
+ import net.ceziak.ricedelight.effect.ModEffects;
+-import net.minecraft.client.gui.Gui.HeartType;
++import net.minecraft.client.gui.Hud.HeartType;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.event.entity.player.PlayerHeartTypeEvent;
++import net.neoforged.neoforge.client.event.PlayerHeartTypeEvent;
+ 
+ @EventBusSubscriber(modid = "rice_delight", value = Dist.CLIENT)
+ public final class ClientHeartEvents {
+    @SubscribeEvent
+    public static void onPlayerHeartType(PlayerHeartTypeEvent event) {
+       if (event.getEntity().hasEffect(ModEffects.COUGHING)) {
+-         event.setType((HeartType)ClientHeartTypes.COUGHING.getValue());
++         event.setType(ClientHeartTypes.COUGHING.getValue());
+       }
+    }
+ 
+--- a/net/ceziak/ricedelight/client/ClientHeartTypes.java
++++ b/net/ceziak/ricedelight/client/ClientHeartTypes.java
+@@ -1,26 +1,24 @@
+ package net.ceziak.ricedelight.client;
+ 
+-import net.minecraft.client.gui.Gui.HeartType;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.client.gui.Hud.HeartType;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.fml.common.asm.enumextension.EnumProxy;
+ 
+ public final class ClientHeartTypes {
+-   public static final EnumProxy<HeartType> COUGHING = new EnumProxy(
++   public static final EnumProxy<HeartType> COUGHING = new EnumProxy<>(
+       HeartType.class,
+-      new Object[]{
+-         heartSprite("full"),
+-         heartSprite("full_blinking"),
+-         heartSprite("half"),
+-         heartSprite("half_blinking"),
+-         heartSprite("hardcore_full"),
+-         heartSprite("hardcore_full_blinking"),
+-         heartSprite("hardcore_half"),
+-         heartSprite("hardcore_half_blinking")
+-      }
++      heartSprite("full"),
++      heartSprite("full_blinking"),
++      heartSprite("half"),
++      heartSprite("half_blinking"),
++      heartSprite("hardcore_full"),
++      heartSprite("hardcore_full_blinking"),
++      heartSprite("hardcore_half"),
++      heartSprite("hardcore_half_blinking")
+    );
+ 
+-   private static ResourceLocation heartSprite(String name) {
+-      return ResourceLocation.fromNamespaceAndPath("rice_delight", "hud/heart/coughing_" + name);
++   private static Identifier heartSprite(String name) {
++      return Identifier.fromNamespaceAndPath("rice_delight", "hud/heart/coughing_" + name);
+    }
+ 
+    private ClientHeartTypes() {
+--- a/net/ceziak/ricedelight/damage/ModDamageTypes.java
++++ b/net/ceziak/ricedelight/damage/ModDamageTypes.java
+@@ -1,19 +1,19 @@
+ package net.ceziak.ricedelight.damage;
+ 
+ import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.damagesource.DamageSource;
+ import net.minecraft.world.damagesource.DamageType;
+ import net.minecraft.world.entity.LivingEntity;
+ 
+ public final class ModDamageTypes {
+    public static final ResourceKey<DamageType> COUGHING = ResourceKey.create(
+-      Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("rice_delight", "coughing")
++      Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("rice_delight", "coughing")
+    );
+ 
+    public static DamageSource coughing(LivingEntity entity) {
+-      return new DamageSource(entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(COUGHING));
++      return new DamageSource(entity.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(COUGHING));
+    }
+ 
+    private ModDamageTypes() {
+--- a/net/ceziak/ricedelight/datagen/ModLootTables.java
++++ b/net/ceziak/ricedelight/datagen/ModLootTables.java
+@@ -1,70 +0,0 @@
+-package net.ceziak.ricedelight.datagen;
+-
+-import java.util.List;
+-import java.util.Set;
+-import java.util.concurrent.CompletableFuture;
+-import net.ceziak.ricedelight.block.ModBlocks;
+-import net.ceziak.ricedelight.block.custom.BasilCropBlock;
+-import net.ceziak.ricedelight.block.custom.PepperCropBlock;
+-import net.ceziak.ricedelight.item.ModItems;
+-import net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder;
+-import net.minecraft.core.HolderLookup.Provider;
+-import net.minecraft.data.PackOutput;
+-import net.minecraft.data.loot.BlockLootSubProvider;
+-import net.minecraft.data.loot.LootTableProvider;
+-import net.minecraft.data.loot.LootTableProvider.SubProviderEntry;
+-import net.minecraft.world.flag.FeatureFlags;
+-import net.minecraft.world.item.Item;
+-import net.minecraft.world.level.ItemLike;
+-import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+-import net.neoforged.neoforge.data.event.GatherDataEvent;
+-
+-public final class ModLootTables extends LootTableProvider {
+-   private ModLootTables(PackOutput output, CompletableFuture<Provider> lookupProvider) {
+-      super(output, Set.of(), List.of(new SubProviderEntry(ModLootTables.BlockTables::new, LootContextParamSets.BLOCK)), lookupProvider);
+-   }
+-
+-   public static void gatherData(GatherDataEvent event) {
+-      ModLootTables provider = new ModLootTables(event.getGenerator().getPackOutput(), event.getLookupProvider());
+-      event.getGenerator().addProvider(event.includeServer(), provider);
+-   }
+-
+-   private static final class BlockTables extends BlockLootSubProvider {
+-      private BlockTables(Provider lookupProvider) {
+-         super(Set.of(), FeatureFlags.DEFAULT_FLAGS, lookupProvider);
+-      }
+-
+-      protected void generate() {
+-         this.dropSelf((Block)ModBlocks.PEPPER_CRATE.get());
+-         this.dropSelf((Block)ModBlocks.BASIL_CRATE.get());
+-         this.dropOther((Block)ModBlocks.WILD_BASIL.get(), (ItemLike)ModItems.BASIL_SEEDS.get());
+-         this.dropOther((Block)ModBlocks.WILD_BELL_PEPPERS.get(), (ItemLike)ModItems.PEPPER_SEEDS.get());
+-         this.add(
+-            (Block)ModBlocks.BASIL_CROP.get(),
+-            this.createCropDrops(
+-               (Block)ModBlocks.BASIL_CROP.get(),
+-               (Item)ModItems.BASIL.get(),
+-               (Item)ModItems.BASIL_SEEDS.get(),
+-               LootItemBlockStatePropertyCondition.hasBlockStateProperties((Block)ModBlocks.BASIL_CROP.get())
+-                  .setProperties(Builder.properties().hasProperty(BasilCropBlock.AGE, 3))
+-            )
+-         );
+-         this.add(
+-            (Block)ModBlocks.PEPPER_CROP.get(),
+-            this.createCropDrops(
+-               (Block)ModBlocks.PEPPER_CROP.get(),
+-               (Item)ModItems.PEPPER.get(),
+-               (Item)ModItems.PEPPER_SEEDS.get(),
+-               LootItemBlockStatePropertyCondition.hasBlockStateProperties((Block)ModBlocks.PEPPER_CROP.get())
+-                  .setProperties(Builder.properties().hasProperty(PepperCropBlock.AGE, 4))
+-            )
+-         );
+-      }
+-
+-      protected Iterable<Block> getKnownBlocks() {
+-         return ModBlocks.BLOCKS.getEntries().stream().map(entry -> (Block)entry.get()).toList();
+-      }
+-   }
+-}
+--- a/net/ceziak/ricedelight/effect/CoughingEffect.java
++++ b/net/ceziak/ricedelight/effect/CoughingEffect.java
+@@ -1,6 +1,7 @@
+ package net.ceziak.ricedelight.effect;
+ 
+ import net.ceziak.ricedelight.damage.ModDamageTypes;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.effect.MobEffect;
+ import net.minecraft.world.effect.MobEffectCategory;
+ import net.minecraft.world.entity.LivingEntity;
+@@ -10,14 +11,13 @@
+       super(MobEffectCategory.HARMFUL, 9145202);
+    }
+ 
+-   public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+-      if (!livingEntity.level().isClientSide()) {
+-         livingEntity.hurt(ModDamageTypes.coughing(livingEntity), 1.0F);
+-      }
+-
++   @Override
++   public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int amplifier) {
++      livingEntity.hurtServer(serverLevel, ModDamageTypes.coughing(livingEntity), 1.0F);
+       return true;
+    }
+ 
++   @Override
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+       return duration % 10 == 0;
+    }
+--- a/net/ceziak/ricedelight/item/DrinkItem.java
++++ b/net/ceziak/ricedelight/item/DrinkItem.java
+@@ -2,7 +2,7 @@
+ 
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.UseAnim;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Item.Properties;
+ 
+ public class DrinkItem extends Item {
+@@ -10,7 +10,8 @@
+       super(properties);
+    }
+ 
+-   public UseAnim getUseAnimation(ItemStack stack) {
+-      return UseAnim.DRINK;
++   @Override
++   public ItemUseAnimation getUseAnimation(ItemStack stack) {
++      return ItemUseAnimation.DRINK;
+    }
+ }
+--- a/net/ceziak/ricedelight/item/ModFoodProperties.java
++++ b/net/ceziak/ricedelight/item/ModFoodProperties.java
+@@ -4,55 +4,61 @@
+ import net.minecraft.world.effect.MobEffectInstance;
+ import net.minecraft.world.food.FoodProperties;
+ import net.minecraft.world.food.FoodProperties.Builder;
+-import net.minecraft.world.item.Items;
++import net.minecraft.world.item.component.Consumable;
++import net.minecraft.world.item.component.Consumables;
++import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+ 
+ public final class ModFoodProperties {
+-   public static final FoodProperties PEPPER = new Builder().nutrition(3).saturationModifier(0.25F).build();
+-   public static final FoodProperties PEPPER_CHUNK = new Builder().nutrition(1).saturationModifier(0.5F).fast().build();
+-   public static final FoodProperties BASIL = new Builder().nutrition(1).saturationModifier(0.5F).fast().build();
+-   public static final FoodProperties SCALLION = new Builder().nutrition(2).saturationModifier(0.3F).build();
+-   public static final FoodProperties CHOPPED_SCALLIONS = new Builder().nutrition(1).saturationModifier(0.2F).fast().build();
+-   public static final FoodProperties ONION_HEAD = new Builder().nutrition(2).saturationModifier(0.3F).build();
+-   public static final FoodProperties RICE_WAFER = new Builder().nutrition(2).saturationModifier(0.3F).fast().build();
+-   public static final FoodProperties WRAP = new Builder().nutrition(3).saturationModifier(0.25F).build();
+-   public static final FoodProperties COOKED_WRAP = new Builder().nutrition(5).saturationModifier(0.4F).build();
+-   public static final FoodProperties COUGHING = new Builder()
+-      .nutrition(1)
+-      .saturationModifier(0.5F)
+-      .fast()
+-      .effect(() -> new MobEffectInstance(ModEffects.COUGHING, 100, 0), 1.0F)
+-      .alwaysEdible()
+-      .build();
+-   public static final FoodProperties BT_BURRITO = new Builder().nutrition(16).saturationModifier(0.25F).build();
+-   public static final FoodProperties CBC_BURRITO = new Builder().nutrition(12).saturationModifier(0.25F).build();
+-   public static final FoodProperties FV_BURRITO = new Builder().nutrition(14).saturationModifier(0.25F).build();
+-   public static final FoodProperties BE_BURRITO = new Builder().nutrition(20).saturationModifier(0.25F).build();
+-   public static final FoodProperties V_BURRITO = new Builder().nutrition(14).saturationModifier(0.25F).build();
+-   public static final FoodProperties BC_BURRITO = new Builder().nutrition(16).saturationModifier(0.25F).build();
+-   public static final FoodProperties SLICED_BT_BURRITO = new Builder().nutrition(8).saturationModifier(0.25F).build();
+-   public static final FoodProperties SLICED_CBC_BURRITO = new Builder().nutrition(6).saturationModifier(0.25F).build();
+-   public static final FoodProperties SLICED_FV_BURRITO = new Builder().nutrition(7).saturationModifier(0.25F).build();
+-   public static final FoodProperties SLICED_BE_BURRITO = new Builder().nutrition(10).saturationModifier(0.25F).build();
+-   public static final FoodProperties SLICED_V_BURRITO = new Builder().nutrition(7).saturationModifier(0.25F).build();
+-   public static final FoodProperties SLICED_BC_BURRITO = new Builder().nutrition(8).saturationModifier(0.25F).build();
+-   public static final FoodProperties OMELETTE = new Builder().nutrition(5).saturationModifier(0.4F).build();
+-   public static final FoodProperties OMELETTE_ROLL = new Builder().nutrition(6).saturationModifier(0.5F).build();
+-   public static final FoodProperties OMURICE = new Builder().nutrition(12).saturationModifier(0.6F).build();
+-   public static final FoodProperties ONIGIRI = new Builder().nutrition(5).saturationModifier(0.5F).build();
+-   public static final FoodProperties RICE_BALLS = new Builder().nutrition(6).saturationModifier(0.5F).build();
+-   public static final FoodProperties RICE_FILLED_BELL_PEPPER = new Builder().nutrition(8).saturationModifier(0.6F).build();
+-   public static final FoodProperties BOWL_OF_JOLLOF_RICE = new Builder().nutrition(14).saturationModifier(0.75F).usingConvertsTo(Items.BOWL).build();
+-   public static final FoodProperties BOWL_OF_RISOTTO = new Builder().nutrition(12).saturationModifier(0.7F).usingConvertsTo(Items.BOWL).build();
+-   public static final FoodProperties CINNAMON_APPLE_RICE_BOWL = new Builder().nutrition(10).saturationModifier(0.6F).usingConvertsTo(Items.BOWL).build();
+-   public static final FoodProperties BOWL_OF_APPLE_MOCHI = mochiBowl(8, 0.55F);
+-   public static final FoodProperties BOWL_OF_CHOCOLATE_MOCHI = mochiBowl(9, 0.6F);
+-   public static final FoodProperties BOWL_OF_GLOW_BERRY_MOCHI = mochiBowl(8, 0.55F);
+-   public static final FoodProperties BOWL_OF_MELON_MOCHI = mochiBowl(7, 0.5F);
+-   public static final FoodProperties BOWL_OF_SWEET_BERRY_MOCHI = mochiBowl(8, 0.55F);
+-   public static final FoodProperties HORCHATA = new Builder().nutrition(5).saturationModifier(0.5F).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build();
++   public static final FoodProperties PEPPER = food(3, 0.25F);
++   public static final FoodProperties PEPPER_CHUNK = food(1, 0.5F);
++   public static final FoodProperties BASIL = food(1, 0.5F);
++   public static final FoodProperties SCALLION = food(2, 0.3F);
++   public static final FoodProperties CHOPPED_SCALLIONS = food(1, 0.2F);
++   public static final FoodProperties ONION_HEAD = food(2, 0.3F);
++   public static final FoodProperties RICE_WAFER = food(2, 0.3F);
++   public static final FoodProperties WRAP = food(3, 0.25F);
++   public static final FoodProperties COOKED_WRAP = food(5, 0.4F);
++   public static final FoodProperties COUGHING = new Builder().nutrition(1).saturationModifier(0.5F).alwaysEdible().build();
++   public static final FoodProperties BT_BURRITO = food(16, 0.25F);
++   public static final FoodProperties CBC_BURRITO = food(12, 0.25F);
++   public static final FoodProperties FV_BURRITO = food(14, 0.25F);
++   public static final FoodProperties BE_BURRITO = food(20, 0.25F);
++   public static final FoodProperties V_BURRITO = food(14, 0.25F);
++   public static final FoodProperties BC_BURRITO = food(16, 0.25F);
++   public static final FoodProperties SLICED_BT_BURRITO = food(8, 0.25F);
++   public static final FoodProperties SLICED_CBC_BURRITO = food(6, 0.25F);
++   public static final FoodProperties SLICED_FV_BURRITO = food(7, 0.25F);
++   public static final FoodProperties SLICED_BE_BURRITO = food(10, 0.25F);
++   public static final FoodProperties SLICED_V_BURRITO = food(7, 0.25F);
++   public static final FoodProperties SLICED_BC_BURRITO = food(8, 0.25F);
++   public static final FoodProperties OMELETTE = food(5, 0.4F);
++   public static final FoodProperties OMELETTE_ROLL = food(6, 0.5F);
++   public static final FoodProperties OMURICE = food(12, 0.6F);
++   public static final FoodProperties ONIGIRI = food(5, 0.5F);
++   public static final FoodProperties RICE_BALLS = food(6, 0.5F);
++   public static final FoodProperties RICE_FILLED_BELL_PEPPER = food(8, 0.6F);
++   public static final FoodProperties BOWL_OF_JOLLOF_RICE = food(14, 0.75F);
++   public static final FoodProperties BOWL_OF_RISOTTO = food(12, 0.7F);
++   public static final FoodProperties CINNAMON_APPLE_RICE_BOWL = food(10, 0.6F);
++   public static final FoodProperties BOWL_OF_APPLE_MOCHI = food(8, 0.55F);
++   public static final FoodProperties BOWL_OF_CHOCOLATE_MOCHI = food(9, 0.6F);
++   public static final FoodProperties BOWL_OF_GLOW_BERRY_MOCHI = food(8, 0.55F);
++   public static final FoodProperties BOWL_OF_MELON_MOCHI = food(7, 0.5F);
++   public static final FoodProperties BOWL_OF_SWEET_BERRY_MOCHI = food(8, 0.55F);
++   public static final FoodProperties HORCHATA = new Builder().nutrition(5).saturationModifier(0.5F).alwaysEdible().build();
+ 
+-   private static FoodProperties mochiBowl(int nutrition, float saturation) {
+-      return new Builder().nutrition(nutrition).saturationModifier(saturation).usingConvertsTo(Items.BOWL).build();
++   public static final Consumable FAST = Consumables.defaultFood().consumeSeconds(0.8F).build();
++   public static final Consumable DRINK = Consumables.defaultDrink().build();
++
++   public static Consumable coughingConsumable() {
++      return Consumables.defaultFood()
++         .consumeSeconds(0.8F)
++         .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(ModEffects.COUGHING, 100, 0), 1.0F))
++         .build();
++   }
++
++   private static FoodProperties food(int nutrition, float saturation) {
++      return new Builder().nutrition(nutrition).saturationModifier(saturation).build();
+    }
+ 
+    private ModFoodProperties() {
+--- a/net/ceziak/ricedelight/item/ModItems.java
++++ b/net/ceziak/ricedelight/item/ModItems.java
+@@ -1,41 +1,37 @@
+ package net.ceziak.ricedelight.item;
+ 
+ import net.ceziak.ricedelight.block.ModBlocks;
++import net.minecraft.core.component.DataComponents;
++import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.ItemNameBlockItem;
+-import net.minecraft.world.item.Item.Properties;
+-import net.minecraft.world.level.block.Block;
++import net.minecraft.world.item.ItemStackTemplate;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.item.component.UseRemainder;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredItem;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.neoforged.neoforge.registries.DeferredRegister.Items;
+ 
+ public final class ModItems {
+-   public static final Items ITEMS = DeferredRegister.createItems("rice_delight");
+-   public static final DeferredItem<Item> PEPPER = ITEMS.register("bell_pepper", () -> new Item(new Properties().food(ModFoodProperties.PEPPER)));
+-   public static final DeferredItem<Item> PEPPER_CHUNK = ITEMS.register("pepper_chunk", () -> new Item(new Properties().food(ModFoodProperties.PEPPER_CHUNK)));
+-   public static final DeferredItem<Item> BASIL = ITEMS.register("basil", () -> new Item(new Properties().food(ModFoodProperties.BASIL)));
+-   public static final DeferredItem<Item> CINNAMON = ITEMS.register("cinnamon", () -> new Item(new Properties().food(ModFoodProperties.COUGHING)));
+-   public static final DeferredItem<Item> SCALLION = ITEMS.register("scallion", () -> new Item(new Properties().food(ModFoodProperties.SCALLION)));
+-   public static final DeferredItem<Item> CHOPPED_SCALLIONS = ITEMS.register(
+-      "chopped_scallions", () -> new Item(new Properties().food(ModFoodProperties.CHOPPED_SCALLIONS))
++   public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("rice_delight");
++   public static final DeferredItem<Item> PEPPER = ITEMS.registerItem("bell_pepper", props -> new Item(props.food(ModFoodProperties.PEPPER)));
++   public static final DeferredItem<Item> PEPPER_CHUNK = ITEMS.registerItem("pepper_chunk", props -> new Item(props.food(ModFoodProperties.PEPPER_CHUNK, ModFoodProperties.FAST)));
++   public static final DeferredItem<Item> BASIL = ITEMS.registerItem("basil", props -> new Item(props.food(ModFoodProperties.BASIL, ModFoodProperties.FAST)));
++   public static final DeferredItem<Item> CINNAMON = ITEMS.registerItem("cinnamon", props -> new Item(props.food(ModFoodProperties.COUGHING, ModFoodProperties.coughingConsumable())));
++   public static final DeferredItem<Item> SCALLION = ITEMS.registerItem("scallion", props -> new Item(props.food(ModFoodProperties.SCALLION)));
++   public static final DeferredItem<Item> CHOPPED_SCALLIONS = ITEMS.registerItem("chopped_scallions", props -> new Item(props.food(ModFoodProperties.CHOPPED_SCALLIONS, ModFoodProperties.FAST))
+    );
+-   public static final DeferredItem<Item> ONION_HEAD = ITEMS.register("onion_head", () -> new Item(new Properties().food(ModFoodProperties.ONION_HEAD)));
+-   public static final DeferredItem<Item> RICE_DOUGH = ITEMS.register("rice_dough", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> RICE_WAFER = ITEMS.register("rice_wafer", () -> new Item(new Properties().food(ModFoodProperties.RICE_WAFER)));
+-   public static final DeferredItem<Item> WRAP = ITEMS.register("raw_wrap", () -> new Item(new Properties().food(ModFoodProperties.WRAP)));
+-   public static final DeferredItem<Item> COOKED_WRAP = ITEMS.register("cooked_wrap", () -> new Item(new Properties().food(ModFoodProperties.COOKED_WRAP)));
+-   public static final DeferredItem<ItemNameBlockItem> BASIL_SEEDS = ITEMS.register(
+-      "basil_seeds", () -> new ItemNameBlockItem((Block)ModBlocks.BASIL_CROP.get(), new Properties())
++   public static final DeferredItem<Item> ONION_HEAD = ITEMS.registerItem("onion_head", props -> new Item(props.food(ModFoodProperties.ONION_HEAD)));
++   public static final DeferredItem<Item> RICE_DOUGH = ITEMS.registerItem("rice_dough", props -> new Item(props));
++   public static final DeferredItem<Item> RICE_WAFER = ITEMS.registerItem("rice_wafer", props -> new Item(props.food(ModFoodProperties.RICE_WAFER, ModFoodProperties.FAST)));
++   public static final DeferredItem<Item> WRAP = ITEMS.registerItem("raw_wrap", props -> new Item(props.food(ModFoodProperties.WRAP)));
++   public static final DeferredItem<Item> COOKED_WRAP = ITEMS.registerItem("cooked_wrap", props -> new Item(props.food(ModFoodProperties.COOKED_WRAP)));
++   public static final DeferredItem<BlockItem> BASIL_SEEDS = ITEMS.registerItem("basil_seeds", props -> new BlockItem(ModBlocks.BASIL_CROP.get(), props)
+    );
+-   public static final DeferredItem<ItemNameBlockItem> PEPPER_SEEDS = ITEMS.register(
+-      "bell_pepper_seeds", () -> new ItemNameBlockItem((Block)ModBlocks.PEPPER_CROP.get(), new Properties())
++   public static final DeferredItem<BlockItem> PEPPER_SEEDS = ITEMS.registerItem("bell_pepper_seeds", props -> new BlockItem(ModBlocks.PEPPER_CROP.get(), props)
+    );
+-   public static final DeferredItem<Item> BT_BURRITO = ITEMS.register(
+-      "bt_burrito",
+-      () -> new Item(
++   public static final DeferredItem<Item> BT_BURRITO = ITEMS.registerItem("bt_burrito", props -> new Item(
+          ModItemLore.add(
+-            new Properties().food(ModFoodProperties.BT_BURRITO).stacksTo(16),
++            props.food(ModFoodProperties.BT_BURRITO).stacksTo(16),
+             "lore.rice_delight.bt_burrito.0",
+             "lore.rice_delight.bt_burrito.1",
+             "lore.rice_delight.bt_burrito.2",
+@@ -43,11 +39,9 @@
+          )
+       )
+    );
+-   public static final DeferredItem<Item> CBC_BURRITO = ITEMS.register(
+-      "cbc_burrito",
+-      () -> new Item(
++   public static final DeferredItem<Item> CBC_BURRITO = ITEMS.registerItem("cbc_burrito", props -> new Item(
+          ModItemLore.add(
+-            new Properties().food(ModFoodProperties.CBC_BURRITO).stacksTo(16),
++            props.food(ModFoodProperties.CBC_BURRITO).stacksTo(16),
+             "lore.rice_delight.cbc_burrito.0",
+             "lore.rice_delight.cbc_burrito.1",
+             "lore.rice_delight.cbc_burrito.2",
+@@ -55,11 +49,9 @@
+          )
+       )
+    );
+-   public static final DeferredItem<Item> FV_BURRITO = ITEMS.register(
+-      "fv_burrito",
+-      () -> new Item(
++   public static final DeferredItem<Item> FV_BURRITO = ITEMS.registerItem("fv_burrito", props -> new Item(
+          ModItemLore.add(
+-            new Properties().food(ModFoodProperties.FV_BURRITO).stacksTo(16),
++            props.food(ModFoodProperties.FV_BURRITO).stacksTo(16),
+             "lore.rice_delight.fv_burrito.0",
+             "lore.rice_delight.fv_burrito.1",
+             "lore.rice_delight.fv_burrito.2",
+@@ -67,11 +59,9 @@
+          )
+       )
+    );
+-   public static final DeferredItem<Item> BE_BURRITO = ITEMS.register(
+-      "be_burrito",
+-      () -> new Item(
++   public static final DeferredItem<Item> BE_BURRITO = ITEMS.registerItem("be_burrito", props -> new Item(
+          ModItemLore.add(
+-            new Properties().food(ModFoodProperties.BE_BURRITO).stacksTo(16),
++            props.food(ModFoodProperties.BE_BURRITO).stacksTo(16),
+             "lore.rice_delight.be_burrito.0",
+             "lore.rice_delight.be_burrito.1",
+             "lore.rice_delight.be_burrito.2",
+@@ -79,11 +69,9 @@
+          )
+       )
+    );
+-   public static final DeferredItem<Item> V_BURRITO = ITEMS.register(
+-      "v_burrito",
+-      () -> new Item(
++   public static final DeferredItem<Item> V_BURRITO = ITEMS.registerItem("v_burrito", props -> new Item(
+          ModItemLore.add(
+-            new Properties().food(ModFoodProperties.V_BURRITO).stacksTo(16),
++            props.food(ModFoodProperties.V_BURRITO).stacksTo(16),
+             "lore.rice_delight.v_burrito.0",
+             "lore.rice_delight.v_burrito.1",
+             "lore.rice_delight.v_burrito.2",
+@@ -91,11 +79,9 @@
+          )
+       )
+    );
+-   public static final DeferredItem<Item> BC_BURRITO = ITEMS.register(
+-      "bc_burrito",
+-      () -> new Item(
++   public static final DeferredItem<Item> BC_BURRITO = ITEMS.registerItem("bc_burrito", props -> new Item(
+          ModItemLore.add(
+-            new Properties().food(ModFoodProperties.BC_BURRITO).stacksTo(16),
++            props.food(ModFoodProperties.BC_BURRITO).stacksTo(16),
+             "lore.rice_delight.bc_burrito.0",
+             "lore.rice_delight.bc_burrito.1",
+             "lore.rice_delight.bc_burrito.2",
+@@ -103,68 +89,50 @@
+          )
+       )
+    );
+-   public static final DeferredItem<Item> SLICED_BT_BURRITO = ITEMS.register(
+-      "sliced_bt_burrito", () -> new Item(new Properties().food(ModFoodProperties.SLICED_BT_BURRITO))
++   public static final DeferredItem<Item> SLICED_BT_BURRITO = ITEMS.registerItem("sliced_bt_burrito", props -> new Item(props.food(ModFoodProperties.SLICED_BT_BURRITO))
+    );
+-   public static final DeferredItem<Item> SLICED_CBC_BURRITO = ITEMS.register(
+-      "sliced_cbc_burrito", () -> new Item(new Properties().food(ModFoodProperties.SLICED_CBC_BURRITO))
++   public static final DeferredItem<Item> SLICED_CBC_BURRITO = ITEMS.registerItem("sliced_cbc_burrito", props -> new Item(props.food(ModFoodProperties.SLICED_CBC_BURRITO))
+    );
+-   public static final DeferredItem<Item> SLICED_FV_BURRITO = ITEMS.register(
+-      "sliced_fv_burrito", () -> new Item(new Properties().food(ModFoodProperties.SLICED_FV_BURRITO))
++   public static final DeferredItem<Item> SLICED_FV_BURRITO = ITEMS.registerItem("sliced_fv_burrito", props -> new Item(props.food(ModFoodProperties.SLICED_FV_BURRITO))
+    );
+-   public static final DeferredItem<Item> SLICED_BE_BURRITO = ITEMS.register(
+-      "sliced_be_burrito", () -> new Item(new Properties().food(ModFoodProperties.SLICED_BE_BURRITO))
++   public static final DeferredItem<Item> SLICED_BE_BURRITO = ITEMS.registerItem("sliced_be_burrito", props -> new Item(props.food(ModFoodProperties.SLICED_BE_BURRITO))
+    );
+-   public static final DeferredItem<Item> SLICED_V_BURRITO = ITEMS.register(
+-      "sliced_v_burrito", () -> new Item(new Properties().food(ModFoodProperties.SLICED_V_BURRITO))
++   public static final DeferredItem<Item> SLICED_V_BURRITO = ITEMS.registerItem("sliced_v_burrito", props -> new Item(props.food(ModFoodProperties.SLICED_V_BURRITO))
+    );
+-   public static final DeferredItem<Item> SLICED_BC_BURRITO = ITEMS.register(
+-      "sliced_bc_burrito", () -> new Item(new Properties().food(ModFoodProperties.SLICED_BC_BURRITO))
++   public static final DeferredItem<Item> SLICED_BC_BURRITO = ITEMS.registerItem("sliced_bc_burrito", props -> new Item(props.food(ModFoodProperties.SLICED_BC_BURRITO))
+    );
+-   public static final DeferredItem<Item> BURNT_WRAP = ITEMS.register("burnt_wrap", () -> new Item(new Properties().food(ModFoodProperties.COUGHING)));
+-   public static final DeferredItem<Item> BURNT_BURRITO = ITEMS.register("burnt_burrito", () -> new Item(new Properties().food(ModFoodProperties.COUGHING)));
+-   public static final DeferredItem<Item> SLICED_BURNT_BURRITO = ITEMS.register(
+-      "sliced_burnt_burrito", () -> new Item(new Properties().food(ModFoodProperties.COUGHING))
++   public static final DeferredItem<Item> BURNT_WRAP = ITEMS.registerItem("burnt_wrap", props -> new Item(props.food(ModFoodProperties.COUGHING, ModFoodProperties.coughingConsumable())));
++   public static final DeferredItem<Item> BURNT_BURRITO = ITEMS.registerItem("burnt_burrito", props -> new Item(props.food(ModFoodProperties.COUGHING, ModFoodProperties.coughingConsumable())));
++   public static final DeferredItem<Item> SLICED_BURNT_BURRITO = ITEMS.registerItem("sliced_burnt_burrito", props -> new Item(props.food(ModFoodProperties.COUGHING, ModFoodProperties.coughingConsumable()))
+    );
+-   public static final DeferredItem<Item> OMELETTE = ITEMS.register("omelette", () -> new Item(new Properties().food(ModFoodProperties.OMELETTE)));
+-   public static final DeferredItem<Item> OMELETTE_ROLL = ITEMS.register(
+-      "omelette_roll", () -> new Item(new Properties().food(ModFoodProperties.OMELETTE_ROLL))
++   public static final DeferredItem<Item> OMELETTE = ITEMS.registerItem("omelette", props -> new Item(props.food(ModFoodProperties.OMELETTE)));
++   public static final DeferredItem<Item> OMELETTE_ROLL = ITEMS.registerItem("omelette_roll", props -> new Item(props.food(ModFoodProperties.OMELETTE_ROLL))
+    );
+-   public static final DeferredItem<Item> OMURICE = ITEMS.register("omurice", () -> new Item(new Properties().food(ModFoodProperties.OMURICE).stacksTo(16)));
+-   public static final DeferredItem<Item> ONIGIRI = ITEMS.register("onigiri", () -> new Item(new Properties().food(ModFoodProperties.ONIGIRI)));
+-   public static final DeferredItem<Item> RICE_BALLS = ITEMS.register("rice_balls", () -> new Item(new Properties().food(ModFoodProperties.RICE_BALLS)));
+-   public static final DeferredItem<Item> RICE_FILLED_BELL_PEPPER = ITEMS.register(
+-      "rice_filled_bell_pepper", () -> new Item(new Properties().food(ModFoodProperties.RICE_FILLED_BELL_PEPPER).stacksTo(16))
++   public static final DeferredItem<Item> OMURICE = ITEMS.registerItem("omurice", props -> new Item(props.food(ModFoodProperties.OMURICE).stacksTo(16)));
++   public static final DeferredItem<Item> ONIGIRI = ITEMS.registerItem("onigiri", props -> new Item(props.food(ModFoodProperties.ONIGIRI)));
++   public static final DeferredItem<Item> RICE_BALLS = ITEMS.registerItem("rice_balls", props -> new Item(props.food(ModFoodProperties.RICE_BALLS)));
++   public static final DeferredItem<Item> RICE_FILLED_BELL_PEPPER = ITEMS.registerItem("rice_filled_bell_pepper", props -> new Item(props.food(ModFoodProperties.RICE_FILLED_BELL_PEPPER).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> BOWL_OF_JOLLOF_RICE = ITEMS.register(
+-      "bowl_of_jollof_rice", () -> new Item(new Properties().food(ModFoodProperties.BOWL_OF_JOLLOF_RICE).stacksTo(16))
++   public static final DeferredItem<Item> BOWL_OF_JOLLOF_RICE = ITEMS.registerItem("bowl_of_jollof_rice", props -> new Item(props.food(ModFoodProperties.BOWL_OF_JOLLOF_RICE).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> BOWL_OF_RISOTTO = ITEMS.register(
+-      "bowl_of_risotto", () -> new Item(new Properties().food(ModFoodProperties.BOWL_OF_RISOTTO).stacksTo(16))
++   public static final DeferredItem<Item> BOWL_OF_RISOTTO = ITEMS.registerItem("bowl_of_risotto", props -> new Item(props.food(ModFoodProperties.BOWL_OF_RISOTTO).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> CINNAMON_APPLE_RICE_BOWL = ITEMS.register(
+-      "cinnamon_apple_rice_bowl", () -> new Item(new Properties().food(ModFoodProperties.CINNAMON_APPLE_RICE_BOWL).stacksTo(16))
++   public static final DeferredItem<Item> CINNAMON_APPLE_RICE_BOWL = ITEMS.registerItem("cinnamon_apple_rice_bowl", props -> new Item(props.food(ModFoodProperties.CINNAMON_APPLE_RICE_BOWL).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> BOWL_OF_APPLE_MOCHI = ITEMS.register(
+-      "bowl_of_apple_mochi", () -> new Item(new Properties().food(ModFoodProperties.BOWL_OF_APPLE_MOCHI).stacksTo(16))
++   public static final DeferredItem<Item> BOWL_OF_APPLE_MOCHI = ITEMS.registerItem("bowl_of_apple_mochi", props -> new Item(props.food(ModFoodProperties.BOWL_OF_APPLE_MOCHI).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> BOWL_OF_CHOCOLATE_MOCHI = ITEMS.register(
+-      "bowl_of_chocolate_mochi", () -> new Item(new Properties().food(ModFoodProperties.BOWL_OF_CHOCOLATE_MOCHI).stacksTo(16))
++   public static final DeferredItem<Item> BOWL_OF_CHOCOLATE_MOCHI = ITEMS.registerItem("bowl_of_chocolate_mochi", props -> new Item(props.food(ModFoodProperties.BOWL_OF_CHOCOLATE_MOCHI).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> BOWL_OF_GLOW_BERRY_MOCHI = ITEMS.register(
+-      "bowl_of_glow_berry_mochi", () -> new Item(new Properties().food(ModFoodProperties.BOWL_OF_GLOW_BERRY_MOCHI).stacksTo(16))
++   public static final DeferredItem<Item> BOWL_OF_GLOW_BERRY_MOCHI = ITEMS.registerItem("bowl_of_glow_berry_mochi", props -> new Item(props.food(ModFoodProperties.BOWL_OF_GLOW_BERRY_MOCHI).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> BOWL_OF_MELON_MOCHI = ITEMS.register(
+-      "bowl_of_melon_mochi", () -> new Item(new Properties().food(ModFoodProperties.BOWL_OF_MELON_MOCHI).stacksTo(16))
++   public static final DeferredItem<Item> BOWL_OF_MELON_MOCHI = ITEMS.registerItem("bowl_of_melon_mochi", props -> new Item(props.food(ModFoodProperties.BOWL_OF_MELON_MOCHI).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> BOWL_OF_SWEET_BERRY_MOCHI = ITEMS.register(
+-      "bowl_of_sweet_berry_mochi", () -> new Item(new Properties().food(ModFoodProperties.BOWL_OF_SWEET_BERRY_MOCHI).stacksTo(16))
++   public static final DeferredItem<Item> BOWL_OF_SWEET_BERRY_MOCHI = ITEMS.registerItem("bowl_of_sweet_berry_mochi", props -> new Item(props.food(ModFoodProperties.BOWL_OF_SWEET_BERRY_MOCHI).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))).stacksTo(16))
+    );
+-   public static final DeferredItem<DrinkItem> HORCHATA = ITEMS.register(
+-      "horchata", () -> new DrinkItem(new Properties().food(ModFoodProperties.HORCHATA).stacksTo(16))
++   public static final DeferredItem<DrinkItem> HORCHATA = ITEMS.registerItem("horchata", props -> new DrinkItem(props.food(ModFoodProperties.HORCHATA, ModFoodProperties.DRINK).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.GLASS_BOTTLE))).stacksTo(16))
+    );
+-   public static final DeferredItem<Item> PIN = ITEMS.register("pin", () -> new Item(new Properties()));
+-   public static final DeferredItem<Item> WOODEN_HAMMER = ITEMS.register("wooden_hammer", () -> new Item(new Properties()));
++   public static final DeferredItem<Item> PIN = ITEMS.registerItem("pin", props -> new Item(props));
++   public static final DeferredItem<Item> WOODEN_HAMMER = ITEMS.registerItem("wooden_hammer", props -> new Item(props));
+ 
+    public static void register(IEventBus eventBus) {
+       ITEMS.register(eventBus);

@@ -1,0 +1,5505 @@
+diff --git a/biomeswevegone/neoforge/build.gradle b/biomeswevegone/neoforge/build.gradle
+new file mode 100644
+index 0000000..e3eaf43
+--- /dev/null
++++ b/biomeswevegone/neoforge/build.gradle
+@@ -0,0 +1,16 @@
++plugins {
++    id 'java'
++}
++
++version = '26.4-2.1'
++group = 'com.joshcraft2002.fcbwg'
++
++base {
++    archivesName = 'farmers-cutting-oh-the-biomes-weve-gone'
++}
++
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
++
++tasks.named('processResources') {
++    from(project.file('pack.png'))
++}
+diff --git a/biomeswevegone/neoforge/settings.gradle b/biomeswevegone/neoforge/settings.gradle
+new file mode 100644
+index 0000000..2d43fb0
+--- /dev/null
++++ b/biomeswevegone/neoforge/settings.gradle
+@@ -0,0 +1 @@
++rootProject.name = 'farmers-cutting-oh-the-biomes-weve-gone'
+diff --git a/biomeswevegone/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/biomeswevegone/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+new file mode 100644
+index 0000000..c38899e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -0,0 +1,39 @@
++modLoader="lowcodefml"
++loaderVersion="[4,)"
++license="MIT"
++
++[[mods]]
++modId="farmers_cutting_bwg"
++version="26.4-2.1"
++displayName="Farmer's Cutting: Oh The Biomes We've Gone"
++logoFile="pack.png"
++authors="Joshcraft2002"
++description="Adds Farmer's Delight cutting recipes for Oh The Biomes We've Gone."
++
++[[dependencies.farmers_cutting_bwg]]
++modId="neoforge"
++type="required"
++versionRange="[26.4,)"
++ordering="NONE"
++side="BOTH"
++
++[[dependencies.farmers_cutting_bwg]]
++modId="minecraft"
++type="required"
++versionRange="[26.4,26.5)"
++ordering="NONE"
++side="BOTH"
++
++[[dependencies.farmers_cutting_bwg]]
++modId="farmersdelight"
++type="required"
++versionRange="[1.3.0,)"
++ordering="AFTER"
++side="BOTH"
++
++[[dependencies.farmers_cutting_bwg]]
++modId="biomeswevegone"
++type="required"
++versionRange="[0,)"
++ordering="AFTER"
++side="BOTH"
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_door.json
+new file mode 100644
+index 0000000..f0bda1d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:aspen_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:aspen_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_hanging_sign.json
+new file mode 100644
+index 0000000..3500484
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:aspen_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:aspen_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_log.json
+new file mode 100644
+index 0000000..6d5b59e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:aspen_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_aspen_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_sign.json
+new file mode 100644
+index 0000000..a28ca8d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:aspen_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:aspen_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_trapdoor.json
+new file mode 100644
+index 0000000..22ea001
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:aspen_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:aspen_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_wood.json
+new file mode 100644
+index 0000000..f0875ca
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/aspen_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:aspen_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_aspen_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_door.json
+new file mode 100644
+index 0000000..cf60607
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:baobab_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:baobab_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_hanging_sign.json
+new file mode 100644
+index 0000000..441e987
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:baobab_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:baobab_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_log.json
+new file mode 100644
+index 0000000..8e019d6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:baobab_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_baobab_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_sign.json
+new file mode 100644
+index 0000000..6d11dc6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:baobab_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:baobab_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_trapdoor.json
+new file mode 100644
+index 0000000..c54d243
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:baobab_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:baobab_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_wood.json
+new file mode 100644
+index 0000000..a03cf95
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/baobab_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:baobab_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_baobab_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/black_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/black_dye_from_tag.json
+new file mode 100644
+index 0000000..328ca5c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/black_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_black"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:black_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_dye_from_tag.json
+new file mode 100644
+index 0000000..28b642e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_blue"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:blue_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_door.json
+new file mode 100644
+index 0000000..07a2b89
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:blue_enchanted_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:blue_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_hanging_sign.json
+new file mode 100644
+index 0000000..7712e31
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:blue_enchanted_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:blue_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_log.json
+new file mode 100644
+index 0000000..4f4af4c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:blue_enchanted_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_blue_enchanted_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_sign.json
+new file mode 100644
+index 0000000..ea9ef12
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:blue_enchanted_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:blue_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_trapdoor.json
+new file mode 100644
+index 0000000..f14bcf4
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:blue_enchanted_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:blue_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_wood.json
+new file mode 100644
+index 0000000..b6ddb45
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/blue_enchanted_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:blue_enchanted_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_blue_enchanted_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_door.json
+new file mode 100644
+index 0000000..c5f7b90
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cika_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cika_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_hanging_sign.json
+new file mode 100644
+index 0000000..14b311a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cika_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cika_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_log.json
+new file mode 100644
+index 0000000..86e7a5b
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cika_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_cika_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_sign.json
+new file mode 100644
+index 0000000..f79cd21
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cika_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cika_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_trapdoor.json
+new file mode 100644
+index 0000000..42d3de1
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cika_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cika_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_wood.json
+new file mode 100644
+index 0000000..156b953
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cika_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cika_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_cika_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cyan_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cyan_dye_from_tag.json
+new file mode 100644
+index 0000000..95b7f5b
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cyan_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_cyan"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:cyan_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_door.json
+new file mode 100644
+index 0000000..6d900ac
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cypress_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cypress_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_hanging_sign.json
+new file mode 100644
+index 0000000..f664568
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cypress_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cypress_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_log.json
+new file mode 100644
+index 0000000..3fcabf6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cypress_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_cypress_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_sign.json
+new file mode 100644
+index 0000000..44cc9e3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cypress_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cypress_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_trapdoor.json
+new file mode 100644
+index 0000000..09aae81
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cypress_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:cypress_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_wood.json
+new file mode 100644
+index 0000000..fa0c960
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/cypress_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:cypress_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_cypress_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_door.json
+new file mode 100644
+index 0000000..4440bc3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ebony_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ebony_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_hanging_sign.json
+new file mode 100644
+index 0000000..fc7deef
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ebony_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ebony_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_log.json
+new file mode 100644
+index 0000000..29c8940
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ebony_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_ebony_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_sign.json
+new file mode 100644
+index 0000000..da86713
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ebony_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ebony_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_trapdoor.json
+new file mode 100644
+index 0000000..51d4c9d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ebony_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ebony_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_wood.json
+new file mode 100644
+index 0000000..4426ada
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ebony_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ebony_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_ebony_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_door.json
+new file mode 100644
+index 0000000..dcd8386
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:fir_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:fir_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_hanging_sign.json
+new file mode 100644
+index 0000000..a99534e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:fir_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:fir_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_log.json
+new file mode 100644
+index 0000000..71329bf
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:fir_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_fir_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_sign.json
+new file mode 100644
+index 0000000..88149c3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:fir_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:fir_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_trapdoor.json
+new file mode 100644
+index 0000000..fd34c17
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:fir_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:fir_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_wood.json
+new file mode 100644
+index 0000000..f8370f2
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/fir_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:fir_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_fir_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_door.json
+new file mode 100644
+index 0000000..1abd6bb
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:florus_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:florus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_hanging_sign.json
+new file mode 100644
+index 0000000..4ed1bae
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:florus_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:florus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_sign.json
+new file mode 100644
+index 0000000..d8f5b8f
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:florus_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:florus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_stem.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_stem.json
+new file mode 100644
+index 0000000..47fb56c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_stem.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:florus_stem"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_florus_stem"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_trapdoor.json
+new file mode 100644
+index 0000000..5d59641
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:florus_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:florus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_wood.json
+new file mode 100644
+index 0000000..f822d7d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/florus_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:florus_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_florus_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_dye_from_tag.json
+new file mode 100644
+index 0000000..0a4c2de
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_green"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:green_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_door.json
+new file mode 100644
+index 0000000..3b6b449
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:green_enchanted_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:green_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_hanging_sign.json
+new file mode 100644
+index 0000000..68bda6e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:green_enchanted_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:green_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_log.json
+new file mode 100644
+index 0000000..0c57384
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:green_enchanted_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_green_enchanted_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_sign.json
+new file mode 100644
+index 0000000..d5f2997
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:green_enchanted_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:green_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_trapdoor.json
+new file mode 100644
+index 0000000..32efc6a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:green_enchanted_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:green_enchanted_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_wood.json
+new file mode 100644
+index 0000000..b6e23a3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/green_enchanted_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:green_enchanted_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_green_enchanted_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_door.json
+new file mode 100644
+index 0000000..46de734
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:holly_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:holly_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_hanging_sign.json
+new file mode 100644
+index 0000000..7c1df3c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:holly_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:holly_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_log.json
+new file mode 100644
+index 0000000..2a1ba74
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:holly_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_holly_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_sign.json
+new file mode 100644
+index 0000000..7d44fc7
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:holly_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:holly_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_trapdoor.json
+new file mode 100644
+index 0000000..0b8cfa3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:holly_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:holly_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_wood.json
+new file mode 100644
+index 0000000..c2ed46d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/holly_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:holly_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_holly_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_door.json
+new file mode 100644
+index 0000000..7866373
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ironwood_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ironwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_hanging_sign.json
+new file mode 100644
+index 0000000..02621e6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ironwood_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ironwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_log.json
+new file mode 100644
+index 0000000..422eb19
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ironwood_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_ironwood_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_sign.json
+new file mode 100644
+index 0000000..bda6743
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ironwood_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ironwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_trapdoor.json
+new file mode 100644
+index 0000000..87de375
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ironwood_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:ironwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_wood.json
+new file mode 100644
+index 0000000..c453fde
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/ironwood_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:ironwood_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_ironwood_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_door.json
+new file mode 100644
+index 0000000..25a28a6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:jacaranda_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:jacaranda_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_hanging_sign.json
+new file mode 100644
+index 0000000..9bae44c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:jacaranda_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:jacaranda_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_log.json
+new file mode 100644
+index 0000000..8f00249
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:jacaranda_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_jacaranda_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_sign.json
+new file mode 100644
+index 0000000..118939e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:jacaranda_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:jacaranda_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_trapdoor.json
+new file mode 100644
+index 0000000..97d330a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:jacaranda_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:jacaranda_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_wood.json
+new file mode 100644
+index 0000000..9546fea
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/jacaranda_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:jacaranda_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_jacaranda_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/light_blue_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/light_blue_dye_from_tag.json
+new file mode 100644
+index 0000000..8660a03
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/light_blue_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_light_blue"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:light_blue_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/lime_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/lime_dye_from_tag.json
+new file mode 100644
+index 0000000..b1ef31d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/lime_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_lime"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:lime_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/magenta_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/magenta_dye_from_tag.json
+new file mode 100644
+index 0000000..087ea52
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/magenta_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_magenta"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:magenta_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_door.json
+new file mode 100644
+index 0000000..3d4de86
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:mahogany_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:mahogany_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_hanging_sign.json
+new file mode 100644
+index 0000000..8419718
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:mahogany_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:mahogany_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_log.json
+new file mode 100644
+index 0000000..208adc7
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:mahogany_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_mahogany_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_sign.json
+new file mode 100644
+index 0000000..dd4b413
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:mahogany_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:mahogany_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_trapdoor.json
+new file mode 100644
+index 0000000..80bda0c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:mahogany_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:mahogany_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_wood.json
+new file mode 100644
+index 0000000..d051111
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/mahogany_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:mahogany_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_mahogany_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_door.json
+new file mode 100644
+index 0000000..a8e5c54
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:maple_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:maple_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_hanging_sign.json
+new file mode 100644
+index 0000000..a7b89a1
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:maple_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:maple_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_log.json
+new file mode 100644
+index 0000000..5ef7358
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:maple_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_maple_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_sign.json
+new file mode 100644
+index 0000000..33bad46
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:maple_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:maple_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_trapdoor.json
+new file mode 100644
+index 0000000..a2ce839
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:maple_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:maple_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_wood.json
+new file mode 100644
+index 0000000..afcb807
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/maple_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:maple_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_maple_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/orange_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/orange_dye_from_tag.json
+new file mode 100644
+index 0000000..acf72a1
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/orange_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_orange"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:orange_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_door.json
+new file mode 100644
+index 0000000..03188da
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palm_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:palm_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_hanging_sign.json
+new file mode 100644
+index 0000000..6e3c691
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palm_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:palm_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_log.json
+new file mode 100644
+index 0000000..ead4508
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palm_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_palm_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_sign.json
+new file mode 100644
+index 0000000..13d2f39
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palm_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:palm_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_trapdoor.json
+new file mode 100644
+index 0000000..9f265b3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palm_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:palm_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_wood.json
+new file mode 100644
+index 0000000..96dafad
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palm_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palm_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_palm_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palo_verde_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palo_verde_log.json
+new file mode 100644
+index 0000000..c90019e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palo_verde_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palo_verde_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_palo_verde_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palo_verde_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palo_verde_wood.json
+new file mode 100644
+index 0000000..aefb3fa
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/palo_verde_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:palo_verde_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_palo_verde_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_door.json
+new file mode 100644
+index 0000000..997c982
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:pine_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:pine_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_hanging_sign.json
+new file mode 100644
+index 0000000..0a54145
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:pine_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:pine_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_log.json
+new file mode 100644
+index 0000000..68c6cce
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:pine_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_pine_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_sign.json
+new file mode 100644
+index 0000000..bb3c12b
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:pine_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:pine_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_trapdoor.json
+new file mode 100644
+index 0000000..ccca02b
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:pine_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:pine_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_wood.json
+new file mode 100644
+index 0000000..9506e5d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pine_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:pine_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_pine_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pink_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pink_dye_from_tag.json
+new file mode 100644
+index 0000000..7fbd8e6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/pink_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_pink"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:pink_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/purple_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/purple_dye_from_tag.json
+new file mode 100644
+index 0000000..368c815
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/purple_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_purple"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:purple_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_door.json
+new file mode 100644
+index 0000000..86fe3c8
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:rainbow_eucalyptus_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:rainbow_eucalyptus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_hanging_sign.json
+new file mode 100644
+index 0000000..ed67c8f
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:rainbow_eucalyptus_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:rainbow_eucalyptus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_log.json
+new file mode 100644
+index 0000000..22c8881
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:rainbow_eucalyptus_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_rainbow_eucalyptus_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_sign.json
+new file mode 100644
+index 0000000..544b71a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:rainbow_eucalyptus_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:rainbow_eucalyptus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_trapdoor.json
+new file mode 100644
+index 0000000..973f55c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:rainbow_eucalyptus_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:rainbow_eucalyptus_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_wood.json
+new file mode 100644
+index 0000000..c112df5
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/rainbow_eucalyptus_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:rainbow_eucalyptus_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_rainbow_eucalyptus_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/red_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/red_dye_from_tag.json
+new file mode 100644
+index 0000000..184ba8e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/red_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_red"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:red_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_door.json
+new file mode 100644
+index 0000000..8c5c4c2
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:redwood_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:redwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_hanging_sign.json
+new file mode 100644
+index 0000000..82acb72
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:redwood_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:redwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_log.json
+new file mode 100644
+index 0000000..bde3aeb
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:redwood_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_redwood_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_sign.json
+new file mode 100644
+index 0000000..01c237b
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:redwood_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:redwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_trapdoor.json
+new file mode 100644
+index 0000000..18c542a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:redwood_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:redwood_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_wood.json
+new file mode 100644
+index 0000000..1884bf7
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/redwood_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:redwood_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_redwood_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_door.json
+new file mode 100644
+index 0000000..d1e64a5
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:sakura_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:sakura_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_hanging_sign.json
+new file mode 100644
+index 0000000..d6e1d28
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:sakura_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:sakura_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_log.json
+new file mode 100644
+index 0000000..02858c3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:sakura_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_sakura_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_sign.json
+new file mode 100644
+index 0000000..f9f7a7e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:sakura_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:sakura_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_trapdoor.json
+new file mode 100644
+index 0000000..250c4dc
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:sakura_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:sakura_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_wood.json
+new file mode 100644
+index 0000000..40f5a0e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/sakura_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:sakura_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_sakura_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_door.json
+new file mode 100644
+index 0000000..5e980c7
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:skyris_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:skyris_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_hanging_sign.json
+new file mode 100644
+index 0000000..859dbf1
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:skyris_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:skyris_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_log.json
+new file mode 100644
+index 0000000..3aeb235
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:skyris_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_skyris_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_sign.json
+new file mode 100644
+index 0000000..4ac025d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:skyris_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:skyris_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_trapdoor.json
+new file mode 100644
+index 0000000..e32e157
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:skyris_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:skyris_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_wood.json
+new file mode 100644
+index 0000000..93d72b6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/skyris_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:skyris_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_skyris_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_door.json
+new file mode 100644
+index 0000000..2fc0b36
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:spirit_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:spirit_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_hanging_sign.json
+new file mode 100644
+index 0000000..0c946f6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:spirit_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:spirit_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_log.json
+new file mode 100644
+index 0000000..b7a038e
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:spirit_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_spirit_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_sign.json
+new file mode 100644
+index 0000000..d51c68b
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:spirit_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:spirit_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_trapdoor.json
+new file mode 100644
+index 0000000..501e96f
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:spirit_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:spirit_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_wood.json
+new file mode 100644
+index 0000000..88266db
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/spirit_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:spirit_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_spirit_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_dye_from_tag.json
+new file mode 100644
+index 0000000..55b442c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_white"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:white_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_door.json
+new file mode 100644
+index 0000000..3bf65f5
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:white_mangrove_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:white_mangrove_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_hanging_sign.json
+new file mode 100644
+index 0000000..cab5437
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:white_mangrove_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:white_mangrove_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_log.json
+new file mode 100644
+index 0000000..693efee
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:white_mangrove_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_white_mangrove_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_sign.json
+new file mode 100644
+index 0000000..5936bcf
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:white_mangrove_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:white_mangrove_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_trapdoor.json
+new file mode 100644
+index 0000000..fa11052
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:white_mangrove_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:white_mangrove_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_wood.json
+new file mode 100644
+index 0000000..4ad444c
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/white_mangrove_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:white_mangrove_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_white_mangrove_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_door.json
+new file mode 100644
+index 0000000..7699e0d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:willow_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:willow_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_hanging_sign.json
+new file mode 100644
+index 0000000..2f75457
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:willow_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:willow_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_log.json
+new file mode 100644
+index 0000000..bb6b4fb
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:willow_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_willow_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_sign.json
+new file mode 100644
+index 0000000..e0f2273
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:willow_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:willow_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_trapdoor.json
+new file mode 100644
+index 0000000..aa2b2e8
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:willow_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:willow_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_wood.json
+new file mode 100644
+index 0000000..ba368ed
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/willow_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:willow_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_willow_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_door.json
+new file mode 100644
+index 0000000..7b612c0
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:witch_hazel_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:witch_hazel_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_hanging_sign.json
+new file mode 100644
+index 0000000..6e9a28a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:witch_hazel_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:witch_hazel_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_log.json
+new file mode 100644
+index 0000000..da8b0b3
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:witch_hazel_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_witch_hazel_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_sign.json
+new file mode 100644
+index 0000000..50df03d
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:witch_hazel_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:witch_hazel_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_trapdoor.json
+new file mode 100644
+index 0000000..213040b
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:witch_hazel_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:witch_hazel_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_wood.json
+new file mode 100644
+index 0000000..996a776
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/witch_hazel_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:witch_hazel_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_witch_hazel_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/yellow_dye_from_tag.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/yellow_dye_from_tag.json
+new file mode 100644
+index 0000000..0fbd91a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/yellow_dye_from_tag.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "#biomeswevegone:dye/makes_yellow"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 2,
++        "id": "minecraft:yellow_dye"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "knife_dig"
++      },
++      "#c:tools/knife"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_door.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_door.json
+new file mode 100644
+index 0000000..fe8b448
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_door.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:zelkova_door"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:zelkova_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_hanging_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_hanging_sign.json
+new file mode 100644
+index 0000000..9a45d09
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_hanging_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:zelkova_hanging_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:zelkova_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_log.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_log.json
+new file mode 100644
+index 0000000..52ac948
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_log.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:zelkova_log"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_zelkova_log"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_sign.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_sign.json
+new file mode 100644
+index 0000000..995283a
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_sign.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:zelkova_sign"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:zelkova_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_trapdoor.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_trapdoor.json
+new file mode 100644
+index 0000000..1bfb6f6
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_trapdoor.json
+@@ -0,0 +1,24 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:zelkova_trapdoor"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:zelkova_planks"
++      }
++    }
++  ],
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_dig"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_wood.json b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_wood.json
+new file mode 100644
+index 0000000..34e02a9
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/data/fcbwg/recipe/zelkova_wood.json
+@@ -0,0 +1,33 @@
++{
++  "type": "farmersdelight:cutting",
++  "ingredients": [
++    "biomeswevegone:zelkova_wood"
++  ],
++  "result": [
++    {
++      "item": {
++        "count": 1,
++        "id": "biomeswevegone:stripped_zelkova_wood"
++      }
++    },
++    {
++      "item": {
++        "count": 1,
++        "id": "farmersdelight:tree_bark"
++      }
++    }
++  ],
++  "sound": {
++    "sound_id": "minecraft:item.axe.strip"
++  },
++  "tool": {
++    "neoforge:ingredient_type": "neoforge:compound",
++    "children": [
++      {
++        "neoforge:ingredient_type": "farmersdelight:item_ability",
++        "action": "axe_strip"
++      },
++      "#minecraft:axes"
++    ]
++  }
++}
+diff --git a/biomeswevegone/neoforge/src/main/resources/pack.mcmeta b/biomeswevegone/neoforge/src/main/resources/pack.mcmeta
+new file mode 100644
+index 0000000..dd6d839
+--- /dev/null
++++ b/biomeswevegone/neoforge/src/main/resources/pack.mcmeta
+@@ -0,0 +1,7 @@
++{
++  "pack": {
++    "description": "Adds Farmer's Delight cutting recipes for Oh The Biomes We've Gone",
++    "min_format": 104,
++    "max_format": 129
++  }
++}

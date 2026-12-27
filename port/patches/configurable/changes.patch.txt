@@ -1,0 +1,112 @@
+diff --git a/buildSrc/src/main/kotlin/configurable.common.gradle.kts b/buildSrc/src/main/kotlin/configurable.common.gradle.kts
+index d187967..d47d609 100644
+--- a/buildSrc/src/main/kotlin/configurable.common.gradle.kts
++++ b/buildSrc/src/main/kotlin/configurable.common.gradle.kts
+@@ -45,6 +45,7 @@ tasks {
+             "mod_license" to mod("license"),
+             "minecraft_version" to minecraft,
+             "minecraft_dependency" to minecraftDep,
++            "neoforge_dependency" to (deps("neoforge_dependency") ?: "[0,)"),
+         )
+ 
+         inputs.properties(props)
+diff --git a/src/main/java/com/bawnorton/configurable/data/ConfigurableDataGen.java b/src/main/java/com/bawnorton/configurable/data/ConfigurableDataGen.java
+index f265f81..6877914 100644
+--- a/src/main/java/com/bawnorton/configurable/data/ConfigurableDataGen.java
++++ b/src/main/java/com/bawnorton/configurable/data/ConfigurableDataGen.java
+@@ -70,8 +70,7 @@ public final class ConfigurableDataGen {
+ 	/^public static void gatherData(GatherDataEvent event) {
+ 		DataGenerator gen = event.getGenerator();
+ 	^///?}
+-		PackOutput mainPack = gen.getPackOutput();
+-		gen.addProvider(true, new PackMetadataGenerator(mainPack)
++		gen.getVanillaPack(true).addProvider(mainPack -> new PackMetadataGenerator(mainPack)
+ 				.add(
+ 						//? if >=1.21.10 {
+ 						PackMetadataSection.SERVER_TYPE,
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index 542eb96..05db27c 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -14,6 +14,7 @@ authors = "Bawnorton"
+ [[dependencies.${ mod_id }]]
+ modId = "neoforge"
+ type = "required"
++versionRange = "${neoforge_dependency}"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+diff --git a/src/test/java/com/bawnorton/configurable/helper/ConfigurableTestHelper.java b/src/test/java/com/bawnorton/configurable/helper/ConfigurableTestHelper.java
+index 313f7c7..9e906f6 100644
+--- a/src/test/java/com/bawnorton/configurable/helper/ConfigurableTestHelper.java
++++ b/src/test/java/com/bawnorton/configurable/helper/ConfigurableTestHelper.java
+@@ -21,7 +21,8 @@ public class ConfigurableTestHelper {
+ 			/*?} elif 1.21.8 {*//*"1.21.8"*/
+ 			/*?} elif 1.21.10 {*//*"1.21.10"
+ 			*//*?} elif 1.21.11 {*//*"1.21.11"
+-			*//*?} elif 26.3 {*/ "26.3" /*?}*/;
++			*//*?} elif 26.3 {*//*"26.3"
++			*//*?} elif >=26.4 {*/ "26.4" /*?}*/;
+ 	private static final String LOADER =
+ 			/*? if fabric {*/"Fabric"
+ 			/*?} elif neoforge {*//*"NeoForge"
+diff --git a/stonecutter.gradle.kts b/stonecutter.gradle.kts
+index db46890..b2bb41d 100644
+--- a/stonecutter.gradle.kts
++++ b/stonecutter.gradle.kts
+@@ -2,7 +2,7 @@ plugins {
+     kotlin("jvm") version "2.2.0" apply false
+     id("dev.kikugie.stonecutter")
+     id("fabric-loom") version "1.20-SNAPSHOT" apply false
+-    id("net.neoforged.moddev") version "2.0.+" apply false
++    id("net.neoforged.moddev") version "2.0.150" apply false
+     id("me.modmuss50.mod-publish-plugin") version "2.1.1" apply false
+ }
+ 
+diff --git a/stonecutter.properties.toml b/stonecutter.properties.toml
+index 7f678ca..2f99af7 100644
+--- a/stonecutter.properties.toml
++++ b/stonecutter.properties.toml
+@@ -44,6 +44,13 @@ deps.parchment="1.21.10:2025.10.12"
+ 
+ mod.compatible_versions=["1.21.11"]
+ 
++["26.4"]
++deps.neoforge="26.4.0.32-beta"
++deps.neoforge_minecraft_dependency="[26.4, 26.5)"
++deps.neoforge_dependency="[26.4,)"
++
++mod.compatible_versions=["26.4"]
++
+ ["26.4.1"]
+ deps.neoforge="26.4.1.5-beta"
+ deps.fabric_api="0.170.1+26.4.1"
+diff --git a/versions.json b/versions.json
+index 26171e6..751fa95 100644
+--- a/versions.json
++++ b/versions.json
+@@ -11,6 +11,7 @@
+     "1.21.10-neoforge:1.21.10:build.neoforge.gradle.kts",
+     "1.21.11-fabric:1.21.11:build.fabric.gradle.kts",
+     "1.21.11-neoforge:1.21.11:build.neoforge.gradle.kts",
++    "26.4-neoforge:26.4:build.neoforge.gradle.kts",
+     "26.4.1-fabric:26.4.1:build.fabric-unobf.gradle.kts",
+     "26.4.1-neoforge:26.4.1:build.neoforge.gradle.kts"
+   ]
+diff --git a/versions/26.4-neoforge/src/main/generated/pack.mcmeta b/versions/26.4-neoforge/src/main/generated/pack.mcmeta
+new file mode 100644
+index 0000000..1044993
+--- /dev/null
++++ b/versions/26.4-neoforge/src/main/generated/pack.mcmeta
+@@ -0,0 +1,10 @@
++{
++  "pack": {
++    "description": "${mod_description}",
++    "max_format": [
++      129,
++      0
++    ],
++    "min_format": 129
++  }
++}
+\ No newline at end of file

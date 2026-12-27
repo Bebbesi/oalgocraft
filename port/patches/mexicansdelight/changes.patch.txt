@@ -1,0 +1,534 @@
+--- a/dev/unionat/mexicansdelight/MexicansDelight.java
++++ b/dev/unionat/mexicansdelight/MexicansDelight.java
+@@ -21,6 +21,6 @@
+       ModItems.register(modEventBus);
+       ModRecipeSerializers.register(modEventBus);
+       modEventBus.addListener(ModCreativeTabContents::onBuildContents);
+-      modContainer.registerConfig(Type.COMMON, Config.SPEC);
++      modContainer.registerConfig(Type.LOCAL, Config.SPEC);
+    }
+ }
+--- a/dev/unionat/mexicansdelight/block/CornCropBlock.java
++++ b/dev/unionat/mexicansdelight/block/CornCropBlock.java
+@@ -10,27 +10,25 @@
+ import net.minecraft.util.RandomSource;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.BlockGetter;
+-import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+-import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.level.ScheduledTickAccess;
+ import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.BonemealSource;
+ import net.minecraft.world.level.block.BonemealableBlock;
+-import net.minecraft.world.level.block.BushBlock;
+-import net.minecraft.world.level.block.FarmBlock;
++import net.minecraft.world.level.block.FarmlandBlock;
++import net.minecraft.world.level.block.VegetationBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+ import net.minecraft.world.level.block.state.properties.BooleanProperty;
+ import net.minecraft.world.level.block.state.properties.IntegerProperty;
+-import net.minecraft.world.level.block.state.properties.Property;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ import net.neoforged.neoforge.common.CommonHooks;
+ 
+-public class CornCropBlock extends BushBlock implements BonemealableBlock {
+-   public static final MapCodec<CornCropBlock> CODEC = simpleCodec(CornCropBlock::new);
++public class CornCropBlock extends VegetationBlock implements BonemealableBlock {
+    public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
+    public static final BooleanProperty SUPPORTING = BooleanProperty.create("supporting");
+    private static final VoxelShape[] SHAPE_BY_AGE = new VoxelShape[]{
+@@ -42,11 +40,7 @@
+ 
+    public CornCropBlock(Properties properties) {
+       super(properties);
+-      this.registerDefaultState((BlockState)((BlockState)this.defaultBlockState().setValue(AGE, 0)).setValue(SUPPORTING, false));
+-   }
+-
+-   protected MapCodec<? extends BushBlock> codec() {
+-      return CODEC;
++      this.registerDefaultState(this.defaultBlockState().setValue(AGE, 0).setValue(SUPPORTING, false));
+    }
+ 
+    public IntegerProperty getAgeProperty() {
+@@ -54,7 +48,7 @@
+    }
+ 
+    public int getAge(BlockState state) {
+-      return (Integer)state.getValue(this.getAgeProperty());
++      return state.getValue(this.getAgeProperty());
+    }
+ 
+    public int getMaxAge() {
+@@ -62,25 +56,30 @@
+    }
+ 
+    public BlockState withAge(int age) {
+-      return (BlockState)this.defaultBlockState().setValue(this.getAgeProperty(), age);
++      return this.defaultBlockState().setValue(this.getAgeProperty(), age);
+    }
+ 
++   @Override
+    protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+-      builder.add(new Property[]{AGE, SUPPORTING});
++      builder.add(AGE, SUPPORTING);
+    }
+ 
++   @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+       return SHAPE_BY_AGE[this.getAge(state)];
+    }
+ 
++   @Override
+    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+-      return state.getBlock() instanceof FarmBlock;
++      return state.getBlock() instanceof FarmlandBlock;
+    }
+ 
+-   public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+-      return new ItemStack((ItemLike)ModItems.CORN.get());
++   @Override
++   protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
++      return new ItemStack(ModItems.CORN.get());
+    }
+ 
++   @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+       if (level.isAreaLoaded(pos, 1)) {
+          if (level.getRawBrightness(pos.above(), 0) >= 6) {
+@@ -98,51 +97,63 @@
+ 
+    private boolean growTop(ServerLevel level, BlockPos pos) {
+       BlockPos above = pos.above();
+-      BlockState top = ((CornTopBlock)ModBlocks.CORN_CROP_TOP.get()).defaultBlockState();
++      BlockState top = ModBlocks.CORN_CROP_TOP.get().defaultBlockState();
+       if (level.isEmptyBlock(above) && top.canSurvive(level, above)) {
+          level.setBlockAndUpdate(above, top);
+          return true;
+-      } else {
+-         return false;
+       }
++      return false;
+    }
+ 
+-   protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+-      BlockState updated = super.updateShape(state, direction, neighborState, level, pos, neighborPos);
++   @Override
++   protected BlockState updateShape(
++      BlockState state,
++      LevelReader level,
++      ScheduledTickAccess tickAccess,
++      BlockPos pos,
++      Direction direction,
++      BlockPos neighborPos,
++      BlockState neighborState,
++      RandomSource random
++   ) {
++      BlockState updated = super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
+       return !updated.isAir() && direction == Direction.UP
+-         ? (BlockState)updated.setValue(SUPPORTING, neighborState.getBlock() instanceof CornTopBlock)
++         ? updated.setValue(SUPPORTING, neighborState.getBlock() instanceof CornTopBlock)
+          : updated;
+    }
+ 
+-   public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
++   @Override
++   public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
+       BlockState above = level.getBlockState(pos.above());
+       return above.getBlock() instanceof CornTopBlock top ? !top.isMaxAge(above) : true;
+    }
+ 
+-   public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
++   @Override
++   public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+       return true;
+    }
+ 
+    protected int getBonemealAgeIncrease(Level level) {
+-      return Mth.nextInt(level.random, 1, 4);
++      return Mth.nextInt(level.getRandom(), 1, 4);
+    }
+ 
+-   public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
++   @Override
++   public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+       int grown = this.getAge(state) + this.getBonemealAgeIncrease(level);
+       if (grown <= this.getMaxAge()) {
+          level.setBlockAndUpdate(pos, this.withAge(grown));
+       } else {
+          BlockPos above = pos.above();
+          BlockState aboveState = level.getBlockState(above);
+-         CornTopBlock top = (CornTopBlock)ModBlocks.CORN_CROP_TOP.get();
++         CornTopBlock top = ModBlocks.CORN_CROP_TOP.get();
+          if (aboveState.getBlock() instanceof CornTopBlock) {
+-            if (top.isValidBonemealTarget(level, above, aboveState)) {
+-               top.performBonemeal(level, random, above, aboveState);
++            if (top.isValidBonemealTarget(level, above, aboveState, source)) {
++               top.performBonemeal(level, random, above, aboveState, source);
+             }
+          } else if (level.isEmptyBlock(above) && top.defaultBlockState().canSurvive(level, above)) {
+             int leftover = Math.min(grown - this.getMaxAge() - 1, top.getMaxAge());
+             level.setBlockAndUpdate(pos, this.withAge(this.getMaxAge()));
+-            level.setBlock(above, (BlockState)top.defaultBlockState().setValue(CornTopBlock.AGE, leftover), 2);
++            level.setBlock(above, top.defaultBlockState().setValue(CornTopBlock.AGE, leftover), 2);
+          }
+       }
+    }
+--- a/dev/unionat/mexicansdelight/block/CornTopBlock.java
++++ b/dev/unionat/mexicansdelight/block/CornTopBlock.java
+@@ -15,12 +15,10 @@
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+ import net.minecraft.world.level.block.state.properties.IntegerProperty;
+-import net.minecraft.world.level.block.state.properties.Property;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+ public class CornTopBlock extends CropBlock {
+-   public static final MapCodec<CornTopBlock> CODEC = simpleCodec(CornTopBlock::new);
+    public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
+    private static final VoxelShape[] SHAPE_BY_AGE = new VoxelShape[]{
+       Block.box(3.0, 0.0, 3.0, 13.0, 8.0, 13.0),
+@@ -33,38 +31,42 @@
+       super(properties);
+    }
+ 
+-   public MapCodec<? extends CropBlock> codec() {
+-      return CODEC;
+-   }
+-
++   @Override
+    public IntegerProperty getAgeProperty() {
+       return AGE;
+    }
+ 
++   @Override
+    public int getMaxAge() {
+       return 3;
+    }
+ 
++   @Override
+    protected ItemLike getBaseSeedId() {
+-      return (ItemLike)ModItems.CORN.get();
++      return ModItems.CORN.get();
+    }
+ 
++   @Override
+    protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+-      builder.add(new Property[]{AGE});
++      builder.add(AGE);
+    }
+ 
++   @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+       return SHAPE_BY_AGE[this.getAge(state)];
+    }
+ 
++   @Override
+    protected int getBonemealAgeIncrease(Level level) {
+       return super.getBonemealAgeIncrease(level) / 3;
+    }
+ 
++   @Override
+    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+-      return state.is((Block)ModBlocks.CORN_CROP.get());
++      return state.is(ModBlocks.CORN_CROP.get());
+    }
+ 
++   @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+       return (level.getRawBrightness(pos, 0) >= 8 || level.canSeeSky(pos)) && this.mayPlaceOn(level.getBlockState(pos.below()), level, pos);
+    }
+--- a/dev/unionat/mexicansdelight/crafting/MasaRecipe.java
++++ b/dev/unionat/mexicansdelight/crafting/MasaRecipe.java
+@@ -1,24 +1,28 @@
+ package dev.unionat.mexicansdelight.crafting;
+ 
++import com.mojang.serialization.MapCodec;
+ import dev.unionat.mexicansdelight.registry.ModItems;
+ import dev.unionat.mexicansdelight.registry.ModRecipeSerializers;
+ import net.minecraft.core.NonNullList;
+-import net.minecraft.core.HolderLookup.Provider;
+-import net.minecraft.world.item.Item;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.crafting.CraftingBookCategory;
+ import net.minecraft.world.item.crafting.CraftingInput;
+ import net.minecraft.world.item.crafting.CustomRecipe;
+ import net.minecraft.world.item.crafting.RecipeSerializer;
+-import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.Level;
+ import net.neoforged.neoforge.common.Tags.Items;
+ 
+ public class MasaRecipe extends CustomRecipe {
+-   public MasaRecipe(CraftingBookCategory category) {
+-      super(category);
++   public static final MasaRecipe INSTANCE = new MasaRecipe();
++   public static final MapCodec<MasaRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
++   public static final StreamCodec<RegistryFriendlyByteBuf, MasaRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
++
++   public MasaRecipe() {
++      super();
+    }
+ 
++   @Override
+    public boolean matches(CraftingInput input, Level level) {
+       ItemStack corn = ItemStack.EMPTY;
+       ItemStack water = ItemStack.EMPTY;
+@@ -26,21 +30,18 @@
+       for (int i = 0; i < input.size(); i++) {
+          ItemStack stack = input.getItem(i);
+          if (!stack.isEmpty()) {
+-            if (stack.is((Item)ModItems.CORN.get())) {
++            if (stack.is(ModItems.CORN.get())) {
+                if (!corn.isEmpty()) {
+                   return false;
+                }
+-
+                corn = stack;
+             } else {
+                if (!stack.is(Items.BUCKETS_WATER)) {
+                   return false;
+                }
+-
+                if (!water.isEmpty()) {
+                   return false;
+                }
+-
+                water = stack;
+             }
+          }
+@@ -49,10 +50,12 @@
+       return !corn.isEmpty() && !water.isEmpty();
+    }
+ 
+-   public ItemStack assemble(CraftingInput input, Provider registries) {
+-      return new ItemStack((ItemLike)ModItems.MASA.get());
++   @Override
++   public ItemStack assemble(CraftingInput input) {
++      return new ItemStack(ModItems.MASA.get());
+    }
+ 
++   @Override
+    public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+       NonNullList<ItemStack> remainders = NonNullList.withSize(input.size(), ItemStack.EMPTY);
+ 
+@@ -66,11 +69,8 @@
+       return remainders;
+    }
+ 
+-   public boolean canCraftInDimensions(int width, int height) {
+-      return width >= 2 && height >= 2;
+-   }
+-
+-   public RecipeSerializer<?> getSerializer() {
+-      return (RecipeSerializer<?>)ModRecipeSerializers.MASA.get();
++   @Override
++   public RecipeSerializer<MasaRecipe> getSerializer() {
++      return ModRecipeSerializers.MASA.get();
+    }
+ }
+--- a/dev/unionat/mexicansdelight/event/ModCreativeTabContents.java
++++ b/dev/unionat/mexicansdelight/event/ModCreativeTabContents.java
+@@ -3,18 +3,19 @@
+ import dev.unionat.mexicansdelight.registry.ModItems;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.item.CreativeModeTab;
++import net.minecraft.world.item.CreativeModeTab.TabVisibility;
++import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.CreativeModeTab.TabVisibility;
+-import net.minecraft.world.level.ItemLike;
++import net.minecraft.world.item.Items;
+ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+ import net.neoforged.neoforge.registries.DeferredItem;
+ 
+ public final class ModCreativeTabContents {
+    private static final ResourceKey<CreativeModeTab> FARMERS_DELIGHT = ResourceKey.create(
+-      Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath("farmersdelight", "farmersdelight")
++      Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("farmersdelight", "farmersdelight")
+    );
+ 
+    private ModCreativeTabContents() {
+@@ -41,12 +42,17 @@
+    }
+ 
+    private static ItemStack after(BuildCreativeModeTabContentsEvent event, ItemStack target, DeferredItem<?> item) {
+-      ItemStack stack = new ItemStack((ItemLike)item.get());
+-      event.insertAfter(target, stack, TabVisibility.PARENT_AND_SEARCH_TABS);
++      ItemStack stack = new ItemStack(item.get());
++      if (target.isEmpty()) {
++         event.accept(stack, TabVisibility.PARENT_AND_SEARCH_TABS);
++      } else {
++         event.insertAfter(target, stack, TabVisibility.PARENT_AND_SEARCH_TABS);
++      }
+       return stack;
+    }
+ 
+    private static ItemStack fd(String path) {
+-      return new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("farmersdelight", path)));
++      Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("farmersdelight", path));
++      return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+    }
+ }
+--- a/dev/unionat/mexicansdelight/registry/ModBlocks.java
++++ b/dev/unionat/mexicansdelight/registry/ModBlocks.java
+@@ -3,7 +3,7 @@
+ import dev.unionat.mexicansdelight.block.CornCropBlock;
+ import dev.unionat.mexicansdelight.block.CornTopBlock;
+ import net.minecraft.world.level.block.DoublePlantBlock;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour.OffsetType;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.minecraft.world.level.material.MapColor;
+@@ -18,20 +18,20 @@
+    public static final DeferredBlock<DoublePlantBlock> WILD_CORN = BLOCKS.registerBlock(
+       "wild_corn",
+       DoublePlantBlock::new,
+-      Properties.of()
++      () -> Properties.of()
+          .mapColor(MapColor.PLANT)
+-         .noCollission()
++         .noCollision()
+          .instabreak()
+-         .sound(SoundType.CROP)
++         .sound(BlockSoundSets.CROP)
+          .offsetType(OffsetType.XZ)
+-         .pushReaction(PushReaction.DESTROY)
++         .pushReaction(PushReaction.POPPED)
+          .ignitedByLava()
+    );
+-   public static final DeferredBlock<CornCropBlock> CORN_CROP = BLOCKS.registerBlock("corn_crop", CornCropBlock::new, cropProperties());
+-   public static final DeferredBlock<CornTopBlock> CORN_CROP_TOP = BLOCKS.registerBlock("corn_crop_top", CornTopBlock::new, cropProperties());
++   public static final DeferredBlock<CornCropBlock> CORN_CROP = BLOCKS.registerBlock("corn_crop", CornCropBlock::new, ModBlocks::cropProperties);
++   public static final DeferredBlock<CornTopBlock> CORN_CROP_TOP = BLOCKS.registerBlock("corn_crop_top", CornTopBlock::new, ModBlocks::cropProperties);
+ 
+    private static Properties cropProperties() {
+-      return Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY);
++      return Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED);
+    }
+ 
+    private ModBlocks() {
+--- a/dev/unionat/mexicansdelight/registry/ModItems.java
++++ b/dev/unionat/mexicansdelight/registry/ModItems.java
+@@ -1,52 +1,58 @@
+ package dev.unionat.mexicansdelight.registry;
+ 
++import net.minecraft.core.component.DataComponents;
+ import net.minecraft.world.food.FoodProperties;
+ import net.minecraft.world.food.FoodProperties.Builder;
++import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.ItemNameBlockItem;
+-import net.minecraft.world.item.Item.Properties;
+-import net.minecraft.world.level.block.Block;
++import net.minecraft.world.item.ItemStackTemplate;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.item.component.Consumable;
++import net.minecraft.world.item.component.Consumables;
++import net.minecraft.world.item.component.UseRemainder;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredItem;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.neoforged.neoforge.registries.DeferredRegister.Items;
+ 
+ public final class ModItems {
+-   public static final Items ITEMS = DeferredRegister.createItems("mexicansdelight");
+-   public static final DeferredItem<ItemNameBlockItem> CORN = ITEMS.registerItem(
+-      "corn", props -> new ItemNameBlockItem((Block)ModBlocks.CORN_CROP.get(), props), new Properties().food(food(3, 0.3F))
++   public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("mexicansdelight");
++   public static final DeferredItem<BlockItem> CORN = ITEMS.registerItem(
++      "corn", props -> new BlockItem(ModBlocks.CORN_CROP.get(), props.food(food(3, 0.3F)))
+    );
+-   public static final DeferredItem<ItemNameBlockItem> WILD_CORN = ITEMS.registerItem(
+-      "wild_corn", props -> new ItemNameBlockItem((Block)ModBlocks.CORN_CROP.get(), props), new Properties()
++   public static final DeferredItem<BlockItem> WILD_CORN = ITEMS.registerItem(
++      "wild_corn", props -> new BlockItem(ModBlocks.CORN_CROP.get(), props)
+    );
+-   public static final DeferredItem<ItemNameBlockItem> WILD_CORN_DEBUG = ITEMS.registerItem(
+-      "wild_corn_debug", props -> new ItemNameBlockItem((Block)ModBlocks.WILD_CORN.get(), props), new Properties()
++   public static final DeferredItem<BlockItem> WILD_CORN_DEBUG = ITEMS.registerItem(
++      "wild_corn_debug", props -> new BlockItem(ModBlocks.WILD_CORN.get(), props)
+    );
+-   public static final DeferredItem<Item> SALSA = ITEMS.registerSimpleItem("salsa", new Properties().stacksTo(1));
+-   public static final DeferredItem<Item> ROLLING_PIN = ITEMS.registerSimpleItem("rolling_pin", new Properties().durability(100));
+-   public static final DeferredItem<Item> MASA = ITEMS.registerSimpleItem("masa", new Properties().food(food(4, 0.3F)));
+-   public static final DeferredItem<Item> RAW_TORTILLA = ITEMS.registerSimpleItem("raw_tortilla", new Properties().food(food(4, 0.3F)));
+-   public static final DeferredItem<Item> TORTILLA = ITEMS.registerSimpleItem("tortilla", new Properties().food(food(4, 0.3F)));
+-   public static final DeferredItem<Item> TACO_SHELL = ITEMS.registerSimpleItem("taco_shell", new Properties().food(food(2, 0.3F)));
+-   public static final DeferredItem<Item> BURRITO = ITEMS.registerSimpleItem("burrito", new Properties().stacksTo(16).food(food(10, 2.0F)));
+-   public static final DeferredItem<Item> TACO = ITEMS.registerSimpleItem("taco", new Properties().stacksTo(16).food(food(10, 1.5F)));
+-   public static final DeferredItem<Item> NOPAL = ITEMS.registerSimpleItem("nopal", new Properties().food(food(4, 2.0F)));
+-   public static final DeferredItem<Item> TORTILLA_CHIP = ITEMS.registerSimpleItem("tortilla_chip", new Properties().food(food(1, 0.1F, 2)));
+-   public static final DeferredItem<Item> CHIP_SALSA = ITEMS.registerSimpleItem("chip_salsa", new Properties().food(food(4, 0.6F, 4)));
+-   public static final DeferredItem<Item> NOPALES = ITEMS.registerSimpleItem("nopales", new Properties().food(bowlFood(8, 6.0F)));
+-   public static final DeferredItem<Item> CHIPSNSALSA = ITEMS.registerSimpleItem("chipsnsalsa", new Properties().stacksTo(16).food(bowlFood(10, 1.0F)));
++   public static final DeferredItem<Item> SALSA = ITEMS.registerItem("salsa", props -> new Item(props.stacksTo(1)));
++   public static final DeferredItem<Item> ROLLING_PIN = ITEMS.registerItem("rolling_pin", props -> new Item(props.durability(100)));
++   public static final DeferredItem<Item> MASA = ITEMS.registerItem("masa", props -> new Item(props.food(food(4, 0.3F))));
++   public static final DeferredItem<Item> RAW_TORTILLA = ITEMS.registerItem("raw_tortilla", props -> new Item(props.food(food(4, 0.3F))));
++   public static final DeferredItem<Item> TORTILLA = ITEMS.registerItem("tortilla", props -> new Item(props.food(food(4, 0.3F))));
++   public static final DeferredItem<Item> TACO_SHELL = ITEMS.registerItem("taco_shell", props -> new Item(props.food(food(2, 0.3F))));
++   public static final DeferredItem<Item> BURRITO = ITEMS.registerItem("burrito", props -> new Item(props.stacksTo(16).food(food(10, 2.0F))));
++   public static final DeferredItem<Item> TACO = ITEMS.registerItem("taco", props -> new Item(props.stacksTo(16).food(food(10, 1.5F))));
++   public static final DeferredItem<Item> NOPAL = ITEMS.registerItem("nopal", props -> new Item(props.food(food(4, 2.0F))));
++   public static final DeferredItem<Item> TORTILLA_CHIP = ITEMS.registerItem(
++      "tortilla_chip", props -> new Item(props.food(food(1, 0.1F), fastFood(2)))
++   );
++   public static final DeferredItem<Item> CHIP_SALSA = ITEMS.registerItem(
++      "chip_salsa", props -> new Item(props.food(food(4, 0.6F), fastFood(4)))
++   );
++   public static final DeferredItem<Item> NOPALES = ITEMS.registerItem(
++      "nopales", props -> new Item(props.food(food(8, 6.0F)).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))))
++   );
++   public static final DeferredItem<Item> CHIPSNSALSA = ITEMS.registerItem(
++      "chipsnsalsa", props -> new Item(props.stacksTo(16).food(food(10, 1.0F)).component(DataComponents.USE_REMAINDER, new UseRemainder(new ItemStackTemplate(Items.BOWL))))
++   );
+ 
+    private static FoodProperties food(int nutrition, float saturationModifier) {
+       return new Builder().nutrition(nutrition).saturationModifier(saturationModifier).build();
+    }
+ 
+-   private static FoodProperties food(int nutrition, float saturationModifier, int eatTicks) {
+-      FoodProperties base = food(nutrition, saturationModifier);
+-      return new FoodProperties(base.nutrition(), base.saturation(), base.canAlwaysEat(), eatTicks / 20.0F, base.usingConvertsTo(), base.effects());
+-   }
+-
+-   private static FoodProperties bowlFood(int nutrition, float saturationModifier) {
+-      return new Builder().nutrition(nutrition).saturationModifier(saturationModifier).usingConvertsTo(net.minecraft.world.item.Items.BOWL).build();
++   private static Consumable fastFood(int eatTicks) {
++      return Consumables.defaultFood().consumeSeconds(eatTicks / 20.0F).build();
+    }
+ 
+    private ModItems() {
+--- a/dev/unionat/mexicansdelight/registry/ModRecipeSerializers.java
++++ b/dev/unionat/mexicansdelight/registry/ModRecipeSerializers.java
+@@ -3,15 +3,14 @@
+ import dev.unionat.mexicansdelight.crafting.MasaRecipe;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.item.crafting.RecipeSerializer;
+-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+ public final class ModRecipeSerializers {
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "mexicansdelight");
+-   public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<MasaRecipe>> MASA = RECIPE_SERIALIZERS.register(
+-      "masa", () -> new SimpleCraftingRecipeSerializer(MasaRecipe::new)
++   public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MasaRecipe>> MASA = RECIPE_SERIALIZERS.register(
++      "masa", () -> new RecipeSerializer<>(MasaRecipe.MAP_CODEC, MasaRecipe.STREAM_CODEC)
+    );
+ 
+    private ModRecipeSerializers() {

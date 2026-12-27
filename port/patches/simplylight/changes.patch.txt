@@ -1,0 +1,913 @@
+diff --git a/build.gradle b/build.gradle
+index 926d6a4..e102ead 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,6 +1,3 @@
+ plugins {
+-    // see https://fabricmc.net/develop/ for new versions
+-    id 'fabric-loom' version '1.8-SNAPSHOT' apply false
+-    // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.49-beta' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+\ No newline at end of file
+diff --git a/common/build.gradle b/common/build.gradle
+index c3f8232..a008794 100644
+--- a/common/build.gradle
++++ b/common/build.gradle
+@@ -4,16 +4,12 @@ plugins {
+ }
+ 
+ neoForge {
+-    neoFormVersion = neo_form_version
++    version = neoforge_version
+     // Automatically enable AccessTransformers if the file exists
+     def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+     if (at.exists()) {
+         accessTransformers.from(at.absolutePath)
+     }
+-    parchment {
+-        minecraftVersion = parchment_minecraft
+-        mappingsVersion = parchment_version
+-    }
+ }
+ 
+ dependencies {
+@@ -34,6 +30,8 @@ configurations {
+     }
+ }
+ 
++sourceSets.main.java.exclude 'com/flanks255/simplylight/datagen/**'
++
+ artifacts {
+     commonJava sourceSets.main.java.sourceDirectories.singleFile
+     commonResources sourceSets.main.resources.sourceDirectories.singleFile
+diff --git a/common/src/main/java/com/flanks255/simplylight/SLBlockReg.java b/common/src/main/java/com/flanks255/simplylight/SLBlockReg.java
+index 80d21a4..10a7a9e 100644
+--- a/common/src/main/java/com/flanks255/simplylight/SLBlockReg.java
++++ b/common/src/main/java/com/flanks255/simplylight/SLBlockReg.java
+@@ -2,7 +2,7 @@ package com.flanks255.simplylight;
+ 
+ 
+ import com.flanks255.simplylight.platform.Services;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+ 
+@@ -13,7 +13,7 @@ public class SLBlockReg<B extends Block, I extends Item> implements Supplier<B>
+     private final Supplier<B> block;
+     private final Supplier<I> item;
+ 
+-    private final ResourceLocation registryName;
++    private final Identifier registryName;
+ 
+     @Override
+     public B get() {
+@@ -35,7 +35,7 @@ public class SLBlockReg<B extends Block, I extends Item> implements Supplier<B>
+         return item.get();
+     }
+ 
+-    public ResourceLocation getRegistryName() {
++    public Identifier getRegistryName() {
+         return registryName;
+     }
+ }
+diff --git a/common/src/main/java/com/flanks255/simplylight/SimplyLightCommon.java b/common/src/main/java/com/flanks255/simplylight/SimplyLightCommon.java
+index 0b7e8d8..c6c0f85 100644
+--- a/common/src/main/java/com/flanks255/simplylight/SimplyLightCommon.java
++++ b/common/src/main/java/com/flanks255/simplylight/SimplyLightCommon.java
+@@ -1,7 +1,7 @@
+ package com.flanks255.simplylight;
+ 
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.Item;
+@@ -42,7 +42,7 @@ public class SimplyLightCommon {
+ 
+     }
+ 
+-    public static ResourceLocation SLRes(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
++    public static Identifier SLRes(String path) {
++        return Identifier.fromNamespaceAndPath(MODID, path);
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/BaseBlockItem.java b/common/src/main/java/com/flanks255/simplylight/blocks/BaseBlockItem.java
+index 5ca32be..24b8729 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/BaseBlockItem.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/BaseBlockItem.java
+@@ -3,36 +3,39 @@ package com.flanks255.simplylight.blocks;
+ import com.flanks255.simplylight.SLBlockReg;
+ import com.google.common.base.Suppliers;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.client.resources.language.I18n;
++import net.minecraft.client.Minecraft;
++import net.minecraft.locale.Language;
++import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.item.*;
++import net.minecraft.world.item.component.TooltipDisplay;
++import net.minecraft.world.item.equipment.Equippable;
+ import net.minecraft.world.level.block.Block;
+ import org.jetbrains.annotations.NotNull;
+ 
+-import java.util.List;
++import java.util.function.Consumer;
+ import java.util.function.Supplier;
+ 
+-public class BaseBlockItem extends BlockItem implements Equipable {
++public class BaseBlockItem extends BlockItem {
+     public BaseBlockItem(Block blockIn, Item.Properties builder)
+     {
+-        super(blockIn, builder);
++        super(blockIn, builder.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).build()));
+         this.block = blockIn;
+         this.alternateTooltipBlock = null;
+     }
+ 
+     public BaseBlockItem(Block block, Properties properties, SLBlockReg<?,?> alternateTooltipBlock) {
+-        super(block, properties);
++        super(block, properties.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).build()));
+         this.block = block;
+         this.alternateTooltipBlock = alternateTooltipBlock;
+     }
+ 
+-    private final Supplier<ResourceLocation> lazyRes = Suppliers.memoize(() -> BuiltInRegistries.ITEM.getKey(this));
++    private final Supplier<Identifier> lazyRes = Suppliers.memoize(() -> BuiltInRegistries.ITEM.getKey(this));
+ 
+-    public ResourceLocation getRegistryName() {
++    public Identifier getRegistryName() {
+         return lazyRes.get();
+     }
+ 
+@@ -46,27 +49,22 @@ public class BaseBlockItem extends BlockItem implements Equipable {
+     }
+ 
+     @Override
+-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+-        super.appendHoverText(stack, context, tooltip, flagIn);
++    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay tooltipDisplay, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
++        super.appendHoverText(stack, context, tooltipDisplay, tooltip, flagIn);
+         String tooltipBase = getTooltipBase();
+ 
+         boolean redstoneFlag = block instanceof LampBlock;
+-        if (Screen.hasShiftDown() && I18n.exists(tooltipBase + ".info")) {
+-            tooltip.add(Component.translatable(tooltipBase + ".info").withStyle(ChatFormatting.GRAY));
+-            if (I18n.exists(tooltipBase+".info2")) {
++        if (Minecraft.getInstance().hasShiftDown() && Language.getInstance().has(tooltipBase + ".info")) {
++            tooltip.accept(Component.translatable(tooltipBase + ".info").withStyle(ChatFormatting.GRAY));
++            if (Language.getInstance().has(tooltipBase+".info2")) {
+                 if (redstoneFlag)
+-                    tooltip.add(Component.translatable(tooltipBase + ".info2", Component.translatable("simplylight.redstone").withStyle(ChatFormatting.DARK_RED)).withStyle(ChatFormatting.GRAY));
++                    tooltip.accept(Component.translatable(tooltipBase + ".info2", Component.translatable("simplylight.redstone").withStyle(ChatFormatting.DARK_RED)).withStyle(ChatFormatting.GRAY));
+                 else
+-                    tooltip.add(Component.translatable(tooltipBase + ".info2").withStyle(ChatFormatting.GRAY));
++                    tooltip.accept(Component.translatable(tooltipBase + ".info2").withStyle(ChatFormatting.GRAY));
+             }
+         }
+         else {
+-            tooltip.add(Component.translatable("simplylight.shift", Component.translatable("simplylight.key.shift").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY));
++            tooltip.accept(Component.translatable("simplylight.shift", Component.translatable("simplylight.key.shift").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY));
+         }
+     }
+-
+-    @Override
+-    public @NotNull EquipmentSlot getEquipmentSlot() {
+-        return EquipmentSlot.HEAD;
+-    }
+ }
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/EdgeLight.java b/common/src/main/java/com/flanks255/simplylight/blocks/EdgeLight.java
+index 40f70e6..50c3500 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/EdgeLight.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/EdgeLight.java
+@@ -38,7 +38,7 @@ public class EdgeLight extends LampBase implements SimpleWaterloggedBlock {
+     public EdgeLight(Boolean top, DyeColor color) {
+         super(Block.Properties.of()
+             .strength(1.0f)
+-            .noCollission()
++            .noCollision()
+             .lightLevel($ -> 14)
+         );
+         this.color = color;
+@@ -92,7 +92,7 @@ public class EdgeLight extends LampBase implements SimpleWaterloggedBlock {
+     @NotNull
+     @Override
+     protected InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hitResult) {
+-        if (!level.isClientSide && player.isCrouching() && player instanceof ServerPlayer serverPlayer) {
++        if (!level.isClientSide() && player.isCrouching() && player instanceof ServerPlayer serverPlayer) {
+             byte stateByte = 0;
+             stateByte += (byte) (state.getValue(NORTH)?1:0);
+             stateByte += (byte) (state.getValue(EAST)?2:0);
+@@ -106,7 +106,7 @@ public class EdgeLight extends LampBase implements SimpleWaterloggedBlock {
+     }
+ 
+     public static void updateShape(Level level, BlockPos pos, byte state) {
+-        if (level.isClientSide)
++        if (level.isClientSide())
+             return;
+         if (level.getBlockState(pos).getBlock() instanceof EdgeLight) {
+             BlockState blockState = level.getBlockState(pos);
+@@ -137,14 +137,14 @@ public class EdgeLight extends LampBase implements SimpleWaterloggedBlock {
+     }
+ 
+     @Override
+-    public boolean canPlaceLiquid(Player pPlayer, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull BlockState pState, @NotNull Fluid pFluid) {
++    public boolean canPlaceLiquid(net.minecraft.world.entity.LivingEntity pPlayer, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull BlockState pState, @NotNull FluidState pFluid) {
+         return true;
+     }
+ 
+     @NotNull
+     @Override
+     public FluidState getFluidState(BlockState pState) {
+-        return pState.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource(false) : super.getFluidState(pState);
++        return pState.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource() : super.getFluidState(pState);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/Fixture.java b/common/src/main/java/com/flanks255/simplylight/blocks/Fixture.java
+index 5882209..aa2b020 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/Fixture.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/Fixture.java
+@@ -8,7 +8,7 @@ import java.util.function.BiConsumer;
+ 
+ public class Fixture extends RotatableLamp{
+     public Fixture(DyeColor color) {
+-        super(Block.Properties.of().noCollission().strength(1.0f).lightLevel($ -> 15));
++        super(Block.Properties.of().noCollision().strength(1.0f).lightLevel($ -> 15));
+ 
+         UP = Shapes.box(0.375,0.0, 0.375,0.625, 0.125,0.625);
+         DOWN = Shapes.box(0.375, 1.0 - 0.125, 0.375, 0.625, 1.0, 0.625);
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/LampBase.java b/common/src/main/java/com/flanks255/simplylight/blocks/LampBase.java
+index 65c09d4..a2b19de 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/LampBase.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/LampBase.java
+@@ -2,7 +2,7 @@ package com.flanks255.simplylight.blocks;
+ 
+ import com.google.common.base.Suppliers;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.Block;
+ import java.util.function.BiConsumer;
+ import java.util.function.Supplier;
+@@ -12,9 +12,9 @@ public class LampBase extends Block {
+         super(props);
+     }
+ 
+-    private final Supplier<ResourceLocation> lazyRes = Suppliers.memoize(() -> BuiltInRegistries.BLOCK.getKey(this));
++    private final Supplier<Identifier> lazyRes = Suppliers.memoize(() -> BuiltInRegistries.BLOCK.getKey(this));
+ 
+-    public ResourceLocation getRegistryName() {
++    public Identifier getRegistryName() {
+         return lazyRes.get();
+     }
+ 
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/LampBlock.java b/common/src/main/java/com/flanks255/simplylight/blocks/LampBlock.java
+index 1573d85..941d403 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/LampBlock.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/LampBlock.java
+@@ -25,7 +25,7 @@ public class LampBlock extends LampBase {
+     public LampBlock(boolean Default, DyeColor colorIn) {
+         super(Block.Properties.of()
+             .strength(1.0f)
+-            .pushReaction(PushReaction.NORMAL)
++            .pushReaction(PushReaction.PUSH_PULL)
+             .mapColor(state -> state.getValue(ON) ? MapColor.COLOR_LIGHT_GRAY : MapColor.COLOR_BLACK)
+             .lightLevel((bState)-> bState.getValue(ON) ? 15 : 0));
+         this.Default = Default;
+@@ -55,8 +55,8 @@ public class LampBlock extends LampBase {
+     }
+ 
+     @Override
+-    public void neighborChanged(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Block pBlock, @NotNull BlockPos pFromPos, boolean pIsMoving) {
+-        super.neighborChanged(pState, pLevel, pPos, pBlock, pFromPos, pIsMoving);
++    protected void neighborChanged(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Block pBlock, net.minecraft.world.level.redstone.Orientation orientation, boolean pIsMoving) {
++        super.neighborChanged(pState, pLevel, pPos, pBlock, orientation, pIsMoving);
+         boolean on = Default != pLevel.hasNeighborSignal(pPos);
+         pLevel.setBlockAndUpdate(pPos, defaultBlockState().setValue(ON, on));
+     }
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/LampPost.java b/common/src/main/java/com/flanks255/simplylight/blocks/LampPost.java
+index 279d849..fda70e1 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/LampPost.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/LampPost.java
+@@ -41,7 +41,7 @@ public class LampPost extends LampBase implements SimpleWaterloggedBlock {
+     public LampPost(DyeColor color) {
+         super(Block.Properties.of()
+             .mapColor(MapColor.COLOR_BLACK)
+-            .pushReaction(PushReaction.DESTROY)
++            .pushReaction(PushReaction.POPPED)
+             .lightLevel( (bState) -> bState.getValue(POSITION) == Position.TOP?15:0)
+             .strength(1.0f));
+ 
+@@ -56,14 +56,14 @@ public class LampPost extends LampBase implements SimpleWaterloggedBlock {
+     }
+ 
+     @Override
+-    public boolean canPlaceLiquid(Player player, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull BlockState pState, @NotNull Fluid pFluid) {
++    public boolean canPlaceLiquid(net.minecraft.world.entity.LivingEntity player, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull BlockState pState, @NotNull FluidState pFluid) {
+         return SimpleWaterloggedBlock.super.canPlaceLiquid(player, pLevel, pPos, pState, pFluid);
+     }
+ 
+     @NotNull
+     @Override
+     public FluidState getFluidState(BlockState pState) {
+-        return pState.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource(false) : super.getFluidState(pState);
++        return pState.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource() : super.getFluidState(pState);
+     }
+ 
+     @NotNull
+@@ -92,17 +92,15 @@ public class LampPost extends LampBase implements SimpleWaterloggedBlock {
+     public BlockState getStateForPlacement(BlockPlaceContext pContext) {
+         BlockPos clickedPos = pContext.getClickedPos();
+         Level level = pContext.getLevel();
+-        if (clickedPos.getY() < level.getMaxBuildHeight() - 2  && level.getBlockState(clickedPos.above()).canBeReplaced(pContext) && level.getBlockState(clickedPos.above(2)).canBeReplaced(pContext))
++        if (clickedPos.getY() < level.getMaxY() - 2  && level.getBlockState(clickedPos.above()).canBeReplaced(pContext) && level.getBlockState(clickedPos.above(2)).canBeReplaced(pContext))
+             return defaultBlockState().setValue(POSITION, Position.BOTTOM).setValue(BlockStateProperties.WATERLOGGED, false);
+         else
+             return null;
+     }
+ 
+     @Override
+-    public void onRemove(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull BlockState pNewState, boolean pIsMoving) {
+-        super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
+-        if (pNewState.getBlock() == this)
+-            return;
++    protected void affectNeighborsAfterRemoval(@NotNull BlockState pState, @NotNull net.minecraft.server.level.ServerLevel pLevel, @NotNull BlockPos pPos, boolean pIsMoving) {
++        super.affectNeighborsAfterRemoval(pState, pLevel, pPos, pIsMoving);
+         switch (pState.getValue(POSITION)) {
+             case TOP -> {
+                 if (pLevel.getBlockState(pPos.below()).getBlock() instanceof LampPost)
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/LightBulb.java b/common/src/main/java/com/flanks255/simplylight/blocks/LightBulb.java
+index fd4bfc7..6e0af23 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/LightBulb.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/LightBulb.java
+@@ -8,7 +8,7 @@ import java.util.function.BiConsumer;
+ public class LightBulb extends RotatableLamp {
+     public LightBulb(DyeColor color) {
+         super(Block.Properties.of()
+-            .noCollission()
++            .noCollision()
+             .strength(1.0f)
+             .lightLevel($ -> 14));
+         UP = Block.box(6, 0, 6, 10, 5, 10);
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/RodLamp.java b/common/src/main/java/com/flanks255/simplylight/blocks/RodLamp.java
+index 5d6a234..452d55d 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/RodLamp.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/RodLamp.java
+@@ -25,7 +25,7 @@ import java.util.function.BiConsumer;
+ public class RodLamp extends LampBase implements SimpleWaterloggedBlock {
+     public RodLamp (DyeColor color) {
+         super(Block.Properties.of()
+-            .pushReaction(PushReaction.NORMAL)
++            .pushReaction(PushReaction.PUSH_PULL)
+             .mapColor(MapColor.TERRACOTTA_WHITE)
+             .strength(1.0f)
+             .lightLevel($ -> 15));
+@@ -58,14 +58,14 @@ public class RodLamp extends LampBase implements SimpleWaterloggedBlock {
+     }
+ 
+     @Override
+-    public boolean canPlaceLiquid(Player player, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull BlockState pState, @NotNull Fluid pFluid) {
++    public boolean canPlaceLiquid(net.minecraft.world.entity.LivingEntity player, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull BlockState pState, @NotNull FluidState pFluid) {
+         return true;
+     }
+ 
+     @NotNull
+     @Override
+     public FluidState getFluidState(BlockState p_204507_1_) {
+-        return p_204507_1_.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource(false) : super.getFluidState(p_204507_1_);
++        return p_204507_1_.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource() : super.getFluidState(p_204507_1_);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/RotatableLamp.java b/common/src/main/java/com/flanks255/simplylight/blocks/RotatableLamp.java
+index 1566ee5..1015418 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/RotatableLamp.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/RotatableLamp.java
+@@ -49,14 +49,14 @@ public abstract class RotatableLamp extends LampBase implements SimpleWaterlogge
+     }
+ 
+     @Override
+-    public boolean canPlaceLiquid(Player player, @NotNull BlockGetter world, @NotNull BlockPos blockpos, @NotNull BlockState blockState, @NotNull Fluid fluid) {
++    public boolean canPlaceLiquid(net.minecraft.world.entity.LivingEntity player, @NotNull BlockGetter world, @NotNull BlockPos blockpos, @NotNull BlockState blockState, @NotNull FluidState fluid) {
+         return true;
+     }
+ 
+     @NotNull
+     @Override
+     public FluidState getFluidState(BlockState blockState) {
+-        return blockState.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
++        return blockState.getValue(BlockStateProperties.WATERLOGGED)? Fluids.WATER.getSource() : super.getFluidState(blockState);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/flanks255/simplylight/blocks/ThinLamp.java b/common/src/main/java/com/flanks255/simplylight/blocks/ThinLamp.java
+index 0087751..e7ff9c2 100644
+--- a/common/src/main/java/com/flanks255/simplylight/blocks/ThinLamp.java
++++ b/common/src/main/java/com/flanks255/simplylight/blocks/ThinLamp.java
+@@ -19,7 +19,7 @@ public class ThinLamp extends RotatableLamp {
+ 
+     public ThinLamp(double thickness, DyeColor colorIn) {
+         super(Block.Properties.of()
+-            .pushReaction(PushReaction.NORMAL)
++            .pushReaction(PushReaction.PUSH_PULL)
+             .lightLevel($ -> 15)
+             .strength(1.0f));
+ 
+diff --git a/common/src/main/java/com/flanks255/simplylight/datagen/CommonRecipes.java b/common/src/main/java/com/flanks255/simplylight/datagen/CommonRecipes.java
+index 967c9a5..afb259c 100644
+--- a/common/src/main/java/com/flanks255/simplylight/datagen/CommonRecipes.java
++++ b/common/src/main/java/com/flanks255/simplylight/datagen/CommonRecipes.java
+@@ -7,12 +7,12 @@ import com.flanks255.simplylight.blocks.BaseBlockItem;
+ import com.flanks255.simplylight.blocks.LampBlock;
+ import net.minecraft.advancements.CriteriaTriggers;
+ import net.minecraft.advancements.Criterion;
+-import net.minecraft.advancements.critereon.ImpossibleTrigger;
++import net.minecraft.advancements.criterion.ImpossibleTrigger;
+ import net.minecraft.data.recipes.RecipeCategory;
+ import net.minecraft.data.recipes.RecipeOutput;
+ import net.minecraft.data.recipes.ShapedRecipeBuilder;
+ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.ItemTags;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.item.DyeItem;
+@@ -227,7 +227,7 @@ public class CommonRecipes {
+         }
+ 
+         @Override
+-        public void save(@NotNull RecipeOutput pFinishedRecipeConsumer, @NotNull ResourceLocation pRecipeId) {
++        public void save(@NotNull RecipeOutput pFinishedRecipeConsumer, @NotNull Identifier pRecipeId) {
+             unlockedBy("", TRIGGER); //Nope
+             showNotification(false);
+             super.save(pFinishedRecipeConsumer, pRecipeId);
+@@ -257,7 +257,7 @@ public class CommonRecipes {
+         }
+ 
+         @Override
+-        public void save(@NotNull RecipeOutput output, @NotNull ResourceLocation pRecipeId) {
++        public void save(@NotNull RecipeOutput output, @NotNull Identifier pRecipeId) {
+             unlockedBy("", TRIGGER); //Nope
+             super.save(output, pRecipeId);
+         }
+diff --git a/common/src/main/java/com/flanks255/simplylight/gui/EdgeEditorGUI.java b/common/src/main/java/com/flanks255/simplylight/gui/EdgeEditorGUI.java
+index d5c69c1..786b304 100644
+--- a/common/src/main/java/com/flanks255/simplylight/gui/EdgeEditorGUI.java
++++ b/common/src/main/java/com/flanks255/simplylight/gui/EdgeEditorGUI.java
+@@ -3,19 +3,20 @@ package com.flanks255.simplylight.gui;
+ import com.flanks255.simplylight.SimplyLightCommon;
+ import com.flanks255.simplylight.platform.Services;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Player;
+ import org.jetbrains.annotations.NotNull;
+ 
+ 
+ public class EdgeEditorGUI extends Screen {
+-    private static final ResourceLocation BG = SimplyLightCommon.SLRes("textures/gui/small_editor.png");
++    private static final Identifier BG = SimplyLightCommon.SLRes("textures/gui/small_editor.png");
+ 
+     private final BlockPos target;
+     private byte state;
+@@ -46,7 +47,7 @@ public class EdgeEditorGUI extends Screen {
+         south = addRenderableWidget(new SwitchButton(guiLeft + 4, guiTop + 3 + 32, Component.translatable("simplylight.gui.south"), ((this.state & 4) != 0) , this::button));
+         west = addRenderableWidget(new SwitchButton(guiLeft + 4, guiTop + 3 + 48, Component.translatable("simplylight.gui.west"), ((this.state & 8) != 0) , this::button));
+ 
+-        addRenderableWidget(new Button.Builder(Component.translatable("simplylight.gui.exit"), $ -> onClose()).pos(guiLeft + 92, guiTop + 50).size(32,16).build());
++        addRenderableWidget(Button.builder(Component.translatable("simplylight.gui.exit"), $ -> onClose()).pos(guiLeft + 92, guiTop + 50).size(32,16).build());
+     }
+ 
+     @Override
+@@ -55,8 +56,8 @@ public class EdgeEditorGUI extends Screen {
+     }
+ 
+     @Override
+-    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.render(guiGraphics, mouseX, mouseY, partialTick);
++    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
+ 
+         Player player = Minecraft.getInstance().player;
+         if (player == null)
+@@ -64,8 +65,8 @@ public class EdgeEditorGUI extends Screen {
+         Component facing = Component.translatable("simplylight.gui.facing");
+         Component direction = getDirectionText(getNearestHorizontal(player));
+         int x = (guiLeft + xSize - 4) - Math.max(font.width(facing), font.width(direction));
+-        guiGraphics.drawString(font, facing, x, guiTop + 8, 0x404040, false);
+-        guiGraphics.drawString(font, direction, x, guiTop + 18, 0x404040, false);
++        guiGraphics.text(font, facing, x, guiTop + 8, 0x404040, false);
++        guiGraphics.text(font, direction, x, guiTop + 18, 0x404040, false);
+     }
+ 
+     private Direction getNearestHorizontal(Player player) {
+@@ -94,12 +95,12 @@ public class EdgeEditorGUI extends Screen {
+     }
+ 
+     @Override
+-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        guiGraphics.blit(BG, guiLeft, guiTop, 0, 0, 128, 70, 128, 70);
++    public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics) {
++        guiGraphics.blit(GuiPipeline.TEXTURED, BG, guiLeft, guiTop, 0, 0, 128, 70, 128, 70);
+     }
+ 
+     class SwitchButton extends Button {
+-        private static final ResourceLocation SWITCH = SimplyLightCommon.SLRes("textures/gui/switch.png");
++        private static final Identifier SWITCH = SimplyLightCommon.SLRes("textures/gui/switch.png");
+         public SwitchButton(int x, int y, Component text, boolean initial, OnPress pressable) {
+             super(x,y,32,16, text, pressable, Button.DEFAULT_NARRATION);
+             this.textKey = text;
+@@ -109,9 +110,9 @@ public class EdgeEditorGUI extends Screen {
+         private final Component textKey;
+ 
+         @Override
+-        public void renderWidget(@NotNull GuiGraphics gg, int p_renderButton_1_, int p_renderButton_2_, float p_renderButton_3_) {
+-            gg.blit(SWITCH, this.getX(), this.getY(), this.width, this.height,0,this.state?16:0,32,16, 32 ,32);
+-            gg.drawString(font, textKey, this.getX() + 34, this.getY() + 4, 0x404040, false);
++        protected void extractContents(@NotNull GuiGraphicsExtractor gg) {
++            gg.blit(GuiPipeline.TEXTURED, SWITCH, this.getX(), this.getY(), 0, this.state?16:0, this.width, this.height, 32, 32);
++            gg.text(font, textKey, this.getX() + 34, this.getY() + 4, 0x404040, false);
+         }
+     }
+ }
+diff --git a/common/src/main/java/com/flanks255/simplylight/network/ClientPacketStuff.java b/common/src/main/java/com/flanks255/simplylight/network/ClientPacketStuff.java
+index d33e2f2..9d99368 100644
+--- a/common/src/main/java/com/flanks255/simplylight/network/ClientPacketStuff.java
++++ b/common/src/main/java/com/flanks255/simplylight/network/ClientPacketStuff.java
+@@ -5,6 +5,6 @@ import net.minecraft.client.Minecraft;
+ 
+ public class ClientPacketStuff {
+     public static void OpenEdgeEditorPacket(OpenEdgeEditorPacket message) {
+-        Minecraft.getInstance().setScreen(new EdgeEditorGUI(message.target(), message.initialState()));
++        Minecraft.getInstance().setScreenAndShow(new EdgeEditorGUI(message.target(), message.initialState()));
+     }
+ }
+diff --git a/gradle.properties b/gradle.properties
+index 774218a..a787dd3 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,17 +4,17 @@
+ # Project
+ version=1.5.3
+ group=com.flanks255
+-java_version=21
++java_version=25
+ 
+ # Common
+-minecraft_version=1.21.1
++minecraft_version=26.4
+ mod_name=Simply Light
+ mod_author=Flanks255
+ mod_id=simplylight
+ license=MIT
+ credits=
+ description=Simple light, for a complicated world.
+-minecraft_version_range=[1.21.1, 1.22)
++minecraft_version_range=[26.4, 26.5)
+ ## This is the version of minecraft that the 'common' project uses, you can find a list of all versions here
+ ## https://projects.neoforged.net/neoforged/neoform
+ neo_form_version=1.21.1-20240808.144430
+@@ -31,10 +31,10 @@ forge_version=52.0.28
+ forge_loader_version_range=[52,)
+ 
+ # NeoForge
+-neoforge_version=21.1.80
+-neoforge_loader_version_range=[4,)
+-jei_version=19.21.0.247
+-jei_mc_version=1.21.1
++neoforge_version=26.4.0.32-beta
++neoforge_loader_version_range=[1,)
++jei_version=32.4.0.8
++jei_mc_version=26.4
+ curseforge_id=300331
+ 
+ # Gradle
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index b1e749b..84f1ef6 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,5 +1,5 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.10-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
+\ No newline at end of file
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index df38fb2..c97ee6c 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -12,10 +12,6 @@ neoForge {
+     if (at.exists()) {
+         accessTransformers.from(at.absolutePath)
+     }
+-    parchment {
+-        minecraftVersion = parchment_minecraft
+-        mappingsVersion = parchment_version
+-    }
+     runs {
+         configureEach {
+             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+@@ -51,6 +47,10 @@ neoForge {
+     }
+ }
+ 
++sourceSets.main.java.exclude 'com/flanks255/simplylight/data/**', 'com/flanks255/simplylight/util/NoAdvRecipeOutput.java'
++tasks.named('compileJava', JavaCompile) {
++    exclude 'com/flanks255/simplylight/datagen/**'
++}
+ sourceSets.main.resources { srcDir 'src/generated/resources' }
+ 
+ repositories {
+@@ -63,10 +63,4 @@ dependencies {
+     compileOnly "mezz.jei:jei-${jei_mc_version}-common-api:${jei_version}"//new
+     compileOnly "mezz.jei:jei-${jei_mc_version}-neoforge-api:${jei_version}"
+     runtimeOnly "mezz.jei:jei-${jei_mc_version}-neoforge:${jei_version}"
+-
+-//    compileOnly fg.deobf("curse.maven:TOP-245211:4159743")
+-    runtimeOnly "curse.maven:JADE-324717:6853386"
+-    runtimeOnly "curse.maven:ATLAS-633577:5490697"
+-    runtimeOnly "curse.maven:CTM-267602:5587515"
+-    runtimeOnly "curse.maven:BUILDINGGADGETS-298187:5968587"
+ }
+\ No newline at end of file
+diff --git a/neoforge/src/main/java/com/flanks255/simplylight/JEIPlugin.java b/neoforge/src/main/java/com/flanks255/simplylight/JEIPlugin.java
+index 693cee1..c5cffa7 100644
+--- a/neoforge/src/main/java/com/flanks255/simplylight/JEIPlugin.java
++++ b/neoforge/src/main/java/com/flanks255/simplylight/JEIPlugin.java
+@@ -6,19 +6,19 @@ import mezz.jei.api.IModPlugin;
+ import mezz.jei.api.JeiPlugin;
+ import mezz.jei.api.constants.VanillaTypes;
+ import mezz.jei.api.registration.IRecipeRegistration;
+-import net.minecraft.client.resources.language.I18n;
++import net.minecraft.locale.Language;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ 
+ import javax.annotation.Nonnull;
+ 
+ @JeiPlugin
+ public class JEIPlugin implements IModPlugin {
+-    public static final ResourceLocation ID = SimplyLightCommon.SLRes("jei_plugin");
++    public static final Identifier ID = SimplyLightCommon.SLRes("jei_plugin");
+     @Nonnull
+     @Override
+-    public ResourceLocation getPluginUid() {
++    public Identifier getPluginUid() {
+         return ID;
+     }
+ 
+@@ -29,7 +29,7 @@ public class JEIPlugin implements IModPlugin {
+             String key = item.getDescriptionId()+".jei.info";
+             if (item instanceof BaseBlockItem baseBlockItem)
+                 key = baseBlockItem.getTooltipBase()+".jei.info";
+-            if (I18n.exists(key)) {
++            if (Language.getInstance().has(key)) {
+                 registration.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM_STACK, Component.translatable(key));
+             }
+         });
+diff --git a/neoforge/src/main/java/com/flanks255/simplylight/SimplyLightNeoForge.java b/neoforge/src/main/java/com/flanks255/simplylight/SimplyLightNeoForge.java
+index 0794b9b..b9ecac7 100644
+--- a/neoforge/src/main/java/com/flanks255/simplylight/SimplyLightNeoForge.java
++++ b/neoforge/src/main/java/com/flanks255/simplylight/SimplyLightNeoForge.java
+@@ -1,6 +1,5 @@
+ package com.flanks255.simplylight;
+ 
+-import com.flanks255.simplylight.data.Generator;
+ import com.flanks255.simplylight.network.SLNetwork;
+ import com.flanks255.simplylight.util.RecipeUnlocker;
+ import net.minecraft.core.registries.Registries;
+@@ -41,7 +40,6 @@ public class SimplyLightNeoForge
+         TABS.register(bus);
+         SLBlocks.load();
+ 
+-        bus.addListener(Generator::gatherData);
+         bus.addListener(SLNetwork::register);
+ 
+         RecipeUnlocker.register(SimplyLightCommon.MODID, NeoForge.EVENT_BUS, 4);
+diff --git a/neoforge/src/main/java/com/flanks255/simplylight/data/BlockStates.java b/neoforge/src/main/java/com/flanks255/simplylight/data/BlockStates.java
+index 993d0c9..b632ffa 100644
+--- a/neoforge/src/main/java/com/flanks255/simplylight/data/BlockStates.java
++++ b/neoforge/src/main/java/com/flanks255/simplylight/data/BlockStates.java
+@@ -6,7 +6,7 @@ import com.flanks255.simplylight.SimplyLightCommon;
+ import com.flanks255.simplylight.blocks.*;
+ import net.minecraft.core.Direction;
+ import net.minecraft.data.DataGenerator;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.DyeColor;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.RotatedPillarBlock;
+@@ -46,8 +46,8 @@ public class BlockStates extends BlockStateProvider {
+ 
+     private void generateLampBlockModels() {
+         for (DyeColor color: DyeColor.values()) { // Full blocks
+-            ResourceLocation offTex;
+-            ResourceLocation onTex;
++            Identifier offTex;
++            Identifier onTex;
+ 
+             //Texture
+             if (color == DyeColor.WHITE) { // White needs to generate first, if Mojang ever changes the ordering of DyeColor this will break.
+@@ -123,7 +123,7 @@ public class BlockStates extends BlockStateProvider {
+             glow = models().getExistingFile(modLoc("block/lightbulb_glow"));
+         }
+         else {
+-            ResourceLocation tex = modLoc("block/omni/omni_"+ color.getName());
++            Identifier tex = modLoc("block/omni/omni_"+ color.getName());
+             base = models().withExistingParent("block/lightbulb_base_" + color.getName(), modLoc("block/lightbulb_base")).texture("main", tex).texture("particle", tex);
+             glow = models().withExistingParent("block/lightbulb_glow_" + color.getName(), modLoc("block/lightbulb_glow")).texture("main", tex).texture("particle", tex);
+         }
+@@ -155,7 +155,7 @@ public class BlockStates extends BlockStateProvider {
+         if (color == DyeColor.WHITE)
+             model = models().getExistingFile(modLoc("block/edge_light"));
+         else {
+-            ResourceLocation tex = modLoc("block/omni/omni_"+ color.getName());
++            Identifier tex = modLoc("block/omni/omni_"+ color.getName());
+             model = models().withExistingParent("block/edge_light_" + color.getName(), modLoc("block/edge_light")).texture("0", tex).texture("particle", tex);
+         }
+ 
+@@ -240,7 +240,7 @@ public class BlockStates extends BlockStateProvider {
+             top = models().getExistingFile(modLoc("block/post_top")); //undyed top already exists
+         }
+         else {
+-            ResourceLocation tex = modLoc("block/post/post_lightface_"+ color.getName());
++            Identifier tex = modLoc("block/post/post_lightface_"+ color.getName());
+             top = models().withExistingParent("block/post_top_" + color.getName(), modLoc("block/post_top"))
+                     .texture("1", tex); //generate a new top.
+             models().withExistingParent("block/lamp_post_item_" + color.getName(), modLoc("block/lamp_post_item"))
+@@ -265,7 +265,7 @@ public class BlockStates extends BlockStateProvider {
+             floorModel = models().getExistingFile(modLoc("block/floor_lamp"));
+         }
+         else {
+-            ResourceLocation tex = modLoc("block/omni/omni_"+ color.getName());
++            Identifier tex = modLoc("block/omni/omni_"+ color.getName());
+             wallModel = models().withExistingParent("block/wall_lamp_" + color.getName(), modLoc("block/wall_lamp")).texture("0", tex).texture("particle", tex);
+             floorModel = models().withExistingParent("block/floor_lamp_" + color.getName(), modLoc("block/floor_lamp")).texture("0", tex).texture("particle", tex);
+         }
+@@ -290,7 +290,7 @@ public class BlockStates extends BlockStateProvider {
+         if (color == DyeColor.WHITE)
+             myDirectionalBlock(block.get(), $ -> models().getExistingFile(modLoc("block/illuminant_slab")), 180);
+         else {
+-            ResourceLocation tex = modLoc("block/slab/illuminant_slab_"+ color.getName());
++            Identifier tex = modLoc("block/slab/illuminant_slab_"+ color.getName());
+             ModelFile model = models().withExistingParent("block/illuminant_slab_" + color.getName(), modLoc("block/illuminant_slab")).texture("up", tex);
+             myDirectionalBlock(block.get(), $ -> model, 180);
+         }
+@@ -301,7 +301,7 @@ public class BlockStates extends BlockStateProvider {
+         if (color == DyeColor.WHITE)
+             myDirectionalBlock(block.get(), $ -> models().getExistingFile(modLoc("block/illuminant_panel")), 180);
+         else {
+-            ResourceLocation tex = modLoc("block/panel/illuminant_panel_"+ color.getName());
++            Identifier tex = modLoc("block/panel/illuminant_panel_"+ color.getName());
+             ModelFile model = models().withExistingParent("block/illuminant_panel_" + color.getName(), modLoc("block/illuminant_panel")).texture("up", tex);
+             myDirectionalBlock(block.get(), $ -> model, 180);
+         }
+@@ -312,7 +312,7 @@ public class BlockStates extends BlockStateProvider {
+         if (color == DyeColor.WHITE)
+             model = models().getExistingFile(modLoc("block/rodlamp"));
+         else {
+-            ResourceLocation tex = modLoc("block/omni/omni2_"+ color.getName());
++            Identifier tex = modLoc("block/omni/omni2_"+ color.getName());
+             model = models().withExistingParent("block/rodlamp_" + color.getName(), modLoc("block/rodlamp")).texture("all", tex).texture("particle", tex);
+             }
+ 
+diff --git a/neoforge/src/main/java/com/flanks255/simplylight/platform/NeoForgePlatformHelper.java b/neoforge/src/main/java/com/flanks255/simplylight/platform/NeoForgePlatformHelper.java
+index a6c9b17..5da7515 100644
+--- a/neoforge/src/main/java/com/flanks255/simplylight/platform/NeoForgePlatformHelper.java
++++ b/neoforge/src/main/java/com/flanks255/simplylight/platform/NeoForgePlatformHelper.java
+@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.neoforged.fml.ModList;
+ import net.neoforged.fml.loading.FMLLoader;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ import net.neoforged.neoforge.network.PacketDistributor;
+ 
+ public class NeoForgePlatformHelper implements IPlatformHelper {
+@@ -23,7 +24,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
+ 
+     @Override
+     public boolean isDevelopmentEnvironment() {
+-        return !FMLLoader.isProduction();
++        return !FMLLoader.getCurrent().isProduction();
+     }
+ 
+     @Override
+@@ -33,6 +34,6 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
+ 
+     @Override
+     public void sendEdgeUpdatePacket(BlockPos targetPos, byte newState) {
+-        PacketDistributor.sendToServer(new UpdateEdgeLightPacket(targetPos, newState));
++        ClientPacketDistributor.sendToServer(new UpdateEdgeLightPacket(targetPos, newState));
+     }
+ }
+\ No newline at end of file
+diff --git a/neoforge/src/main/java/com/flanks255/simplylight/util/NoAdvRecipeOutput.java b/neoforge/src/main/java/com/flanks255/simplylight/util/NoAdvRecipeOutput.java
+index 5fe6ea7..a3aa835 100644
+--- a/neoforge/src/main/java/com/flanks255/simplylight/util/NoAdvRecipeOutput.java
++++ b/neoforge/src/main/java/com/flanks255/simplylight/util/NoAdvRecipeOutput.java
+@@ -3,7 +3,7 @@ package com.flanks255.simplylight.util;
+ import net.minecraft.advancements.Advancement;
+ import net.minecraft.advancements.AdvancementHolder;
+ import net.minecraft.data.recipes.RecipeOutput;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.crafting.Recipe;
+ import net.neoforged.neoforge.common.conditions.ICondition;
+ 
+@@ -23,7 +23,7 @@ public class NoAdvRecipeOutput implements RecipeOutput {
+     }
+ 
+     @Override
+-    public void accept(@Nonnull ResourceLocation resourceLocation, @Nonnull Recipe<?> recipe, @Nullable AdvancementHolder advancementHolder, @Nonnull ICondition... iConditions) {
++    public void accept(@Nonnull Identifier resourceLocation, @Nonnull Recipe<?> recipe, @Nullable AdvancementHolder advancementHolder, @Nonnull ICondition... iConditions) {
+         inner.accept(resourceLocation, recipe, null, iConditions);
+     }
+ }
+diff --git a/neoforge/src/main/java/com/flanks255/simplylight/util/RecipeUnlocker.java b/neoforge/src/main/java/com/flanks255/simplylight/util/RecipeUnlocker.java
+index 3a307e3..b867d64 100644
+--- a/neoforge/src/main/java/com/flanks255/simplylight/util/RecipeUnlocker.java
++++ b/neoforge/src/main/java/com/flanks255/simplylight/util/RecipeUnlocker.java
+@@ -25,15 +25,15 @@ public class RecipeUnlocker {
+ 
+ 
+         CompoundTag tag = player.getPersistentData();
+-        if (tag.contains(modTag) && tag.getInt(modTag) >= version) {
++        if (tag.contains(modTag) && tag.getIntOr(modTag, 0) >= version) {
+             return;
+         }
+ 
+         if (player instanceof ServerPlayer) {
+-            MinecraftServer server = player.getServer();
++            MinecraftServer server = player.level().getServer();
+             if (server != null) {
+                 var recipes = new ArrayList<>(server.getRecipeManager().getRecipes());
+-                recipes.removeIf((recipe -> !recipe.id().getNamespace().contains(SimplyLightCommon.MODID)));
++                recipes.removeIf((recipe -> !recipe.id().identifier().getNamespace().contains(SimplyLightCommon.MODID)));
+                 player.awardRecipes(recipes);
+                 tag.putInt(modTag, version);
+             }
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index efc20c9..39299d8 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -12,7 +12,13 @@ authors="Flanks255"
+ description='''Simple light, for a complicated world.'''
+ [[dependencies.simplylight]]
+ modId="neoforge"
+-required=true
+-versionRange="[20.6,)"
++type="required"
++versionRange="[26.4,)"
++ordering="NONE"
++side="BOTH"
++[[dependencies.simplylight]]
++modId="minecraft"
++type="required"
++versionRange="[26.4,26.5)"
+ ordering="NONE"
+ side="BOTH"
+\ No newline at end of file
+diff --git a/settings.gradle b/settings.gradle
+index c0fd763..2c5194e 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -49,12 +49,10 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = 'simplylight'
+ include('common')
+-include('fabric')
+-include('neoforge')
+-include('forge')
+\ No newline at end of file
++include('neoforge')
+\ No newline at end of file
