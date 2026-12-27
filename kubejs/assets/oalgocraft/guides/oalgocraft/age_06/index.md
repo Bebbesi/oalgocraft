@@ -40,7 +40,7 @@ Steel hardens your armory, opens the **Nether** and the **Undergarden**, introdu
 - **The Undergarden** — cavernous subterranean dimension of Cloggrum, Froststeel, and Utherium.
 - **Advanced Netherite, Epic Knights, Armor of the Ages & Immersive Armors** — tiered Netherite alloys, medieval steel gear, shields, and historical sets.
 - **My Nether's Delight** — Nether camp cooking and culinary buffs *(End's Delight and Ender's Delight unlock with the End in Age 10!)*.
-- **Mutant Monsters, Guard Villagers, Ice and Fire, Legendary Monsters** — tougher field threats, dragonbone weapons, and village defense.
+- **Mutant Monsters, Guard Villagers & Ice and Fire** — tougher field threats, dragonbone weapons, and village defense.
 - **Vanilla Nether & Netherite** — fortresses, bastions, brewing, ancient debris, and gold/diamond upgrades.
 
 > **Storage Tip:** You can safely pick up and store higher-Age loot (such as Amethyst Shards or Echo Shards) in your inventory, chests, or backpacks — their real names and Age tooltips stay visible, and crafting, equipping, or using them unlocks when you reach their Age.

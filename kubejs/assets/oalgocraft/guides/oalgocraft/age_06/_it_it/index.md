@@ -40,7 +40,7 @@ L'acciaio tempra la tua armeria, apre il **Nether** e l'**Undergarden**, introdu
 - **The Undergarden** — dimensione sotterranea ricca di Cloggrum, Froststeel e Utherium.
 - **Advanced Netherite, Epic Knights, Armor of the Ages e Immersive Armors** — leghe di Netherite potenziata, armi storiche, scudi e armature pesanti.
 - **My Nether's Delight** — cucina del Nether e buff per spedizioni *(End's Delight ed Ender's Delight si sbloccano nell'Età 10 con l'End!)*.
-- **Mutant Monsters, Guard Villagers, Ice and Fire, Legendary Monsters** — nuove minacce, armi d'osso di drago e guardie per villaggi.
+- **Mutant Monsters, Guard Villagers e Ice and Fire** — nuove minacce, armi d'osso di drago e guardie per villaggi.
 - **Nether Vanilla e Netherite** — fortezze, bastioni, pozioni, detriti antichi e potenziamenti.
 
 > **Consiglio Deposito:** Puoi raccogliere e conservare in sicurezza nell'inventario, nei bauli o negli zaini il bottino delle Età future (come Frammenti di Ametista o Schegge dell'Eco): i loro nomi reali e i tooltip dell'Età restano visibili, mentre creazione, equipaggiamento e uso si sbloccano quando raggiungi l'Età richiesta.

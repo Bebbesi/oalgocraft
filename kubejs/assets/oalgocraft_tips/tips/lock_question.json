@@ -6,6 +6,6 @@
     "bold": true
   },
   "text": {
-    "text": "Items shown as ??? belong to a later Age. You cannot use, craft, wear or place them yet."
+    "text": "Future-Age items keep their real names with a tooltip showing the Age required. You cannot craft, equip, wear, or use them yet."
   }
 }

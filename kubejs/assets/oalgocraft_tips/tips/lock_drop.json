@@ -6,6 +6,6 @@
     "bold": true
   },
   "text": {
-    "text": "If you pick up an item from a future Age, it is dropped back out of your inventory. Come back for it once you reach its Age."
+    "text": "You can pick up, carry, and store future-Age items for later. Attempting to equip locked armor or Curios safely returns them to your inventory."
   }
 }

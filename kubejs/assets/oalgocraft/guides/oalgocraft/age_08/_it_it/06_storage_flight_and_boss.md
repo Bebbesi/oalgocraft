@@ -10,8 +10,6 @@ item_ids:
   - sophisticatedstorage:basic_tier_upgrade
   - immersive_aircraft:airship
   - immersive_aircraft:biplane
-  - vs_eureka:oak_ship_helm
-  - vs_eureka:balloon
   - mowziesmobs:wrought_axe
 ---
 
@@ -27,7 +25,7 @@ Con le fabbriche attive, esplora le **armi da fuoco industriali** e i **veicoli 
 ## Depositi e Velivoli Precedenti *(Sbloccati nelle Età 2–5)*
 
 - **Storage Drawers e Sophisticated Storage:** raccogli grandi quantità di materiali in <ItemLink id="storagedrawers:oak_full_drawers_1" /> collegati a un <ItemLink id="storagedrawers:controller" /> e applica <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> a bauli e barili.
-- **Immersive Aircraft ed Eureka:** pilota un <ItemLink id="immersive_aircraft:airship" />, un rapido <ItemLink id="immersive_aircraft:biplane" /> o una nave volante con <ItemLink id="vs_eureka:oak_ship_helm" /> e <ItemLink id="vs_eureka:balloon" /> per cercare le Camere di Ferro.
+- **Immersive Aircraft:** pilota un <ItemLink id="immersive_aircraft:airship" /> o un rapido <ItemLink id="immersive_aircraft:biplane" /> per cercare le Camere di Ferro.
 
 <ItemGrid>
   <ItemIcon id="storagedrawers:oak_full_drawers_1" />
@@ -35,7 +33,6 @@ Con le fabbriche attive, esplora le **armi da fuoco industriali** e i **veicoli 
   <ItemIcon id="sophisticatedstorage:basic_tier_upgrade" />
   <ItemIcon id="immersive_aircraft:airship" />
   <ItemIcon id="immersive_aircraft:biplane" />
-  <ItemIcon id="vs_eureka:oak_ship_helm" />
 </ItemGrid>
 
 ## Boss Obbligatorio — Sconfiggi il Ferrous Wroughtnaut
