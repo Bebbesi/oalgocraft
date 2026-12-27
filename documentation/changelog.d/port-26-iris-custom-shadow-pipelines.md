@@ -1,0 +1,1 @@
+- Added `port/tools/patch_iris_custom_shadow_pipelines_26_4.py` and registered it in `port/jar-patches.json` to map unmapped custom mod world `RenderPipeline`s in `IrisPipelines.getPipeline` (main + shadow fallback) without touching GUI-only or write-masked stencil/depth pipelines (`port-26-iris-custom-shadow-pipelines`).

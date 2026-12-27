@@ -1,0 +1,1 @@
+- Moved `scripts/patch_jei_lower_bookmarks.py` to `port/tools/patch_jei_lower_bookmarks_26_4.py`, updated its docstring commands, and registered it in `port/jar-patches.json` for `JEI-Suite-26.4.jar` (`port-26-list-jei-lower-bookmarks`).

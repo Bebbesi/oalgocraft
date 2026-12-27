@@ -12999,22 +12999,6 @@
       ]
     },
     {
-      "script": "patch_zerocore_recipes_sync_client_26_4.py",
-      "jars": [
-        "ExtremeReactors-Suite-26.4.jar"
-      ],
-      "check": [
-        "--check",
-        "--jar",
-        "{mods}/ExtremeReactors-Suite-26.4.jar"
-      ],
-      "apply": [
-        "--apply",
-        "--jar",
-        "{mods}/ExtremeReactors-Suite-26.4.jar"
-      ]
-    },
-    {
       "script": "patch_spelunkery_worldgen_in_square_26_4.py",
       "jars": [
         "Supplementaries-Suite-26.4.jar"
@@ -13671,10 +13655,12 @@
       ],
       "check": [
         "--check",
+        "--jar",
         "{mods}/PerfUtils-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
+        "--jar",
         "{mods}/PerfUtils-Suite-26.4.jar"
       ]
     },
@@ -13760,6 +13746,244 @@
       "apply": [
         "--apply",
         "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
+      ]
+    },
+    {
+      "script": "patch_sable_veil_glsl_writer_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ]
+    },
+    {
+      "script": "patch_powah_dry_ice_biome_tag_26_4.py",
+      "jars": [
+        "Powah-26.4.0-alpha.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Powah-26.4.0-alpha.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Powah-26.4.0-alpha.jar"
+      ]
+    },
+    {
+      "script": "patch_goety_jei_config_guards_26_4.py",
+      "jars": [
+        "goety-3.2.3.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/goety-3.2.3.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/goety-3.2.3.jar"
+      ]
+    },
+    {
+      "script": "patch_bh_worldgen_adv_tags_26_4.py",
+      "jars": [
+        "Worldgen-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Worldgen-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Worldgen-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_bh_alexscaves_rainbow_particle_26_4.py",
+      "jars": [
+        "AlexsCaves-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AlexsCaves-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AlexsCaves-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_bh_mowzies_particles_26_4.py",
+      "jars": [
+        "mowziesmobs-26.4-1.8.2.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/mowziesmobs-26.4-1.8.2.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/mowziesmobs-26.4-1.8.2.jar"
+      ]
+    },
+    {
+      "script": "patch_bh_alexsmobs_vbw_26_4.py",
+      "jars": [
+        "AlexsMobs-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AlexsMobs-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AlexsMobs-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_bh_macabre_deleted_recipes_26_4.py",
+      "jars": [
+        "macabre-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/macabre-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/macabre-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_bh_ecologics_knife_tag_26_4.py",
+      "jars": [
+        "Ecologics-NeoFab-26.4-2.8.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Ecologics-NeoFab-26.4-2.8.1.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Ecologics-NeoFab-26.4-2.8.1.jar"
+      ]
+    },
+    {
+      "script": "patch_tacz_painting_name_26_4.py",
+      "jars": [
+        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+      ]
+    },
+    {
+      "script": "patch_jamlib_renamed_jar_26_4.py",
+      "jars": [
+        "QoL-Bundle-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/QoL-Bundle-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/QoL-Bundle-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_spearsmod_adv_predicate_26_4.py",
+      "jars": [
+        "QoL-Bundle-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/QoL-Bundle-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/QoL-Bundle-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_macaws_advancement_rewards_26_4.py",
+      "jars": [
+        "Macaws-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Macaws-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Macaws-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_spelunkery_advancement_rewards_26_4.py",
+      "jars": [
+        "Supplementaries-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_journeymap_brightness_26_4.py",
+      "jars": [
+        "journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
+      ]
+    },
+    {
+      "script": "patch_jei_lower_bookmarks_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_iris_custom_shadow_pipelines_26_4.py",
+      "jars": [
+        "iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
       ]
     }
   ],
@@ -13876,6 +14100,7 @@
     "patch_swarm_w4_ars_nav_26_4.py",
     "patch_tech_26_4.py",
     "patch_worldgen_26_4.py",
-    "patch_worldgen_extra_26_4.py"
+    "patch_worldgen_extra_26_4.py",
+    "patch_zerocore_recipes_sync_client_26_4.py"
   ]
 }

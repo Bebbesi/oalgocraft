@@ -9,5 +9,5 @@
     "ages-ceramics"
   ],
   "touches": [],
-  "notes": "With Ceramics installed, three recipes of TinkersConstruct 3.12.1-port.11 (smeltery/seared/seared_brick_kiln, smeltery/scorched/scorched_brick_kiln, compat/ceramics/porcelain/blocks) fail to parse and no world loads. The Ceramics build loads after Tinkers and replaces them; fixing them in port/patches/tinkers21 would make that unnecessary."
+  "notes": "With Ceramics installed, three recipes of TinkersConstruct 3.12.1-port.11 (smeltery/seared/seared_brick_kiln, smeltery/scorched/scorched_brick_kiln, compat/ceramics/porcelain/blocks) fail to parse and no world loads. The Ceramics build loads after Tinkers and replaces them; fixing them in port/patches/tinkers21 would make that unnecessary. Audit (2026-12-27): Ceramics 1.9.0-oalgo.1 is already fused inside live Tinkers-Suite-26.4.jar (388 knightminer/ceramics/ + 303 embedded knightminer/ceramics/mantle/ classes), and ci/registry/item_ages.tsv.xz already contains 120 ceramics: items (matching live oalgocraft_dump/item_ages.tsv). Still kept todo until port/patches/ceramics (source patch + README) and port/modlist.26.4.lock.json entry are added."
 }
