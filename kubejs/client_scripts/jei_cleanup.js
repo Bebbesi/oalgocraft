@@ -1,8 +1,9 @@
 // Hide per-mob EnderIO Soul Vial and Broken Spawner JEI spam (~1,600-2,400 entries)
 // while keeping a single empty/base entry for crafting and recipe lookup,
 // and hide deduplicated duplicate tool/weapon/armor variants whose crafting recipes were removed.
+(function () {
 if (typeof RecipeViewerEvents !== 'undefined') {
-  const HIDDEN_DUPLICATE_GEAR = [
+  var hiddenDuplicateGear = [
     // Copper duplicates (keep oalgocraft:copper_*)
     'minecraft:copper_pickaxe',
     'minecraft:copper_axe',
@@ -108,7 +109,7 @@ if (typeof RecipeViewerEvents !== 'undefined') {
     if (Item.exists('enderio:broken_spawner')) {
       event.remove('enderio:broken_spawner');
     }
-    HIDDEN_DUPLICATE_GEAR.forEach(itemId => {
+    hiddenDuplicateGear.forEach(itemId => {
       if (Item.exists(itemId)) {
         event.remove(itemId);
       }
@@ -124,3 +125,4 @@ if (typeof RecipeViewerEvents !== 'undefined') {
     }
   });
 }
+})();
