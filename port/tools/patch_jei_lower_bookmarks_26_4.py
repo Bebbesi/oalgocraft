@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Moves JEI's bookmark list (the panel on the left, with its own page buttons) below the buttons at the top left.
 
-  python scripts/patch_jei_lower_bookmarks.py --check JEI-Suite-26.4.jar   exit 0 patched, 1 not patched, 2 wrong jar
-  python scripts/patch_jei_lower_bookmarks.py --apply JEI-Suite-26.4.jar   patch in place; a second run changes nothing
+  python port/tools/patch_jei_lower_bookmarks_26_4.py --check JEI-Suite-26.4.jar   exit 0 patched, 1 not patched, 2 wrong jar
+  python port/tools/patch_jei_lower_bookmarks_26_4.py --apply JEI-Suite-26.4.jar   patch in place; a second run changes nothing
 
 Every inventory screen has the FTB sidebar in that corner (two rows, down to y = 34) and below it the button of
 Inventory Profiles Next (y = 52 to 62, from settings_top in config/inventoryprofilesnext/inventoryprofiles.json).

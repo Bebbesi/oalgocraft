@@ -48,6 +48,8 @@ import zipfile
 import zlib
 from pathlib import Path
 
+from jar_tools import AsmNotFoundError, find_asm_jars as _find_asm_jars
+
 FUZS_JAR = "Fuzs-Suite-26.4.jar"
 TARGET_JARS = (FUZS_JAR,)
 DEFLATE_LEVEL = 6
@@ -185,19 +187,10 @@ class PatchError(Exception):
 
 
 def find_asm_jars(explicit_dir: str | None) -> list[Path]:
-    if explicit_dir:
-        roots = [Path(explicit_dir)]
-    else:
-        local = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
-        roots = [local / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm"]
-    for root in roots:
-        if root.is_dir():
-            jars = sorted(
-                p for p in root.rglob("*.jar") if "-sources" not in p.name and "-javadoc" not in p.name
-            )
-            if jars:
-                return jars
-    raise PatchError("No OW2 ASM jars found; pass --asm-dir pointing to libraries/org/ow2/asm")
+    try:
+        return _find_asm_jars(explicit_dir)
+    except AsmNotFoundError as exc:
+        raise PatchError(str(exc)) from exc
 
 
 def find_jdk_java() -> str:

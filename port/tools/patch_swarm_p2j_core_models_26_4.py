@@ -194,12 +194,18 @@ def atomic_replace(tmp_path: Path, dst_path: Path, retries: int = 10, delay: flo
     raise PatchError(f"Failed to replace {dst_path.name} after {retries} attempts: {last_exc}") from last_exc
 
 
+def _matches_entry(name: str, actual: bytes, expected: bytes) -> bool:
+    if name.endswith(".json"):
+        return actual.replace(b"\r\n", b"\n") == expected.replace(b"\r\n", b"\n")
+    return actual == expected
+
+
 def pending_entries(jar_path: Path) -> list[str]:
     with zipfile.ZipFile(jar_path, "r") as zf:
         names = set(zf.namelist())
         out = []
         for name, data in ASSETS.items():
-            if name not in names or zf.read(name) != data:
+            if name not in names or not _matches_entry(name, zf.read(name), data):
                 out.append(name)
         return out
 

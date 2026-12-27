@@ -7,8 +7,9 @@ Assets / Data:
   1. assets/goety/sounds.json: prefix all 133 unprefixed vanilla sound refs (verified 133/133 in MC 26.4 index 36.json)
      with `minecraft:`.
   2. 16 structure NBTs (15 under data/goety/structure/crypt/*.nbt + data/goety/structure/graveyard/basement_2.nbt):
-     convert legacy `Owner: [I; a,b,c,d]` to lowercase UUID string for MC 26.4 `UUIDUtil.CODEC`, and remove
-     `Item: {id:"minecraft:air"}` in `basement_2.nbt`.
+     remove `Item: {id:"minecraft:air"}` in `basement_2.nbt`. (Do NOT convert `Owner: [I; a,b,c,d]` to string:
+     MC 26.4 `UUIDUtil.CODEC` is `Codec.INT_STREAM` — 4-int `TAG_Int_Array` — and `patch_w4_post_structure_nbt_26_4.py`
+     converts string UUIDs back to `TAG_Int_Array`.)
 
 Client / Input / Render / JEI / MC 26.4 Port:
   3. ColorUtil$ARGB: fix self-recursive `lerp(FII)I` -> `ARGB.srgbLerp(FII)I` and `opaque(I)I` -> `ARGB.opaque(I)I`.
@@ -88,7 +89,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-import uuid
 import zipfile
 from pathlib import Path
 
@@ -320,11 +320,7 @@ def _patch_nbt_node(val) -> bool:
     if kind == "comp":
         new_items = []
         for nm, et, ev in val[1]:
-            if nm == "Owner" and et == 11 and len(ev[1]) == 4:
-                uid = str(uuid.UUID(bytes=struct.pack(">4i", *ev[1])))
-                new_items.append((nm, 8, ("str", uid)))
-                changed = True
-            elif nm == "Item" and et == 10 and _is_air_item(ev):
+            if nm == "Item" and et == 10 and _is_air_item(ev):
                 changed = True
             else:
                 if _patch_nbt_node(ev):

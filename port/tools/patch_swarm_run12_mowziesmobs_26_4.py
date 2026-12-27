@@ -169,16 +169,23 @@ public final class SwarmRun12MowziesPatcher {
 
     private static String patchServerEventHandler(ClassNode cn) {
         MethodNode target = null;
+        MethodNode origTarget = null;
         boolean hasHelper = false;
         for (MethodNode mn : cn.methods) {
             if (TARGET_METHOD.equals(mn.name) && TARGET_DESC.equals(mn.desc)) {
                 target = mn;
+            } else if ("oalgo$origOnSpawnPlacementCheck".equals(mn.name) && TARGET_DESC.equals(mn.desc)) {
+                origTarget = mn;
             } else if (HELPER_NAME.equals(mn.name) && HELPER_DESC.equals(mn.desc)) {
                 hasHelper = true;
             }
         }
         if (target == null) {
             throw new IllegalStateException("Missing " + OWNER + "." + TARGET_METHOD + TARGET_DESC);
+        }
+        // Later perf patch wraps onSpawnPlacementCheck and moves the body into oalgo$origOnSpawnPlacementCheck.
+        if (origTarget != null) {
+            target = origTarget;
         }
 
         int rewritten = 0;

@@ -283,8 +283,14 @@ def process_jar(jar_path: Path, apply: bool) -> int:
 
         if jar_path.name == CORE_JAR:
             for entry, want in CORE_NEW_ASSETS.items():
-                if entry in names and zf.read(entry) == want:
-                    continue
+                if entry in names:
+                    actual = zf.read(entry)
+                    if entry.endswith(".json"):
+                        same = actual.replace(b"\r\n", b"\n") == want.replace(b"\r\n", b"\n")
+                    else:
+                        same = actual == want
+                    if same:
+                        continue
                 updates[entry] = want
                 details.append(f"{'add' if entry not in names else 'update'} {Path(entry).name}")
 
