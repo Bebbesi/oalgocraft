@@ -2,6 +2,8 @@
 navigation:
   title: Iron Age
   icon: oalgocraft:wrought_iron_ingot
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Age 05 — The Iron Age

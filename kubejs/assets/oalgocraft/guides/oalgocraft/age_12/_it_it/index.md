@@ -3,6 +3,8 @@ navigation:
   title: Età Cosmica
   icon: oalgocraft:quantum_crystal
   position: 0
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # <Color id="oalgocraft:accent">Età XII — Età Cosmica</Color>

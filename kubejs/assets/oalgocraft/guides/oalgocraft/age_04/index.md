@@ -4,6 +4,7 @@ navigation:
   icon: bronze:bronze_ingot
 item_ids:
   - bronze:bronze_horse_armor
+  - oalgocraft:age_guide
 ---
 
 # Bronze Age Guide

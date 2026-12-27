@@ -3,6 +3,8 @@ navigation:
   title: Atomic Age
   icon: oalgocraft:irradiated_alloy_ingot
   position: 0
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # <Color id="oalgocraft:accent">Age X — Atomic Age</Color>

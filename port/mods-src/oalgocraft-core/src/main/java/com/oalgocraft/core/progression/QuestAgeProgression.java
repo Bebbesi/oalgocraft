@@ -48,7 +48,7 @@ public final class QuestAgeProgression {
         return FMLPaths.CONFIGDIR.get().resolve("oalgocraft").resolve("age_unlock_quests.json");
     }
 
-    private record FtbHandles(
+    record FtbHandles(
             Class<? extends Event> questProgressEventClass,
             MethodHandle getEventData,
             MethodHandle dataType,
@@ -61,6 +61,8 @@ public final class QuestAgeProgression {
             MethodHandle serverQuestFileInstance,
             MethodHandle questFileGetQuest,
             MethodHandle questFileGetTeamData,
+            MethodHandle questFileIsServerSide,
+            MethodHandle teamDataGetFile,
             MethodHandle teamDataIsCompleted,
             MethodHandle teamDataOnlineMembers,
             MethodHandle teamsApi,
@@ -124,6 +126,8 @@ public final class QuestAgeProgression {
                             .asType(MethodType.methodType(Object.class, Object.class, long.class)),
                     lookup.unreflect(baseQuestFileClass.getMethod("getTeamData", Player.class))
                             .asType(MethodType.methodType(Object.class, Object.class, Player.class)),
+                    lookup.unreflect(baseQuestFileClass.getMethod("isServerSide")).asType(bool1),
+                    lookup.unreflect(teamDataClass.getMethod("getFile")).asType(obj1),
                     lookup.unreflect(teamDataClass.getMethod("isCompleted", questObjectClass)).asType(bool2),
                     lookup.unreflect(teamDataClass.getMethod("getOnlineMembers")).asType(obj1),
                     teamsApi,
@@ -228,10 +232,18 @@ public final class QuestAgeProgression {
     }
 
     private static void onQuestProgress(Event event) {
-        FtbHandles handles = ftbHandles;
-        if (handles == null) return;
+        handleQuestProgress(ftbHandles, event);
+    }
+
+    static void handleQuestProgress(FtbHandles handles, Object event) {
+        if (handles == null || event == null) return;
         try {
-            Object data = handles.getEventData().invokeExact((Object) event);
+            // FTB Quests fires QuestProgressEvent on the client Render thread via
+            // ObjectCompletedMessage. Only process completions on the logical server.
+            if (!(boolean) handles.serverQuestFileExists().invokeExact()) {
+                return;
+            }
+            Object data = handles.getEventData().invokeExact(event);
             if (data == null) return;
             Object type = handles.dataType().invokeExact(data);
             if (type == null || !"COMPLETED".equals(type.toString())) return;
@@ -246,8 +258,15 @@ public final class QuestAgeProgression {
             if (unlockedAge == null) return;
 
             Object teamData = handles.progressTeamData().invokeExact(progressData);
-            Collection<?> members = null;
             if (teamData != null) {
+                Object questFile = handles.teamDataGetFile().invokeExact(teamData);
+                if (questFile == null || !(boolean) handles.questFileIsServerSide().invokeExact(questFile)) {
+                    return;
+                }
+            }
+
+            Collection<?> members = null;
+            if (teamData != null && isFtbTeamsManagerLoaded(handles)) {
                 Object tdMembers = handles.teamDataOnlineMembers().invokeExact(teamData);
                 if (tdMembers instanceof Collection<?> c && !c.isEmpty()) {
                     members = c;
@@ -262,7 +281,7 @@ public final class QuestAgeProgression {
             if (members == null) return;
 
             for (Object m : members) {
-                if (m instanceof ServerPlayer sp) {
+                if (m instanceof ServerPlayer sp && !sp.level().isClientSide()) {
                     AgeState.unlock(sp, unlockedAge);
                     if (unlockedAge >= AgeState.MAX_AGE) {
                         sp.getPersistentData().putBoolean("oalgocraft_boss_unlocked", true);
@@ -272,6 +291,14 @@ public final class QuestAgeProgression {
         } catch (Throwable t) {
             OalgoCraft.LOG.warn("[oalgocraft] error handling FTB Quests completion event", t);
         }
+    }
+
+    private static boolean isFtbTeamsManagerLoaded(FtbHandles handles) throws Throwable {
+        if (handles.teamsApi() == null || handles.teamsIsManagerLoaded() == null) {
+            return true;
+        }
+        Object api = handles.teamsApi().invokeExact();
+        return api != null && (boolean) handles.teamsIsManagerLoaded().invokeExact(api);
     }
 
     private static Map<Long, Integer> ageByQuestId() {

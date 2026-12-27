@@ -2,6 +2,8 @@
 navigation:
   title: Età del Rinascimento
   icon: ars_nouveau:source_gem
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età 07 — L'Età del Rinascimento

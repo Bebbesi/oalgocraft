@@ -3,6 +3,8 @@ navigation:
   title: Età Futuristica
   icon: oalgocraft:titanium_ingot
   position: 0
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # <Color id="oalgocraft:accent">Età XI — Età Futuristica</Color>

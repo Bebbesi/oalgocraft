@@ -3,6 +3,8 @@ navigation:
   title: Età Atomica
   icon: oalgocraft:irradiated_alloy_ingot
   position: 0
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # <Color id="oalgocraft:accent">Età X — Età Atomica</Color>

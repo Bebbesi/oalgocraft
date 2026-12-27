@@ -2,6 +2,8 @@
 navigation:
   title: Età Industriale
   icon: create:andesite_alloy
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età 08 — L'Età Industriale

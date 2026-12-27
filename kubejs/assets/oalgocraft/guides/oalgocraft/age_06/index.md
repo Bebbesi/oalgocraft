@@ -2,6 +2,8 @@
 navigation:
   title: Medieval Age
   icon: mekanism:ingot_steel
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Age 06 — The Medieval Age

@@ -3,6 +3,8 @@ navigation:
   title: Età Elettrica
   icon: oalgocraft:voltaic_alloy_ingot
   position: 0
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # <Color id="oalgocraft:accent">Età IX — Età Elettrica</Color>

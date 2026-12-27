@@ -3,6 +3,8 @@ navigation:
   title: Età dell'Oblio
   icon: oalgocraft:relic_oblivion
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età dell'Oblio (Età 15)
