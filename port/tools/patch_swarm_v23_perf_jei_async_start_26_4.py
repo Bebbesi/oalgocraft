@@ -866,7 +866,48 @@ public final class PatchJeiAsyncStart {
         boolean alreadyPatched = hasField(cn, "oalgo$generation")
                 && findMethod(cn, "oalgo$commitOnMain", "(JL" + MC + ";[L" + OBJ + ";)V") != null;
         if (alreadyPatched) {
-            return null;
+            MethodNode commit = findMethod(cn, "oalgo$commitOnMain", "(JL" + MC + ";[L" + OBJ + ";)V");
+            AbstractInsnNode commitEventsInsn = null;
+            AbstractInsnNode setRuntimeInsn = null;
+            AbstractInsnNode putRunningInsn = null;
+            int idx = 0, commitEventsIdx = -1, setRuntimeIdx = -1, putRunningIdx = -1;
+            for (AbstractInsnNode insn = commit.instructions.getFirst(); insn != null; insn = insn.getNext(), idx++) {
+                if (commitEventsInsn == null && insn instanceof MethodInsnNode min
+                        && min.getOpcode() == Opcodes.INVOKESTATIC
+                        && min.owner.equals(GUI_PLUGIN)
+                        && min.name.equals("oalgo$commitPendingEvents")
+                        && min.desc.equals("()V")) {
+                    commitEventsInsn = min;
+                    commitEventsIdx = idx;
+                }
+                if (setRuntimeInsn == null && insn instanceof MethodInsnNode min
+                        && min.getOpcode() == Opcodes.INVOKESTATIC
+                        && min.owner.equals(INTERNAL)
+                        && min.name.equals("setRuntime")) {
+                    setRuntimeInsn = min;
+                    setRuntimeIdx = idx;
+                }
+                if (putRunningInsn == null && insn instanceof FieldInsnNode fin
+                        && fin.getOpcode() == Opcodes.PUTFIELD
+                        && fin.owner.equals(STARTER)
+                        && fin.name.equals("running")
+                        && fin.desc.equals("Z")) {
+                    putRunningInsn = fin;
+                    putRunningIdx = idx;
+                }
+            }
+            if (commitEventsInsn == null || setRuntimeInsn == null || putRunningInsn == null) {
+                throw new IllegalStateException("Missing expected instructions in JeiStarter.oalgo$commitOnMain");
+            }
+            if (commitEventsIdx > setRuntimeIdx && commitEventsIdx > putRunningIdx) {
+                return null;
+            }
+            if (checkOnly) {
+                throw new IllegalStateException("UNPATCHED: JeiStarter.oalgo$commitOnMain calls oalgo$commitPendingEvents before setRuntime/running");
+            }
+            commit.instructions.remove(commitEventsInsn);
+            commit.instructions.insert(putRunningInsn, commitEventsInsn);
+            return writeAndVerify(cn);
         }
         if (checkOnly) {
             throw new IllegalStateException("UNPATCHED: JeiStarter async startup");
@@ -1056,9 +1097,6 @@ public final class PatchJeiAsyncStart {
             il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LIST, "addAll", "(L" + COLL + ";)Z", true));
             il.add(new InsnNode(Opcodes.POP));
 
-            // Register NeoForge GUI events & attach to any open container screen
-            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GUI_PLUGIN, "oalgo$commitPendingEvents", "()V", false));
-
             // Sending Runtime (onRuntimeAvailable on Render thread)
             il.add(new LdcInsnNode("Sending Runtime"));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -1073,6 +1111,12 @@ public final class PatchJeiAsyncStart {
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new InsnNode(Opcodes.ICONST_1));
             il.add(new FieldInsnNode(Opcodes.PUTFIELD, STARTER, "running", "Z"));
+
+            // Register NeoForge GUI events & attach to any open container screen
+            // MUST run AFTER Internal.setRuntime(runtime) and running = true so open screens
+            // with Recipe Bookmarks (RecipeBookmarkIcon.<init> -> Internal.getJeiRuntime()) succeed.
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GUI_PLUGIN, "oalgo$commitPendingEvents", "()V", false));
+
             il.add(new VarInsnNode(Opcodes.ALOAD, 7));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LOGGED_TIMER, "stop", "()V", false));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -1414,6 +1458,180 @@ def resolve_jar(path_arg: str) -> Path:
     raise FileNotFoundError(f"Could not find {TARGET_JAR} in {p}")
 
 
+def self_test(asm_dir: str | None = None) -> int:
+    import hashlib
+    import zipfile
+
+    asm_jars = find_asm_jars(asm_dir)
+    cp = os.pathsep.join(str(j) for j in asm_jars)
+    javac, java = find_java_tools()
+
+    synth_src = r"""
+import java.nio.file.*;
+import org.objectweb.asm.*;
+public final class MakeSynthJei {
+    private static byte[] makeObs() {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "mezz/jei/neoforge/startup/StartEventObserver", null, "java/lang/Object", null);
+        cw.visitField(Opcodes.ACC_PRIVATE, "state", "Lmezz/jei/neoforge/startup/StartEventObserver$State;", null, null).visitEnd();
+        for (String n : new String[]{"startIfReady", "restart", "clearObservedStartEvents"}) {
+            MethodVisitor m = cw.visitMethod(Opcodes.ACC_PUBLIC, n, "()V", null, null);
+            m.visitCode(); m.visitInsn(Opcodes.RETURN); m.visitMaxs(0, 1); m.visitEnd();
+        }
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "oalgo$onScreenInitPre", "(Lnet/neoforged/neoforge/client/event/ScreenEvent$Init$Pre;)V", null, null);
+        mv.visitCode();
+        mv.visitInsn(Opcodes.RETURN);
+        mv.visitMaxs(1, 2);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+    private static byte[] makeGuiPlugin() {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "mezz/jei/neoforge/plugins/neoforge/NeoForgeGuiPlugin", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "oalgo$commitPendingEvents", "()V", null, null);
+        mv.visitCode(); mv.visitInsn(Opcodes.RETURN); mv.visitMaxs(0, 0); mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+    private static byte[] makeErrUtil() {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "mezz/jei/common/util/ErrorUtil", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "assertMainThread", "()V", null, null);
+        mv.visitCode();
+        mv.visitFieldInsn(Opcodes.GETSTATIC, "mezz/jei/library/startup/OalgoJeiAsyncStart", "ACTIVE_THREAD", "Ljava/lang/Thread;");
+        mv.visitInsn(Opcodes.POP);
+        mv.visitInsn(Opcodes.RETURN);
+        mv.visitMaxs(1, 0);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+    private static byte[] makePluginCaller() {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "mezz/jei/library/load/PluginCaller", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "callOnPlugins", "(Ljava/lang/String;Ljava/util/List;Ljava/util/function/Consumer;)V", null, null);
+        mv.visitCode();
+        mv.visitInsn(Opcodes.ACONST_NULL);
+        mv.visitInsn(Opcodes.ACONST_NULL);
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, "mezz/jei/library/startup/OalgoJeiAsyncStart", "invokePlugin", "(Ljava/util/function/Consumer;Lmezz/jei/api/IModPlugin;)V", false);
+        mv.visitInsn(Opcodes.RETURN);
+        mv.visitMaxs(2, 3);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+    private static byte[] makeHelper() {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(Opcodes.V21, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "mezz/jei/library/startup/OalgoJeiAsyncStart", null, "java/lang/Object", null);
+        cw.visitField(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_VOLATILE, "ACTIVE_THREAD", "Ljava/lang/Thread;", null, null).visitEnd();
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "invokePlugin", "(Ljava/util/function/Consumer;Lmezz/jei/api/IModPlugin;)V", null, null);
+        mv.visitCode();
+        mv.visitInsn(Opcodes.RETURN);
+        mv.visitMaxs(0, 2);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+    private static byte[] makeOldStarter() {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(Opcodes.V21, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "mezz/jei/library/startup/JeiStarter", null, "java/lang/Object", null);
+        cw.visitField(Opcodes.ACC_PRIVATE, "running", "Z", null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "oalgo$generation", "Ljava/util/concurrent/atomic/AtomicLong;", null, null).visitEnd();
+        MethodVisitor init = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(Lmezz/jei/library/startup/StartData;)V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(1, 2);
+        init.visitEnd();
+        MethodVisitor st = cw.visitMethod(Opcodes.ACC_PUBLIC, "start", "()V", null, null);
+        st.visitCode(); st.visitInsn(Opcodes.RETURN); st.visitMaxs(0, 1); st.visitEnd();
+        MethodVisitor sp = cw.visitMethod(Opcodes.ACC_PUBLIC, "stop", "()V", null, null);
+        sp.visitCode(); sp.visitInsn(Opcodes.RETURN); sp.visitMaxs(0, 1); sp.visitEnd();
+        // Old ordering: oalgo$commitPendingEvents BEFORE setRuntime and running = true
+        MethodVisitor cm = cw.visitMethod(Opcodes.ACC_PUBLIC, "oalgo$commitOnMain", "(JLnet/minecraft/client/Minecraft;[Ljava/lang/Object;)V", null, null);
+        cm.visitCode();
+        cm.visitMethodInsn(Opcodes.INVOKESTATIC, "mezz/jei/neoforge/plugins/neoforge/NeoForgeGuiPlugin", "oalgo$commitPendingEvents", "()V", false);
+        cm.visitInsn(Opcodes.ACONST_NULL);
+        cm.visitMethodInsn(Opcodes.INVOKESTATIC, "mezz/jei/common/Internal", "setRuntime", "(Lmezz/jei/api/runtime/IJeiRuntime;)V", false);
+        cm.visitVarInsn(Opcodes.ALOAD, 0);
+        cm.visitInsn(Opcodes.ICONST_1);
+        cm.visitFieldInsn(Opcodes.PUTFIELD, "mezz/jei/library/startup/JeiStarter", "running", "Z");
+        cm.visitInsn(Opcodes.RETURN);
+        cm.visitMaxs(2, 5);
+        cm.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+    public static void main(String[] args) throws Exception {
+        Path dir = Path.of(args[0]);
+        Files.write(dir.resolve("obs.class"), makeObs());
+        Files.write(dir.resolve("gui.class"), makeGuiPlugin());
+        Files.write(dir.resolve("err.class"), makeErrUtil());
+        Files.write(dir.resolve("caller.class"), makePluginCaller());
+        Files.write(dir.resolve("helper.class"), makeHelper());
+        Files.write(dir.resolve("starter.class"), makeOldStarter());
+    }
+}
+"""
+
+    with tempfile.TemporaryDirectory(prefix="v23_jei_selftest_") as td:
+        tdir = Path(td)
+        (tdir / "PatchJeiAsyncStart.java").write_text(JAVA_SRC, encoding="utf-8")
+        (tdir / "MakeSynthJei.java").write_text(synth_src, encoding="utf-8")
+        c = subprocess.run(
+            [javac, "-cp", cp, "-d", td, str(tdir / "PatchJeiAsyncStart.java"), str(tdir / "MakeSynthJei.java")],
+            capture_output=True,
+        )
+        if c.returncode != 0:
+            sys.stderr.write(c.stderr.decode("utf-8", "replace"))
+            return 2
+
+        full_cp = td + os.pathsep + cp
+        r = subprocess.run([java, "-cp", full_cp, "MakeSynthJei", td], capture_output=True)
+        if r.returncode != 0:
+            sys.stderr.write(r.stderr.decode("utf-8", "replace"))
+            return 2
+
+        entries = {
+            "mezz/jei/neoforge/startup/StartEventObserver.class": (tdir / "obs.class").read_bytes(),
+            "mezz/jei/neoforge/plugins/neoforge/NeoForgeGuiPlugin.class": (tdir / "gui.class").read_bytes(),
+            "mezz/jei/common/util/ErrorUtil.class": (tdir / "err.class").read_bytes(),
+            "mezz/jei/library/load/PluginCaller.class": (tdir / "caller.class").read_bytes(),
+            "mezz/jei/library/startup/OalgoJeiAsyncStart.class": (tdir / "helper.class").read_bytes(),
+            "mezz/jei/library/startup/JeiStarter.class": (tdir / "starter.class").read_bytes(),
+        }
+        jar1 = tdir / "test1.jar"
+        jar2 = tdir / "test2.jar"
+        for j in (jar1, jar2):
+            with zipfile.ZipFile(j, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                for k, v in sorted(entries.items()):
+                    zf.writestr(zipfile.ZipInfo(k, date_time=(1980, 1, 1, 0, 0, 0)), v)
+
+        def run_patcher(mode: str, jar: Path) -> subprocess.CompletedProcess:
+            return subprocess.run([java, "-cp", full_cp, "PatchJeiAsyncStart", mode, str(jar)], capture_output=True)
+
+        def sha256(p: Path) -> str:
+            return hashlib.sha256(p.read_bytes()).hexdigest()
+
+        r_neg = run_patcher("check", jar1)
+        assert r_neg.returncode == 1, f"old ordering must fail check (rc=1), got {r_neg.returncode}: {r_neg.stderr.decode()}"
+        r_ap1 = run_patcher("apply", jar1)
+        assert r_ap1.returncode == 0, f"apply1 failed: {r_ap1.stderr.decode()}"
+        h1 = sha256(jar1)
+        r_chk = run_patcher("check", jar1)
+        assert r_chk.returncode == 0, f"patched jar must pass check (rc=0), got {r_chk.returncode}: {r_chk.stderr.decode()}"
+        r_idem = run_patcher("apply", jar1)
+        assert r_idem.returncode == 0, f"idempotent apply failed: {r_idem.stderr.decode()}"
+        assert sha256(jar1) == h1, "not idempotent"
+        r_ap2 = run_patcher("apply", jar2)
+        assert r_ap2.returncode == 0, f"apply2 failed: {r_ap2.stderr.decode()}"
+        assert sha256(jar2) == h1, "not deterministic"
+        print(f"SELF_TEST_PASS IDEM=True DET=True NEG=True sha256={h1}")
+        return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="v23 non-blocking async JEI startup patcher for JEI-Suite-26.4.jar."
@@ -1421,8 +1639,12 @@ def main(argv: list[str] | None = None) -> int:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--apply", metavar="PATH", help="Mods directory or JEI-Suite-26.4.jar to patch.")
     g.add_argument("--check", metavar="PATH", help="Mods directory or JEI-Suite-26.4.jar to verify.")
+    g.add_argument("--self-test", action="store_true", help="Run synthetic unit tests (upgrade, idempotency, determinism).")
     ap.add_argument("--asm-dir", help="Directory containing OW2 ASM 9.x jars.")
     args = ap.parse_args(argv)
+
+    if args.self_test:
+        return self_test(args.asm_dir)
 
     try:
         jar_path = resolve_jar(args.apply or args.check)
