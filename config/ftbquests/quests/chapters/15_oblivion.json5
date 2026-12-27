@@ -97,7 +97,7 @@
     {
       "id": "55EC764CFCDA2797",
       "x": 2.6,
-      "y": 7.0,
+      "y": 15.5,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:flame_eye",
@@ -338,7 +338,7 @@
     {
       "id": "60F70BA3CA51C6AB",
       "x": 9.55,
-      "y": 4.0,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_sword",
@@ -377,7 +377,7 @@
     {
       "id": "7F38EAB008236475",
       "x": 11.95,
-      "y": 4.0,
+      "y": 2.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:abyssal_spear",
@@ -409,7 +409,7 @@
     {
       "id": "25D6DC443041B5D0",
       "x": 9.55,
-      "y": 6.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_helmet",
@@ -440,7 +440,7 @@
     {
       "id": "7B061C58B61CAC72",
       "x": 11.95,
-      "y": 6.0,
+      "y": 10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_chestplate",
@@ -479,7 +479,7 @@
     {
       "id": "62595EDFA6A022DD",
       "x": 14.35,
-      "y": 5.0,
+      "y": 12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_leggings",
@@ -510,7 +510,7 @@
     {
       "id": "576F243573DA5945",
       "x": 16.75,
-      "y": 6.0,
+      "y": 14.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_boots",
@@ -665,7 +665,7 @@
     {
       "id": "170270D62301DED1",
       "x": 19.15,
-      "y": 8.0,
+      "y": 16.0,
       "shape": "gear",
       "icon": {
         "id": "cataclysm:the_incinerator",
@@ -828,7 +828,7 @@
     {
       "id": "22980B8E9FF55F40",
       "x": 11.95,
-      "y": 2.0,
+      "y": -0.5,
       "shape": "circle",
       "icon": {
         "id": "cataclysm:void_core",
