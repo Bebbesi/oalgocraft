@@ -180,6 +180,76 @@
     "Keep torches placed behind you and step back between swings to avoid getting boxed in."
   ],
   "task.02CB0A27BBEB7A32.title": "Defeat 100 zombies",
+  "quest.6783261DB5CAEF52.title": "Forage sweet berries",
+  "quest.6783261DB5CAEF52.subtitle": "Optional Foraging · Primitive Age",
+  "quest.6783261DB5CAEF52.quest_desc": [
+    "Harvest sweet berries from taiga bushes as a quick early snack that needs no fuel.",
+    "Replant a few berries near camp to keep a handy hedge for snacks and future juice."
+  ],
+  "task.6D1114564B170B4C.title": "Gather 16x sweet berries",
+  "quest.3802830F0297AA9A.title": "Simmer mushroom stew",
+  "quest.3802830F0297AA9A.subtitle": "Optional Cooking · Primitive Age",
+  "quest.3802830F0297AA9A.quest_desc": [
+    "Pair one red mushroom and one brown mushroom with a wooden bowl to craft hearty stew.",
+    "Check shady forests and cave entrances for wild mushrooms whenever meat runs low."
+  ],
+  "task.6408B52F95C4596F.title": "Craft 2x mushroom stew",
+  "quest.4F57E3BF9C34B95D.title": "Rig a fishing rod",
+  "quest.4F57E3BF9C34B95D.subtitle": "Optional Foraging · Primitive Age",
+  "quest.4F57E3BF9C34B95D.quest_desc": [
+    "Craft a fishing rod from three sticks and two string to fish safely from shore or boat.",
+    "Fishing supplies steady food, leather, and surprise treasure even without hunting mobs."
+  ],
+  "task.0F7DDF74CCDC3CE6.title": "Craft a fishing rod",
+  "quest.62189937D1CB6746.title": "Grill river cod",
+  "quest.62189937D1CB6746.subtitle": "Optional Cooking · Primitive Age",
+  "quest.62189937D1CB6746.quest_desc": [
+    "Roast raw cod right on your campfire to turn fresh catches into reliable travel rations.",
+    "Keeping fish alongside bread and berries helps balance your early diet bonuses."
+  ],
+  "task.79F65BF221E4DCB3.title": "Cook 6x cod",
+  "quest.04CE3D9A5D726AB9.title": "Bundle dried kelp",
+  "quest.04CE3D9A5D726AB9.subtitle": "Optional Supplies · Primitive Age",
+  "quest.04CE3D9A5D726AB9.quest_desc": [
+    "Dry raw kelp over a campfire and pack nine pieces into a solid dried kelp block.",
+    "These blocks burn long in future furnaces and provide the rubbery strips for Create belts later."
+  ],
+  "task.24B9FF628882A426.title": "Craft a dried kelp block",
+  "quest.7379110352963C03.title": "Claim a camp bed",
+  "quest.7379110352963C03.subtitle": "Optional Shelter · Primitive Age",
+  "quest.7379110352963C03.quest_desc": [
+    "Craft a bed from three white wool and three planks to anchor your home spawn point.",
+    "Keep the sleeping bag for field trips while your bed stays safe inside your shelter."
+  ],
+  "task.414C94DD4284CBC8.title": "Craft a white bed",
+  "quest.001C6849C13A1824.title": "Hang shelter doors",
+  "quest.001C6849C13A1824.subtitle": "Optional Building · Primitive Age",
+  "quest.001C6849C13A1824.quest_desc": [
+    "Craft oak doors from six planks to seal your doorway against wandering skeletons and spiders.",
+    "One crafting recipe yields three doors, plenty for a main entrance and a storage room."
+  ],
+  "task.6D65D91B9C5A92A2.title": "Craft 3x oak door",
+  "quest.290F05DEE12F60ED.title": "Build climbing ladders",
+  "quest.290F05DEE12F60ED.subtitle": "Optional Building · Primitive Age",
+  "quest.290F05DEE12F60ED.quest_desc": [
+    "Shape sticks into ladders for tidy vertical shafts into shallow coal pockets and watchtowers.",
+    "Ladders double as safe drop chutes when climbing back out with a full inventory."
+  ],
+  "task.283B282B8531396C.title": "Craft 8x ladder",
+  "quest.7D8812BF20B9EEBA.title": "Stitch a leather bundle",
+  "quest.7D8812BF20B9EEBA.subtitle": "Optional Storage · Primitive Age",
+  "quest.7D8812BF20B9EEBA.quest_desc": [
+    "Combine one string and one leather to stitch a compact bundle for stray seeds and trinkets.",
+    "Bundles tuck dozens of mixed single items into one slot long before copper backpacks arrive."
+  ],
+  "task.182332434257F1CB.title": "Craft a bundle",
+  "quest.2CB09C8BA395EEF2.title": "Carve a hunting bow",
+  "quest.2CB09C8BA395EEF2.subtitle": "Optional Combat · Primitive Age",
+  "quest.2CB09C8BA395EEF2.quest_desc": [
+    "Bend three sticks and three string into a bow to engage creepers and skeletons from range.",
+    "Pair it with arrows dropped by skeletons or feathers gathered near camp chickens."
+  ],
+  "task.0F7FBCAB1CC0EB55.title": "Craft a bow",
   "quest.0A6B4B78A4849343.title": "Complete the Primitive Age",
   "quest.0A6B4B78A4849343.subtitle": "Mandatory Age milestone",
   "quest.0A6B4B78A4849343.quest_desc": [
@@ -188,7 +258,7 @@
   ],
   "task.5FBABA14F6267036.title": "Present the Primitive Age relic",
   "chapter.2BC6CD85DCA1F542.title": "Stone Age",
-  "chapter.2BC6CD85DCA1F542.subtitle": "Stone walls and dependable tools turn a camp into a settlement.",
+  "chapter.2BC6CD85DCA1F542.subtitle": "Stone walls, drawers, cutting boards, and dependable tools turn a camp into a settlement.",
   "quest.236F5A1AF96CB766.title": "Enter the Stone Age",
   "quest.236F5A1AF96CB766.subtitle": "Chapter Start · Stone Age",
   "quest.236F5A1AF96CB766.quest_desc": [
@@ -365,6 +435,91 @@
     "Their dropped bones supply bone meal and arrows for future expeditions."
   ],
   "task.5EA5B3430AAE7822.title": "Defeat 100 skeletons",
+  "quest.711D197201709668.title": "Knap a flint knife",
+  "quest.711D197201709668.subtitle": "Optional Kitchen · Stone Age",
+  "quest.711D197201709668.quest_desc": [
+    "Combine one flint diagonally above a stick to craft Farmer's Delight's flint knife.",
+    "Slice raw meats on your cutting board and harvest straw when cutting tall wild grass."
+  ],
+  "task.5A1634A93EA7673A.title": "Craft a flint knife",
+  "quest.1A877533114CF7C2.title": "Build a pantry cabinet",
+  "quest.1A877533114CF7C2.subtitle": "Optional Kitchen · Stone Age",
+  "quest.1A877533114CF7C2.quest_desc": [
+    "Craft an oak cabinet from six slabs and two oak trapdoors for neat kitchen storage.",
+    "Cabinets keep a single clean line along walls and open beneath solid countertops."
+  ],
+  "task.3C4F2DA5DAFDDDA7.title": "Craft an oak cabinet",
+  "quest.1394E77D47FD6872.title": "Bind straw bales",
+  "quest.1394E77D47FD6872.subtitle": "Optional Building · Stone Age",
+  "quest.1394E77D47FD6872.quest_desc": [
+    "Compress nine straw from knife-cut grass into a warm straw bale for cozy barn roofs.",
+    "Straw bales also soften hard falls and decompose into canvas, rope, or organic compost."
+  ],
+  "task.10D2599A453AB3FF.title": "Craft 2x straw bale",
+  "quest.38A58959897CFE23.title": "Pack harvest crates",
+  "quest.38A58959897CFE23.subtitle": "Optional Farming · Stone Age",
+  "quest.38A58959897CFE23.quest_desc": [
+    "Pack nine carrots into a wooden crate to condense farm harvests into tidy stacks.",
+    "Unpack a crate whenever you need fresh crops for cooking, trading, or feeding animals."
+  ],
+  "task.29709B3C2938FB2E.title": "Craft a carrot crate",
+  "quest.41C1D3964C4DCE62.title": "Set a grapevine pot",
+  "quest.41C1D3964C4DCE62.subtitle": "Optional Brewing · Stone Age",
+  "quest.41C1D3964C4DCE62.quest_desc": [
+    "Craft a grapevine pot from three oak planks and two slabs to stomp freshly picked grapes.",
+    "Collect wild red or white grapes from sunny hills and forests to start your cellar early."
+  ],
+  "task.1CDB30DD65464786.title": "Craft a grapevine pot",
+  "quest.4D191040BAC9980C.title": "Install storage drawers",
+  "quest.4D191040BAC9980C.subtitle": "Optional Storage · Stone Age",
+  "quest.4D191040BAC9980C.quest_desc": [
+    "Craft an oak full drawer from six planks and one chest to hold huge stacks of one item.",
+    "Left-click to pull a stack out and right-click to deposit cobblestone or timber in one tap."
+  ],
+  "task.5C13CA2CAC90F07F.title": "Craft an oak full drawer",
+  "quest.13817D9D92538DD3.title": "Build a quad drawer wall",
+  "quest.13817D9D92538DD3.subtitle": "Optional Storage · Stone Age",
+  "quest.13817D9D92538DD3.quest_desc": [
+    "Arrange four chests around oak planks to craft four quad drawers in one go.",
+    "Each compact block sorts four different materials while showing clear front icons."
+  ],
+  "task.3AC04B4A132C1599.title": "Craft 4x quad oak drawer",
+  "quest.52BDEC5435F92469.title": "Upgrade to wood barrels",
+  "quest.52BDEC5435F92469.subtitle": "Optional Storage · Stone Age",
+  "quest.52BDEC5435F92469.quest_desc": [
+    "Craft a Sophisticated Storage barrel from planks, slabs, and a lever.",
+    "These handsome wooden barrels later upgrade straight into copper, iron, and diamond tiers."
+  ],
+  "task.3F9FB21E2FCC6353.title": "Craft a Sophisticated barrel",
+  "quest.5C329D1B62E84622.title": "Roll packing tape",
+  "quest.5C329D1B62E84622.subtitle": "Optional Logistics · Stone Age",
+  "quest.5C329D1B62E84622.quest_desc": [
+    "Combine one slime ball and one paper to craft packing tape for relocating loaded barrels.",
+    "Tape a full container, break it cleanly, and carry its entire inventory to a new workshop."
+  ],
+  "task.0C2805B60290E49E.title": "Craft packing tape",
+  "quest.2681D494173982FA.title": "Set a grindstone",
+  "quest.2681D494173982FA.subtitle": "Optional Workshop · Stone Age",
+  "quest.2681D494173982FA.quest_desc": [
+    "Mount a stone slab between sticks and planks to craft a workshop grindstone.",
+    "Merge worn tools to extend their life and strip unwanted curses once magic unlocks."
+  ],
+  "task.17A8AD51731A61EF.title": "Craft a grindstone",
+  "quest.60A53EAFC70C3E32.title": "Shape clay planters",
+  "quest.60A53EAFC70C3E32.subtitle": "Optional Decor · Stone Age",
+  "quest.60A53EAFC70C3E32.quest_desc": [
+    "Line seven bricks around bone meal and rich soil to build a decorative planter box.",
+    "Age organic compost near water or mushrooms until it turns into rich soil first.",
+    "Grow flowers, herbs, and small crops cleanly on masonry balconies and kitchen sills."
+  ],
+  "task.303E5D7861960A70.title": "Craft a planter",
+  "quest.544165CBBD897AFE.title": "Post a notice board",
+  "quest.544165CBBD897AFE.subtitle": "Optional Decor · Stone Age",
+  "quest.544165CBBD897AFE.quest_desc": [
+    "Surround one sheet of paper with eight planks to frame a sturdy village notice board.",
+    "Pin maps, books, or banners inside to mark directions between your quarry and homestead."
+  ],
+  "task.0470D6FBF870AF0C.title": "Craft a notice board",
   "quest.7538E49A0E823B7B.title": "Complete the Stone Age",
   "quest.7538E49A0E823B7B.subtitle": "Mandatory Age milestone",
   "quest.7538E49A0E823B7B.quest_desc": [
@@ -373,7 +528,7 @@
   ],
   "task.2F091B878697A4F1.title": "Present the Stone Age relic",
   "chapter.20DB44CAD3CA0EEC.title": "Copper Age",
-  "chapter.20DB44CAD3CA0EEC.subtitle": "Smelt copper, prospect deeper caverns, and defend the coast.",
+  "chapter.20DB44CAD3CA0EEC.subtitle": "Smelt copper, spin early Create machines, prospect caverns, and defend the coast.",
   "quest.27EB1B19CF6D6BFD.title": "Enter the Copper Age",
   "quest.27EB1B19CF6D6BFD.subtitle": "Chapter Start · Copper Age",
   "quest.27EB1B19CF6D6BFD.quest_desc": [
@@ -544,6 +699,97 @@
     "Bring your full Copper armor and sword, plus food to recover between skirmishes."
   ],
   "task.1D11C896D5EDED3B.title": "Defeat 30 Drowned",
+  "quest.32D40FF45D0DE4B9.title": "Smelt zinc ingots",
+  "quest.32D40FF45D0DE4B9.subtitle": "Early Create · Copper Age",
+  "quest.32D40FF45D0DE4B9.quest_desc": [
+    "Look for pale greenish zinc ore veins underground alongside your copper digging.",
+    "Smelt raw zinc into ingots and break spare ingots into nuggets for Andesite Alloy."
+  ],
+  "task.7AAA1BE6A24F80BC.title": "Smelt 8 zinc ingots",
+  "quest.018ABE60ABD6E593.title": "Mix andesite alloy",
+  "quest.018ABE60ABD6E593.subtitle": "Early Create · Copper Age",
+  "quest.018ABE60ABD6E593.quest_desc": [
+    "Combine two zinc nuggets and two andesite blocks diagonally to forge Andesite Alloy.",
+    "This versatile metal unlocks shafts, cogwheels, water wheels, and early Create automation."
+  ],
+  "task.6DFB1142E4108747.title": "Craft 16 andesite alloy",
+  "quest.311DA1522D3FDBBE.title": "Build a water wheel",
+  "quest.311DA1522D3FDBBE.subtitle": "Create Kinetics · Copper Age",
+  "quest.311DA1522D3FDBBE.quest_desc": [
+    "Turn two alloy into shafts, then surround one shaft with eight planks for a water wheel.",
+    "Run flowing water across the paddles for quiet, dependable power with zero fuel needed."
+  ],
+  "task.54CD4CD162F5B7F4.title": "Craft a water wheel",
+  "quest.6EBAC019647F41E4.title": "Assemble a gearbox",
+  "quest.6EBAC019647F41E4.subtitle": "Create Kinetics · Copper Age",
+  "quest.6EBAC019647F41E4.quest_desc": [
+    "Right-click a stripped log with Andesite Alloy for a casing, then surround it with four cogwheels.",
+    "Gearboxes split and turn rotational power cleanly around walls, floors, and workshops."
+  ],
+  "task.1469393757D8EEB3.title": "Craft a gearbox",
+  "quest.65579AB79651A6EC.title": "Install a millstone",
+  "quest.65579AB79651A6EC.subtitle": "Create Processing · Copper Age",
+  "quest.65579AB79651A6EC.quest_desc": [
+    "Stack a cogwheel atop an andesite casing and stone base to build your first millstone.",
+    "Feed it wheat, bones, or raw flowers to automate flour, bone meal, and bright dyes."
+  ],
+  "task.243D359A8260293D.title": "Craft a millstone",
+  "quest.6AAB7AD24E6E4E42.title": "Mill wheat flour",
+  "quest.6AAB7AD24E6E4E42.subtitle": "Create Bakery · Copper Age",
+  "quest.6AAB7AD24E6E4E42.quest_desc": [
+    "Drop wheat into your spinning millstone to grind fresh flour automatically.",
+    "Right-click the millstone to pull flour out and prepare hearty baking in the Bronze Age."
+  ],
+  "task.1FA3F3491F24E463.title": "Mill 8 wheat flour",
+  "quest.056948EE0B5DC7AF.title": "Raise a windmill bearing",
+  "quest.056948EE0B5DC7AF.subtitle": "Create Kinetics · Copper Age",
+  "quest.056948EE0B5DC7AF.quest_desc": [
+    "Combine a wooden slab, andesite, and a shaft to craft a rotating windmill bearing.",
+    "Attach wool sails on open hilltops for massive torque without running water lines."
+  ],
+  "task.1205CD82A48D5050.title": "Craft a windmill bearing",
+  "quest.5C8235753CEE937A.title": "Weave mechanical belts",
+  "quest.5C8235753CEE937A.subtitle": "Create Logistics · Copper Age",
+  "quest.5C8235753CEE937A.quest_desc": [
+    "Lay six dried kelp across two rows to weave a stretchy mechanical belt connector.",
+    "Link two aligned shafts to haul items smoothly across your workshop floor."
+  ],
+  "task.696E384914008C32.title": "Craft 2 mechanical belts",
+  "quest.2D197600BBB6AACC.title": "Craft a copper spout",
+  "quest.2D197600BBB6AACC.subtitle": "Create Appliances · Copper Age",
+  "quest.2D197600BBB6AACC.quest_desc": [
+    "Apply a copper ingot to a stripped log for a copper casing, then place dried kelp below it.",
+    "Keep your spout ready for when fluid tanks and pumps unlock in the Bronze Age."
+  ],
+  "task.7CC6459E256668C1.title": "Craft a spout",
+  "quest.29FABC898B910952.title": "Forge a copper backtank",
+  "quest.29FABC898B910952.subtitle": "Optional Diving · Copper Age",
+  "quest.29FABC898B910952.quest_desc": [
+    "Assemble copper ingots, a copper block, alloy, and a shaft into a wearable air tank.",
+    "Charge it beside a spinning water wheel so you can explore flooded caves and wrecks longer."
+  ],
+  "task.048806B5203BF3A9.title": "Craft a copper backtank",
+  "quest.452729A676921F0F.title": "Craft functional drawers",
+  "quest.452729A676921F0F.subtitle": "Optional Storage · Copper Age",
+  "quest.452729A676921F0F.quest_desc": [
+    "Surround a chest with wooden planks to craft sleek Functional Storage bulk drawers.",
+    "Upgrade them with copper slots to stockpile ore, cobblestone, and kelp effortlessly."
+  ],
+  "task.023CBC2C0DECDCEE.title": "Craft a 1x1 oak drawer",
+  "quest.4E3A67828E379EBB.title": "Upgrade to copper barrel",
+  "quest.4E3A67828E379EBB.subtitle": "Optional Storage · Copper Age",
+  "quest.4E3A67828E379EBB.quest_desc": [
+    "Surround a Sophisticated wooden barrel with eight copper ingots to boost its slots.",
+    "Or apply a copper tier upgrade directly onto a placed barrel without unloading a thing."
+  ],
+  "task.67BC7738E1F25F5D.title": "Craft a copper barrel",
+  "quest.31DF35C09100EE4E.title": "Set a botany pot",
+  "quest.31DF35C09100EE4E.subtitle": "Optional Farming · Copper Age",
+  "quest.31DF35C09100EE4E.quest_desc": [
+    "Bake terracotta around a flower pot to craft a compact indoor botany pot.",
+    "Add soil and a seed or sapling to watch crops flourish cleanly right inside your workshop."
+  ],
+  "task.02FFA23447060992.title": "Craft a terracotta botany pot",
   "quest.592957F72F957DA5.title": "Complete the Copper Age",
   "quest.592957F72F957DA5.subtitle": "Mandatory Age milestone",
   "quest.592957F72F957DA5.quest_desc": [
@@ -552,7 +798,7 @@
   ],
   "task.72DFD64893E234BD.title": "Present the Copper Age relic",
   "chapter.521E967859A55CEB.title": "Bronze Age",
-  "chapter.521E967859A55CEB.subtitle": "Alloy tin with copper, claim Ender Pearls, and raise Productive Bees.",
+  "chapter.521E967859A55CEB.subtitle": "Alloy bronze, sift minerals, pipe early fluids, cook Create feasts, and raise bees.",
   "quest.2194586097F58338.title": "Enter the Bronze Age",
   "quest.2194586097F58338.subtitle": "Chapter Start · Bronze Age",
   "quest.2194586097F58338.quest_desc": [
@@ -725,6 +971,111 @@
     "Place it directly atop your advanced oak beehive to raise bee capacity and add upgrade slots."
   ],
   "task.55BE954C5F14BC4C.title": "Craft an oak expansion box",
+  "quest.3AD03B4B76C0BB45.title": "Mount a kinetic slicer",
+  "quest.3AD03B4B76C0BB45.subtitle": "Create Kitchen · Bronze Age",
+  "quest.3AD03B4B76C0BB45.quest_desc": [
+    "Combine a cogwheel, andesite casing, and turntable to craft Slice and Dice's slicer.",
+    "Power it from the side above a depot or belt to slice vegetables and bread hands-free."
+  ],
+  "task.56E7908F6B038F02.title": "Craft a slicer",
+  "quest.0D3714BC1256ADF1.title": "Plate roast beef",
+  "quest.0D3714BC1256ADF1.subtitle": "Create Food · Bronze Age",
+  "quest.0D3714BC1256ADF1.quest_desc": [
+    "Pair cooked beef with a wooden bowl to assemble a hearty Create Food beef plate.",
+    "Place plates on tables for base charm or grab them quickly for long bee expeditions."
+  ],
+  "task.5EB0E039C357A50F.title": "Craft 2 beef plates",
+  "quest.506CF31EFAF8E55F.title": "Stack bacon sandwiches",
+  "quest.506CF31EFAF8E55F.subtitle": "Create Food · Bronze Age",
+  "quest.506CF31EFAF8E55F.quest_desc": [
+    "Slice bread into four pieces on a cutting board, layer cooked porkchop, and close with bread.",
+    "Bacon sandwiches restore solid hunger while freeing up your hotbar on long cave dives."
+  ],
+  "task.6C5B7B388076D6EE.title": "Craft 2 bacon sandwiches",
+  "quest.6303C0253C0DF558.title": "Grind cashew nut flour",
+  "quest.6303C0253C0DF558.subtitle": "Garnished Pantry · Bronze Age",
+  "quest.6303C0253C0DF558.quest_desc": [
+    "Gather raw cashews from Garnished trees and crack them inside a Create millstone.",
+    "Craft three cracked cashews together to blend fine nut flour for gourmet snacks."
+  ],
+  "task.674868D82F6B43C7.title": "Craft 2 nut flour",
+  "quest.2319D0CE6952A538.title": "Build a kinetic sifter",
+  "quest.2319D0CE6952A538.subtitle": "Create Sifter · Bronze Age",
+  "quest.2319D0CE6952A538.quest_desc": [
+    "Craft a mechanical sifter from planks, sticks, andesite casing, cogwheel, and andesite.",
+    "Power it from below to sift gravel, sand, and dust into extra ores and gems."
+  ],
+  "task.2ED60440B39B00C1.title": "Craft a sifter",
+  "quest.7C817C5F2BC4AB25.title": "Weave an andesite mesh",
+  "quest.7C817C5F2BC4AB25.subtitle": "Create Sifter · Bronze Age",
+  "quest.7C817C5F2BC4AB25.quest_desc": [
+    "Surround one Andesite Alloy with eight sticks to upgrade past the basic string mesh.",
+    "Drop the mesh into your sifter to unlock richer raw metal and mineral drops."
+  ],
+  "task.2D92330E21D4B52F.title": "Craft an andesite mesh",
+  "quest.70DE28714F4E87F6.title": "Frame linear chassis",
+  "quest.70DE28714F4E87F6.subtitle": "Create Contraptions · Bronze Age",
+  "quest.70DE28714F4E87F6.quest_desc": [
+    "Clamp three logs between two Andesite Alloy pieces to craft three linear chassis.",
+    "Chassis bind moving blocks together cleanly for doors, windmills, and rail builds."
+  ],
+  "task.24F120E2E826E4E3.title": "Craft 3 linear chassis",
+  "quest.0AA47B02851F1DBE.title": "Place a cart assembler",
+  "quest.0AA47B02851F1DBE.subtitle": "Create Contraptions · Bronze Age",
+  "quest.0AA47B02851F1DBE.quest_desc": [
+    "Combine two alloy, two logs, and redstone to craft a rail-mounted cart assembler.",
+    "Power it with redstone to turn attached blocks into a mobile minecart contraption."
+  ],
+  "task.4883CD31A8431235.title": "Craft a cart assembler",
+  "quest.7B56DD44EB67A493.title": "Craft bee cages",
+  "quest.7B56DD44EB67A493.subtitle": "Productive Bees · Bronze Age",
+  "quest.7B56DD44EB67A493.quest_desc": [
+    "Pair two planks with one honey bottle to craft four portable bee cages.",
+    "Scoop up useful wild bees and release them safely right beside your advanced oak hive."
+  ],
+  "task.1F816496E3861A76.title": "Craft 4 bee cages",
+  "quest.0AABC4051185BAAC.title": "Press carvable wax",
+  "quest.0AABC4051185BAAC.subtitle": "The Bumblezone · Bronze Age",
+  "quest.0AABC4051185BAAC.quest_desc": [
+    "Pack nine honeycombs into carvable wax blocks, or smelt beehive beeswax from the hive realm.",
+    "Carvable wax cuts into crisp decorative tiles and supplies glowing super candles."
+  ],
+  "task.07109FA46000EBAF.title": "Craft 4 carvable wax",
+  "quest.3292599DDBD8837E.title": "Forge copper fluid pipes",
+  "quest.3292599DDBD8837E.subtitle": "Bronze Fluids · Bronze Age",
+  "quest.3292599DDBD8837E.quest_desc": [
+    "Hammer bronze with copper ingots (1 bronze + 2 copper) into two copper sheets.",
+    "Shape copper sheets and an ingot into fluid pipes to carry water, milk, and honey early."
+  ],
+  "task.6484C52D6CB7536F.title": "Craft 4 fluid pipes",
+  "quest.60B037944F28D678.title": "Stack a fluid tank",
+  "quest.60B037944F28D678.subtitle": "Bronze Fluids · Bronze Age",
+  "quest.60B037944F28D678.quest_desc": [
+    "Sandwich a wooden barrel between two copper sheets to build a modular Create fluid tank.",
+    "Pair it with the bonus mechanical pump to move honey, lava, or milk straight into storage."
+  ],
+  "task.3DC4BE0C53157A9F.title": "Craft a fluid tank",
+  "quest.7D4455DEE26361FE.title": "Craft a Create wrench",
+  "quest.7D4455DEE26361FE.subtitle": "Bronze QoL · Bronze Age",
+  "quest.7D4455DEE26361FE.quest_desc": [
+    "Forge golden sheets (1 bronze + 2 gold), then combine with a cogwheel and stick for a wrench.",
+    "Rotate gears, configure pipes and belts, and instantly pick up Create machines with Shift+right-click."
+  ],
+  "task.43648F66CAAD8447.title": "Craft a Create wrench",
+  "quest.5E127526857D6420.title": "Bind an XP tome",
+  "quest.5E127526857D6420.subtitle": "Optional QoL · Bronze Age",
+  "quest.5E127526857D6420.quest_desc": [
+    "Surround a book with four Ender Pearls to bind an Experience Tome for safe storage.",
+    "Bank hard-earned levels before dangerous caves or boss fights and reclaim them anytime."
+  ],
+  "task.41620115D01939B9.title": "Craft an XP tome",
+  "quest.2E8B1CFBACA93F60.title": "Link a remote drawer",
+  "quest.2E8B1CFBACA93F60.subtitle": "Optional Storage · Bronze Age",
+  "quest.2E8B1CFBACA93F60.quest_desc": [
+    "Combine an Ender Pearl, redstone, sticks, and an upgrade template for a remote upgrade.",
+    "Prepare your drawer wall for wireless linking as your storage network grows across Ages."
+  ],
+  "task.2B4F490A986EDF60.title": "Craft a remote upgrade",
   "quest.4270FF2D7EA4EC8B.title": "Complete the Bronze Age",
   "quest.4270FF2D7EA4EC8B.subtitle": "Mandatory Age milestone",
   "quest.4270FF2D7EA4EC8B.quest_desc": [
@@ -733,7 +1084,7 @@
   ],
   "task.70746401A47A0091.title": "Present the Bronze Age relic",
   "chapter.5F5069394C608840.title": "Iron Age",
-  "chapter.5F5069394C608840.subtitle": "Wrought iron unlocks deep mining, anvils, compasses, and the floating Aether.",
+  "chapter.5F5069394C608840.subtitle": "Wrought iron unlocks anvils, Tinkers' smelteries, smart storage, airships, and the Aether.",
   "quest.22BB60641D9645D5.title": "Enter the Iron Age",
   "quest.22BB60641D9645D5.subtitle": "Chapter Start · Iron Age",
   "quest.22BB60641D9645D5.quest_desc": [
@@ -923,6 +1274,76 @@
     "Raise your shield against its melee swipes, circle behind its frost breath, and claim its prized Ice Crystal."
   ],
   "task.36D652E4DF8866C8.title": "Defeat the Frostmaw",
+  "quest.386049CB5ADBAC9F.title": "Build a Seared Melter",
+  "quest.386049CB5ADBAC9F.subtitle": "Tinkers' 1/3 · Iron Age",
+  "quest.386049CB5ADBAC9F.quest_desc": [
+    "Smelt grout into seared bricks to craft a Seared Melter, then set it above a Seared Heater.",
+    "Pair it with a Seared Faucet and Casting Table or Basin to pour custom metal tool parts cleanly."
+  ],
+  "task.6919140790C74414.title": "Craft a Seared Melter",
+  "quest.37FF36420689BAEA.title": "Assemble a Smeltery",
+  "quest.37FF36420689BAEA.subtitle": "Tinkers' 2/3 · Iron Age",
+  "quest.37FF36420689BAEA.quest_desc": [
+    "Pour molten copper over Seared Bricks or Seared Stone inside a Casting Basin to forge the Smeltery Controller.",
+    "Ring a seared brick floor with walls, a Seared Fuel Tank, and a drain to melt ores in bulk and mix alloys."
+  ],
+  "task.00293178F9DA57BC.title": "Craft a Smeltery Controller",
+  "quest.2FC437490AD71221.title": "Raise a Tinker's Anvil",
+  "quest.2FC437490AD71221.subtitle": "Tinkers' 3/3 · Iron Age",
+  "quest.2FC437490AD71221.quest_desc": [
+    "Combine three alloy or metal storage blocks over four seared stone blocks to build a Tinker's Anvil.",
+    "It unlocks heavy forged gear such as hammers, excavators, broad axes, and cleavers for fast mining and combat."
+  ],
+  "task.0E37BDFFA6EC70AF.title": "Craft a Tinker's Anvil",
+  "quest.4637558F50F08112.title": "Link a Crafting Terminal",
+  "quest.4637558F50F08112.subtitle": "Logistics 1/2 · Iron Age",
+  "quest.4637558F50F08112.quest_desc": [
+    "Attach an Inventory Connector to a bank of chests, barrels, or drawers, then place a Crafting Terminal against it.",
+    "Search every stored item from one window and craft straight from your stockpile without rummaging through chests."
+  ],
+  "task.6F9054A170CB5052.title": "Craft a Crafting Terminal",
+  "quest.60CBB38E5C7943E9.title": "Run Pipez Conduits",
+  "quest.60CBB38E5C7943E9.subtitle": "Logistics 2/2 · Iron Age",
+  "quest.60CBB38E5C7943E9.quest_desc": [
+    "Craft a bundle of Item Pipes to pull finished goods out of furnaces, smelteries, and farms in compact lines.",
+    "Shift-right-click a pipe end with a Pipe Wrench to set it to extract, then add Pipe Upgrades to boost speed."
+  ],
+  "task.3711FF11C6394D3C.title": "Craft 16 Item Pipes",
+  "quest.1A7D5C1454FE8259.title": "Upgrade to an Iron Backpack",
+  "quest.1A7D5C1454FE8259.subtitle": "Optional Gear · Iron Age",
+  "quest.1A7D5C1454FE8259.quest_desc": [
+    "Surround a leather backpack with 8 iron ingots to expand your mobile inventory and upgrade slots.",
+    "Slot in pickup, feeding, or magnet upgrades so long mining trips stay tidy and hands-free."
+  ],
+  "task.6D5DCA7E7EC6A7FB.title": "Craft an Iron Backpack",
+  "quest.61B4420160A5A0AE.title": "Pressurize Fluid Tanks",
+  "quest.61B4420160A5A0AE.subtitle": "Create Iron 1/2 · Iron Age",
+  "quest.61B4420160A5A0AE.quest_desc": [
+    "Mass-produce copper sheets with your Mechanical Press to scale up Fluid Tanks and pipes beyond bronze-forged setups.",
+    "Stack Fluid Tanks in a 1x1, 2x2, or 3x3 column to store massive reserves of water, lava, or boiler supply."
+  ],
+  "task.51BF58291416BA46.title": "Craft 4 Fluid Tanks",
+  "quest.3C8F6A8950279AFF.title": "Ignite a Steam Engine",
+  "quest.3C8F6A8950279AFF.subtitle": "Create Iron 2/2 · Iron Age",
+  "quest.3C8F6A8950279AFF.quest_desc": [
+    "Mount a Steam Engine on the side of a heated Fluid Tank boiler fed steadily with water.",
+    "Pair it with a shaft to output huge rotational torque—far beyond water wheels—for sprawling automated factories."
+  ],
+  "task.0A3C3E10A5668729.title": "Craft a Steam Engine",
+  "quest.28A0E15FB2202D56.title": "Launch an Airship",
+  "quest.28A0E15FB2202D56.subtitle": "Aviation 1/2 · Iron Age",
+  "quest.28A0E15FB2202D56.quest_desc": [
+    "Build an Airship from wooden hulls, sails, a propeller, and a coal-fired engine to glide above jagged peaks.",
+    "It carries extra cargo and makes hunting Aether islands, villages, and Frostmaw peaks dramatically faster."
+  ],
+  "task.501CA7E83A067A4C.title": "Craft an Airship",
+  "quest.54AB7F8535176CE8.title": "Pilot a Biplane",
+  "quest.54AB7F8535176CE8.subtitle": "Aviation 2/2 · Iron Age",
+  "quest.54AB7F8535176CE8.quest_desc": [
+    "Upgrade your hangar with a fast Biplane—or check Man of Many Planes for compact scout variants.",
+    "Keep spare fuel stocked and swap engines or landing gear to tune speed, lift, and climbing power."
+  ],
+  "task.750165296F63428E.title": "Craft a Biplane",
   "quest.4F8FEE1289605C09.title": "Complete the Iron Age",
   "quest.4F8FEE1289605C09.subtitle": "Mandatory Age milestone",
   "quest.4F8FEE1289605C09.quest_desc": [
@@ -931,7 +1352,7 @@
   ],
   "task.69B0EB06CC099BB5.title": "Present the Iron Age relic",
   "chapter.2B174061B320BCF1.title": "Medieval Age",
-  "chapter.2B174061B320BCF1.subtitle": "Unified steel, Nether alchemy, and the Undergarden prepare you for the Wither.",
+  "chapter.2B174061B320BCF1.subtitle": "Unified steel, Create brass railways, dragons, Nether feasts, and Advanced Netherite.",
   "quest.6C7DABB751D9360A.title": "Enter the Medieval Age",
   "quest.6C7DABB751D9360A.subtitle": "Chapter Start · Medieval Age",
   "quest.6C7DABB751D9360A.quest_desc": [
@@ -1107,6 +1528,90 @@
     "Bring Strength and Healing potions, golden apples, and milk buckets to clear the Wither effect; save its Nether Star for Age 13!"
   ],
   "task.7B83AD1811B38371.title": "Defeat the Wither",
+  "quest.207515263B61C3A3.title": "Forge Brass Casings",
+  "quest.207515263B61C3A3.subtitle": "Brass Tier 1/2 · Medieval Age",
+  "quest.207515263B61C3A3.quest_desc": [
+    "With Nether blazes caught in a Blaze Burner, alloy copper and zinc into brass ingots and apply them to stripped logs.",
+    "Brass Casings open smart funnels, deployers, mechanical crafters, and high-tier sorting lines."
+  ],
+  "task.7274FD7C5C6B293C.title": "Craft 4 Brass Casings",
+  "quest.6CB9B6F300A5333C.title": "Wire Mechanical Crafters",
+  "quest.6CB9B6F300A5333C.subtitle": "Brass Tier 2/2 · Medieval Age",
+  "quest.6CB9B6F300A5333C.quest_desc": [
+    "Link Mechanical Crafters into giant custom grids and use a wrench on their backs to steer item flow together.",
+    "They forge oversized recipes like Crushing Wheels and automated late-game assemblies."
+  ],
+  "task.01D91A6B5412B206.title": "Craft 6 Mechanical Crafters",
+  "quest.61C79EFD793903DE.title": "Lay Railway Tracks",
+  "quest.61C79EFD793903DE.subtitle": "Railways 1/2 · Medieval Age",
+  "quest.61C79EFD793903DE.quest_desc": [
+    "Run iron or zinc nuggets onto slabs with a Deployer and press to assemble durable Create Train Tracks.",
+    "Pair sweeping curves with Train Stations and Steam 'n' Rails switches to link faraway mines and outposts."
+  ],
+  "task.00DE86212A0CAAEA.title": "Craft 32 Train Tracks",
+  "quest.45575FD70128A619.title": "Blow the Conductor's Whistle",
+  "quest.45575FD70128A619.subtitle": "Railways 2/2 · Medieval Age",
+  "quest.45575FD70128A619.quest_desc": [
+    "Craft a Conductor's Whistle to summon your nearest train straight to the station you are standing beside.",
+    "Combine it with conductor caps and Steam 'n' Rails coaches to run automated cargo lines across the Nether too."
+  ],
+  "task.133921298FB282A1.title": "Craft a Conductor's Whistle",
+  "quest.43A7A0A5A7C2A486.title": "Temper a Steel Claymore",
+  "quest.43A7A0A5A7C2A486.subtitle": "Armory 1/3 · Medieval Age",
+  "quest.43A7A0A5A7C2A486.quest_desc": [
+    "Forge a Steel Claymore from unified steel for wide two-handed sweeps against fortress crowds.",
+    "Epic Knights adds shields, halberds, and plate armor sets tuned for every medieval fighting style."
+  ],
+  "task.12698E907FDE42ED.title": "Craft a Steel Claymore",
+  "quest.1BF8260EB78E1012.title": "Alloy Netherite-Iron",
+  "quest.1BF8260EB78E1012.subtitle": "Armory 2/3 · Medieval Age",
+  "quest.1BF8260EB78E1012.quest_desc": [
+    "Combine a Netherite Ingot with iron ingots to unlock the first tier of Advanced Netherite alloys.",
+    "Later gold, emerald, and diamond tiers stack extra perks like calm piglins, endermen, and phantoms."
+  ],
+  "task.04DFF9A90EC554CD.title": "Craft a Netherite-Iron Ingot",
+  "quest.4B79BE72E68D7F3D.title": "Wield a Netherite-Iron Blade",
+  "quest.4B79BE72E68D7F3D.subtitle": "Armory 3/3 · Medieval Age",
+  "quest.4B79BE72E68D7F3D.quest_desc": [
+    "Upgrade a Netherite Sword at a Smithing Table using a Netherite Upgrade Smithing Template and a Netherite-Iron Ingot.",
+    "It shrugs off lava drops and shreds undead mobs, dragons, and Undergarden hunters effortlessly."
+  ],
+  "task.3096009AAD700133.title": "Upgrade to a Netherite-Iron Sword",
+  "quest.13F80F12E8565174.title": "Smelt Cloggrum Ingots",
+  "quest.13F80F12E8565174.subtitle": "Undergarden · Medieval Age",
+  "quest.13F80F12E8565174.quest_desc": [
+    "Mine dark Cloggrum ore beneath the Undergarden stone and smelt it into tough, rot-resistant metal ingots.",
+    "Cloggrum weapons deal bonus damage to native Undergarden beasts—perfect while hunting froststeel and utherium."
+  ],
+  "task.258B7EC8C53E6DD3.title": "Smelt 6 Cloggrum Ingots",
+  "quest.1E7DFD872A211AFC.title": "Read the Dragon Bestiary",
+  "quest.1E7DFD872A211AFC.subtitle": "Mythology 1/2 · Medieval Age",
+  "quest.1E7DFD872A211AFC.quest_desc": [
+    "Bind Manuscripts collected from Ice and Fire ruins and chests into a Bestiary before challenging a dragon roost.",
+    "Add extra manuscripts on a Lectern to unlock chapters on fire dragons, hippogryphs, and mythic forging."
+  ],
+  "task.2A0FACA6EF7AE4EE.title": "Craft a Bestiary",
+  "quest.1900592B02B4D363.title": "Carve a Dragonbone Sword",
+  "quest.1900592B02B4D363.subtitle": "Mythology 2/2 · Medieval Age",
+  "quest.1900592B02B4D363.quest_desc": [
+    "Scavenge dragon bones from desert skeletons or defeated dragons and combine them with witherbones to forge a blade.",
+    "Dragonbone gear hits fiercely and can later be infused with dragon blood to gain fiery or glacial strikes."
+  ],
+  "task.6F5FF973EE7AB5CE.title": "Craft a Dragonbone Sword",
+  "quest.77ED7A2E65A70758.title": "Grill a Nether Chilidog",
+  "quest.77ED7A2E65A70758.subtitle": "Cuisine 1/2 · Medieval Age",
+  "quest.77ED7A2E65A70758.quest_desc": [
+    "Hunt hoglins for sausage cuts, harvest spicy bullet peppers in crimson biomes, and craft a hearty Chilidog.",
+    "Bold Nether meals build Nourished variety and keep stamina topped up during deep fortress raids."
+  ],
+  "task.26B04DC494B5F01F.title": "Cook 2 Chilidogs",
+  "quest.3830EE9B2A76E565.title": "Sear Blue Tenderloin Steak",
+  "quest.3830EE9B2A76E565.subtitle": "Cuisine 2/2 · Medieval Age",
+  "quest.3830EE9B2A76E565.quest_desc": [
+    "Pair hoglin loin with warped fungus and spices to plate a Blue Tenderloin Steak fit for a knightly feast.",
+    "Share stacks with your party before facing dragons, Undergarden depths, or the Wither."
+  ],
+  "task.34CD7A7CAC74935D.title": "Cook 2 Blue Tenderloin Steaks",
   "quest.03CFDBEAED01536E.title": "Complete the Medieval Age",
   "quest.03CFDBEAED01536E.subtitle": "Mandatory Age milestone",
   "quest.03CFDBEAED01536E.quest_desc": [
@@ -1115,7 +1620,7 @@
   ],
   "task.06A339EDA3BF6D15.title": "Present the Medieval Age relic",
   "chapter.6B684D1AD9954ACB.title": "Renaissance Age",
-  "chapter.6B684D1AD9954ACB.subtitle": "Arcane steel unites Source magic, spellbooks, and sky alchemy.",
+  "chapter.6B684D1AD9954ACB.subtitle": "Arcane steel unites Ars Nouveau, Iron's Spellbooks, Nature's Aura, Hexerei, Malum, and Eidolon.",
   "quest.45FB9D3778A3CE97.title": "Enter the Renaissance Age",
   "quest.45FB9D3778A3CE97.subtitle": "Chapter Start · Renaissance Age",
   "quest.45FB9D3778A3CE97.quest_desc": [
@@ -1299,6 +1804,83 @@
     "Summon far from your base: the ritual shatters blocks in an 11x11 area, and the Chimera drops a Wilden Tribute."
   ],
   "task.0B497429EC43E51C.title": "Defeat the Wilden Chimera",
+  "quest.4C820FF53E28A99B.title": "Weave Brilliant Fiber",
+  "quest.4C820FF53E28A99B.subtitle": "Nature's Aura 1/3 · Renaissance",
+  "quest.4C820FF53E28A99B.quest_desc": [
+    "Weave tree leaves, short grass, and gold nuggets into Brilliant Fiber to kick off Nature's Aura in the Renaissance Age.",
+    "Right-click tree leaves with Brilliant Fiber and wait as a golden shimmer spreads—harvest the leaves for Gold Leaf."
+  ],
+  "task.70874A8BA2480B94.title": "Craft 4 Brilliant Fiber",
+  "quest.2CB500D58795881C.title": "Infuse Living Iron",
+  "quest.2CB500D58795881C.subtitle": "Nature's Aura 2/3 · Renaissance",
+  "quest.2CB500D58795881C.quest_desc": [
+    "Construct a Natural Altar using Gold Leaf and stone rituals, then lay iron ingots inside to soak up ambient Aura.",
+    "Infused Iron crafts living tools that repair themselves slowly and boost crop growth nearby."
+  ],
+  "task.780E2A404BB38D45.title": "Infuse 4 Infused Iron Ingots",
+  "quest.5580DEEC107BB212.title": "Offer a Sky Ingot",
+  "quest.5580DEEC107BB212.subtitle": "Nature's Aura 3/3 · Renaissance",
+  "quest.5580DEEC107BB212.quest_desc": [
+    "Set up an Offering Table with Tainted Gold and toss in Infused Iron alongside a Calling Spirit to invoke the gods.",
+    "Sky Ingots forge weightless armor, leap tools, and graceful Aura automation across your sanctuary."
+  ],
+  "task.07D05BBC9A78B8E2.title": "Receive 2 Sky Ingots",
+  "quest.7ED81B4315580A20.title": "Raise an Arcane Anvil",
+  "quest.7ED81B4315580A20.subtitle": "Spellcraft 1/2 · Renaissance",
+  "quest.7ED81B4315580A20.quest_desc": [
+    "Build an Arcane Anvil from amethyst blocks and polished deepslate to upgrade scrolls, gear, and spell rings.",
+    "Combine matching scrolls with ink or slot Arcane Essence straight onto weapons for magical scaling."
+  ],
+  "task.3BDF48269A0ECC09.title": "Craft an Arcane Anvil",
+  "quest.46DDEE68D07A9E88.title": "Craft a Scroll Forge",
+  "quest.46DDEE68D07A9E88.subtitle": "Spellcraft 2/2 · Renaissance",
+  "quest.46DDEE68D07A9E88.quest_desc": [
+    "Assemble a Scroll Forge from crying obsidian and polished deepslate to scribe fresh spells on demand.",
+    "Pair school focuses with paper and ink to author healing, mobility, or devastating elemental incantations."
+  ],
+  "task.546F3FAE138CB875.title": "Craft a Scroll Forge",
+  "quest.35406AE73DF30E9F.title": "Brew in a Mixing Cauldron",
+  "quest.35406AE73DF30E9F.subtitle": "Witchcraft 1/2 · Renaissance",
+  "quest.35406AE73DF30E9F.quest_desc": [
+    "Set a Hexerei Mixing Cauldron over a heat source, fill it with water, and stir herbs, flowers, and gems.",
+    "The cauldron crafts ritual brooms, charms, tallow, and potent potions without needing blaze fuel."
+  ],
+  "task.2736E54080F9C22C.title": "Craft a Mixing Cauldron",
+  "quest.1EC2AB4D7D3B0BF1.title": "Fly a Mahogany Broom",
+  "quest.1EC2AB4D7D3B0BF1.subtitle": "Witchcraft 2/2 · Renaissance",
+  "quest.1EC2AB4D7D3B0BF1.quest_desc": [
+    "Infuse a Mahogany Broom inside your heated Mixing Cauldron to soar across archwood valleys and floating isles.",
+    "Equip broom bags, brushes, and whistles to call your ride back whenever exploration pulls you off a cliff."
+  ],
+  "task.3C5FF223842A7ED5.title": "Brew a Mahogany Broom",
+  "quest.3F5AE233809E7C75.title": "Build a Spirit Altar",
+  "quest.3F5AE233809E7C75.subtitle": "Spiritcraft 1/2 · Renaissance",
+  "quest.3F5AE233809E7C75.quest_desc": [
+    "Carve Runewood planks and set up a Malum Spirit Altar flanked by runewood pedestals to channel harvested souls.",
+    "Reap mobs with a Crude Scythe to gather elemental spirits and unlock arcane alloys and jewelry."
+  ],
+  "task.7276D2E526E7AB0A.title": "Craft a Spirit Altar",
+  "quest.70DE9F73E294DB9E.title": "Forge Soul-Stained Steel",
+  "quest.70DE9F73E294DB9E.subtitle": "Spiritcraft 2/2 · Renaissance",
+  "quest.70DE9F73E294DB9E.quest_desc": [
+    "Bind iron ingots with arcane and wicked spirits on your Spirit Altar to forge Soul-Stained Steel.",
+    "This dark alloy protects against magic hits and fuels soul-warded armor, scythes, and trinkets."
+  ],
+  "task.6C45FB971EA7400B.title": "Infuse 4 Soul-Stained Steel Ingots",
+  "quest.30FB71364056235A.title": "Smelt Deorum Ingots",
+  "quest.30FB71364056235A.subtitle": "Arcana 1/2 · Renaissance",
+  "quest.30FB71364056235A.quest_desc": [
+    "Alloy gold with Arcane Crystal Dust and Mundabitur Dust inside a Clibano furnace to forge Deorum ingots.",
+    "Deorum anchors the Hephaestus Forge, granting eternal relics and deep Forbidden and Arcanus rituals."
+  ],
+  "task.720CC17184351271.title": "Craft 4 Deorum Ingots",
+  "quest.55425BBBFEC1257B.title": "Light an Alchemical Crucible",
+  "quest.55425BBBFEC1257B.subtitle": "Arcana 2/2 · Renaissance",
+  "quest.55425BBBFEC1257B.quest_desc": [
+    "Build an Eidolon Crucible above a flame, fill it with water, and simmer reagents in staged steps to brew alchemy.",
+    "Combine it with your Pewter tools and Brazier to unlock Eidolon rituals, talismans, and arcane gold."
+  ],
+  "task.7EB86D2A4218E541.title": "Craft an Eidolon Crucible",
   "quest.3F80B0AD0B3D2990.title": "Complete the Renaissance Age",
   "quest.3F80B0AD0B3D2990.subtitle": "Mandatory Age milestone",
   "quest.3F80B0AD0B3D2990.quest_desc": [
@@ -1307,19 +1889,19 @@
   ],
   "task.683EFE4338C0046E.title": "Present the Renaissance Relic",
   "chapter.6B36B8467E452756.title": "Industrial Age",
-  "chapter.6B36B8467E452756.subtitle": "Industrial steel drives spinning shafts, brass mills, and automated workshops.",
+  "chapter.6B36B8467E452756.subtitle": "Heavy industry expands Create with Immersive Engineering, PneumaticCraft, diesel, excavation, and firearms.",
   "quest.784DE22624552D0D.title": "Enter the Industrial Age",
   "quest.784DE22624552D0D.subtitle": "Chapter Start · Industrial Age",
   "quest.784DE22624552D0D.quest_desc": [
-    "Rotational force, sheet metal, and brass alloys open Create and heavy engineering.",
-    "Claim your Industrial guide and start both tracks: Industrial Steel gear and your first kinetic workshop."
+    "Early kinetics and brass mills mature now into full heavy industry, pressure systems, diesel, and steel frameworks.",
+    "Claim your Industrial guide and start both tracks: Industrial Steel gear and your upgraded factory floor."
   ],
   "task.6E82A93F040A6272.title": "Begin the Industrial Age",
   "quest.0C4EA55FA8E485A6.title": "Cast andesite alloy",
   "quest.0C4EA55FA8E485A6.subtitle": "Create 1/6 · Industrial Age",
   "quest.0C4EA55FA8E485A6.quest_desc": [
-    "Craft 8 Andesite Alloy by pairing 2 andesite with 2 iron nuggets or 2 zinc nuggets.",
-    "Andesite Alloy is the backbone of Create shafts, cogwheels, casings, and early machines."
+    "Stock up on 8 Andesite Alloy (2 andesite with 2 iron or zinc nuggets) to expand older Age 3 lines into heavy halls.",
+    "Every industrial workshop still burns through shafts, cogwheels, and casings by the stack."
   ],
   "task.02118CB857C87542.title": "Craft 8x Andesite Alloy",
   "quest.47E5D3AD1501DB6B.title": "Forge industrial steel",
@@ -1346,8 +1928,8 @@
   "quest.45F999C1DC62295E.title": "Build a mechanical press",
   "quest.45F999C1DC62295E.subtitle": "Create 4/6 · Industrial Age",
   "quest.45F999C1DC62295E.quest_desc": [
-    "Craft a Mechanical Press from 1 shaft, 1 Andesite Casing (right-click stripped log with alloy), and 1 iron block.",
-    "Mount it above a depot or belt powered by your Water Wheel to stamp iron, copper, and golden sheets."
+    "Verify your Mechanical Press line is ready to stamp steel, copper, iron, and brass sheets at industrial pace.",
+    "Mount it above a belt or depot connected to sturdy torque to keep every new machine supplied."
   ],
   "task.0790813B1BFD3287.title": "Craft a Mechanical Press",
   "quest.1538EBED012DE2CB.title": "Craft an engineer's wrench",
@@ -1360,8 +1942,8 @@
   "quest.35A9A060DE3A80B2.title": "Capture a blaze burner",
   "quest.35A9A060DE3A80B2.subtitle": "Create 5/6 · Industrial Age",
   "quest.35A9A060DE3A80B2.quest_desc": [
-    "Craft an Empty Blaze Burner from 4 pressed iron sheets and 1 netherrack block.",
-    "Right-click a living Blaze in a Nether Fortress (or a Blaze spawner) to fill it and unlock heated mixing."
+    "Make sure a captured Blaze Burner powers your heated mixing station alongside your coke ovens and compressors.",
+    "Right-click a living Blaze with an Empty Blaze Burner if you need a spare burner for new assembly lines."
   ],
   "task.75348DCCB7D30BBE.title": "Capture a Blaze Burner",
   "quest.328F8FFBDCCE538D.title": "Alloy brass ingots",
@@ -1484,6 +2066,90 @@
     "If you already cleared a chamber earlier, track down a fresh one to claim this trial's Precision Mechanisms."
   ],
   "task.5292D947F791E100.title": "Defeat the Ferrous Wroughtnaut",
+  "quest.7E0906AEEB323E12.title": "Forge an Engineer's Hammer",
+  "quest.7E0906AEEB323E12.subtitle": "Engineering 1/3 · Industrial",
+  "quest.7E0906AEEB323E12.quest_desc": [
+    "Craft an Engineer's Hammer from sticks, string, and iron to unlock Immersive Engineering multiblocks.",
+    "Right-click finished brick structures with the hammer to form Coke Ovens, Blast Furnaces, and massive machines."
+  ],
+  "task.60522CCC9B80A225.title": "Craft an Engineer's Hammer",
+  "quest.251F2C741AE924A5.title": "Lay a Coke Oven",
+  "quest.251F2C741AE924A5.subtitle": "Engineering 2/3 · Industrial",
+  "quest.251F2C741AE924A5.quest_desc": [
+    "Press clay, bricks, and sandstone into 27 Coke Bricks, arrange a 3x3x3 cube, and tap a center face with your hammer.",
+    "It bakes coal into high-output Coal Coke and harvests Creosote Oil for treated timber framing."
+  ],
+  "task.00DAC36BE2D65F21.title": "Craft 27 Coke Bricks",
+  "quest.5ADF44A6F624D7D5.title": "String LV Copper Wiring",
+  "quest.5ADF44A6F624D7D5.subtitle": "Engineering 3/3 · Industrial",
+  "quest.5ADF44A6F624D7D5.quest_desc": [
+    "Spool copper wires onto wooden sticks to link generators, windmills, and heavy factory presses overhead.",
+    "Watch your step around bare LV wires—switch to insulated coils or mount relays high on steel posts."
+  ],
+  "task.17A20B55BC2F150C.title": "Craft 4 LV Wire Coils",
+  "quest.11D8273336315920.title": "Compress Iron Ingots",
+  "quest.11D8273336315920.subtitle": "Pneumatics 1/3 · Industrial",
+  "quest.11D8273336315920.quest_desc": [
+    "Drop iron ingots or blocks near a controlled TNT blast (wait safely behind cover!) to forge Compressed Iron.",
+    "It resists blistering heat and pressure, anchoring every PneumaticCraft tube, gauge, and compressor."
+  ],
+  "task.184A88B7323BEC3D.title": "Obtain 8 Compressed Iron Ingots",
+  "quest.0606B244CA8620F3.title": "Build an Air Compressor",
+  "quest.0606B244CA8620F3.subtitle": "Pneumatics 2/3 · Industrial",
+  "quest.0606B244CA8620F3.quest_desc": [
+    "Craft an Air Compressor and burn coal or charcoal to pump pressurized air into connected Pressure Tubes.",
+    "Add a Security Upgrade or monitor pressure gauges closely—over-pressurized blocks vent loudly and burst!"
+  ],
+  "task.0F916B3F345A5EF5.title": "Craft an Air Compressor",
+  "quest.69AD038E74C5D569.title": "Refine Industrial Plastic",
+  "quest.69AD038E74C5D569.subtitle": "Pneumatics 3/3 · Industrial",
+  "quest.69AD038E74C5D569.quest_desc": [
+    "Pump crude oil through a heated Refinery into LPG, mix molten plastic in a Thermopneumatic Processing Plant, and cool sheets.",
+    "Industrial Plastic unlocks PCBs, drones, Amadron ordering, and sleek automated assembly stations."
+  ],
+  "task.795E5D9C755A2A35.title": "Produce 4 Plastic Sheets",
+  "quest.222FE9F7634854C8.title": "Start a Diesel Engine",
+  "quest.222FE9F7634854C8.subtitle": "Fuel and Mining 1/2 · Industrial",
+  "quest.222FE9F7634854C8.quest_desc": [
+    "Assemble a Create Diesel Generator from brass, pistons, and engines, then pipe in biodiesel or refined diesel.",
+    "It generates massive steady rotational power in a tiny footprint—ideal for running drills and crushers nonstop."
+  ],
+  "task.61E937E4286D387D.title": "Craft a Diesel Engine",
+  "quest.3F0C89471815D6F0.title": "Pack an Oil Can",
+  "quest.3F0C89471815D6F0.subtitle": "Oilfield Utility · Industrial",
+  "quest.3F0C89471815D6F0.quest_desc": [
+    "Craft an Immersive Petroleum Oil Can, fill it with lubricant, and tap heavy machinery to boost operating speed.",
+    "Pair it with distillation towers and derricks when scaling up gasoline, diesel, and asphalt production."
+  ],
+  "task.47C81843CBDFEBCB.title": "Craft an Oil Can",
+  "quest.3A2C1C4928FC15E2.title": "Raise a Drilling Machine",
+  "quest.3A2C1C4928FC15E2.subtitle": "Fuel and Mining 2/2 · Industrial",
+  "quest.3A2C1C4928FC15E2.quest_desc": [
+    "Survey chunks with a Sample Drill and Vein Atlas, then lower a Create Ore Excavation Drilling Machine over rich deposits.",
+    "With enough kinetic power and a sturdy drill head, it pulls endless raw ore straight out of deep bedrock veins."
+  ],
+  "task.48FC29F62699A296.title": "Craft a Drilling Machine",
+  "quest.64598113EC9FA293.title": "Set Up a Gun Smith Table",
+  "quest.64598113EC9FA293.subtitle": "Arsenal 1/2 · Industrial",
+  "quest.64598113EC9FA293.quest_desc": [
+    "Craft a Gun Smith Table to manufacture modern firearms, optics, and custom ammo crates for tough raids.",
+    "Explore Point Blank and Just Enough Guns side by side when equipping your industrial defense squad."
+  ],
+  "task.10BD28E28BA09652.title": "Craft a Gun Smith Table",
+  "quest.58332CD4772F1E39.title": "Open a Vehicle Bench",
+  "quest.58332CD4772F1E39.subtitle": "Arsenal 2/2 · Industrial",
+  "quest.58332CD4772F1E39.quest_desc": [
+    "Set up an MTS Vehicle Bench alongside an Engine Bench to build roadsters, trucks, and heavy utility transports.",
+    "Keep a jerrycan full of refined fuel and roll smooth asphalt highways between your factories and rail depots."
+  ],
+  "task.1E845B85A3FADB71.title": "Craft a Vehicle Bench",
+  "quest.0E79C2D6E0B7F951.title": "Automate Blaze Enchanting",
+  "quest.0E79C2D6E0B7F951.subtitle": "Factory Magic · Industrial",
+  "quest.0E79C2D6E0B7F951.quest_desc": [
+    "Combine a Blaze Upgrade Smithing Template, a Blaze Burner, and an Enchanting Table at a Smithing Table to forge it.",
+    "Link it with drains and a Mechanical Printer to duplicate your strongest enchanted books across every tool."
+  ],
+  "task.6D0208A4F3180222.title": "Craft a Blaze Enchanter",
   "quest.431E9D15220F6974.title": "Complete the Industrial Age",
   "quest.431E9D15220F6974.subtitle": "Mandatory Age milestone",
   "quest.431E9D15220F6974.quest_desc": [
@@ -1668,6 +2334,76 @@
     "Descend with Voltaic Alloy gear and Golden Carrots, dodge the Forgotten Guardian's heavy swing, and finish it off."
   ],
   "task.09750574AB2F7A73.title": "Defeat the Forgotten Guardian",
+  "quest.71FD4FEC6BDE0C0E.title": "Build an Oritech Basic Generator",
+  "quest.71FD4FEC6BDE0C0E.subtitle": "Optional Oritech 1/2 · Electrical Age",
+  "quest.71FD4FEC6BDE0C0E.quest_desc": [
+    "Craft a Basic Generator from 2 nickel ingots, 1 magnetic coil, 1 furnace, and 1 copper ingot.",
+    "Burn coal or other solid fuels inside to power Oritech machines and open your second tech line."
+  ],
+  "task.0477F1C2D374F329.title": "Craft an Oritech Basic Generator",
+  "quest.091CB3B30F97DBF9.title": "Assemble an Oritech Foundry",
+  "quest.091CB3B30F97DBF9.subtitle": "Optional Oritech 2/2 · Electrical Age",
+  "quest.091CB3B30F97DBF9.quest_desc": [
+    "Combine 2 copper ingots, 1 cauldron, 1 Oritech motor, and 1 electrum ingot into a Foundry.",
+    "Use it to blend biosteel, adamant, and other advanced alloys for your expanding electrical base."
+  ],
+  "task.6F89C9DEC3A38FF3.title": "Craft an Oritech Foundry",
+  "quest.6C6EAAE0357EF872.title": "Wind a Generator Coil",
+  "quest.6C6EAAE0357EF872.subtitle": "Optional Create New Age 1/3 · Electrical Age",
+  "quest.6C6EAAE0357EF872.quest_desc": [
+    "Surround a block of andesite alloy with 8 copper ingots to craft a Generator Coil.",
+    "Place magnets around a spinning coil and wire carbon brushes to turn Create rotation into electricity."
+  ],
+  "task.4FBB052AD8F3CA02.title": "Craft a Generator Coil",
+  "quest.026BCF9B16B6AB24.title": "Install a Basic Electric Motor",
+  "quest.026BCF9B16B6AB24.subtitle": "Optional Create New Age 2/3 · Electrical Age",
+  "quest.026BCF9B16B6AB24.quest_desc": [
+    "Assemble a Basic Motor from 6 iron nuggets, 1 magnetite block, 1 andesite casing, and 1 shaft.",
+    "Feed it steady FE from your power grid to spin Create contraptions without water wheels or boilers."
+  ],
+  "task.7B8D54B9298627FD.title": "Craft a Basic Motor",
+  "quest.1340EC52A9228A3C.title": "Spin Up an Alternator",
+  "quest.1340EC52A9228A3C.subtitle": "Optional Create Power 3/3 · Electrical Age",
+  "quest.1340EC52A9228A3C.quest_desc": [
+    "Build an Alternator with mechanical crafters using 2 andesite alloy, 6 iron sheets, 4 copper spools, and 1 iron rod.",
+    "Hook it onto your fastest Create shaft to generate clean FE directly from kinetic energy."
+  ],
+  "task.525B7FE8C3B2E596.title": "Craft an Alternator",
+  "quest.27C97743BA3C24EB.title": "Bake Conduit Binder",
+  "quest.27C97743BA3C24EB.subtitle": "Optional EnderIO 1/2 · Electrical Age",
+  "quest.27C97743BA3C24EB.quest_desc": [
+    "Mix gravel, clay balls, and sand into Conduit Binder Composite, then smelt or blast it into Conduit Binder.",
+    "You will burn through stacks of binder while wrapping items, fluids, and power conduits into a single block space."
+  ],
+  "task.2200178CB1B84977.title": "Smelt 8 Conduit Binder",
+  "quest.447C2E1F964E99B7.title": "Forge Dark Steel",
+  "quest.447C2E1F964E99B7.subtitle": "Optional EnderIO 2/2 · Electrical Age",
+  "quest.447C2E1F964E99B7.quest_desc": [
+    "Alloy-smelt iron ingots together with coal or coal dust and obsidian to create tough Dark Steel ingots.",
+    "Use Dark Steel for reinforced doors, grinding balls, and durable EnderIO tools across your workshop."
+  ],
+  "task.2C7FC6A97118736D.title": "Alloy 4 Dark Steel Ingots",
+  "quest.4B741215EF7DD176.title": "Deploy a Modular Router",
+  "quest.4B741215EF7DD176.subtitle": "Optional QoL · Electrical Age",
+  "quest.4B741215EF7DD176.quest_desc": [
+    "Craft 4 Modular Routers from 4 iron ingots, 4 iron bars, and 1 Blank Module.",
+    "Slot in puller, sender, or activator modules to move items cleanly without sprawling pipe tangles."
+  ],
+  "task.1D81624DB40C68E8.title": "Craft a Modular Router",
+  "quest.30C8C3FAA2BA5456.title": "Craft a Building Gadget",
+  "quest.30C8C3FAA2BA5456.subtitle": "Optional Builder · Electrical Age",
+  "quest.30C8C3FAA2BA5456.quest_desc": [
+    "Craft a Building Gadget from 4 iron ingots, 2 redstone dust, 2 diamonds, and 1 lapis lazuli.",
+    "Charge it with FE to place walls, floors, and generator halls in seconds instead of block by block."
+  ],
+  "task.075C6E053B5010F5.title": "Craft a Building Gadget",
+  "quest.06BB44F42ECCC179.title": "Craft a Containment Cage",
+  "quest.06BB44F42ECCC179.subtitle": "Optional Farming · Electrical Age",
+  "quest.06BB44F42ECCC179.quest_desc": [
+    "Craft an Ironbound Containment Cage from 4 iron ingots, 2 iron bars, 2 chains, and 1 lead.",
+    "Capture mobs cleanly for compact Easy Mob Farms, and keep the rewarded Basic Chunk Loader to run them while you explore."
+  ],
+  "task.751FB0F8E8802E83.title": "Craft an Ironbound Containment Cage",
   "quest.1A605C0C5308B4EF.title": "Complete the Electrical Age",
   "quest.1A605C0C5308B4EF.subtitle": "Mandatory Age milestone",
   "quest.1A605C0C5308B4EF.quest_desc": [
@@ -1852,6 +2588,76 @@
     "Strike the dragon when it perches above the exit fountain and bottle purple Dragon's Breath clouds for later Ages."
   ],
   "task.5C067B4935D90D68.title": "Defeat the Ender Dragon",
+  "quest.447704210962B154.title": "Brew Chorus Fruit Milk Tea",
+  "quest.447704210962B154.subtitle": "Optional End Kitchen 1/3 · Atomic Age",
+  "quest.447704210962B154.quest_desc": [
+    "Simmer chorus fruit with a milk bucket inside a Farmer's Delight cooking pot to brew Chorus Fruit Milk Tea.",
+    "End harvests open a whole culinary branch of exotic pies, stews, and dragon-breath drinks."
+  ],
+  "task.5637C8958DB0514D.title": "Brew 2 Chorus Fruit Milk Teas",
+  "quest.10024FB78DDF0615.title": "Host a Grilled Shulker Feast",
+  "quest.10024FB78DDF0615.subtitle": "Optional End Kitchen 2/3 · Atomic Age",
+  "quest.10024FB78DDF0615.quest_desc": [
+    "Roast shulker meat from End City raids and plate it with chorus succulent, onion, tomato, chorus fruit, and a shulker shell.",
+    "Set the feast down with friends to share hearty portions between End island flights."
+  ],
+  "task.6F2627B26D644AF2.title": "Prepare a Grilled Shulker Feast",
+  "quest.21A5E80F127D9497.title": "Simmer Chorus Stew",
+  "quest.21A5E80F127D9497.subtitle": "Optional End Kitchen 3/3 · Atomic Age",
+  "quest.21A5E80F127D9497.quest_desc": [
+    "Cook chorus fruit together with a chorus flower in a cooking pot to make steaming Chorus Stew.",
+    "Pair it with the rewarded Chorus Pies for memorable End-themed rations."
+  ],
+  "task.4C75524701C547AC.title": "Cook 2 Chorus Stews",
+  "quest.15DFA87E7362C042.title": "Assemble a Geiger Counter",
+  "quest.15DFA87E7362C042.subtitle": "Optional Nuclear Safety · Atomic Age",
+  "quest.15DFA87E7362C042.quest_desc": [
+    "Craft a Geiger Counter from 4 lead ingots and 1 Basic Control Circuit before running any fission reactor.",
+    "Hold it near pipes and waste barrels to catch radiation leaks early, and wear your rewarded Hazmat Mask."
+  ],
+  "task.070BC8DE079F67A3.title": "Craft a Geiger Counter",
+  "quest.73A00426BBFA638F.title": "Build a Mekanism Crusher",
+  "quest.73A00426BBFA638F.subtitle": "Optional Mekanism 1/2 · Atomic Age",
+  "quest.73A00426BBFA638F.quest_desc": [
+    "Combine 1 Steel Casing, 2 Basic Control Circuits, 4 redstone dust, and 2 lava buckets into a Crusher.",
+    "It grinds ingots into dusts and turns crops straight into Bio Fuel for steady power generation."
+  ],
+  "task.0EF33A4255686FB3.title": "Craft a Mekanism Crusher",
+  "quest.7C5529CF5643BA37.title": "Forge an Atomic Disassembler",
+  "quest.7C5529CF5643BA37.subtitle": "Optional Mekanism 2/2 · Atomic Age",
+  "quest.7C5529CF5643BA37.quest_desc": [
+    "Craft this multi-tool from 4 Infused Alloy, 1 Energy Tablet, 1 Atomic Alloy, and 1 Refined Obsidian ingot.",
+    "Switch mining speeds and vein-mining modes on the fly while it runs on rechargeable FE."
+  ],
+  "task.0A59DDC9ABD3CCE6.title": "Craft an Atomic Disassembler",
+  "quest.60CE28A64780FB61.title": "Craft a Mekanism Jetpack",
+  "quest.60CE28A64780FB61.subtitle": "Optional Mobility · Atomic Age",
+  "quest.60CE28A64780FB61.quest_desc": [
+    "Assemble a Jetpack from 2 steel ingots, 1 Basic Control Circuit, 3 tin ingots, and 1 Basic Chemical Tank.",
+    "Fill it with hydrogen from an Electrolytic Separator to hover effortlessly while building tall reactors or raiding End islands."
+  ],
+  "task.6148278B9D75BDA5.title": "Craft a Jetpack",
+  "quest.440834A64C10873A.title": "Build a Basic Reactor Controller",
+  "quest.440834A64C10873A.subtitle": "Optional Extreme Reactors · Atomic Age",
+  "quest.440834A64C10873A.quest_desc": [
+    "Craft a Basic Reactor Controller from 4 Basic Reactor Casings, 1 comparator, 2 uranium ingots, 1 diamond, and 1 redstone dust.",
+    "Unlike Mekanism fission, Extreme Reactors offer safe, meltdown-free uranium power once framed with casings and fuel rods."
+  ],
+  "task.17AFF21A0A0ABDF6.title": "Craft a Basic Reactor Controller",
+  "quest.5388A789CB709C13.title": "Cast Create Nuclear Casings",
+  "quest.5388A789CB709C13.subtitle": "Optional Create Nuclear · Atomic Age",
+  "quest.5388A789CB709C13.quest_desc": [
+    "Right-click a Brass Casing with a steel ingot (or automate it with a deployer) to make Create Nuclear Reactor Casings.",
+    "Collect yellowcake uranium to fuel a rotating mechanical reactor straight out of your Create workshop."
+  ],
+  "task.443060158D2AF520.title": "Make 4 Reactor Casings",
+  "quest.5B009BDC1C6A5416.title": "Frame Industrial Foregoing",
+  "quest.5B009BDC1C6A5416.subtitle": "Optional Industry · Atomic Age",
+  "quest.5B009BDC1C6A5416.quest_desc": [
+    "Craft a Pity Machine Frame from 4 logs, 4 iron ingots, and 1 redstone block.",
+    "It unlocks latex extraction, plastic production, dissolution chambers, and automated mob slaughterhouses."
+  ],
+  "task.23504245BDBE9B54.title": "Craft a Pity Machine Frame",
   "quest.5A0E6BE7C8AC59FC.title": "Complete the Atomic Age",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Mandatory Age milestone",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -2071,6 +2877,41 @@
     "The Warden drops the Heart; inside the Otherside you can harvest Echo materials and Resonarium."
   ],
   "task.7C9883674B5E1C54.title": "Travel to the Otherside",
+  "quest.4B82D517E9E76517.title": "Build an Advanced Computer",
+  "quest.4B82D517E9E76517.subtitle": "Optional Computers · Futuristic Age",
+  "quest.4B82D517E9E76517.quest_desc": [
+    "Surround 1 glass pane and 1 redstone dust with 7 gold ingots to craft a color Advanced Computer.",
+    "Attach the rewarded wireless modems to control doors, monitors, and farms across your base with Lua scripts."
+  ],
+  "task.20860BA7D47184B0.title": "Craft an Advanced Computer",
+  "quest.01B1B676A1EFDD83.title": "Bridge Lua to Your ME Network",
+  "quest.01B1B676A1EFDD83.subtitle": "Optional Peripherals · Futuristic Age",
+  "quest.01B1B676A1EFDD83.quest_desc": [
+    "Craft an ME Bridge from 4 Fluix Blocks, 4 ME Interfaces, and 1 Peripheral Casing.",
+    "Connect it beside a ComputerCraft terminal to query stock levels, trigger autocrafting, and display live factory dashboards."
+  ],
+  "task.71EB695660330C9E.title": "Craft an ME Bridge",
+  "quest.50E7815EA86E301E.title": "Go Wireless with Flux Networks",
+  "quest.50E7815EA86E301E.subtitle": "Optional Power · Futuristic Age",
+  "quest.50E7815EA86E301E.quest_desc": [
+    "Craft a Flux Plug from 4 Flux Cores and 1 Flux Block (make Flux Dust by left-clicking redstone squeezed between obsidian and bedrock).",
+    "Send power cleanly across chunks and dimensions to your Moon base and remote ME subnetworks."
+  ],
+  "task.4AFCD3B03A81CF6A.title": "Craft a Flux Plug",
+  "quest.125A720228C22924.title": "Condense a 1M MEGA Component",
+  "quest.125A720228C22924.subtitle": "Optional Storage · Futuristic Age",
+  "quest.125A720228C22924.quest_desc": [
+    "Combine 4 Sky Dust, 1 Accumulation Processor, 3 256k Storage Components, and 1 Quartz Vibrant Glass.",
+    "MEGA Cells stretch your ME Drive far beyond standard drives for spacefaring automation."
+  ],
+  "task.49DFE3BE65D84B94.title": "Craft a 1M MEGA Storage Component",
+  "quest.0B9D1BC29D4A2A48.title": "Smith a Resonarium Pickaxe",
+  "quest.0B9D1BC29D4A2A48.subtitle": "Optional Otherside · Futuristic Age",
+  "quest.0B9D1BC29D4A2A48.quest_desc": [
+    "Upgrade a diamond pickaxe at a smithing table using a Resonarium Upgrade Template and a Resonarium Plate.",
+    "Craft plates from Otherside resonarium and armadillo scutes to unlock a faster, tougher deep-delving tool."
+  ],
+  "task.2F62AD90520A7ED9.title": "Smith a Resonarium Pickaxe",
   "quest.2652B47108916206.title": "Complete the Futuristic Age",
   "quest.2652B47108916206.subtitle": "Mandatory Age milestone",
   "quest.2652B47108916206.quest_desc": [
@@ -2294,6 +3135,41 @@
     "Break the Starlight Golem's armor cycles inside its chamber to claim victory over the Cosmic Age."
   ],
   "task.7D518680342367BE.title": "Defeat the Starlight Golem in the Golem Forge",
+  "quest.117CE4A4B2F3DCED.title": "Build a Crystal Assembler",
+  "quest.117CE4A4B2F3DCED.subtitle": "Optional ExtendedAE · Cosmic Age",
+  "quest.117CE4A4B2F3DCED.quest_desc": [
+    "Combine a Crafting Terminal, 2 Logic Processors, 1 ExtendedAE Machine Frame, 2 ME glass cables, and a Sky Stone Tank.",
+    "It automates specialized ExtendedAE crystal recipes cleanly without manual in-world soaking."
+  ],
+  "task.5204CC4F27CFB1A6.title": "Craft a Crystal Assembler",
+  "quest.4520396AA6BCC3D0.title": "Deploy a Quantum Crafter",
+  "quest.4520396AA6BCC3D0.subtitle": "Optional Advanced AE · Cosmic Age",
+  "quest.4520396AA6BCC3D0.quest_desc": [
+    "Craft a Quantum Crafter from 4 Shattered Singularities, 2 Quantum Accelerators, 2 64k storage components, and 1 Quantum Unit.",
+    "Use it to keep recursive materials continuously stocked directly inside your cosmic ME network."
+  ],
+  "task.1F09B9E889866285.title": "Craft a Quantum Crafter",
+  "quest.14B9E1692DEB06B5.title": "Harness Lightning Tech",
+  "quest.14B9E1692DEB06B5.subtitle": "Optional AE2 Lightning · Cosmic Age",
+  "quest.14B9E1692DEB06B5.quest_desc": [
+    "Simulate a lightning strike on Overload Alloy, an Overload Processor, and an Overload Crystal Block to craft a Lightning Collector.",
+    "Capture storm energy and power overload processing for massive high-speed AE2 expansion."
+  ],
+  "task.01A1FB2D5A0B5A1C.title": "Craft a Lightning Collector",
+  "quest.34CA2E7CB35A85D0.title": "Upgrade to Absolute Circuits",
+  "quest.34CA2E7CB35A85D0.subtitle": "Optional Mekanism Extras · Cosmic Age",
+  "quest.34CA2E7CB35A85D0.quest_desc": [
+    "Pair 1 Ultimate Control Circuit with 2 Radiance Alloy to upgrade into an Absolute Control Circuit.",
+    "This extra tier unlocks faster factories, bigger energy cubes, and denser tanks for endgame industry."
+  ],
+  "task.5E937B69CF60EE9C.title": "Craft 2 Absolute Control Circuits",
+  "quest.4FA45852541A8A94.title": "Forge a Springstone Pickaxe",
+  "quest.4FA45852541A8A94.subtitle": "Optional Starlight · Cosmic Age",
+  "quest.4FA45852541A8A94.quest_desc": [
+    "Smelt or blast Thermal Springstone found in Eternal Starlight caves into ingots and shape 3 with 2 sticks.",
+    "It brings reliable Starlight utility to deep mining while you hunt for Starlit Diamonds and the Golem Forge."
+  ],
+  "task.6B2ED6D99799C278.title": "Craft a Thermal Springstone Pickaxe",
   "quest.75468DEAD31CB89B.title": "Complete the Cosmic Age",
   "quest.75468DEAD31CB89B.subtitle": "Mandatory Age milestone",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -2307,7 +3183,7 @@
   "quest.3F38CC1516A0F697.subtitle": "Chapter Start · Divine Age",
   "quest.3F38CC1516A0F697.quest_desc": [
     "Celestial gold binds divine relics, sacred aura, and spirit craft.",
-    "Claim your Age 13 guidebook to track Mystical Agriculture, Occultism rituals, Nature's Aura, and Macabre."
+    "Claim your Age 13 guidebook to explore Mystical Agriculture, Occultism rituals, Macabre, and Ars Ocultas."
   ],
   "task.1D5733A7850ABE17.title": "Begin the Divine Age",
   "quest.0735A7FC7427C6DC.title": "Charge an aura cache",
@@ -2486,6 +3362,55 @@
     "Bring a Fortune pickaxe for Abhorrent Ore, strong healing, and a recall plan — Baal and Macabre's horrors wait below."
   ],
   "task.241565D7EE088257.title": "Travel to the Pit",
+  "quest.0D5BFD95F258582B.title": "Forge a Master Infusion Crystal",
+  "quest.0D5BFD95F258582B.subtitle": "Optional Mystical · Divine Age",
+  "quest.0D5BFD95F258582B.quest_desc": [
+    "Surround a Supremium Gemstone with 4 Supremium Essence and 4 Prosperity Shards to craft a reusable Master Infusion Crystal.",
+    "It never loses durability, making bulk essence compression effortless for late-game seeds and autocrafters."
+  ],
+  "task.0C130FAEAACD0FF7.title": "Craft a Master Infusion Crystal",
+  "quest.346DC807A425A6F9.title": "Build a Mystical Harvester",
+  "quest.346DC807A425A6F9.subtitle": "Optional Farming · Divine Age",
+  "quest.346DC807A425A6F9.quest_desc": [
+    "Assemble a Harvester from a Machine Frame, Iron Ingots, Soulium Ingots, and Diamond Scythes.",
+    "Power it beside your essence plots to automatically collect and replant resource crops around the clock."
+  ],
+  "task.5DCE527206819816.title": "Build a Mystical Harvester",
+  "quest.4C6BE0F0A27C02AC.title": "Raise an Awakening Altar",
+  "quest.4C6BE0F0A27C02AC.subtitle": "Optional Ritual · Divine Age",
+  "quest.4C6BE0F0A27C02AC.quest_desc": [
+    "Craft an Awakening Altar using Soulstone, Gold Ingots, and Orange Wool to begin high-tier essence infusions.",
+    "Pair it with Awakening Pedestals and Elemental Vessels so you are ready for Awakened Supremium in the next Age."
+  ],
+  "task.04828499FF49F867.title": "Craft an Awakening Altar",
+  "quest.2153D642E798DB77.title": "Bind a Storage Accessor",
+  "quest.2153D642E798DB77.subtitle": "Optional Storage · Divine Age",
+  "quest.2153D642E798DB77.quest_desc": [
+    "Perform the Occultism ritual to bind an Inert Storage Accessor with Ender Pearls and Quartz into a live Storage Remote.",
+    "Link it to your Storage Actuator to pull materials and drop off loot from anywhere, even across dimensions."
+  ],
+  "task.23A65CACCE1D4C61.title": "Bind a Storage Accessor",
+  "quest.06C75E3D2B0CB5F1.title": "Summon a Djinni Ore Miner",
+  "quest.06C75E3D2B0CB5F1.subtitle": "Optional Occultism · Divine Age",
+  "quest.06C75E3D2B0CB5F1.quest_desc": [
+    "Upgrade a Foliot miner spirit with an Iesnium Pickaxe, Iron Block, Gold, and Lapis in a summoning ritual.",
+    "Place it inside a Dimensional Mineshaft to passively pull Iesnium, Prosperity, and rare ores from the Otherworld."
+  ],
+  "task.0FC69E7E01817452.title": "Bind a Djinni Ore Miner lamp",
+  "quest.4BADE15E9DA9BA52.title": "Forge an Iesnium Anvil",
+  "quest.4BADE15E9DA9BA52.subtitle": "Optional Crafting · Divine Age",
+  "quest.4BADE15E9DA9BA52.quest_desc": [
+    "Bind an ordinary Anvil with 3 Iesnium Blocks and Marid Essence in a high-tier Occultism ritual.",
+    "An Iesnium Anvil never takes wear damage and reduces the experience cost of repairing and combining enchanted gear."
+  ],
+  "task.3F4286829BB40757.title": "Forge an Iesnium Anvil",
+  "quest.7BAA419FE81592FA.title": "Craft a Sacrificial Dirk",
+  "quest.7BAA419FE81592FA.subtitle": "Optional Macabre · Divine Age",
+  "quest.7BAA419FE81592FA.quest_desc": [
+    "Combine 2 Nether Wart Blocks, a Netherite Ingot, a Blaze Rod, and a Gold Nugget to forge Macabre's Sacrificial Dirk.",
+    "Keep full health and healing ready before cutting four offerings to open the bloody path toward The Pit."
+  ],
+  "task.4FDD10342AE94445.title": "Craft a Sacrificial Dirk",
   "quest.64AAA3EAEFB59898.title": "Complete the Divine Age",
   "quest.64AAA3EAEFB59898.subtitle": "Mandatory Age milestone",
   "quest.64AAA3EAEFB59898.quest_desc": [
@@ -2661,7 +3586,7 @@
   "quest.143F1CC6D7BEBC75.quest_desc": [
     "Chaos Islands spawn in the Outer End every 10,000 blocks — fly with Wyvern or Draconic shields, totems, and a charged escape porter.",
     "Shatter every shield crystal (including caged ones) before attacking the Guardian, and break line of sight during its beam phase.",
-    "Collect Chaos Shards and Dragon Hearts afterward to fuel Awakened Draconium and Chaotic upgrades."
+    "Collect Dragon Hearts to fuel Awakened Draconium now; save Chaos Shards to unlock Chaotic upgrades in Age 15 (Age of Oblivion)."
   ],
   "task.6AD82747A9B65F79.title": "Defeat the Chaos Guardian",
   "quest.446090E4F9E98223.title": "Chart the Crawling",
@@ -2678,6 +3603,55 @@
     "Harvest chitin from swarming arachnids and mark safe return points before going deeper."
   ],
   "task.05AF871DCCFACC15.title": "Travel to the Webrooms",
+  "quest.176B4E3A8F9FBAAC.title": "Construct an RFTools Builder",
+  "quest.176B4E3A8F9FBAAC.subtitle": "Optional Automation · Dimensional Age",
+  "quest.176B4E3A8F9FBAAC.quest_desc": [
+    "Build an RFTools Builder from a Machine Frame, Bricks, Redstone, and an Ender Pearl.",
+    "Slot in a Quarry Shape Card to clear massive mining areas or copy base structures with clean FE efficiency."
+  ],
+  "task.0D1A70A244D1A0D0.title": "Craft an RFTools Builder",
+  "quest.2FD36E00878603CE.title": "Wire an XNet Controller",
+  "quest.2FD36E00878603CE.subtitle": "Optional Logistics · Dimensional Age",
+  "quest.2FD36E00878603CE.quest_desc": [
+    "Craft an XNet Controller with a Machine Frame, Repeaters, a Comparator, Redstone, Iron, and Gold.",
+    "Route items, fluids, redstone signals, and power down a single colored cable with pinpoint channel rules."
+  ],
+  "task.2C4C79AE2E6AA339.title": "Craft an XNet Controller",
+  "quest.0D6276C12764E922.title": "Craft Basic Fusion Injectors",
+  "quest.0D6276C12764E922.subtitle": "Optional Draconic · Dimensional Age",
+  "quest.0D6276C12764E922.quest_desc": [
+    "Assemble Basic Fusion Crafting Injectors using Andesite, Diamonds, an Iron Block, and a Draconium Core.",
+    "Face a ring of powered injectors toward your Fusion Crafting Core to unlock Wyvern gear and Awakened upgrades."
+  ],
+  "task.158EADC1BED2C4B5.title": "Craft 4 Basic Fusion Crafting Injectors",
+  "quest.492843A65603D8FB.title": "Fuse a Wyvern Chestpiece",
+  "quest.492843A65603D8FB.subtitle": "Optional Draconic · Dimensional Age",
+  "quest.492843A65603D8FB.quest_desc": [
+    "Run Fusion Crafting with a Draconium Core, Draconium Ingots, Basic Relay Crystals, and a Wyvern Energy Core.",
+    "Install shield capacity and flight modules inside to make the Chaos Guardian beams far more forgiving."
+  ],
+  "task.13B2E0161CE1662F.title": "Fuse a Wyvern Chestpiece",
+  "quest.4D76206119B8309A.title": "Forge Awakened Supremium",
+  "quest.4D76206119B8309A.subtitle": "Optional Mystical · Dimensional Age",
+  "quest.4D76206119B8309A.quest_desc": [
+    "Combine Awakened Supremium Essence with a Prosperity Ingot to produce Awakened Supremium Ingots.",
+    "This tier unlocks augmented armor, lightning-fast farming tools, and Insanium essence synthesis."
+  ],
+  "task.3EFEB7C6B4374A26.title": "Craft 2 Awakened Supremium Ingots",
+  "quest.53188EE95CF7E54F.title": "Infuse a Supreme Circuit",
+  "quest.53188EE95CF7E54F.subtitle": "Optional Tech · Dimensional Age",
+  "quest.53188EE95CF7E54F.quest_desc": [
+    "Upgrade an Absolute Control Circuit through metallurgic infusion with Thermonuclear alloy into a Supreme Control Circuit.",
+    "Supreme factories, energy cubes, and induction cells push Mekanism throughput into true endgame territory."
+  ],
+  "task.5CAFB60EA552E60F.title": "Craft a Supreme Control Circuit",
+  "quest.0FC89309E28ACA6E.title": "Craft a Crawling Compass",
+  "quest.0FC89309E28ACA6E.subtitle": "Optional Exploration · Dimensional Age",
+  "quest.0FC89309E28ACA6E.quest_desc": [
+    "Combine an Arphex Antenna, a Compass, and a Netherite Ingot to craft the Crawling Compass.",
+    "Follow its needle straight to hidden altars leading deeper into Arphex's insectoid realms and Abyssal Crystal veins."
+  ],
+  "task.37B6E7A73A6D225C.title": "Craft a Crawling Compass",
   "quest.3028B26511698791.title": "Complete the Dimensional Age",
   "quest.3028B26511698791.subtitle": "Mandatory Age milestone",
   "quest.3028B26511698791.quest_desc": [
@@ -2856,6 +3830,69 @@
     "Scout the Abyssal Wastes and Void Corruption biomes; right-click the sigil again to return safely."
   ],
   "task.1542585AB4203541.title": "Travel to Oblivion",
+  "quest.072CE91770088AA4.title": "Carve a Dark Wand",
+  "quest.072CE91770088AA4.subtitle": "Optional Goety · Age of Oblivion",
+  "quest.072CE91770088AA4.quest_desc": [
+    "Craft a Dark Wand from Magic Fabric, Lapis Lazuli, an Empty Focus, and Oak Planks.",
+    "Channel Soul Energy through Focuses to cast dark sorcery and launch Goety's multiblock altar rituals."
+  ],
+  "task.592C01181A0A5A15.title": "Craft a Dark Wand",
+  "quest.5E3CE82CEC4E8504.title": "Raise a Dark Altar",
+  "quest.5E3CE82CEC4E8504.subtitle": "Optional Goety · Age of Oblivion",
+  "quest.5E3CE82CEC4E8504.quest_desc": [
+    "Shape Shade Stone, Magic Emeralds, and a Pedestal into Goety's Dark Altar.",
+    "Surround it with Pedestals to perform dark rituals, forge soul relics, and summon formidable bosses like the Apostle."
+  ],
+  "task.743BFBF6F0D4D782.title": "Craft a Dark Altar",
+  "quest.72659C96D4E585DE.title": "Forge a Dark Anvil",
+  "quest.72659C96D4E585DE.subtitle": "Optional Crafting · Age of Oblivion",
+  "quest.72659C96D4E585DE.quest_desc": [
+    "Assemble Goety's Dark Anvil from 4 Dark Ingots and 3 Dark Metal Blocks.",
+    "It repairs high-level gear without wearing out and anchors your occult smithing corner."
+  ],
+  "task.3669D74A54DB68E9.title": "Forge a Dark Anvil",
+  "quest.38BBE469667BCB20.title": "Slay The Harbinger",
+  "quest.38BBE469667BCB20.subtitle": "Optional Boss · Age of Oblivion",
+  "quest.38BBE469667BCB20.quest_desc": [
+    "Use your Mech Eye to locate the Ancient Factory, then wake The Harbinger with a Nether Star.",
+    "Dodge its laser sweeps and homing missiles to earn Witherite Ingots for explosive Cataclysm artillery."
+  ],
+  "task.2FC5478DF41A5C7A.title": "Defeat The Harbinger",
+  "quest.39C3F3F5C8445B60.title": "Temper Ignitium Chestplate",
+  "quest.39C3F3F5C8445B60.subtitle": "Optional Armor · Age of Oblivion",
+  "quest.39C3F3F5C8445B60.quest_desc": [
+    "Upgrade a Netherite Chestplate at a Smithing Table with an Ignitium Upgrade Template and an Ignitium Ingot.",
+    "It grants formidable fire resistance and endgame durability across both Oblivion and Singularity fights."
+  ],
+  "task.152C95F6875B49E9.title": "Forge the Ignitium Chestplate",
+  "quest.41887715C99C7B64.title": "Bind the Ignis Spell Book",
+  "quest.41887715C99C7B64.subtitle": "Optional Magic · Age of Oblivion",
+  "quest.41887715C99C7B64.quest_desc": [
+    "Smith a Blaze Spell Book (looted from Nether Fortresses or Pyromancers) with an Ignitium Upgrade Template and an Ignitium Ingot.",
+    "The Ignis Spell Book channels devastating fire spells tuned for spellcasters conquering the final Cataclysm arenas."
+  ],
+  "task.45BA0ADEF03407B4.title": "Forge the Ignis Spell Book",
+  "quest.619BC6E39F046CC6.title": "Fuse a Chaotic Core",
+  "quest.619BC6E39F046CC6.subtitle": "Optional Draconic · Age of Oblivion",
+  "quest.619BC6E39F046CC6.quest_desc": [
+    "Combine Awakened Draconium Ingots, Awakened Cores, and Large Chaos Fragments in a Chaotic-tier Fusion ritual.",
+    "Chaotic Cores unlock the absolute peak of Draconic Evolution shields, weapons, and reactor engineering."
+  ],
+  "task.54EFDCD11E1C3BCF.title": "Fuse a Chaotic Core",
+  "quest.1FA84C334AA026FB.title": "Craft a Cosmic Circuit",
+  "quest.1FA84C334AA026FB.subtitle": "Optional Tech · Age of Oblivion",
+  "quest.1FA84C334AA026FB.quest_desc": [
+    "Combine Shining Alloy with a Supreme Control Circuit to assemble a Cosmic Control Circuit.",
+    "Cosmic tier unlocks extreme Mekanism factories and massive energy buffers before the final Infinity step."
+  ],
+  "task.784E865193F5CB3A.title": "Craft a Cosmic Control Circuit",
+  "quest.7DAC6E04EE8A265B.title": "Install a 256x Co-Processor",
+  "quest.7DAC6E04EE8A265B.subtitle": "Optional Automation · Age of Oblivion",
+  "quest.7DAC6E04EE8A265B.quest_desc": [
+    "Pair a Crafting Co-Processing Unit with a 256k Storage Component to build a 256x Crafting Accelerator.",
+    "Supercharge your AE2 autocrafting CPU so Avaritia compression recipes finish in moments instead of hours."
+  ],
+  "task.0A8817B346852156.title": "Craft a 256x Crafting Accelerator",
   "quest.4CA6B54F0C98100E.title": "Complete the Age of Oblivion",
   "quest.4CA6B54F0C98100E.subtitle": "Mandatory Age milestone",
   "quest.4CA6B54F0C98100E.quest_desc": [
@@ -3026,6 +4063,69 @@
     "Right-click it in the Overworld to visit the Singularity Core arena, and right-click inside to return home."
   ],
   "task.1040E1F8C6C83F3A.title": "Travel to The Singularity",
+  "quest.317B655A14C02352.title": "Build the Sculk Crafting Table",
+  "quest.317B655A14C02352.subtitle": "Optional Table · Age of Singularity",
+  "quest.317B655A14C02352.quest_desc": [
+    "Combine your Double Compressed Crafting Table with Echo Shards, Sculk, a Sculk Shrieker, and a Sculk Catalyst.",
+    "The Sculk Table is the first stepping stone up Avaritia's tiered tables and cuts costs on Diamond Lattices."
+  ],
+  "task.1EEBEE1EFE4D994E.title": "Craft the Sculk Crafting Table",
+  "quest.5FF7A75970EE5B26.title": "Upgrade to a Dense Collector",
+  "quest.5FF7A75970EE5B26.subtitle": "Optional Automation · Age of Singularity",
+  "quest.5FF7A75970EE5B26.quest_desc": [
+    "Compress 8 Neutron Collectors around an Endest Pearl with Diamond Lattices, Emerald Blocks, Ender Pearls, Nether Stars, and Neutronium.",
+    "Dense Collectors multiply passive Neutron Pile generation dramatically while freeing up floor space in your base."
+  ],
+  "task.199DD906BA966EE5.title": "Craft a Dense Neutron Collector",
+  "quest.685D406C96F15E68.title": "Build a Neutron Compressor",
+  "quest.685D406C96F15E68.subtitle": "Optional Automation · Age of Singularity",
+  "quest.685D406C96F15E68.quest_desc": [
+    "Construct a Neutron Compressor on the 9x9 Extreme Table using Iron Blocks, Neutronium, Crystal Matrix, Hoppers, and Redstone.",
+    "Feed it thousands of ingots or Deepslate to stamp out Singularities and Bedrock for Infinity Catalysts."
+  ],
+  "task.2F8BBD48BF65ABA3.title": "Craft a Neutron Compressor",
+  "quest.685110D345701417.title": "Condense an Eternal Singularity",
+  "quest.685110D345701417.subtitle": "Optional Mastery · Age of Singularity",
+  "quest.685110D345701417.quest_desc": [
+    "Gather 26 distinct compressed Singularities inside the Extreme Crafting Table to forge an Eternal Singularity.",
+    "It stands as proof that your automation conquered every metal and resource chain in the pack."
+  ],
+  "task.0B0F07A0054049EC.title": "Craft an Eternal Singularity",
+  "quest.23BDD8EAB35CE1C4.title": "Forge the Sword of the Cosmos",
+  "quest.23BDD8EAB35CE1C4.subtitle": "Optional Mastery · Age of Singularity",
+  "quest.23BDD8EAB35CE1C4.quest_desc": [
+    "Align Infinity Ingots, Crystal Matrix, Neutronium, and an Infinity Catalyst across the 9x9 grid.",
+    "No armor or boss bar can withstand its cosmic edge — the ultimate celebratory trophy weapon."
+  ],
+  "task.1982BA8C4EE1DC81.title": "Forge the Sword of the Cosmos",
+  "quest.12E385E9CDDF103D.title": "Forge the World Breaker",
+  "quest.12E385E9CDDF103D.subtitle": "Optional Mastery · Age of Singularity",
+  "quest.12E385E9CDDF103D.quest_desc": [
+    "Craft Avaritia's Infinity Pickaxe on the 9x9 grid using Infinity Ingots, Crystal Matrix Blocks, Neutronium, and a Catalyst.",
+    "Toggle its hammer mode to shatter entire cliffs into tidy loot bundles in a single swing."
+  ],
+  "task.523D4A66E43AD3E4.title": "Forge the Infinity Pickaxe",
+  "quest.1C08459E7B9DA259.title": "Upgrade to Infinity Wings",
+  "quest.1C08459E7B9DA259.subtitle": "Optional Mastery · Age of Singularity",
+  "quest.1C08459E7B9DA259.quest_desc": [
+    "Elevate ordinary Elytra with an Enhancement Core, Crystal Matrix, Neutronium, and an Upgrade Template at the Extreme Smithing Table.",
+    "Soar effortlessly across every conquered Age dimension with style worthy of the Grand Finale."
+  ],
+  "task.56FAE5D4B07E5866.title": "Forge the Infinity Elytra",
+  "quest.78DBFDBDBAFDD7D3.title": "Craft an Infinite Circuit",
+  "quest.78DBFDBDBAFDD7D3.subtitle": "Grand Finale · Age of Singularity",
+  "quest.78DBFDBDBAFDD7D3.quest_desc": [
+    "Upgrade a Cosmic Control Circuit with Spectrum Alloy to forge Mekanism Extras' Infinite Control Circuit.",
+    "It completes the Supreme to Cosmic to Infinite arc and unlocks peak energy cubes and factory tiers."
+  ],
+  "task.5FD01F942CC644F1.title": "Craft an Infinite Control Circuit",
+  "quest.7BEC16B0A6FE02E3.title": "Craft an Infinity Storage Cell",
+  "quest.7BEC16B0A6FE02E3.subtitle": "Grand Finale · Age of Singularity",
+  "quest.7BEC16B0A6FE02E3.quest_desc": [
+    "Bind an Oblivion Singularity, an Infinity Core, Netherite Blocks, Nether Stars, and Vibrant Quartz Glass.",
+    "This limitless ME cell holds your entire post-Singularity empire inside a single drive bay."
+  ],
+  "task.43D9C8D84448C95B.title": "Craft an Infinity Storage Cell",
   "quest.0F482D3E7A1C8B27.title": "Complete the Age of Singularity",
   "quest.0F482D3E7A1C8B27.subtitle": "Mandatory Age milestone",
   "quest.0F482D3E7A1C8B27.quest_desc": [
@@ -3666,15 +4766,15 @@
     "Make Fir Door (crafting).",
     "From: Fir Planks"
   ],
-  "task.469535618DEBD928.title": "Craft: Bronze Pickaxe",
-  "quest.0A5559A0FBBA8EE2.title": "Craft: Bronze Pickaxe",
+  "task.469535618DEBD928.title": "Craft: Bronze Axe (Bronze)",
+  "quest.0A5559A0FBBA8EE2.title": "Craft: Bronze Axe (Bronze)",
   "quest.0A5559A0FBBA8EE2.subtitle": "Nature and Craft · Bronze Age",
   "quest.0A5559A0FBBA8EE2.quest_desc": [
-    "Make Bronze Pickaxe (crafting).",
+    "Make Bronze Axe (crafting).",
     "From: Bronze Ingot, Stick"
   ],
-  "task.6685976284F87056.title": "Craft: Bronze Hoe",
-  "quest.4C2CFA2D8BF2CB51.title": "Craft: Bronze Hoe",
+  "task.6685976284F87056.title": "Craft: Bronze Hoe (Bronze)",
+  "quest.4C2CFA2D8BF2CB51.title": "Craft: Bronze Hoe (Bronze)",
   "quest.4C2CFA2D8BF2CB51.subtitle": "Nature and Craft · Bronze Age",
   "quest.4C2CFA2D8BF2CB51.quest_desc": [
     "Make Bronze Hoe (crafting).",
@@ -4032,13 +5132,6 @@
     "Make Dynasty Door (crafting).",
     "From: Warped Planks, Copper Ingot"
   ],
-  "task.50D46F4ECADAB0F1.title": "Craft: Liquid Dragon Egg",
-  "quest.77714BB86A0E49E0.title": "Craft: Liquid Dragon Egg",
-  "quest.77714BB86A0E49E0.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.77714BB86A0E49E0.quest_desc": [
-    "Make Liquid Dragon Egg (cutting).",
-    "From: Non Hatchable Dragon Egg"
-  ],
   "task.7DCFF63F35D057ED.title": "Craft: Nether Salad",
   "quest.56EAAEBAE41310D9.title": "Craft: Nether Salad",
   "quest.56EAAEBAE41310D9.subtitle": "Iron, Aether and Nether · Medieval Age",
@@ -4157,6 +5250,13 @@
   "quest.69590FB264BCE4A0.quest_desc": [
     "Make Cloggrum Shield (crafting).",
     "From: Cloggrum Ingot, Oak Planks"
+  ],
+  "task.6C6321D067D0C1D6.title": "Craft: Blank Scroll",
+  "quest.718DB3C5E45BE7F1.title": "Craft: Blank Scroll",
+  "quest.718DB3C5E45BE7F1.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.718DB3C5E45BE7F1.quest_desc": [
+    "Make Blank Scroll (crafting).",
+    "From: Gold Nugget, Feather, Paper"
   ],
   "chapter.08E233E042F37AFD.title": "Arcane and Alchemy",
   "chapter.08E233E042F37AFD.subtitle": "Signature magic gear from Age 7",
@@ -4848,12 +5948,12 @@
     "Make Ender Linker (crafting).",
     "From: Obsidian, Ender Pearl, Blaze Rod"
   ],
-  "task.1C8A38A8E29E639F.title": "Craft: Stack Upgrade Omega Tier (Sophisticated Storage)",
-  "quest.0EDE87A3BF3EF8FB.title": "Craft: Stack Upgrade Omega Tier (Sophisticated Storage)",
-  "quest.0EDE87A3BF3EF8FB.subtitle": "Industry and Create · Industrial Age",
-  "quest.0EDE87A3BF3EF8FB.quest_desc": [
-    "Make Stack Upgrade Omega Tier (crafting).",
-    "From: Stack Upgrade Tier 5"
+  "task.149F0AFD1B1646D7.title": "Craft: Diamond Tank",
+  "quest.417DF01D116B6607.title": "Craft: Diamond Tank",
+  "quest.417DF01D116B6607.subtitle": "Industry and Create · Industrial Age",
+  "quest.417DF01D116B6607.quest_desc": [
+    "Make Diamond Tank (crafting).",
+    "From: Diamond, Gold Tank"
   ],
   "task.5833ACFEBBBE9700.title": "Craft: Stack Upgrade Tier 5",
   "quest.5A5264E2D2F127E4.title": "Craft: Stack Upgrade Tier 5",
@@ -5566,26 +6666,26 @@
     "Make ME Void Cell (crafting).",
     "From: Quartz Glass, Matter Condenser, Overflow Destruction Card, 16k ME Storage Component, Amethyst Shard"
   ],
-  "task.09A1EAEEB00AE01F.title": "Craft: Cosmic Injecting Factory",
-  "quest.069EDF868687D79D.title": "Craft: Cosmic Injecting Factory",
-  "quest.069EDF868687D79D.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.069EDF868687D79D.quest_desc": [
-    "Make Cosmic Injecting Factory (crafting).",
-    "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Injecting Factory"
+  "task.2CED98CE9F162F24.title": "Craft: Absolute Combining Factory",
+  "quest.78CD9523F2F57420.title": "Craft: Absolute Combining Factory",
+  "quest.78CD9523F2F57420.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.78CD9523F2F57420.quest_desc": [
+    "Make Absolute Combining Factory (crafting).",
+    "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Combining Factory"
   ],
-  "task.01EB89AD4E72753F.title": "Craft: Cosmic Purifying Factory",
-  "quest.0AE4BA6F53498BB1.title": "Craft: Cosmic Purifying Factory",
-  "quest.0AE4BA6F53498BB1.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.0AE4BA6F53498BB1.quest_desc": [
-    "Make Cosmic Purifying Factory (crafting).",
-    "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Purifying Factory"
+  "task.5315F6F49947D222.title": "Craft: Absolute Injecting Factory",
+  "quest.133B5883E1F5E2A8.title": "Craft: Absolute Injecting Factory",
+  "quest.133B5883E1F5E2A8.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.133B5883E1F5E2A8.quest_desc": [
+    "Make Absolute Injecting Factory (crafting).",
+    "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Injecting Factory"
   ],
-  "task.666BFBFB3CA1E261.title": "Craft: Supreme Injecting Factory",
-  "quest.10AD1566823554B5.title": "Craft: Supreme Injecting Factory",
-  "quest.10AD1566823554B5.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.10AD1566823554B5.quest_desc": [
-    "Make Supreme Injecting Factory (crafting).",
-    "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Injecting Factory"
+  "task.69E253941D83A919.title": "Craft: Absolute Purifying Factory",
+  "quest.4B41DFF42C074A25.title": "Craft: Absolute Purifying Factory",
+  "quest.4B41DFF42C074A25.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.4B41DFF42C074A25.quest_desc": [
+    "Make Absolute Purifying Factory (crafting).",
+    "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Purifying Factory"
   ],
   "task.2E5730023AB4E69D.title": "Craft: Quantum Axe",
   "quest.6E1ECF3483DA0B52.title": "Craft: Quantum Axe",
@@ -5673,12 +6773,12 @@
     "Make Nether Star (crafting).",
     "From: Nether Star Shard"
   ],
-  "task.797301BC689E5F75.title": "Craft: Insanium Essence",
-  "quest.28FF30CD183F325A.title": "Craft: Insanium Essence",
-  "quest.28FF30CD183F325A.subtitle": "Divine, Oblivion and Singularity · Divine Age",
-  "quest.28FF30CD183F325A.quest_desc": [
-    "Make Insanium Essence (crafting).",
-    "From: 4 Supremium Essence, Master Infusion Crystal"
+  "task.697E5F6EC4BAA9BE.title": "Craft: Imperium Paxel",
+  "quest.72A1AF0DC91B4EF6.title": "Craft: Imperium Paxel",
+  "quest.72A1AF0DC91B4EF6.subtitle": "Divine, Oblivion and Singularity · Divine Age",
+  "quest.72A1AF0DC91B4EF6.quest_desc": [
+    "Make Imperium Paxel (crafting).",
+    "From: Imperium Axe, Imperium Pickaxe, Imperium Shovel, Stick"
   ],
   "task.3AF552B34271D1C1.title": "Craft: Supremium Paxel",
   "quest.46806D3D06A4DB8E.title": "Craft: Supremium Paxel",
@@ -5743,19 +6843,19 @@
     "Make Netherite-Gold Ingot (crafting).",
     "From: Block of Netherite-Gold"
   ],
-  "task.365CBD8FB064CCB9.title": "Craft: Chaotic Staff of Power",
-  "quest.1A5A710E430FF0EF.title": "Craft: Chaotic Staff of Power",
-  "quest.1A5A710E430FF0EF.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
-  "quest.1A5A710E430FF0EF.quest_desc": [
-    "Make Chaotic Staff of Power (fusion crafting).",
-    "From: Small Chaos Fragment, Chaotic Pickaxe, Chaotic Sword, Chaotic Shovel, Chaotic Energy Controller"
+  "task.29A57D3CC3A54D4D.title": "Craft: Draconic Capacitor",
+  "quest.2C2F42C005139908.title": "Craft: Draconic Capacitor",
+  "quest.2C2F42C005139908.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
+  "quest.2C2F42C005139908.quest_desc": [
+    "Make Draconic Capacitor (fusion crafting).",
+    "From: Awakened Draconium Ingot, Draconic Core, Draconic Energy Controller"
   ],
-  "task.07F69A0D62268CF8.title": "Craft: Reactor Stabilizer",
-  "quest.73D792785C863A82.title": "Craft: Reactor Stabilizer",
-  "quest.73D792785C863A82.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
-  "quest.73D792785C863A82.quest_desc": [
-    "Make Reactor Stabilizer (fusion crafting).",
-    "From: Draconic Energy Controller, Reactor Stabilizer Rotor Assembly, Reactor Stabilizer Focus Ring, Awakened Draconium Ingot, Chaotic Core, Large Chaos Fragment"
+  "task.22408390794A25CB.title": "Craft: Draconic Staff of Power",
+  "quest.38DEEDD55EB58CE0.title": "Craft: Draconic Staff of Power",
+  "quest.38DEEDD55EB58CE0.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
+  "quest.38DEEDD55EB58CE0.quest_desc": [
+    "Make Draconic Staff of Power (fusion crafting).",
+    "From: Awakened Draconium Ingot, Draconic Pickaxe, Draconic Sword, Draconic Shovel, Draconic Energy Controller"
   ],
   "task.2A9EC8C74A0503EA.title": "Craft: Awakened Draconium Crux",
   "quest.55532A1430602289.title": "Craft: Awakened Draconium Crux",
@@ -6895,32 +7995,25 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.777300BBF7F7CDDD.title": "Open Divine Age section",
-  "task.3C7FA987734982BA.title": "Gather 4x Insanium Gemstone",
-  "quest.2C8C6CA717353048.title": "Gather: Insanium Gemstone",
-  "quest.2C8C6CA717353048.subtitle": "Resources II (Ages 9–16) · Divine Age",
-  "quest.2C8C6CA717353048.quest_desc": [
-    "Collect 4 Insanium Gemstone.",
+  "task.43F74FF5FD0938B8.title": "Gather 4x Imperium Gemstone",
+  "quest.7C74C3E3E6D44140.title": "Gather: Imperium Gemstone",
+  "quest.7C74C3E3E6D44140.subtitle": "Resources II (Ages 9–16) · Divine Age",
+  "quest.7C74C3E3E6D44140.quest_desc": [
+    "Collect 4 Imperium Gemstone.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.7BDB6A1992D04218.title": "Gather 8x Insanium Ingot",
-  "quest.508CA4779CDCD5AD.title": "Gather: Insanium Ingot",
-  "quest.508CA4779CDCD5AD.subtitle": "Resources II (Ages 9–16) · Divine Age",
-  "quest.508CA4779CDCD5AD.quest_desc": [
-    "Collect 8 Insanium Ingot.",
+  "task.2472FC2FB4217EDA.title": "Gather 8x Imperium Ingot",
+  "quest.370E1A9DF2D53BFC.title": "Gather: Imperium Ingot",
+  "quest.370E1A9DF2D53BFC.subtitle": "Resources II (Ages 9–16) · Divine Age",
+  "quest.370E1A9DF2D53BFC.quest_desc": [
+    "Collect 8 Imperium Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.10FFDC353E5514B4.title": "Gather 4x Awakened Supremium Gemstone",
-  "quest.0BEF50E891DD67C1.title": "Gather: Awakened Supremium Gemstone",
-  "quest.0BEF50E891DD67C1.subtitle": "Resources II (Ages 9–16) · Divine Age",
-  "quest.0BEF50E891DD67C1.quest_desc": [
-    "Collect 4 Awakened Supremium Gemstone.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.1959689AB907E05F.title": "Gather 8x Awakened Supremium Ingot",
-  "quest.298F8528C49331BF.title": "Gather: Awakened Supremium Ingot",
-  "quest.298F8528C49331BF.subtitle": "Resources II (Ages 9–16) · Divine Age",
-  "quest.298F8528C49331BF.quest_desc": [
-    "Collect 8 Awakened Supremium Ingot.",
+  "task.5B34C78378C85F2B.title": "Gather 4x Inferium Gemstone",
+  "quest.1D885D09CEC5862C.title": "Gather: Inferium Gemstone",
+  "quest.1D885D09CEC5862C.subtitle": "Resources II (Ages 9–16) · Divine Age",
+  "quest.1D885D09CEC5862C.quest_desc": [
+    "Collect 4 Inferium Gemstone.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.2C56987CFA4F19A1.title": "Gather 8x Ingot of the Depths",
@@ -6928,6 +8021,13 @@
   "quest.4B42372EBCB9844C.subtitle": "Resources II (Ages 9–16) · Divine Age",
   "quest.4B42372EBCB9844C.quest_desc": [
     "Collect 8 Ingot of the Depths.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.6ABED4594CF48EA7.title": "Gather 8x Infused Iron Ingot",
+  "quest.0F321BED933C4511.title": "Gather: Infused Iron Ingot",
+  "quest.0F321BED933C4511.subtitle": "Resources II (Ages 9–16) · Divine Age",
+  "quest.0F321BED933C4511.quest_desc": [
+    "Collect 8 Infused Iron Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.3C6584A503109438.title": "Gather 8x Ingot of the Skies",

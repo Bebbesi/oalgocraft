@@ -1896,12 +1896,12 @@
       ]
     },
     {
-      "id": "069EDF868687D79D",
+      "id": "78CD9523F2F57420",
       "x": 20.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
-        "id": "mekanism_extras:cosmic_injecting_factory",
+        "id": "mekanism_extras:absolute_combining_factory",
         "count": 1
       },
       "optional": true,
@@ -1911,10 +1911,10 @@
       ],
       "tasks": [
         {
-          "id": "09A1EAEEB00AE01F",
+          "id": "2CED98CE9F162F24",
           "type": "item",
           "item": {
-            "id": "mekanism_extras:cosmic_injecting_factory",
+            "id": "mekanism_extras:absolute_combining_factory",
             "count": 1
           },
           "consume_items": false
@@ -1922,28 +1922,28 @@
       ],
       "rewards": [
         {
-          "id": "2EEDC1617D82A5D6",
+          "id": "33F396E566A7BC0F",
           "type": "xp",
           "xp": 28
         },
         {
-          "id": "57B1EFAC007735FC",
+          "id": "1C9EFE70E42D40EB",
           "type": "item",
           "item": {
-            "id": "minecraft:netherite_scrap",
+            "id": "ad_astra:calorite_ingot",
             "count": 1
           },
-          "count": 2
+          "count": 4
         }
       ]
     },
     {
-      "id": "0AE4BA6F53498BB1",
+      "id": "133B5883E1F5E2A8",
       "x": 2.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "mekanism_extras:cosmic_purifying_factory",
+        "id": "mekanism_extras:absolute_injecting_factory",
         "count": 1
       },
       "optional": true,
@@ -1953,10 +1953,10 @@
       ],
       "tasks": [
         {
-          "id": "01EB89AD4E72753F",
+          "id": "5315F6F49947D222",
           "type": "item",
           "item": {
-            "id": "mekanism_extras:cosmic_purifying_factory",
+            "id": "mekanism_extras:absolute_injecting_factory",
             "count": 1
           },
           "consume_items": false
@@ -1964,28 +1964,27 @@
       ],
       "rewards": [
         {
-          "id": "2CB9D48933B60208",
+          "id": "2D057E11415586F3",
           "type": "xp",
           "xp": 28
         },
         {
-          "id": "79B5A567F58DEB1A",
+          "id": "0381277D7F8C6EED",
           "type": "item",
           "item": {
-            "id": "minecraft:netherite_scrap",
+            "id": "minecraft:enchanted_golden_apple",
             "count": 1
-          },
-          "count": 2
+          }
         }
       ]
     },
     {
-      "id": "10AD1566823554B5",
+      "id": "4B41DFF42C074A25",
       "x": 4.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "mekanism_extras:supreme_injecting_factory",
+        "id": "mekanism_extras:absolute_purifying_factory",
         "count": 1
       },
       "optional": true,
@@ -1995,10 +1994,10 @@
       ],
       "tasks": [
         {
-          "id": "666BFBFB3CA1E261",
+          "id": "69E253941D83A919",
           "type": "item",
           "item": {
-            "id": "mekanism_extras:supreme_injecting_factory",
+            "id": "mekanism_extras:absolute_purifying_factory",
             "count": 1
           },
           "consume_items": false
@@ -2006,18 +2005,18 @@
       ],
       "rewards": [
         {
-          "id": "795ABC5574D9B682",
+          "id": "6E117AB802165C1B",
           "type": "xp",
           "xp": 28
         },
         {
-          "id": "2EE8AE3DE74B9DB4",
+          "id": "50FADC8814D69A27",
           "type": "item",
           "item": {
-            "id": "mekanism:alloy_infused",
+            "id": "ad_astra:calorite_ingot",
             "count": 1
           },
-          "count": 6
+          "count": 4
         }
       ]
     },

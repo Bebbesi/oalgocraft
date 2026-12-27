@@ -56,7 +56,7 @@
     {
       "id": "5A738162D838ADE5",
       "x": 2.6,
-      "y": 1.0,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:cobblestone",
@@ -96,8 +96,8 @@
     },
     {
       "id": "013F6F2D11D9704B",
-      "x": 6.6,
-      "y": 1.5,
+      "x": 5.0,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:furnace",
@@ -127,8 +127,8 @@
     },
     {
       "id": "70057E10C632F96A",
-      "x": 10.6,
-      "y": 0.5,
+      "x": 8.75,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone",
@@ -168,8 +168,8 @@
     },
     {
       "id": "7ABAAEFBF5FB4906",
-      "x": 16.6,
-      "y": 1.0,
+      "x": 13.75,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:smooth_stone",
@@ -209,8 +209,8 @@
     },
     {
       "id": "0D7723F08017AB4E",
-      "x": 16.6,
-      "y": 3.0,
+      "x": 13.75,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone_bricks",
@@ -251,7 +251,7 @@
     {
       "id": "11680627F656C3F5",
       "x": 2.6,
-      "y": -1.0,
+      "y": 3.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:barrel",
@@ -291,8 +291,8 @@
     },
     {
       "id": "730716032ACAB003",
-      "x": 6.6,
-      "y": -1.0,
+      "x": 5.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:composter",
@@ -331,8 +331,8 @@
     },
     {
       "id": "57BEDB5160369639",
-      "x": 10.6,
-      "y": -4.0,
+      "x": 8.75,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "farmersdelight:cutting_board",
@@ -371,8 +371,8 @@
     },
     {
       "id": "6B2EC04D0A69C271",
-      "x": 16.6,
-      "y": -1.0,
+      "x": 13.75,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_pickaxe",
@@ -411,8 +411,8 @@
     },
     {
       "id": "10E8992854AEF5A5",
-      "x": 16.6,
-      "y": -5.25,
+      "x": 13.75,
+      "y": 3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_axe",
@@ -451,8 +451,8 @@
     },
     {
       "id": "717F5FA857D2A77F",
-      "x": 16.6,
-      "y": -3.25,
+      "x": 13.75,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_shovel",
@@ -491,8 +491,8 @@
     },
     {
       "id": "0C68672C3D2D231B",
-      "x": 16.6,
-      "y": 7.0,
+      "x": 13.75,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_hoe",
@@ -531,8 +531,8 @@
     },
     {
       "id": "12AF43B5D95B68D9",
-      "x": 19.0,
-      "y": -2.5,
+      "x": 17.75,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_sword",
@@ -571,8 +571,8 @@
     },
     {
       "id": "4B93B176EBD02956",
-      "x": 21.4,
-      "y": -1.5,
+      "x": 20.15,
+      "y": -5.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:stone_spear",
@@ -603,8 +603,8 @@
     },
     {
       "id": "298768DC67A70E79",
-      "x": 19.0,
-      "y": -4.75,
+      "x": 17.75,
+      "y": 3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_helmet",
@@ -634,8 +634,8 @@
     },
     {
       "id": "34E4D6C1F1F67008",
-      "x": 21.4,
-      "y": -4.5,
+      "x": 20.15,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_chestplate",
@@ -674,7 +674,7 @@
     },
     {
       "id": "4B39C256C3CB1725",
-      "x": 23.8,
+      "x": 22.55,
       "y": -4.5,
       "shape": "rsquare",
       "icon": {
@@ -705,8 +705,8 @@
     },
     {
       "id": "5FD61D97D9544681",
-      "x": 26.2,
-      "y": -3.5,
+      "x": 24.95,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_boots",
@@ -745,7 +745,7 @@
     },
     {
       "id": "3CF8846E62308704",
-      "x": 16.6,
+      "x": 13.75,
       "y": -8.0,
       "shape": "circle",
       "icon": {
@@ -787,8 +787,8 @@
     },
     {
       "id": "51FAA742163B2C5B",
-      "x": 19.0,
-      "y": -9.5,
+      "x": 17.75,
+      "y": -7.5,
       "shape": "circle",
       "icon": {
         "id": "nourished:nourished_book",
@@ -828,8 +828,8 @@
     },
     {
       "id": "1FF4AEFA2D273966",
-      "x": 19.0,
-      "y": -6.75,
+      "x": 17.75,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "minecraft:chest",
@@ -870,8 +870,8 @@
     },
     {
       "id": "6FBA6C90A0B438CB",
-      "x": 10.6,
-      "y": 5.0,
+      "x": 8.75,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:smoker",
@@ -911,8 +911,8 @@
     },
     {
       "id": "18D3A22BD60C5223",
-      "x": 10.6,
-      "y": 2.5,
+      "x": 8.75,
+      "y": 6.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:cartography_table",
@@ -953,8 +953,8 @@
     },
     {
       "id": "529BAC81C570B164",
-      "x": 28.6,
-      "y": -2.5,
+      "x": 27.35,
+      "y": -9.5,
       "shape": "gear",
       "icon": {
         "id": "minecraft:arrow",
@@ -991,9 +991,502 @@
       ]
     },
     {
+      "id": "711D197201709668",
+      "x": 13.75,
+      "y": -11.0,
+      "shape": "circle",
+      "icon": {
+        "id": "farmersdelight:flint_knife",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "57BEDB5160369639"
+      ],
+      "tasks": [
+        {
+          "id": "5A1634A93EA7673A",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:flint_knife",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "756240DAEC679D63",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:straw",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "468F32B80B8A266C",
+          "type": "xp",
+          "xp": 38
+        }
+      ]
+    },
+    {
+      "id": "1A877533114CF7C2",
+      "x": 17.75,
+      "y": -11.5,
+      "shape": "circle",
+      "icon": {
+        "id": "farmersdelight:oak_cabinet",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "711D197201709668"
+      ],
+      "tasks": [
+        {
+          "id": "3C4F2DA5DAFDDDA7",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:oak_cabinet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "18D9C3B0255B15E1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:oak_planks",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "5716EB71245D84C9",
+          "type": "xp",
+          "xp": 40
+        }
+      ]
+    },
+    {
+      "id": "1394E77D47FD6872",
+      "x": 17.75,
+      "y": -14.0,
+      "shape": "circle",
+      "icon": {
+        "id": "farmersdelight:straw_bale",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "711D197201709668"
+      ],
+      "tasks": [
+        {
+          "id": "10D2599A453AB3FF",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:straw_bale",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "13E07F72B8430AE8",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:rope",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "46D1C81AFE5DD8B0",
+          "type": "xp",
+          "xp": 38
+        }
+      ]
+    },
+    {
+      "id": "38A58959897CFE23",
+      "x": 17.75,
+      "y": -9.5,
+      "shape": "circle",
+      "icon": {
+        "id": "farmersdelight:carrot_crate",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3CF8846E62308704"
+      ],
+      "tasks": [
+        {
+          "id": "29709B3C2938FB2E",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:carrot_crate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D4B17F0A5BC54F9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:carrot",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "2E43EE5CF388C287",
+          "type": "xp",
+          "xp": 38
+        }
+      ]
+    },
+    {
+      "id": "41C1D3964C4DCE62",
+      "x": 5.0,
+      "y": 3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "vinery:grapevine_pot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "11680627F656C3F5"
+      ],
+      "tasks": [
+        {
+          "id": "1CDB30DD65464786",
+          "type": "item",
+          "item": {
+            "id": "vinery:grapevine_pot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "44F1B4DA442A147A",
+          "type": "item",
+          "item": {
+            "id": "vinery:red_grape",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "4D02E9E03CB7A403",
+          "type": "xp",
+          "xp": 42
+        }
+      ]
+    },
+    {
+      "id": "4D191040BAC9980C",
+      "x": 20.15,
+      "y": 8.5,
+      "shape": "circle",
+      "icon": {
+        "id": "storagedrawers:oak_full_drawers_1",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1FF4AEFA2D273966"
+      ],
+      "tasks": [
+        {
+          "id": "5C13CA2CAC90F07F",
+          "type": "item",
+          "item": {
+            "id": "storagedrawers:oak_full_drawers_1",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "640B6AFC67F2B360",
+          "type": "item",
+          "item": {
+            "id": "storagedrawers:oak_trim",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3E53F54FDF47E75C",
+          "type": "xp",
+          "xp": 46
+        }
+      ]
+    },
+    {
+      "id": "13817D9D92538DD3",
+      "x": 22.55,
+      "y": 8.5,
+      "shape": "circle",
+      "icon": {
+        "id": "storagedrawers:oak_full_drawers_4",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4D191040BAC9980C"
+      ],
+      "tasks": [
+        {
+          "id": "3AC04B4A132C1599",
+          "type": "item",
+          "item": {
+            "id": "storagedrawers:oak_full_drawers_4",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "679E5BE34428B598",
+          "type": "item",
+          "item": {
+            "id": "storagedrawers:drawer_key",
+            "count": 1
+          }
+        },
+        {
+          "id": "379E94A5E80FE67E",
+          "type": "xp",
+          "xp": 52
+        }
+      ]
+    },
+    {
+      "id": "52BDEC5435F92469",
+      "x": 20.15,
+      "y": 6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "sophisticatedstorage:barrel",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1FF4AEFA2D273966"
+      ],
+      "tasks": [
+        {
+          "id": "3F9FB21E2FCC6353",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedstorage:barrel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "480B960896BC602E",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedstorage:paintbrush",
+            "count": 1
+          }
+        },
+        {
+          "id": "6CB13F93488F9289",
+          "type": "xp",
+          "xp": 46
+        }
+      ]
+    },
+    {
+      "id": "5C329D1B62E84622",
+      "x": 22.55,
+      "y": 6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "sophisticatedstorage:packing_tape",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "52BDEC5435F92469"
+      ],
+      "tasks": [
+        {
+          "id": "0C2805B60290E49E",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedstorage:packing_tape",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0B2DFA74EE98E8EA",
+          "type": "item",
+          "item": {
+            "id": "minecraft:paper",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "658DBF8B218F5986",
+          "type": "xp",
+          "xp": 44
+        }
+      ]
+    },
+    {
+      "id": "2681D494173982FA",
+      "x": 17.75,
+      "y": 1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "minecraft:grindstone",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0D7723F08017AB4E"
+      ],
+      "tasks": [
+        {
+          "id": "17A8AD51731A61EF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:grindstone",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1E50086DF52103FC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:stone_bricks",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "0D26B69045822C1A",
+          "type": "xp",
+          "xp": 42
+        }
+      ]
+    },
+    {
+      "id": "60A53EAFC70C3E32",
+      "x": 17.75,
+      "y": -1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "supplementaries:planter",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0D7723F08017AB4E"
+      ],
+      "tasks": [
+        {
+          "id": "303E5D7861960A70",
+          "type": "item",
+          "item": {
+            "id": "supplementaries:planter",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4795144513CFC491",
+          "type": "item",
+          "item": {
+            "id": "minecraft:brick",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "16DEF21ADD247F59",
+          "type": "xp",
+          "xp": 42
+        }
+      ]
+    },
+    {
+      "id": "544165CBBD897AFE",
+      "x": 13.75,
+      "y": 11.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "supplementaries:notice_board",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "18D3A22BD60C5223"
+      ],
+      "tasks": [
+        {
+          "id": "0470D6FBF870AF0C",
+          "type": "item",
+          "item": {
+            "id": "supplementaries:notice_board",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "11CA7D1DBC3A0E56",
+          "type": "item",
+          "item": {
+            "id": "minecraft:map",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6DCDCD1B645074F3",
+          "type": "xp",
+          "xp": 46
+        }
+      ]
+    },
+    {
       "id": "7538E49A0E823B7B",
-      "x": 31.2,
-      "y": -2.5,
+      "x": 29.95,
+      "y": -7.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_stone",

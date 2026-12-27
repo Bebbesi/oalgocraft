@@ -56,7 +56,7 @@
     {
       "id": "3AD223F41AA97D38",
       "x": 2.6,
-      "y": -0.5,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_ingot",
@@ -97,7 +97,7 @@
     {
       "id": "55EC764CFCDA2797",
       "x": 2.6,
-      "y": 9.5,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:flame_eye",
@@ -137,7 +137,7 @@
     {
       "id": "2A4D45112BC9963A",
       "x": 2.6,
-      "y": -5.5,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "goety:dark_fabric",
@@ -177,8 +177,8 @@
     },
     {
       "id": "22DB530CBDBF831F",
-      "x": 5.85,
-      "y": 1.5,
+      "x": 6.35,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_pickaxe",
@@ -217,8 +217,8 @@
     },
     {
       "id": "189A05D3C87C16A9",
-      "x": 5.85,
-      "y": -0.5,
+      "x": 6.35,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_axe",
@@ -257,8 +257,8 @@
     },
     {
       "id": "0D3A009DC77DD6CA",
-      "x": 5.85,
-      "y": 6.0,
+      "x": 6.35,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_shovel",
@@ -297,8 +297,8 @@
     },
     {
       "id": "58E9456B6C3E9CBB",
-      "x": 5.85,
-      "y": 3.5,
+      "x": 6.35,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_hoe",
@@ -337,7 +337,7 @@
     },
     {
       "id": "60F70BA3CA51C6AB",
-      "x": 8.25,
+      "x": 9.55,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -376,8 +376,8 @@
     },
     {
       "id": "7F38EAB008236475",
-      "x": 10.65,
-      "y": 3.0,
+      "x": 11.95,
+      "y": 4.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:abyssal_spear",
@@ -408,8 +408,8 @@
     },
     {
       "id": "25D6DC443041B5D0",
-      "x": 8.25,
-      "y": -1.0,
+      "x": 9.55,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_helmet",
@@ -439,8 +439,8 @@
     },
     {
       "id": "7B061C58B61CAC72",
-      "x": 10.65,
-      "y": -0.5,
+      "x": 11.95,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_chestplate",
@@ -478,8 +478,8 @@
     },
     {
       "id": "62595EDFA6A022DD",
-      "x": 13.05,
-      "y": 1.0,
+      "x": 14.35,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_leggings",
@@ -509,8 +509,8 @@
     },
     {
       "id": "576F243573DA5945",
-      "x": 15.45,
-      "y": 2.0,
+      "x": 16.75,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_boots",
@@ -549,8 +549,8 @@
     },
     {
       "id": "27F7DF2F17D572CC",
-      "x": 5.85,
-      "y": -7.0,
+      "x": 6.35,
+      "y": -4.5,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:ancient_metal_ingot",
@@ -582,8 +582,8 @@
     },
     {
       "id": "68021028BD769190",
-      "x": 8.25,
-      "y": -7.0,
+      "x": 9.55,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:witherite_ingot",
@@ -623,8 +623,8 @@
     },
     {
       "id": "5F66378F467384B8",
-      "x": 8.25,
-      "y": -9.5,
+      "x": 9.55,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:cursium_ingot",
@@ -664,8 +664,8 @@
     },
     {
       "id": "170270D62301DED1",
-      "x": 17.85,
-      "y": 3.5,
+      "x": 19.15,
+      "y": 8.0,
       "shape": "gear",
       "icon": {
         "id": "cataclysm:the_incinerator",
@@ -704,8 +704,8 @@
     },
     {
       "id": "6B1676D8326AB202",
-      "x": 20.25,
-      "y": -1.5,
+      "x": 21.55,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:ignitium_ingot",
@@ -745,8 +745,8 @@
     },
     {
       "id": "361DDDC055E7C940",
-      "x": 22.65,
-      "y": -6.5,
+      "x": 23.95,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:attunement_age15",
@@ -786,8 +786,8 @@
     },
     {
       "id": "03CBB7A6FD830615",
-      "x": 8.25,
-      "y": -12.0,
+      "x": 9.55,
+      "y": -5.5,
       "shape": "circle",
       "icon": {
         "id": "cataclysm:mech_eye",
@@ -827,8 +827,8 @@
     },
     {
       "id": "22980B8E9FF55F40",
-      "x": 10.65,
-      "y": 5.0,
+      "x": 11.95,
+      "y": 2.0,
       "shape": "circle",
       "icon": {
         "id": "cataclysm:void_core",
@@ -868,8 +868,8 @@
     },
     {
       "id": "0F0F001C1D21A63B",
-      "x": 5.85,
-      "y": -9.5,
+      "x": 6.35,
+      "y": -6.5,
       "shape": "circle",
       "icon": {
         "id": "goety:night_beacon",
@@ -908,8 +908,8 @@
     },
     {
       "id": "52B6EC610778A906",
-      "x": 25.05,
-      "y": -6.5,
+      "x": 26.35,
+      "y": -5.5,
       "shape": "diamond",
       "icon": {
         "id": "cataclysm:abyss_eye",
@@ -945,9 +945,372 @@
       ]
     },
     {
-      "id": "4CA6B54F0C98100E",
-      "x": 27.65,
+      "id": "072CE91770088AA4",
+      "x": 6.35,
+      "y": -9.0,
+      "shape": "circle",
+      "icon": {
+        "id": "goety:dark_wand",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2A4D45112BC9963A"
+      ],
+      "tasks": [
+        {
+          "id": "592C01181A0A5A15",
+          "type": "item",
+          "item": {
+            "id": "goety:dark_wand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1FBE251A30492C99",
+          "type": "item",
+          "item": {
+            "id": "goety:totem_of_souls",
+            "count": 1
+          }
+        },
+        {
+          "id": "2B53C652C4E23062",
+          "type": "xp",
+          "xp": 225
+        }
+      ]
+    },
+    {
+      "id": "5E3CE82CEC4E8504",
+      "x": 9.55,
       "y": -9.5,
+      "shape": "circle",
+      "icon": {
+        "id": "goety:dark_altar",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "072CE91770088AA4"
+      ],
+      "tasks": [
+        {
+          "id": "743BFBF6F0D4D782",
+          "type": "item",
+          "item": {
+            "id": "goety:dark_altar",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "477137E2E1B7CA33",
+          "type": "item",
+          "item": {
+            "id": "goety:focus_bag",
+            "count": 1
+          }
+        },
+        {
+          "id": "46776EF6BC7FF12C",
+          "type": "xp",
+          "xp": 250
+        }
+      ]
+    },
+    {
+      "id": "72659C96D4E585DE",
+      "x": 9.55,
+      "y": -12.0,
+      "shape": "circle",
+      "icon": {
+        "id": "goety:dark_anvil",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "072CE91770088AA4"
+      ],
+      "tasks": [
+        {
+          "id": "3669D74A54DB68E9",
+          "type": "item",
+          "item": {
+            "id": "goety:dark_anvil",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1FA830F909287E3D",
+          "type": "item",
+          "item": {
+            "id": "goety:cursed_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "2934578D0EE3DE1D",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
+      "id": "38BBE469667BCB20",
+      "x": 11.95,
+      "y": -5.5,
+      "shape": "gear",
+      "icon": {
+        "id": "cataclysm:wither_assault_shoulder_weapon",
+        "count": 1
+      },
+      "size": 1.35,
+      "optional": true,
+      "dependencies": [
+        "03CBB7A6FD830615"
+      ],
+      "tasks": [
+        {
+          "id": "2FC5478DF41A5C7A",
+          "type": "kill",
+          "entity": "cataclysm:the_harbinger",
+          "value": 1
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1867B1C08AB3124C",
+          "type": "item",
+          "item": {
+            "id": "cataclysm:witherite_ingot",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "71FAE3BE9356FF7A",
+          "type": "xp_levels",
+          "xp_levels": 6
+        }
+      ]
+    },
+    {
+      "id": "39C3F3F5C8445B60",
+      "x": 23.95,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "cataclysm:ignitium_chestplate",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6B1676D8326AB202"
+      ],
+      "tasks": [
+        {
+          "id": "152C95F6875B49E9",
+          "type": "item",
+          "item": {
+            "id": "cataclysm:ignitium_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2F9D6EC60916BE8F",
+          "type": "item",
+          "item": {
+            "id": "cataclysm:bulwark_of_the_flame",
+            "count": 1
+          }
+        },
+        {
+          "id": "7A4F6CD950BBE116",
+          "type": "xp",
+          "xp": 300
+        }
+      ]
+    },
+    {
+      "id": "41887715C99C7B64",
+      "x": 26.35,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "cataclysm_spellbooks:ignis_spell_book",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "39C3F3F5C8445B60"
+      ],
+      "tasks": [
+        {
+          "id": "45BA0ADEF03407B4",
+          "type": "item",
+          "item": {
+            "id": "cataclysm_spellbooks:ignis_spell_book",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4968B41142C8908C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3EFA159DBE0CEB6C",
+          "type": "xp",
+          "xp": 280
+        }
+      ]
+    },
+    {
+      "id": "619BC6E39F046CC6",
+      "x": 23.95,
+      "y": 4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "draconicevolution:chaotic_core",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6B1676D8326AB202"
+      ],
+      "tasks": [
+        {
+          "id": "54EFDCD11E1C3BCF",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:chaotic_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "02B6B1FD51E84F89",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:chaos_shard",
+            "count": 1
+          }
+        },
+        {
+          "id": "632FB1BDC71AB0E9",
+          "type": "xp",
+          "xp": 320
+        }
+      ]
+    },
+    {
+      "id": "1FA84C334AA026FB",
+      "x": 11.95,
+      "y": -7.5,
+      "shape": "circle",
+      "icon": {
+        "id": "mekanism_extras:cosmic_control_circuit",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "68021028BD769190"
+      ],
+      "tasks": [
+        {
+          "id": "784E865193F5CB3A",
+          "type": "item",
+          "item": {
+            "id": "mekanism_extras:cosmic_control_circuit",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4CA997BB9AA39F91",
+          "type": "item",
+          "item": {
+            "id": "mekanism_extras:alloy_shining",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3729A497B08B0BE7",
+          "type": "xp",
+          "xp": 280
+        }
+      ]
+    },
+    {
+      "id": "7DAC6E04EE8A265B",
+      "x": 14.35,
+      "y": -7.5,
+      "shape": "circle",
+      "icon": {
+        "id": "extendedae_plus:256x_crafting_accelerator",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1FA84C334AA026FB"
+      ],
+      "tasks": [
+        {
+          "id": "0A8817B346852156",
+          "type": "item",
+          "item": {
+            "id": "extendedae_plus:256x_crafting_accelerator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "221B7767CB68A639",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6FA685A4586A475A",
+          "type": "xp",
+          "xp": 270
+        }
+      ]
+    },
+    {
+      "id": "4CA6B54F0C98100E",
+      "x": 28.95,
+      "y": 2.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_oblivion",

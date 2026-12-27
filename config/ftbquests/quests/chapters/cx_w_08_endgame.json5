@@ -363,12 +363,12 @@
       ]
     },
     {
-      "id": "28FF30CD183F325A",
+      "id": "72A1AF0DC91B4EF6",
       "x": 18.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "mysticalagradditions:insanium_essence",
+        "id": "mysticalagradditions:imperium_paxel",
         "count": 1
       },
       "optional": true,
@@ -378,10 +378,10 @@
       ],
       "tasks": [
         {
-          "id": "797301BC689E5F75",
+          "id": "697E5F6EC4BAA9BE",
           "type": "item",
           "item": {
-            "id": "mysticalagradditions:insanium_essence",
+            "id": "mysticalagradditions:imperium_paxel",
             "count": 1
           },
           "consume_items": false
@@ -389,17 +389,18 @@
       ],
       "rewards": [
         {
-          "id": "0141DB542F3B49D2",
+          "id": "42FE7F3DF5EE9F7B",
           "type": "xp",
           "xp": 30
         },
         {
-          "id": "51335939A88271FD",
+          "id": "6ED642E468949E6E",
           "type": "item",
           "item": {
-            "id": "minecraft:enchanted_golden_apple",
+            "id": "minecraft:experience_bottle",
             "count": 1
-          }
+          },
+          "count": 12
         }
       ]
     },
@@ -759,12 +760,12 @@
       ]
     },
     {
-      "id": "1A5A710E430FF0EF",
+      "id": "2C2F42C005139908",
       "x": 8.0,
       "y": 5.0,
       "shape": "rsquare",
       "icon": {
-        "id": "draconicevolution:chaotic_staff",
+        "id": "draconicevolution:draconic_capacitor",
         "count": 1
       },
       "optional": true,
@@ -774,10 +775,10 @@
       ],
       "tasks": [
         {
-          "id": "365CBD8FB064CCB9",
+          "id": "29A57D3CC3A54D4D",
           "type": "item",
           "item": {
-            "id": "draconicevolution:chaotic_staff",
+            "id": "draconicevolution:draconic_capacitor",
             "count": 1
           },
           "consume_items": false
@@ -785,28 +786,27 @@
       ],
       "rewards": [
         {
-          "id": "64ACD0BC5DEA0CE1",
+          "id": "0D230EA14172B8CF",
           "type": "xp",
           "xp": 32
         },
         {
-          "id": "4EC60016939A3A26",
+          "id": "28461E2BB6693F7E",
           "type": "item",
           "item": {
-            "id": "minecraft:netherite_scrap",
+            "id": "minecraft:nether_star",
             "count": 1
-          },
-          "count": 3
+          }
         }
       ]
     },
     {
-      "id": "73D792785C863A82",
+      "id": "38DEEDD55EB58CE0",
       "x": 10.0,
       "y": 5.0,
       "shape": "rsquare",
       "icon": {
-        "id": "draconicevolution:reactor_stabilizer",
+        "id": "draconicevolution:draconic_staff",
         "count": 1
       },
       "optional": true,
@@ -816,10 +816,10 @@
       ],
       "tasks": [
         {
-          "id": "07F69A0D62268CF8",
+          "id": "22408390794A25CB",
           "type": "item",
           "item": {
-            "id": "draconicevolution:reactor_stabilizer",
+            "id": "draconicevolution:draconic_staff",
             "count": 1
           },
           "consume_items": false
@@ -827,12 +827,12 @@
       ],
       "rewards": [
         {
-          "id": "0912741656F03FA7",
+          "id": "1BBBA17A13695004",
           "type": "xp",
           "xp": 32
         },
         {
-          "id": "457B75AA810A909F",
+          "id": "7B5E9A1112377CEB",
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",

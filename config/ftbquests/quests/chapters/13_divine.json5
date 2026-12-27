@@ -56,7 +56,7 @@
     {
       "id": "0735A7FC7427C6DC",
       "x": 2.6,
-      "y": -1.5,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "naturesaura:aura_cache",
@@ -96,7 +96,7 @@
     {
       "id": "4A87FDDFBB96EAED",
       "x": 2.6,
-      "y": -3.5,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:nether_star",
@@ -136,7 +136,7 @@
     {
       "id": "190388D42C06109C",
       "x": 5.0,
-      "y": -3.0,
+      "y": 6.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_ingot",
@@ -176,8 +176,8 @@
     },
     {
       "id": "77BD746A2D58C944",
-      "x": 7.5,
-      "y": -3.0,
+      "x": 9.5,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_pickaxe",
@@ -216,8 +216,8 @@
     },
     {
       "id": "0B2AA57B3BDB9B15",
-      "x": 7.5,
-      "y": -5.0,
+      "x": 9.5,
+      "y": 9.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_axe",
@@ -256,8 +256,8 @@
     },
     {
       "id": "1291CC8DFA9F61F3",
-      "x": 7.5,
-      "y": 1.0,
+      "x": 9.5,
+      "y": 11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_shovel",
@@ -296,8 +296,8 @@
     },
     {
       "id": "728A7E56358ADB56",
-      "x": 7.5,
-      "y": -7.0,
+      "x": 9.5,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_hoe",
@@ -336,8 +336,8 @@
     },
     {
       "id": "10C51A6A2F61AB21",
-      "x": 9.9,
-      "y": -1.5,
+      "x": 11.9,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_sword",
@@ -376,8 +376,8 @@
     },
     {
       "id": "165B955B9A590594",
-      "x": 12.65,
-      "y": -2.5,
+      "x": 16.65,
+      "y": 2.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:celestial_gold_spear",
@@ -408,8 +408,8 @@
     },
     {
       "id": "67A3D40B5930C6FB",
-      "x": 9.9,
-      "y": -6.5,
+      "x": 11.9,
+      "y": 9.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_helmet",
@@ -439,8 +439,8 @@
     },
     {
       "id": "536F1DB1C3F8BB7C",
-      "x": 12.65,
-      "y": -8.0,
+      "x": 16.65,
+      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_chestplate",
@@ -479,8 +479,8 @@
     },
     {
       "id": "172E40580C3B6A25",
-      "x": 15.05,
-      "y": -5.0,
+      "x": 19.85,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_leggings",
@@ -510,8 +510,8 @@
     },
     {
       "id": "4FED3AF1501FE86C",
-      "x": 17.45,
-      "y": -2.5,
+      "x": 22.25,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_boots",
@@ -551,7 +551,7 @@
     {
       "id": "25A0A589FB81EE9A",
       "x": 2.6,
-      "y": 0.5,
+      "y": -0.5,
       "shape": "rsquare",
       "icon": {
         "id": "mysticalagriculture:inferium_essence",
@@ -583,7 +583,7 @@
     {
       "id": "7CD2357DB941DFCF",
       "x": 5.0,
-      "y": 1.5,
+      "y": -0.5,
       "shape": "rsquare",
       "icon": {
         "id": "mysticalagriculture:prosperity_shard",
@@ -623,8 +623,8 @@
     },
     {
       "id": "7156EC4FAC7FF9A9",
-      "x": 7.5,
-      "y": 3.0,
+      "x": 9.5,
+      "y": -1.5,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:infusion_crystal",
@@ -664,8 +664,8 @@
     },
     {
       "id": "6C1A778CBB15B2C2",
-      "x": 9.9,
-      "y": 3.0,
+      "x": 11.9,
+      "y": -2.5,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:prudentium_essence",
@@ -707,7 +707,7 @@
     {
       "id": "776E3E83D80760EB",
       "x": 2.6,
-      "y": 4.5,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "occultism:sacrificial_bowl",
@@ -747,7 +747,7 @@
     {
       "id": "7ECE2329AEC10DC4",
       "x": 5.0,
-      "y": 8.5,
+      "y": -10.0,
       "shape": "rsquare",
       "icon": {
         "id": "occultism:spirit_attuned_gem",
@@ -787,8 +787,8 @@
     },
     {
       "id": "3D0663C33F347BDF",
-      "x": 7.5,
-      "y": 8.5,
+      "x": 9.5,
+      "y": -5.25,
       "shape": "circle",
       "icon": {
         "id": "occultism:storage_controller",
@@ -828,8 +828,8 @@
     },
     {
       "id": "5BFC94FC9AD531D6",
-      "x": 7.5,
-      "y": -1.0,
+      "x": 9.5,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:attunement_age13",
@@ -868,8 +868,8 @@
     },
     {
       "id": "56FD57A1CB1BC5B6",
-      "x": 12.65,
-      "y": 2.5,
+      "x": 16.65,
+      "y": 6.5,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:beacon",
@@ -906,8 +906,8 @@
     },
     {
       "id": "2922216486701BB7",
-      "x": 19.85,
-      "y": 1.5,
+      "x": 24.65,
+      "y": -5.0,
       "shape": "gear",
       "icon": {
         "id": "occultism:afrit_essence",
@@ -945,8 +945,8 @@
     },
     {
       "id": "207B938EBCACCACA",
-      "x": 12.65,
-      "y": -5.75,
+      "x": 16.65,
+      "y": 0.0,
       "shape": "diamond",
       "icon": {
         "id": "macabre:abhorrent_block",
@@ -982,8 +982,8 @@
     },
     {
       "id": "689C79C6B726B689",
-      "x": 12.65,
-      "y": 0.5,
+      "x": 16.65,
+      "y": -2.5,
       "shape": "diamond",
       "icon": {
         "id": "macabre:abhorrent_ore",
@@ -1018,9 +1018,296 @@
       ]
     },
     {
+      "id": "0D5BFD95F258582B",
+      "x": 16.65,
+      "y": -5.5,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagriculture:master_infusion_crystal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6C1A778CBB15B2C2"
+      ],
+      "tasks": [
+        {
+          "id": "0C130FAEAACD0FF7",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:master_infusion_crystal",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6111EEF36A42CED2",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:imperium_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "3CE8E208434C7DD5",
+          "type": "xp",
+          "xp": 260
+        }
+      ]
+    },
+    {
+      "id": "346DC807A425A6F9",
+      "x": 9.5,
+      "y": 0.5,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagriculture:harvester",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7CD2357DB941DFCF"
+      ],
+      "tasks": [
+        {
+          "id": "5DCE527206819816",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:harvester",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "10E540302899674C",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:prosperity_shard",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "5CC24CD196FA7732",
+          "type": "xp",
+          "xp": 195
+        }
+      ]
+    },
+    {
+      "id": "4C6BE0F0A27C02AC",
+      "x": 11.9,
+      "y": 0.5,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagriculture:awakening_altar",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "346DC807A425A6F9"
+      ],
+      "tasks": [
+        {
+          "id": "04828499FF49F867",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:awakening_altar",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5E45C28E688C9221",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:tertium_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "357055251601F682",
+          "type": "xp",
+          "xp": 210
+        }
+      ]
+    },
+    {
+      "id": "2153D642E798DB77",
+      "x": 11.9,
+      "y": -5.0,
+      "shape": "circle",
+      "icon": {
+        "id": "occultism:storage_remote",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3D0663C33F347BDF"
+      ],
+      "tasks": [
+        {
+          "id": "23A65CACCE1D4C61",
+          "type": "item",
+          "item": {
+            "id": "occultism:storage_remote",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3B0DA7F8FA6D7FC6",
+          "type": "item",
+          "item": {
+            "id": "occultism:spirit_attuned_gem",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4BEF0A22611A9292",
+          "type": "xp",
+          "xp": 200
+        }
+      ]
+    },
+    {
+      "id": "06C75E3D2B0CB5F1",
+      "x": 9.5,
+      "y": -7.75,
+      "shape": "circle",
+      "icon": {
+        "id": "occultism:miner_djinni_ores",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7ECE2329AEC10DC4"
+      ],
+      "tasks": [
+        {
+          "id": "0FC69E7E01817452",
+          "type": "item",
+          "item": {
+            "id": "occultism:miner_djinni_ores",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "710CEBE88FF249A5",
+          "type": "item",
+          "item": {
+            "id": "occultism:iesnium_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "509F20C037F8BA4C",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
+      "id": "4BADE15E9DA9BA52",
+      "x": 11.9,
+      "y": -7.0,
+      "shape": "circle",
+      "icon": {
+        "id": "occultism:iesnium_anvil",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "06C75E3D2B0CB5F1"
+      ],
+      "tasks": [
+        {
+          "id": "3F4286829BB40757",
+          "type": "item",
+          "item": {
+            "id": "occultism:iesnium_anvil",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "77FC6265A922180E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 24
+        },
+        {
+          "id": "2075F09DA4C52FE5",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
+      "id": "7BAA419FE81592FA",
+      "x": 16.65,
+      "y": 4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "macabre:sacrificial_dirk",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "10C51A6A2F61AB21"
+      ],
+      "tasks": [
+        {
+          "id": "4FDD10342AE94445",
+          "type": "item",
+          "item": {
+            "id": "macabre:sacrificial_dirk",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "53ECC89255B8FD2A",
+          "type": "item",
+          "item": {
+            "id": "macabre:blood_clot_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "731CE70B567D10FD",
+          "type": "xp",
+          "xp": 220
+        }
+      ]
+    },
+    {
       "id": "64AAA3EAEFB59898",
-      "x": 22.45,
-      "y": -0.5,
+      "x": 27.25,
+      "y": 1.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_divine",

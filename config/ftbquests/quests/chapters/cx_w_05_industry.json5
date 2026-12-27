@@ -1964,12 +1964,12 @@
       ]
     },
     {
-      "id": "0EDE87A3BF3EF8FB",
+      "id": "417DF01D116B6607",
       "x": 14.0,
       "y": 8.0,
       "shape": "rsquare",
       "icon": {
-        "id": "sophisticatedstorage:stack_upgrade_omega_tier",
+        "id": "sophisticatedstorage:diamond_tank",
         "count": 1
       },
       "optional": true,
@@ -1979,10 +1979,10 @@
       ],
       "tasks": [
         {
-          "id": "1C8A38A8E29E639F",
+          "id": "149F0AFD1B1646D7",
           "type": "item",
           "item": {
-            "id": "sophisticatedstorage:stack_upgrade_omega_tier",
+            "id": "sophisticatedstorage:diamond_tank",
             "count": 1
           },
           "consume_items": false
@@ -1990,18 +1990,18 @@
       ],
       "rewards": [
         {
-          "id": "588695417ABF6085",
+          "id": "10FA48EFC524D1D1",
           "type": "xp",
           "xp": 20
         },
         {
-          "id": "0B0CFFBC9BF972EB",
+          "id": "727114BDD8C88B5F",
           "type": "item",
           "item": {
-            "id": "create:brass_ingot",
+            "id": "create:andesite_alloy",
             "count": 1
           },
-          "count": 4
+          "count": 6
         }
       ]
     },

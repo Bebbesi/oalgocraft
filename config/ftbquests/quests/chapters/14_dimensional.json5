@@ -56,7 +56,7 @@
     {
       "id": "00D54E7E98062781",
       "x": 2.6,
-      "y": -0.5,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_alloy_ingot",
@@ -97,7 +97,7 @@
     {
       "id": "40EDDA7B9B025B63",
       "x": 2.6,
-      "y": 5.0,
+      "y": -0.5,
       "shape": "rsquare",
       "icon": {
         "id": "rftoolsbase:dimensionalshard",
@@ -137,8 +137,8 @@
     },
     {
       "id": "1E8C48911B339D4A",
-      "x": 6.6,
-      "y": 10.5,
+      "x": 5.85,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "rftoolsutility:charged_porter",
@@ -177,8 +177,8 @@
     },
     {
       "id": "2C1EB5D0390CE569",
-      "x": 6.6,
-      "y": 5.0,
+      "x": 5.85,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "rftoolsutility:crafter1",
@@ -218,8 +218,8 @@
     },
     {
       "id": "4EB73D3347161672",
-      "x": 6.6,
-      "y": 1.0,
+      "x": 5.85,
+      "y": 5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_pickaxe",
@@ -258,8 +258,8 @@
     },
     {
       "id": "20BE92F39295C978",
-      "x": 6.6,
-      "y": -5.5,
+      "x": 5.85,
+      "y": 10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_axe",
@@ -297,8 +297,8 @@
     },
     {
       "id": "1F36A25C1B536AF7",
-      "x": 6.6,
-      "y": -3.0,
+      "x": 5.85,
+      "y": 12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_shovel",
@@ -337,8 +337,8 @@
     },
     {
       "id": "6053A7C645072082",
-      "x": 6.6,
-      "y": -1.0,
+      "x": 5.85,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_hoe",
@@ -377,8 +377,8 @@
     },
     {
       "id": "58730A24183E0B00",
-      "x": 9.0,
-      "y": 1.5,
+      "x": 9.05,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_sword",
@@ -416,8 +416,8 @@
     },
     {
       "id": "698B9A36FA835C9B",
-      "x": 12.75,
-      "y": -4.5,
+      "x": 12.8,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:dimensional_spear",
@@ -448,8 +448,8 @@
     },
     {
       "id": "437C030EC1CDF84B",
-      "x": 12.75,
-      "y": 2.0,
+      "x": 12.8,
+      "y": 4.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:enchanted_golden_apple",
@@ -489,8 +489,8 @@
     },
     {
       "id": "62926F832C02A99F",
-      "x": 9.0,
-      "y": -3.5,
+      "x": 9.05,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_helmet",
@@ -520,8 +520,8 @@
     },
     {
       "id": "6C05DE8D032068A2",
-      "x": 12.75,
-      "y": -7.0,
+      "x": 12.8,
+      "y": 12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_chestplate",
@@ -559,8 +559,8 @@
     },
     {
       "id": "70F0CBF2A1B0DA87",
-      "x": 15.15,
-      "y": -4.5,
+      "x": 17.6,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_leggings",
@@ -590,8 +590,8 @@
     },
     {
       "id": "703FA717A64C4422",
-      "x": 17.55,
-      "y": -2.0,
+      "x": 20.0,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_boots",
@@ -631,7 +631,7 @@
     {
       "id": "7C0619057A299424",
       "x": 2.6,
-      "y": -3.5,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:draconium_ingot",
@@ -662,8 +662,8 @@
     },
     {
       "id": "59B9E72096743D55",
-      "x": 6.6,
-      "y": -7.5,
+      "x": 5.85,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:draconium_core",
@@ -703,8 +703,8 @@
     },
     {
       "id": "77546ECBAFD0E52E",
-      "x": 9.0,
-      "y": -7.5,
+      "x": 9.05,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:crafting_core",
@@ -743,8 +743,8 @@
     },
     {
       "id": "5E8F94996855D7E8",
-      "x": 9.0,
-      "y": -14.0,
+      "x": 9.05,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:wyvern_core",
@@ -783,8 +783,8 @@
     },
     {
       "id": "00A3F83814AA923D",
-      "x": 9.0,
-      "y": -5.5,
+      "x": 9.05,
+      "y": -5.0,
       "shape": "circle",
       "icon": {
         "id": "draconicevolution:wyvern_energy_core",
@@ -823,8 +823,8 @@
     },
     {
       "id": "71AFCFDB871EEC98",
-      "x": 9.0,
-      "y": 4.5,
+      "x": 9.05,
+      "y": 6.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:attunement_age14",
@@ -864,8 +864,8 @@
     },
     {
       "id": "639234699D59F1A9",
-      "x": 12.75,
-      "y": 4.0,
+      "x": 12.8,
+      "y": 10.0,
       "shape": "diamond",
       "icon": {
         "id": "rftoolsbase:infused_diamond",
@@ -902,8 +902,8 @@
     },
     {
       "id": "143F1CC6D7BEBC75",
-      "x": 19.95,
-      "y": -0.5,
+      "x": 22.4,
+      "y": -2.0,
       "shape": "gear",
       "icon": {
         "id": "draconicevolution:dragon_heart",
@@ -943,8 +943,8 @@
     },
     {
       "id": "446090E4F9E98223",
-      "x": 12.75,
-      "y": -2.5,
+      "x": 12.8,
+      "y": 8.0,
       "shape": "diamond",
       "icon": {
         "id": "arphex:abyssal_crystal",
@@ -980,8 +980,8 @@
     },
     {
       "id": "5ED3A107C405591E",
-      "x": 12.75,
-      "y": -0.25,
+      "x": 12.8,
+      "y": 6.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:cobweb",
@@ -1016,9 +1016,296 @@
       ]
     },
     {
+      "id": "176B4E3A8F9FBAAC",
+      "x": 9.05,
+      "y": -1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "rftoolsbuilder:builder",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2C1EB5D0390CE569"
+      ],
+      "tasks": [
+        {
+          "id": "0D1A70A244D1A0D0",
+          "type": "item",
+          "item": {
+            "id": "rftoolsbuilder:builder",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2A0B21132AF6D46A",
+          "type": "item",
+          "item": {
+            "id": "rftoolsbuilder:shape_card_quarry",
+            "count": 1
+          }
+        },
+        {
+          "id": "675B63325C87BE37",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
+      "id": "2FD36E00878603CE",
+      "x": 12.8,
+      "y": -1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "xnet:controller",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "176B4E3A8F9FBAAC"
+      ],
+      "tasks": [
+        {
+          "id": "2C4C79AE2E6AA339",
+          "type": "item",
+          "item": {
+            "id": "xnet:controller",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "20A4D47D93307070",
+          "type": "item",
+          "item": {
+            "id": "xnet:advanced_connector_blue",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "0CFF118DB1874B50",
+          "type": "xp",
+          "xp": 220
+        }
+      ]
+    },
+    {
+      "id": "0D6276C12764E922",
+      "x": 12.8,
+      "y": -6.0,
+      "shape": "circle",
+      "icon": {
+        "id": "draconicevolution:basic_crafting_injector",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "77546ECBAFD0E52E"
+      ],
+      "tasks": [
+        {
+          "id": "158EADC1BED2C4B5",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:basic_crafting_injector",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "553B78517951FEEC",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:draconium_core",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "77A35FD78BB414FB",
+          "type": "xp",
+          "xp": 235
+        }
+      ]
+    },
+    {
+      "id": "492843A65603D8FB",
+      "x": 12.8,
+      "y": -9.0,
+      "shape": "circle",
+      "icon": {
+        "id": "draconicevolution:wyvern_chestpiece",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "5E8F94996855D7E8"
+      ],
+      "tasks": [
+        {
+          "id": "13B2E0161CE1662F",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:wyvern_chestpiece",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0C977D2D20FDCA53",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:dislocator",
+            "count": 1
+          }
+        },
+        {
+          "id": "6142DD3FFE8970D0",
+          "type": "xp",
+          "xp": 290
+        }
+      ]
+    },
+    {
+      "id": "4D76206119B8309A",
+      "x": 17.6,
+      "y": 4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagriculture:awakened_supremium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "437C030EC1CDF84B"
+      ],
+      "tasks": [
+        {
+          "id": "3EFEB7C6B4374A26",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:awakened_supremium_ingot",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "18EEAEA4FBE39D1D",
+          "type": "item",
+          "item": {
+            "id": "mysticalagradditions:insanium_essence",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3D4058060238EF44",
+          "type": "xp",
+          "xp": 250
+        }
+      ]
+    },
+    {
+      "id": "53188EE95CF7E54F",
+      "x": 12.8,
+      "y": -4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mekanism_extras:supreme_control_circuit",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "00A3F83814AA923D"
+      ],
+      "tasks": [
+        {
+          "id": "5CAFB60EA552E60F",
+          "type": "item",
+          "item": {
+            "id": "mekanism_extras:supreme_control_circuit",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "41A902203D433EC5",
+          "type": "item",
+          "item": {
+            "id": "extendedcrafting:ultimate_component",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "23E0EEA911DFB5EE",
+          "type": "xp",
+          "xp": 270
+        }
+      ]
+    },
+    {
+      "id": "0FC89309E28ACA6E",
+      "x": 5.85,
+      "y": -3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "arphex:crawling_compass",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "37B6E7A73A6D225C",
+          "type": "item",
+          "item": {
+            "id": "arphex:crawling_compass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "13ACB1984FDDC38C",
+          "type": "item",
+          "item": {
+            "id": "arphex:abyssal_crystal",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "039AE33E22F90F70",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
       "id": "3028B26511698791",
-      "x": 22.55,
-      "y": -0.5,
+      "x": 25.0,
+      "y": 2.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_dimensional",
