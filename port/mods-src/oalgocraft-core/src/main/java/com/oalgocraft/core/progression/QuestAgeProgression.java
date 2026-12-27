@@ -344,11 +344,15 @@ public final class QuestAgeProgression {
             OalgoCraft.LOG.info("[oalgocraft] loaded {} FTB quest Age unlocks", ageByQuestId.size());
             return true;
         } catch (IOException | RuntimeException exception) {
-            OalgoCraft.LOG.error("[oalgocraft] could not read FTB quest unlock map {}", file, exception);
+            if (ageByQuestId.isEmpty()) {
+                OalgoCraft.LOG.error("[oalgocraft] could not read FTB quest unlock map {}", file, exception);
+            } else {
+                OalgoCraft.LOG.error("[oalgocraft] could not reload FTB quest unlock map {} - keeping previous {} unlocks",
+                        file, ageByQuestId.size(), exception);
+            }
             lastMissing = false;
             lastFileMillis = Long.MIN_VALUE;
             lastFileSize = -1L;
-            ageByQuestId = Map.of();
             return false;
         }
     }

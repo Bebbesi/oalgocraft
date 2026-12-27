@@ -90,4 +90,11 @@ class StructureRulesTest {
         assertTrue(s.age("bosses_of_mass_destruction:lich_tower", Set.of()) <= 13);
         assertTrue(s.age("cataclysm:burning_arena", Set.of()) <= 15);
     }
+
+    @Test
+    void structureGateClearCacheIsSynchronized() throws Exception {
+        var method = StructureGate.class.getDeclaredMethod("clearCache");
+        assertTrue(java.lang.reflect.Modifier.isSynchronized(method.getModifiers()),
+                "StructureGate.clearCache must synchronize on StructureGate.class to avoid racing resolve()");
+    }
 }

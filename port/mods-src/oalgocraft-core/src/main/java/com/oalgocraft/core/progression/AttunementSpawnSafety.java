@@ -98,7 +98,7 @@ public final class AttunementSpawnSafety {
         return Math.max(lo, Math.min(hi, preferred));
     }
 
-    static boolean isHazardousFloor(BlockState state) {
+    public static boolean isHazardousFloor(BlockState state) {
         if (state.isAir() || !state.getFluidState().isEmpty()) {
             return true;
         }
@@ -118,7 +118,7 @@ public final class AttunementSpawnSafety {
                 || block == Blocks.WATER;
     }
 
-    static boolean isSafeHeadroom(ServerLevel level, BlockPos pos, BlockState state) {
+    public static boolean isSafeHeadroom(ServerLevel level, BlockPos pos, BlockState state) {
         if (!state.getFluidState().isEmpty() || state.is(BlockTags.FIRE) || state.is(BlockTags.CAMPFIRES)) {
             return false;
         }
