@@ -21,11 +21,11 @@ item_ids:
 
 In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 
-- **Nature's Aura** — Raccolta dell'aura ambientale, <ItemLink id="naturesaura:nature_altar" />, <ItemLink id="naturesaura:offering_table" /> ed equipaggiamento caricato d'aura.
-- **Occultism** — Spiritfire, pentacoli in gesso, minatori spirituali e archivio dimensionale (<ItemLink id="occultism:storage_controller" />).
-- **Mystical Agriculture e Agradditions** — Risorse coltivabili da <ItemLink id="mysticalagriculture:inferium_essence" /> fino a Insanium e catalizzatori crux per i boss.
+- **Nature's Aura** *(riepilogo — sbloccata nell'Età 7)* — Raccolta dell'aura ambientale, <ItemLink id="naturesaura:nature_altar" />, <ItemLink id="naturesaura:offering_table" /> ed equipaggiamento d'aura restano utili insieme alla magia divina.
+- **Occultism** — Spiritfire, pentacoli in gesso, minatori spirituali, forgiatura in Iesnium e archivio dimensionale (<ItemLink id="occultism:storage_controller" />).
+- **Mystical Agriculture** — Risorse coltivabili da <ItemLink id="mysticalagriculture:inferium_essence" /> fino a Supremium, con mietitrici e Altare del Risveglio (Supremium Risvegliato, Insanium e catalizzatori crux si sbloccano nell'Età 14).
 - **Summoning Rituals e Ars Ocultas** — Altari rituali (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) che integrano Ars Nouveau (Età 7) con gli spiriti di Occultism.
-- **Macabre** — Dimensioni opzionali ad alto rischio con Luna di Sangue (**Limbo** e **la Fossa**).
+- **Macabre** — Dimensioni opzionali ad alto rischio con Luna di Sangue (**Limbo** e **la Fossa**) e pugnale sacrificale.
 
 > **Promemoria sui limiti d'Età:** puoi raccogliere, trasportare e conservare oggetti delle Età future (14–16) nell'inventario, nei bauli, nei barili o negli zaini — nomi reali e tooltip dell'Età restano visibili. Creazione, equipaggiamento, uso e macchinari restano vincolati alla rispettiva Età, mentre JEI continua a nascondere le ricette future.
 
@@ -37,6 +37,12 @@ Dopo aver confermato **Entra nell'Età Divina**, avanza lungo tre rami paralleli
 2. **Agricoltura Mistica (1/2 → 2/2):** raccogli **32×** <ItemLink id="mysticalagriculture:inferium_essence" />, poi estrai **8×** <ItemLink id="mysticalagriculture:prosperity_shard" />.
 3. **Occultism (1/2 → 2/2):** prepara una <ItemLink id="occultism:sacrificial_bowl" />, poi sintonizza **2×** <ItemLink id="occultism:spirit_attuned_gem" /> nello Spiritfire.
 4. **Boss e Sigillo:** evoca e **Sconfiggi l'Afrit Scatenato** con il pentacolo *Apertura di Abras*, poi presenta <ItemLink id="oalgocraft:relic_divine" /> al sigillo del capitolo.
+
+### Nuovi rami facoltativi
+
+- **Mystical Agriculture:** forgia il **Cristallo d'Infusione Maestro**, automatizza con la **Mietitrice Mistica** ed erigi l'**Altare del Risveglio**.
+- **Occultism:** vincola un **Telecomando d'Archivio**, evoca un **Minatore Djinni** e forgia un'**Incudine di Iesnium**.
+- **Macabre:** forgia un **Pugnale Sacrificale** per aprire **la Fossa**.
 
 > **Conservazione delle reliquie:** Completare l'Età Divina **non consuma** <ItemLink id="oalgocraft:relic_divine" />. Custodiscila insieme alle altre 12 reliquie: ti serviranno tutte e **16** al sigillo finale dell'Età 16.
 

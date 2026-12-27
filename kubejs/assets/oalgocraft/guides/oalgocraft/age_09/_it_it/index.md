@@ -33,10 +33,16 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
   <ItemIcon id="chunkloaders:single_chunk_loader" />
 </ItemGrid>
 
-- **Energia e Reti:** Powah, Create Crafts & Additions, Create: New Age, Immersive Technology e cavi Pipez.
+- **Energia e Reti:** Powah, Create Crafts & Additions, Create: New Age e Immersive Technology.
 - **Macchinari e Lavorazioni:** Ender IO, Oritech, Easy Mob Farm e More Immersive Wires.
-- **Archiviazione e Logistica:** Refined Storage 2, Tom's Storage, Functional Storage, Modular Routers, Chunk Loaders, Building Gadgets 2 e Simple Magnets.
-- *(Nota: PneumaticCraft è già sbloccata dall'Età 8, quindi puoi integrare fin da subito linee ad aria compressa nelle nuove officine.)*
+- **Archiviazione e Logistica:** Refined Storage 2, Modular Routers, Chunk Loaders e Building Gadgets 2.
+- *(Nota: Functional Storage si sblocca nell'Età 3, Tom's Storage / Pipez / Simple Magnets nell'Età 5 e PneumaticCraft nell'Età 8 — tutti ottimi alleati per le officine dell'Età 9.)*
+
+### Nuovi rami facoltativi
+
+- **Create Power (1/3–3/3):** **Avvolgi una Bobina Generatrice**, **Installa un Motore Elettrico Base** e **Avvia un Alternatore**.
+- **Oritech ed Ender IO:** **Costruisci un Generatore Base Oritech**, **Assembla una Fonderia Oritech**, **Cuoci il Legante per Condotti** e **Forgia l'Acciaio Oscuro**.
+- **Utilità di base:** **Attiva un Router Modulare**, **Crea un Gadget Edile** e **Costruisci una Gabbia di Contenimento**.
 
 ## Indice dei Capitoli
 

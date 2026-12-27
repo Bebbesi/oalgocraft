@@ -81,3 +81,11 @@ Hold **all 16 Age relics** in your inventory simultaneously (after completing th
 2. Bring flight, maxed Singularity or **Infinity / Draconic** gear, Infinity Totems or spare Totems of Undying, Cosmic Meatballs, and Enchanted Golden Apples.
 3. Stay airborne or keep horizontal distance from shockwave slams so gravity pull never tosses you off the central island.
 4. Defeating **The Singularity** drops a permanent-lifetime <ItemLink id="oalgocraft:singularity_core" /> and completes **Defeat the Singularity Guardian** (**8×** <ItemLink id="minecraft:enchanted_golden_apple" /> and **25 XP levels**). Congratulations — you have conquered OalgoCraft!
+
+## Optional Infinity Mastery Gear
+
+Celebrate your victory by crafting Avaritia's ultimate relics:
+
+- **Forge the Sword of the Cosmos** — <ItemLink id="avaritia:infinity_sword" /> (rewards an Enhancement Core and an XP level).
+- **Forge the World Breaker** — <ItemLink id="avaritia:infinity_pickaxe" /> (rewards **64×** Bottles o' Enchanting and an XP level).
+- **Upgrade to Infinity Wings** — <ItemLink id="avaritia:infinity_elytra" /> (rewards **2×** Cosmic Meatballs and an XP level).

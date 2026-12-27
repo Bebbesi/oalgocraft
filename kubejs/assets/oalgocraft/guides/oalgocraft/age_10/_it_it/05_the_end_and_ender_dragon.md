@@ -11,6 +11,9 @@ item_ids:
   - minecraft:dragon_breath
   - minecraft:elytra
   - minecraft:shulker_shell
+  - ends_delight:chorus_fruit_milk_tea
+  - ends_delight:grilled_shulker_block
+  - endersdelight:chorus_stew
 ---
 
 # 5. L'End e l'Ender Dragon
@@ -39,3 +42,11 @@ Forgia l'armatura completa in **Lega Irradiata** (inclusi gli **Stivali in Lega 
 
 - **Ricompense:** **8x <ItemLink id="minecraft:dragon_breath" />** + **5 livelli XP**.
 - **Dopo la vittoria:** attraversa il Varco dell'End per esplorare le isole esterne di **Nullscape**, saccheggiare le **Città dell'End** per **<ItemLink id="minecraft:elytra" />** e **<ItemLink id="minecraft:shulker_shell" />** e individuare le vene di Draconio (lo scavo si sblocca nell'Età 14; eventuali drop che trovi si possono già raccogliere e conservare nei bauli!).
+
+## Ramo facoltativo Cucina dell'End (1/3–3/3)
+
+**End's Delight** ed **Ender's Delight** ora si sbloccano nell'Età 10 insieme all'esplorazione dell'End:
+
+1. **Prepara il Tè al Latte di Chorus (1/3):** Prepara il <ItemLink id="ends_delight:chorus_fruit_milk_tea" /> (ricompensa: **4×** Biscotti di Chorus).
+2. **Prepara lo Shulker alla Griglia (2/3):** Servi uno <ItemLink id="ends_delight:grilled_shulker_block" /> (ricompensa: **2×** Soda al Respiro di Drago).
+3. **Cuoci lo Stufato di Chorus (3/3):** Cucina lo <ItemLink id="endersdelight:chorus_stew" /> (ricompensa: **2×** Torte di Chorus).

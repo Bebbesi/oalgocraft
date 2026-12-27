@@ -33,8 +33,14 @@ Major nuclear, automation, and processing mods open at Age 10:
 
 - **Mekanism Ecosystem:** Mekanism, Mekanism Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers, and RS-Mekanism Integration.
 - **Reactors & Industry:** Extreme Reactors, Create Nuclear, and Industrial Foregoing.
-- **Dimension:** **The End** (enriched with Nullscape terrain).
+- **Dimension & End Cuisine:** **The End** (enriched with Nullscape terrain), **End's Delight**, and **Ender's Delight** (moved here alongside End exploration).
 - *(Synergy note: PneumaticCraft already unlocked at Age 8, and Powah, Refined Storage 2, and Oritech unlocked at Age 9.)*
+
+### New Optional Branches
+
+- **End Kitchen (1/3–3/3):** **Brew Chorus Fruit Milk Tea**, **Host a Grilled Shulker Feast**, and **Simmer Chorus Stew**.
+- **Nuclear Safety & Alt Reactors:** **Assemble a Geiger Counter**, **Build a Basic Reactor Controller**, and **Cast Create Nuclear Casings**.
+- **Mekanism Gear & Industry:** **Build a Mekanism Crusher**, **Forge an Atomic Disassembler**, **Craft a Mekanism Jetpack**, and **Frame Industrial Foregoing**.
 
 ## Chapter Overview
 

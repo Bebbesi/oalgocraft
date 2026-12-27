@@ -15,6 +15,7 @@ item_ids:
   - deeperdarker:heart_of_the_deep
   - deeperdarker:gloomslate
   - deeperdarker:reinforced_echo_shard
+  - deeperdarker:resonarium_pickaxe
 ---
 
 # 5. Razzo 1, Luna e Warden
@@ -51,3 +52,5 @@ Dopo **Sigilla un Casco Spaziale**, assembla **1x <ItemLink id="ad_astra:tier_1_
 ## Dimensione Facoltativa — Entra nell'Oltremondo
 
 Dopo **Sconfiggi il Warden**, ripulisci la grande cornice centrale della Città Antica dallo sculk e attivala con il **<ItemLink id="deeperdarker:heart_of_the_deep" />** per aprire l'**Oltremondo** (premia con **4x <ItemLink id="deeperdarker:reinforced_echo_shard" />**!). Esplora <ItemLink id="deeperdarker:gloomslate" /> e i materiali Eco e Resonarium.
+
+- *(Facoltativa)* **Forgia un Piccone di Resonarium:** Combina piastre di Resonarium e scaglie di armadillo per forgiare un <ItemLink id="deeperdarker:resonarium_pickaxe" /> (ricompensa: **2×** Piastre di Resonarium).

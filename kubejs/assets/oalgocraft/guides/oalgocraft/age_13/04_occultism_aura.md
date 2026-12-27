@@ -21,6 +21,7 @@ item_ids:
   - occultism:otherstone
   - occultism:iesnium_ingot
   - occultism:iesnium_pickaxe
+  - occultism:iesnium_anvil
   - occultism:storage_controller
   - occultism:storage_stabilizer_tier1
   - occultism:storage_remote
@@ -77,11 +78,14 @@ Prepare chalks for higher-tier summoning — **Abras' Open Conjure** (for the Un
 - Eat a Demon's Dream Fruit (or wear Otherworld Goggles) to spot hidden **Iesnium Ore** in the Nether, then mine it with an <ItemLink id="occultism:iesnium_pickaxe" />.
 - Build a <ItemLink id="occultism:dimensional_mineshaft" /> and summon <ItemLink id="occultism:miner_djinni_ores" /> or <ItemLink id="occultism:miner_marid_master" /> for passive ore generation.
 
-## Optional Spirit Storage — **Bind a spirit storage hub**
+## Optional Spirit Storage, Mining & Forging
 
-Combine a <ItemLink id="occultism:dimensional_matrix" /> with a Storage Actuator Base to craft an <ItemLink id="occultism:storage_controller" /> (rewards **4×** <ItemLink id="occultism:iesnium_ingot" /> and 150 XP). Expand capacity with <ItemLink id="occultism:storage_stabilizer_tier1" /> blocks and access items anywhere via a <ItemLink id="occultism:storage_remote" />.
+- **Bind a spirit storage hub** — Combine a <ItemLink id="occultism:dimensional_matrix" /> with a Storage Actuator Base to craft an <ItemLink id="occultism:storage_controller" /> (rewards **4×** <ItemLink id="occultism:iesnium_ingot" /> and 150 XP). Expand capacity with <ItemLink id="occultism:storage_stabilizer_tier1" /> blocks.
+- **Bind a Storage Accessor** — Craft a <ItemLink id="occultism:storage_remote" /> to access your dimensional spirit archive from anywhere (rewards **4×** Spirit Attuned Gems).
+- **Summon a Djinni Ore Miner** — Bind a <ItemLink id="occultism:miner_djinni_ores" /> spirit lamp and slot it into a Dimensional Mineshaft for passive ore income (rewards **6×** Iesnium Ingots).
+- **Forge an Iesnium Anvil** — Upgrade your workshop with an indestructible <ItemLink id="occultism:iesnium_anvil" /> (rewards **24×** Experience Bottles).
 
-## Nature's Aura & Summoning Rituals
+## Nature's Aura *(from Age 7)* & Summoning Rituals
 
-- Build the <ItemLink id="naturesaura:nature_altar" /> to infuse gold into <ItemLink id="naturesaura:tainted_gold" />, then combine resources at the <ItemLink id="naturesaura:offering_table" /> for <ItemLink id="naturesaura:sky_ingot" /> and <ItemLink id="naturesaura:depth_ingot" />.
-- <ItemLink id="summoningrituals:altar" /> also unlocks here for custom scripted summoning circles.
+- Nature's Aura unlocks back in Age 7, so bring its <ItemLink id="naturesaura:nature_altar" /> and <ItemLink id="naturesaura:offering_table" /> into your Divine sanctuary to craft <ItemLink id="naturesaura:tainted_gold" />, <ItemLink id="naturesaura:sky_ingot" />, and <ItemLink id="naturesaura:depth_ingot" /> alongside Occultism.
+- <ItemLink id="summoningrituals:altar" /> unlocks here in Age 13 for custom scripted summoning circles.

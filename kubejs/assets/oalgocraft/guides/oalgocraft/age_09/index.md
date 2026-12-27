@@ -33,10 +33,16 @@ All major electrical, storage, and logistics mods open at Age 9:
   <ItemIcon id="chunkloaders:single_chunk_loader" />
 </ItemGrid>
 
-- **Power & Energy:** Powah, Create Crafts & Additions, Create: New Age, Immersive Technology, and Pipez energy pipes.
+- **Power & Energy:** Powah, Create Crafts & Additions, Create: New Age, and Immersive Technology.
 - **Machines & Processing:** Ender IO, Oritech, Easy Mob Farm, and More Immersive Wires.
-- **Storage & Logistics:** Refined Storage 2, Tom's Storage, Functional Storage, Modular Routers, Chunk Loaders, Building Gadgets 2, and Simple Magnets.
-- *(Note: PneumaticCraft unlocked earlier at Age 8, so pressurized air lines can already feed your Age 9 factories.)*
+- **Storage & Logistics:** Refined Storage 2, Modular Routers, Chunk Loaders, and Building Gadgets 2.
+- *(Note: Functional Storage unlocked at Age 3, Tom's Storage / Pipez / Simple Magnets at Age 5, and PneumaticCraft at Age 8 — all remain great companions for Age 9 factories.)*
+
+### New Optional Branches
+
+- **Create Power (1/3–3/3):** **Wind a Generator Coil**, **Install a Basic Electric Motor**, and **Spin Up an Alternator**.
+- **Oritech & Ender IO:** **Build an Oritech Basic Generator**, **Assemble an Oritech Foundry**, **Bake Conduit Binder**, and **Forge Dark Steel**.
+- **Base Utilities:** **Deploy a Modular Router**, **Craft a Building Gadget**, and **Craft a Containment Cage**.
 
 ## Chapter Overview
 

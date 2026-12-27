@@ -21,6 +21,7 @@ item_ids:
   - occultism:otherstone
   - occultism:iesnium_ingot
   - occultism:iesnium_pickaxe
+  - occultism:iesnium_anvil
   - occultism:storage_controller
   - occultism:storage_stabilizer_tier1
   - occultism:storage_remote
@@ -77,11 +78,14 @@ Prepara i gessi in ordine per i rituali più potenti — **Apertura di Abras** (
 - Mangia un frutto Demon's Dream (o usa gli occhiali dedicati) per vedere il minerale di **Iesnium** nascosto nel Nether e scavalo col piccone <ItemLink id="occultism:iesnium_pickaxe" />.
 - Costruisci un <ItemLink id="occultism:dimensional_mineshaft" /> ed evoca spiriti come <ItemLink id="occultism:miner_djinni_ores" /> o <ItemLink id="occultism:miner_marid_master" /> per scavare minerali passivamente.
 
-## Archivio spirituale facoltativo — **Vincola un archivio spirituale**
+## Archivio spirituale, miniera e incudine (facoltative)
 
-Unisci una <ItemLink id="occultism:dimensional_matrix" /> alla Base dell'Attuatore per creare uno <ItemLink id="occultism:storage_controller" /> (ricompensa: **4×** <ItemLink id="occultism:iesnium_ingot" /> e 150 XP). Aggiungi <ItemLink id="occultism:storage_stabilizer_tier1" /> sui lati per ampliare la capienza e usa <ItemLink id="occultism:storage_remote" /> per accedervi da qualsiasi dimensione.
+- **Vincola un archivio spirituale** — Unisci una <ItemLink id="occultism:dimensional_matrix" /> alla Base dell'Attuatore per creare uno <ItemLink id="occultism:storage_controller" /> (ricompensa: **4×** <ItemLink id="occultism:iesnium_ingot" /> e 150 XP). Aggiungi <ItemLink id="occultism:storage_stabilizer_tier1" /> sui lati per ampliare la capienza.
+- **Vincola un Telecomando d'Archivio** — Crea un <ItemLink id="occultism:storage_remote" /> per consultare l'archivio spirituale ovunque ti trovi (ricompensa: **4×** Gemme Spirituali).
+- **Evoca un Minatore Djinni** — Vincola una lampada <ItemLink id="occultism:miner_djinni_ores" /> e inseriscila in un Pozzo Minerario Dimensionale per estrarre minerali passivamente (ricompensa: **6×** lingotti di Iesnium).
+- **Forgia un'Incudine di Iesnium** — Potenzia la fucina con un'<ItemLink id="occultism:iesnium_anvil" /> resistente all'usura (ricompensa: **24×** Ampolle d'Esperienza).
 
-## Nature's Aura e Summoning Rituals
+## Nature's Aura *(dall'Età 7)* e Summoning Rituals
 
-- Usa il <ItemLink id="naturesaura:nature_altar" /> per infondere l'oro in <ItemLink id="naturesaura:tainted_gold" />, poi offri materiali all'<ItemLink id="naturesaura:offering_table" /> per ottenere <ItemLink id="naturesaura:sky_ingot" /> e <ItemLink id="naturesaura:depth_ingot" />.
-- Si sblocca inoltre l'<ItemLink id="summoningrituals:altar" /> per eventuali rituali personalizzati.
+- Nature's Aura si sblocca già nell'Età 7: puoi affiancare il <ItemLink id="naturesaura:nature_altar" /> e l'<ItemLink id="naturesaura:offering_table" /> a Occultism per produrre <ItemLink id="naturesaura:tainted_gold" />, <ItemLink id="naturesaura:sky_ingot" /> e <ItemLink id="naturesaura:depth_ingot" />.
+- Nell'Età 13 si sblocca invece l'<ItemLink id="summoningrituals:altar" /> per i rituali personalizzati.

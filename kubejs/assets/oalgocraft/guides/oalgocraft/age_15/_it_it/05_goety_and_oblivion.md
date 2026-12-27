@@ -15,10 +15,13 @@ item_ids:
   - goety:totem_of_souls
   - goety:arca
   - goety:dark_altar
+  - goety:dark_anvil
   - goety:pedestal
   - goety:dark_wand
   - goety:necro_cape
   - goety:dark_robe
+  - mekanism_extras:cosmic_control_circuit
+  - extendedae_plus:256x_crafting_accelerator
   - minecraft:string
   - minecraft:lapis_lazuli
   - minecraft:amethyst_shard
@@ -40,9 +43,16 @@ Disponibile subito dopo **Entra nell'Età dell'Oblio** — **non** serve battere
 
 ## Energia delle Anime e Faro Notturno — **Conquista un Faro Notturno**
 
-- Carica un <ItemLink id="goety:totem_of_souls" /> eliminando non-morti, costruisci un'<ItemLink id="goety:arca" /> e circonda il <ItemLink id="goety:dark_altar" /> con <ItemLink id="goety:pedestal" /> per rituali e incantesimi della <ItemLink id="goety:dark_wand" />.
+- *(Facoltativa)* **Intaglia una Bacchetta Oscura** — Crea una <ItemLink id="goety:dark_wand" /> per lanciare focus e avviare i rituali oscuri (ricompensa: un <ItemLink id="goety:totem_of_souls" />).
+- *(Facoltativa)* **Innalza un Altare Oscuro** — Circonda un <ItemLink id="goety:dark_altar" /> con <ItemLink id="goety:pedestal" /> sopra un'<ItemLink id="goety:arca" /> per incanalare i rituali d'anima (ricompensa: una Borsa per Focus).
+- *(Facoltativa)* **Forgia un'Incudine Oscura** — Passa all'<ItemLink id="goety:dark_anvil" /> di Goety per incantesimi e riparazioni potenti (ricompensa: **6×** Lingotti Maledetti).
 - Ottieni <ItemLink id="goety:ectoplasm" /> dai non-morti di Goety e dai forzieri delle cripte, insieme a <ItemLink id="goety:cursed_ingot" /> e <ItemLink id="goety:shadow_essence" />.
 - *(Facoltativa)* **Conquista un Faro Notturno** — Sbloccata da **Tessi Stoffa Oscura**. Esegui il rituale d'evocazione nel Nether di Goety per sconfiggere l'**Apostolo** e ottenere un <ItemLink id="goety:night_beacon" />. Posizionalo sopra la cornice di un Portale del Nether quando vuoi evocare la notte perpetua (non è un deposito!). Ricompensa: un <ItemLink id="cataclysm:abyss_eye" /> e **170 XP**.
+
+## Tecnologia cosmica e automazione (facoltative)
+
+- **Forgia un Circuito Cosmico** — Porta Mekanism Extras oltre il grado Supremo con il <ItemLink id="mekanism_extras:cosmic_control_circuit" /> (ricompensa: **4×** Leghe Lucenti).
+- **Installa un Co-Processore 256×** — Velocizza i grandi autocrafting AE2 con un <ItemLink id="extendedae_plus:256x_crafting_accelerator" /> (ricompensa: **2×** Stelle del Nether).
 
 ## Passo 5/5: Forgia il Sigillo di Sintonia Abissale
 

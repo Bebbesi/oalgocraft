@@ -35,6 +35,12 @@ item_ids:
 - **Computing & Logistics:** ComputerCraft (CC: Tweaked), Advanced Peripherals, CCCBridge, Super Factory Manager, Flux Networks, Extended Crafting, and Iron Jetpacks.
 - **Space & Pocket Realms:** **Ad Astra (Tier 1 only: Earth Orbit, Moon, Moon Orbit)**, **Compact Machines** (Compact World), **AE2 Spatial Storage**, and **Deeper and Darker** (the Otherside). *(Mars, Venus, Mercury, Glacio, and Tier 2–4 rockets unlock in Age 12.)*
 
+### New Optional Branches
+
+- **Computers & Peripherals:** **Build an Advanced Computer** and **Bridge Lua to Your ME Network**.
+- **Power & Storage:** **Go Wireless with Flux Networks** and **Condense a 1M MEGA Component**.
+- **Otherside:** **Smith a Resonarium Pickaxe**.
+
 ## Chapter Overview
 
 | Chapter | Focus | Key Milestones |

@@ -10,6 +10,7 @@ item_ids:
   - eternal_starlight:starlit_diamond
   - eternal_starlight:starlight_flower
   - eternal_starlight:thermal_springstone_ingot
+  - eternal_starlight:thermal_springstone_pickaxe
   - eternal_starlight:deepsilver_ingot
   - eternal_starlight:amaramber_ingot
   - eternal_starlight:blue_starlight_crystal_shard
@@ -40,5 +41,6 @@ Estrai **4x <ItemLink id="eternal_starlight:starlit_diamond" />** nel sottosuolo
 ## Risorse e Sfide Extra
 
 - **Raccogli Fiori Stellari (facoltativa):** Dopo **Zappa Quantica** ed **Estrai Diamanti Stellati**, ottieni **4x <ItemLink id="eternal_starlight:starlight_flower" />** (premia con **8x <ItemLink id="ad_astra:cheese" />**) per fabbricare gli Occhi Cercatori.
+- **Forgia un Piccone di Pietra Termale (facoltativa):** Mentre cerchi i Diamanti Stellati, crea un <ItemLink id="eternal_starlight:thermal_springstone_pickaxe" /> (ricompensa: **4×** Lingotti di Aethersent).
 - **Metalli speciali:** esplora grotte e torri per <ItemLink id="eternal_starlight:thermal_springstone_ingot" />, <ItemLink id="eternal_starlight:deepsilver_ingot" />, <ItemLink id="eternal_starlight:amaramber_ingot" /> e <ItemLink id="eternal_starlight:unrealium_ingot" />.
 - **Bosses of Mass Destruction:** disponibili come sfide opzionali dell'Età 12 usando <ItemLink id="bosses_of_mass_destruction:void_lily" /> o <ItemLink id="bosses_of_mass_destruction:soul_star" /> per localizzare le arene di Void Blossom e Night Lich (nota: la struttura Lich Tower si sblocca all'Età 13).

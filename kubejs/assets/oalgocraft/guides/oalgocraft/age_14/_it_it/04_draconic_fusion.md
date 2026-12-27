@@ -44,10 +44,10 @@ Costruisci un <ItemLink id="draconicevolution:crafting_core" /> con **4× Blocch
 
 <RecipeFor id="draconicevolution:crafting_core" fallbackText="Controlla in JEI la ricetta del Nucleo di Fusione." />
 
-- Circondalo con **8–10×** <ItemLink id="draconicevolution:basic_crafting_injector" /> rivolti verso il centro, distanti almeno **2 blocchi** (fino a 16).
+- *(Facoltativa)* **Forgia Iniettori di Fusione Base** — Circonda il Nucleo di Fusione con **8–10×** <ItemLink id="draconicevolution:basic_crafting_injector" /> rivolti verso il centro, distanti almeno **2 blocchi** (fino a 16; ricompensa: **4×** Nuclei di Draconio).
 - Porta energia FE a **ogni singolo iniettore** (Flux Networks dall'Età 11 o XNet rendono il cablaggio pulitissimo).
 - Inserisci i componenti negli iniettori, il catalizzatore nel Nucleo e premi **Avvia**!
-- Scala gli iniettori lungo la progressione: **Base ->** <ItemLink id="draconicevolution:wyvern_crafting_injector" /> **->** <ItemLink id="draconicevolution:awakened_crafting_injector" /> **-> Caotico**.
+- Scala gli iniettori lungo la progressione: **Base ->** <ItemLink id="draconicevolution:wyvern_crafting_injector" /> **->** <ItemLink id="draconicevolution:awakened_crafting_injector" /> *(gli iniettori Caotici si sbloccano nell'Età 15)*.
 
 ## Draconico 4/4 e Nucleo Energetico facoltativo
 
@@ -67,4 +67,4 @@ Costruisci un <ItemLink id="draconicevolution:crafting_core" /> con **4× Blocch
 
 - Costruisci un <ItemLink id="draconicevolution:energy_core" /> multiblocco con <ItemLink id="draconicevolution:energy_core_stabilizer" /> ed <ItemLink id="draconicevolution:energy_pylon" /> per accumulare trilioni di FE.
 - Risveglia il draconio (<ItemLink id="draconicevolution:awakened_draconium_ingot" />) tramite fusione con i Cuori di Drago: poi potrai coltivarlo col <ItemLink id="mysticalagradditions:awakened_draconium_crux" />!
-- Una <ItemLink id="draconicevolution:wyvern_chestpiece" /> (o <ItemLink id="draconicevolution:draconic_chestpiece" />) con moduli di scudo e volo, unita a un <ItemLink id="draconicevolution:advanced_dislocator" /> o <ItemLink id="draconicevolution:dislocator" />, ti salverà la vita nell'End Esterno.
+- *(Facoltativa)* **Fondi una Corazza Viverna** — Equipaggia una <ItemLink id="draconicevolution:wyvern_chestpiece" /> (ricompensa: un <ItemLink id="draconicevolution:dislocator" />), poi evolvi verso una <ItemLink id="draconicevolution:draconic_chestpiece" /> con moduli di scudo e volo e un <ItemLink id="draconicevolution:advanced_dislocator" /> per le fughe istantanee.

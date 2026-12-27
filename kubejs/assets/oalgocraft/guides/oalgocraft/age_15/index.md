@@ -23,7 +23,8 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 
 - **L_Ender's Cataclysm** — Boss-tracking Eyes, Ancient Metal, Witherite, Cursium, Ignitium, and legendary boss arenas.
 - **Cataclysm Spellbooks** — Magic gear and spellbooks forged from Cataclysm boss essences (e.g. <ItemLink id="cataclysm_spellbooks:abyss_spell_book" />, <ItemLink id="cataclysm_spellbooks:codex_of_malice_spell_book" />).
-- **Goety** — Soul Energy, <ItemLink id="goety:dark_altar" /> rituals, cursed metals, dark robes, and combat foci.
+- **Goety** — Soul Energy, <ItemLink id="goety:dark_altar" /> rituals, dark anvils, cursed metals, dark robes, and combat foci.
+- **Chaotic & Cosmic Tiers** — **Draconic Evolution** Chaotic cores and reactors, **Mekanism Extras** Cosmic circuits, and **ExtendedAE Plus** 256× crafting co-processors.
 
 ## Progression Roadmap (20 Mandatory Quests)
 
@@ -33,6 +34,12 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 4. **Defeat Ignis** in the Nether Burning Arena, then complete **Step 4/5: Claim Ignitium** (**3×** <ItemLink id="cataclysm:ignitium_ingot" />).
 5. Finish **Step 5/5: Craft the Abyssal Attunement Sigil** (<ItemLink id="oalgocraft:attunement_age15" />).
 6. Present <ItemLink id="oalgocraft:relic_oblivion" /> at the chapter seal in **Complete the Age of Oblivion** to enter the final Age.
+
+### New Optional Branches
+
+- **Goety:** Carve a **Dark Wand**, raise a **Dark Altar**, and forge a **Dark Anvil**.
+- **Cataclysm:** **Slay The Harbinger**, temper an **Ignitium Chestplate**, and bind the **Ignis Spell Book**.
+- **Endgame Tech:** Fuse a **Chaotic Core**, craft a **Cosmic Circuit**, and install a **256× Co-Processor**.
 
 > **Relic retention & Age locks:** Completing **Complete the Age of Oblivion** **does not consume** <ItemLink id="oalgocraft:relic_oblivion" /> — keep it with your other 14 relics for the Age 16 Singularity seal! You can also pick up and store any Age 16 items you encounter early in chests or ME storage (their real names and Age tooltip stay visible), though you cannot craft, equip, or use them until you unlock Age 16.
 

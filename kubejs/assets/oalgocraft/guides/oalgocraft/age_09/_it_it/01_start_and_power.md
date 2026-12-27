@@ -56,3 +56,11 @@ Entrambe le missioni energetiche facoltative si aprono subito dopo **Accumula en
 - **Avvia un generatore termico (facoltativa):** Crea **1x <ItemLink id="powah:thermo_generator_basic" />** (potenziando un Generatore Termico iniziale con Piastre Termoelettriche, Pasta Dielettrica, ferro e Condensatori Base). Posizionalo sopra lava, magma o blocchi di cristallo ardente e riempilo d'acqua per ottenere FE continuo (premia con **2x <ItemLink id="powah:crystal_niotic" />** + **165 XP**).
 - **Costruisci una sfera energizzante Powah (facoltativa):** Crea **1x <ItemLink id="powah:energizing_orb" />** con vetro, 1 Involucro Dielettrico e 3 Aste Dielettriche orizzontali, poi punta verso di essa delle **<ItemLink id="powah:energizing_rod_basic" />** alimentate per produrre <ItemLink id="powah:steel_energized" />, <ItemLink id="powah:crystal_blazing" />, <ItemLink id="powah:crystal_niotic" /> e <ItemLink id="powah:crystal_spirited" /> (premia con **8x <ItemLink id="powah:energy_cable_basic" />** + **170 XP**).
 - **Produzione futura:** Quando avrai più risorse, valuta anche <ItemLink id="powah:magmator_basic" /> (lava) e <ItemLink id="powah:reactor_basic" /> (uraninite avvicinandoti all'Età 10), oltre a <ItemLink id="powah:player_transmitter_basic" /> per ricaricare gli oggetti direttamente nell'inventario.
+
+## Ramo facoltativo Create Power (1/3–3/3)
+
+Collega le linee cinetiche di Create alla rete elettrica FE e viceversa:
+
+1. **Avvolgi una Bobina Generatrice (1/3):** Forgia una <ItemLink id="create_new_age:generator_coil" /> (ricompensa: **2×** Spazzole al Carbonio).
+2. **Installa un Motore Elettrico Base (2/3):** Costruisci un <ItemLink id="create_new_age:basic_motor" /> per trasformare la FE in rotazione SU (ricompensa: **4×** Connettori Elettrici).
+3. **Avvia un Alternatore (3/3):** Assembla un <ItemLink id="createaddition:alternator" /> per produrre FE dalla rotazione di Create (ricompensa: **2×** Condensatori).

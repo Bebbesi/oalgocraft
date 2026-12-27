@@ -46,7 +46,7 @@ Unlocked by **Compress Crafting Tables** and **Forge Crystal Matrix Ingots**. Cl
   <ItemIcon id="avaritia:extreme_smithing_table" />
 </ItemGrid>
 
-1. Progress from Double Compressed Table through **Sculk** (<ItemLink id="avaritia:sculk_crafting_table" />), **Nether** (<ItemLink id="avaritia:nether_crafting_table" />), and **End Crafting Table** (<ItemLink id="avaritia:end_crafting_table" />) — check JEI for each layout.
+1. *(Optional)* **Build the Sculk Crafting Table** — Progress from Double Compressed Table through **Sculk** (<ItemLink id="avaritia:sculk_crafting_table" />, rewards **4×** Diamond Lattices), then climb through **Nether** (<ItemLink id="avaritia:nether_crafting_table" />) and **End Crafting Table** (<ItemLink id="avaritia:end_crafting_table" />) — check JEI for each layout.
 2. Obtain **End Portal Frames** for the End Crafting Table using **Mekanism's Nucleosynthesizing** recipe from **End Crystals** (or via tiered Avaritia crafting).
 3. Assemble your 9×9 <ItemLink id="avaritia:extreme_crafting_table" /> on the **End Crafting Table** (rewards **214 XP**), and place it right next to your **ME Crafting Terminal** so 81-slot recipes stay effortless!
 

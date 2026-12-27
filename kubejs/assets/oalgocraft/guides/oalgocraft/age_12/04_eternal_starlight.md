@@ -10,6 +10,7 @@ item_ids:
   - eternal_starlight:starlit_diamond
   - eternal_starlight:starlight_flower
   - eternal_starlight:thermal_springstone_ingot
+  - eternal_starlight:thermal_springstone_pickaxe
   - eternal_starlight:deepsilver_ingot
   - eternal_starlight:amaramber_ingot
   - eternal_starlight:blue_starlight_crystal_shard
@@ -40,5 +41,6 @@ Mine **4x <ItemLink id="eternal_starlight:starlit_diamond" />** underground insi
 ## Extra Starlight Goals & Materials
 
 - **Harvest Starlight Flowers (optional):** After **Quantum Hoe** and **Mine Starlit Diamonds**, gather **4x <ItemLink id="eternal_starlight:starlight_flower" />** (rewards **8x <ItemLink id="ad_astra:cheese" />**) to craft Seeking Eyes for dungeon tracking.
+- **Forge a Springstone Pickaxe (optional):** While hunting Starlit Diamonds, craft a <ItemLink id="eternal_starlight:thermal_springstone_pickaxe" /> (rewards **4×** Aethersent Ingots).
 - **Specialty metals:** Explore caves and towers for <ItemLink id="eternal_starlight:thermal_springstone_ingot" />, <ItemLink id="eternal_starlight:deepsilver_ingot" />, <ItemLink id="eternal_starlight:amaramber_ingot" />, and <ItemLink id="eternal_starlight:unrealium_ingot" />.
 - **Bosses of Mass Destruction:** Unlocked at Age 12 as optional cosmic challenges — craft <ItemLink id="bosses_of_mass_destruction:void_lily" /> or <ItemLink id="bosses_of_mass_destruction:soul_star" /> to track Void Blossom and Night Lich arenas (note: the Lich Tower structure itself gates at Age 13).

@@ -44,10 +44,10 @@ Build a <ItemLink id="draconicevolution:crafting_core" /> from **4× Lapis Block
 
 <RecipeFor id="draconicevolution:crafting_core" fallbackText="Check JEI for Fusion Crafting Core." />
 
-- Surround it with **8–10×** <ItemLink id="draconicevolution:basic_crafting_injector" /> blocks facing inward at least **2 blocks** away (up to 16 blocks).
+- *(Optional)* **Craft Basic Fusion Injectors** — Surround your Crafting Core with **8–10×** <ItemLink id="draconicevolution:basic_crafting_injector" /> blocks facing inward at least **2 blocks** away (up to 16 blocks; rewards **4×** Draconium Cores).
 - Wire FE power to **every injector** (Flux Networks from Age 11 or XNet make this effortless).
 - Insert ingredients in the injectors, place the catalyst inside the Crafting Core, and press **Start**!
-- Upgrade injectors up the ladder: **Basic ->** <ItemLink id="draconicevolution:wyvern_crafting_injector" /> **->** <ItemLink id="draconicevolution:awakened_crafting_injector" /> **-> Chaotic**.
+- Upgrade injectors up the ladder: **Basic ->** <ItemLink id="draconicevolution:wyvern_crafting_injector" /> **->** <ItemLink id="draconicevolution:awakened_crafting_injector" /> *(Chaotic injectors unlock in Age 15)*.
 
 ## Draconic 4/4 & Optional Energy Core
 
@@ -67,4 +67,4 @@ Build a <ItemLink id="draconicevolution:crafting_core" /> from **4× Lapis Block
 
 - Build an <ItemLink id="draconicevolution:energy_core" /> multiblock with <ItemLink id="draconicevolution:energy_core_stabilizer" /> and <ItemLink id="draconicevolution:energy_pylon" /> blocks to bank trillions of FE.
 - Awaken draconium ingots (<ItemLink id="draconicevolution:awakened_draconium_ingot" />) using Dragon Hearts and fusion crafting; later you can grow it with <ItemLink id="mysticalagradditions:awakened_draconium_crux" />!
-- Equip a <ItemLink id="draconicevolution:wyvern_chestpiece" /> (upgraded to <ItemLink id="draconicevolution:draconic_chestpiece" />) packed with shield capacity and flight modules, plus an <ItemLink id="draconicevolution:advanced_dislocator" /> or <ItemLink id="draconicevolution:dislocator" /> for instant escapes.
+- *(Optional)* **Fuse a Wyvern Chestpiece** — Equip a <ItemLink id="draconicevolution:wyvern_chestpiece" /> (rewards a <ItemLink id="draconicevolution:dislocator" />), then upgrade toward a <ItemLink id="draconicevolution:draconic_chestpiece" /> packed with shield capacity and flight modules, plus an <ItemLink id="draconicevolution:advanced_dislocator" /> for instant escapes.

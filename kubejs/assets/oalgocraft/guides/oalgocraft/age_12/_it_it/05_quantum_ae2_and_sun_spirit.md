@@ -7,9 +7,13 @@ navigation:
 item_ids:
   - advanced_ae:quantum_alloy
   - advanced_ae:quantum_processor
+  - advanced_ae:quantum_crafter
   - advanced_ae:reaction_chamber
+  - extendedae:crystal_assembler
   - extendedae:ex_molecular_assembler
   - extendedae:ex_pattern_provider
+  - ae2lt:lightning_collector
+  - mekanism_extras:absolute_control_circuit
   - eternal_starlight:golem_steel_ingot
 ---
 
@@ -20,6 +24,10 @@ item_ids:
 - **Forgia Lega Quantica (obbligatoria):** Dopo **Ottieni Cristalli Entro**, sintetizza **2x <ItemLink id="advanced_ae:quantum_alloy" />** in una **<ItemLink id="advanced_ae:reaction_chamber" />** con rame, <ItemLink id="advanced_ae:shattered_singularity" />, <ItemLink id="ae2:singularity" /> e infusione quantica (premia con **2x <ItemLink id="advanced_ae:quantum_alloy_plate" />**).
 - **Costruisci un Assemblatore Esteso (facoltativa):** Dopo **Ottieni Cristalli Entro**, crea **1x <ItemLink id="extendedae:ex_molecular_assembler" />** (premia con **1x <ItemLink id="ae2:item_storage_cell_64k" />**). Gestisce **8 lavorazioni simultanee** in un singolo blocco!
 - **Stampa Processori Quantici (facoltativa):** Dopo **Forgia Lega Quantica**, stampa **2x <ItemLink id="advanced_ae:quantum_processor" />** nell'Inscriber (premia con **2x <ItemLink id="advanced_ae:quantum_alloy" />**).
+- **Costruisci un Assemblatore di Cristalli (facoltativa):** Forgia un <ItemLink id="extendedae:crystal_assembler" /> con **2× cavi in vetro ME** (ricompensa: **2×** Interfacce Estese) per accelerare cristalli e processori.
+- **Attiva un Crafter Quantico (facoltativa):** Costruisci un <ItemLink id="advanced_ae:quantum_crafter" /> (ricompensa: un Acceleratore Quantico) per gestire ordini di autocrafting ricorsivi.
+- **Sfrutta la Tecnologia dei Fulmini (facoltativa):** Piazza un <ItemLink id="ae2lt:lightning_collector" /> (ricompensa: **8×** Cristalli Sovraccarichi) per convertire i fulmini in energia AE2LT.
+- **Passa ai Circuiti Assoluti (facoltativa):** Porta Mekanism Extras al <ItemLink id="mekanism_extras:absolute_control_circuit" /> (ricompensa: un Installatore Livello Assoluto).
 - **Potenziamenti finali ME:** costruisci una **Assembler Matrix** (<ItemLink id="extendedae:assembler_matrix_frame" />, <ItemLink id="extendedae:assembler_matrix_crafter" />, <ItemLink id="extendedae:assembler_matrix_speed" />), passa al **Quantum Computer** (<ItemLink id="advanced_ae:quantum_core" />), forgia la corazza quantica (<ItemLink id="advanced_ae:quantum_chestplate" />), archivia gas Mekanism con **AppMek** (<ItemLink id="appmek:chemical_storage_cell_4k" />) e scala le lavorazioni con **Mekanism Extras** (<ItemLink id="mekanism_extras:alloy_radiance" />).
 
 <ItemGrid>

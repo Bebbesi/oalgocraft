@@ -46,4 +46,4 @@ Crea **1x <ItemLink id="oalgocraft:relic_cosmic" />** con **4x <ItemLink id="oal
 
 - **<ItemLink id="minecraft:gold_ingot" /> e <ItemLink id="minecraft:nether_star" />:** ogni lingotto d'Oro Celeste dell'Età 13 richiede **8 oro + 1 Stella del Nether** — conviene automatizzare il Wither!
 - **Preparazione rituale Occultism:** nell'Età 13 dovrai **Sconfiggi l'Afrit Scatenato** con il pentacolo *Apertura di Abras* (gessi arancione, lime, bianco e grigio, 8 candele, 8 teschi di scheletro, ciotole con netherrack, lingotto di iesnium, acciarino, polvere da sparo, Libro di Vincolo: Afrit e sacrificio di una mucca). Porta Resistenza al Fuoco! *(Per una sfida extra, nella Fossa di Macabre ti attende Baal.)*
-- **Spazio per magia e colture:** prepara aree dedicate a **Nature's Aura**, pentacoli **Occultism** e campi di essenze **Mystical Agriculture**.
+- **Spazio per magia e colture:** prepara aree dedicate a pentacoli **Occultism** e campi di essenze **Mystical Agriculture** *(Nature's Aura è già disponibile dall'Età 7!)*.

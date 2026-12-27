@@ -10,18 +10,17 @@ item_ids:
   - mysticalagriculture:tertium_essence
   - mysticalagriculture:imperium_essence
   - mysticalagriculture:supremium_essence
-  - mysticalagriculture:awakened_supremium_essence
   - mysticalagriculture:prosperity_shard
   - mysticalagriculture:prosperity_seed_base
   - mysticalagriculture:infusion_crystal
   - mysticalagriculture:master_infusion_crystal
   - mysticalagriculture:infusion_altar
   - mysticalagriculture:infusion_pedestal
+  - mysticalagriculture:awakening_altar
+  - mysticalagriculture:harvester
   - mysticalagriculture:inferium_farmland
   - mysticalagriculture:supremium_farmland
   - mysticalagriculture:seed_reprocessor
-  - mysticalagradditions:insanium_essence
-  - mysticalagradditions:nether_star_crux
 ---
 
 # 3. Mystical Agriculture
@@ -36,16 +35,19 @@ Gather **32×** <ItemLink id="mysticalagriculture:inferium_essence" />. Early on
 
 Mine **8×** <ItemLink id="mysticalagriculture:prosperity_shard" /> with Fortune III across stone and deepslate layers (rewards **2×** <ItemLink id="occultism:iesnium_ingot" /> and 178 XP). Shards craft <ItemLink id="mysticalagriculture:prosperity_seed_base" />, <ItemLink id="mysticalagriculture:infusion_altar" />, and <ItemLink id="mysticalagriculture:infusion_pedestal" /> blocks needed for custom resource seeds.
 
-## Optional Milestones (**Craft an infusion crystal** & **Refine prudentium essence**)
+## Optional Milestones (**Craft an infusion crystal**, **Refine prudentium essence** & Farming Upgrades)
 
-- **Craft an infusion crystal** — Combine **4× Inferium Essence**, **4× Prosperity Shards**, and **1× Diamond** for an <ItemLink id="mysticalagriculture:infusion_crystal" /> (rewards **2×** <ItemLink id="mysticalagriculture:imperium_essence" /> and 225 XP). Upgrade to the non-consuming <ItemLink id="mysticalagriculture:master_infusion_crystal" /> as soon as you hold **4×** Supremium Essence and **4×** Prosperity Shards!
+- **Craft an infusion crystal** — Combine **4× Inferium Essence**, **4× Prosperity Shards**, and **1× Diamond** for an <ItemLink id="mysticalagriculture:infusion_crystal" /> (rewards **2×** <ItemLink id="mysticalagriculture:imperium_essence" /> and 225 XP).
+- **Forge a Master Infusion Crystal** — Upgrade to the permanent, non-consuming <ItemLink id="mysticalagriculture:master_infusion_crystal" /> once you hold **4× Supremium Essence** and **4× Prosperity Shards** (rewards **8×** Imperium Essence).
 - **Refine prudentium essence** — Surround your Infusion Crystal with **4× Inferium Essence** (or nucleosynthesize) to refine **8×** <ItemLink id="mysticalagriculture:prudentium_essence" /> (rewards **4×** <ItemLink id="mysticalagriculture:tertium_essence" /> and 150 XP).
+- **Build a Mystical Harvester** — Place a <ItemLink id="mysticalagriculture:harvester" /> beside your farmland to automatically reap mature essence crops (rewards **16×** Prosperity Shards).
+- **Raise an Awakening Altar** — Build an <ItemLink id="mysticalagriculture:awakening_altar" /> surrounded by pedestals to prepare for Awakened Supremium once you enter Age 14 (rewards **8×** Tertium Essence).
 
 <RecipeFor id="mysticalagriculture:infusion_crystal" fallbackText="Check JEI for Infusion Crystal." />
 
 ## Climbing the Essence Ladder
 
-Combine 4× essence around an Infusion Crystal to climb each tier:
+Combine 4× essence around an Infusion Crystal to climb each tier in Age 13 (Awakened Supremium and Insanium unlock in Age 14):
 
 <ItemGrid>
   <ItemIcon id="mysticalagriculture:inferium_essence" />
@@ -53,7 +55,6 @@ Combine 4× essence around an Infusion Crystal to climb each tier:
   <ItemIcon id="mysticalagriculture:tertium_essence" />
   <ItemIcon id="mysticalagriculture:imperium_essence" />
   <ItemIcon id="mysticalagriculture:supremium_essence" />
-  <ItemIcon id="mysticalagradditions:insanium_essence" />
 </ItemGrid>
 
 ### Farm Setup Tips
@@ -61,4 +62,4 @@ Combine 4× essence around an Infusion Crystal to climb each tier:
 1. Place **8×** <ItemLink id="mysticalagriculture:infusion_pedestal" /> blocks symmetrically around a central <ItemLink id="mysticalagriculture:infusion_altar" /> and apply a redstone signal or wand click to craft resource seeds.
 2. Upgrade farmland from <ItemLink id="mysticalagriculture:inferium_farmland" /> up to <ItemLink id="mysticalagriculture:supremium_farmland" /> for much faster growth and bonus seed drops.
 3. Place <ItemLink id="mysticalagriculture:seed_reprocessor" /> units and **Growth Accelerators** vertically underneath hydrated farmland.
-4. Pair Mystical Agradditions' <ItemLink id="mysticalagradditions:nether_star_crux" /> beneath a Tier-6 seed plot to stop hunting Withers manually.
+4. Once you unlock **Age 14 (Dimensional Age)**, pair **Mystical Agradditions** boss cruxes (like the **Nether Star Crux**) beneath Tier-6 seed plots to automate boss drops.

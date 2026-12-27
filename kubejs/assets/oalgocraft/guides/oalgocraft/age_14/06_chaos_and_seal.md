@@ -6,8 +6,6 @@ navigation:
   icon: oalgocraft:relic_dimensional
 item_ids:
   - draconicevolution:dragon_heart
-  - draconicevolution:chaos_shard
-  - draconicevolution:small_chaos_frag
   - draconicevolution:draconic_staff
   - oalgocraft:relic_dimensional
   - minecraft:totem_of_undying
@@ -29,7 +27,7 @@ Unlocked once you complete <ItemLink id="oalgocraft:dimensional_sword" />, <Item
 3. **Phase mechanics:**
    - Shatter **every regenerating shield crystal** perched atop the blackstone/obsidian rings around the island (break iron cages first when present) — the boss stays invulnerable while linked!
    - Break line of sight behind cover during its laser beam phase, burst it down when exposed, then sprint away from its death detonation!
-4. **Loot & rewards:** Harvest <ItemLink id="draconicevolution:chaos_shard" /> (<ItemLink id="draconicevolution:small_chaos_frag" />) and <ItemLink id="draconicevolution:dragon_heart" /> from the island core. Quest grants **2×** Totems of Undying and **6 XP levels**.
+4. **Loot & rewards:** Harvest <ItemLink id="draconicevolution:dragon_heart" /> from the island core to fuel Age 14 **Awakened Draconium** crafting. Save any **Chaos Shards** you collect for **Age 15 (Age of Oblivion)**, where Chaotic upgrades and reactors unlock! Quest grants **2×** Totems of Undying and **6 XP levels**.
 
 ## Chapter Seal: Dimensional Relic — **Complete the Dimensional Age**
 

@@ -16,7 +16,7 @@ item_ids:
 
 # 1. Aura, Stelle e Oro Celeste
 
-Avvia l'Età Divina confermando la missione iniziale (**Entra nell'Età Divina**). Fin da subito puoi sviluppare in parallelo Nature's Aura e le Stelle del Nether: sostengono l'intero capitolo.
+Avvia l'Età Divina confermando la missione iniziale (**Entra nell'Età Divina**). Nature's Aura è già disponibile dall'Età 7: puoi portare una Riserva d'Aura già pronta oppure forgiarne una nuova mentre cacci le Stelle del Nether.
 
 ## Kit da campo: Riserva d'Aura — **Carica una riserva d'aura**
 
@@ -34,7 +34,7 @@ Ottieni una <ItemLink id="minecraft:nether_star" /> per sbloccare la linea dell'
 
 - Le Stelle del Nether derivano dal **Wither** (4 Sabbia delle Anime e 3 Teschi di Scheletro Wither, disponibile dall'Età 6). Affrontalo in una camera blindata di ossidiana o ardesia profonda.
 - Metti da parte stelle extra: **ogni** <ItemLink id="oalgocraft:celestial_gold_ingot" /> consuma una Stella del Nether, sigillo e reliquia ne richiedono un'altra ciascuno e quest'Età sblocca anche il faro (<ItemLink id="minecraft:beacon" />).
-- Più avanti potrai automatizzarne la produzione con il <ItemLink id="mysticalagradditions:nether_star_crux" /> sotto le colture di Mystical Agriculture.
+- Una volta raggiunta l'Età 14 (Età Dimensionale), potrai automatizzarne la produzione con il **Nether Star Crux** sotto le colture di Mystical Agriculture.
 
 ## Materiale chiave: Oro Celeste — **Ottieni l'oro celeste**
 

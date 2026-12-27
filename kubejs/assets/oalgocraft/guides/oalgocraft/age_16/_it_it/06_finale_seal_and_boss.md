@@ -81,3 +81,11 @@ Tieni nell'inventario **tutte e 16 le reliquie** contemporaneamente (dopo aver c
 2. Equipaggia volo, set Singolarità o **Infinito / Draconico**, Totem dell'Infinito o Totem dell'Immortalità, Cosmic Meatballs e Mele d'oro incantate.
 3. Resta mobile o in volo per evitare che gli urti gravitazionali ti spingano nel vuoto oltre il bordo dell'isola centrale.
 4. Sconfiggere **The Singularity** lascia un <ItemLink id="oalgocraft:singularity_core" /> senza scadenza e completa **Sconfiggi il Guardiano della Singolarità** (**8×** <ItemLink id="minecraft:enchanted_golden_apple" /> e **25 livelli XP**). Complimenti: hai conquistato OalgoCraft!
+
+## Equipaggiamento di maestria dell'Infinito (facoltativo)
+
+Celebra la vittoria forgiando gli oggetti supremi di Avaritia:
+
+- **Forgia la Spada del Cosmo** — <ItemLink id="avaritia:infinity_sword" /> (ricompensa: un Nucleo di Potenziamento e un livello XP).
+- **Forgia il Frantumamondi** — <ItemLink id="avaritia:infinity_pickaxe" /> (ricompensa: **64×** ampolle d'esperienza e un livello XP).
+- **Forgia le Ali dell'Infinito** — <ItemLink id="avaritia:infinity_elytra" /> (ricompensa: **2×** Polpette Cosmiche e un livello XP).

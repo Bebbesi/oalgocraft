@@ -41,9 +41,10 @@ Refined Storage 2 elimina per sempre i bauli sparsi. Non ci sono limiti di canal
 
 Abbina Refined Storage a **Functional Storage**: collega una parete di cassetti <ItemLink id="functionalstorage:oak_1" /> a un **<ItemLink id="functionalstorage:storage_controller" />**, poi attacca un bus **External Storage** RS sul controller con **priorità alta** (es. **+10**). Pietrisco, pietrarossa, rame e carbone finiranno nei cassetti, lasciando i dischi liberi per utensili e componenti.
 
-## Alternative Leggere e Utilità di Base
+## Rami facoltativi: QoL, Edilizia e Mob Farm
 
-- **Tom's Simple Storage:** Se vuoi cercare subito tra i bauli esistenti prima di produrre silicio RS, collegali con <ItemLink id="toms_storage:inventory_connector" /> e <ItemLink id="toms_storage:crafting_terminal" /> (oppure <ItemLink id="toms_storage:storage_terminal" />).
-- **Pipez:** Tubi compatti e leggeri per i server: <ItemLink id="pipez:item_pipe" />, <ItemLink id="pipez:fluid_pipe" />, <ItemLink id="pipez:energy_pipe" /> e <ItemLink id="pipez:universal_pipe" />.
-- **Modular Routers:** Un **<ItemLink id="modularrouters:modular_router" />** sposta oggetti, fluidi ed energia a distanza senza riempire le pareti di cavi.
-- **Chunk Loading e Comodità:** Piazza un **<ItemLink id="chunkloaders:single_chunk_loader" />** su generatori e archivio, porta un **<ItemLink id="simplemagnets:basicmagnet" />** in miniera e costruisci rapidamente con **<ItemLink id="buildinggadgets2:gadget_building" />**.
+- **Modular Routers — Attiva un Router Modulare:** Forgia un <ItemLink id="modularrouters:modular_router" /> (ricompensa: **4×** Moduli Vuoti) per spostare oggetti e fluidi a distanza senza grovigli di cavi.
+- **Building Gadgets — Crea un Gadget Edile:** Forgia un <ItemLink id="buildinggadgets2:gadget_building" /> (ricompensa: un Gestore Modelli) per velocizzare la costruzione di grandi officine.
+- **Easy Mob Farm — Costruisci una Gabbia di Contenimento:** Assembla una <ItemLink id="easy_mob_farm:ironbound_containment_cage" /> (ricompensa: Rete Duratura e Carica-Chunk Base) per ottenere drop senza lag.
+- **Chunk Loading:** Piazza un <ItemLink id="chunkloaders:single_chunk_loader" /> sopra generatori e archivio per mantenere attiva l'automazione.
+- *(Dalle Età precedenti:)* **Tom's Simple Storage** (<ItemLink id="toms_storage:crafting_terminal" />, Età 5), **Pipez** (<ItemLink id="pipez:universal_pipe" />, Età 5), **Functional Storage** (Età 3) e **Simple Magnets** (<ItemLink id="simplemagnets:basicmagnet" />, Età 5) lavorano benissimo insieme a Refined Storage 2.

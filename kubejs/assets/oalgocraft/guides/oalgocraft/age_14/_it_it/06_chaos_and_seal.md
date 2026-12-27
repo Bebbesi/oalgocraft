@@ -6,8 +6,6 @@ navigation:
   icon: oalgocraft:relic_dimensional
 item_ids:
   - draconicevolution:dragon_heart
-  - draconicevolution:chaos_shard
-  - draconicevolution:small_chaos_frag
   - draconicevolution:draconic_staff
   - oalgocraft:relic_dimensional
   - minecraft:totem_of_undying
@@ -29,7 +27,7 @@ Si sblocca completando <ItemLink id="oalgocraft:dimensional_sword" />, <ItemLink
 3. **Fasi dello scontro:**
    - Distruggi **tutti i cristalli scudo** disposti sugli anelli esterni (spezza prima le gabbie dove presenti): finché è collegato, il boss resta invulnerabile.
    - Riparati dietro gli ostacoli durante i raggi laser, colpisci appena il nucleo resta scoperto e allontanati subito quando esplode!
-4. **Bottino e ricompense:** raccogli <ItemLink id="draconicevolution:chaos_shard" /> (<ItemLink id="draconicevolution:small_chaos_frag" />) e <ItemLink id="draconicevolution:dragon_heart" /> nel nucleo dell'isola. La missione offre **2×** Totem dell'Immortalità e **6 livelli XP**.
+4. **Bottino e ricompense:** raccogli il <ItemLink id="draconicevolution:dragon_heart" /> nel nucleo dell'isola per alimentare il **Draconio Risvegliato** dell'Età 14. Conserva eventuali **Frammenti del Caos** per l'**Età 15 (Età dell'Oblio)**, dove si sbloccano i potenziamenti e i reattori Caotici! La missione offre **2×** Totem dell'Immortalità e **6 livelli XP**.
 
 ## Sigillo del capitolo: Reliquia Dimensionale — **Completa l'Età Dimensionale**
 

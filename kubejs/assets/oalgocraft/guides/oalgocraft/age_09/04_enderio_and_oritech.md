@@ -38,7 +38,7 @@ Unlocked after **Store energy**, the mandatory research quest **Alloy energetic 
 - **Starting out:** Set bedrock on fire with flint and steel to collect **<ItemLink id="enderio:grains_of_infinity" />**, combine them with iron for Void Chassis, and craft your **<ItemLink id="enderio:alloy_smelter" />** with iron gears, furnaces, obsidian, and the chassis.
 - **Core machines:** Build an **<ItemLink id="enderio:sag_mill" />** for ore crushing/byproducts and an **<ItemLink id="enderio:alloy_smelter" />** for <ItemLink id="enderio:conductive_alloy_ingot" />, <ItemLink id="enderio:pulsating_alloy_ingot" />, <ItemLink id="enderio:vibrant_alloy_ingot" />, and <ItemLink id="enderio:soularium_ingot" />.
 - **Capacitors & speed:** Upgrade machines from <ItemLink id="enderio:basic_capacitor" /> to <ItemLink id="enderio:double_layer_capacitor" /> to <ItemLink id="enderio:octadic_capacitor" />.
-- **Compact cabling:** Bundle items, fluids, energy, and redstone in a single block space using **<ItemLink id="enderio:conduit" />** plus <ItemLink id="enderio:conduit_binder" /> and <ItemLink id="enderio:conduit_probe" />.
+- **Compact cabling & optional Ender IO branch (1/2–2/2):** Bundle items, fluids, energy, and redstone in a single block space using **<ItemLink id="enderio:conduit" />** plus <ItemLink id="enderio:conduit_binder" /> (**Bake Conduit Binder 1/2**, rewards **4×** Conductive Alloy Ingots) and <ItemLink id="enderio:conduit_probe" />. Follow up with **Forge Dark Steel (2/2)** (<ItemLink id="enderio:dark_steel_ingot" />, made with iron, obsidian, and coal or coal dust; rewards **2×** Double-Layer Capacitors).
 
 ## Oritech — Modular High-Tech Processing
 
@@ -56,7 +56,8 @@ Oritech introduces multi-core factories using upgradable machine cores (<ItemLin
 </ItemGrid>
 
 - **Core alloys:** <ItemLink id="oritech:adamant_ingot" />, <ItemLink id="oritech:energite_ingot" />, <ItemLink id="oritech:duratium_ingot" />, and <ItemLink id="oritech:fluxite" /> power late-tier <ItemLink id="oritech:motor" />s, <ItemLink id="oritech:hand_drill" />, and <ItemLink id="oritech:chainsaw" />.
-- **Power options:** <ItemLink id="oritech:basic_generator" />, <ItemLink id="oritech:bio_generator" />, <ItemLink id="oritech:fuel_generator" />, <ItemLink id="oritech:lava_generator" />, and <ItemLink id="oritech:big_solar_panel" />—or scale into a modular <ItemLink id="oritech:nuclear_reactor_controller" /> later.
+- **Optional Oritech branch (1/2–2/2):** Start with **Build an Oritech Basic Generator (1/2)** (<ItemLink id="oritech:basic_generator" />, rewards **2×** Magnetic Coils), then **Assemble an Oritech Foundry (2/2)** (<ItemLink id="oritech:foundry" />, rewards **4×** Biosteel Ingots).
+- **Power options:** Expand into <ItemLink id="oritech:bio_generator" />, <ItemLink id="oritech:fuel_generator" />, <ItemLink id="oritech:lava_generator" />, and <ItemLink id="oritech:big_solar_panel" />—or scale into a modular <ItemLink id="oritech:nuclear_reactor_controller" /> later.
 
 ## Other Age 9 Workshop Addons
 
