@@ -13719,6 +13719,20 @@
         "--apply",
         "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
       ]
+    },
+    {
+      "script": "patch_enderio_ftbultimine_range_26_4.py",
+      "jars": [
+        "EnderIO-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/EnderIO-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/EnderIO-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
