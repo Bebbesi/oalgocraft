@@ -3,118 +3,118 @@
     "age": 1,
     "type": "pickaxe",
     "stats": {
-      "durability": 72,
+      "durability": 80,
       "harvest_level": 0,
-      "mining_speed": 2.4,
-      "attack_damage": 2,
+      "mining_speed": 2.6,
+      "attack_damage": 2.5,
       "attack_speed": 1.2,
-      "enchantability": 5
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_axe": {
     "age": 1,
     "type": "axe",
     "stats": {
-      "durability": 72,
+      "durability": 80,
       "harvest_level": 0,
-      "mining_speed": 2.4,
-      "attack_damage": 7,
+      "mining_speed": 2.6,
+      "attack_damage": 7.5,
       "attack_speed": 0.9,
-      "enchantability": 5
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_shovel": {
     "age": 1,
     "type": "shovel",
     "stats": {
-      "durability": 72,
+      "durability": 80,
       "harvest_level": 0,
-      "mining_speed": 2.4,
-      "attack_damage": 2.5,
-      "attack_speed": 1.0,
-      "enchantability": 5
+      "mining_speed": 2.6,
+      "attack_damage": 3,
+      "attack_speed": 1,
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_hoe": {
     "age": 1,
     "type": "hoe",
     "stats": {
-      "durability": 72,
+      "durability": 80,
       "harvest_level": 0,
-      "mining_speed": 2.4,
-      "attack_damage": 1,
-      "attack_speed": 1.0,
-      "enchantability": 5
+      "mining_speed": 2.6,
+      "attack_damage": 1.5,
+      "attack_speed": 1,
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_sword": {
     "age": 1,
     "type": "sword",
     "stats": {
-      "durability": 72,
-      "attack_damage": 4,
+      "durability": 80,
+      "attack_damage": 4.5,
       "attack_speed": 1.6,
-      "enchantability": 5
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_spear": {
     "age": 1,
     "type": "spear",
     "stats": {
-      "durability": 72,
-      "attack_damage": 3.2,
+      "durability": 80,
+      "attack_damage": 3.7,
       "attack_speed": 1.4,
-      "enchantability": 5
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_dagger": {
     "age": 1,
     "type": "dagger",
     "stats": {
-      "durability": 72,
-      "attack_damage": 2.2,
+      "durability": 80,
+      "attack_damage": 2.7,
       "attack_speed": 2.4,
-      "enchantability": 5
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_greatsword": {
     "age": 1,
     "type": "greatsword",
     "stats": {
-      "durability": 72,
-      "attack_damage": 6,
+      "durability": 80,
+      "attack_damage": 6.5,
       "attack_speed": 1.1,
-      "enchantability": 5
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_halberd": {
     "age": 1,
     "type": "halberd",
     "stats": {
-      "durability": 72,
-      "attack_damage": 5.3,
+      "durability": 80,
+      "attack_damage": 5.8,
       "attack_speed": 1.25,
-      "enchantability": 5
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_battle_axe": {
     "age": 1,
     "type": "battle_axe",
     "stats": {
-      "durability": 72,
-      "attack_damage": 6.2,
-      "attack_speed": 1.0,
-      "enchantability": 5
+      "durability": 80,
+      "attack_damage": 6.7,
+      "attack_speed": 1,
+      "enchantability": 8
     }
   },
   "oalgocraft:primitive_helmet": {
     "age": 1,
     "type": "helmet",
     "stats": {
-      "durability": 80,
+      "durability": 90,
       "armor": 1,
       "toughness": 0,
-      "enchantability": 5,
+      "enchantability": 8,
       "knockback_resistance": 0
     }
   },
@@ -122,10 +122,10 @@
     "age": 1,
     "type": "chestplate",
     "stats": {
-      "durability": 80,
+      "durability": 90,
       "armor": 3,
       "toughness": 0,
-      "enchantability": 5,
+      "enchantability": 8,
       "knockback_resistance": 0
     }
   },
@@ -133,10 +133,10 @@
     "age": 1,
     "type": "leggings",
     "stats": {
-      "durability": 80,
+      "durability": 90,
       "armor": 2,
       "toughness": 0,
-      "enchantability": 5,
+      "enchantability": 8,
       "knockback_resistance": 0
     }
   },
@@ -144,10 +144,10 @@
     "age": 1,
     "type": "boots",
     "stats": {
-      "durability": 80,
+      "durability": 90,
       "armor": 1,
       "toughness": 0,
-      "enchantability": 5,
+      "enchantability": 8,
       "knockback_resistance": 0
     }
   },
@@ -155,118 +155,118 @@
     "age": 2,
     "type": "pickaxe",
     "stats": {
-      "durability": 120,
+      "durability": 160,
       "harvest_level": 1,
-      "mining_speed": 3.2,
-      "attack_damage": 2.35,
+      "mining_speed": 4.2,
+      "attack_damage": 3,
       "attack_speed": 1.2,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_axe": {
     "age": 2,
     "type": "axe",
     "stats": {
-      "durability": 120,
+      "durability": 160,
       "harvest_level": 1,
-      "mining_speed": 3.2,
-      "attack_damage": 7.35,
+      "mining_speed": 4.2,
+      "attack_damage": 8,
       "attack_speed": 0.9,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_shovel": {
     "age": 2,
     "type": "shovel",
     "stats": {
-      "durability": 120,
+      "durability": 160,
       "harvest_level": 1,
-      "mining_speed": 3.2,
-      "attack_damage": 2.85,
-      "attack_speed": 1.0,
-      "enchantability": 7
+      "mining_speed": 4.2,
+      "attack_damage": 3.5,
+      "attack_speed": 1,
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_hoe": {
     "age": 2,
     "type": "hoe",
     "stats": {
-      "durability": 120,
+      "durability": 160,
       "harvest_level": 1,
-      "mining_speed": 3.2,
-      "attack_damage": 1.35,
-      "attack_speed": 1.0,
-      "enchantability": 7
+      "mining_speed": 4.2,
+      "attack_damage": 2,
+      "attack_speed": 1,
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_sword": {
     "age": 2,
     "type": "sword",
     "stats": {
-      "durability": 120,
-      "attack_damage": 4.35,
+      "durability": 160,
+      "attack_damage": 5,
       "attack_speed": 1.625,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_spear": {
     "age": 2,
     "type": "spear",
     "stats": {
-      "durability": 120,
-      "attack_damage": 3.55,
+      "durability": 160,
+      "attack_damage": 4.2,
       "attack_speed": 1.425,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_dagger": {
     "age": 2,
     "type": "dagger",
     "stats": {
-      "durability": 120,
-      "attack_damage": 2.55,
+      "durability": 160,
+      "attack_damage": 3.2,
       "attack_speed": 2.425,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_greatsword": {
     "age": 2,
     "type": "greatsword",
     "stats": {
-      "durability": 120,
-      "attack_damage": 6.35,
+      "durability": 160,
+      "attack_damage": 7,
       "attack_speed": 1.125,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_halberd": {
     "age": 2,
     "type": "halberd",
     "stats": {
-      "durability": 120,
-      "attack_damage": 5.65,
+      "durability": 160,
+      "attack_damage": 6.3,
       "attack_speed": 1.275,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_battle_axe": {
     "age": 2,
     "type": "battle_axe",
     "stats": {
-      "durability": 120,
-      "attack_damage": 6.55,
+      "durability": 160,
+      "attack_damage": 7.2,
       "attack_speed": 1.025,
-      "enchantability": 7
+      "enchantability": 10
     }
   },
   "oalgocraft:stone_helmet": {
     "age": 2,
     "type": "helmet",
     "stats": {
-      "durability": 128,
+      "durability": 150,
       "armor": 1,
       "toughness": 0.1,
-      "enchantability": 7,
+      "enchantability": 10,
       "knockback_resistance": 0
     }
   },
@@ -274,10 +274,10 @@
     "age": 2,
     "type": "chestplate",
     "stats": {
-      "durability": 128,
+      "durability": 150,
       "armor": 3,
       "toughness": 0.1,
-      "enchantability": 7,
+      "enchantability": 10,
       "knockback_resistance": 0
     }
   },
@@ -285,10 +285,10 @@
     "age": 2,
     "type": "leggings",
     "stats": {
-      "durability": 128,
-      "armor": 2,
+      "durability": 150,
+      "armor": 3,
       "toughness": 0.1,
-      "enchantability": 7,
+      "enchantability": 10,
       "knockback_resistance": 0
     }
   },
@@ -296,10 +296,10 @@
     "age": 2,
     "type": "boots",
     "stats": {
-      "durability": 128,
+      "durability": 150,
       "armor": 1,
       "toughness": 0.1,
-      "enchantability": 7,
+      "enchantability": 10,
       "knockback_resistance": 0
     }
   },
@@ -307,118 +307,118 @@
     "age": 3,
     "type": "pickaxe",
     "stats": {
-      "durability": 190,
+      "durability": 240,
       "harvest_level": 1,
-      "mining_speed": 4.2,
-      "attack_damage": 2.7,
+      "mining_speed": 5.2,
+      "attack_damage": 3.4,
       "attack_speed": 1.2,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_axe": {
     "age": 3,
     "type": "axe",
     "stats": {
-      "durability": 190,
+      "durability": 240,
       "harvest_level": 1,
-      "mining_speed": 4.2,
-      "attack_damage": 7.7,
+      "mining_speed": 5.2,
+      "attack_damage": 8.4,
       "attack_speed": 0.9,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_shovel": {
     "age": 3,
     "type": "shovel",
     "stats": {
-      "durability": 190,
+      "durability": 240,
       "harvest_level": 1,
-      "mining_speed": 4.2,
-      "attack_damage": 3.2,
-      "attack_speed": 1.0,
-      "enchantability": 9
+      "mining_speed": 5.2,
+      "attack_damage": 3.9,
+      "attack_speed": 1,
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_hoe": {
     "age": 3,
     "type": "hoe",
     "stats": {
-      "durability": 190,
+      "durability": 240,
       "harvest_level": 1,
-      "mining_speed": 4.2,
-      "attack_damage": 1.7,
-      "attack_speed": 1.0,
-      "enchantability": 9
+      "mining_speed": 5.2,
+      "attack_damage": 2.4,
+      "attack_speed": 1,
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_sword": {
     "age": 3,
     "type": "sword",
     "stats": {
-      "durability": 190,
-      "attack_damage": 4.7,
+      "durability": 240,
+      "attack_damage": 5.4,
       "attack_speed": 1.65,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_spear": {
     "age": 3,
     "type": "spear",
     "stats": {
-      "durability": 190,
-      "attack_damage": 3.9,
+      "durability": 240,
+      "attack_damage": 4.6,
       "attack_speed": 1.45,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_dagger": {
     "age": 3,
     "type": "dagger",
     "stats": {
-      "durability": 190,
-      "attack_damage": 2.9,
+      "durability": 240,
+      "attack_damage": 3.6,
       "attack_speed": 2.45,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_greatsword": {
     "age": 3,
     "type": "greatsword",
     "stats": {
-      "durability": 190,
-      "attack_damage": 6.7,
+      "durability": 240,
+      "attack_damage": 7.4,
       "attack_speed": 1.15,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_halberd": {
     "age": 3,
     "type": "halberd",
     "stats": {
-      "durability": 190,
-      "attack_damage": 6.0,
+      "durability": 240,
+      "attack_damage": 6.7,
       "attack_speed": 1.3,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_battle_axe": {
     "age": 3,
     "type": "battle_axe",
     "stats": {
-      "durability": 190,
-      "attack_damage": 6.9,
+      "durability": 240,
+      "attack_damage": 7.6,
       "attack_speed": 1.05,
-      "enchantability": 9
+      "enchantability": 14
     }
   },
   "oalgocraft:copper_helmet": {
     "age": 3,
     "type": "helmet",
     "stats": {
-      "durability": 192,
-      "armor": 1,
-      "toughness": 0.2,
-      "enchantability": 9,
+      "durability": 195,
+      "armor": 2,
+      "toughness": 0.25,
+      "enchantability": 14,
       "knockback_resistance": 0
     }
   },
@@ -426,10 +426,10 @@
     "age": 3,
     "type": "chestplate",
     "stats": {
-      "durability": 192,
-      "armor": 3,
-      "toughness": 0.2,
-      "enchantability": 9,
+      "durability": 195,
+      "armor": 5,
+      "toughness": 0.25,
+      "enchantability": 14,
       "knockback_resistance": 0
     }
   },
@@ -437,10 +437,10 @@
     "age": 3,
     "type": "leggings",
     "stats": {
-      "durability": 192,
+      "durability": 195,
       "armor": 3,
-      "toughness": 0.2,
-      "enchantability": 9,
+      "toughness": 0.25,
+      "enchantability": 14,
       "knockback_resistance": 0
     }
   },
@@ -448,10 +448,10 @@
     "age": 3,
     "type": "boots",
     "stats": {
-      "durability": 192,
-      "armor": 1,
-      "toughness": 0.2,
-      "enchantability": 9,
+      "durability": 195,
+      "armor": 2,
+      "toughness": 0.25,
+      "enchantability": 14,
       "knockback_resistance": 0
     }
   },
@@ -459,118 +459,118 @@
     "age": 4,
     "type": "pickaxe",
     "stats": {
-      "durability": 280,
+      "durability": 360,
       "harvest_level": 2,
-      "mining_speed": 5.2,
-      "attack_damage": 3.05,
+      "mining_speed": 6.2,
+      "attack_damage": 3.8,
       "attack_speed": 1.2,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_axe": {
     "age": 4,
     "type": "axe",
     "stats": {
-      "durability": 280,
+      "durability": 360,
       "harvest_level": 2,
-      "mining_speed": 5.2,
-      "attack_damage": 8.05,
+      "mining_speed": 6.2,
+      "attack_damage": 8.8,
       "attack_speed": 0.9,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_shovel": {
     "age": 4,
     "type": "shovel",
     "stats": {
-      "durability": 280,
+      "durability": 360,
       "harvest_level": 2,
-      "mining_speed": 5.2,
-      "attack_damage": 3.55,
-      "attack_speed": 1.0,
-      "enchantability": 11
+      "mining_speed": 6.2,
+      "attack_damage": 4.3,
+      "attack_speed": 1,
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_hoe": {
     "age": 4,
     "type": "hoe",
     "stats": {
-      "durability": 280,
+      "durability": 360,
       "harvest_level": 2,
-      "mining_speed": 5.2,
-      "attack_damage": 2.05,
-      "attack_speed": 1.0,
-      "enchantability": 11
+      "mining_speed": 6.2,
+      "attack_damage": 2.8,
+      "attack_speed": 1,
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_sword": {
     "age": 4,
     "type": "sword",
     "stats": {
-      "durability": 280,
-      "attack_damage": 5.05,
+      "durability": 360,
+      "attack_damage": 5.8,
       "attack_speed": 1.675,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_spear": {
     "age": 4,
     "type": "spear",
     "stats": {
-      "durability": 280,
-      "attack_damage": 4.25,
+      "durability": 360,
+      "attack_damage": 5,
       "attack_speed": 1.475,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_dagger": {
     "age": 4,
     "type": "dagger",
     "stats": {
-      "durability": 280,
-      "attack_damage": 3.25,
+      "durability": 360,
+      "attack_damage": 4,
       "attack_speed": 2.475,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_greatsword": {
     "age": 4,
     "type": "greatsword",
     "stats": {
-      "durability": 280,
-      "attack_damage": 7.05,
+      "durability": 360,
+      "attack_damage": 7.8,
       "attack_speed": 1.175,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_halberd": {
     "age": 4,
     "type": "halberd",
     "stats": {
-      "durability": 280,
-      "attack_damage": 6.35,
+      "durability": 360,
+      "attack_damage": 7.1,
       "attack_speed": 1.325,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_battle_axe": {
     "age": 4,
     "type": "battle_axe",
     "stats": {
-      "durability": 280,
-      "attack_damage": 7.25,
+      "durability": 360,
+      "attack_damage": 8,
       "attack_speed": 1.075,
-      "enchantability": 11
+      "enchantability": 15
     }
   },
   "oalgocraft:bronze_helmet": {
     "age": 4,
     "type": "helmet",
     "stats": {
-      "durability": 272,
+      "durability": 270,
       "armor": 2,
-      "toughness": 0.35,
-      "enchantability": 11,
+      "toughness": 0.5,
+      "enchantability": 15,
       "knockback_resistance": 0.02
     }
   },
@@ -578,10 +578,10 @@
     "age": 4,
     "type": "chestplate",
     "stats": {
-      "durability": 272,
-      "armor": 3,
-      "toughness": 0.35,
-      "enchantability": 11,
+      "durability": 270,
+      "armor": 6,
+      "toughness": 0.5,
+      "enchantability": 15,
       "knockback_resistance": 0.02
     }
   },
@@ -589,10 +589,10 @@
     "age": 4,
     "type": "leggings",
     "stats": {
-      "durability": 272,
-      "armor": 3,
-      "toughness": 0.35,
-      "enchantability": 11,
+      "durability": 270,
+      "armor": 5,
+      "toughness": 0.5,
+      "enchantability": 15,
       "knockback_resistance": 0.02
     }
   },
@@ -600,10 +600,10 @@
     "age": 4,
     "type": "boots",
     "stats": {
-      "durability": 272,
+      "durability": 270,
       "armor": 2,
-      "toughness": 0.35,
-      "enchantability": 11,
+      "toughness": 0.5,
+      "enchantability": 15,
       "knockback_resistance": 0.02
     }
   },
@@ -611,422 +611,422 @@
     "age": 5,
     "type": "pickaxe",
     "stats": {
-      "durability": 400,
+      "durability": 520,
       "harvest_level": 2,
-      "mining_speed": 6.2,
-      "attack_damage": 3.4,
+      "mining_speed": 7,
+      "attack_damage": 4.3,
       "attack_speed": 1.2,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_axe": {
     "age": 5,
     "type": "axe",
     "stats": {
-      "durability": 400,
+      "durability": 520,
       "harvest_level": 2,
-      "mining_speed": 6.2,
-      "attack_damage": 8.4,
+      "mining_speed": 7,
+      "attack_damage": 9.3,
       "attack_speed": 0.9,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_shovel": {
     "age": 5,
     "type": "shovel",
     "stats": {
-      "durability": 400,
+      "durability": 520,
       "harvest_level": 2,
-      "mining_speed": 6.2,
-      "attack_damage": 3.9,
-      "attack_speed": 1.0,
-      "enchantability": 13
+      "mining_speed": 7,
+      "attack_damage": 4.8,
+      "attack_speed": 1,
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_hoe": {
     "age": 5,
     "type": "hoe",
     "stats": {
-      "durability": 400,
+      "durability": 520,
       "harvest_level": 2,
-      "mining_speed": 6.2,
-      "attack_damage": 2.4,
-      "attack_speed": 1.0,
-      "enchantability": 13
+      "mining_speed": 7,
+      "attack_damage": 3.3,
+      "attack_speed": 1,
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_sword": {
     "age": 5,
     "type": "sword",
     "stats": {
-      "durability": 400,
-      "attack_damage": 5.4,
+      "durability": 520,
+      "attack_damage": 6.3,
       "attack_speed": 1.7,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_spear": {
     "age": 5,
     "type": "spear",
     "stats": {
-      "durability": 400,
-      "attack_damage": 4.6,
+      "durability": 520,
+      "attack_damage": 5.5,
       "attack_speed": 1.5,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_dagger": {
     "age": 5,
     "type": "dagger",
     "stats": {
-      "durability": 400,
-      "attack_damage": 3.6,
+      "durability": 520,
+      "attack_damage": 4.5,
       "attack_speed": 2.5,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_greatsword": {
     "age": 5,
     "type": "greatsword",
     "stats": {
-      "durability": 400,
-      "attack_damage": 7.4,
+      "durability": 520,
+      "attack_damage": 8.3,
       "attack_speed": 1.2,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_halberd": {
     "age": 5,
     "type": "halberd",
     "stats": {
-      "durability": 400,
-      "attack_damage": 6.7,
+      "durability": 520,
+      "attack_damage": 7.6,
       "attack_speed": 1.35,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_battle_axe": {
     "age": 5,
     "type": "battle_axe",
     "stats": {
-      "durability": 400,
-      "attack_damage": 7.6,
+      "durability": 520,
+      "attack_damage": 8.5,
       "attack_speed": 1.1,
-      "enchantability": 13
+      "enchantability": 16
     }
   },
   "oalgocraft:wrought_iron_helmet": {
     "age": 5,
     "type": "helmet",
     "stats": {
-      "durability": 376,
-      "armor": 2,
-      "toughness": 0.5,
-      "enchantability": 13,
-      "knockback_resistance": 0.03
+      "durability": 360,
+      "armor": 3,
+      "toughness": 1,
+      "enchantability": 16,
+      "knockback_resistance": 0.04
     }
   },
   "oalgocraft:wrought_iron_chestplate": {
     "age": 5,
     "type": "chestplate",
     "stats": {
-      "durability": 376,
-      "armor": 4,
-      "toughness": 0.5,
-      "enchantability": 13,
-      "knockback_resistance": 0.03
+      "durability": 360,
+      "armor": 7,
+      "toughness": 1,
+      "enchantability": 16,
+      "knockback_resistance": 0.04
     }
   },
   "oalgocraft:wrought_iron_leggings": {
     "age": 5,
     "type": "leggings",
     "stats": {
-      "durability": 376,
-      "armor": 4,
-      "toughness": 0.5,
-      "enchantability": 13,
-      "knockback_resistance": 0.03
+      "durability": 360,
+      "armor": 5,
+      "toughness": 1,
+      "enchantability": 16,
+      "knockback_resistance": 0.04
     }
   },
   "oalgocraft:wrought_iron_boots": {
     "age": 5,
     "type": "boots",
     "stats": {
-      "durability": 376,
+      "durability": 360,
       "armor": 2,
-      "toughness": 0.5,
-      "enchantability": 13,
-      "knockback_resistance": 0.03
+      "toughness": 1,
+      "enchantability": 16,
+      "knockback_resistance": 0.04
     }
   },
   "oalgocraft:medieval_steel_pickaxe": {
     "age": 6,
     "type": "pickaxe",
     "stats": {
-      "durability": 540,
+      "durability": 750,
       "harvest_level": 2,
-      "mining_speed": 7.2,
-      "attack_damage": 3.75,
+      "mining_speed": 7.8,
+      "attack_damage": 4.8,
       "attack_speed": 1.2,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_axe": {
     "age": 6,
     "type": "axe",
     "stats": {
-      "durability": 540,
+      "durability": 750,
       "harvest_level": 2,
-      "mining_speed": 7.2,
-      "attack_damage": 8.75,
+      "mining_speed": 7.8,
+      "attack_damage": 9.8,
       "attack_speed": 0.9,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_shovel": {
     "age": 6,
     "type": "shovel",
     "stats": {
-      "durability": 540,
+      "durability": 750,
       "harvest_level": 2,
-      "mining_speed": 7.2,
-      "attack_damage": 4.25,
-      "attack_speed": 1.0,
-      "enchantability": 15
+      "mining_speed": 7.8,
+      "attack_damage": 5.3,
+      "attack_speed": 1,
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_hoe": {
     "age": 6,
     "type": "hoe",
     "stats": {
-      "durability": 540,
+      "durability": 750,
       "harvest_level": 2,
-      "mining_speed": 7.2,
-      "attack_damage": 2.75,
-      "attack_speed": 1.0,
-      "enchantability": 15
+      "mining_speed": 7.8,
+      "attack_damage": 3.8,
+      "attack_speed": 1,
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_sword": {
     "age": 6,
     "type": "sword",
     "stats": {
-      "durability": 540,
-      "attack_damage": 5.75,
+      "durability": 750,
+      "attack_damage": 6.8,
       "attack_speed": 1.725,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_spear": {
     "age": 6,
     "type": "spear",
     "stats": {
-      "durability": 540,
-      "attack_damage": 4.95,
+      "durability": 750,
+      "attack_damage": 6,
       "attack_speed": 1.525,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_dagger": {
     "age": 6,
     "type": "dagger",
     "stats": {
-      "durability": 540,
-      "attack_damage": 3.95,
+      "durability": 750,
+      "attack_damage": 5,
       "attack_speed": 2.525,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_greatsword": {
     "age": 6,
     "type": "greatsword",
     "stats": {
-      "durability": 540,
-      "attack_damage": 7.75,
+      "durability": 750,
+      "attack_damage": 8.8,
       "attack_speed": 1.225,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_halberd": {
     "age": 6,
     "type": "halberd",
     "stats": {
-      "durability": 540,
-      "attack_damage": 7.05,
+      "durability": 750,
+      "attack_damage": 8.1,
       "attack_speed": 1.375,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_battle_axe": {
     "age": 6,
     "type": "battle_axe",
     "stats": {
-      "durability": 540,
-      "attack_damage": 7.95,
+      "durability": 750,
+      "attack_damage": 9,
       "attack_speed": 1.125,
-      "enchantability": 15
+      "enchantability": 17
     }
   },
   "oalgocraft:medieval_steel_helmet": {
     "age": 6,
     "type": "helmet",
     "stats": {
-      "durability": 496,
-      "armor": 2,
-      "toughness": 0.7,
-      "enchantability": 15,
-      "knockback_resistance": 0.05
+      "durability": 450,
+      "armor": 3,
+      "toughness": 1.5,
+      "enchantability": 17,
+      "knockback_resistance": 0.06
     }
   },
   "oalgocraft:medieval_steel_chestplate": {
     "age": 6,
     "type": "chestplate",
     "stats": {
-      "durability": 496,
-      "armor": 5,
-      "toughness": 0.7,
-      "enchantability": 15,
-      "knockback_resistance": 0.05
+      "durability": 450,
+      "armor": 7,
+      "toughness": 1.5,
+      "enchantability": 17,
+      "knockback_resistance": 0.06
     }
   },
   "oalgocraft:medieval_steel_leggings": {
     "age": 6,
     "type": "leggings",
     "stats": {
-      "durability": 496,
-      "armor": 4,
-      "toughness": 0.7,
-      "enchantability": 15,
-      "knockback_resistance": 0.05
+      "durability": 450,
+      "armor": 6,
+      "toughness": 1.5,
+      "enchantability": 17,
+      "knockback_resistance": 0.06
     }
   },
   "oalgocraft:medieval_steel_boots": {
     "age": 6,
     "type": "boots",
     "stats": {
-      "durability": 496,
-      "armor": 2,
-      "toughness": 0.7,
-      "enchantability": 15,
-      "knockback_resistance": 0.05
+      "durability": 450,
+      "armor": 3,
+      "toughness": 1.5,
+      "enchantability": 17,
+      "knockback_resistance": 0.06
     }
   },
   "oalgocraft:arcane_steel_pickaxe": {
     "age": 7,
     "type": "pickaxe",
     "stats": {
-      "durability": 700,
+      "durability": 1100,
       "harvest_level": 3,
-      "mining_speed": 8.0,
-      "attack_damage": 4.1,
+      "mining_speed": 8.5,
+      "attack_damage": 5.2,
       "attack_speed": 1.2,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_axe": {
     "age": 7,
     "type": "axe",
     "stats": {
-      "durability": 700,
+      "durability": 1100,
       "harvest_level": 3,
-      "mining_speed": 8.0,
-      "attack_damage": 9.1,
+      "mining_speed": 8.5,
+      "attack_damage": 10.2,
       "attack_speed": 0.9,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_shovel": {
     "age": 7,
     "type": "shovel",
     "stats": {
-      "durability": 700,
+      "durability": 1100,
       "harvest_level": 3,
-      "mining_speed": 8.0,
-      "attack_damage": 4.6,
-      "attack_speed": 1.0,
-      "enchantability": 17
+      "mining_speed": 8.5,
+      "attack_damage": 5.7,
+      "attack_speed": 1,
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_hoe": {
     "age": 7,
     "type": "hoe",
     "stats": {
-      "durability": 700,
+      "durability": 1100,
       "harvest_level": 3,
-      "mining_speed": 8.0,
-      "attack_damage": 3.1,
-      "attack_speed": 1.0,
-      "enchantability": 17
+      "mining_speed": 8.5,
+      "attack_damage": 4.2,
+      "attack_speed": 1,
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_sword": {
     "age": 7,
     "type": "sword",
     "stats": {
-      "durability": 700,
-      "attack_damage": 6.1,
+      "durability": 1100,
+      "attack_damage": 7.2,
       "attack_speed": 1.75,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_spear": {
     "age": 7,
     "type": "spear",
     "stats": {
-      "durability": 700,
-      "attack_damage": 5.3,
+      "durability": 1100,
+      "attack_damage": 6.4,
       "attack_speed": 1.55,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_dagger": {
     "age": 7,
     "type": "dagger",
     "stats": {
-      "durability": 700,
-      "attack_damage": 4.3,
+      "durability": 1100,
+      "attack_damage": 5.4,
       "attack_speed": 2.55,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_greatsword": {
     "age": 7,
     "type": "greatsword",
     "stats": {
-      "durability": 700,
-      "attack_damage": 8.1,
+      "durability": 1100,
+      "attack_damage": 9.2,
       "attack_speed": 1.25,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_halberd": {
     "age": 7,
     "type": "halberd",
     "stats": {
-      "durability": 700,
-      "attack_damage": 7.4,
+      "durability": 1100,
+      "attack_damage": 8.5,
       "attack_speed": 1.4,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_battle_axe": {
     "age": 7,
     "type": "battle_axe",
     "stats": {
-      "durability": 700,
-      "attack_damage": 8.3,
+      "durability": 1100,
+      "attack_damage": 9.4,
       "attack_speed": 1.15,
-      "enchantability": 17
+      "enchantability": 20
     }
   },
   "oalgocraft:arcane_steel_helmet": {
     "age": 7,
     "type": "helmet",
     "stats": {
-      "durability": 632,
-      "armor": 2,
-      "toughness": 0.9,
-      "enchantability": 17,
+      "durability": 525,
+      "armor": 3,
+      "toughness": 2,
+      "enchantability": 20,
       "knockback_resistance": 0.08
     }
   },
@@ -1034,10 +1034,10 @@
     "age": 7,
     "type": "chestplate",
     "stats": {
-      "durability": 632,
-      "armor": 5,
-      "toughness": 0.9,
-      "enchantability": 17,
+      "durability": 525,
+      "armor": 8,
+      "toughness": 2,
+      "enchantability": 20,
       "knockback_resistance": 0.08
     }
   },
@@ -1045,10 +1045,10 @@
     "age": 7,
     "type": "leggings",
     "stats": {
-      "durability": 632,
-      "armor": 5,
-      "toughness": 0.9,
-      "enchantability": 17,
+      "durability": 525,
+      "armor": 6,
+      "toughness": 2,
+      "enchantability": 20,
       "knockback_resistance": 0.08
     }
   },
@@ -1056,10 +1056,10 @@
     "age": 7,
     "type": "boots",
     "stats": {
-      "durability": 632,
-      "armor": 2,
-      "toughness": 0.9,
-      "enchantability": 17,
+      "durability": 525,
+      "armor": 3,
+      "toughness": 2,
+      "enchantability": 20,
       "knockback_resistance": 0.08
     }
   },
@@ -1067,118 +1067,118 @@
     "age": 8,
     "type": "pickaxe",
     "stats": {
-      "durability": 880,
+      "durability": 1561,
       "harvest_level": 3,
-      "mining_speed": 8.8,
-      "attack_damage": 4.45,
+      "mining_speed": 9.2,
+      "attack_damage": 5.6,
       "attack_speed": 1.2,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_axe": {
     "age": 8,
     "type": "axe",
     "stats": {
-      "durability": 880,
+      "durability": 1561,
       "harvest_level": 3,
-      "mining_speed": 8.8,
-      "attack_damage": 9.45,
+      "mining_speed": 9.2,
+      "attack_damage": 10.6,
       "attack_speed": 0.9,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_shovel": {
     "age": 8,
     "type": "shovel",
     "stats": {
-      "durability": 880,
+      "durability": 1561,
       "harvest_level": 3,
-      "mining_speed": 8.8,
-      "attack_damage": 4.95,
-      "attack_speed": 1.0,
-      "enchantability": 19
+      "mining_speed": 9.2,
+      "attack_damage": 6.1,
+      "attack_speed": 1,
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_hoe": {
     "age": 8,
     "type": "hoe",
     "stats": {
-      "durability": 880,
+      "durability": 1561,
       "harvest_level": 3,
-      "mining_speed": 8.8,
-      "attack_damage": 3.45,
-      "attack_speed": 1.0,
-      "enchantability": 19
+      "mining_speed": 9.2,
+      "attack_damage": 4.6,
+      "attack_speed": 1,
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_sword": {
     "age": 8,
     "type": "sword",
     "stats": {
-      "durability": 880,
-      "attack_damage": 6.45,
+      "durability": 1561,
+      "attack_damage": 7.6,
       "attack_speed": 1.775,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_spear": {
     "age": 8,
     "type": "spear",
     "stats": {
-      "durability": 880,
-      "attack_damage": 5.65,
+      "durability": 1561,
+      "attack_damage": 6.8,
       "attack_speed": 1.575,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_dagger": {
     "age": 8,
     "type": "dagger",
     "stats": {
-      "durability": 880,
-      "attack_damage": 4.65,
+      "durability": 1561,
+      "attack_damage": 5.8,
       "attack_speed": 2.575,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_greatsword": {
     "age": 8,
     "type": "greatsword",
     "stats": {
-      "durability": 880,
-      "attack_damage": 8.45,
+      "durability": 1561,
+      "attack_damage": 9.6,
       "attack_speed": 1.275,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_halberd": {
     "age": 8,
     "type": "halberd",
     "stats": {
-      "durability": 880,
-      "attack_damage": 7.75,
+      "durability": 1561,
+      "attack_damage": 8.9,
       "attack_speed": 1.425,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_battle_axe": {
     "age": 8,
     "type": "battle_axe",
     "stats": {
-      "durability": 880,
-      "attack_damage": 8.65,
+      "durability": 1561,
+      "attack_damage": 9.8,
       "attack_speed": 1.175,
-      "enchantability": 19
+      "enchantability": 21
     }
   },
   "oalgocraft:industrial_steel_helmet": {
     "age": 8,
     "type": "helmet",
     "stats": {
-      "durability": 792,
-      "armor": 3,
-      "toughness": 1.15,
-      "enchantability": 19,
+      "durability": 600,
+      "armor": 4,
+      "toughness": 2.5,
+      "enchantability": 21,
       "knockback_resistance": 0.1
     }
   },
@@ -1186,10 +1186,10 @@
     "age": 8,
     "type": "chestplate",
     "stats": {
-      "durability": 792,
-      "armor": 5,
-      "toughness": 1.15,
-      "enchantability": 19,
+      "durability": 600,
+      "armor": 8,
+      "toughness": 2.5,
+      "enchantability": 21,
       "knockback_resistance": 0.1
     }
   },
@@ -1197,10 +1197,10 @@
     "age": 8,
     "type": "leggings",
     "stats": {
-      "durability": 792,
-      "armor": 6,
-      "toughness": 1.15,
-      "enchantability": 19,
+      "durability": 600,
+      "armor": 7,
+      "toughness": 2.5,
+      "enchantability": 21,
       "knockback_resistance": 0.1
     }
   },
@@ -1208,10 +1208,10 @@
     "age": 8,
     "type": "boots",
     "stats": {
-      "durability": 792,
+      "durability": 600,
       "armor": 3,
-      "toughness": 1.15,
-      "enchantability": 19,
+      "toughness": 2.5,
+      "enchantability": 21,
       "knockback_resistance": 0.1
     }
   },
@@ -1219,118 +1219,118 @@
     "age": 9,
     "type": "pickaxe",
     "stats": {
-      "durability": 1080,
+      "durability": 1900,
       "harvest_level": 3,
-      "mining_speed": 9.5,
-      "attack_damage": 4.8,
+      "mining_speed": 10,
+      "attack_damage": 6,
       "attack_speed": 1.2,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_axe": {
     "age": 9,
     "type": "axe",
     "stats": {
-      "durability": 1080,
+      "durability": 1900,
       "harvest_level": 3,
-      "mining_speed": 9.5,
-      "attack_damage": 9.8,
+      "mining_speed": 10,
+      "attack_damage": 11,
       "attack_speed": 0.9,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_shovel": {
     "age": 9,
     "type": "shovel",
     "stats": {
-      "durability": 1080,
+      "durability": 1900,
       "harvest_level": 3,
-      "mining_speed": 9.5,
-      "attack_damage": 5.3,
-      "attack_speed": 1.0,
-      "enchantability": 21
+      "mining_speed": 10,
+      "attack_damage": 6.5,
+      "attack_speed": 1,
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_hoe": {
     "age": 9,
     "type": "hoe",
     "stats": {
-      "durability": 1080,
+      "durability": 1900,
       "harvest_level": 3,
-      "mining_speed": 9.5,
-      "attack_damage": 3.8,
-      "attack_speed": 1.0,
-      "enchantability": 21
+      "mining_speed": 10,
+      "attack_damage": 5,
+      "attack_speed": 1,
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_sword": {
     "age": 9,
     "type": "sword",
     "stats": {
-      "durability": 1080,
-      "attack_damage": 6.8,
+      "durability": 1900,
+      "attack_damage": 8,
       "attack_speed": 1.8,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_spear": {
     "age": 9,
     "type": "spear",
     "stats": {
-      "durability": 1080,
-      "attack_damage": 6.0,
+      "durability": 1900,
+      "attack_damage": 7.2,
       "attack_speed": 1.6,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_dagger": {
     "age": 9,
     "type": "dagger",
     "stats": {
-      "durability": 1080,
-      "attack_damage": 5.0,
+      "durability": 1900,
+      "attack_damage": 6.2,
       "attack_speed": 2.6,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_greatsword": {
     "age": 9,
     "type": "greatsword",
     "stats": {
-      "durability": 1080,
-      "attack_damage": 8.8,
+      "durability": 1900,
+      "attack_damage": 10,
       "attack_speed": 1.3,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_halberd": {
     "age": 9,
     "type": "halberd",
     "stats": {
-      "durability": 1080,
-      "attack_damage": 8.1,
+      "durability": 1900,
+      "attack_damage": 9.3,
       "attack_speed": 1.45,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_battle_axe": {
     "age": 9,
     "type": "battle_axe",
     "stats": {
-      "durability": 1080,
-      "attack_damage": 9.0,
+      "durability": 1900,
+      "attack_damage": 10.2,
       "attack_speed": 1.2,
-      "enchantability": 21
+      "enchantability": 22
     }
   },
   "oalgocraft:voltaic_helmet": {
     "age": 9,
     "type": "helmet",
     "stats": {
-      "durability": 976,
-      "armor": 3,
-      "toughness": 1.4,
-      "enchantability": 21,
+      "durability": 720,
+      "armor": 4,
+      "toughness": 3,
+      "enchantability": 22,
       "knockback_resistance": 0.12
     }
   },
@@ -1338,10 +1338,10 @@
     "age": 9,
     "type": "chestplate",
     "stats": {
-      "durability": 976,
-      "armor": 6,
-      "toughness": 1.4,
-      "enchantability": 21,
+      "durability": 720,
+      "armor": 9,
+      "toughness": 3,
+      "enchantability": 22,
       "knockback_resistance": 0.12
     }
   },
@@ -1349,10 +1349,10 @@
     "age": 9,
     "type": "leggings",
     "stats": {
-      "durability": 976,
-      "armor": 6,
-      "toughness": 1.4,
-      "enchantability": 21,
+      "durability": 720,
+      "armor": 7,
+      "toughness": 3,
+      "enchantability": 22,
       "knockback_resistance": 0.12
     }
   },
@@ -1360,10 +1360,10 @@
     "age": 9,
     "type": "boots",
     "stats": {
-      "durability": 976,
-      "armor": 3,
-      "toughness": 1.4,
-      "enchantability": 21,
+      "durability": 720,
+      "armor": 4,
+      "toughness": 3,
+      "enchantability": 22,
       "knockback_resistance": 0.12
     }
   },
@@ -1371,10 +1371,10 @@
     "age": 10,
     "type": "pickaxe",
     "stats": {
-      "durability": 1310,
+      "durability": 2200,
       "harvest_level": 3,
-      "mining_speed": 10.2,
-      "attack_damage": 5.15,
+      "mining_speed": 10.8,
+      "attack_damage": 6.4,
       "attack_speed": 1.2,
       "enchantability": 23
     }
@@ -1383,10 +1383,10 @@
     "age": 10,
     "type": "axe",
     "stats": {
-      "durability": 1310,
+      "durability": 2200,
       "harvest_level": 3,
-      "mining_speed": 10.2,
-      "attack_damage": 10.15,
+      "mining_speed": 10.8,
+      "attack_damage": 11.4,
       "attack_speed": 0.9,
       "enchantability": 23
     }
@@ -1395,11 +1395,11 @@
     "age": 10,
     "type": "shovel",
     "stats": {
-      "durability": 1310,
+      "durability": 2200,
       "harvest_level": 3,
-      "mining_speed": 10.2,
-      "attack_damage": 5.65,
-      "attack_speed": 1.0,
+      "mining_speed": 10.8,
+      "attack_damage": 6.9,
+      "attack_speed": 1,
       "enchantability": 23
     }
   },
@@ -1407,11 +1407,11 @@
     "age": 10,
     "type": "hoe",
     "stats": {
-      "durability": 1310,
+      "durability": 2200,
       "harvest_level": 3,
-      "mining_speed": 10.2,
-      "attack_damage": 4.15,
-      "attack_speed": 1.0,
+      "mining_speed": 10.8,
+      "attack_damage": 5.4,
+      "attack_speed": 1,
       "enchantability": 23
     }
   },
@@ -1419,8 +1419,8 @@
     "age": 10,
     "type": "sword",
     "stats": {
-      "durability": 1310,
-      "attack_damage": 7.15,
+      "durability": 2200,
+      "attack_damage": 8.4,
       "attack_speed": 1.825,
       "enchantability": 23
     }
@@ -1429,8 +1429,8 @@
     "age": 10,
     "type": "spear",
     "stats": {
-      "durability": 1310,
-      "attack_damage": 6.35,
+      "durability": 2200,
+      "attack_damage": 7.6,
       "attack_speed": 1.625,
       "enchantability": 23
     }
@@ -1439,8 +1439,8 @@
     "age": 10,
     "type": "dagger",
     "stats": {
-      "durability": 1310,
-      "attack_damage": 5.35,
+      "durability": 2200,
+      "attack_damage": 6.6,
       "attack_speed": 2.625,
       "enchantability": 23
     }
@@ -1449,8 +1449,8 @@
     "age": 10,
     "type": "greatsword",
     "stats": {
-      "durability": 1310,
-      "attack_damage": 9.15,
+      "durability": 2200,
+      "attack_damage": 10.4,
       "attack_speed": 1.325,
       "enchantability": 23
     }
@@ -1459,8 +1459,8 @@
     "age": 10,
     "type": "halberd",
     "stats": {
-      "durability": 1310,
-      "attack_damage": 8.45,
+      "durability": 2200,
+      "attack_damage": 9.7,
       "attack_speed": 1.475,
       "enchantability": 23
     }
@@ -1469,8 +1469,8 @@
     "age": 10,
     "type": "battle_axe",
     "stats": {
-      "durability": 1310,
-      "attack_damage": 9.35,
+      "durability": 2200,
+      "attack_damage": 10.6,
       "attack_speed": 1.225,
       "enchantability": 23
     }
@@ -1479,9 +1479,9 @@
     "age": 10,
     "type": "helmet",
     "stats": {
-      "durability": 1184,
-      "armor": 3,
-      "toughness": 1.7,
+      "durability": 840,
+      "armor": 4,
+      "toughness": 3.5,
       "enchantability": 23,
       "knockback_resistance": 0.15
     }
@@ -1490,9 +1490,9 @@
     "age": 10,
     "type": "chestplate",
     "stats": {
-      "durability": 1184,
-      "armor": 6,
-      "toughness": 1.7,
+      "durability": 840,
+      "armor": 9,
+      "toughness": 3.5,
       "enchantability": 23,
       "knockback_resistance": 0.15
     }
@@ -1501,9 +1501,9 @@
     "age": 10,
     "type": "leggings",
     "stats": {
-      "durability": 1184,
-      "armor": 7,
-      "toughness": 1.7,
+      "durability": 840,
+      "armor": 8,
+      "toughness": 3.5,
       "enchantability": 23,
       "knockback_resistance": 0.15
     }
@@ -1512,9 +1512,9 @@
     "age": 10,
     "type": "boots",
     "stats": {
-      "durability": 1184,
-      "armor": 3,
-      "toughness": 1.7,
+      "durability": 840,
+      "armor": 4,
+      "toughness": 3.5,
       "enchantability": 23,
       "knockback_resistance": 0.15
     }
@@ -1523,10 +1523,10 @@
     "age": 11,
     "type": "pickaxe",
     "stats": {
-      "durability": 1570,
+      "durability": 2600,
       "harvest_level": 3,
-      "mining_speed": 10.8,
-      "attack_damage": 5.5,
+      "mining_speed": 11.5,
+      "attack_damage": 6.8,
       "attack_speed": 1.2,
       "enchantability": 25
     }
@@ -1535,10 +1535,10 @@
     "age": 11,
     "type": "axe",
     "stats": {
-      "durability": 1570,
+      "durability": 2600,
       "harvest_level": 3,
-      "mining_speed": 10.8,
-      "attack_damage": 10.5,
+      "mining_speed": 11.5,
+      "attack_damage": 11.8,
       "attack_speed": 0.9,
       "enchantability": 25
     }
@@ -1547,11 +1547,11 @@
     "age": 11,
     "type": "shovel",
     "stats": {
-      "durability": 1570,
+      "durability": 2600,
       "harvest_level": 3,
-      "mining_speed": 10.8,
-      "attack_damage": 6.0,
-      "attack_speed": 1.0,
+      "mining_speed": 11.5,
+      "attack_damage": 7.3,
+      "attack_speed": 1,
       "enchantability": 25
     }
   },
@@ -1559,11 +1559,11 @@
     "age": 11,
     "type": "hoe",
     "stats": {
-      "durability": 1570,
+      "durability": 2600,
       "harvest_level": 3,
-      "mining_speed": 10.8,
-      "attack_damage": 4.5,
-      "attack_speed": 1.0,
+      "mining_speed": 11.5,
+      "attack_damage": 5.8,
+      "attack_speed": 1,
       "enchantability": 25
     }
   },
@@ -1571,8 +1571,8 @@
     "age": 11,
     "type": "sword",
     "stats": {
-      "durability": 1570,
-      "attack_damage": 7.5,
+      "durability": 2600,
+      "attack_damage": 8.8,
       "attack_speed": 1.85,
       "enchantability": 25
     }
@@ -1581,8 +1581,8 @@
     "age": 11,
     "type": "spear",
     "stats": {
-      "durability": 1570,
-      "attack_damage": 6.7,
+      "durability": 2600,
+      "attack_damage": 8,
       "attack_speed": 1.65,
       "enchantability": 25
     }
@@ -1591,8 +1591,8 @@
     "age": 11,
     "type": "dagger",
     "stats": {
-      "durability": 1570,
-      "attack_damage": 5.7,
+      "durability": 2600,
+      "attack_damage": 7,
       "attack_speed": 2.65,
       "enchantability": 25
     }
@@ -1601,8 +1601,8 @@
     "age": 11,
     "type": "greatsword",
     "stats": {
-      "durability": 1570,
-      "attack_damage": 9.5,
+      "durability": 2600,
+      "attack_damage": 10.8,
       "attack_speed": 1.35,
       "enchantability": 25
     }
@@ -1611,8 +1611,8 @@
     "age": 11,
     "type": "halberd",
     "stats": {
-      "durability": 1570,
-      "attack_damage": 8.8,
+      "durability": 2600,
+      "attack_damage": 10.1,
       "attack_speed": 1.5,
       "enchantability": 25
     }
@@ -1621,8 +1621,8 @@
     "age": 11,
     "type": "battle_axe",
     "stats": {
-      "durability": 1570,
-      "attack_damage": 9.7,
+      "durability": 2600,
+      "attack_damage": 11,
       "attack_speed": 1.25,
       "enchantability": 25
     }
@@ -1631,9 +1631,9 @@
     "age": 11,
     "type": "helmet",
     "stats": {
-      "durability": 1416,
-      "armor": 4,
-      "toughness": 2.0,
+      "durability": 975,
+      "armor": 5,
+      "toughness": 4,
       "enchantability": 25,
       "knockback_resistance": 0.18
     }
@@ -1642,9 +1642,9 @@
     "age": 11,
     "type": "chestplate",
     "stats": {
-      "durability": 1416,
-      "armor": 6,
-      "toughness": 2.0,
+      "durability": 975,
+      "armor": 10,
+      "toughness": 4,
       "enchantability": 25,
       "knockback_resistance": 0.18
     }
@@ -1653,9 +1653,9 @@
     "age": 11,
     "type": "leggings",
     "stats": {
-      "durability": 1416,
-      "armor": 7,
-      "toughness": 2.0,
+      "durability": 975,
+      "armor": 8,
+      "toughness": 4,
       "enchantability": 25,
       "knockback_resistance": 0.18
     }
@@ -1664,9 +1664,9 @@
     "age": 11,
     "type": "boots",
     "stats": {
-      "durability": 1416,
+      "durability": 975,
       "armor": 4,
-      "toughness": 2.0,
+      "toughness": 4,
       "enchantability": 25,
       "knockback_resistance": 0.18
     }
@@ -1675,10 +1675,10 @@
     "age": 12,
     "type": "pickaxe",
     "stats": {
-      "durability": 1870,
+      "durability": 3100,
       "harvest_level": 4,
-      "mining_speed": 11.3,
-      "attack_damage": 5.85,
+      "mining_speed": 12.2,
+      "attack_damage": 7.3,
       "attack_speed": 1.2,
       "enchantability": 27
     }
@@ -1687,10 +1687,10 @@
     "age": 12,
     "type": "axe",
     "stats": {
-      "durability": 1870,
+      "durability": 3100,
       "harvest_level": 4,
-      "mining_speed": 11.3,
-      "attack_damage": 10.85,
+      "mining_speed": 12.2,
+      "attack_damage": 12.3,
       "attack_speed": 0.9,
       "enchantability": 27
     }
@@ -1699,11 +1699,11 @@
     "age": 12,
     "type": "shovel",
     "stats": {
-      "durability": 1870,
+      "durability": 3100,
       "harvest_level": 4,
-      "mining_speed": 11.3,
-      "attack_damage": 6.35,
-      "attack_speed": 1.0,
+      "mining_speed": 12.2,
+      "attack_damage": 7.8,
+      "attack_speed": 1,
       "enchantability": 27
     }
   },
@@ -1711,11 +1711,11 @@
     "age": 12,
     "type": "hoe",
     "stats": {
-      "durability": 1870,
+      "durability": 3100,
       "harvest_level": 4,
-      "mining_speed": 11.3,
-      "attack_damage": 4.85,
-      "attack_speed": 1.0,
+      "mining_speed": 12.2,
+      "attack_damage": 6.3,
+      "attack_speed": 1,
       "enchantability": 27
     }
   },
@@ -1723,8 +1723,8 @@
     "age": 12,
     "type": "sword",
     "stats": {
-      "durability": 1870,
-      "attack_damage": 7.85,
+      "durability": 3100,
+      "attack_damage": 9.3,
       "attack_speed": 1.875,
       "enchantability": 27
     }
@@ -1733,8 +1733,8 @@
     "age": 12,
     "type": "spear",
     "stats": {
-      "durability": 1870,
-      "attack_damage": 7.05,
+      "durability": 3100,
+      "attack_damage": 8.5,
       "attack_speed": 1.675,
       "enchantability": 27
     }
@@ -1743,8 +1743,8 @@
     "age": 12,
     "type": "dagger",
     "stats": {
-      "durability": 1870,
-      "attack_damage": 6.05,
+      "durability": 3100,
+      "attack_damage": 7.5,
       "attack_speed": 2.675,
       "enchantability": 27
     }
@@ -1753,8 +1753,8 @@
     "age": 12,
     "type": "greatsword",
     "stats": {
-      "durability": 1870,
-      "attack_damage": 9.85,
+      "durability": 3100,
+      "attack_damage": 11.3,
       "attack_speed": 1.375,
       "enchantability": 27
     }
@@ -1763,8 +1763,8 @@
     "age": 12,
     "type": "halberd",
     "stats": {
-      "durability": 1870,
-      "attack_damage": 9.15,
+      "durability": 3100,
+      "attack_damage": 10.6,
       "attack_speed": 1.525,
       "enchantability": 27
     }
@@ -1773,8 +1773,8 @@
     "age": 12,
     "type": "battle_axe",
     "stats": {
-      "durability": 1870,
-      "attack_damage": 10.05,
+      "durability": 3100,
+      "attack_damage": 11.5,
       "attack_speed": 1.275,
       "enchantability": 27
     }
@@ -1783,9 +1783,9 @@
     "age": 12,
     "type": "helmet",
     "stats": {
-      "durability": 1672,
-      "armor": 4,
-      "toughness": 2.4,
+      "durability": 1125,
+      "armor": 5,
+      "toughness": 4.5,
       "enchantability": 27,
       "knockback_resistance": 0.22
     }
@@ -1794,9 +1794,9 @@
     "age": 12,
     "type": "chestplate",
     "stats": {
-      "durability": 1672,
-      "armor": 7,
-      "toughness": 2.4,
+      "durability": 1125,
+      "armor": 10,
+      "toughness": 4.5,
       "enchantability": 27,
       "knockback_resistance": 0.22
     }
@@ -1805,9 +1805,9 @@
     "age": 12,
     "type": "leggings",
     "stats": {
-      "durability": 1672,
-      "armor": 8,
-      "toughness": 2.4,
+      "durability": 1125,
+      "armor": 9,
+      "toughness": 4.5,
       "enchantability": 27,
       "knockback_resistance": 0.22
     }
@@ -1816,9 +1816,9 @@
     "age": 12,
     "type": "boots",
     "stats": {
-      "durability": 1672,
-      "armor": 4,
-      "toughness": 2.4,
+      "durability": 1125,
+      "armor": 5,
+      "toughness": 4.5,
       "enchantability": 27,
       "knockback_resistance": 0.22
     }
@@ -1827,10 +1827,10 @@
     "age": 13,
     "type": "pickaxe",
     "stats": {
-      "durability": 2210,
+      "durability": 3600,
       "harvest_level": 4,
-      "mining_speed": 11.8,
-      "attack_damage": 6.2,
+      "mining_speed": 13,
+      "attack_damage": 7.8,
       "attack_speed": 1.2,
       "enchantability": 29
     }
@@ -1839,10 +1839,10 @@
     "age": 13,
     "type": "axe",
     "stats": {
-      "durability": 2210,
+      "durability": 3600,
       "harvest_level": 4,
-      "mining_speed": 11.8,
-      "attack_damage": 11.2,
+      "mining_speed": 13,
+      "attack_damage": 12.8,
       "attack_speed": 0.9,
       "enchantability": 29
     }
@@ -1851,11 +1851,11 @@
     "age": 13,
     "type": "shovel",
     "stats": {
-      "durability": 2210,
+      "durability": 3600,
       "harvest_level": 4,
-      "mining_speed": 11.8,
-      "attack_damage": 6.7,
-      "attack_speed": 1.0,
+      "mining_speed": 13,
+      "attack_damage": 8.3,
+      "attack_speed": 1,
       "enchantability": 29
     }
   },
@@ -1863,11 +1863,11 @@
     "age": 13,
     "type": "hoe",
     "stats": {
-      "durability": 2210,
+      "durability": 3600,
       "harvest_level": 4,
-      "mining_speed": 11.8,
-      "attack_damage": 5.2,
-      "attack_speed": 1.0,
+      "mining_speed": 13,
+      "attack_damage": 6.8,
+      "attack_speed": 1,
       "enchantability": 29
     }
   },
@@ -1875,8 +1875,8 @@
     "age": 13,
     "type": "sword",
     "stats": {
-      "durability": 2210,
-      "attack_damage": 8.2,
+      "durability": 3600,
+      "attack_damage": 9.8,
       "attack_speed": 1.9,
       "enchantability": 29
     }
@@ -1885,8 +1885,8 @@
     "age": 13,
     "type": "spear",
     "stats": {
-      "durability": 2210,
-      "attack_damage": 7.4,
+      "durability": 3600,
+      "attack_damage": 9,
       "attack_speed": 1.7,
       "enchantability": 29
     }
@@ -1895,8 +1895,8 @@
     "age": 13,
     "type": "dagger",
     "stats": {
-      "durability": 2210,
-      "attack_damage": 6.4,
+      "durability": 3600,
+      "attack_damage": 8,
       "attack_speed": 2.7,
       "enchantability": 29
     }
@@ -1905,8 +1905,8 @@
     "age": 13,
     "type": "greatsword",
     "stats": {
-      "durability": 2210,
-      "attack_damage": 10.2,
+      "durability": 3600,
+      "attack_damage": 11.8,
       "attack_speed": 1.4,
       "enchantability": 29
     }
@@ -1915,8 +1915,8 @@
     "age": 13,
     "type": "halberd",
     "stats": {
-      "durability": 2210,
-      "attack_damage": 9.5,
+      "durability": 3600,
+      "attack_damage": 11.1,
       "attack_speed": 1.55,
       "enchantability": 29
     }
@@ -1925,8 +1925,8 @@
     "age": 13,
     "type": "battle_axe",
     "stats": {
-      "durability": 2210,
-      "attack_damage": 10.4,
+      "durability": 3600,
+      "attack_damage": 12,
       "attack_speed": 1.3,
       "enchantability": 29
     }
@@ -1935,9 +1935,9 @@
     "age": 13,
     "type": "helmet",
     "stats": {
-      "durability": 1960,
-      "armor": 4,
-      "toughness": 2.8,
+      "durability": 1320,
+      "armor": 5,
+      "toughness": 5,
       "enchantability": 29,
       "knockback_resistance": 0.25
     }
@@ -1946,9 +1946,9 @@
     "age": 13,
     "type": "chestplate",
     "stats": {
-      "durability": 1960,
-      "armor": 8,
-      "toughness": 2.8,
+      "durability": 1320,
+      "armor": 11,
+      "toughness": 5,
       "enchantability": 29,
       "knockback_resistance": 0.25
     }
@@ -1957,9 +1957,9 @@
     "age": 13,
     "type": "leggings",
     "stats": {
-      "durability": 1960,
-      "armor": 8,
-      "toughness": 2.8,
+      "durability": 1320,
+      "armor": 9,
+      "toughness": 5,
       "enchantability": 29,
       "knockback_resistance": 0.25
     }
@@ -1968,9 +1968,9 @@
     "age": 13,
     "type": "boots",
     "stats": {
-      "durability": 1960,
-      "armor": 4,
-      "toughness": 2.8,
+      "durability": 1320,
+      "armor": 5,
+      "toughness": 5,
       "enchantability": 29,
       "knockback_resistance": 0.25
     }
@@ -1979,10 +1979,10 @@
     "age": 14,
     "type": "pickaxe",
     "stats": {
-      "durability": 2590,
+      "durability": 4200,
       "harvest_level": 4,
-      "mining_speed": 12.2,
-      "attack_damage": 6.55,
+      "mining_speed": 13.8,
+      "attack_damage": 8.4,
       "attack_speed": 1.2,
       "enchantability": 31
     }
@@ -1991,10 +1991,10 @@
     "age": 14,
     "type": "axe",
     "stats": {
-      "durability": 2590,
+      "durability": 4200,
       "harvest_level": 4,
-      "mining_speed": 12.2,
-      "attack_damage": 11.55,
+      "mining_speed": 13.8,
+      "attack_damage": 13.4,
       "attack_speed": 0.9,
       "enchantability": 31
     }
@@ -2003,11 +2003,11 @@
     "age": 14,
     "type": "shovel",
     "stats": {
-      "durability": 2590,
+      "durability": 4200,
       "harvest_level": 4,
-      "mining_speed": 12.2,
-      "attack_damage": 7.05,
-      "attack_speed": 1.0,
+      "mining_speed": 13.8,
+      "attack_damage": 8.9,
+      "attack_speed": 1,
       "enchantability": 31
     }
   },
@@ -2015,11 +2015,11 @@
     "age": 14,
     "type": "hoe",
     "stats": {
-      "durability": 2590,
+      "durability": 4200,
       "harvest_level": 4,
-      "mining_speed": 12.2,
-      "attack_damage": 5.55,
-      "attack_speed": 1.0,
+      "mining_speed": 13.8,
+      "attack_damage": 7.4,
+      "attack_speed": 1,
       "enchantability": 31
     }
   },
@@ -2027,8 +2027,8 @@
     "age": 14,
     "type": "sword",
     "stats": {
-      "durability": 2590,
-      "attack_damage": 8.55,
+      "durability": 4200,
+      "attack_damage": 10.4,
       "attack_speed": 1.925,
       "enchantability": 31
     }
@@ -2037,8 +2037,8 @@
     "age": 14,
     "type": "spear",
     "stats": {
-      "durability": 2590,
-      "attack_damage": 7.75,
+      "durability": 4200,
+      "attack_damage": 9.6,
       "attack_speed": 1.725,
       "enchantability": 31
     }
@@ -2047,8 +2047,8 @@
     "age": 14,
     "type": "dagger",
     "stats": {
-      "durability": 2590,
-      "attack_damage": 6.75,
+      "durability": 4200,
+      "attack_damage": 8.6,
       "attack_speed": 2.725,
       "enchantability": 31
     }
@@ -2057,8 +2057,8 @@
     "age": 14,
     "type": "greatsword",
     "stats": {
-      "durability": 2590,
-      "attack_damage": 10.55,
+      "durability": 4200,
+      "attack_damage": 12.4,
       "attack_speed": 1.425,
       "enchantability": 31
     }
@@ -2067,8 +2067,8 @@
     "age": 14,
     "type": "halberd",
     "stats": {
-      "durability": 2590,
-      "attack_damage": 9.85,
+      "durability": 4200,
+      "attack_damage": 11.7,
       "attack_speed": 1.575,
       "enchantability": 31
     }
@@ -2077,8 +2077,8 @@
     "age": 14,
     "type": "battle_axe",
     "stats": {
-      "durability": 2590,
-      "attack_damage": 10.75,
+      "durability": 4200,
+      "attack_damage": 12.6,
       "attack_speed": 1.325,
       "enchantability": 31
     }
@@ -2087,9 +2087,9 @@
     "age": 14,
     "type": "helmet",
     "stats": {
-      "durability": 2280,
-      "armor": 5,
-      "toughness": 3.2,
+      "durability": 1530,
+      "armor": 6,
+      "toughness": 5.5,
       "enchantability": 31,
       "knockback_resistance": 0.28
     }
@@ -2098,9 +2098,9 @@
     "age": 14,
     "type": "chestplate",
     "stats": {
-      "durability": 2280,
-      "armor": 8,
-      "toughness": 3.2,
+      "durability": 1530,
+      "armor": 11,
+      "toughness": 5.5,
       "enchantability": 31,
       "knockback_resistance": 0.28
     }
@@ -2109,9 +2109,9 @@
     "age": 14,
     "type": "leggings",
     "stats": {
-      "durability": 2280,
-      "armor": 9,
-      "toughness": 3.2,
+      "durability": 1530,
+      "armor": 10,
+      "toughness": 5.5,
       "enchantability": 31,
       "knockback_resistance": 0.28
     }
@@ -2120,9 +2120,9 @@
     "age": 14,
     "type": "boots",
     "stats": {
-      "durability": 2280,
-      "armor": 5,
-      "toughness": 3.2,
+      "durability": 1530,
+      "armor": 6,
+      "toughness": 5.5,
       "enchantability": 31,
       "knockback_resistance": 0.28
     }
@@ -2131,10 +2131,10 @@
     "age": 15,
     "type": "pickaxe",
     "stats": {
-      "durability": 3020,
+      "durability": 4900,
       "harvest_level": 4,
-      "mining_speed": 12.6,
-      "attack_damage": 6.9,
+      "mining_speed": 14.6,
+      "attack_damage": 9,
       "attack_speed": 1.2,
       "enchantability": 33
     }
@@ -2143,10 +2143,10 @@
     "age": 15,
     "type": "axe",
     "stats": {
-      "durability": 3020,
+      "durability": 4900,
       "harvest_level": 4,
-      "mining_speed": 12.6,
-      "attack_damage": 11.9,
+      "mining_speed": 14.6,
+      "attack_damage": 14,
       "attack_speed": 0.9,
       "enchantability": 33
     }
@@ -2155,11 +2155,11 @@
     "age": 15,
     "type": "shovel",
     "stats": {
-      "durability": 3020,
+      "durability": 4900,
       "harvest_level": 4,
-      "mining_speed": 12.6,
-      "attack_damage": 7.4,
-      "attack_speed": 1.0,
+      "mining_speed": 14.6,
+      "attack_damage": 9.5,
+      "attack_speed": 1,
       "enchantability": 33
     }
   },
@@ -2167,11 +2167,11 @@
     "age": 15,
     "type": "hoe",
     "stats": {
-      "durability": 3020,
+      "durability": 4900,
       "harvest_level": 4,
-      "mining_speed": 12.6,
-      "attack_damage": 5.9,
-      "attack_speed": 1.0,
+      "mining_speed": 14.6,
+      "attack_damage": 8,
+      "attack_speed": 1,
       "enchantability": 33
     }
   },
@@ -2179,8 +2179,8 @@
     "age": 15,
     "type": "sword",
     "stats": {
-      "durability": 3020,
-      "attack_damage": 8.9,
+      "durability": 4900,
+      "attack_damage": 11,
       "attack_speed": 1.95,
       "enchantability": 33
     }
@@ -2189,8 +2189,8 @@
     "age": 15,
     "type": "spear",
     "stats": {
-      "durability": 3020,
-      "attack_damage": 8.1,
+      "durability": 4900,
+      "attack_damage": 10.2,
       "attack_speed": 1.75,
       "enchantability": 33
     }
@@ -2199,8 +2199,8 @@
     "age": 15,
     "type": "dagger",
     "stats": {
-      "durability": 3020,
-      "attack_damage": 7.1,
+      "durability": 4900,
+      "attack_damage": 9.2,
       "attack_speed": 2.75,
       "enchantability": 33
     }
@@ -2209,8 +2209,8 @@
     "age": 15,
     "type": "greatsword",
     "stats": {
-      "durability": 3020,
-      "attack_damage": 10.9,
+      "durability": 4900,
+      "attack_damage": 13,
       "attack_speed": 1.45,
       "enchantability": 33
     }
@@ -2219,8 +2219,8 @@
     "age": 15,
     "type": "halberd",
     "stats": {
-      "durability": 3020,
-      "attack_damage": 10.2,
+      "durability": 4900,
+      "attack_damage": 12.3,
       "attack_speed": 1.6,
       "enchantability": 33
     }
@@ -2229,8 +2229,8 @@
     "age": 15,
     "type": "battle_axe",
     "stats": {
-      "durability": 3020,
-      "attack_damage": 11.1,
+      "durability": 4900,
+      "attack_damage": 13.2,
       "attack_speed": 1.35,
       "enchantability": 33
     }
@@ -2239,9 +2239,9 @@
     "age": 15,
     "type": "helmet",
     "stats": {
-      "durability": 2640,
-      "armor": 5,
-      "toughness": 3.6,
+      "durability": 1800,
+      "armor": 6,
+      "toughness": 6,
       "enchantability": 33,
       "knockback_resistance": 0.32
     }
@@ -2250,9 +2250,9 @@
     "age": 15,
     "type": "chestplate",
     "stats": {
-      "durability": 2640,
-      "armor": 9,
-      "toughness": 3.6,
+      "durability": 1800,
+      "armor": 12,
+      "toughness": 6,
       "enchantability": 33,
       "knockback_resistance": 0.32
     }
@@ -2261,9 +2261,9 @@
     "age": 15,
     "type": "leggings",
     "stats": {
-      "durability": 2640,
+      "durability": 1800,
       "armor": 10,
-      "toughness": 3.6,
+      "toughness": 6,
       "enchantability": 33,
       "knockback_resistance": 0.32
     }
@@ -2272,9 +2272,9 @@
     "age": 15,
     "type": "boots",
     "stats": {
-      "durability": 2640,
-      "armor": 5,
-      "toughness": 3.6,
+      "durability": 1800,
+      "armor": 6,
+      "toughness": 6,
       "enchantability": 33,
       "knockback_resistance": 0.32
     }
@@ -2283,10 +2283,10 @@
     "age": 16,
     "type": "pickaxe",
     "stats": {
-      "durability": 3500,
+      "durability": 5800,
       "harvest_level": 4,
-      "mining_speed": 13.0,
-      "attack_damage": 7.25,
+      "mining_speed": 15.5,
+      "attack_damage": 9.8,
       "attack_speed": 1.2,
       "enchantability": 35
     }
@@ -2295,10 +2295,10 @@
     "age": 16,
     "type": "axe",
     "stats": {
-      "durability": 3500,
+      "durability": 5800,
       "harvest_level": 4,
-      "mining_speed": 13.0,
-      "attack_damage": 12.25,
+      "mining_speed": 15.5,
+      "attack_damage": 14.8,
       "attack_speed": 0.9,
       "enchantability": 35
     }
@@ -2307,11 +2307,11 @@
     "age": 16,
     "type": "shovel",
     "stats": {
-      "durability": 3500,
+      "durability": 5800,
       "harvest_level": 4,
-      "mining_speed": 13.0,
-      "attack_damage": 7.75,
-      "attack_speed": 1.0,
+      "mining_speed": 15.5,
+      "attack_damage": 10.3,
+      "attack_speed": 1,
       "enchantability": 35
     }
   },
@@ -2319,11 +2319,11 @@
     "age": 16,
     "type": "hoe",
     "stats": {
-      "durability": 3500,
+      "durability": 5800,
       "harvest_level": 4,
-      "mining_speed": 13.0,
-      "attack_damage": 6.25,
-      "attack_speed": 1.0,
+      "mining_speed": 15.5,
+      "attack_damage": 8.8,
+      "attack_speed": 1,
       "enchantability": 35
     }
   },
@@ -2331,8 +2331,8 @@
     "age": 16,
     "type": "sword",
     "stats": {
-      "durability": 3500,
-      "attack_damage": 9.25,
+      "durability": 5800,
+      "attack_damage": 11.8,
       "attack_speed": 1.975,
       "enchantability": 35
     }
@@ -2341,8 +2341,8 @@
     "age": 16,
     "type": "spear",
     "stats": {
-      "durability": 3500,
-      "attack_damage": 8.45,
+      "durability": 5800,
+      "attack_damage": 11,
       "attack_speed": 1.775,
       "enchantability": 35
     }
@@ -2351,8 +2351,8 @@
     "age": 16,
     "type": "dagger",
     "stats": {
-      "durability": 3500,
-      "attack_damage": 7.45,
+      "durability": 5800,
+      "attack_damage": 10,
       "attack_speed": 2.775,
       "enchantability": 35
     }
@@ -2361,8 +2361,8 @@
     "age": 16,
     "type": "greatsword",
     "stats": {
-      "durability": 3500,
-      "attack_damage": 11.25,
+      "durability": 5800,
+      "attack_damage": 13.8,
       "attack_speed": 1.475,
       "enchantability": 35
     }
@@ -2371,8 +2371,8 @@
     "age": 16,
     "type": "halberd",
     "stats": {
-      "durability": 3500,
-      "attack_damage": 10.55,
+      "durability": 5800,
+      "attack_damage": 13.1,
       "attack_speed": 1.625,
       "enchantability": 35
     }
@@ -2381,8 +2381,8 @@
     "age": 16,
     "type": "battle_axe",
     "stats": {
-      "durability": 3500,
-      "attack_damage": 11.45,
+      "durability": 5800,
+      "attack_damage": 14,
       "attack_speed": 1.375,
       "enchantability": 35
     }
@@ -2391,9 +2391,9 @@
     "age": 16,
     "type": "helmet",
     "stats": {
-      "durability": 3040,
-      "armor": 6,
-      "toughness": 4.0,
+      "durability": 2100,
+      "armor": 7,
+      "toughness": 6.5,
       "enchantability": 35,
       "knockback_resistance": 0.35
     }
@@ -2402,9 +2402,9 @@
     "age": 16,
     "type": "chestplate",
     "stats": {
-      "durability": 3040,
-      "armor": 9,
-      "toughness": 4.0,
+      "durability": 2100,
+      "armor": 12,
+      "toughness": 6.5,
       "enchantability": 35,
       "knockback_resistance": 0.35
     }
@@ -2413,9 +2413,9 @@
     "age": 16,
     "type": "leggings",
     "stats": {
-      "durability": 3040,
-      "armor": 10,
-      "toughness": 4.0,
+      "durability": 2100,
+      "armor": 11,
+      "toughness": 6.5,
       "enchantability": 35,
       "knockback_resistance": 0.35
     }
@@ -2424,9 +2424,9 @@
     "age": 16,
     "type": "boots",
     "stats": {
-      "durability": 3040,
-      "armor": 6,
-      "toughness": 4.0,
+      "durability": 2100,
+      "armor": 7,
+      "toughness": 6.5,
       "enchantability": 35,
       "knockback_resistance": 0.35
     }
