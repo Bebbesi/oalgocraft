@@ -967,6 +967,17 @@ def main() -> None:
             "createutilities:void_steel_sheet", "createutilities:void_steel_bars",
             "createutilities:void_steel_ladder", "createutilities:void_steel_scaffolding",
             "createutilities:void_casing",
+            "garnished:nether_quartz_hatchet", "garnished:netherite_hatchet", "garnished:molten_stew",
+            "garnished:cinder_almond_haste", "garnished:cinder_cashew_speed",
+            "garnished:cinder_chestnut_slow_falling", "garnished:cinder_hazelnut_speed_potent",
+            "garnished:cinder_macadamia_fire_resistance", "garnished:cinder_peanut_effect",
+            "garnished:cinder_pecan_resistance", "garnished:cinder_pistachio_night_vision",
+            "garnished:cinder_walnut_strength",
+            "garnished:melted_cinder_almond", "garnished:melted_cinder_cashew",
+            "garnished:melted_cinder_chestnut", "garnished:melted_cinder_hazelnut",
+            "garnished:melted_cinder_macadamia", "garnished:melted_cinder_peanut",
+            "garnished:melted_cinder_pecan", "garnished:melted_cinder_pistachio",
+            "garnished:melted_cinder_walnut",
         ],
         7: [
             "toms_storage:wireless_terminal", "toms_storage:adv_wireless_terminal",
@@ -976,6 +987,7 @@ def main() -> None:
         ],
         8: [
             "sliceanddice:fertilizer_bucket",
+            "garnished:boarded_pulp",
         ],
         9: [
             "immersivegeology:prospector_kit_steel",
