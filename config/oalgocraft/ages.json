@@ -2401,7 +2401,7 @@
       "age": 5
     },
     {
-      "pattern": "minecraft:anvil",
+      "pattern": "minecraft:*anvil",
       "age": 5
     },
     {
