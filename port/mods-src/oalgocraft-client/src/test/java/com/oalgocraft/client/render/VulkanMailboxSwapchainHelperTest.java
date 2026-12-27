@@ -68,6 +68,24 @@ final class VulkanMailboxSwapchainHelperTest {
     }
 
     @Test
+    void skipsBoostWhenSurfaceCapabilitiesQueryFails() {
+        // VK_SUCCESS (0) boosts 3 -> 4 when maxImageCount=0 (unbounded)
+        assertEquals(
+                4,
+                VulkanMailboxSwapchainHelper.computeTargetImageCount(
+                        0, VulkanMailboxSwapchainHelper.VK_PRESENT_MODE_MAILBOX_KHR, 3, 4, 0));
+        // Non-zero VkResult (e.g. VK_ERROR_SURFACE_LOST_KHR = -1000000000) must NOT assume unbounded
+        assertEquals(
+                3,
+                VulkanMailboxSwapchainHelper.computeTargetImageCount(
+                        -1000000000, VulkanMailboxSwapchainHelper.VK_PRESENT_MODE_MAILBOX_KHR, 3, 4, 0));
+        assertEquals(
+                3,
+                VulkanMailboxSwapchainHelper.computeTargetImageCount(
+                        -1, VulkanMailboxSwapchainHelper.VK_PRESENT_MODE_MAILBOX_KHR, 3, 4, 8));
+    }
+
+    @Test
     void mixinIsRegisteredClientOnly() throws Exception {
         try (var in = getClass().getClassLoader().getResourceAsStream("oalgocraft_client.mixins.json")) {
             assertNotNull(in, "oalgocraft_client.mixins.json must be on classpath");

@@ -19,6 +19,8 @@ abstract class AdAstraTooltipsMixin {
 
     @Inject(method = "setTooltipComp", at = @At("HEAD"))
     private static void oalgocraft$showLine(Component line, CallbackInfo info) {
-        AdAstraTooltips.show(List.of(line));
+        if (line != null) {
+            AdAstraTooltips.show(List.of(line));
+        }
     }
 }

@@ -5,6 +5,7 @@ import com.oalgocraft.client.OalgoCraftClient;
 import com.oalgocraft.client.crafting.CraftingConflictLayout.CyclerPlacement;
 import com.oalgocraft.client.ui.ContainerUiLayoutGuard;
 import com.oalgocraft.client.ui.UiRect;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +46,7 @@ public final class CraftingConflictUiHandler {
     private static final int TEXT_GOLD = 0xFFE9C77A;
     private static final int TEXT_COUNTER = 0xFFF4EDE0;
 
-    private static @Nullable Screen cachedScreen;
+    private static @Nullable WeakReference<Screen> cachedScreenRef;
     private static int cachedLayoutHash;
     private static @Nullable CyclerPlacement cachedPlacement;
 
@@ -57,8 +58,13 @@ public final class CraftingConflictUiHandler {
     }
 
     @SubscribeEvent
+    public static void onScreenClosing(ScreenEvent.Closing event) {
+        invalidateCache();
+    }
+
+    @SubscribeEvent
     public static void onScreenRenderForeground(ScreenEvent.Render.Foreground event) {
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen) || screen.getMenu() == null) {
             invalidateCache();
             return;
         }
@@ -129,7 +135,7 @@ public final class CraftingConflictUiHandler {
 
     @SubscribeEvent
     public static void onMouseButtonPressedPre(ScreenEvent.MouseButtonPressed.Pre event) {
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen) || screen.getMenu() == null) {
             return;
         }
         boolean leftClick = event.getMouseButtonEvent().isLeftMouse();
@@ -138,6 +144,9 @@ public final class CraftingConflictUiHandler {
             return;
         }
         int containerId = screen.getMenu().containerId;
+        if (!CraftingConflictBridge.hasConflict(containerId)) {
+            return;
+        }
         int totalCount = CraftingConflictBridge.totalCount(containerId);
         if (totalCount <= 1) {
             return;
@@ -159,10 +168,13 @@ public final class CraftingConflictUiHandler {
 
     @SubscribeEvent
     public static void onMouseScrolledPre(ScreenEvent.MouseScrolled.Pre event) {
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen) || screen.getMenu() == null) {
             return;
         }
         int containerId = screen.getMenu().containerId;
+        if (!CraftingConflictBridge.hasConflict(containerId)) {
+            return;
+        }
         int totalCount = CraftingConflictBridge.totalCount(containerId);
         if (totalCount <= 1) {
             return;
@@ -198,7 +210,8 @@ public final class CraftingConflictUiHandler {
                 screen.width, screen.height, leftPos, topPos, resultSlot.x, resultSlot.y,
                 widgetWidth, slotBoxes, widgetBoxes);
 
-        if (cachedScreen == screen && cachedLayoutHash == hash && cachedPlacement != null) {
+        Screen cached = cachedScreenRef != null ? cachedScreenRef.get() : null;
+        if (cached == screen && cachedLayoutHash == hash && cachedPlacement != null) {
             return cachedPlacement;
         }
 
@@ -206,7 +219,7 @@ public final class CraftingConflictUiHandler {
         UiRect panelBox = new UiRect(leftPos, topPos, screen.getImageWidth(), screen.getImageHeight());
         CyclerPlacement placement = CraftingConflictLayout.placeCycler(
                 resultBox, panelBox, screen.width, screen.height, widgetWidth, slotBoxes, widgetBoxes);
-        cachedScreen = screen;
+        cachedScreenRef = new WeakReference<>(screen);
         cachedLayoutHash = hash;
         cachedPlacement = placement;
         return placement;
@@ -274,7 +287,7 @@ public final class CraftingConflictUiHandler {
     }
 
     private static void invalidateCache() {
-        cachedScreen = null;
+        cachedScreenRef = null;
         cachedPlacement = null;
         cachedLayoutHash = 0;
     }

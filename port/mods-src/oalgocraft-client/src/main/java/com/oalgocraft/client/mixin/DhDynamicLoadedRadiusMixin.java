@@ -2,6 +2,7 @@ package com.oalgocraft.client.mixin;
 
 import com.oalgocraft.client.dh.DhHorizonPolicy;
 import com.seibel.distanthorizons.core.util.RenderUtil;
+import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -30,7 +31,7 @@ public abstract class DhDynamicLoadedRadiusMixin {
 
     @Unique
     private record Oalgo$ProbeCache(
-            ClientLevel level,
+            WeakReference<ClientLevel> levelRef,
             int pcx,
             int pcz,
             int optionsRd,
@@ -80,7 +81,7 @@ public abstract class DhDynamicLoadedRadiusMixin {
 
         Oalgo$ProbeCache cache = oalgo$probeCache;
         if (cache == null
-                || level != cache.level()
+                || level != cache.levelRef().get()
                 || pcx != cache.pcx()
                 || pcz != cache.pcz()
                 || optionsRd != cache.optionsRd()
@@ -88,7 +89,7 @@ public abstract class DhDynamicLoadedRadiusMixin {
             ClientChunkCache chunkSource = level.getChunkSource();
             boolean playerChunkLoaded = chunkSource != null && chunkSource.hasChunk(pcx, pcz);
             int loadedRadius = oalgo$probeSecondSmallestLoadedRadius(chunkSource, pcx, pcz, optionsRd);
-            cache = new Oalgo$ProbeCache(level, pcx, pcz, optionsRd, gameTime, loadedRadius, playerChunkLoaded);
+            cache = new Oalgo$ProbeCache(new WeakReference<>(level), pcx, pcz, optionsRd, gameTime, loadedRadius, playerChunkLoaded);
             oalgo$probeCache = cache;
         }
 

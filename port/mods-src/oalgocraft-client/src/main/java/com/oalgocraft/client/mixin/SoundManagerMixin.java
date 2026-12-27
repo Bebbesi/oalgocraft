@@ -123,14 +123,13 @@ public abstract class SoundManagerMixin {
                                 }
                             }
                             profiler.pop();
-                        } catch (RuntimeException ex) {
+                        } catch (IOException | RuntimeException ex) {
                             cacheEligible = false;
                             LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.sourcePackId(), ex);
+                        } finally {
+                            profiler.pop();
                         }
-                        profiler.pop();
                     }
-                } catch (IOException ignored) {
-                    cacheEligible = false;
                 }
             }
 

@@ -36,6 +36,17 @@ final class VoskNatives {
     private VoskNatives() {
     }
 
+    static List<String> nativeFileNames(boolean isWindows, boolean isMac) {
+        if (isWindows) {
+            return List.of("libwinpthread-1.dll", "libgcc_s_seh-1.dll", "libstdc++-6.dll", "libvosk.dll");
+        }
+        return isMac ? List.of("libvosk.dylib") : List.of("libvosk.so");
+    }
+
+    static Path nativesDir(Path gameDir, String resourcePrefix) {
+        return gameDir.resolve("natives").resolve("vosk").resolve(resourcePrefix);
+    }
+
     static boolean needsExtract(Path target, long expectedSize) {
         if (expectedSize <= 0L || !Files.isRegularFile(target)) {
             return true;
@@ -56,10 +67,8 @@ final class VoskNatives {
             } catch (ClassNotFoundException e) {
                 return;
             }
-            List<String> files = Platform.isWindows()
-                    ? List.of("libwinpthread-1.dll", "libgcc_s_seh-1.dll", "libstdc++-6.dll", "libvosk.dll")
-                    : Platform.isMac() ? List.of("libvosk.dylib") : List.of("libvosk.so");
-            Path dir = FMLPaths.GAMEDIR.get().resolve("natives").resolve("vosk").resolve(Platform.RESOURCE_PREFIX);
+            List<String> files = nativeFileNames(Platform.isWindows(), Platform.isMac());
+            Path dir = nativesDir(FMLPaths.GAMEDIR.get(), Platform.RESOURCE_PREFIX);
             Files.createDirectories(dir);
             for (String name : files) {
                 URL resourceUrl = vosk.getResource("/" + Platform.RESOURCE_PREFIX + "/" + name);
