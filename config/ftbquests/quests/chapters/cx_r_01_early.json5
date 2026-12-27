@@ -871,7 +871,7 @@
       "y": 9.0,
       "shape": "circle",
       "icon": {
-        "id": "mekanism:ingot_bronze",
+        "id": "bronze:bronze_ingot",
         "count": 1
       },
       "optional": true,
@@ -884,7 +884,7 @@
           "id": "4094E7FD5DD6675D",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:bronze_ingot",
             "count": 1
           },
           "count": 8,
@@ -1279,7 +1279,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "immersiveengineering:ingot_steel",
+        "id": "mekanism:ingot_steel",
         "count": 1
       },
       "dependencies": [
@@ -1298,7 +1298,7 @@
       "y": 15.0,
       "shape": "circle",
       "icon": {
-        "id": "immersiveengineering:ingot_steel",
+        "id": "mekanism:ingot_steel",
         "count": 1
       },
       "optional": true,
@@ -1311,7 +1311,7 @@
           "id": "4335C3538C588A64",
           "type": "item",
           "item": {
-            "id": "immersiveengineering:ingot_steel",
+            "id": "mekanism:ingot_steel",
             "count": 1
           },
           "count": 8,
@@ -1789,7 +1789,7 @@
       "y": 18.0,
       "shape": "circle",
       "icon": {
-        "id": "eidolon_repraised:raw_lead",
+        "id": "mekanism:raw_lead",
         "count": 1
       },
       "optional": true,
@@ -1802,7 +1802,7 @@
           "id": "0D1709C01BB4F954",
           "type": "item",
           "item": {
-            "id": "eidolon_repraised:raw_lead",
+            "id": "mekanism:raw_lead",
             "count": 1
           },
           "count": 8,
@@ -1832,7 +1832,7 @@
       "y": 18.0,
       "shape": "circle",
       "icon": {
-        "id": "eidolon_repraised:raw_silver",
+        "id": "iceandfire:raw_silver",
         "count": 1
       },
       "optional": true,
@@ -1845,7 +1845,7 @@
           "id": "5D98C3228A98D411",
           "type": "item",
           "item": {
-            "id": "eidolon_repraised:raw_silver",
+            "id": "iceandfire:raw_silver",
             "count": 1
           },
           "count": 8,
@@ -1918,7 +1918,7 @@
       "y": 18.0,
       "shape": "circle",
       "icon": {
-        "id": "eidolon_repraised:silver_ingot",
+        "id": "iceandfire:silver_ingot",
         "count": 1
       },
       "optional": true,
@@ -1931,7 +1931,7 @@
           "id": "5B9E2CF8AB25B621",
           "type": "item",
           "item": {
-            "id": "eidolon_repraised:silver_ingot",
+            "id": "iceandfire:silver_ingot",
             "count": 1
           },
           "count": 8,
