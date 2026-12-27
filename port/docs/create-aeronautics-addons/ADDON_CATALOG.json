@@ -1,0 +1,3908 @@
+{
+  "generated_by": "catalog-scout",
+  "source_list": "d:\\Downloads\\message.txt",
+  "target_platform": "Minecraft 26.4 / NeoForge 26.4.0.32-beta / Java 25 / native Vulkan RenderPearl (zero Fabric)",
+  "counts": {
+    "total_entries": 463,
+    "core_mods": 3,
+    "confirmed_addons": 48,
+    "duplicates_superseded": 2,
+    "excluded_non_create": 410,
+    "explicitly_verified_exclusions": 50
+  },
+  "core_mods": [
+    {
+      "slug": "create",
+      "list_jar": "create-1.21.1-6.0.10.jar",
+      "name": "Create",
+      "type": "core",
+      "source_repo": "https://github.com/Creators-of-Create/Create",
+      "upstream_latest": "mc1.21.1-6.0.10 (2026-04-21; dev HEAD c09e7a396d 2026-12-18)",
+      "ported_26_4_version": "6.0.11 (vibeported-mc/Create)",
+      "modrinth": {
+        "version": "6.0.10+mc1.21.1",
+        "filename": "create-1.21.1-6.0.10.jar",
+        "size": 19123767,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/LNytGWDc/versions/UjX6dr61/create-1.21.1-6.0.10.jar",
+        "date": "2026-04-21",
+        "deps": []
+      },
+      "notes": "Already ported & ahead of upstream 6.0.10. Local Maven: com.simibubi.create:create-26.4:6.0.11"
+    },
+    {
+      "slug": "create-aeronautics",
+      "list_jar": "create-aeronautics-bundled-1.21.1-1.3.0.jar",
+      "name": "Create: Aeronautics (Simulated-Project)",
+      "type": "core",
+      "source_repo": "https://github.com/Creators-of-Aeronautics/Simulated-Project",
+      "upstream_latest": "1.3.3+mc1.21.1 (2026-11-20; main HEAD 1080f2a986)",
+      "ported_26_4_version": "1.3.2 (core-sync inspecting 1.3.2..1.3.3 diff)",
+      "modrinth": {
+        "version": "1.3.3+mc1.21.1",
+        "filename": "create-aeronautics-bundled-1.21.1-1.3.3.jar",
+        "size": 33133981,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/oWaK0Q19/versions/demX2roU/create-aeronautics-bundled-1.21.1-1.3.3.jar",
+        "date": "2026-11-20",
+        "deps": [
+          "create(required)",
+          "sable(required)"
+        ]
+      },
+      "notes": "Upstream 1.3.3 is newer than ported 1.3.2; core-sync handling audit/backport (#27)."
+    },
+    {
+      "slug": "sable",
+      "list_jar": "sable-neoforge-1.21.1-2.0.3.jar",
+      "name": "Sable",
+      "type": "core",
+      "source_repo": "https://github.com/ryanhcode/sable",
+      "upstream_latest": "mc1.21.1-2.0.7-neoforge (2026-12-20; main HEAD 1e729df7a9 2026-12-27)",
+      "ported_26_4_version": "2.0.7 (up to date)",
+      "modrinth": {
+        "version": "2.0.7+mc1.21.1",
+        "filename": "sable-neoforge-1.21.1-2.0.7.jar",
+        "size": 13035732,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/T9PomCSv/versions/vmXpTRHT/sable-neoforge-1.21.1-2.0.7.jar",
+        "date": "2026-12-20",
+        "deps": [
+          "imguimc(optional)",
+          "create(optional)",
+          "veil(embedded)"
+        ]
+      },
+      "notes": "Already ported & up to date. Local Maven: dev.ryanhcode.sable:sable-neoforge-26.4:2.0.7"
+    }
+  ],
+  "confirmed_addons": [
+    {
+      "slug": "aeroworks",
+      "list_jar": "aeroworks-1.4.2.jar",
+      "name": "Create: Aeroworks",
+      "worker": "port-aero-core",
+      "category": "aeronautics-addon",
+      "distribution": "binary-only-closed-source (LicenseRef-Create-Aeroworks-License)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/create-aeroworks",
+      "latest_version": "1.5.0+mc1.21.1 (Modrinth)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.5.0+mc1.21.1",
+        "filename": "aeroworks-1.5.0.jar",
+        "size": 790152,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/P26k79kP/versions/6kk7ruR3/aeroworks-1.5.0.jar",
+        "date": "2026-08-27",
+        "deps": [
+          "sable(required)",
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "sable (required)",
+        "aeronautics (likely runtime)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Update from 1.4.2 to 1.5.0. Does NOT depend on neurolib."
+    },
+    {
+      "slug": "aeronautics_joystick",
+      "list_jar": "aeronautics_joystick3.0-1.21.1.jar",
+      "name": "Create Aeronautics: Joystick | Control Stick",
+      "worker": "port-aero-core",
+      "category": "aeronautics-addon",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-aeronautics-joystick",
+      "latest_version": "3.0-1.21.1 (CurseForge; author: fluffy_squishy)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "create-aeronautics (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "CurseForge API returns HTTP 403 unauthenticated; worker may fetch via sanctioned download/user or reconstruct cleanly if MCreator/Java."
+    },
+    {
+      "slug": "create_simulated_thrusters",
+      "list_jar": "create_simulated_thrusters-1.21.1-NeoForge-1.1.1.jar",
+      "name": "Create: Simulated Thrusters",
+      "worker": "port-aero-core",
+      "category": "aeronautics-addon",
+      "distribution": "open-source (GitHub; no explicit LICENSE file)",
+      "source_repo": "https://github.com/Leclowndu93150/Create-Simulated-Thrusters",
+      "github": {
+        "url": "https://github.com/Leclowndu93150/Create-Simulated-Thrusters",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "4b0b9c2bd7 (2026-06-09) that's it"
+      },
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-simulated-thrusters",
+      "modrinth_url": "https://modrinth.com/mod/create-simulated-thrusters",
+      "latest_version": "1.1.1 (CurseForge / GH master HEAD 4b0b9c2bd7, 2026-06-09; Modrinth lags at 1.0.1)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.0.1",
+        "filename": "create_simulated_thrusters-1.21.1-NeoForge-1.0.1.jar",
+        "size": 207778,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/EAUfbep8/versions/GFGgvio1/create_simulated_thrusters-1.21.1-NeoForge-1.0.1.jar",
+        "date": "2026-05-21",
+        "deps": [
+          "create-aeronautics(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "create-aeronautics (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Use GitHub master HEAD (2026-06-09, matches CF 1.1.1), NOT stale Modrinth 1.0.1."
+    },
+    {
+      "slug": "morepropulsion",
+      "list_jar": "morepropulsion-1.3.0.jar",
+      "name": "Simulated Jet Engines | Aero Propulsion | Create Aeronautics",
+      "worker": "port-aero-extra",
+      "category": "aeronautics-addon",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/simulated-jet-engines",
+      "latest_version": "1.4.0 (CurseForge: morepropulsion-1.4.0.jar; author: fluffy_squishy)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "create-aeronautics (required)",
+        "sable (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Author fluffy_squishy. Update from 1.3.0 to 1.4.0. Optional diesel fuel compat with modded fluids."
+    },
+    {
+      "slug": "linearbearing",
+      "list_jar": "linearbearing-1.2.6.jar",
+      "name": "Create: Linear Bearing",
+      "worker": "port-aero-extra",
+      "category": "aeronautics-addon",
+      "distribution": "binary-only (Apache-2.0 on Modrinth; project archived)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/linear-bearing",
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-linear-bearing",
+      "latest_version": "1.3.5 (Modrinth, archived)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.3.5",
+        "filename": "linearbearing-1.3.5.jar",
+        "size": 203626,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/ZTwCjE7O/versions/8SJdnoXS/linearbearing-1.3.5.jar",
+        "date": "2026-06-07",
+        "deps": [
+          "sable(required)",
+          "linear-bearings-fix(required)",
+          "create(required)",
+          "create-aeronautics(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "create-aeronautics (required)",
+        "sable (required)",
+        "linear-bearings-fix (recommended/listed required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Companion fix repo exists: https://github.com/Mr-Zombii/linearbearingsfix (HEAD 86ef252cb8, 2026-08-15) — incorporate server-crash & bubble-gum drop fixes directly while porting 1.3.5!"
+    },
+    {
+      "slug": "struts",
+      "list_jar": "struts-1.3.0.jar",
+      "name": "Strut Your Stuff (Struts)",
+      "worker": "port-aero-extra",
+      "category": "create-library",
+      "distribution": "open-source (MIT on Modrinth / GitHub)",
+      "source_repo": "https://github.com/cakeGit/StrutYourStuff",
+      "github": {
+        "url": "https://github.com/cakeGit/StrutYourStuff",
+        "default_branch": "main",
+        "license": null,
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "06f022607c (2026-10-24) Update sound of steam"
+      },
+      "modrinth_url": "https://modrinth.com/mod/strut-your-stuff",
+      "latest_version": "1.3.1 (Modrinth) / main HEAD 06f022607c (2026-10-24)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.3.1",
+        "filename": "struts-1.3.1.jar",
+        "size": 216678,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/sHO3MhQx/versions/BOTN7zzN/struts-1.3.1.jar",
+        "date": "2026-09-05",
+        "deps": [
+          "flywheel(optional)"
+        ]
+      },
+      "dependencies": [
+        "flywheel (optional)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "PRIORITY: publish com.cake.struts:struts (>=1.0.0) to D:\\Anti\\tmp\\local-maven for @port-bitsnbobs!"
+    },
+    {
+      "slug": "create-aeronautics-copycat-wing",
+      "list_jar": "CreateAeronauticsCopycatWing-1.21.1-1.0.2.jar",
+      "name": "Create Aeronautics: Copycat Wing",
+      "worker": "port-aero-extra",
+      "category": "aeronautics-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/mumu17-git/CreateAeronauticsCopycatWing",
+      "github": {
+        "url": "https://github.com/mumu17-git/CreateAeronauticsCopycatWing",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "4d930c2d4b (2026-09-08) version 1.0.4"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-aeronautics-copycat-wing",
+      "latest_version": "1.0.4 (GitHub HEAD 4d930c2d4b, 2026-09-08)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.0.4",
+        "filename": "CreateAeronauticsCopycatWing-1.21.1-1.0.4.jar",
+        "size": 110766,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/lvaIchVE/versions/cztXs35m/CreateAeronauticsCopycatWing-1.21.1-1.0.4.jar",
+        "date": "2026-09-22",
+        "deps": [
+          "copycats(required)",
+          "create-aeronautics(required)"
+        ]
+      },
+      "dependencies": [
+        "copycats (required — from @port-copycats)",
+        "create-aeronautics (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Wait for @port-copycats to publish Copycats+ to local-maven before final compile."
+    },
+    {
+      "slug": "azimuth",
+      "list_jar": "azimuth-1.4.5.jar",
+      "name": "Azimuth API",
+      "worker": "port-aero-misc",
+      "category": "create-library",
+      "distribution": "open-source (MIT on Modrinth; GitHub under Aztech-Modding)",
+      "source_repo": "https://github.com/Aztech-Modding/Azimuth",
+      "github": {
+        "url": "https://github.com/Aztech-Modding/Azimuth",
+        "default_branch": "main",
+        "license": "MIT (Modrinth metadata; null SPDX in GH)",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "7609839dab (2026-10-04) Bump version and fix lisence"
+      },
+      "modrinth_url": "https://modrinth.com/mod/azimuth-api",
+      "latest_version": "1.4.10 (Modrinth) / main HEAD 7609839dab (2026-10-04)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.4.10",
+        "filename": "azimuth-1.4.10.jar",
+        "size": 143818,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/RpH8tmT1/versions/dxtZVosY/azimuth-1.4.10.jar",
+        "date": "2026-10-04",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "PRIORITY: publish com.cake.azimuth:azimuth (>=1.4.6) to D:\\Anti\\tmp\\local-maven for @port-bitsnbobs!"
+    },
+    {
+      "slug": "lever-drugster",
+      "list_jar": "lever-drugster-1.8.8.jar",
+      "name": "Lever drugster",
+      "worker": "port-aero-misc",
+      "category": "aeronautics-addon",
+      "distribution": "binary-only (MIT on Modrinth; no public Git repo found)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/lever-drugster",
+      "latest_version": "1.8.9 (Modrinth, 1.20.1 Forge — list jar is lever-drugster-1.8.8.jar)",
+      "latest_mc": "1.20.1 (Modrinth) / 1.21.1 (list jar)",
+      "modrinth": {
+        "version": "1.8.9",
+        "filename": "lever-drugster-forge-1.20.1-1.8.9.jar",
+        "size": 447570,
+        "mc_versions": [
+          "1.20.1"
+        ],
+        "loaders": [
+          "forge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/GQNtImhh/versions/5Qhy5XyB/lever-drugster-forge-1.20.1-1.8.9.jar",
+        "date": "2026-12-23",
+        "deps": [
+          "create(optional)",
+          "supplementaries(optional)",
+          "create-connected(optional)",
+          "valkyrien-skies(optional)"
+        ]
+      },
+      "dependencies": [
+        "create (optional)",
+        "aeronautics (optional/thematic)",
+        "supplementaries (optional)",
+        "create-connected (optional)",
+        "valkyrien-skies (optional)"
+      ],
+      "unported_third_party_deps": [
+        "supplementaries (optional)",
+        "create-connected (optional)",
+        "valkyrien-skies (optional)"
+      ],
+      "notes": "Reworks Create/Design n Decor/Supplementaries stepped lever into an Aeronautics throttle lever. Make optional deps cleanly guarded."
+    },
+    {
+      "slug": "shield_generators",
+      "list_jar": "shield_generators-1.4.0.jar",
+      "name": "Create Aeronautics: Shield Generators",
+      "worker": "port-aero-misc",
+      "category": "aeronautics-addon",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-aeronautics-shield-generators-create-big-cannons-compat-force-field",
+      "latest_version": "1.4.0 (CurseForge; author: fluffy_squishy)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create-aeronautics (compat/core)",
+        "sable (sub-level shields)",
+        "create-big-cannons (optional compat)"
+      ],
+      "unported_third_party_deps": [
+        "create-big-cannons (optional)"
+      ],
+      "notes": "NEWLY DISCOVERED CREATE AERONAUTICS ADDON! Dune-style force-field shields for Sable/Aeronautics airships & bases (amethyst/quartz/lapis/copper fuel)."
+    },
+    {
+      "slug": "copycats",
+      "list_jar": "copycats-3.0.4+mc.1.21.1-neoforge.jar",
+      "name": "Create: Copycats+",
+      "worker": "port-copycats",
+      "category": "create-addon",
+      "distribution": "open-source (ARR license)",
+      "source_repo": "https://github.com/copycats-plus/copycats",
+      "github": {
+        "url": "https://github.com/copycats-plus/copycats",
+        "default_branch": "multiloader",
+        "license": "NOASSERTION",
+        "latest_tags": [
+          "v3.0.11+mc1.21.1",
+          "v3.0.10+mc1.20.1",
+          "v3.0.9+mc1.21.1",
+          "v3.0.9+mc1.20.1",
+          "v3.0.8+mc1.21.1"
+        ],
+        "latest_releases": [
+          "1.1.1-mc1.20.1-fabric",
+          "1.1.1-mc1.19.2-fabric",
+          "1.1.1-mc1.18.2-fabric"
+        ],
+        "head_commit": "787135d1ae (2026-11-08) Update changelog"
+      },
+      "modrinth_url": "https://modrinth.com/mod/copycats",
+      "latest_version": "3.0.11+mc.1.21.1-neoforge (tag v3.0.11+mc1.21.1, HEAD 787135d1ae 2026-11-08)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "3.0.11+mc.1.21.1-neoforge",
+        "filename": "copycats-3.0.11+mc.1.21.1-neoforge.jar",
+        "size": 1805121,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/UT2M39wf/versions/zLlVJXf0/copycats-3.0.11%2Bmc.1.21.1-neoforge.jar",
+        "date": "2026-11-08",
+        "deps": [
+          "create(required)",
+          "jei(optional)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "jei (optional)"
+      ],
+      "unported_third_party_deps": [
+        "jei (optional)"
+      ],
+      "notes": "PRIORITY: publish to local-maven for @port-aero-extra (CreateAeronauticsCopycatWing). Exclude Fabric subproject."
+    },
+    {
+      "slug": "createaddition",
+      "list_jar": "createaddition-1.6.0.jar",
+      "name": "Create Crafts & Additions",
+      "worker": "port-createaddition",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/mrh0/createaddition",
+      "github": {
+        "url": "https://github.com/mrh0/createaddition",
+        "default_branch": "1.21.1",
+        "license": "NOASSERTION",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "5be271b847 (2026-12-15) Merge pull request #1204 from community-love-forall/fix/accumulator-energy-loss-on-expand"
+      },
+      "modrinth_url": "https://modrinth.com/mod/createaddition",
+      "latest_version": "1.7.2 (Modrinth) / branch 1.21.1 HEAD 5be271b847 (2026-12-15)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "neoforge-1.21.1-1.7.2",
+        "filename": "createaddition-1.7.2.jar",
+        "size": 1772844,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/kU1G12Nn/versions/hsjVajlP/createaddition-1.7.2.jar",
+        "date": "2026-10-01",
+        "deps": []
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [
+        "cc-tweaked (optional)",
+        "jei (optional)",
+        "curios (optional)"
+      ],
+      "notes": "Use branch 1.21.1 HEAD (includes post-1.7.2 accumulator energy-loss PR #1204!)."
+    },
+    {
+      "slug": "create-new-age",
+      "list_jar": "create-new-age-1.2.0+neoforge-mc1.21.1.jar",
+      "name": "Create: New Age",
+      "worker": "port-newage",
+      "category": "create-addon",
+      "distribution": "open-source (BSD-3-Clause, GitLab)",
+      "source_repo": "https://gitlab.com/antarcticgardens/create-new-age",
+      "gitlab": {
+        "url": "https://gitlab.com/antarcticgardens/create-new-age",
+        "branch": "1.21.1",
+        "head_commit": "57f66ebd (2026-08-26)"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-new-age",
+      "latest_version": "1.2.0+mc1.21.1 (Modrinth) / GitLab branch 1.21.1 HEAD 57f66ebd (2026-08-26)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.2.0+mc1.21.1",
+        "filename": "create-new-age-1.2.0+neoforge-mc1.21.1.jar",
+        "size": 1644485,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/FTeXqI9v/versions/IwtuwMZy/create-new-age-1.2.0%2Bneoforge-mc1.21.1.jar",
+        "date": "2026-06-08",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [
+        "botarium (replace with native NF 26.4 energy/fluid/item transfer API)"
+      ],
+      "notes": "Publish to local-maven first for create-new-age-accumulators."
+    },
+    {
+      "slug": "create-new-age-accumulators",
+      "list_jar": "create_new_age_accumulators-1.7.0-neoforge-1.21.1.jar",
+      "name": "Create: Accumulators and Batteries (Create: New Age Accumulators)",
+      "worker": "port-newage",
+      "category": "create-addon",
+      "distribution": "open-source (GitHub; no explicit LICENSE)",
+      "source_repo": "https://github.com/Robo-dude999999/Create-New-Age-Accumulators",
+      "github": {
+        "url": "https://github.com/Robo-dude999999/Create-New-Age-Accumulators",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [
+          "release"
+        ],
+        "latest_releases": [],
+        "head_commit": "369d2495a0 (2025-11-26) Fixed corium solidifying"
+      },
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-accumulators-and-batteries",
+      "latest_version": "1.7.0 (CurseForge) / master HEAD 369d2495a0 (2025-11-26)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "create-new-age (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Repo found on GitHub! Port against local create-new-age 26.4."
+    },
+    {
+      "slug": "electroenergetics",
+      "list_jar": "electroenergetics-1.21.1-1.1.1.jar",
+      "name": "Create: Electro Energetics",
+      "worker": "port-electroenergetics",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/george8188625/Create-Electro-Energetics",
+      "github": {
+        "url": "https://github.com/george8188625/Create-Electro-Energetics",
+        "default_branch": "1.21.1",
+        "license": "MIT",
+        "latest_tags": [
+          "autobuild-132",
+          "autobuild-131",
+          "autobuild-130",
+          "autobuild-129",
+          "autobuild-128"
+        ],
+        "latest_releases": [
+          "autobuild-132",
+          "autobuild-131",
+          "autobuild-130"
+        ],
+        "head_commit": "4828c3487a (2026-09-20) Fix race condition with electric fans."
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-electro-energetics",
+      "latest_version": "1.21.1-1.1.5 (Modrinth) / branch 1.21.1 HEAD 4828c3487a (autobuild-132, 2026-09-20)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.21.1-1.1.5",
+        "filename": "electroenergetics-1.21.1-1.1.5.jar",
+        "size": 4774771,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/qYJdIoAx/versions/BY2BpwBL/electroenergetics-1.21.1-1.1.5.jar",
+        "date": "2026-12-24",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Note author handle is george8188625 (not george8188262!)."
+    },
+    {
+      "slug": "createdeco",
+      "list_jar": "createdeco-2.1.3.jar",
+      "name": "Create Deco",
+      "worker": "port-createdeco",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/talrey/CreateDeco",
+      "github": {
+        "url": "https://github.com/talrey/CreateDeco",
+        "default_branch": "1.21-neo",
+        "license": "CC0-1.0",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "0863b77b3c (2026-12-03) version bump due to minor API changes"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-deco",
+      "latest_version": "2.2.0 (Modrinth) / branch 1.21-neo HEAD 0863b77b3c (2026-12-03)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "2.2.0",
+        "filename": "createdeco-2.2.0.jar",
+        "size": 3397470,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/sMvUb4Rb/versions/gpYsjYWc/createdeco-2.2.0.jar",
+        "date": "2026-12-23",
+        "deps": []
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Branch 1.21-neo, exclude Fabric module."
+    },
+    {
+      "slug": "creatingspace",
+      "list_jar": "creatingspace-1.21.1-1.7.20.jar",
+      "name": "Creating Space",
+      "worker": "port-creatingspace",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/RealAntEngineer/creating_space",
+      "github": {
+        "url": "https://github.com/RealAntEngineer/creating_space",
+        "default_branch": "1.21.1-release",
+        "license": "MIT",
+        "latest_tags": [
+          "v1.21.1-1.7.23"
+        ],
+        "latest_releases": [
+          "v1.21.1-1.7.23"
+        ],
+        "head_commit": "3712c9359c (2026-11-21) test the new tp algo"
+      },
+      "modrinth_url": "https://modrinth.com/mod/creating-space",
+      "latest_version": "1.7.23 (tag v1.21.1-1.7.23, HEAD 3712c9359c 2026-11-21)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.7.23",
+        "filename": "creatingspace-1.21.1-1.7.23.jar",
+        "size": 2506597,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/8VQksBiY/versions/MU9ngpM5/creatingspace-1.21.1-1.7.23.jar",
+        "date": "2026-10-21",
+        "deps": []
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Custom dimensions (Moon/Mars/Orbit) require MC 26.4 environment attributes + RenderPearl sky rendering (0 OpenGL)."
+    },
+    {
+      "slug": "bits-n-bobs",
+      "list_jar": "bits_n_bobs-0.0.44.jar",
+      "name": "Create: Bits 'n' Bobs",
+      "worker": "port-bitsnbobs",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/Industrialists-Of-Create/Create-Bits-n-Bobs",
+      "github": {
+        "url": "https://github.com/Industrialists-Of-Create/Create-Bits-n-Bobs",
+        "default_branch": "main",
+        "license": null,
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "3794a382b1 (2026-09-15) 2.3.5"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-bits-n-bobs",
+      "latest_version": "2.3.5 (HEAD 3794a382b1, 2026-09-15; huge jump from 0.0.44!)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "2.3.5",
+        "filename": "bits_n_bobs-2.3.5.jar",
+        "size": 2433531,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/T8bvmqVZ/versions/g9Lmjjc5/bits_n_bobs-2.3.5.jar",
+        "date": "2026-09-15",
+        "deps": [
+          "create(required)",
+          "strut-your-stuff(required)",
+          "azimuth-api(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "azimuth-api (>=1.4.6, from @port-aero-misc)",
+        "strut-your-stuff (>=1.0.0, from @port-aero-extra)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Major version jump from 0.0.44 to 2.3.5! Requires Azimuth & Struts published to local-maven."
+    },
+    {
+      "slug": "createatomic",
+      "list_jar": "createatomic-1.1.0.jar",
+      "name": "Create: Atomic",
+      "worker": "port-tech-addons",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/mrh0/createatomic",
+      "github": {
+        "url": "https://github.com/mrh0/createatomic",
+        "default_branch": "neoforge-1.21.1",
+        "license": "MIT",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "325ea88b39 (2026-10-04) changelog"
+      },
+      "modrinth_url": "https://modrinth.com/mod/createatomic",
+      "latest_version": "1.3.2 (Modrinth) / branch neoforge-1.21.1 HEAD 325ea88b39 (2026-10-04)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.3.2",
+        "filename": "createatomic-1.3.2.jar",
+        "size": 1054429,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/giAM4A67/versions/oThfqrw3/createatomic-1.3.2.jar",
+        "date": "2026-10-04",
+        "deps": []
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": ""
+    },
+    {
+      "slug": "create-energy-meter",
+      "list_jar": "Create_Energy_Meter_0.1.0.jar",
+      "name": "Create: Energy Meter",
+      "worker": "port-tech-addons",
+      "category": "create-addon",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-energy-meter",
+      "latest_version": "0.1.0 (CurseForge; author: IDust_)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "CurseForge-only mod by IDust_ (HTTP 403 on unauth CF API)."
+    },
+    {
+      "slug": "create-polymer",
+      "list_jar": "create_polymer-1.0.3-neoforge-1.21.1.jar",
+      "name": "Create: Polymer",
+      "worker": "port-tech-addons",
+      "category": "create-addon",
+      "distribution": "binary-only (ARR on Modrinth; author: robinfrt)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/create-polymer",
+      "latest_version": "1.0.3 (Modrinth)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.0.3",
+        "filename": "create_polymer-1.0.3-neoforge-1.21.1.jar",
+        "size": 524188,
+        "mc_versions": [
+          "1.21",
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/lRH7QVdC/versions/wEyQRv6D/create_polymer-1.0.3-neoforge-1.21.1.jar",
+        "date": "2026-01-28",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Integrates rubber tree & rubber components into Create progression."
+    },
+    {
+      "slug": "create-quarry",
+      "list_jar": "create_quarry-1.0.1.jar",
+      "name": "Create: Quarry",
+      "worker": "port-tech-addons",
+      "category": "create-addon",
+      "distribution": "binary-only (ARR on Modrinth; author: AxonStudios)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/create-quarry",
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-quarry",
+      "latest_version": "1.1.0 (Modrinth/CurseForge — 1.0.1 -> 1.1.0 NeoForge 1.21.1)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.1.0",
+        "filename": "create_quarry-1.20.1-1.1.0.jar",
+        "size": 111459,
+        "mc_versions": [
+          "1.20.1"
+        ],
+        "loaders": [
+          "forge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/gLTAirKi/versions/SzxnltyQ/create_quarry-1.20.1-1.1.0.jar",
+        "date": "2026-10-24",
+        "deps": []
+      },
+      "dependencies": [
+        "create (required)",
+        "geckolib (listed required on 1.1.0 — verify/adapt to vanilla/Create rendering!)"
+      ],
+      "unported_third_party_deps": [
+        "geckolib"
+      ],
+      "notes": "Modrinth latest lists 1.20.1 Forge; CF lists 1.1.0 NeoForge 1.21.1 (with GeckoLib dep). Verify whether GeckoLib can be cleanly replaced with vanilla/Create 26.4 block entity rendering."
+    },
+    {
+      "slug": "create-real-water-wheel",
+      "list_jar": "create_real_water_wheel-1.1-neoforge-1.21.1.jar",
+      "name": "Create Real Water Wheel",
+      "worker": "port-tech-addons",
+      "category": "create-addon",
+      "distribution": "binary-only-curseforge (MCreator-origin; rewritten cleanly in 26.4 port)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-real-water-wheel",
+      "latest_version": "1.3.0 (CurseForge; author: zorax4295)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "ALREADY PORTED, OPTIMIZED, AND VERIFIED (#26, #30, #31)!"
+    },
+    {
+      "slug": "fluidic_tanks",
+      "list_jar": "fluidic_tanks-1.1.1.jar",
+      "name": "Fluidic Tanks",
+      "worker": "port-tech-addons",
+      "category": "create-adjacent-addon",
+      "distribution": "binary-only (ARR on Modrinth; author: Subsetgaming)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/fluidic-tanks",
+      "latest_version": "1.1.1 (Modrinth lists 1.20.1 Forge; list has fluidic_tanks-1.1.1.jar for 1.21.1 likely on CurseForge)",
+      "latest_mc": "1.20.1 (Modrinth) / 1.21.1 (list jar)",
+      "modrinth": {
+        "version": "1.1.1",
+        "filename": "fluidic_tanks-1.20.1-forge-1.1.1.jar",
+        "size": 1035442,
+        "mc_versions": [
+          "1.20.1"
+        ],
+        "loaders": [
+          "forge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/yAyrQXJ6/versions/oe4UocsP/fluidic_tanks-1.20.1-forge-1.1.1.jar",
+        "date": "2026-09-03",
+        "deps": []
+      },
+      "dependencies": [
+        "create (supported/optional)",
+        "aeronautics (supported/optional)",
+        "mekanism (optional)",
+        "industrialforegoing (optional)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Multi-mod fluid tank mod supporting Create, Aeronautics, Mekanism, IF, MI. Verify whether 1.21.1 NF jar has hard deps before porting."
+    },
+    {
+      "slug": "create-chocolate",
+      "list_jar": "create_chocolate-3.6.0-1.21.1.jar",
+      "name": "Create: More Chocolate",
+      "worker": "port-food-addons",
+      "category": "create-addon",
+      "distribution": "open-source (outdated GH) / CurseForge binary (3.6.0)",
+      "source_repo": "https://github.com/drenough/Create-More-Chocolate",
+      "github": {
+        "url": "https://github.com/drenough/Create-More-Chocolate",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "5cd06f9d0f (2025-06-12) Updated to version 2.5.0-1.20.1, updated version of create to 6.0.6-150, ponder"
+      },
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-more-chocolate",
+      "latest_version": "3.6.0-1.21.1 (CurseForge, 2026-04-12; GitHub only has 2.5.0-1.20.1!)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Author drenough455, CF project ID 1006891. GitHub lags way behind CF 3.6.0!"
+    },
+    {
+      "slug": "create-chocolate-fountain",
+      "list_jar": "create_chocolate_fountain-1.21.1-1.1.0.jar",
+      "name": "Create: Chocolate Fountain",
+      "worker": "port-food-addons",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/flaulox/CreateChocolateFountain",
+      "github": {
+        "url": "https://github.com/flaulox/CreateChocolateFountain",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [
+          "1.21.1-1.1.0",
+          "1.20.1-1.0.1"
+        ],
+        "latest_releases": [
+          "1.21.1-1.1.0",
+          "1.20.1-1.0.1"
+        ],
+        "head_commit": "17437c4c7b (2026-02-22) Update README.md"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-chocolate-fountain",
+      "latest_version": "1.21.1-1.1.0 (tag 1.21.1-1.1.0, HEAD 17437c4c7b 2026-02-22)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.21.1-1.1.0",
+        "filename": "create_chocolate_fountain-1.21.1-1.1.0.jar",
+        "size": 67464,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/uAn01eey/versions/mBNDwtat/create_chocolate_fountain-1.21.1-1.1.0.jar",
+        "date": "2026-02-20",
+        "deps": [
+          "thirst-was-taken(optional)",
+          "create-confectionery(optional)",
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "create-confectionery (optional)",
+        "thirst-was-taken (optional)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Up to date with list jar."
+    },
+    {
+      "slug": "create-ice-creams",
+      "list_jar": "create_ice_creams-1.51.jar",
+      "name": "Create: Ice & Creams",
+      "worker": "port-food-addons",
+      "category": "create-addon",
+      "distribution": "binary-only-curseforge (GitHub sootwit/Create-Ice-Creams returns 404)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-ice-creams",
+      "latest_version": "1.51 (list jar; author: sootwit — verify on CF)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "sootwit/Create-Ice-Creams 404s on GitHub; check CurseForge page."
+    },
+    {
+      "slug": "create-new-beginnings",
+      "list_jar": "createnewbeg-0.1.0-1.21.1.jar",
+      "name": "Create: New Beginnings",
+      "worker": "port-food-addons",
+      "category": "create-structures",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/Kessatsu/Create-New-Beginnings",
+      "github": {
+        "url": "https://github.com/Kessatsu/Create-New-Beginnings",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "32ad0bbb46 (2024-08-24) Added generic create loot table, updated structures to include loot tables"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-new-beginnings",
+      "latest_version": "0.1.1 (Modrinth; Create 6.0.x + loot table fixes)",
+      "latest_mc": "1.21.1-1.21.4",
+      "modrinth": {
+        "version": "0.1.1",
+        "filename": "createnewbeg-0.1.0-1.21.1.jar",
+        "size": 889363,
+        "mc_versions": [
+          "1.21.1",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/XDDw6edF/versions/UfZFVKXQ/createnewbeg-0.1.0-1.21.1.jar",
+        "date": "2025-03-09",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Actually a village/world structure mod (not food), kept with @port-food-addons per coordinator brief. Note Modrinth 0.1.1 filename is createnewbeg-0.1.0-1.21.1.jar; check version inside."
+    },
+    {
+      "slug": "createpackage",
+      "list_jar": "createpackage-0.0.2.jar",
+      "name": "Create Package",
+      "worker": "port-util-addons",
+      "category": "create-ae2-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/lhy512103/Create-Package",
+      "github": {
+        "url": "https://github.com/lhy512103/Create-Package",
+        "default_branch": "main",
+        "license": "MIT",
+        "latest_tags": [
+          "v20.1.1",
+          "v1.0.0",
+          "v0.0.3",
+          "v0.0.2",
+          "forge-1.20.1-v20.1.2"
+        ],
+        "latest_releases": [
+          "forge-1.20.1-v20.1.2",
+          "v1.0.0",
+          "v20.1.1"
+        ],
+        "head_commit": "afcbe15021 (2026-11-10) 新增：Forge Release正文自动同步入口 (#4)"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-package",
+      "latest_version": "20.1.2 (1.20.1 Forge on Modrinth/GH; main HEAD afcbe15021 2026-11-10)",
+      "latest_mc": "1.20.1 (Modrinth/GH) / 1.21.1 (list jar 0.0.2)",
+      "modrinth": {
+        "version": "20.1.2",
+        "filename": "createpackage-20.1.2.jar",
+        "size": 671383,
+        "mc_versions": [
+          "1.20.1"
+        ],
+        "loaders": [
+          "forge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/5vJMWJv6/versions/U6MYxELu/createpackage-20.1.2.jar",
+        "date": "2026-11-10",
+        "deps": [
+          "create(required)",
+          "ae2(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "ae2 (required — UNPORTED!)"
+      ],
+      "unported_third_party_deps": [
+        "appliedenergistics2"
+      ],
+      "notes": "Sequenced-assembly packaging support for AE2 autocrafting. Hard AE2 dep — flag blocker cleanly if no standalone features exist!"
+    },
+    {
+      "slug": "linktablet",
+      "list_jar": "linktablet-1.12.0.jar",
+      "name": "Create: Redstone Link Tablet",
+      "worker": "port-util-addons",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/FryD420/redstone-link-tablet",
+      "github": {
+        "url": "https://github.com/FryD420/redstone-link-tablet",
+        "default_branch": "main",
+        "license": "MIT",
+        "latest_tags": [
+          "v1.14.0",
+          "v1.13.0",
+          "v1.12.0",
+          "v1.11.1",
+          "v1.11.0"
+        ],
+        "latest_releases": [],
+        "head_commit": "8be7579e21 (2026-11-03) docs: add FYF Discord icon (512px)"
+      },
+      "modrinth_url": "https://modrinth.com/mod/redstone-link-tablet",
+      "latest_version": "1.14.0 (tag v1.14.0, HEAD 8be7579e21 2026-11-03)",
+      "latest_mc": "1.21.1-1.21.11",
+      "modrinth": {
+        "version": "1.14.0",
+        "filename": "linktablet-1.14.0.jar",
+        "size": 689464,
+        "mc_versions": [
+          "1.21.1",
+          "1.21.10",
+          "1.21.11",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/hovmfNG2/versions/6lwtQzJP/linktablet-1.14.0.jar",
+        "date": "2026-08-24",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "List also contained duplicate older linktablet-1.11.1.jar (excluded as duplicate). Update to 1.14.0!"
+    },
+    {
+      "slug": "createmechanicalcompanion",
+      "list_jar": "createmechanicalcompanion-1.9-neoforge-1.21.1.jar",
+      "name": "Create: Mechanical Companion",
+      "worker": "port-util-addons",
+      "category": "create-addon",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/marc0sj0estar/Create-Mechanical-Companion",
+      "github": {
+        "url": "https://github.com/marc0sj0estar/Create-Mechanical-Companion",
+        "default_branch": "main",
+        "license": "MIT",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "0c1aa63c03 (2026-01-20) Merge pull request #10 from Mohuzato/ja_jp"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-mechanical-companion",
+      "latest_version": "1.9-neoforge-1.21.1 (Modrinth) / main HEAD 0c1aa63c03 (2026-01-20; worker saw 1.10 branch/commit)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.9-neoforge-1.21.1",
+        "filename": "createmechanicalcompanion-1.9-neoforge-1.21.1.jar",
+        "size": 357511,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/nJ9B5oz1/versions/6ZRWru4y/createmechanicalcompanion-1.9-neoforge-1.21.1.jar",
+        "date": "2026-04-24",
+        "deps": [
+          "curios(required)",
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "curios (upstream required — being replaced with inventory scan by @port-cmc!)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Currently being ported by @port-cmc (#33) with zero Curios runtime dep."
+    },
+    {
+      "slug": "cms",
+      "list_jar": "cms-neoforge-1.1.0.jar",
+      "name": "Create More Seats",
+      "worker": "port-util-addons",
+      "category": "create-addon",
+      "distribution": "open-source (AGPL-3.0)",
+      "source_repo": "https://github.com/ProgrammerLP/create_more_seats",
+      "github": {
+        "url": "https://github.com/ProgrammerLP/create_more_seats",
+        "default_branch": "main",
+        "license": "AGPL-3.0",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "69ea34a638 (2026-08-15) v1.2.0"
+      },
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-more-seats",
+      "latest_version": "1.2.0 (main HEAD 69ea34a638, 2026-08-15)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "architectury (removed in 26.4 port!)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "NOT Create Mechanical Spawner! ALREADY PORTED & STAGED (#32) at v1.2.0!"
+    },
+    {
+      "slug": "cr-aero-structures",
+      "list_jar": "cr_aero_structures.jar",
+      "name": "Create Aeronautics Structures",
+      "worker": "port-structures",
+      "category": "aeronautics-structures",
+      "distribution": "open-source (MIT on Modrinth / GH)",
+      "source_repo": "https://github.com/Kriksmerti08/Create-Aeronautics-Structures",
+      "github": {
+        "url": "https://github.com/Kriksmerti08/Create-Aeronautics-Structures",
+        "default_branch": "main",
+        "license": "NOASSERTION",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "4315636b41 (2026-05-05) Initial commit"
+      },
+      "modrinth_url": "https://modrinth.com/mod/creat-aeronautics-structures",
+      "latest_version": "1.1.0 (Modrinth file cr_aero_structures.jar)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.1.0",
+        "filename": "cr_aero_structures.jar",
+        "size": 500928,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/aX7eWKKb/versions/VQRnJf7d/cr_aero_structures.jar",
+        "date": "2026-12-27",
+        "deps": [
+          "create-aeronautics(required)",
+          "geckolib(required)",
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "create-aeronautics (required)",
+        "geckolib (listed required on Modrinth — verify if actually used!)"
+      ],
+      "unported_third_party_deps": [
+        "geckolib (verify if actually used in jar)"
+      ],
+      "notes": "Distinct from Crazy10061's aeronautics-structures (structures-1.5.jar)."
+    },
+    {
+      "slug": "create-easy-structures",
+      "list_jar": "create_easy_structures-0.2a-neoforge-1.21.1.jar",
+      "name": "Create: Easy Structures",
+      "worker": "port-structures",
+      "category": "create-structures",
+      "distribution": "binary-only (ARR on Modrinth; author: Ma_Do)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/create-easy-structures",
+      "latest_version": "0.2a (Modrinth)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "0.2a",
+        "filename": "create_easy_structures-0.2a-neoforge-1.21.1.jar",
+        "size": 469490,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/z69Pxatv/versions/ECkmsrG4/create_easy_structures-0.2a-neoforge-1.21.1.jar",
+        "date": "2025-03-25",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Community fix repo exists: https://github.com/sangeeeee/CreateEasyStructuresFix (HEAD ca8f8e8234, 2026-09-20) — check for fixes!"
+    },
+    {
+      "slug": "create-pillagers-arise",
+      "list_jar": "create_pillagers_arise NeoForge 1.21.1-132.36.jar",
+      "name": "Create: Pillager Arise",
+      "worker": "port-structures",
+      "category": "create-structures",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-pillager-arise",
+      "latest_version": "132.36 (CurseForge NeoForge 1.21.1)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Structure mod (pillager outposts/blimps/fortresses w/ Create blocks)."
+    },
+    {
+      "slug": "create-rustic-structures",
+      "list_jar": "create_rustic_structures-1.0.1-neoforge-1.21.1.jar",
+      "name": "Create: Rustic Structures",
+      "worker": "port-structures",
+      "category": "create-structures",
+      "distribution": "binary-only (ARR on Modrinth; author: robinfrt)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/create-rustic-structures",
+      "latest_version": "1.0.1 (Modrinth)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.0.1",
+        "filename": "create_rustic_structures-1.0.1-neoforge-1.21.1.jar",
+        "size": 758491,
+        "mc_versions": [
+          "1.21",
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/lmbZMkEZ/versions/d0sTQvqS/create_rustic_structures-1.0.1-neoforge-1.21.1.jar",
+        "date": "2026-05-21",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": ""
+    },
+    {
+      "slug": "create-structures-arise",
+      "list_jar": "create_structures_arise-176.49.48 NeoForge 1.21.1.jar",
+      "name": "Create: Structures Arise",
+      "worker": "port-structures",
+      "category": "create-structures",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/SmartStreamLabs/Create--Structures-Arise",
+      "github": {
+        "url": "https://github.com/SmartStreamLabs/Create--Structures-Arise",
+        "default_branch": "main",
+        "license": "MIT",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "59fa1eb18a (2026-05-13) Open source!"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-structures-arise",
+      "latest_version": "176.49.49 (Modrinth 1.20.1; GH main HEAD 59fa1eb18a 2026-05-13)",
+      "latest_mc": "1.21.1 (list jar 176.49.48) / 1.20.1 (Modrinth 176.49.49)",
+      "modrinth": {
+        "version": "176.49.49",
+        "filename": "Create-Structures-Arise-1.20.1-Forge-176.49.49.jar",
+        "size": 1847175,
+        "mc_versions": [
+          "1.20.1"
+        ],
+        "loaders": [
+          "forge",
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/9enMEvoc/versions/syEXxY0h/Create-Structures-Arise-1.20.1-Forge-176.49.49.jar",
+        "date": "2026-09-08",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Datapack-backed NeoForge structure mod (28 Create structures)."
+    },
+    {
+      "slug": "create-structures-overhaul",
+      "list_jar": "create_structures_overhaul-1.4.0-neoforge-1.21.1.jar",
+      "name": "Create: Structures Overhaul",
+      "worker": "port-structures",
+      "category": "create-structures",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/denmoth/create_structures_overhaul",
+      "github": {
+        "url": "https://github.com/denmoth/create_structures_overhaul",
+        "default_branch": "main",
+        "license": "MIT",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "0e6ab4abef (2026-06-05) Multiloader implementation for 1.20.1"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-structures-overhaul",
+      "latest_version": "2.0.0 (Modrinth 1.20.1 Forge; list jar is 1.4.0-neoforge-1.21.1)",
+      "latest_mc": "1.20.1 (2.0.0) / 1.21.1 (1.4.0)",
+      "modrinth": {
+        "version": "2.0.0",
+        "filename": "cso-2.0.0-forge.jar",
+        "size": 683542,
+        "mc_versions": [
+          "1.20.1"
+        ],
+        "loaders": [
+          "forge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/VOKKVKJQ/versions/UqXXTnR0/cso-2.0.0-forge.jar",
+        "date": "2026-06-16",
+        "deps": [
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Check GH main HEAD (0e6ab4abef, multiloader 1.20.1) for structures/assets vs Modrinth 1.4.0 NF 1.21.1."
+    },
+    {
+      "slug": "appliedcreate",
+      "list_jar": "appliedcreate-1.21.1-1.1.7.jar",
+      "name": "Applied Create",
+      "worker": "port-compat",
+      "category": "create-compat",
+      "distribution": "open-source (GitHub; ARR on Modrinth)",
+      "source_repo": "https://github.com/MOAKIEE/AppliedCreate",
+      "github": {
+        "url": "https://github.com/MOAKIEE/AppliedCreate",
+        "default_branch": "1.21.1-neoforge",
+        "license": null,
+        "latest_tags": [
+          "1.21.1-1.1.7",
+          "1.21.1-1.1.6",
+          "1.21.1-1.1.5",
+          "1.21.1-1.1.4",
+          "1.21.1-1.1.3"
+        ],
+        "latest_releases": [],
+        "head_commit": "fdf6fb959e (2026-10-03) docs: retain repository documentation"
+      },
+      "modrinth_url": "https://modrinth.com/mod/applied-create",
+      "latest_version": "1.1.8 (Modrinth) / branch 1.21.1-neoforge HEAD fdf6fb959e (2026-10-03, tag 1.21.1-1.1.7)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "1.1.8",
+        "filename": "appliedcreate-1.21.1-1.1.8.jar",
+        "size": 442774,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/XmZgyZzj/versions/rqrW3P8C/appliedcreate-1.21.1-1.1.8.jar",
+        "date": "2026-10-24",
+        "deps": [
+          "jei(optional)",
+          "create(required)",
+          "Jypq3ojy(optional)",
+          "ae2(required)",
+          "configured(optional)",
+          "kotlin-for-forge(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "ae2 (required — UNPORTED!)",
+        "kotlinforforge (required — UNPORTED!)"
+      ],
+      "unported_third_party_deps": [
+        "appliedenergistics2",
+        "kotlinforforge"
+      ],
+      "notes": "Likely hard-Java AE2 + Kotlin dep. Document in COMPAT_REPORT.md if unviable standalone."
+    },
+    {
+      "slug": "create-ae2recipes",
+      "list_jar": "create_ae2recipes-0.2.0+1.21.1.jar",
+      "name": "Create: AE2 recipes",
+      "worker": "port-compat",
+      "category": "create-compat",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/kousuke1902/Create_AE2recipes",
+      "github": {
+        "url": "https://github.com/kousuke1902/Create_AE2recipes",
+        "default_branch": "mc1.21.1",
+        "license": "MIT",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "bb3003b194 (2026-09-21) 不要なコンフィグファイルの生成と不要なプログラムの削除"
+      },
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-ae2-recipes",
+      "latest_version": "0.2.0+1.21.1 (branch mc1.21.1 HEAD bb3003b194, 2026-09-21)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "ae2 (optional/mod_loaded guard for recipes)"
+      ],
+      "unported_third_party_deps": [
+        "appliedenergistics2 (optional via neoforge:mod_loaded)"
+      ],
+      "notes": "Check if pure recipes! Very strong candidate for safe 26.4 port with neoforge:mod_loaded guards."
+    },
+    {
+      "slug": "create-otbwg-compat",
+      "list_jar": "create-otbwg-compat-1.0.jar",
+      "name": "Create: Oh The Biomes We've Gone Compat",
+      "worker": "port-compat",
+      "category": "create-compat",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-oh-the-biomes-weve-gone-compat",
+      "latest_version": "1.0 (CurseForge; author: Blizzor)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "biomeswevegone (optional via neoforge:mod_loaded)"
+      ],
+      "unported_third_party_deps": [
+        "biomeswevegone (optional via mod_loaded)"
+      ],
+      "notes": "Recipe compat mod — strong candidate for neoforge:mod_loaded-guarded 26.4 port."
+    },
+    {
+      "slug": "create-o-plenty",
+      "list_jar": "CreateOPlenty-NeoForge-Create+6.0.7-3.0.jar",
+      "name": "Create: Create O' Plenty",
+      "worker": "port-compat",
+      "category": "create-compat",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/MehdiNoui/CreateOPlenty",
+      "github": {
+        "url": "https://github.com/MehdiNoui/CreateOPlenty",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "5b381c3439 (2026-01-04) Data-gen"
+      },
+      "modrinth_url": "https://modrinth.com/mod/createoplenty",
+      "latest_version": "3.0 (master HEAD 5b381c3439, 2026-01-04)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "3.0",
+        "filename": "CreateOPlenty-NeoForge-Create+6.0.7-3.0.jar",
+        "size": 45837,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/HgWaxodv/versions/k7AAVyW3/CreateOPlenty-NeoForge-Create%2B6.0.7-3.0.jar",
+        "date": "2026-01-17",
+        "deps": []
+      },
+      "dependencies": [
+        "create (required)",
+        "biomesoplenty (optional via neoforge:mod_loaded)"
+      ],
+      "unported_third_party_deps": [
+        "biomesoplenty (optional via mod_loaded)"
+      ],
+      "notes": "Recipe/datapack compat — ideal for neoforge:mod_loaded-guarded 26.4 port."
+    },
+    {
+      "slug": "create-oritech-compat",
+      "list_jar": "createoritechcompat-1.20.1-1.0.jar",
+      "name": "Create Oritech Compat",
+      "worker": "port-compat",
+      "category": "create-compat",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-oritech-compat",
+      "latest_version": "1.0 (CurseForge; author: fixdol; list jar is 1.20.1-1.0)",
+      "latest_mc": "1.20.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "oritech (optional via neoforge:mod_loaded)"
+      ],
+      "unported_third_party_deps": [
+        "oritech (optional via mod_loaded)"
+      ],
+      "notes": "Crushing/washing recipe compat between Create & Oritech."
+    },
+    {
+      "slug": "create-mekanism-compat",
+      "list_jar": "create_mekanism_compat-0.1.21.jar",
+      "name": "Create Aeronautics: Mekanism Compatibility",
+      "worker": "port-compat",
+      "category": "aeronautics-compat",
+      "distribution": "open-source (MIT)",
+      "source_repo": "https://github.com/2b2m-org/CreateAeronauticsMekanismCompat",
+      "github": {
+        "url": "https://github.com/2b2m-org/CreateAeronauticsMekanismCompat",
+        "default_branch": "main",
+        "license": "MIT",
+        "latest_tags": [
+          "v0.1.21"
+        ],
+        "latest_releases": [
+          "v0.1.21"
+        ],
+        "head_commit": "4dcad99b77 (2026-06-30) Replace JarrettOneSource branding with 2b2m"
+      },
+      "modrinth_url": "https://modrinth.com/mod/create-aeronautics-mekanism-compatibility",
+      "latest_version": "0.1.21 (tag v0.1.21, HEAD 4dcad99b77 2026-06-30)",
+      "latest_mc": "1.21.1",
+      "modrinth": {
+        "version": "0.1.21",
+        "filename": "create_mekanism_compat-0.1.21.jar",
+        "size": 139829,
+        "mc_versions": [
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/4TghD0jp/versions/fmumFNcF/create_mekanism_compat-0.1.21.jar",
+        "date": "2026-06-22",
+        "deps": [
+          "sable(required)",
+          "mekanism(required)"
+        ]
+      },
+      "dependencies": [
+        "sable (required)",
+        "mekanism (required — UNPORTED!)"
+      ],
+      "unported_third_party_deps": [
+        "mekanism"
+      ],
+      "notes": "Compatibility fixes for Mekanism blocks on Sable/Aeronautics contraptions — likely hard-Java Mekanism mixins/APIs."
+    },
+    {
+      "slug": "camw",
+      "list_jar": "camw-NEOFORGE-1.0.0-1.21.1.jar",
+      "name": "Create Aeronautics: Mekanism Weight",
+      "worker": "port-compat",
+      "category": "aeronautics-compat",
+      "distribution": "binary-only-curseforge (no public Git repo found)",
+      "source_repo": null,
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/create-aeronautics-mekanism-weight",
+      "latest_version": "1.0.1 (CurseForge; author: Thanatoros)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create-aeronautics (required)",
+        "mekanism (block weight data/compat)"
+      ],
+      "unported_third_party_deps": [
+        "mekanism (if data-only tags/JSON, can port safely!)"
+      ],
+      "notes": "Reassigned from mystery list to @port-compat (pure Mekanism block weight compat for Aeronautics — if JSON/data-only, easily portable with zero Mekanism crash!)."
+    },
+    {
+      "slug": "create-sophback-compat",
+      "list_jar": "create_sophback_compat-1.0.jar",
+      "name": "Create: Sophisticated Backpacks Compat",
+      "worker": "port-compat",
+      "category": "create-compat",
+      "distribution": "binary-only (ARR on Modrinth; author: Blizzor)",
+      "source_repo": null,
+      "modrinth_url": "https://modrinth.com/mod/create-sophisticated-backpacks-compat",
+      "latest_version": "1.0 (Modrinth)",
+      "latest_mc": "1.20.1 / 1.21.1",
+      "modrinth": {
+        "version": "1.0",
+        "filename": "create_sophback_compat-1.0.jar",
+        "size": 679850,
+        "mc_versions": [
+          "1.20.1",
+          "1.21.1"
+        ],
+        "loaders": [
+          "neoforge"
+        ],
+        "download_url": "https://cdn.modrinth.com/data/BAEkFrvn/versions/MGpIgh9e/create_sophback_compat-1.0.jar",
+        "date": "2025-08-03",
+        "deps": [
+          "sophisticated-backpacks(required)",
+          "create(required)"
+        ]
+      },
+      "dependencies": [
+        "create (required)",
+        "sophisticatedbackpacks (required — UNPORTED!)"
+      ],
+      "unported_third_party_deps": [
+        "sophisticatedbackpacks"
+      ],
+      "notes": "Distinct from P3pp3rF1y's SophisticatedBackpacksCreateIntegration (which actually has 26.3!). Check if pure recipes/data or Java."
+    },
+    {
+      "slug": "extremereactors2-createcompat",
+      "list_jar": "ExtremeReactors2-CreateCompat-1.21.1-1.0.4.jar",
+      "name": "Extreme Reactors Create Compat",
+      "worker": "port-compat",
+      "category": "create-compat",
+      "distribution": "curseforge / GitHub (ZeroNoRyouki/ExtremeReactors2)",
+      "source_repo": "https://github.com/ZeroNoRyouki/ExtremeReactors2",
+      "github": {
+        "url": "https://github.com/ZeroNoRyouki/ExtremeReactors2",
+        "default_branch": "master",
+        "license": null,
+        "latest_tags": [
+          "1.21.1-2.4.27",
+          "1.21.1-2.4.26",
+          "1.21.1-2.4.24",
+          "1.21.1-2.4.23",
+          "1.21.1-2.4.22"
+        ],
+        "latest_releases": [],
+        "head_commit": "c1935485af (2023-08-21) Added recipes for Insanite"
+      },
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/extreme-reactors-create-compat",
+      "latest_version": "1.0.4 (CurseForge; list jar)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (required)",
+        "bigreactors / ExtremeReactors2 (required — UNPORTED!)"
+      ],
+      "unported_third_party_deps": [
+        "bigreactors (ExtremeReactors2)",
+        "zerocore2"
+      ],
+      "notes": "Hard compat module for Extreme Reactors 2 + Create (check if pure recipes vs Java API)."
+    },
+    {
+      "slug": "unify",
+      "list_jar": "unify-1.0a.jar",
+      "name": "Uniful (Create: Unify lineage)",
+      "worker": "port-compat",
+      "category": "create-adjacent-library",
+      "distribution": "binary-only-curseforge (evolution of LopyLuna/Create-Unify)",
+      "source_repo": "https://github.com/LopyLuna/Create-Unify",
+      "github": {
+        "url": "https://github.com/LopyLuna/Create-Unify",
+        "default_branch": "main",
+        "license": "MIT",
+        "latest_tags": [],
+        "latest_releases": [],
+        "head_commit": "eb94ef81fb (2024-07-13) Initial commit"
+      },
+      "curseforge_url": "https://www.curseforge.com/minecraft/mc-mods/uniful",
+      "latest_version": "1.0a (CurseForge file ID 6771148; author: LopyLuna)",
+      "latest_mc": "1.21.1",
+      "modrinth": null,
+      "dependencies": [
+        "create (optional/likely for Create addon unification)"
+      ],
+      "unported_third_party_deps": [],
+      "notes": "Flagged as Create-Unify successor by LopyLuna (material/ore/ingot unification library for Create addons). Inspect whether needed/wanted alongside standalone addons."
+    }
+  ],
+  "duplicates_superseded": [
+    {
+      "list_jar": "linktablet-1.11.1.jar",
+      "superseded_by": "linktablet-1.12.0.jar",
+      "reason": "Duplicate older version of Create: Redstone Link Tablet (latest is 1.14.0)."
+    },
+    {
+      "list_jar": "ConstructionSticks-1.21.1-1.4.1.jar",
+      "superseded_by": "ConstructionSticks-1.21.1-1.4.2.jar",
+      "reason": "Duplicate older version of non-Create mod Construction Sticks."
+    }
+  ],
+  "excluded_non_create": [
+    {
+      "list_jar": "abandoned_cabins-1.2-neoforge-1.21.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "abandoned_city_buildings-1.0.0-fix-neoforge-1.21.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "abandoned_structures-1.4.0-neoforge-1.21.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "addonslib-neoforge-1.21.1-1.14.jar",
+      "reason": "AddonsLib (Samlegamer) — registration library for Macaw's mods, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "AdLods-1.21.1-9.1.7.0-NeoForge-build.1080.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AdvancedAE-1.6.12-1.21.1.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "advancedae_addon-21.1.0.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AdvancedPeripherals-1.21.1-0.7.62b.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2-draconic-fusion-autocrafter-neoforge-mc1.21.1-0.1.5.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2-growth-accelerator-tiers-1.0.1.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AE2-Things-1.4.2-beta.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2ct-1.21.1-1.1.1.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2extras-neoforge-1.21.1-0.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2importexportcard-1.21.1-1.5.0.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2jeiintegration-1.2.1.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2lt-2.0.9.jar",
+      "reason": "AE2 Lightning Tech — AE2 addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "AE2MEGAThings-1.21.1-2.0.4.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AE2NetworkAnalyzer-1.21-2.1.5-neoforge.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2qolrecipes-neoforge-1.21.x-1.3.0.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ae2wtlib-19.5.1.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "aeinfinitybooster-neoforge-1.21.1-1.0.0.58.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "aether-1.21.1-1.5.10-neoforge.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AetherVillages-1.21.1-1.0.8-neoforge.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AGA Neo1.21.1 1.1.0.jar",
+      "reason": "AE2 Growth Accelerators (AGA) — Applied Energistics 2 addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "AI-Improvements-1.21-0.5.3.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "aipatternforge-1.3.3.jar",
+      "reason": "AE2 pattern utility mod (not Create).",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "alexscaves-2.0.2.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "alexsdelight-1.6.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "alexsmobs-1.22.9.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "alltheleaks-1.1.11+1.21.1-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "alternate_current-mc1.21-1.9.0.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AmbientSounds_NEOFORGE_v6.3.8_mc1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "amendments-neoforge-1.21-2.1.7.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "anvilcore-10.1 Release-neoforge-1.21.1.jar",
+      "reason": "AnvilCore (SmartStreamLabs, discontinued) — general library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "ApothicSpawners-1.21.1-1.4.0.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "appleskin-neoforge-mc1.21-3.0.9.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "applied-experienced-1.21.1-1.3.2.jar",
+      "reason": "Applied Experienced — AE2 + ExperienceLib addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "applied-generators-0.2.5+1.21.1.jar",
+      "reason": "Applied Generators — AE2 generator addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "Applied-Mekanistics-1.6.3.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "appliedenergistics2-19.2.17.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "AppliedFlux-1.21-2.1.5-neoforge.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "appliedsoul-1.21.1-2.0.3.jar",
+      "reason": "Applied Soul — AE2 addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "appliedsticks-1.21.1-1.2.1.jar",
+      "reason": "Applied Sticks — AE2 addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "AppliedTaCZ-1.21.1-19.0.0.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "applied_ammo_box-1.21.1-1.2.3-hotfix2.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "applied_extended_crafting-1.1.2.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Aquaculture-1.21.1-2.7.21.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "aquaculturedelight-1.2.0-neoforge-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "aquariuslibs-1.2.0-neoforge-1.21.1-21.1.217.jar",
+      "reason": "Aquarius Libs — library for aquariusplayz mods, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "architectury-13.0.11-neoforge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "armor_series__fallout-2.0.0-neoforge-1.21.1.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ArPhEx-5.0.2-neoforge-1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "artifacts-neoforge-13.2.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "athena-neoforge-1.21.1-4.0.6.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Atlas-Lib-1.21.0-1.1.14.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "atmosphericwatergenerator-1.0.15-neoforge-1.21.1.jar",
+      "reason": "Mekanism Atmospheric Water Generator (MamaeMDL) — Mekanism addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "attributefix-neoforge-1.21.1-21.1.3.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "attributification-neoforge-2.0.5+1.21.1.jar",
+      "reason": "Attributification — entity attribute unification mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "AutochefsDelight-1.21.1-NeoForge-2.0.3.jar",
+      "reason": "Autochef's Delight (Snownee) — Farmer's Delight stacked cooking & recipe optimizer, NOT a Create addon (deps: farmers-delight only).",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "BadOptimizations-2.4.1-1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "baguettelib-1.21.1-NeoForge-2.0.3.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "balm-neoforge-1.21.1-21.0.64.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "barbequesdelight-1.3.0.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "beginnersdelight-0.5.0+1.21.1-neoforge.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "berezka_api-1.2.9.5-fix-neoforge-1.21.1.jar",
+      "reason": "Berezka API — library for Berezka structure mods, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "berries_and_cherries-1.1-neoforge-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "BetterAdvancements-NeoForge-1.21.1-0.4.3.21.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "BetterF3-11.0.3-NeoForge-1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "BetterThirdPerson-neoforge-1.9.0.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "BiomesOPlenty-neoforge-1.21.1-21.1.0.14.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "blockui-1.0.209-1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "bloodbits-2.1.6-neoforge-1.21.1.jar",
+      "reason": "Blood Bits — cosmetic blood particle mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "blueprint-1.21.1-8.1.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "bookshelf-neoforge-1.21.1-21.1.81.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "botanypots-neoforge-1.21.1-21.1.44.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "botanypotsmystical-neoforge-1.21.1-21.1.12.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "botanypotstiers-neoforge-1.21.1-7.0.11.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "botanytrees-neoforge-1.21.1-21.1.7.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "BrandonsCore-1.21.1-3.2.1.309.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "BrewinAndChewin-neoforge-4.5.0+1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "buildinggadgets2-1.3.9.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "BuriedWrecks-1.21.1-7.0.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "caelus-neoforge-7.0.1+1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "carryon-neoforge-1.21.1-2.2.6.13.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "casualnessdelight-0.6.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "cc-dyson-cube-programm-1.2.0.jar",
+      "reason": "CC: Dyson Cube Project (schinki) — CC:Tweaked addon for Dyson Cube Project, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "cc-tweaked-1.21.1-forge-1.120.0.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "charmofundying-neoforge-9.1.0+1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "chefsdelight-1.0.5-neoforge-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Chunky-NeoForge-1.4.23.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "cinchsabandonedhouses-[NeoForge-1.21.x-26.2]-2.0.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "citadel-2.7.1-1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "cloth-config-15.0.140-neoforge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Clumps-neoforge-1.21.1-19.0.0.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "CodeChickenLib-1.21.1-4.6.1.529.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "coffee_delight-1.4.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "collective-1.21.1-8.39.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "compactmachines-neoforge-7.0.81.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "compactmekanismmachinesplus-0.4.0.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "configurable-3.5.2+1.21.1-neoforge.jar",
+      "reason": "Configurable (Bawnorton) — decentralized config library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "configurable_entity_clear-1.21.1-1.0.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "connectedglass-1.1.14-neoforge-mc1.21.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "connectivity-1.21.1-7.6.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ConsoleFilter-1.21.1-4.0.0-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ConstructionSticks-1.21.1-1.4.2.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Controlling-neoforge-1.21.1-19.0.5.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Corgilib-NeoForge-1.21.1-5.0.0.9.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "corn_delight-1.2.10-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "coroutil-neoforge-1.21.0-1.3.9.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "cratedelight-26.07.01-1.21-neoforge.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "CreativeCore_NEOFORGE_v2.13.42_mc1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "CreeperOverhaul-neoforge-1.21.1-4.0.6.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "crimson_curse-1.4.3.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Cucumber-1.21.1-8.0.16.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "cuisinedelight-1.2.10.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "culturaldelights-0.17.8.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "cupboard-1.21.1-4.0.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "curios-neoforge-9.5.1+1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "curios_for_ammo_box-1.21.1-1.2.0.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "CustomPlayerModels-1.21-0.6.27a.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "darkerdepths-2.1.5.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "deeperdarker-neoforge-1.21.1-1.4.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "delightlib-26.05.18-1.21-neoforge.jar",
+      "reason": "DelightLib (Axperty) — Farmer's Delight addon library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "DiagonalFences-v21.1.1-1.21.1-NeoForge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "displaydelight-1.7.0.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "domum-ornamentum-1.0.231-main.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Draconic-Evolution-1.21.1-3.1.4.632.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "DumplingsDelightRewrapped-1.21.1-1.4.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "dungeons-and-taverns-v4.4.4 [NeoForge].jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "DungeonsAriseSevenSeas-1.21.x-1.0.4-neoforge.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "dysoncubeproject-1.0.5.jar",
+      "reason": "Dyson Cube Project (Buuz135) — standalone Dyson sphere megastructure mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "EggDelight-v1.2-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "elevatorid-neoforge-1.21.1-1.11.4.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Elite x Quality Guns Neoforge v5.1 - 1.21.1.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "elytraslot-neoforge-9.0.2+1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "enchdesc-neoforge-1.21.1-21.1.10.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "endersdelight-1.3.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ends_delight-2.6.1+neoforge.1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "engineers_delight-neoforge-1.21.1-2.0.1.jar",
+      "reason": "Engineers Delight — Farmer's Delight + Immersive Engineering compat, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "entangled-1.3.21-neoforge-mc1.21.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "entityculling-neoforge-1.10.5-mc1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "entity_model_features-3.2.4-1.21-neoforge.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "entity_texture_features_1.21-neoforge-7.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "expandeddelight-0.1.4.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "experiencelib-1.21.1-1.2.1.jar",
+      "reason": "ExperienceLib (alec016) — standalone XP handling library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "ExplorersCompass-1.21.1-3.4.0-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ExtendedAE-1.21-2.2.35-neoforge.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ExtendedCrafting-1.21.1-7.0.8.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "extradelight-2.6.6.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ExtremeReactors2-1.21.1-2.4.28.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "fallingleaves-1.21.1-2.5.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "fallout_stimpak-0.0.2.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "farmers-cutting-biomes-o-plenty-2.0.0-1.21.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "farmers-cutting-oh-the-biomes-weve-gone-1.21.1-2.1-neoforge.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "FarmersDelight-1.21.1-1.3.2.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "farmerspizzeria-1.3.0-neoforge-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "FarmersStructures-1.0.6-1.21.1_neoforge.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "farmers_sandwiches-0.1.2-neoforge-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ferritecore-7.0.3-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "festive_delight-2.0.0-neoforge-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "fism+1.21.1-neoforge-1.0.5.jar",
+      "reason": "Faster Iris Shadow Mapper (maDU59) — Iris shader optimization mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "FluxNetworks-1.21.1-8.0.0.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ForgeEndertech-1.21.1-12.1.2.2-NeoForge-build.0879.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "forgotten_church-1.0.0-neoforge-1.21.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "framework-neoforge-1.21.1-0.13.11.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "fruitsdelight-1.2.14.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ftb-chunks-neoforge-2101.1.21.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ftb-jei-extras-21.1.7.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ftb-library-neoforge-2101.1.35.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ftb-quests-neoforge-2101.1.30.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ftb-teams-neoforge-2101.1.10.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ftb-ultimine-neoforge-2101.1.15.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "FungiDelight-1.21.1-1.3.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "fusion-1.3.12-neoforge-mc1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "fzzy_config-0.7.6+1.21+neoforge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "geckolib-neoforge-1.21.1-4.9.2.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "GlitchCore-neoforge-1.21.1-2.1.0.2.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Glodium-1.21-2.2-neoforge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "goblintraders-neoforge-1.21.1-1.11.2.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "gpumemleakfix-1.21-1.8.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "gravestone-neoforge-1.21.1-1.0.38.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "gravestonecurioscompat-1.21.1-NeoForge-3.0.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "guideme-21.1.17.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "gundb-2.2.1-1.21.1.jar",
+      "reason": "TACZ: Durability — TaCZ gun durability addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "hearthandharvest-1.21.1-1.3.3.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "HostileNeuralNetworks-1.21.1-6.5.1.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "huskspawn-1.21.1-3.6.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "hydrol-1.21.1-1.3.2.jar",
+      "reason": "Hydrological (ConsumerOfCows/Apothicon) — Overworld terrain & biome worldgen mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "hzlib-neoforge-1.21.1-1.0.0.jar",
+      "reason": "HZLib (Heria Zone) — entity/animation library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "iaie-1.2-1.21.1.jar",
+      "reason": "Immersive Aircraft x Immersive Engineering compat — NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "ImmediatelyFast-NeoForge-1.6.11+1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Immersive-Energistics-1.1.0-beta.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "immersivecooking-1.21.1-0.2.0-beta-1.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ImmersiveEngineering-1.21.1-12.4.2-194.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ImmersivePetroleum-1.21.1-4.5.0-39.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "immersive_aircraft-1.4.6+1.21.1-neoforge.jar",
+      "reason": "Immersive Aircraft — standalone aircraft mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "immersive_machinery-0.2.0+1.21.1-neoforge.jar",
+      "reason": "Immersive Machinery — standalone machinery mod (Luke100000), NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "immersive_mechanical-2101.0.0-pre5-fix3.jar",
+      "reason": "Immersive Mechanical (ch1335/immersiveMechanical) — Immersive Engineering multiblock addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "immersive_optimization-neoforge-1.21.1-0.2.0.jar",
+      "reason": "Immersive Optimization — general tick optimization mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "industrial-foregoing-souls-1.21.1-1.10.4.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "industrialforegoing-1.21-3.6.38.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "inventoryessentials-neoforge-1.21.1-21.1.17.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "iris-neoforge-1.8.14-beta.1+mc1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "itemcollectors-1.1.10-neoforge-mc1.21.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Jade-1.21.1-NeoForge-15.10.6.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "jamlib-neoforge-1.3.6+1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "jdte-0.5.7.jar",
+      "reason": "Just Dire Things Extra — Just Dire Things addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "jdttimeaccelerators-neoforge-1.21.1-2.2.0.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "jegn-1.8.0+neoforge1.21.1.jar",
+      "reason": "Just Enough Guns NeoForge — gun mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "jei-1.21.1-neoforge-19.44.0.401.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "jeimultiblocks-1.21.1-1.0.6.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "justdirethings-1.5.7.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "JustEnoughResources-NeoForge-1.21.1-1.6.0.17.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "just_enough_tacz-1.2.0.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "kleeslabs-neoforge-1.21.1-21.1.11.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "kotlinforforge-5.12.0-all.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "lava_generator-1.0.0-neoforge-1.21.1.jar",
+      "reason": "Mekanism Cobblestone to Lava Generator (MamaeMDL) — Mekanism addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "leaky-1.21-2.4.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "letsdo-vinery-neoforge-1.5.3.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "lios_seafaring_dungeons-0.0.6.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "lithostitched-1.7.13-neoforge-21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "lmft-1.1.1+1.21.9-neoforge.jar",
+      "reason": "Load My F***ing Tags — general tag loader utility, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "lodestone-1.21.1-1.8.2.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "lootr-neoforge-1.21.1-1.11.38.123.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "lukis-ancient-cities-v1.2.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Luminous Beasts V1.2.7 - NeoForge 1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Luminous Butterflies V1.2.1 - NeoForge 1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Luminous Halloween V1.2 - NeoForge 1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Luminous Monsters V1.2.8 - NeoForge 1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Luminous Overworld V1.5.52 -NeoForge 1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "LuminousNetherV1.3.3 0 NeoForge 1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "macabre-0.9.2-neoforge-1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcjtylib-1.21-9.0.21.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-bridges-3.1.2-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-doors-1.1.5-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-furniture-3.4.1-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-lights-1.1.5-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-mcwfences-1.2.1-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-mcwpaths-1.1.1-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-mcwstairs-1.0.2-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-mcwwindows-2.4.2-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-roofs-2.3.2-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcw-trapdoors-1.1.5-mc1.21.1neoforge.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcwbiomesoplenty-neoforge-1.21.1-1.6.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mcwbyg-neoforge-1.21.1-1.6.jar",
+      "reason": "Macaw's decorative building mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "megacells-4.11.0.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekagenjei-1.2.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Mekanism-1.21.1-10.7.19.85.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MekanismAdditions-1.21.1-10.7.19.85.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekanismcurios-1.21.1-1.2.1.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MekanismGenerators-1.21.1-10.7.19.85.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MekanismTools-1.21.1-10.7.19.85.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MekanismWaterProvider-1.21.1-1.1.0.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MekanismWeapons-1.21.1-4.2.1.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekanism_lasers-1.1.10.3-c.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekanism_turrets-2.2.3.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekanism_unleashed-0.3.4.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekanisticrouters-1.2.0.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekapumps-1.0.2.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mekmm-1.21.1-1.3.1.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "merequester-neoforge-1.21.1-1.4.3.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mexicansdelight-2.0.0.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mifa-neoforge-1.21.x-2.1.0.jar",
+      "reason": "More Industrial Foregoing Addons — Industrial Foregoing addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "minersdelight-1.21.1-1.4.5.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "modernfix-neoforge-5.27.20+mc1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "modular-routers-13.2.7+mc1.21.1.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ModularBees-1.21.1-3.3-neoforge.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MoogsVoyagerStructures-1.21-5.0.14.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "moogs_structures-neoforge-1.21.1-3.0.3.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "moonlight-1.21.1-3.3.3-neoforge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "moredelight-26.05.20a-1.21-neoforge.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MoreMekanismProcessing-1.21.1-6.8.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "morenucleosynthesizerrecipes-1.0.0.jar",
+      "reason": "Mekanism ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "moreuniquezombies-1.0.0-neoforge-1.21.1-21.1.218.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MouseTweaks-neoforge-mc1.21-2.26.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mowziesmobs-1.21.1-1.8.2.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MutantsZombies-1.3.1-NeoForge-mc1.21.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MyNethersDelight-1.21.1-1.10.4.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Myotus-1.21.1-19.1.0-hotfix1.jar",
+      "reason": "Myotus Lib (myogoo) — AE2 terminal customization library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "mysterious_mountain_lib-1.2.15-1.21.1.jar",
+      "reason": "Mysterious Mountain Lib — Farmer's Delight addon library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "MysticalAgradditions-1.21.1-8.0.14.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "MysticalAgriculture-1.21.1-8.0.27.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "mysticalengineering-21.1.1-1.0.1-neoforge.jar",
+      "reason": "Mystical Engineering / Garden Cloches — Mystical Agriculture + IE compat, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "NaturesCompass-1.21.1-3.4.0-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "neoforge-dungeonsdelight-1.21.1-1.5.0.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "neoforge-runiclib-1.21.1-5.0.7.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "neruina-3.3.3+1.21.1-neoforge.jar",
+      "reason": "Neruina — ticking entity crash fixer, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "nether_zombies-1.0-neoforge-1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "neurolib-0.3.3-1.21.1.jar",
+      "reason": "NeuroLib (vomiter-scp-zh) — mob AI adjustment library, NOT required by AeroWorks/Aeronautics.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "noisium-neoforge-2.7.0+mc1.21-1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "notenoughanimations-neoforge-1.12.4-mc1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "nyfsspiders-neoforge-1.21.1-3.0.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "observable-5.4.4.jar",
+      "reason": "Observable — TPS profiler mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "oceansdelight-neoforge-1.0.4-1.21.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "OctoLib-NEOFORGE-0.6.2+1.21.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.2.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "oritech-neoforge-1.21.1-1.2.10.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "oritechthings-0.0.46.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "owo-lib-neoforge-0.12.15.5-beta.1+1.21.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Patchouli-1.21.1-93-NEOFORGE.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Philips-Ruins1.21.1-2.0-NeoForge.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "pineapple_delight-1.2.0-1.21.1-neoforge.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "pipez-neoforge-1.21.1-1.2.31.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "pipezlagfix-1.21.1-1.1.0.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "pizzadelight-1.21.1-2.0.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Placebo-1.21.1-9.9.2.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "player-animation-lib-forge-2.0.4+1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "pointblank-neoforge-1.21-1.11.1.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "polyeng-0.4.1.jar",
+      "reason": "Polymorphic Energistics — AE2 + Polymorph compat, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "polylib-2100.1.0-build.183-neoforge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "polymorph-neoforge-1.1.0+1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "polytone-neoforge-1.21-3.10.3.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Powah-6.2.10.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "prickle-neoforge-1.21.1-21.1.11.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "productivebees-1.21.1-13.13.5.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "PuzzlesLib-v21.1.52-1.21.1-NeoForge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Quark-4.1-482.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rarcompat-1.21-0.9.7.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rechiseled-1.2.5-neoforge-mc1.21.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rechiseledae-1.0.1-neoforge-mc1.21.1.jar",
+      "reason": "Rechiseled: AE2 — Rechiseled + AE2 compat, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "recursiveae2patternprovider-1.0.7.jar",
+      "reason": "Applied Energistics 2 (AE2) ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "refurbished_furniture-neoforge-1.21.1-1.0.22.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "relics-1.21.1-0.10.7.8.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "reliquified_twilight_forest-1.21.1-0.5.3.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "resourcefulconfig-neoforge-1.21-3.0.11.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "resourcefullib-neoforge-1.21-3.0.12.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rftoolsbase-1.21-6.0.11.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rftoolsbuilder-1.21-7.0.5.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rice_delight-2.0.0.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rightclickharvest-neoforge-4.6.1+1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "rusticdelight-neoforge-1.21-1.7.1.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "satako-neoforge-1.21.1-8.0.169.jar",
+      "reason": "Satako (AlexiyOrlov) — general modding library, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "Searchables-neoforge-1.21.1-1.0.2.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "SereneSeasons-neoforge-1.21.1-10.1.0.3.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "servant-0.2.0-release.1.jar",
+      "reason": "Servant: Sealbound Companions — companion/prisoner mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "shrink-2.0.1.47-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "SimpleBackups-1.21-4.0.21.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "simplequarries-1.0.4-neoforge-1.21.1-21.1.47.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "simplylight-1.5.3+1.21.1-b4.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "simply_traps-1.7-neoforge-1.21.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "skinlayers3d-neoforge-1.11.2-mc1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "skinrestorer-2.10.0+1.21-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "smoothchunk-1.21-4.1.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "snassets-1.0.2.jar",
+      "reason": "SnAssets Library - General (Mr_Mulle) — shared sound/texture asset library (Immersive Aircraft etc.), NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "snowundertrees-1.21.1-1.5.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "sodium-neoforge-0.8.12+mc1.21.1.jar.disabled",
+      "reason": "Disabled client/perf/shader mod (.disabled) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "sophisticatedbackpacks-1.21.1-3.25.77.2074.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "sophisticatedcore-1.21.1-1.4.85.2251.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "soulplied_energistics-1.0.3.jar",
+      "reason": "Soulplied Energistics — AE2 + Industrial Foregoing Souls compat, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "spark-1.10.124-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "spartanshieldsunofficial-1.0.0-1.21.1.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "spartan_weaponry_unofficial-1.2.2-1.21.1.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ssp_abandoned_piece_of_art-2.0.0-neoforge-1.21.1.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "storagedelight-26.07.01a-1.21-neoforge.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "structurize-1.0.832-1.21.1.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Super Factory Manager (SFM)-MC1.21.1-4.34.0.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "supermartijn642configlib-1.1.8-neoforge-mc1.21.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "supermartijn642corelib-1.1.24-neoforge-mc1.21.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "supplementaries-1.21.1-3.8.10-neoforge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "TaCZ-1.21.1-NeoForge-1.1.8-hotfix-r4-optimized.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "tacz-tweaks-3.0.0-alpha.10+1.21.1-neoforge.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "taczaddon-1.1.8-fix-neoforge-1.21.1.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "tacz_fallout-0.1.1.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "tacz_tactical_breaching-neoforge-1.21.1-1.0.4.jar",
+      "reason": "Weapons / armor / tactical mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Terralith_1.21.x_v2.6.2.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Terralith_Restoned_v1.3.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "tf_dnv-2.0.3.jar",
+      "reason": "Twilight Forest - Dungeons & Villages — Twilight Forest addon, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "The_Undergarden-1.21.1-0.9.6.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "thunderbolt-1.0.6.jar",
+      "reason": "Thunderbolt Core (ae2lt/Thunderbolt-Core) — core library for AE2 Lightning Tech, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "titanium-1.21-4.0.43.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "toofast-1.21.0-0.4.3.6.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "trashcans-1.0.18c-neoforge-mc1.21.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "trashslot-neoforge-1.21.1-21.1.11.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "twilightdelight-3.2.2.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "twilightforest-1.21.1-4.8.3345-universal.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "TwilightTreehouses-1.0.2-1.21.1-neoforge.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ubesdelight-neoforge-1.21.1-0.4.14.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "UndeadNights-2.1.7-NeoForge-mc1.21.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "UndergroundBunkers-1.0.4-1.21.x-neoforge.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "UndergroundVillages-neoforge-1.21.1-4.0.3.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "vanilladelight-1.21.1-1.0.5a.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "VeggiesDelight-1.21.1-1.9.3.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "villagernames-1.21.1-8.5.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "VisualWorkbench-v21.1.1-1.21.1-NeoForge.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "watut-neoforge-1.21.0-1.2.7.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "waystones-neoforge-1.21.1-21.1.40.jar",
+      "reason": "General utility / QoL / RPG / deco mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "xptome-1.21.1-2.4.jar",
+      "reason": "Standalone non-Create mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsApi-1.21.1-NeoForge-5.1.6.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterDesertTemples-1.21.1-NeoForge-4.1.5.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterEndIsland-1.21.1-NeoForge-3.1.2.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterJungleTemples-1.21.1-NeoForge-3.1.2.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterMineshafts-1.21.1-NeoForge-5.1.1.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterNetherFortresses-1.21.1-NeoForge-3.1.5.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterOceanMonuments-1.21.1-NeoForge-4.1.2.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterStrongholds-1.21.1-NeoForge-5.1.3.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "YungsBetterWitchHuts-1.21.1-NeoForge-4.1.1.jar",
+      "reason": "YUNG's Better Structures worldgen mods — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ZeroCore2-1.21.1-2.4.21.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Zeta-1.1-40.jar",
+      "reason": "Shared modding library / dependency (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "Zombie Island 1.21.1 0.1.3.5.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "zombie_variants-neoforge-1.0.3-1.21.1.jar",
+      "reason": "Mobs / horror / biome content mod — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "ZoNiEx-1.2.1-neoforge-1.21.1.jar",
+      "reason": "Zombie Nightmare Expansions — horror zombie mob mod, NOT Create.",
+      "explicitly_verified": true
+    },
+    {
+      "list_jar": "[1.21.1] SecurityCraft v1.10.2.1.jar",
+      "reason": "Standalone tech/automation mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "[1.3support]trailandtales_delight-2.40.jar",
+      "reason": "Farmer's Delight / food & farming ecosystem — NOT Create.",
+      "explicitly_verified": false
+    },
+    {
+      "list_jar": "[Neoforge]ctov-3.6.3.jar",
+      "reason": "Worldgen / dimension / structure mod (non-Create) — NOT Create.",
+      "explicitly_verified": false
+    }
+  ]
+}
