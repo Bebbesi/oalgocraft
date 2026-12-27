@@ -2,6 +2,8 @@
 navigation:
   title: Industrial Age
   icon: create:andesite_alloy
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Age 08 — The Industrial Age

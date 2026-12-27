@@ -3,6 +3,8 @@ navigation:
   title: Età Divina
   icon: oalgocraft:relic_divine
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età Divina (Età 13)

@@ -3,6 +3,8 @@ navigation:
   title: Dimensional Age
   icon: oalgocraft:relic_dimensional
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Dimensional Age (Age 14)

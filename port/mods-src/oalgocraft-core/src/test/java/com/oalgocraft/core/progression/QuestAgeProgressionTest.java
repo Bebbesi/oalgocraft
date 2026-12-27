@@ -4,10 +4,15 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -71,5 +76,110 @@ final class QuestAgeProgressionTest {
         long t3 = t2 + QuestAgeProgression.RELOAD_INTERVAL_MILLIS + 1L;
         assertTrue(QuestAgeProgression.readUnlockMap(file, false, t3));
         assertEquals(Map.of(0xBL, 3), QuestAgeProgression.cachedUnlockMap());
+    }
+
+    @Test
+    void handleQuestProgressSkipsClientSideAndUnloadedTeamsManager(@TempDir Path tempDir) throws Exception {
+        Path file = tempDir.resolve("age_unlock_quests.json");
+        Files.writeString(file, "{\"2\": \"000000000000000a\"}");
+        assertTrue(QuestAgeProgression.readUnlockMap(file, true, System.currentTimeMillis()));
+
+        AtomicInteger teamOnlineCalls = new AtomicInteger();
+        AtomicInteger progressOnlineCalls = new AtomicInteger();
+
+        // 1. Client-side multiplayer: ServerQuestFile.exists() == false -> never queries teamData.
+        QuestAgeProgression.FtbHandles clientHandles =
+                buildStubHandles(false, false, false, teamOnlineCalls, progressOnlineCalls);
+        QuestAgeProgression.handleQuestProgress(clientHandles, new Object());
+        assertEquals(0, teamOnlineCalls.get());
+        assertEquals(0, progressOnlineCalls.get());
+
+        // 2. Client-side event in integrated SP: ServerQuestFile.exists() == true,
+        //    but teamData.getFile().isServerSide() == false -> never queries teamData or progressData.
+        QuestAgeProgression.FtbHandles spClientEventHandles =
+                buildStubHandles(true, false, true, teamOnlineCalls, progressOnlineCalls);
+        QuestAgeProgression.handleQuestProgress(spClientEventHandles, new Object());
+        assertEquals(0, teamOnlineCalls.get());
+        assertEquals(0, progressOnlineCalls.get());
+
+        // 3. Server-side quest file, but FTBTeamsAPI.isManagerLoaded() == false -> skips
+        //    teamData.getOnlineMembers() (preventing NPE in FTBTeamsAPIImpl.getManager()),
+        //    falling back safely to progressData.onlineMembers().
+        QuestAgeProgression.FtbHandles unloadedTeamsHandles =
+                buildStubHandles(true, true, false, teamOnlineCalls, progressOnlineCalls);
+        QuestAgeProgression.handleQuestProgress(unloadedTeamsHandles, new Object());
+        assertEquals(0, teamOnlineCalls.get());
+        assertEquals(1, progressOnlineCalls.get());
+
+        // 4. Logical server with FTB Teams manager loaded -> queries teamData.getOnlineMembers().
+        QuestAgeProgression.FtbHandles serverHandles =
+                buildStubHandles(true, true, true, teamOnlineCalls, progressOnlineCalls);
+        QuestAgeProgression.handleQuestProgress(serverHandles, new Object());
+        assertEquals(1, teamOnlineCalls.get());
+        assertEquals(1, progressOnlineCalls.get());
+    }
+
+    private static QuestAgeProgression.FtbHandles buildStubHandles(
+            boolean serverQuestFileExists,
+            boolean questFileIsServerSide,
+            boolean teamsManagerLoaded,
+            AtomicInteger teamOnlineCalls,
+            AtomicInteger progressOnlineCalls
+    ) throws Exception {
+        MethodHandles.Lookup lookup = MethodHandles.lookup();
+        Object token = new Object();
+
+        MethodHandle identity1 = MethodHandles.identity(Object.class);
+        MethodHandle constCompleted = MethodHandles.dropArguments(
+                MethodHandles.constant(Object.class, "COMPLETED"), 0, Object.class);
+        MethodHandle constQuestId = MethodHandles.dropArguments(
+                MethodHandles.constant(long.class, 0xAL), 0, Object.class);
+        MethodHandle constServerExists = MethodHandles.constant(boolean.class, serverQuestFileExists);
+        MethodHandle constIsServerSide = MethodHandles.dropArguments(
+                MethodHandles.constant(boolean.class, questFileIsServerSide), 0, Object.class);
+        MethodHandle constTeamsApi = MethodHandles.constant(Object.class, token);
+        MethodHandle constTeamsLoaded = MethodHandles.dropArguments(
+                MethodHandles.constant(boolean.class, teamsManagerLoaded), 0, Object.class);
+
+        MethodHandle teamOnline = lookup.findStatic(
+                QuestAgeProgressionTest.class,
+                "recordOnlineMembers",
+                MethodType.methodType(Object.class, AtomicInteger.class, Object.class)
+        ).bindTo(teamOnlineCalls);
+        MethodHandle progressOnline = lookup.findStatic(
+                QuestAgeProgressionTest.class,
+                "recordOnlineMembers",
+                MethodType.methodType(Object.class, AtomicInteger.class, Object.class)
+        ).bindTo(progressOnlineCalls);
+
+        return new QuestAgeProgression.FtbHandles(
+                null,
+                identity1,
+                constCompleted,
+                identity1,
+                identity1,
+                identity1,
+                progressOnline,
+                constQuestId,
+                constServerExists,
+                null,
+                null,
+                null,
+                constIsServerSide,
+                identity1,
+                null,
+                teamOnline,
+                constTeamsApi,
+                constTeamsLoaded,
+                null,
+                null,
+                null
+        );
+    }
+
+    private static Object recordOnlineMembers(AtomicInteger counter, Object ignored) {
+        counter.incrementAndGet();
+        // Return a non-ServerPlayer entry so the loop executes without requiring a live ServerPlayer.
+        return List.of("not-a-server-player");
     }
 }

@@ -3,6 +3,8 @@ navigation:
   title: Età Dimensionale
   icon: oalgocraft:relic_dimensional
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età Dimensionale (Età 14)

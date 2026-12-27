@@ -3,6 +3,8 @@ navigation:
   title: Divine Age
   icon: oalgocraft:relic_divine
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Divine Age (Age 13)

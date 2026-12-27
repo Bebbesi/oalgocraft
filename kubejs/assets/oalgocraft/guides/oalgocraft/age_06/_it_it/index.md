@@ -2,6 +2,8 @@
 navigation:
   title: Età Medievale
   icon: mekanism:ingot_steel
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età 06 — L'Età Medievale

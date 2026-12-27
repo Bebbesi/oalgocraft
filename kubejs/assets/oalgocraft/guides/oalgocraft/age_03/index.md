@@ -4,6 +4,7 @@ navigation:
   icon: minecraft:copper_ingot
 item_ids:
   - minecraft:cut_copper
+  - oalgocraft:age_guide
 ---
 
 # Copper Age Guide

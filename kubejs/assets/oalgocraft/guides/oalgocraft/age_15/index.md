@@ -3,6 +3,8 @@ navigation:
   title: Age of Oblivion
   icon: oalgocraft:relic_oblivion
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Age of Oblivion (Age 15)

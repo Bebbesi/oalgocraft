@@ -3,6 +3,8 @@ navigation:
   title: Età della Singolarità
   icon: oalgocraft:relic_singularity
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età della Singolarità (Età 16)

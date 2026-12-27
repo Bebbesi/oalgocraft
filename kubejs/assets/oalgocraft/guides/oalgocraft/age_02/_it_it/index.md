@@ -4,6 +4,7 @@ navigation:
   icon: minecraft:cobblestone_wall
 item_ids:
   - minecraft:cobblestone_wall
+  - oalgocraft:age_guide
 ---
 
 # Guida all'Età della Pietra

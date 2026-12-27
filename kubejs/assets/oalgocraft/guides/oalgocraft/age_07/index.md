@@ -2,6 +2,8 @@
 navigation:
   title: Renaissance Age
   icon: ars_nouveau:source_gem
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Age 07 — The Renaissance Age

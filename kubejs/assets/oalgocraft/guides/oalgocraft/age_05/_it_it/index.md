@@ -2,6 +2,8 @@
 navigation:
   title: Età del Ferro
   icon: oalgocraft:wrought_iron_ingot
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Età 05 — L'Età del Ferro

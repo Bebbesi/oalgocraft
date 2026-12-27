@@ -3,6 +3,8 @@ navigation:
   title: Age of Singularity
   icon: oalgocraft:relic_singularity
   max_depth: 2
+item_ids:
+  - oalgocraft:age_guide
 ---
 
 # Age of Singularity (Age 16)

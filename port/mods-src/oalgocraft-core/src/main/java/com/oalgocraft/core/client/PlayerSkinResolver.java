@@ -4,12 +4,14 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
 import dev.ftb.mods.ftblibrary.icon.FaceIcon;
 import dev.ftb.mods.ftblibrary.icon.ImageIcon;
+import java.lang.ref.Reference;
+import java.lang.ref.ReferenceQueue;
+import java.lang.ref.WeakReference;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -46,7 +48,61 @@ public final class PlayerSkinResolver {
     private static final Map<String, GameProfile> SESSION_PROFILES_BY_NAME = new ConcurrentHashMap<>();
     private static final Map<String, GameProfile> MOJANG_NAME_RESOLVED = new ConcurrentHashMap<>();
     private static final Set<String> MOJANG_NAME_ATTEMPTED = ConcurrentHashMap.newKeySet();
-    private static final Map<Object, Identifier> FACE_APPLIED_TEXTURE = new WeakHashMap<>();
+    private static final ReferenceQueue<Object> FACE_APPLIED_QUEUE = new ReferenceQueue<>();
+    private static final ConcurrentHashMap<WeakIdentityKey, Identifier> FACE_APPLIED_TEXTURE =
+            new ConcurrentHashMap<>();
+
+    private static final class WeakIdentityKey extends WeakReference<Object> {
+        private final int identityHash;
+
+        WeakIdentityKey(Object referent, ReferenceQueue<Object> queue) {
+            super(referent, queue);
+            this.identityHash = System.identityHashCode(referent);
+        }
+
+        @Override
+        public int hashCode() {
+            return identityHash;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof WeakIdentityKey other)) {
+                return false;
+            }
+            Object referent = get();
+            return referent != null && referent == other.get();
+        }
+    }
+
+    private static void drainClearedFaceIcons() {
+        Reference<?> cleared;
+        while ((cleared = FACE_APPLIED_QUEUE.poll()) != null) {
+            FACE_APPLIED_TEXTURE.remove(cleared);
+        }
+    }
+
+    /**
+     * Records {@code tex} as applied to {@code icon} using GC-safe reference-identity keys
+     * (never invoking {@code icon.hashCode()} or {@code icon.equals(Object)}), returning
+     * {@code true} when {@code tex} is non-null and differs from the previously applied texture.
+     */
+    static boolean claimFaceIconTexture(Object icon, Identifier tex) {
+        drainClearedFaceIcons();
+        if (icon == null || tex == null) {
+            return false;
+        }
+        WeakIdentityKey lookup = new WeakIdentityKey(icon, null);
+        Identifier prev = FACE_APPLIED_TEXTURE.get(lookup);
+        if (!shouldApplyTexture(prev, tex)) {
+            return false;
+        }
+        Identifier previous = FACE_APPLIED_TEXTURE.put(new WeakIdentityKey(icon, FACE_APPLIED_QUEUE), tex);
+        return shouldApplyTexture(previous, tex);
+    }
 
     private PlayerSkinResolver() {}
 
@@ -180,15 +236,7 @@ public final class PlayerSkinResolver {
             return;
         }
         Identifier tex = body.texturePath();
-        boolean apply;
-        synchronized (FACE_APPLIED_TEXTURE) {
-            Identifier prev = FACE_APPLIED_TEXTURE.get(icon);
-            apply = shouldApplyTexture(prev, tex);
-            if (apply) {
-                FACE_APPLIED_TEXTURE.put(icon, tex);
-            }
-        }
-        if (apply) {
+        if (claimFaceIconTexture(icon, tex)) {
             icon.setSkin(new ImageIcon(tex));
         }
     }

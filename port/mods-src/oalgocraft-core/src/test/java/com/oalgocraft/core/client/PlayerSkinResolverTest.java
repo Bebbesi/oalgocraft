@@ -49,4 +49,42 @@ final class PlayerSkinResolverTest {
         GameProfile withTextures = new GameProfile(id, "NEKO_SENPAI_", props);
         assertTrue(PlayerSkinResolver.hasTextures(withTextures));
     }
+
+    @Test
+    void claimFaceIconTextureNeverCallsKeyHashCodeOrEquals() {
+        final class HostileIcon {
+            @Override
+            public int hashCode() {
+                throw new StackOverflowError("Icon.hashCode() must never be invoked");
+            }
+
+            @Override
+            public boolean equals(Object other) {
+                throw new AssertionError("Icon.equals() must never be invoked");
+            }
+
+            @Override
+            public String toString() {
+                throw new AssertionError("Icon.toString() must never be invoked");
+            }
+        }
+
+        HostileIcon iconA = new HostileIcon();
+        HostileIcon iconB = new HostileIcon();
+        Identifier tex1 = Identifier.fromNamespaceAndPath("minecraft", "skins/alpha");
+        Identifier tex1Copy = Identifier.fromNamespaceAndPath("minecraft", "skins/alpha");
+        Identifier tex2 = Identifier.fromNamespaceAndPath("minecraft", "skins/beta");
+
+        assertFalse(PlayerSkinResolver.claimFaceIconTexture(null, tex1));
+        assertFalse(PlayerSkinResolver.claimFaceIconTexture(iconA, null));
+
+        assertTrue(PlayerSkinResolver.claimFaceIconTexture(iconA, tex1));
+        assertFalse(PlayerSkinResolver.claimFaceIconTexture(iconA, tex1Copy));
+        assertTrue(PlayerSkinResolver.claimFaceIconTexture(iconA, tex2));
+        assertFalse(PlayerSkinResolver.claimFaceIconTexture(iconA, tex2));
+
+        // Distinct instance tracks its own applied texture by reference identity.
+        assertTrue(PlayerSkinResolver.claimFaceIconTexture(iconB, tex1));
+        assertFalse(PlayerSkinResolver.claimFaceIconTexture(iconB, tex1Copy));
+    }
 }
