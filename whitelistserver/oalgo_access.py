@@ -27,6 +27,7 @@ import subprocess
 import sys
 import threading
 import time
+import zipfile
 from collections import deque
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
@@ -82,6 +83,32 @@ def valid_password(password, minimum):
 
 # --------------------------------------------------------------------------------------------- storage
 
+def _write_private(path, write_fn):
+    """Writes path atomically with mode 0600 from creation and fsync before replace."""
+    tmp = path + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            write_fn(f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
 class Store:
     """All state in one JSON file, written atomically after each change. Launcher tokens are kept as hashes."""
 
@@ -94,16 +121,7 @@ class Store:
                 self.data.update(json.load(f))
 
     def save(self):
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(self.data, f, separators=(",", ":"))
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, self.path)
-        try:
-            os.chmod(self.path, 0o600)
-        except OSError:
-            pass
+        _write_private(self.path, lambda f: json.dump(self.data, f, separators=(",", ":")))
 
     # -- admin
 
@@ -187,6 +205,9 @@ class RateLimiter:
         with self.lock:
             t = time.monotonic()
             if len(self.events) >= self.max_keys:
+                for k in [k for k, q in self.events.items() if not q or q[-1] <= t - self.window]:
+                    del self.events[k]
+            if len(self.events) >= self.max_keys:
                 for k in list(self.events)[: self.max_keys // 4]:
                     del self.events[k]
             q = self._trim(key, t) or self.events.setdefault(key, deque())
@@ -211,18 +232,23 @@ EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 JAR_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,150}\.jar$")
 
 
+def _canonical_query(query):
+    """AWS SigV4 canonical query string: URI-encoded keys/values sorted by encoded (key, value)."""
+    from urllib.parse import quote
+    pairs = sorted((quote(str(k), safe="-_.~"), quote(str(v), safe="-_.~")) for k, v in query.items())
+    return "&".join(f"{k}={v}" for k, v in pairs)
+
+
 def sigv4_headers(method, host, path, query, headers, payload_hash, access_key, secret_key,
                   region="auto", service="s3", amz_date=None):
     """AWS Signature Version 4 for one request. path must already be URI-encoded; query is a dict of raw values.
     Returns the headers to send (the given ones plus x-amz-date, x-amz-content-sha256 and Authorization)."""
-    from urllib.parse import quote
     amz_date = amz_date or time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     day = amz_date[:8]
     all_headers = {k.lower(): str(v).strip() for k, v in headers.items()}
     all_headers.update({"host": host, "x-amz-date": amz_date, "x-amz-content-sha256": payload_hash})
     names = sorted(all_headers)
-    canonical_query = "&".join(f"{quote(k, safe='-_.~')}={quote(str(v), safe='-_.~')}"
-                               for k, v in sorted(query.items()))
+    canonical_query = _canonical_query(query)
     canonical = "\n".join([method, path, canonical_query, "".join(f"{n}:{all_headers[n]}\n" for n in names),
                            ";".join(names), payload_hash])
     scope = f"{day}/{region}/{service}/aws4_request"
@@ -239,13 +265,14 @@ def sigv4_headers(method, host, path, query, headers, payload_hash, access_key, 
 
 def presign_url(method, host, path, access_key, secret_key, expires, region="auto", service="s3", amz_date=None):
     """A query-signed (presigned) URL: anyone holding it may do this one request until it expires, nothing else."""
-    from urllib.parse import quote
+    if not isinstance(expires, int) or isinstance(expires, bool) or not (1 <= expires <= 604800):
+        raise ValueError("presigned URL expiry must be between 1 and 604800 seconds")
     amz_date = amz_date or time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     day = amz_date[:8]
     scope = f"{day}/{region}/{service}/aws4_request"
     query = {"X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": f"{access_key}/{scope}",
              "X-Amz-Date": amz_date, "X-Amz-Expires": str(expires), "X-Amz-SignedHeaders": "host"}
-    canonical_query = "&".join(f"{quote(k, safe='-_.~')}={quote(v, safe='-_.~')}" for k, v in sorted(query.items()))
+    canonical_query = _canonical_query(query)
     canonical = "\n".join([method, path, canonical_query, f"host:{host}\n", "host", "UNSIGNED-PAYLOAD"])
     to_sign = "\n".join(["AWS4-HMAC-SHA256", amz_date, scope, hashlib.sha256(canonical.encode()).hexdigest()])
     k = ("AWS4" + secret_key).encode()
@@ -273,13 +300,11 @@ class R2:
     def request(self, method, key="", query=None, body=None, length=0, payload_hash=EMPTY_SHA256, headers=None,
                 max_reply=4 * 1024 * 1024):
         import http.client
-        from urllib.parse import quote
         query = query or {}
         path = self.path(key)
         signed = sigv4_headers(method, self.host, path, query, headers or {}, payload_hash,
                                self.access_key, self.secret_key)
-        target = path + ("?" + "&".join(f"{quote(k, safe='-_.~')}={quote(str(v), safe='-_.~')}"
-                                       for k, v in sorted(query.items())) if query else "")
+        target = path + ("?" + _canonical_query(query) if query else "")
         conn = http.client.HTTPSConnection(self.host, timeout=60, context=ssl.create_default_context())
         try:
             conn.putrequest(method, target, skip_accept_encoding=True)
@@ -305,17 +330,22 @@ class R2:
         return presign_url("GET", self.host, self.path(key), self.access_key, self.secret_key, expires)
 
     @staticmethod
-    def error_text(status, data):
+    def _error_code(data):
         code = re.search(rb"<Code>([^<]{1,80})</Code>", data or b"")
+        return code.group(1).decode("ascii", "replace") if code else ""
+
+    @staticmethod
+    def error_text(status, data):
+        code = R2._error_code(data)
         hint = {401: "the keys are wrong", 403: "the keys are wrong or have no access to this bucket",
                 404: "the bucket does not exist"}.get(status, "")
-        text = "R2 answered %d%s" % (status, " (" + code.group(1).decode("ascii", "replace") + ")" if code else "")
+        text = "R2 answered %d%s" % (status, " (" + code + ")" if code else "")
         return text + (": " + hint if hint else "") + "."
 
     def list(self):
         """[(key, size, last_modified, etag)] for every object, up to MAX_LIST. Raises R2Error."""
         import xml.etree.ElementTree as ET
-        items, token = [], None
+        items, token, seen_tokens = [], None, set()
         while len(items) < MAX_LIST:
             query = {"list-type": "2", "max-keys": "1000"}
             if token:
@@ -329,11 +359,18 @@ class R2:
                 raise R2Error("R2 sent a reply the panel could not read.")
             ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
             for c in root.findall(ns + "Contents"):
-                items.append((c.findtext(ns + "Key", ""), int(c.findtext(ns + "Size", "0") or 0),
+                try:
+                    size = int(c.findtext(ns + "Size", "0") or 0)
+                except ValueError:
+                    raise R2Error("R2 sent a reply the panel could not read.")
+                items.append((c.findtext(ns + "Key", ""), size,
                               c.findtext(ns + "LastModified", ""), c.findtext(ns + "ETag", "").strip('"')))
             token = root.findtext(ns + "NextContinuationToken")
             if root.findtext(ns + "IsTruncated") != "true" or not token:
                 break
+            if token in seen_tokens:
+                raise R2Error("R2 sent a repeating page token.")
+            seen_tokens.add(token)
         return items[:MAX_LIST]
 
     def exists(self, key):
@@ -346,7 +383,7 @@ class R2:
         with open(path, "rb") as f:
             status, data = self.request("PUT", key, body=f, length=size, payload_hash=sha256,
                                         headers={"content-type": content_type})
-        if status == 403:
+        if status == 403 and self._error_code(data) in ("", "AccessDenied"):
             raise R2Error("R2 refused to save it: these keys can only read. Make a token with "
                           "Object Read & Write for this bucket and save it under Storage settings.")
         if status != 200:
@@ -354,7 +391,7 @@ class R2:
 
     def delete(self, key):
         status, data = self.request("DELETE", key)
-        if status == 403:
+        if status == 403 and self._error_code(data) in ("", "AccessDenied"):
             raise R2Error("R2 refused: these keys can only read. Make a token with Object Read & Write.")
         if status not in (200, 204):
             raise R2Error(self.error_text(status, data))
@@ -375,22 +412,25 @@ class R2Config:
         with self.lock:
             if os.path.exists(self.path):
                 with open(self.path, "r", encoding="utf-8") as f:
-                    cfg.update({k: v for k, v in json.load(f).items() if k in cfg and isinstance(v, str)})
+                    loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    cfg.update({k: v for k, v in loaded.items() if k in cfg and isinstance(v, str)})
         return cfg
 
     def save(self, cfg):
         with self.lock:
-            tmp = self.path + ".tmp"
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                json.dump(cfg, f)
-            os.replace(tmp, self.path)
+            _write_private(self.path, lambda f: json.dump(cfg, f))
 
     def client(self):
         cfg = self.load()
         if not (cfg["access_key"] and cfg["secret_key"]):
             return None
-        return R2(cfg["endpoint"], cfg["bucket"], cfg["access_key"], cfg["secret_key"])
+        endpoint = cfg["endpoint"].strip().rstrip("/")
+        bucket = cfg["bucket"].strip()
+        if not R2_ENDPOINT_RE.match(endpoint) or not R2_BUCKET_RE.match(bucket):
+            sys.stderr.write("invalid R2 endpoint or bucket ignored\n")
+            return None
+        return R2(endpoint, bucket, cfg["access_key"], cfg["secret_key"])
 
 
 # --------------------------------------------------------------------------------------------- multipart uploads
@@ -491,7 +531,12 @@ class SpoolFile:
         self.f = None
         if self.error is None:
             fd, self.path = _mkstemp(folder)
-            self.f = os.fdopen(fd, "wb")
+            try:
+                self.f = os.fdopen(fd, "wb")
+            except Exception:
+                os.close(fd)
+                self.discard()
+                raise
 
     def write(self, data):
         if self.f is None:
@@ -510,6 +555,14 @@ class SpoolFile:
                 self.error = "the file is empty"
             elif self.head != b"PK\x03\x04":
                 self.error = "this is not a real .jar file"
+            else:
+                try:
+                    # Parses the ZIP central directory only (no decompression).
+                    with zipfile.ZipFile(self.path, "r") as zf:
+                        if not zf.infolist():
+                            self.error = "this is not a real .jar file"
+                except (zipfile.BadZipFile, OSError, ValueError):
+                    self.error = "this is not a real .jar file"
 
     def discard(self):
         if self.f is not None:
@@ -532,8 +585,9 @@ def jar_name(original):
     base = re.split(r"[\\/]", original or "")[-1].strip()
     if not base.lower().endswith(".jar") or len(base) <= 4:
         return None
-    stem = re.sub(r"[^A-Za-z0-9._+-]+", "_", base[:-4]).strip("._") or "mod"
-    name = stem[:150] + ".jar"
+    stem = re.sub(r"[^A-Za-z0-9._+-]+", "_", base[:-4])
+    stem = re.sub(r"\.{2,}", ".", stem).strip("._")[:150].rstrip(".") or "mod"
+    name = stem + ".jar"
     return name if JAR_NAME_RE.match(name) else None
 
 
@@ -602,6 +656,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 textarea{width:100%;min-height:74px;padding:10px 12px;background:#0b0806;color:#fff1d2;border:2px solid #c59a47;
  outline:2px solid #000;font:14px "Segoe UI",sans-serif;resize:vertical}
 .card.off{border-color:#a8503e}.bad{color:#f0907c}
+.inline{display:inline}.r{text-align:right}.nowrap{white-space:nowrap}
 """
 
 # The panel's only script: a switch marked data-autosave saves its form as soon as it is flipped.
@@ -790,8 +845,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(400, {"error": f"Use a password of {PLAYER_PASSWORD_MIN} to {PASSWORD_MAX} characters."})
         if REGISTER_IP.blocked(self.ip()):
             return self.json(429, {"error": "Too many new accounts from your connection. Try again in an hour."})
-        record = hash_password(password)  # slow part outside the lock
         key = name.lower()
+        with self.store.lock:
+            users = self.store.data["users"]
+            if key in users:
+                return self.json(409, {"error": "That username is taken. Pick another, or log in."})
+            if len(users) >= MAX_ACCOUNTS:
+                return self.json(503, {"error": "Registration is closed right now."})
+        record = hash_password(password)  # slow part outside the lock
         with self.store.lock:
             users = self.store.data["users"]
             if key in users:
@@ -868,7 +929,8 @@ class Handler(BaseHTTPRequestHandler):
         files = []
         for name, size, _, etag in items:
             # Top-level .jar files only; anything with a folder or odd name in it is left alone.
-            if not name.lower().endswith(".jar") or "/" in name or "\\" in name or ".." in name or name.startswith("."):
+            if (not name.lower().endswith(".jar") or "/" in name or "\\" in name or ".." in name
+                    or name.startswith(".") or any(ord(ch) < 32 for ch in name)):
                 continue
             files.append({"name": name, "size": size, "etag": etag, "url": client.presign_get(name)})
         self.json(200, {"files": files})
@@ -930,7 +992,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def bad_origin(self):
         origin = self.headers.get("Origin")
-        return origin is not None and origin.split("://", 1)[-1] != self.headers.get("Host", "")
+        if origin is None:
+            return False
+        scheme = "https" if self.secure_cookie else "http"
+        host = self.headers.get("Host", "")
+        return not host or origin.lower() != f"{scheme}://{host}".lower()
 
     def form_expired(self):
         self.html(page("Expired", "<h1>That form expired</h1><p><a href='/admin'>Back to the panel</a></p>"), 400)
@@ -944,7 +1010,7 @@ class Handler(BaseHTTPRequestHandler):
                                                 ("files", "/admin/files", "Upload files")))
         return f"""<div class="top"><div><div class="eyebrow">OALGOCRAFT · ADMIN</div><h1>{esc(title)}</h1></div>
 <div><span class="muted">Signed in as <b>{esc(admin_name)}</b> · <a href="/admin/credentials">change login</a></span>
-<form method="post" action="/admin/logout" style="display:inline">{self.csrf_field(s)} <button class="small">Sign out</button></form></div></div>
+<form method="post" action="/admin/logout" class="inline">{self.csrf_field(s)} <button class="small">Sign out</button></form></div></div>
 <nav>{tabs}</nav>"""
 
     def csrf_field(self, s):
@@ -964,7 +1030,11 @@ class Handler(BaseHTTPRequestHandler):
     def admin_login(self):
         if ADMIN_FAIL_IP.blocked(self.ip()):
             return self.admin_login_page("Too many wrong attempts. Wait 15 minutes.", 429)
-        form = self.form_body() or {}
+        if self.bad_origin():
+            return self.form_expired()
+        form = self.form_body()
+        if form is None:
+            return self.admin_login_page("Bad request.", 400)
         name, password = form.get("username", ""), form.get("password", "")
         with self.store.lock:
             admin = dict(self.store.data["admin"])
@@ -1024,7 +1094,8 @@ class Handler(BaseHTTPRequestHandler):
         with self.store.lock:
             admin = dict(self.store.data["admin"])
         name, password = form.get("username", "").strip(), form.get("password", "")
-        if not check_password(form.get("current", "")[:PASSWORD_MAX], admin):
+        current = form.get("current", "")
+        if len(current) > PASSWORD_MAX or not check_password(current, admin):
             return self.admin_credentials_page("The current password is wrong.", 400)
         if not USERNAME_RE.match(name):
             return self.admin_credentials_page("Use 3 to 16 letters, numbers or underscores for the username.", 400)
@@ -1077,7 +1148,7 @@ class Handler(BaseHTTPRequestHandler):
             status = (f'<span class="ok">registered {esc(fmt_time(account["created"]))}</span>' if account
                       else '<span class="no">not registered yet</span>')
             rows.append(f"""<tr><td class="name">{esc(entry["name"])}</td><td>{status}</td>
-<td style="text-align:right"><form method="post" action="/admin/whitelist/remove">{csrf}
+<td class="r"><form method="post" action="/admin/whitelist/remove">{csrf}
 <input type="hidden" name="username" value="{esc(key)}"><button class="small danger">Remove</button></form></td></tr>""")
         wl_table = ("<table><tr><th>Name</th><th>Launcher account</th><th></th></tr>" + "".join(rows) + "</table>"
                     if rows else '<p class="muted">Nobody yet. Add a name above.</p>')
@@ -1094,7 +1165,7 @@ class Handler(BaseHTTPRequestHandler):
 <input type="hidden" name="username" value="{esc(u["name"])}"><button class="small">Grant</button></form>"""
             urows.append(f"""<tr><td class="name">{esc(u["name"])}</td><td>{access}</td>
 <td class="muted">{esc(fmt_time(u.get("created")))}</td><td class="muted">{esc(fmt_time(u.get("seen")))}</td>
-<td style="text-align:right;white-space:nowrap">{action}
+<td class="r nowrap">{action}
 <form method="post" action="/admin/account/delete">{csrf}<input type="hidden" name="username" value="{esc(key)}">
 <button class="small danger">Delete</button></form></td></tr>""")
         users_table = ("<table><tr><th>Account</th><th>Access</th><th>Registered</th><th>Last seen</th><th></th></tr>"
@@ -1229,10 +1300,10 @@ name, delete that account so your friend can register it.</p>{users_table}</div>
                 count = f" ({len(items)} · {fmt_size(total)})"
                 rows = "".join(f"""<tr><td class="name">{esc(key)}</td><td class="num">{esc(fmt_size(size))}</td>
 <td class="muted num">{esc(modified[:16].replace("T", " "))}</td>
-<td style="text-align:right"><a href="/admin/files/delete?key={esc(quote(key, safe=''))}">Delete</a></td></tr>"""
+<td class="r"><a href="/admin/files/delete?key={esc(quote(key, safe=''))}">Delete</a></td></tr>"""
                                for key, size, modified, _ in items)
-                listing = ("<table><tr><th>File</th><th style='text-align:right'>Size</th>"
-                           "<th style='text-align:right'>Uploaded (UTC)</th><th></th></tr>" + rows + "</table>"
+                listing = ("<table><tr><th>File</th><th class='r'>Size</th>"
+                           "<th class='r'>Uploaded (UTC)</th><th></th></tr>" + rows + "</table>"
                            if rows else '<p class="muted">The bucket is empty. Upload the first .jar above.</p>')
                 if len(items) >= MAX_LIST:
                     listing += f'<p class="muted">Only the first {MAX_LIST} files are shown.</p>'
@@ -1296,13 +1367,16 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
             return
         if self.bad_origin():
             return self.form_expired()
-        match = re.search(r'boundary="?([^";,]{1,70})"?', self.headers.get("Content-Type", ""))
+        content_type = self.headers.get("Content-Type", "")
+        media_type = content_type.split(";", 1)[0].strip().lower()
+        match = re.search(r'(?:^|;)\s*boundary=(?:"([^"]{1,70})"|([^\s;,]{1,70}))', content_type, re.I)
         try:
             length = int(self.headers.get("Content-Length", ""))
         except ValueError:
             length = -1
-        if not self.headers.get("Content-Type", "").startswith("multipart/form-data") or not match or length <= 0:
+        if media_type != "multipart/form-data" or not match or length <= 0:
             return self.form_expired()
+        boundary = (match.group(1) or match.group(2)).encode("latin-1")
         if length > MAX_UPLOAD:
             self.flash(s, False, f"That is too much at once: at most {MAX_UPLOAD // (1024 * 1024)} MB per upload.")
             return self.redirect("/admin/files")
@@ -1336,7 +1410,7 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
         try:
             self.connection.settimeout(60)    # a slow home connection can pause longer than the normal timeout
             try:
-                read_multipart(self.rfile, length, match.group(1).encode("latin-1"), on_field, on_file)
+                read_multipart(self.rfile, length, boundary, on_field, on_file)
             except UploadRejected as e:
                 if str(e) == "csrf":
                     return self.form_expired()
@@ -1366,7 +1440,8 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
                 done.append(f"{sp.name} ({fmt_size(sp.size)}){' — replaced the old one' if replaced else ''}")
                 self.log_message("uploaded %s (%d bytes)", sp.name, sp.size)
             if failed:
-                self.flash(s, False, f"Uploaded {len(done)} of {len(chosen)}. These did not go up:", failed + done)
+                details = [f"Failed: {x}" for x in failed] + [f"Uploaded: {x}" for x in done]
+                self.flash(s, False, f"Uploaded {len(done)} of {len(chosen)}.", details)
             else:
                 self.flash(s, True, f"Uploaded {len(done)} file{'s' if len(done) != 1 else ''}:", done)
             self.redirect("/admin/files")
@@ -1376,8 +1451,8 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
             self.upload_lock.release()
 
     def file_key_from(self, raw):
-        key = (raw or "").strip()
-        return key if 0 < len(key) <= 1024 and "\n" not in key and "\r" not in key else None
+        key = raw or ""
+        return key if key.strip() and len(key) <= 1024 and "\n" not in key and "\r" not in key else None
 
     def admin_files_delete_page(self):
         s = self.require_admin()
@@ -1573,13 +1648,9 @@ def main():
 
     if store.data["admin"] is None or args.reset_admin:
         name, password = store.reset_admin()
-        with open(FIRST_LOGIN_FILE, "w", encoding="utf-8") as f:
-            f.write(f"One-time admin login for the OalgoCraft panel (you choose your own at first sign-in):\n"
-                    f"  username: {name}\n  password: {password}\n")
-        try:
-            os.chmod(FIRST_LOGIN_FILE, 0o600)
-        except OSError:
-            pass
+        _write_private(FIRST_LOGIN_FILE, lambda f: f.write(
+            f"One-time admin login for the OalgoCraft panel (you choose your own at first sign-in):\n"
+            f"  username: {name}\n  password: {password}\n"))
         print("=" * 64)
         print(" One-time admin login (also saved in %s):" % FIRST_LOGIN_FILE)
         print("   username: %s" % name)
@@ -1593,6 +1664,8 @@ def main():
 
     cert = key = None
     if not args.insecure_http:
+        if bool(args.cert) != bool(args.key):
+            sys.exit("Pass both --cert and --key together, or neither to use data/cert.pem and data/key.pem.")
         cert = args.cert or os.path.join(args.data, "cert.pem")
         key = args.key or os.path.join(args.data, "key.pem")
         if not args.cert:
