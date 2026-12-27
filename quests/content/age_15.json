@@ -1184,11 +1184,11 @@
       "subtitle": "Optional Magic · Age of Oblivion",
       "subtitle_it": "Magia Opzionale · Età dell'Oblio",
       "description": [
-        "Smith a Blaze Spell Book with an Ignitium Upgrade Template and an Ignitium Ingot to unlock the Ignis Spell Book.",
-        "It channels devastating fire spells tuned for spellcasters conquering the final Cataclysm arenas."
+        "Smith a Blaze Spell Book (looted from Nether Fortresses or Pyromancers) with an Ignitium Upgrade Template and an Ignitium Ingot.",
+        "The Ignis Spell Book channels devastating fire spells tuned for spellcasters conquering the final Cataclysm arenas."
       ],
       "description_it": [
-        "Forgia il Grimorio di Ignis al tavolo da forgiatura unendo un Libro di Incantesimi Blaze, Schema e Lingotto di Ignitium.",
+        "Forgia il Grimorio di Ignis unendo un Libro di Incantesimi Blaze (trovato nelle Fortezze del Nether o dai Piromanti), Schema e Lingotto di Ignitium.",
         "Potenzia la magia del fuoco fino a livelli devastanti per gli incantatori nelle arene finali."
       ],
       "category": "Magic",

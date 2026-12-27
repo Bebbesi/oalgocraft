@@ -934,12 +934,12 @@
       "description": [
         "Chaos Islands spawn in the Outer End every 10,000 blocks — fly with Wyvern or Draconic shields, totems, and a charged escape porter.",
         "Shatter every shield crystal (including caged ones) before attacking the Guardian, and break line of sight during its beam phase.",
-        "Collect Chaos Shards and Dragon Hearts afterward to fuel Awakened Draconium and Chaotic upgrades."
+        "Collect Dragon Hearts to fuel Awakened Draconium now; save Chaos Shards to unlock Chaotic upgrades in Age 15 (Age of Oblivion)."
       ],
       "description_it": [
         "Le Isole del Caos compaiono nell'End Esterno ogni 10.000 blocchi: vola con scudi Viverna o Draconici, totem e un Portatore Carico di fuga.",
         "Distruggi tutti i cristalli scudo (inclusi quelli in gabbia) prima di colpire il Guardiano e riparati dietro gli ostacoli durante i raggi.",
-        "Raccogli poi Frammenti del Caos e Cuori di Drago per alimentare Draconio Risvegliato e potenziamenti Caotici."
+        "Raccogli i Cuori di Drago per il Draconio Risvegliato; conserva i Frammenti del Caos per i potenziamenti Caotici nell'Età 15 (Età dell'Oblio)."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -1062,7 +1062,7 @@
       "subtitle_it": "Automazione Opzionale · Età Dimensionale",
       "description": [
         "Build an RFTools Builder from a Machine Frame, Bricks, Redstone, and an Ender Pearl.",
-        "Slot in a Quarry Shape Card to clear massive mining areas or copy base structures with clean RF efficiency."
+        "Slot in a Quarry Shape Card to clear massive mining areas or copy base structures with clean FE efficiency."
       ],
       "description_it": [
         "Costruisci un Builder RFTools con un Telaio Macchina, Mattoni, Pietrarossa e una Perla di Ender.",
@@ -1317,7 +1317,7 @@
       "category": "Exploration",
       "mandatory": false,
       "depends_on": [
-        "a14_frontier_extra_arphex_the_crawling"
+        "a14_research"
       ],
       "icon": "arphex:crawling_compass",
       "tasks": [

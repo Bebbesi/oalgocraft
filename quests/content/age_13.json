@@ -1084,8 +1084,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "mysticalagriculture:supremium_essence",
-          "count": 4
+          "item": "mysticalagriculture:imperium_essence",
+          "count": 8
         },
         {
           "type": "xp",

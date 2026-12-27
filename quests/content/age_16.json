@@ -973,11 +973,11 @@
       "subtitle": "Optional Automation · Age of Singularity",
       "subtitle_it": "Automazione Opzionale · Età della Singolarità",
       "description": [
-        "Compress 8 Neutron Collectors with Diamond Lattices, Emerald Blocks, Ender Pearls, Nether Stars, and Neutronium.",
+        "Compress 8 Neutron Collectors around an Endest Pearl with Diamond Lattices, Emerald Blocks, Ender Pearls, Nether Stars, and Neutronium.",
         "Dense Collectors multiply passive Neutron Pile generation dramatically while freeing up floor space in your base."
       ],
       "description_it": [
-        "Combina 8 Collettori di Neutroni con Reticoli di Diamante, Blocchi di Smeraldo, Perle di Ender, Stelle del Nether e Neutronio.",
+        "Combina 8 Collettori di Neutroni attorno a una Perla Suprema con Reticoli di Diamante, Blocchi di Smeraldo, Perle di Ender, Stelle del Nether e Neutronio.",
         "Il Collettore Denso moltiplica la produzione passiva di neutroni occupando molto meno spazio alla base."
       ],
       "category": "Automation",
@@ -1213,31 +1213,31 @@
       ]
     },
     {
-      "key": "a16_ultimate_ingot",
-      "title": "Unite The Ultimate Ingot",
-      "title_it": "Unisci il Lingotto Definitivo",
+      "key": "a16_mek_extras_infinite",
+      "title": "Craft an Infinite Circuit",
+      "title_it": "Forgia un Circuito Infinito",
       "subtitle": "Grand Finale · Age of Singularity",
       "subtitle_it": "Gran Finale · Età della Singolarità",
       "description": [
-        "Assemble Extended Crafting's Ultimate Ingot to crown your industrial, magical, and dimensional mastery.",
-        "Keep one on display in your sanctuary vault — it symbolizes every metal alloy forged across all sixteen Ages."
+        "Upgrade a Cosmic Control Circuit with Spectrum Alloy to forge Mekanism Extras' Infinite Control Circuit.",
+        "It completes the Supreme to Cosmic to Infinite arc and unlocks peak energy cubes and factory tiers."
       ],
       "description_it": [
-        "Assembla il Lingotto Definitivo di Extended Crafting per coronare la tua maestria industriale, magica e dimensionale.",
-        "Esponilo nel santuario della tua base: simboleggia ogni lega forgiata lungo tutte e sedici le Età."
+        "Potenzia un Circuito di Controllo Cosmico con Lega Spettrale per forgiare il Circuito Infinito di Mekanism Extras.",
+        "Corona la scalata da Supremo a Cosmico fino a Infinito, sbloccando cubi energetici e fabbriche al massimo grado."
       ],
-      "category": "Endgame",
+      "category": "Technology",
       "mandatory": false,
       "depends_on": [
         "a16_step_infinity"
       ],
-      "icon": "extendedcrafting:the_ultimate_ingot",
+      "icon": "mekanism_extras:infinite_control_circuit",
       "tasks": [
         {
           "type": "item",
-          "title": "Obtain The Ultimate Ingot",
-          "title_it": "Ottieni il Lingotto Definitivo",
-          "item": "extendedcrafting:the_ultimate_ingot",
+          "title": "Craft an Infinite Control Circuit",
+          "title_it": "Forgia un Circuito di Controllo Infinito",
+          "item": "mekanism_extras:infinite_control_circuit",
           "count": 1
         }
       ],
@@ -1270,7 +1270,7 @@
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
-        "a16_ultimate_ingot"
+        "a16_mek_extras_infinite"
       ],
       "icon": "extendedae_plus:infinity_biginteger_cell",
       "tasks": [
