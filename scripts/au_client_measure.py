@@ -62,7 +62,11 @@ def gc_summary(path, game_log=""):
     (G1 runs one only when it runs out of space) from -Xlog:gc. With the game log, the Full GCs are also split into
     "until JEI has started" and "from then until 60 s after the last teleport" (JVM uptime from the log's first line)."""
     pre, post, cap, fulls = [], [], [], []
-    for line in open(path, encoding="utf-8", errors="replace") if os.path.exists(path) else []:
+    lines = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            lines = fh.readlines()
+    for line in lines:
         m = re.search(r"\[([\d.]+)s\].*Pause (Young|Full|Remark|Cleanup).*?(\d+)M->(\d+)M\((\d+)M\)", line)
         if m:
             pre.append(int(m.group(3))); post.append(int(m.group(4))); cap.append(int(m.group(5)))
@@ -77,7 +81,12 @@ def gc_summary(path, game_log=""):
     if first and jei and tps:
         sec = lambda hms: (lambda h, m, x: h * 3600 + m * 60 + x)(*(float(v) for v in hms.split(":")))
         t0 = sec(first.group(1))
-        jei_u, end_u = sec(jei.group(1)) - t0, sec(tps[-1]) - t0 + 60
+        jei_u, end_u = sec(jei.group(1)) - t0, sec(tps[-1]) - t0
+        if jei_u < 0:
+            jei_u += 86400
+        if end_u < 0:
+            end_u += 86400
+        end_u += 60
         res["gc_full_until_jei"] = sum(f <= jei_u for f in fulls)
         res["gc_full_jei_to_last_teleport_60s"] = sum(jei_u < f <= end_u for f in fulls)
     return res
@@ -94,33 +103,34 @@ def main():
     ap.add_argument("--teleports", type=int, default=0)
     ap.add_argument("--teleport-gap", type=int, default=90)
     a = ap.parse_args()
-    moved = []
-    if a.without_au:
-        os.makedirs(HOLD, exist_ok=True)
-        for f in glob.glob(os.path.join(ROOT, "mods", "almostunified*.jar")):
-            shutil.move(f, HOLD); moved.append(os.path.join(HOLD, os.path.basename(f)))
-    save = os.path.join(GAME, "saves", "AuBench")
-    shutil.rmtree(save, ignore_errors=True)
-    shutil.copytree(os.path.join(GAME, "saves", "RamBench"), save)
-    gc_log = os.path.join(ROOT, "_build", "logs", f"au_client_{a.label}.gc.log")
-    if a.teleports:
-        add_teleport_pack(save, a.teleports, a.teleport_gap)
-        if os.path.exists(gc_log):
-            os.remove(gc_log)
-        a.jvm_arg.append(f"-Xlog:gc:file={gc_log}:uptime")
-        a.settle = max(a.settle, a.teleports * a.teleport_gap + 60)
-    log = os.path.join(GAME, "logs", "latest.log")
-    if os.path.exists(log):
-        os.remove(log)
-    pidf = os.path.join(ROOT, "_build", "client-AuBench.pid")
-    t0 = time.time()
-    launcher = subprocess.Popen([sys.executable, os.path.join(ROOT, "scripts", "launch_client.py"), "--user", "AuBench",
-                                 "--world", "AuBench", "--xmx", a.xmx]
-                                + ["--jvm-arg=" + j for j in a.jvm_arg], cwd=ROOT,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    res, pid = {"label": a.label, "almostunified": not a.without_au, "xmx": a.xmx, "java": real_java(),
-                "jvm_args": a.jvm_arg}, None
+    moved, launcher, pid = [], None, None
+    res = {"label": a.label, "almostunified": not a.without_au, "xmx": a.xmx, "java": real_java(),
+           "jvm_args": a.jvm_arg}
     try:
+        if a.without_au:
+            os.makedirs(HOLD, exist_ok=True)
+            for f in glob.glob(os.path.join(ROOT, "mods", "almostunified*.jar")):
+                dst = os.path.join(HOLD, os.path.basename(f))
+                shutil.move(f, dst); moved.append(dst)
+        save = os.path.join(GAME, "saves", "AuBench")
+        shutil.rmtree(save, ignore_errors=True)
+        shutil.copytree(os.path.join(GAME, "saves", "RamBench"), save)
+        gc_log = os.path.join(ROOT, "_build", "logs", f"au_client_{a.label}.gc.log")
+        if a.teleports:
+            add_teleport_pack(save, a.teleports, a.teleport_gap)
+            if os.path.exists(gc_log):
+                os.remove(gc_log)
+            a.jvm_arg.append(f"-Xlog:gc:file={gc_log}:uptime")
+            a.settle = max(a.settle, a.teleports * a.teleport_gap + 60)
+        log = os.path.join(GAME, "logs", "latest.log")
+        if os.path.exists(log):
+            os.remove(log)
+        pidf = os.path.join(ROOT, "_build", "client-AuBench.pid")
+        t0 = time.time()
+        launcher = subprocess.Popen([sys.executable, os.path.join(ROOT, "scripts", "launch_client.py"), "--user", "AuBench",
+                                     "--world", "AuBench", "--xmx", a.xmx]
+                                    + ["--jvm-arg=" + j for j in a.jvm_arg], cwd=ROOT,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         while time.time() - t0 < a.timeout:
             if pid is None and os.path.exists(pidf):
                 pid = int(open(pidf).read().strip() or 0) or None
@@ -140,12 +150,12 @@ def main():
         else:
             res["error"] = "timeout"; return res
         time.sleep(a.settle)
-        res["rss_mb"] = max(filter(None, (rss_mb(pid) for _ in range(3))))
+        res["rss_mb"] = max(filter(None, (rss_mb(pid) for _ in range(3))), default=None)
         for _ in range(2):
             jcmd(pid, "GC.run"); time.sleep(5)
         info = jcmd(pid, "GC.heap_info")
-        m = re.search(r"used (\d+)K", info)
-        res["live_heap_mb"] = round(int(m.group(1)) / 1024) if m else None
+        m = re.search(r"used (\d+)([KM])", info)
+        res["live_heap_mb"] = (round(int(m.group(1)) / 1024) if m.group(2) == "K" else int(m.group(1))) if m else None
         hist = jcmd(pid, "GC.class_histogram").splitlines()
         res["histogram_total"] = next((l.strip() for l in hist if l.strip().startswith("Total")), "")
         res["histogram_head"] = hist[:25]
@@ -163,14 +173,16 @@ def main():
     finally:
         if pid:
             subprocess.run(["taskkill", "/pid", str(pid), "/t", "/f"], capture_output=True)
-        try:
-            launcher.wait(60)
-        except subprocess.TimeoutExpired:
-            launcher.kill()
+        if launcher is not None:
+            try:
+                launcher.wait(60)
+            except subprocess.TimeoutExpired:
+                launcher.kill()
         for f in moved:
             shutil.move(f, os.path.join(ROOT, "mods"))
         os.makedirs(os.path.join(ROOT, "_build", "profile"), exist_ok=True)
-        json.dump(res, open(os.path.join(ROOT, "_build", "profile", f"au_client_{a.label}.json"), "w"), indent=1)
+        with open(os.path.join(ROOT, "_build", "profile", f"au_client_{a.label}.json"), "w", encoding="utf-8") as fh:
+            json.dump(res, fh, indent=1)
         print(json.dumps({k: v for k, v in res.items() if k != "histogram_head"}, indent=1), flush=True)
 
 

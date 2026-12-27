@@ -1,7 +1,9 @@
-# OalgoCraft — Live MC 26.4 Mod Catalog (`v1.0.26` / `v1.0.22` Snapshot)
+# OalgoCraft — Live MC 26.4 Mod Catalog (`v1.0.39` Notes / `v1.0.22` Snapshot)
 
-> **Authoritative Live Catalog (Minecraft `26.4`, NeoForge `26.4.0.32-beta`, Java `25.0.5.1 LTS`):**
-> Current release **`v1.0.26`** distributes **`132` client JARs in Cloudflare R2** (`Iris` present, `Radiante` absent), **`122` server JARs** (incl. `FastWorkbench`, `ScalableLux`, and server-only `gpucraft-2.0.6.jar`), **`133` unique JARs**, and **`546` mod IDs** built around the **30** v5 fused suites below, including updated builds of `oalgocraft-core-1.0.0-mc26.4.jar` (`ServerLevelDifficultyDeadlockMixin`, `DayNightCycleController`), `oalgocraft-client-1.0.0-mc26.4.jar` (`CubeMapPreloadMixin`), and `Quark-Suite-26.4.jar` (`patch_quark_forgotten_worldgen_deadlock_26_4.py`).
+> **Authoritative Live Delta (`v1.0.39`, Minecraft `26.4`, NeoForge `26.4.0.32-beta`, Java `25 LTS`):**
+> Live dedicated server currently runs **`124` JARs**, including **`create-aeronautics-bundled-26.4-1.3.2.jar`** (`aeronautics_bundled`, JiJ `aeronautics`/`offroad`/`simulated`), **`sable-neoforge-26.4-2.0.7.jar`** (`sable`, JiJ `veil`), **`FastWorkbench-NeoForge-26.4.jar`**, and server-only **`gpucraft-2.0.6.jar`**, alongside updated `oalgocraft-core-1.0.0-mc26.4.jar`, `oalgocraft-client-1.0.0-mc26.4.jar`, `Quark-Suite-26.4.jar`, and `Supplementaries-Suite-26.4.jar`.
+>
+> *(Prior `v1.0.26` baseline distributed `132` client JARs in Cloudflare R2, `122` server JARs, `133` unique JARs, and `546` mod IDs.)*
 >
 > The detailed per-JAR and per-`modId` tables below record the **`v1.0.22` v5 fusion snapshot** (`131` unique JARs: `130` client / `120` server, `542` `[[mods]]` `modId`s + `kotlinforforge`).
 >

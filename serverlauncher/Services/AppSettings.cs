@@ -33,15 +33,22 @@ public static class SettingsStore
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "OalgoCraftServer", "settings.json");   // OalgoCraft: separate from client launcher settings
 
-    public static AppSettings Load()
+    public static AppSettings Load() => Load(SettingsPath);
+
+    internal static AppSettings Load(string settingsPath)
     {
         try
         {
-            if (File.Exists(SettingsPath))
+            if (File.Exists(settingsPath))
             {
-                var data = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath));
+                var data = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(settingsPath));
                 if (data is not null)
                 {
+                    if (string.IsNullOrWhiteSpace(data.ServerDirectory))
+                        data.ServerDirectory = OalgoPackService.DefaultServerDirectory;
+                    if (string.IsNullOrWhiteSpace(data.JavaPath))
+                        data.JavaPath = "java";
+                    data.NeoForgeVersion ??= "";
                     data.HeapGigabytes = Math.Clamp(data.HeapGigabytes, 2, 128);
                     data.WatchdogFreezeTimeoutSeconds = Math.Max(30, data.WatchdogFreezeTimeoutSeconds);
                     data.WatchdogScheduledRestartMinutes = Math.Clamp(data.WatchdogScheduledRestartMinutes, 0, 10080);
@@ -59,11 +66,13 @@ public static class SettingsStore
         return new AppSettings();
     }
 
-    public static void Save(AppSettings settings)
+    public static void Save(AppSettings settings) => Save(settings, SettingsPath);
+
+    internal static void Save(AppSettings settings, string settingsPath)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-        var tempPath = SettingsPath + ".tmp";
+        Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);
+        var tempPath = settingsPath + ".tmp";
         File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(tempPath, SettingsPath, true);
+        File.Move(tempPath, settingsPath, true);
     }
 }

@@ -485,7 +485,7 @@ RAM (plan from a 6-analyst team; measured on the test server at the shipped 8 GB
 
 - **Distant Horizons `3.4.1` + SeedGen `0.9.1` + Bliss-Vulkan DH fixes (`#955`, `#959`–`#963`):** Eliminated coarse LOD cubes and sped up multiplayer LOD downloads, tuned DH defaults with disabled-by-default `config/seedgen.json` and idempotent launcher migration (`DistantHorizonsConfigMigration`), gated remaining unconditional SeedGen mixins, guarded DH zoom priority/season tint/Vulkan fallback, and fixed 4 P0 + 2 P1 DH shader defects in `OalgoCraft-Bliss-Vulkan`.
 - **Worldgen difficulty deadlock & Wave 3–4 suite fixes (`#745`, `#918`–`#952`, `#1008`):** Prevented off-thread `ServerLevel.getCurrentDifficultyAt()` deadlocks during worldgen alongside Quark/ZeroCore/Spelunkery fixes, guarded orphan pending BlockEntities, repaired 299 structure NBTs, and guarded SophisticatedCore shutdown NPEs.
-- **JVM & launchers (`#674`, `#753`, `#755`, `#984`):** Raised G1GC `InitiatingHeapOccupancyPercent` `50 -> 65` and `MaxHeapFreeRatio` `55 -> 60`, unclamped `ParallelGCThreads` on `<=8` logical CPUs, added `-Dmax.bg.threads=2`/`1`, built/tested the installer in CI, and hardened launcher/server-manager file-lock cleanup, SHA-256 verification, Watchdog, RCON, and stop handling.
+- **JVM & launchers (`#674`, `#753`, `#755`, `#984`):** Raised G1GC `InitiatingHeapOccupancyPercent` `50 -> 65` and `MaxHeapFreeRatio` `55 -> 60`, unclamped `ParallelGCThreads` on `<=8` logical CPUs, added `-Dmax.bg.threads=2`/`1`, built/tested the installer in CI, and hardened `launcher/` and `serverlauncher/` file-lock cleanup, SHA-256 verification, Watchdog, RCON, and stop handling.
 
 ## v1.0.24 — Wave-6 JEI/Suite Fixes, 16-Age Quest Audit & 16 GuideME Books — 2026-12-26
 

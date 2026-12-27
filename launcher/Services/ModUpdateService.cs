@@ -278,10 +278,22 @@ public sealed class ModUpdateService : IDisposable
         Prompts = new ModUpdatePromptCoordinator(stateStore);
     }
 
-    public ModUpdateDiff? LatestDiff => _latestDiff;
+    public ModUpdateDiff? LatestDiff
+    {
+        get
+        {
+            lock (_stateLock)
+                return _latestDiff;
+        }
+    }
 
-    public bool ShouldRecheckOnFocus() =>
-        _lastCheckUtc != DateTimeOffset.MinValue && (_utcNow() - _lastCheckUtc) >= FocusRecheckInterval;
+    public bool ShouldRecheckOnFocus()
+    {
+        DateTimeOffset lastCheckUtc;
+        lock (_stateLock)
+            lastCheckUtc = _lastCheckUtc;
+        return lastCheckUtc != DateTimeOffset.MinValue && (_utcNow() - lastCheckUtc) >= FocusRecheckInterval;
+    }
 
     /// <summary>
     /// Fetches the remote mod listing (sending If-None-Match when cached) and computes the local diff.

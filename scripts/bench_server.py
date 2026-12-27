@@ -111,10 +111,10 @@ def run_one(name, xms, xmx, a):
     res = {"label": label, "profile": name, "xms": xms, "xmx": xmx, "props": a.props}
 
     def start(fresh, suffix):
-        out = open(os.path.join(ROOT, "_build", "profile", f"bench_{label}{suffix}.server.out"), "w", encoding="utf-8")
-        cmd = [PY, "-u", os.path.join(ROOT, "scripts", "mc_server_test.py"), "--owner", "bench",
-               "--timeout", str(a.boot_timeout + a.gen_timeout + 600), "--wait", str(a.gen_timeout + 300), "--cmd", "list"]
-        proc = subprocess.Popen(cmd + (["--fresh"] if fresh else []), stdout=out, stderr=subprocess.STDOUT, env=env)
+        with open(os.path.join(ROOT, "_build", "profile", f"bench_{label}{suffix}.server.out"), "w", encoding="utf-8") as out:
+            cmd = [PY, "-u", os.path.join(ROOT, "scripts", "mc_server_test.py"), "--owner", "bench",
+                   "--timeout", str(a.boot_timeout + a.gen_timeout + 600), "--wait", str(a.gen_timeout + 300), "--cmd", "list"]
+            proc = subprocess.Popen(cmd + (["--fresh"] if fresh else []), stdout=out, stderr=subprocess.STDOUT, env=env)
         return proc, wait_rcon(proc, a.boot_timeout)
 
     def stop(proc):
@@ -160,7 +160,8 @@ def run_one(name, xms, xmx, a):
             subprocess.run(["taskkill", "/pid", str(proc.pid), "/t", "/f"], capture_output=True)
             res["load"] = {"error": "server did not come up for the load pass"}
     res["total_s"] = round(time.time() - t0, 1)
-    json.dump(res, open(os.path.join(ROOT, "_build", "profile", f"bench_{label}.json"), "w"), indent=1)
+    with open(os.path.join(ROOT, "_build", "profile", f"bench_{label}.json"), "w", encoding="utf-8") as fh:
+        json.dump(res, fh, indent=1)
     return res
 
 
@@ -181,7 +182,13 @@ def main():
     os.makedirs(os.path.join(ROOT, "_build", "profile"), exist_ok=True)
     rows = []
     for spec in a.profiles:
-        name, xms, xmx = (spec.split(":") + ["2", "6"])[:3]
+        parts = spec.split(":")
+        if len(parts) == 1:
+            name, xms, xmx = parts[0], "2", "6"
+        elif len(parts) == 3:
+            name, xms, xmx = parts
+        else:
+            ap.error(f"invalid profile spec {spec!r}: expected name or name:xms_gb:xmx_gb")
         res = run_one(name, int(xms), int(xmx), a)
         rows.append(res)
         print("RESULT " + json.dumps(res), flush=True)

@@ -151,8 +151,9 @@ def fetch_jar(entry: dict) -> Path:
         link_or_copy(local, cached)
         return cached
     if entry.get("manual"):  # not on a CDN we can download from (e.g. a CurseForge-only jar): it must be placed by hand
+        algo, digest = entry_hash(entry)
         raise RuntimeError(f"{entry['filename']} is a manual jar: download it from {entry['url']} and put it in "
-                           f"{PACK_MODS} (sha512 {entry['sha512'][:16]}...)")
+                           f"{PACK_MODS} ({algo} {digest[:16]}...)")
     part = cached.with_name(cached.name + ".part")
     for attempt in range(3):
         try:
@@ -227,9 +228,9 @@ def build_core(lock: dict, java_home: str, force: bool, java_required: int = 25)
             link_or_copy(fetch_jar(entry), PACK_MODS / entry["filename"])
     log("oalgocraft-core: building with Gradle (first build downloads Gradle and NeoForge dev files, a few minutes)")
     gradlew = CORE_SRC / ("gradlew.bat" if IS_WINDOWS else "gradlew")
-    env = dict(os.environ, JAVA_HOME=java_home)
+    env = dict(os.environ, JAVA_HOME=java_home) if java_home else dict(os.environ)
     # -Dorg.gradle.java.home beats a JDK pinned in ~/.gradle/gradle.properties (see modsrc/oalgocraft-core/gw.cmd).
-    cmd = [str(gradlew), f"-Dorg.gradle.java.home={java_home}", "jar", "--console=plain"]
+    cmd = [str(gradlew)] + ([f"-Dorg.gradle.java.home={java_home}"] if java_home else []) + ["jar", "--console=plain"]
     if not IS_WINDOWS:
         cmd = ["sh"] + cmd
     if subprocess.run(cmd, cwd=CORE_SRC, env=env).returncode != 0 or not CORE_JAR.is_file():
@@ -310,7 +311,7 @@ def sync_pack_files(target: Path, state: dict) -> None:
         if not src_dir.is_dir():
             continue
         for src in src_dir.rglob("*"):
-            if not src.is_file() or src.is_symlink() or "__pycache__" in src.parts:
+            if not src.is_file() or src.is_symlink() or "__pycache__" in src.parts or src.suffix == ".pyc":
                 continue
             rel = src.relative_to(ROOT).as_posix()
             if rel.startswith(RUNTIME_STATE):

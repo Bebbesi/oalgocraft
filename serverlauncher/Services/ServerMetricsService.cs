@@ -105,6 +105,43 @@ public static class ServerMetricsService
         }
     }
 
+    internal static (double? Tps, double? Mspt) ParseTickQuery(string? tickText)
+    {
+        if (string.IsNullOrWhiteSpace(tickText)) return (null, null);
+        var avgMatch = Regex.Match(tickText, @"Average time per tick:\s*([0-9.]+)\s*ms", RegexOptions.IgnoreCase);
+        if (!avgMatch.Success ||
+            !double.TryParse(avgMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedMspt) ||
+            !double.IsFinite(parsedMspt) ||
+            parsedMspt < 0)
+        {
+            return (null, null);
+        }
+        var tps = parsedMspt <= 50.0 ? 20.0 : Math.Max(0.1, 1000.0 / parsedMspt);
+        return (tps, parsedMspt);
+    }
+
+    internal static (int Online, int Max, List<PlayerTelemetry> Players) ParseListResponse(string? listText)
+    {
+        var players = new List<PlayerTelemetry>();
+        int online = 0, max = 0;
+        if (string.IsNullOrWhiteSpace(listText)) return (online, max, players);
+        var countMatch = Regex.Match(listText, @"There are\s+(\d+)\s+of a max of\s+(\d+)\s+players online:(.*)", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        if (!countMatch.Success) return (online, max, players);
+        int.TryParse(countMatch.Groups[1].Value, out online);
+        int.TryParse(countMatch.Groups[2].Value, out max);
+        var namesPart = countMatch.Groups[3].Value.Trim();
+        if (!string.IsNullOrEmpty(namesPart))
+        {
+            foreach (var rawName in namesPart.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var clean = rawName.Trim();
+                if (!string.IsNullOrEmpty(clean))
+                    players.Add(new PlayerTelemetry(clean, "", -1, "unknown", "unknown", 20f, 20f, 20, 0, 0, 80, 0, false));
+            }
+        }
+        return (online, max, players);
+    }
+
     private static async Task<LiveServerMetrics?> TryReadViaRconAsync(string serverDirectory, CancellationToken ct)
     {
         try
@@ -113,47 +150,27 @@ public static class ServerMetricsService
             if (!cfg.Enabled) return null;
 
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromMilliseconds(2200));
+            timeout.CancelAfter(TimeSpan.FromMilliseconds(3500));
 
-            var tickText = await RconClient.ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, "tick query", timeout.Token);
-            var listText = await RconClient.ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, "list", timeout.Token);
-
-            double? mspt = null;
-            double? tps = null;
-            if (!string.IsNullOrWhiteSpace(tickText))
+            string? tickText = null;
+            try
             {
-                var avgMatch = Regex.Match(tickText, @"Average time per tick:\s*([0-9.]+)\s*ms", RegexOptions.IgnoreCase);
-                if (avgMatch.Success && double.TryParse(avgMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedMspt))
-                {
-                    mspt = parsedMspt;
-                    tps = parsedMspt <= 50.0 ? 20.0 : Math.Max(0.1, 1000.0 / parsedMspt);
-                }
+                tickText = await RconClient.ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, "tick query", timeout.Token);
             }
+            catch (UnauthorizedAccessException) { return null; }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested || timeout.IsCancellationRequested) { return null; }
+            catch { }
 
-            var players = new List<PlayerTelemetry>();
-            int online = 0, max = 0;
-            if (!string.IsNullOrWhiteSpace(listText))
+            string? listText = null;
+            try
             {
-                var countMatch = Regex.Match(listText, @"There are\s+(\d+)\s+of a max of\s+(\d+)\s+players online:(.*)", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-                if (countMatch.Success)
-                {
-                    int.TryParse(countMatch.Groups[1].Value, out online);
-                    int.TryParse(countMatch.Groups[2].Value, out max);
-                    var namesPart = countMatch.Groups[3].Value.Trim();
-                    if (!string.IsNullOrEmpty(namesPart))
-                    {
-                        foreach (var rawName in namesPart.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                        {
-                            var clean = rawName.Trim();
-                            if (!string.IsNullOrEmpty(clean))
-                            {
-                                players.Add(new PlayerTelemetry(clean, "", -1, "unknown", "unknown", 20f, 20f, 20, 0, 0, 80, 0, false));
-                            }
-                        }
-                    }
-                }
+                listText = await RconClient.ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, "list", timeout.Token);
             }
+            catch (UnauthorizedAccessException) { return null; }
+            catch { }
 
+            var (tps, mspt) = ParseTickQuery(tickText);
+            var (online, max, players) = ParseListResponse(listText);
             if (mspt is null && listText is null) return null;
             return new LiveServerMetrics(true, "rcon", DateTimeOffset.UtcNow, 0, tps, mspt, online, max, 0, 80, 0, players);
         }

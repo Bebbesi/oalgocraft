@@ -27,4 +27,8 @@ if errorlevel 1 (
 )
 
 dotnet run --project "%~dp0serverlauncher\NeoForgeServerManager.csproj" --configuration Release
-if errorlevel 1 pause
+set "EXIT_CODE=%errorlevel%"
+if not "%EXIT_CODE%"=="0" (
+    pause
+    exit /b %EXIT_CODE%
+)

@@ -53,6 +53,8 @@ def chapter(r, n, player):
 
 
 def main():
+    if len(sys.argv) < 3 or (sys.argv[1] == "chapter" and len(sys.argv) < 4) or sys.argv[1] not in ("ages", "chapter"):
+        sys.exit("usage: python scripts/team_test.py ages <A> [B ...] | chapter <N> <A> [B ...]")
     r = Rcon()
     if sys.argv[1] == "ages":
         for p in sys.argv[2:]:

@@ -97,13 +97,13 @@ public static class NvidiaToolkitDetector
         return new(true, selected, version);
     }
 
-    private static bool IsCuda12(string fileName)
+    internal static bool IsCuda12(string fileName)
     {
         var major = ParseVersion(fileName);
         return major == 12 || major is >= 120 and < 130;
     }
 
-    private static int ParseVersion(string fileName)
+    internal static int ParseVersion(string fileName)
     {
         var match = Regex.Match(fileName, @"nvrtc64_(?<major>\d+)_", RegexOptions.IgnoreCase);
         return match.Success && int.TryParse(match.Groups["major"].Value, out var version) ? version : 0;

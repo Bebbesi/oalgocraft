@@ -1,6 +1,6 @@
 # Quest authoring
 
-Quest sources are the sixteen JSON files in `quests/content/age_01.json` through `age_16.json` (**427** main Age quests), generated from `scripts/gen_quests.py`. The generated runtime files are JSON5 in `config/ftbquests/quests/chapters/` (**32** chapters: 16 Age + 16 Codex, **1,385** emitted quests total) and `config/ftbquests/quests/lang/{en_us,it_it}/oalgocraft.json5`.
+Quest sources are the sixteen JSON files in `quests/content/age_01.json` through `age_16.json` (**584** main Age quests), generated from `scripts/gen_quests.py`. The generated runtime files are JSON5 in `config/ftbquests/quests/chapters/` (**32** chapters: 16 Age + 16 Codex, **1,542** emitted quests total) and `config/ftbquests/quests/lang/{en_us,it_it}/oalgocraft.json5`.
 
 Each Age chapter (`01_primitive` .. `16_singularity`) has a hexagon entry quest (which also grants that Age's **bilingual GuideME Age book** `age_01`–`age_16`), a planar left-to-right tree of Age-specific mandatory and optional quests with balanced non-mirror rewards and full EN/IT titles, subtitles, descriptions, and task labels, an Age boss (`gear` shape), and an octagon chapter seal (`aNN_complete`, `hide_dependency_lines: true`). Finishing the seal advances the whole team to the next Age via FTB Teams and `config/oalgocraft/age_unlock_quests.json`.
 

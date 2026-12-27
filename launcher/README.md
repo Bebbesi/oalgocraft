@@ -17,8 +17,8 @@ Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**,
   - On hosts with `<= 8` logical processors, `ClientSetupService` seeds a lighter 4-core fresh-install profile (`sodium-options.json`, `DistantHorizons.toml`, `options.txt`) without overwriting existing user files.
 - **Tuned G1GC + Netty 4 defaults (Java 25 LTS):**
   - Starts with `-Xms2G` (capped at `2G` so idle heap uncommits back to Windows) and `-Xmx<MemoryGb>G`.
-  - Uses `-XX:MinHeapFreeRatio=20` + `-XX:MaxHeapFreeRatio=60` + `-XX:InitiatingHeapOccupancyPercent=65` + `-XX:+G1UseAdaptiveIHOP` + `-XX:G1HeapRegionSize=16M` + `-XX:G1PeriodicGCInterval=60000` + `-XX:+UseStringDeduplication` + `-XX:SoftRefLRUPolicyMSPerMB=10`, keeping Remark-shrunk occupancy (`40%`) well below `IHOP=65` to prevent Concurrent Mark thrash loops.
-  - Caps off-heap memory: `-XX:ReservedCodeCacheSize=512m`, `-XX:MetaspaceSize=512m`, host-scaled `-XX:MaxDirectMemorySize` (`2G` on `<= 16 GB` RAM, `4G` on `>= 24 GB` RAM), and Netty 4 direct/heap arena caps (`maxOrder=9`, `numHeapArenas=2`, `numDirectArenas=2`, `recycler.maxCapacityPerThread=1024`, `useCacheForAllThreads=false`). On `<= 8` logical processors, also adds `-XX:ConcGCThreads=1`, `-XX:CICompilerCount=2`, and `-Dmax.bg.threads=1` (`<= 4` CPUs) or `2` (`5-8` CPUs).
+  - Uses `-XX:MinHeapFreeRatio=30` + `-XX:MaxHeapFreeRatio=80` + `-XX:InitiatingHeapOccupancyPercent=65` + `-XX:+G1UseAdaptiveIHOP` + `-XX:G1HeapRegionSize=16M` + `-XX:G1PeriodicGCInterval=60000` + `-XX:+UseStringDeduplication` + `-XX:SoftRefLRUPolicyMSPerMB=10`, keeping Remark-shrunk occupancy (`20%`) well below `IHOP=65` to prevent Concurrent Mark thrash loops.
+  - Caps off-heap memory: `-XX:ReservedCodeCacheSize=768m`, `-XX:MetaspaceSize=768m`, host-scaled `-XX:MaxDirectMemorySize` (`2G` on `<= 16 GB` RAM, `4G` on `>= 24 GB` RAM), and Netty 4 direct/heap arena caps (`noNative=true`, `maxOrder=9`, `numHeapArenas=2`, `numDirectArenas=2`, `recycler.maxCapacityPerThread=1024`, `useCacheForAllThreads=false`). On `<= 8` logical processors, also adds `-XX:ConcGCThreads=1`, `-XX:CICompilerCount=2`, and `-Dmax.bg.threads=1` (`<= 4` CPUs) or `2` (`5-8` CPUs).
   - Explicitly passes **`-XX:AOTMode=off`** on Java 25+ (`AotCacheService` keeps Project Leyden AOT opt-in via `OALGO_ENABLE_AOT=1` to avoid `JDK-8397398` C2 crashes and oversized-manifest hangs).
   - Supports switching collectors in settings: **`G1`** (default), **`ZGC`** (`-XX:+UseZGC -XX:ZUncommitDelay=30 -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders`), and **`Shenandoah`** (`-XX:+UseShenandoahGC -XX:ShenandoahUncommitDelay=30000 -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders`, auto-falls back to G1 if unsupported by the JDK). Note that `-XX:+UseCompactObjectHeaders` is intentionally omitted on G1 to avoid a Temurin `25.0.5.1+2-LTS` G1 concurrent-mark `nKlass` segfault.
 - **Shaders OFF by default:** Ships with `OalgoCraft-Bliss-Vulkan` pre-installed and disabled by default for fast boot and low VRAM (`~2.1–2.4 GiB` on 6–8 GB GPUs); players can toggle shaders live in-game at any time.
@@ -69,7 +69,7 @@ launcher/
     SingleInstanceGuard.cs          # Per-user single-instance mutex & window focus
     SkinService.cs                  # Mojang skin avatar fetcher
     UserSettingsGuard.cs            # Preserves player configs across pack updates
-  OalgoCraft.Launcher.Tests/        # xUnit test suite (8 test files: custom mods, DH migration, 4-core profile, JVM flags, settings, pack sync, shader guard, user settings guard)
+  OalgoCraft.Launcher.Tests/        # xUnit test suite (12 test files: access, account store, custom mods, DH migration, 4-core profile, JVM flags, launch service, settings, pack sync, shader guard, skin service, user settings guard)
 ```
 
 ---

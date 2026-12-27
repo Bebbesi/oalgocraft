@@ -28,30 +28,40 @@ for name in ("config", "defaultconfigs", "kubejs"):
     os.makedirs(src, exist_ok=True)
     if not os.path.exists(dst):
         subprocess.run(["cmd", "/c", "mklink", "/J", dst, src], check=True, stdout=subprocess.DEVNULL)
-open(os.path.join(S, "eula.txt"), "w").write("eula=true\n")
+with open(os.path.join(S, "eula.txt"), "w", encoding="utf-8") as fh:
+    fh.write("eula=true\n")
 props = os.path.join(S, "server.properties")
 if not os.path.exists(props):
-    open(props, "w").write("online-mode=false\nmotd=OalgoCraft test server\nview-distance=6\nsimulation-distance=6\nspawn-protection=0\nenable-rcon=true\nrcon.port=25575\nrcon.password=oalgotest\nlevel-seed=oalgocraft\n")
-text = open(props).read()
-if "allow-flight=true" not in text:   # flight items (jetpacks, spells) and void teleports otherwise get players kicked
-    text = text.replace("allow-flight=false\n", "")
+    with open(props, "w", encoding="utf-8") as fh:
+        fh.write("online-mode=false\nmotd=OalgoCraft test server\nview-distance=6\nsimulation-distance=6\nspawn-protection=0\nenable-rcon=true\nrcon.port=25575\nrcon.password=oalgotest\nlevel-seed=oalgocraft\n")
+with open(props, encoding="utf-8") as fh:
+    text = fh.read()
+if not re.search(r"(?m)^allow-flight=true\r?$", text):   # flight items (jetpacks, spells) and void teleports otherwise get players kicked
+    text = re.sub(r"(?m)^allow-flight=.*\n?", "", text)
     text = text.rstrip("\n") + "\nallow-flight=true\n"
-    open(props, "w").write(text)
-if "max-tick-time=180000" not in text:   # Biolith's first-chunk feature indexing can block a tick for 30-50 s (see package.py)
+    with open(props, "w", encoding="utf-8") as fh:
+        fh.write(text)
+if not re.search(r"(?m)^max-tick-time=180000\r?$", text):   # Biolith's first-chunk feature indexing can block a tick for 30-50 s (see package.py)
     text = re.sub(r"(?m)^max-tick-time=.*\n?", "", text)
-    open(props, "w").write(text.rstrip("\n") + "\nmax-tick-time=180000\n")
-if "pause-when-empty-seconds=0" not in text:   # pausing empty servers skips VS2 POST_TICK_* stages and crashes on next tick
+    text = text.rstrip("\n") + "\nmax-tick-time=180000\n"
+    with open(props, "w", encoding="utf-8") as fh:
+        fh.write(text)
+if not re.search(r"(?m)^pause-when-empty-seconds=0\r?$", text):   # pausing empty servers skips VS2 POST_TICK_* stages and crashes on next tick
     text = re.sub(r"(?m)^pause-when-empty-seconds=.*\n?", "", text)
-    open(props, "w").write(text.rstrip("\n") + "\npause-when-empty-seconds=0\n")
+    text = text.rstrip("\n") + "\npause-when-empty-seconds=0\n"
+    with open(props, "w", encoding="utf-8") as fh:
+        fh.write(text)
 # Storage settings the benchmarks compare (OALGO_PROPS="region-file-compression=lz4;sync-chunk-writes=false").
 # Unset keys go back to the pack defaults so one benchmark never leaks into the next.
 managed = {"region-file-compression": "deflate", "sync-chunk-writes": "true", "difficulty": "normal"}
 managed.update(dict(kv.split("=", 1) for kv in os.environ.get("OALGO_PROPS", "").split(";") if "=" in kv))
-text = open(props).read()
+with open(props, encoding="utf-8") as fh:
+    text = fh.read()
 for k, v in managed.items():
     text = re.sub(rf"(?m)^{re.escape(k)}=.*\n?", "", text)
     text = text.rstrip("\n") + f"\n{k}={v}\n"
-open(props, "w").write(text)
+with open(props, "w", encoding="utf-8") as fh:
+    fh.write(text)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from jvm_flags import java_major, user_jvm_args_text
 # OALGO_JVM_PROFILE / OALGO_XMS / OALGO_XMX let the benchmarks compare JVM setups (see scripts/jvm_flags.py).

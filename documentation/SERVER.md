@@ -1,9 +1,10 @@
-# OalgoCraft Dedicated Server Guide (`v1.0.26`)
+# OalgoCraft Dedicated Server Guide (`v1.0.39`)
 
-This guide covers installing, running, tuning, and operating an **OalgoCraft `v1.0.26`** dedicated server on **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, and **Eclipse Temurin Java 25 LTS**.
+This guide covers installing, running, tuning, and operating an **OalgoCraft `v1.0.39`** dedicated server on **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, and **Eclipse Temurin Java 25 LTS**.
 
-- **Active server mod count:** **`122` server JARs** (`121` shared JARs incl. `FastWorkbench` and `ScalableLux` + server-only `gpucraft-2.0.6.jar`; **`132`** client JARs in Cloudflare R2, **`133`** union, **`546`** mod IDs across the pack). Eleven strictly client-only JARs (**`Sodium-Suite`**, **`Iris`**, **`FancyMenu-Suite`**, **`ETF-EMF-Suite`**, **`ClientQoL-Suite`**, **`TR7ZW-Suite`**, **`AmbientSounds-Suite`**, **`More Culling`**, **`InventoryProfilesNext`**, **`libIPN`**, **`oalgocraft-client`**) are stripped automatically so they never load on the server.
-- **Verified live `v1.0.26` boot check:** `ServerLevelDifficultyDeadlockMixin` confirmed active in `debug.log`, **`Done (5.417s)!`**, **`5 chapter groups, 32 chapters, 1385 quests`**, `4/4` KubeJS server scripts (`0` errors, `0` warnings), **`0` server ERRORs**.
+- **Active server mod count:** **`124` live server JARs** (incl. `FastWorkbench-NeoForge-26.4.jar`, `create-aeronautics-bundled-26.4-1.3.2.jar`, `sable-neoforge-26.4-2.0.7.jar`, and server-only `gpucraft-2.0.6.jar`). Eleven strictly client-only JARs (**`Sodium-Suite`**, **`Iris`**, **`FancyMenu-Suite`**, **`ETF-EMF-Suite`**, **`ClientQoL-Suite`**, **`TR7ZW-Suite`**, **`AmbientSounds-Suite`**, **`More Culling`**, **`InventoryProfilesNext`**, **`libIPN`**, **`oalgocraft-client`**) are stripped automatically so they never load on the server.
+- **Current pack quests:** **`584`** main Age quests + **`958`** Codex quests (**`1,542`** emitted quests across `32` chapters, PR `#1144`).
+- **Historical `v1.0.26` boot check:** `ServerLevelDifficultyDeadlockMixin` confirmed active in `debug.log`, **`Done (5.417s)!`**, **`5 chapter groups, 32 chapters, 1385 quests`** (prior to PR `#1144`), `4/4` KubeJS server scripts (`0` errors, `0` warnings), **`0` server ERRORs**.
 - **Verified `v1.0.22` baseline telemetry** (`view-distance=32`, `simulation-distance=16`, 36 loaded dimensions, `-Xms2G -Xmx12G`):
   - **Boot:** **`Done (9.876s)!`** (`58.1s` full process wall-clock)
   - **Tick Rate:** **`20.000 TPS`** overall (`7.619 ms/tick`), Overworld **`20.000 TPS` (`1.886 ms/tick`)**
@@ -16,7 +17,7 @@ This guide covers installing, running, tuning, and operating an **OalgoCraft `v1
 
 ### Option A — Standalone Server Manager (`OalgoCraft.Server.exe`, Recommended on Windows)
 
-Download **`OalgoCraft.Server.exe`** and **`modpack.zip`** from the [GitHub `v1.0.26` Release](https://github.com/Bebbesi/oalgocraft/releases/latest) (syncing the **122** server JARs: `132` client R2 JARs minus the 11 client-only JARs plus `gpucraft-2.0.6.jar`).
+Download **`OalgoCraft.Server.exe`** and **`modpack.zip`** from the [GitHub latest Release (`v1.0.39`)](https://github.com/Bebbesi/oalgocraft/releases/latest) (syncing the **124** live server JARs, with client-only JARs excluded and `gpucraft-2.0.6.jar` included).
 
 - `OalgoCraft.Server.exe` is a standalone Windows desktop manager built on `.NET 8` (WinForms, dark OalgoCraft theme) — no external sidecar scripts required to operate an already-installed server folder.
 - You can also run `Start OalgoCraft Server.bat` from a repository clone to build/launch the manager directly from source.
@@ -31,7 +32,7 @@ When running from a git clone of the repository:
 python scripts/server_loader.py --dir C:\oalgocraft-server --xms 2G --xmx 12G --no-start
 ```
 
-> **Note on `scripts/modlist.lock.json`:** `scripts/platform.json` pins Minecraft `26.4`, NeoForge `26.4.0.32-beta`, and Java `25`. While `scripts/modlist.lock.json` remains on legacy 1.21.1 metadata, `server_loader.py` installs NeoForge and the pack's `config/`, `defaultconfigs/`, and `kubejs/` layers cleanly without overwriting 26.4 mods — place the **122** `v1.0.26` server JARs (stripping the 11 client-only JARs and adding `gpucraft-2.0.6.jar`) into `<server>/mods/`.
+> **Note on `scripts/modlist.lock.json`:** `scripts/platform.json` pins Minecraft `26.4`, NeoForge `26.4.0.32-beta`, and Java `25`. While `scripts/modlist.lock.json` remains on legacy 1.21.1 metadata, `server_loader.py` installs NeoForge and the pack's `config/`, `defaultconfigs/`, and `kubejs/` layers cleanly without overwriting 26.4 mods — place the **124** live server JARs (stripping the 11 client-only JARs and adding `gpucraft-2.0.6.jar`) into `<server>/mods/`.
 
 ---
 

@@ -15,10 +15,11 @@ def props():
     out = {"rcon.port": "25575", "rcon.password": "oalgotest"}
     path = os.path.join(ROOT, "_server", "server.properties")
     if os.path.exists(path):
-        for line in open(path, encoding="utf-8"):
-            if "=" in line and not line.startswith("#"):
-                k, v = line.strip().split("=", 1)
-                out[k] = v
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                if "=" in line and not line.startswith("#"):
+                    k, v = line.strip().split("=", 1)
+                    out[k] = v
     return out
 
 
@@ -27,8 +28,26 @@ class Rcon:
         p = props()
         self.sock = socket.create_connection((host, int(p["rcon.port"])), timeout=30)
         self.rid = 0
-        if self._send(3, p["rcon.password"])[0] == -1:
+        try:
+            rid = self._send(3, p["rcon.password"])[0]
+        except Exception:
+            self.close()
+            raise
+        if rid == -1:
+            self.close()
             raise SystemExit("RCON auth failed")
+
+    def close(self):
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        self.close()
 
     def _packet(self):
         def read(n):
@@ -40,6 +59,8 @@ class Rcon:
                 buf += chunk
             return buf
         size = struct.unpack("<i", read(4))[0]
+        if size < 10:
+            raise ConnectionError(f"RCON invalid packet size: {size}")
         data = read(size)
         rid, _typ = struct.unpack("<ii", data[:8])
         return rid, data[8:-2].decode("utf-8", "replace")
@@ -55,6 +76,6 @@ class Rcon:
 
 
 if __name__ == "__main__":
-    r = Rcon()
-    for c in sys.argv[1:]:
-        print(f"> {c}\n{r.cmd(c)}")
+    with Rcon() as r:
+        for c in sys.argv[1:]:
+            print(f"> {c}\n{r.cmd(c)}")

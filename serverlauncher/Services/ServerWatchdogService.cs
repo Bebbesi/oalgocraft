@@ -21,6 +21,7 @@ public sealed class ServerWatchdogService
     private static readonly TimeSpan CrashLoopWindow = TimeSpan.FromMinutes(10);
     private static readonly int[] WarningSeconds = { 300, 60, 30, 10 };
 
+    private readonly Func<DateTimeOffset> _utcNow;
     private readonly Queue<DateTimeOffset> _recentCrashes = new();
     private readonly HashSet<int> _sentWarnings = new();
     private DateTimeOffset? _sessionStartedUtc;
@@ -32,9 +33,16 @@ public sealed class ServerWatchdogService
     private int _configuredIntervalMinutes;
     private string _lastDetail = "Standing by.";
 
+    public ServerWatchdogService() : this(() => DateTimeOffset.UtcNow) { }
+
+    internal ServerWatchdogService(Func<DateTimeOffset> utcNow)
+    {
+        _utcNow = utcNow;
+    }
+
     public void OnServerStarted(int scheduledRestartMinutes)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = _utcNow();
         _sessionStartedUtc = now;
         _lastHealthyUtc = now;
         _hasEverBeenHealthy = false;
@@ -66,7 +74,7 @@ public sealed class ServerWatchdogService
         }
         else
         {
-            _nextScheduledRestartUtc = DateTimeOffset.UtcNow.AddMinutes(clamped);
+            _nextScheduledRestartUtc = _utcNow().AddMinutes(clamped);
             _restartTriggeredThisSession = false;
             _lastDetail = $"Scheduled restart updated: next restart in {clamped} min.";
         }
@@ -94,7 +102,7 @@ public sealed class ServerWatchdogService
     /// <summary>Records an unexpected crash and returns true if Watchdog should auto-restart the server.</summary>
     public bool ShouldAutoRestartAfterUnexpectedExit(AppSettings settings)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = _utcNow();
         while (_recentCrashes.Count > 0 && now - _recentCrashes.Peek() > CrashLoopWindow)
             _recentCrashes.Dequeue();
 
@@ -123,7 +131,7 @@ public sealed class ServerWatchdogService
         Action triggerGracefulRestart,
         Action triggerFreezeForceRestart)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = _utcNow();
         while (_recentCrashes.Count > 0 && now - _recentCrashes.Peek() > CrashLoopWindow)
             _recentCrashes.Dequeue();
 
@@ -193,15 +201,20 @@ public sealed class ServerWatchdogService
                 return new WatchdogStatus("RESTARTING", true, true, uptime, _lastHealthyUtc, TimeSpan.Zero, _recentCrashes.Count, _lastDetail);
             }
 
+            int? mostUrgentWarnSec = null;
             foreach (var warnSec in WarningSeconds)
             {
                 if (remaining.Value.TotalSeconds <= warnSec &&
                     _configuredIntervalMinutes * 60 > warnSec &&
                     _sentWarnings.Add(warnSec))
                 {
-                    var text = SanitizeChatMessage(GetWarningMessage(settings, warnSec));
-                    if (text.Length > 0) sendInGameSay(text);
+                    mostUrgentWarnSec = warnSec;
                 }
+            }
+            if (mostUrgentWarnSec is { } urgent)
+            {
+                var text = SanitizeChatMessage(GetWarningMessage(settings, urgent));
+                if (text.Length > 0) sendInGameSay(text);
             }
         }
 

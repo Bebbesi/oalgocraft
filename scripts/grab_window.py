@@ -9,15 +9,26 @@ from mcwindow import find_window
 found = [find_window()]   # only the window of the client launch_client.py started
 h = found[0][0]
 r = wintypes.RECT(); u.GetClientRect(h, ctypes.byref(r)); w, hh = r.right, r.bottom
-dc = u.GetDC(h); mdc = g.CreateCompatibleDC(dc); bmp = g.CreateCompatibleBitmap(dc, w, hh); g.SelectObject(mdc, bmp)
-u.PrintWindow(h, mdc, 3)  # PW_CLIENTONLY | PW_RENDERFULLCONTENT
-class BIH(ctypes.Structure):
-    _fields_ = [("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG), ("biPlanes", wintypes.WORD),
-                ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD), ("biSizeImage", wintypes.DWORD),
-                ("a", wintypes.LONG), ("b", wintypes.LONG), ("c", wintypes.DWORD), ("d", wintypes.DWORD)]
-bi = BIH(ctypes.sizeof(BIH), w, -hh, 1, 32, 0, 0, 0, 0, 0, 0)
-buf = ctypes.create_string_buffer(w * hh * 4)
-g.GetDIBits(mdc, bmp, 0, hh, buf, ctypes.byref(bi), 0)
+if w <= 0 or hh <= 0:
+    sys.exit(f"window {found[0][1]!r} has invalid size {w}x{hh} (minimized?)")
+dc = u.GetDC(h)
+mdc = g.CreateCompatibleDC(dc)
+bmp = g.CreateCompatibleBitmap(dc, w, hh)
+old = g.SelectObject(mdc, bmp)
+try:
+    u.PrintWindow(h, mdc, 3)  # PW_CLIENTONLY | PW_RENDERFULLCONTENT
+    class BIH(ctypes.Structure):
+        _fields_ = [("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG), ("biPlanes", wintypes.WORD),
+                    ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD), ("biSizeImage", wintypes.DWORD),
+                    ("a", wintypes.LONG), ("b", wintypes.LONG), ("c", wintypes.DWORD), ("d", wintypes.DWORD)]
+    bi = BIH(ctypes.sizeof(BIH), w, -hh, 1, 32, 0, 0, 0, 0, 0, 0)
+    buf = ctypes.create_string_buffer(w * hh * 4)
+    g.GetDIBits(mdc, bmp, 0, hh, buf, ctypes.byref(bi), 0)
+finally:
+    g.SelectObject(mdc, old)
+    g.DeleteObject(bmp)
+    g.DeleteDC(mdc)
+    u.ReleaseDC(h, dc)
 px = buf.raw
 rgb = bytearray(w * hh * 3)
 rgb[0::3] = px[2::4]; rgb[1::3] = px[1::4]; rgb[2::3] = px[0::4]

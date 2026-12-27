@@ -14,18 +14,38 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, "_server")
 label = sys.argv[1]
 LOCK = os.path.join(ROOT, "_build", "mcboot.lock")
+os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+token = f"au_measure pid={os.getpid()} t={time.time()}"
 while True:
     try:
-        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, f"au_measure pid={os.getpid()}".encode()); os.close(fd); break
+        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        try:
+            os.write(fd, token.encode("utf-8"))
+        finally:
+            os.close(fd)
+        break
     except FileExistsError:
-        if time.time() - os.path.getmtime(LOCK) > 1500: os.remove(LOCK); continue
+        try:
+            if time.time() - os.path.getmtime(LOCK) > 1500: os.remove(LOCK); continue
+        except FileNotFoundError: continue
         print("[lock] waiting", flush=True); time.sleep(15)
-import atexit; atexit.register(lambda: os.path.exists(LOCK) and os.remove(LOCK))
+def _release_lock():
+    try:
+        with open(LOCK, encoding="utf-8", errors="replace") as fh:
+            if fh.read() == token:
+                os.remove(LOCK)
+    except FileNotFoundError:
+        pass
+import atexit; atexit.register(_release_lock)
 JH = os.environ.get("JAVA_HOME", "")
 JAVA = os.path.join(JH, "bin", "java.exe") if JH and os.path.exists(os.path.join(JH, "bin", "java.exe")) else "java"
 JCMD = os.path.join(JH, "bin", "jcmd.exe") if JAVA != "java" else "jcmd"
 EXTRA = os.environ.get("OALGO_EXTRA_JVM", "").split()
-args_file = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", "win_args.txt" if os.name == "nt" else "unix_args.txt"))[0]
+args_name = "win_args.txt" if os.name == "nt" else "unix_args.txt"
+args_matches = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", args_name))
+if not args_matches:
+    sys.exit(f"NeoForge {args_name} not found under {S}; install NeoForge in _server/ first")
+args_file = args_matches[0]
 t0 = time.time()
 p = subprocess.Popen([JAVA, "@user_jvm_args.txt", *EXTRA, "@" + os.path.relpath(args_file, S), "nogui"], cwd=S,
                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -56,12 +76,15 @@ if done:
     wait_for(r"$^", 20)
     for _ in range(2): jcmd("GC.run"); time.sleep(5)
     info = jcmd("GC.heap_info"); res["heap_info"] = info
-    m = re.search(r"used (\d+)K", info); res["live_heap_mb"] = round(int(m.group(1)) / 1024) if m else None
+    m = re.search(r"used (\d+)([KM])", info)
+    res["live_heap_mb"] = (round(int(m.group(1)) / 1024) if m.group(2) == "K" else int(m.group(1))) if m else None
     hist = jcmd("GC.class_histogram").splitlines()
     res["histogram_head"] = hist[:30]
     tot = next((l for l in hist if l.strip().startswith("Total")), ""); res["histogram_total"] = tot.strip()
-    res["recipes"] = sum(1 for _ in open(os.path.join(dump, "recipes.tsv"), encoding="utf-8")) - 1
-    res["items"] = sum(1 for _ in open(os.path.join(dump, "items.txt"), encoding="utf-8"))
+    with open(os.path.join(dump, "recipes.tsv"), encoding="utf-8") as fh:
+        res["recipes"] = sum(1 for _ in fh) - 1
+    with open(os.path.join(dump, "items.txt"), encoding="utf-8") as fh:
+        res["items"] = sum(1 for _ in fh)
     out = os.path.join(ROOT, "_build", f"au_{label}_dump"); shutil.rmtree(out, ignore_errors=True); shutil.copytree(dump, out)
     send("stop")
 try: p.wait(120)
@@ -73,7 +96,9 @@ while True:
     lines.append(l)
 os.makedirs(os.path.join(ROOT, "_build", "profile"), exist_ok=True)
 os.makedirs(os.path.join(ROOT, "_build", "logs"), exist_ok=True)
-open(os.path.join(ROOT, "_build", "logs", f"au_{label}.log"), "w", encoding="utf-8").write("".join(lines))
+with open(os.path.join(ROOT, "_build", "logs", f"au_{label}.log"), "w", encoding="utf-8") as fh:
+    fh.write("".join(lines))
 res["errors"] = sum(1 for l in lines if re.search(r"/(ERROR|FATAL)\]", l))
-json.dump(res, open(os.path.join(ROOT, "_build", "profile", f"au_{label}.json"), "w"), indent=1)
+with open(os.path.join(ROOT, "_build", "profile", f"au_{label}.json"), "w", encoding="utf-8") as fh:
+    json.dump(res, fh, indent=1)
 print(json.dumps({k: v for k, v in res.items() if k not in ("heap_info", "histogram_head")}, indent=1))

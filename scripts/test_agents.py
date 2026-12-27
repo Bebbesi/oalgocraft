@@ -37,6 +37,16 @@ class Pure(unittest.TestCase):
         self.assertIn("no block owns c/file", found)
         self.assertIn("unknown block nope", found)
 
+    def test_problems_reject_task_dependency_cycles(self):
+        tasks = {
+            "self-loop": dict(task("self-loop", "a", depends_on=["self-loop"]), _file="agents/tasks/self-loop.json"),
+            "cyc-a": dict(task("cyc-a", "a", depends_on=["cyc-b"]), _file="agents/tasks/cyc-a.json"),
+            "cyc-b": dict(task("cyc-b", "b", depends_on=["cyc-a"]), _file="agents/tasks/cyc-b.json"),
+        }
+        found = "\n".join(agents.problems(CONFIG, [], tasks))
+        self.assertIn("dependency cycle self-loop -> self-loop", found)
+        self.assertIn("dependency cycle cyc-a -> cyc-b -> cyc-a", found)
+
     def test_next_task_waits_for_dependencies(self):
         tasks = {"one": task("one", "a", depends_on=["two"]), "two": task("two", "b")}
         self.assertIsNone(agents.next_task(tasks, "a"))
@@ -162,6 +172,21 @@ class Repo(unittest.TestCase):
         bad = self.tool(repo, "validate")
         self.assertEqual(bad.returncode, 1)
         self.assertIn("duplicate task id 'fix-a'", bad.stderr)
+
+    def test_scope_rejects_foreign_task_trailer(self):
+        repo = self.clone("foreign")
+        self.write(repo, "agents/tasks/fix-b.json", json.dumps(task("fix-b", "b", touches=["b/"])))
+        self.commit(repo, "add touches to fix-b")
+        self.git(repo, "push", "-q", "origin", "HEAD:main")
+        self.git(repo, "checkout", "-q", "-b", "agent/a", "origin/main")
+        self.git(repo, "commit", "-q", "--allow-empty", "-m", "claim: fix-b\n\nTask: fix-b")
+        self.write(repo, "b/file", "hijacked")
+        self.write(repo, "agents/tasks/fix-b.json", json.dumps(task("fix-b", "b", notes="hijacked")))
+        self.commit(repo, "attempt foreign task bypass")
+        bad = self.tool(repo, "check-scope")
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("b/file", bad.stderr)
+        self.assertIn("agents/tasks/fix-b.json", bad.stderr)
 
 
 if __name__ == "__main__":

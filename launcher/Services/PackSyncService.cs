@@ -293,36 +293,38 @@ public sealed class PackSyncService : IDisposable
                     continue;
                 name = name[prefix.Length..];
             }
-            if (name.Length == 0 || name.EndsWith('/') ||
-                string.Equals(name, ManifestName, StringComparison.OrdinalIgnoreCase))
-                continue;
-            if (radianteInstalled && name.StartsWith("mods/", StringComparison.OrdinalIgnoreCase) &&
-                ShaderConflictGuard.IsIrisJar(Path.GetFileName(name)))
+            if (name.Length == 0 || name.EndsWith('/'))
                 continue;
 
             var destination = SafePath(gameRoot, name)
                 ?? throw new InvalidDataException($"{AssetName} contains an unsafe path: {entry.FullName}");
-            if (InLinkedFolder(gameRoot, name) ||
+            var relative = Path.GetRelativePath(gameRoot, destination).Replace('\\', '/');
+            if (string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (radianteInstalled && relative.StartsWith("mods/", StringComparison.OrdinalIgnoreCase) &&
+                ShaderConflictGuard.IsIrisJar(Path.GetFileName(relative)))
+                continue;
+            if (InLinkedFolder(gameRoot, relative) ||
                 (File.Exists(destination) && File.GetAttributes(destination).HasFlag(FileAttributes.ReparsePoint)))
                 continue; // a developer's copy links kubejs/ etc. to the repository: never write through that link
             var existed = File.Exists(destination);
-            if (UserSettingsGuard.IsPreservedUserConfig(name) && existed)
+            if (UserSettingsGuard.IsPreservedUserConfig(relative) && existed)
             {
-                installed.Add(name);
+                installed.Add(relative);
                 continue; // preserve existing user video/DH/shader/keybind preferences across pack updates
             }
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             entry.ExtractToFile(destination, overwrite: true);
             if (!existed && ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
             {
-                if (string.Equals(name, "config/sodium-options.json", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(relative, "config/sodium-options.json", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshSodiumOptions(destination);
-                else if (string.Equals(name, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
+                else if (string.Equals(relative, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshDistantHorizonsToml(destination);
-                else if (string.Equals(name, "options.txt", StringComparison.OrdinalIgnoreCase))
+                else if (string.Equals(relative, "options.txt", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshOptionsTxt(destination);
             }
-            installed.Add(name);
+            installed.Add(relative);
         }
         if (ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
             ClientSetupService.ApplyFourCoreFreshInstallProfile(gameRoot, ProcessorCount);

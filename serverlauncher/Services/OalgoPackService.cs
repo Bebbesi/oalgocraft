@@ -92,10 +92,18 @@ public static class OalgoPackService
                 if (process is null) continue;
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 timeout.CancelAfter(TimeSpan.FromSeconds(20));
-                await process.WaitForExitAsync(timeout.Token);
+                try
+                {
+                    await process.WaitForExitAsync(timeout.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    try { process.Kill(entireProcessTree: true); } catch { }
+                    if (cancellationToken.IsCancellationRequested) throw;
+                    continue;
+                }
                 if (process.ExitCode == 0) return (file, prefix);
             }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { }
             catch (System.ComponentModel.Win32Exception) { }
         }
         throw new InvalidOperationException("Installing OalgoCraft needs Python 3.9 or newer (python.org). Install it, then try again.");
@@ -146,7 +154,12 @@ public static class OalgoPackService
         process.ErrorDataReceived += (_, e) => OnLine(e.Data);
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        try { await process.WaitForExitAsync(cancellationToken); }
+        try
+        {
+            await process.WaitForExitAsync(cancellationToken);
+            // Bounded wait flushes trailing OutputDataReceived/ErrorDataReceived callbacks before reading tail.
+            try { process.WaitForExit(1500); } catch { }
+        }
         catch (OperationCanceledException) { try { process.Kill(entireProcessTree: true); } catch { } throw; }
         if (process.ExitCode != 0)
         {

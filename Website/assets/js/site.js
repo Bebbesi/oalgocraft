@@ -214,7 +214,9 @@
   // highlight the item referenced by #hash after the page renders
   function revealHash() {
     if (!location.hash) return;
-    var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    var target = id ? document.getElementById(id) : null;
     if (target) {
       target.scrollIntoView();
       if (target.classList.contains("quest")) {

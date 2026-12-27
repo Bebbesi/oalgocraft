@@ -73,6 +73,20 @@ def heap_mb(pid):
     return int(m.group(1)), int(m.group(2))
 
 
+def parse_jfr_number(raw, is_count=False):
+    if "," in raw and "." in raw:
+        if raw.rfind(",") > raw.rfind("."):
+            return float(raw.replace(".", "").replace(",", "."))
+        return float(raw.replace(",", ""))
+    if "," in raw:
+        if is_count or re.fullmatch(r"\d{1,3}(,\d{3})+", raw):
+            return float(raw.replace(",", ""))
+        return float(raw.replace(",", "."))
+    if is_count and re.fullmatch(r"\d{1,3}(\.\d{3})+", raw):
+        return float(raw.replace(".", ""))
+    return float(raw)
+
+
 def gc_pauses(jfr):
     """Pause statistics from the recording (jfr view gc-pauses, JDK 25+)."""
     tool = _jdk_tool("jfr")
@@ -85,7 +99,7 @@ def gc_pauses(jfr):
                        ("p99", "P99 Pause Time"), ("max", "Maximum Pause Time")):
         m = re.search(label + r":\s*([\d.,]+)\s*(ms|s|us)?", out)
         if m:
-            v = float(m.group(1).replace(".", "").replace(",", ".") if "," in m.group(1) else m.group(1))
+            v = parse_jfr_number(m.group(1), is_count=(key == "count"))
             unit = m.group(2) or ""
             d[key] = round(v * 1000, 2) if unit == "s" else (round(v / 1000, 3) if unit == "us" else v)
     return d
@@ -174,7 +188,8 @@ def main():
         report["peak_rss_mb"] = max(rss)
     os.makedirs(os.path.join(ROOT, "_build", "profile"), exist_ok=True)
     out = os.path.join(ROOT, "_build", "profile", a.label + ".json")
-    json.dump(report, open(out, "w"), indent=1)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(report, fh, indent=1)
     print("SUMMARY", json.dumps({k: report.get(k) for k in ("label", "finished", "chunks_per_second", "wall_seconds",
                                                             "median_mspt", "max_mspt", "gc", "peak_heap_mb", "peak_rss_mb")}))
     print("report:", out)

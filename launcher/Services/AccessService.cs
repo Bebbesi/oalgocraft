@@ -139,12 +139,29 @@ public sealed class AccessService : IModListingClient, IDisposable
             request.Headers.TryAddWithoutValidation("If-None-Match", ifNoneMatch);
 
         HttpResponseMessage response;
+        string? text = null;
+        string? etag = null;
+        HttpStatusCode statusCode;
+        bool isSuccess;
         try
         {
             _certificateRejected.Value = false;
             response = await _http.SendAsync(request, ct);
+            using (response)
+            {
+                statusCode = response.StatusCode;
+                isSuccess = response.IsSuccessStatusCode;
+                etag = response.Headers.ETag?.ToString();
+                if (string.IsNullOrWhiteSpace(etag) && response.Headers.TryGetValues("ETag", out var etagValues))
+                    etag = etagValues.FirstOrDefault();
+
+                if (statusCode == HttpStatusCode.NotModified)
+                    return new ModListingFetchResult(null, string.IsNullOrWhiteSpace(etag) ? ifNoneMatch : etag, NotModified: true);
+
+                text = await response.Content.ReadAsStringAsync(ct);
+            }
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
+        catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !ct.IsCancellationRequested)
         {
             if (_certificateRejected.Value)
                 throw new AccessUnavailableException(
@@ -156,66 +173,63 @@ public sealed class AccessService : IModListingClient, IDisposable
                 exception);
         }
 
-        using (response)
+        JsonDocument? document = null;
+        try
         {
-            var etag = response.Headers.ETag?.ToString();
-            if (string.IsNullOrWhiteSpace(etag) && response.Headers.TryGetValues("ETag", out var etagValues))
-                etag = etagValues.FirstOrDefault();
-
-            if (response.StatusCode == HttpStatusCode.NotModified)
-                return new ModListingFetchResult(null, string.IsNullOrWhiteSpace(etag) ? ifNoneMatch : etag, NotModified: true);
-
-            var text = await response.Content.ReadAsStringAsync(ct);
-            JsonDocument? document = null;
-            try
-            {
-                document = JsonDocument.Parse(text);
-            }
-            catch (JsonException)
-            {
-            }
-
-            if (response.IsSuccessStatusCode && document is not null)
-            {
-                using (document)
-                {
-                    return new ModListingFetchResult(ParseModFiles(document.RootElement),
-                        string.IsNullOrWhiteSpace(etag) ? null : etag, NotModified: false);
-                }
-            }
-
-            var message = document is not null && document.RootElement.ValueKind == JsonValueKind.Object &&
-                          document.RootElement.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String
-                ? e.GetString()!
-                : null;
-            document?.Dispose();
-
-            if (response.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                ForgetLogin();
-                throw new AccessDeniedException("Your login has expired. Log in again.", loginExpired: true);
-            }
-            if ((int)response.StatusCode >= 500 || message is null)
-                throw new AccessUnavailableException(message ??
-                    $"The OalgoCraft server had a problem ({(int)response.StatusCode}). Try again in a minute.");
-            throw new AccessDeniedException(message);
+            document = JsonDocument.Parse(text);
         }
+        catch (JsonException)
+        {
+        }
+
+        if (isSuccess && document is not null)
+        {
+            using (document)
+            {
+                return new ModListingFetchResult(ParseModFiles(document.RootElement),
+                    string.IsNullOrWhiteSpace(etag) ? null : etag, NotModified: false);
+            }
+        }
+
+        var message = document is not null && document.RootElement.ValueKind == JsonValueKind.Object &&
+                      document.RootElement.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String
+            ? e.GetString()!
+            : null;
+        document?.Dispose();
+
+        if (statusCode == HttpStatusCode.Unauthorized)
+        {
+            ForgetLogin();
+            throw new AccessDeniedException("Your login has expired. Log in again.", loginExpired: true);
+        }
+        if ((int)statusCode >= 500 || message is null)
+            throw new AccessUnavailableException(message ??
+                $"The OalgoCraft server had a problem ({(int)statusCode}). Try again in a minute.");
+        throw new AccessDeniedException(message);
     }
 
     internal static IReadOnlyList<RemoteMod> ParseModFiles(JsonElement root)
     {
         var mods = new List<RemoteMod>();
-        if (!root.TryGetProperty("files", out var files) || files.ValueKind != JsonValueKind.Array)
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty("files", out var files) || files.ValueKind != JsonValueKind.Array)
             throw new AccessUnavailableException("The OalgoCraft server sent an answer the launcher does not understand.");
         foreach (var file in files.EnumerateArray())
         {
-            var name = file.GetProperty("name").GetString() ?? "";
-            var url = Uri.TryCreate(file.GetProperty("url").GetString(), UriKind.Absolute, out var u) ? u : null;
+            if (file.ValueKind != JsonValueKind.Object ||
+                !file.TryGetProperty("name", out var nameEl) || nameEl.ValueKind != JsonValueKind.String ||
+                !file.TryGetProperty("url", out var urlEl) || urlEl.ValueKind != JsonValueKind.String ||
+                !file.TryGetProperty("size", out var sizeEl) || sizeEl.ValueKind != JsonValueKind.Number || !sizeEl.TryGetInt64(out var size) || size < 0 ||
+                !file.TryGetProperty("etag", out var etagEl) || etagEl.ValueKind != JsonValueKind.String)
+                throw new AccessUnavailableException("The OalgoCraft server sent an answer the launcher does not understand.");
+
+            var name = nameEl.GetString() ?? "";
+            var url = Uri.TryCreate(urlEl.GetString(), UriKind.Absolute, out var u) ? u : null;
             // Download links may only point at Cloudflare R2 over HTTPS.
             if (url is null || url.Scheme != Uri.UriSchemeHttps ||
                 !url.Host.EndsWith(".r2.cloudflarestorage.com", StringComparison.OrdinalIgnoreCase))
                 continue;
-            mods.Add(new RemoteMod(name, file.GetProperty("size").GetInt64(), file.GetProperty("etag").GetString() ?? "", url));
+            mods.Add(new RemoteMod(name, size, etagEl.GetString() ?? "", url));
         }
         return mods;
     }
@@ -248,7 +262,10 @@ public sealed class AccessService : IModListingClient, IDisposable
         };
         using var document = (await SendAsync(request, ct))!;
         var root = document.RootElement;
-        var token = root.TryGetProperty("token", out var t) ? t.GetString() : null;
+        var token = root.ValueKind == JsonValueKind.Object &&
+                    root.TryGetProperty("token", out var t) && t.ValueKind == JsonValueKind.String
+            ? t.GetString()
+            : null;
         if (string.IsNullOrEmpty(token))
             throw new AccessUnavailableException("The OalgoCraft server sent an answer the launcher does not understand.");
         var state = ReadState(root);
@@ -259,13 +276,18 @@ public sealed class AccessService : IModListingClient, IDisposable
     /// <summary>The JSON answer, or null for 401. Other refusals throw AccessDeniedException with the server's words.</summary>
     private async Task<JsonDocument?> SendAsync(HttpRequestMessage request, CancellationToken ct, bool nullOnUnauthorized = false)
     {
-        HttpResponseMessage response;
+        string text;
+        HttpStatusCode statusCode;
+        bool isSuccess;
         try
         {
             _certificateRejected.Value = false;
-            response = await _http.SendAsync(request, ct);
+            using var response = await _http.SendAsync(request, ct);
+            statusCode = response.StatusCode;
+            isSuccess = response.IsSuccessStatusCode;
+            text = await response.Content.ReadAsStringAsync(ct);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
+        catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !ct.IsCancellationRequested)
         {
             if (_certificateRejected.Value)
                 throw new AccessUnavailableException(
@@ -277,40 +299,40 @@ public sealed class AccessService : IModListingClient, IDisposable
                 exception);
         }
 
-        using (response)
+        JsonDocument? document = null;
+        try
         {
-            var text = await response.Content.ReadAsStringAsync(ct);
-            JsonDocument? document = null;
-            try
-            {
-                document = JsonDocument.Parse(text);
-            }
-            catch (JsonException)
-            {
-            }
-
-            if (response.IsSuccessStatusCode && document is not null)
-                return document;
-
-            var message = document is not null && document.RootElement.ValueKind == JsonValueKind.Object &&
-                          document.RootElement.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String
-                ? e.GetString()!
-                : null;
-            document?.Dispose();
-
-            if (response.StatusCode == HttpStatusCode.Unauthorized && nullOnUnauthorized)
-                return null;
-            if ((int)response.StatusCode >= 500 || message is null)
-                throw new AccessUnavailableException(message ??
-                    $"The OalgoCraft server had a problem ({(int)response.StatusCode}). Try again in a minute.");
-            throw new AccessDeniedException(message);
+            document = JsonDocument.Parse(text);
         }
+        catch (JsonException)
+        {
+        }
+
+        if (isSuccess && document is not null)
+            return document;
+
+        var message = document is not null && document.RootElement.ValueKind == JsonValueKind.Object &&
+                      document.RootElement.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String
+            ? e.GetString()!
+            : null;
+        document?.Dispose();
+
+        if (statusCode == HttpStatusCode.Unauthorized && nullOnUnauthorized)
+            return null;
+        if ((int)statusCode >= 500 || message is null)
+            throw new AccessUnavailableException(message ??
+                $"The OalgoCraft server had a problem ({(int)statusCode}). Try again in a minute.");
+        throw new AccessDeniedException(message);
     }
 
-    private static AccessState ReadState(JsonElement root)
+    internal static AccessState ReadState(JsonElement root)
     {
-        var user = root.TryGetProperty("user", out var u) ? u.GetString() : null;
-        var access = root.TryGetProperty("access", out var a) && a.ValueKind == JsonValueKind.True;
+        var user = root.ValueKind == JsonValueKind.Object &&
+                   root.TryGetProperty("user", out var u) && u.ValueKind == JsonValueKind.String
+            ? u.GetString()
+            : null;
+        var access = root.ValueKind == JsonValueKind.Object &&
+                     root.TryGetProperty("access", out var a) && a.ValueKind == JsonValueKind.True;
         if (string.IsNullOrEmpty(user))
             throw new AccessUnavailableException("The OalgoCraft server sent an answer the launcher does not understand.");
         // Only an explicit "enabled": false turns Play off, so a server without the switch leaves Play on.

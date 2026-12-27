@@ -54,8 +54,18 @@ public sealed class MicrosoftAuthService
                     ["device_code"] = deviceCode.Code
                 }), cancellationToken);
 
-            using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken),
-                cancellationToken: cancellationToken);
+            JsonDocument document;
+            try
+            {
+                document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken),
+                    cancellationToken: cancellationToken);
+            }
+            catch (JsonException exception)
+            {
+                throw new InvalidOperationException(
+                    $"Microsoft sign-in returned an unreadable response (HTTP {(int)response.StatusCode}).", exception);
+            }
+            using var _ = document;
             var root = document.RootElement;
             if (response.IsSuccessStatusCode)
             {
@@ -147,7 +157,13 @@ public sealed class MicrosoftAuthService
         }, cancellationToken);
         var xstsRoot = xstsDocument.RootElement;
         var xstsToken = RequiredString(xstsRoot, "Token");
-        var claims = xstsRoot.GetProperty("DisplayClaims").GetProperty("xui")[0];
+        if (!xstsRoot.TryGetProperty("DisplayClaims", out var displayClaims) ||
+            displayClaims.ValueKind != JsonValueKind.Object ||
+            !displayClaims.TryGetProperty("xui", out var xui) ||
+            xui.ValueKind != JsonValueKind.Array ||
+            xui.GetArrayLength() == 0)
+            throw new InvalidOperationException("Xbox Live returned an incomplete sign-in response.");
+        var claims = xui[0];
         var userHash = RequiredString(claims, "uhs");
         var xuid = GetString(claims, "xid") ?? "";
 
@@ -174,8 +190,8 @@ public sealed class MicrosoftAuthService
         using var _ = profileDocument;
         var profile = profileDocument.RootElement;
         var name = RequiredString(profile, "name");
-        var uuid = RequiredString(profile, "id").Replace("-", "", StringComparison.Ordinal);
-        if (uuid.Length != 32)
+        var uuid = RequiredString(profile, "id").Replace("-", "", StringComparison.Ordinal).Trim();
+        if (uuid.Length != 32 || !uuid.All(char.IsAsciiHexDigit))
             throw new InvalidOperationException("Minecraft returned an invalid player profile.");
 
         var formattedUuid = $"{uuid[..8]}-{uuid[8..12]}-{uuid[12..16]}-{uuid[16..20]}-{uuid[20..]}".ToLowerInvariant();

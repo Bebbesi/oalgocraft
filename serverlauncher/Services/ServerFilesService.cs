@@ -25,10 +25,22 @@ public static class ServerFilesService
         catch { }
         return false;
     }
+    private static readonly Regex EulaLineRegex = new(@"^\s*eula\s*[=:]\s*(?<val>.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private const long MaxServerPackExpandedBytes = 20L * 1024 * 1024 * 1024;
+
     public static bool IsEulaAccepted(string directory)
     {
         var path = Path.Combine(directory, "eula.txt");
-        return File.Exists(path) && File.ReadLines(path).Any(line => line.Trim().Equals("eula=true", StringComparison.OrdinalIgnoreCase));
+        if (!File.Exists(path)) return false;
+        string? lastValue = null;
+        foreach (var line in File.ReadLines(path))
+        {
+            var trimmed = line.TrimStart();
+            if (trimmed.Length == 0 || trimmed.StartsWith('#') || trimmed.StartsWith('!')) continue;
+            var match = EulaLineRegex.Match(line);
+            if (match.Success) lastValue = match.Groups["val"].Value.Trim();
+        }
+        return string.Equals(lastValue, "true", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Detects a server started outside this manager by probing Minecraft's exclusive session.lock.</summary>
@@ -150,25 +162,36 @@ public static class ServerFilesService
         File.WriteAllText(path, "# Review the Minecraft EULA before starting a server.\r\n# EULA information: https://www.minecraft.net/en-us/eula\r\neula=false\r\n", new UTF8Encoding(false));
     }
 
-    public static void ResetEulaToFalse(string directory)
-    {
-        var path = Path.Combine(directory, "eula.txt");
-        var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
-        var index = lines.FindIndex(line => line.TrimStart().StartsWith("eula=", StringComparison.OrdinalIgnoreCase));
-        if (index >= 0) lines[index] = "eula=false";
-        else lines.Add("eula=false");
-        File.WriteAllLines(path, lines, new UTF8Encoding(false));
-    }
+    public static void ResetEulaToFalse(string directory) => SetEulaValue(directory, "false", requireExisting: false);
 
-    public static void AcceptEula(string directory)
+    public static void AcceptEula(string directory) => SetEulaValue(directory, "true", requireExisting: true);
+
+    private static void SetEulaValue(string directory, string value, bool requireExisting)
     {
         var path = Path.Combine(directory, "eula.txt");
-        if (!File.Exists(path)) throw new FileNotFoundException("eula.txt has not been generated. Install the server first.", path);
-        var lines = File.ReadAllLines(path).ToList();
-        var index = lines.FindIndex(line => line.TrimStart().StartsWith("eula=", StringComparison.OrdinalIgnoreCase));
-        if (index >= 0) lines[index] = "eula=true";
-        else lines.Add("eula=true");
-        File.WriteAllLines(path, lines, new UTF8Encoding(false));
+        if (requireExisting && !File.Exists(path))
+            throw new FileNotFoundException("eula.txt has not been generated. Install the server first.", path);
+        var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
+        var replaced = false;
+        var updated = new List<string>(lines.Count + 1);
+        foreach (var line in lines)
+        {
+            var trimmed = line.TrimStart();
+            var isComment = trimmed.Length == 0 || trimmed.StartsWith('#') || trimmed.StartsWith('!');
+            if (!isComment && EulaLineRegex.IsMatch(line))
+            {
+                if (!replaced)
+                {
+                    updated.Add($"eula={value}");
+                    replaced = true;
+                }
+                continue;
+            }
+            updated.Add(line);
+        }
+        if (!replaced) updated.Add($"eula={value}");
+        Directory.CreateDirectory(directory);
+        File.WriteAllLines(path, updated, new UTF8Encoding(false));
     }
 
     public static void SetHeap(string directory, int gigabytes)
@@ -211,7 +234,7 @@ public static class ServerFilesService
         foreach (var line in File.ReadLines(path))
         {
             var trimmed = line.Trim();
-            if (trimmed.Length == 0 || trimmed.StartsWith('#')) continue;
+            if (trimmed.Length == 0 || trimmed.StartsWith('#') || trimmed.StartsWith('!')) continue;
             var separator = trimmed.IndexOf('=');
             if (separator <= 0) continue;
             values[trimmed[..separator].Trim()] = trimmed[(separator + 1)..].Trim();
@@ -226,10 +249,27 @@ public static class ServerFilesService
         var lines = File.ReadAllLines(path).ToList();
         foreach (var (key, value) in updates)
         {
-            var index = lines.FindIndex(line => line.TrimStart().StartsWith(key + "=", StringComparison.OrdinalIgnoreCase));
+            var pattern = new Regex($@"^\s*{Regex.Escape(key)}\s*[=:]", RegexOptions.IgnoreCase);
             var safeValue = value.Replace("\r", " ").Replace("\n", " ");
-            if (index >= 0) lines[index] = key + "=" + safeValue;
-            else lines.Add(key + "=" + safeValue);
+            var replaced = false;
+            var next = new List<string>(lines.Count + 1);
+            foreach (var line in lines)
+            {
+                var trimmed = line.TrimStart();
+                var isComment = trimmed.Length == 0 || trimmed.StartsWith('#') || trimmed.StartsWith('!');
+                if (!isComment && pattern.IsMatch(line))
+                {
+                    if (!replaced)
+                    {
+                        next.Add(key + "=" + safeValue);
+                        replaced = true;
+                    }
+                    continue;
+                }
+                next.Add(line);
+            }
+            if (!replaced) next.Add(key + "=" + safeValue);
+            lines = next;
         }
         File.WriteAllLines(path, lines, new UTF8Encoding(false));
     }
@@ -370,7 +410,10 @@ public static class ServerFilesService
         }
     }
 
-    public static async Task ImportServerPackAsync(string packZip, string serverDirectory, CancellationToken cancellationToken = default)
+    public static Task ImportServerPackAsync(string packZip, string serverDirectory, CancellationToken cancellationToken = default) =>
+        ImportServerPackAsync(packZip, serverDirectory, MaxServerPackExpandedBytes, cancellationToken);
+
+    internal static async Task ImportServerPackAsync(string packZip, string serverDirectory, long maxExpandedBytes, CancellationToken cancellationToken = default)
     {
         if (!File.Exists(packZip)) throw new FileNotFoundException("Server-pack archive was not found.", packZip);
         var root = Path.GetFullPath(serverDirectory);
@@ -389,13 +432,15 @@ public static class ServerFilesService
                 throw new InvalidDataException($"The selected server pack does not appear to target {PackPlatform.Label}.");
         }
         var selectedEntries = fileEntries.Where(entry => entry.FullName.Replace('\\', '/').StartsWith(prefix, StringComparison.Ordinal)).ToArray();
-        long expandedBytes = 0;
+        long declaredBytes = 0;
         foreach (var entry in selectedEntries)
         {
-            expandedBytes = checked(expandedBytes + entry.Length);
-            if (expandedBytes > 20L * 1024 * 1024 * 1024) throw new InvalidDataException("Server-pack archive expands beyond the 20 GB safety limit.");
+            declaredBytes = checked(declaredBytes + Math.Max(0, entry.Length));
+            if (declaredBytes > maxExpandedBytes) throw new InvalidDataException("Server-pack archive expands beyond the 20 GB safety limit.");
         }
 
+        // Enforce the cap on actual decompressed bytes as well, because ZIP entry headers can under-report size.
+        long totalWritten = 0;
         foreach (var entry in selectedEntries)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -406,12 +451,40 @@ public static class ServerFilesService
             if (!destination.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected archive contains a path outside the server folder.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            await using var input = entry.Open();
-            await using var output = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, 65536, useAsync: true);
-            await input.CopyToAsync(output, cancellationToken);
+            var completed = false;
+            try
+            {
+                await using var input = entry.Open();
+                await using var output = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, 65536, useAsync: true);
+                totalWritten += await CopyWithLimitAsync(input, output, maxExpandedBytes - totalWritten, cancellationToken);
+                completed = true;
+            }
+            finally
+            {
+                if (!completed)
+                {
+                    try { if (File.Exists(destination)) File.Delete(destination); }
+                    catch { }
+                }
+            }
         }
         // A server-pack archive cannot carry this user's EULA acceptance.
         ResetEulaToFalse(root);
+    }
+
+    internal static async Task<long> CopyWithLimitAsync(Stream input, Stream output, long remainingBytes, CancellationToken cancellationToken)
+    {
+        var buffer = new byte[81920];
+        long copied = 0;
+        int read;
+        while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
+        {
+            copied += read;
+            if (copied > remainingBytes)
+                throw new InvalidDataException("Server-pack archive expands beyond the 20 GB safety limit.");
+            await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+        }
+        return copied;
     }
 
     private static string EnsureTrailingSeparator(string path) =>

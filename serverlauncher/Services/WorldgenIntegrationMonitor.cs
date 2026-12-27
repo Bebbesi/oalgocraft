@@ -66,7 +66,7 @@ public static class WorldgenIntegrationMonitor
         }
     }
 
-    private static string ParseDispatchStats(string text)
+    internal static string ParseDispatchStats(string text)
     {
         var v2Matches = Regex.Matches(text,
             @"vram=([0-9.]+/\d+MB).*?gpuActive=(\d+),\s*gpuPassive=(\d+).*?cpuUnisonOverflow=(\d+).*?gpuCells=(\d+)");
@@ -102,7 +102,7 @@ public static class WorldgenIntegrationMonitor
         return "";
     }
 
-    private static (string? Tps, string? Mspt) ParseTickTelemetry(string text)
+    internal static (string? Tps, string? Mspt) ParseTickTelemetry(string text)
     {
         string? tps = null;
         string? mspt = null;
@@ -119,9 +119,9 @@ public static class WorldgenIntegrationMonitor
         var lastTickMatches = Regex.Matches(text, @"lastTick=([0-9.]+)ms");
         if (lastTickMatches.Count > 0 && double.TryParse(lastTickMatches[^1].Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture, out var ms))
         {
-            mspt = $"{ms:F1} ms";
+            mspt = $"{ms.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} ms";
             var estTps = ms <= 50.0 ? 20.0 : Math.Max(0.1, 1000.0 / ms);
-            tps = $"{estTps:F1}";
+            tps = estTps.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
         }
         return (tps, mspt);
     }

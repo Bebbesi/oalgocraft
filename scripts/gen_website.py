@@ -111,8 +111,10 @@ DIMENSION_NAMES = {
 
 # Mods shipped outside the legacy 1.21.1/port lock files whose side is known explicitly.
 SIDE_OVERRIDES = {
+    "aeronautics_bundled": "both",
     "gpucraft": "server",
     "fastbench": "both",
+    "sable": "both",
     "scalablelux": "both",
     "iris": "client",
     "fancymenu": "client",

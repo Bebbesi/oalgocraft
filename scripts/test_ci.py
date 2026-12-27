@@ -149,6 +149,7 @@ class Files(unittest.TestCase):
     def test_toml_template(self):
         self.ok(cov.check_toml, "a.toml", '[[dependencies.${mod_id}]]\nmodId = "x"\n')
         self.bad(cov.check_toml, "b.toml", "a = = 1\n")
+        self.bad(cov.check_toml, "bom.toml", b"\xef\xbb\xbfkey = 1\n")
 
     def test_forge_cfg(self):
         self.ok(cov.check_forge_cfg, "a.cfg", "general {\n    B:x=true\n    S:list <\n        a\n     >\n}\n")
@@ -392,6 +393,23 @@ class Resolver(unittest.TestCase):
         got = {k: v[0] for k, v in reg.resolve_ages(config, items, tags).items()}
         self.assertEqual(got, {"minecraft:air": 0, "a:book": 0, "a:free_x": 0, "a:sword": 3, "a:iron_bar": 5,
                                "a:other": 9, "b:tin": 3, "b:bronze_tin": 3, "b:plain": 2, "z:thing": 16})
+
+    def test_pack_refuses_missing_dump_without_wiping_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap = os.path.join(d, "snap")
+            os.makedirs(snap)
+            sentinel = os.path.join(snap, "STAMP")
+            with open(sentinel, "w", encoding="utf-8") as fh:
+                fh.write("keep\n")
+            missing_dump = os.path.join(d, "missing")
+            with self.assertRaises(FileNotFoundError):
+                reg.pack(dump=missing_dump, snap=snap)
+            self.assertTrue(os.path.isfile(sentinel))
+            empty_dump = os.path.join(d, "empty")
+            os.makedirs(empty_dump)
+            with self.assertRaises(FileNotFoundError):
+                reg.pack(dump=empty_dump, snap=snap)
+            self.assertTrue(os.path.isfile(sentinel))
 
 
 class JarPatchesTests(unittest.TestCase):

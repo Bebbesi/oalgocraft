@@ -50,12 +50,13 @@ public static class ServerStatusService
         var maximum = 0;
         string? versionName = null;
         string? description = null;
-        if (root.TryGetProperty("players", out var players))
+        if (root.TryGetProperty("players", out var players) && players.ValueKind == JsonValueKind.Object)
         {
-            if (players.TryGetProperty("online", out var o)) online = o.GetInt32();
-            if (players.TryGetProperty("max", out var m)) maximum = m.GetInt32();
+            if (players.TryGetProperty("online", out var o) && o.ValueKind == JsonValueKind.Number && o.TryGetInt32(out var oi)) online = oi;
+            if (players.TryGetProperty("max", out var m) && m.ValueKind == JsonValueKind.Number && m.TryGetInt32(out var mi)) maximum = mi;
         }
-        if (root.TryGetProperty("version", out var version) && version.TryGetProperty("name", out var name)) versionName = name.GetString();
+        if (root.TryGetProperty("version", out var version) && version.ValueKind == JsonValueKind.Object &&
+            version.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String) versionName = name.GetString();
         if (root.TryGetProperty("description", out var desc))
         {
             description = desc.ValueKind == JsonValueKind.String ? desc.GetString() : FlattenText(desc);

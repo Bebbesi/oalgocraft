@@ -9,6 +9,22 @@
 
   // where: where it lives or how it is summoned. how: how the fight starts. note: pack-specific advice.
   var INFO = {
+    "minecraft:zombie": {
+      where: "Roams the Overworld surface at dusk and night, and lurks inside unlit shallow caves.",
+      how: "Defeat 100 zombies wearing full Primitive armor and sword. Place torches behind you and step back between swings to avoid getting boxed in."
+    },
+    "minecraft:skeleton": {
+      where: "Spawns across night plains and dark caves.",
+      how: "Defeat 100 skeletons with your Stone Sword and armor. Strafe sideways and hug rock corners between arrows; their bones supply bone meal and arrows."
+    },
+    "minecraft:drowned": {
+      where: "Patrols rivers, beaches, and shallow coastlines at dusk or night.",
+      how: "Defeat 30 Drowned with your full Copper armor and sword. Fight from dry ground or shallow steps to dodge thrown tridents."
+    },
+    "minecraft:enderman": {
+      where: "Roams open plains and deserts at night.",
+      how: "Hunt 10 Endermen in full Bronze armor. Stand beneath a 2-block-high roof so they cannot reach you; their Ender Pearls open the gateway to The Bumblezone."
+    },
     "minecraft:ravager": {
       where: "Comes with pillager raids. Kill a captain (the Pillager with the banner) and drink the Ominous Bottle it drops: entering a village with Bad Omen starts the raid.",
       how: "The first Ravager appears in the third wave."
@@ -66,9 +82,21 @@
       where: "In the Silver Dungeon in The Aether.",
       how: "Collect ten Victory Medals from Valkyries in the Silver Dungeon to challenge the Queen."
     },
+    "eternal_starlight:starlight_golem": {
+      where: "Inside the underground Golem Forge in Eternal Starlight (beat The Gatekeeper at Overworld Portal Ruins for the Orb of Prophecy, or craft one).",
+      how: "Hold Redstone in your off-hand and use a Seeking Eye to track the Golem Forge, then break the Golem's armor cycles inside its chamber."
+    },
+    "occultism:afrit_unbound": {
+      where: "Summoned with Abras' Open Conjure pentacle from the Dictionary of Spirits (orange, lime, white, and gray chalks, 8 candles, 8 skeleton skulls, sacrificial bowls with netherrack, an iesnium ingot, flint and steel, gunpowder, a Book of Binding: Afrit, and a cow sacrificed nearby).",
+      how: "Bring Fire Resistance and full Celestial Gold gear to banish it for Afrit Essence."
+    },
     "draconicevolution:draconic_guardian": {
       where: "On the Chaos Island, in the End. The islands sit on a 10,000 block grid: in a test world the first one was at X 10000, Z 0.",
       how: "First disable the guardian crystals, then break the shield, and only then the health. The pack uses the mod's own shield and health values."
+    },
+    "cataclysm:the_harbinger": {
+      where: "Inside the Ancient Factory (track it with a Mech Eye) and awaken it with a Nether Star.",
+      how: "Optional: dodge its laser sweeps and homing missiles to earn Witherite Ingots for explosive Cataclysm artillery."
     },
     "cataclysm:ignis": {
       where: "In the Burning Arena, a structure of the Nether Wastes.",

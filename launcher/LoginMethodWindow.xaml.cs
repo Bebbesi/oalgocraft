@@ -26,7 +26,11 @@ public partial class LoginMethodWindow : Window
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => Close();
 
-    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();
+    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+            DragMove();
+    }
 
     /// <summary>Runs the whole sign-in: the choice, then the chosen window. True when an account was saved.</summary>
     public static bool Run(Window owner)
