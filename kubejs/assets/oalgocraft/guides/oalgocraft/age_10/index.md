@@ -34,6 +34,7 @@ Major nuclear, automation, and processing mods open at Age 10:
 - **Mekanism Ecosystem:** Mekanism, Mekanism Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers, and RS-Mekanism Integration.
 - **Reactors & Industry:** Extreme Reactors, Create Nuclear, and Industrial Foregoing.
 - **Dimension & End Cuisine:** **The End** (enriched with Nullscape terrain), **End's Delight**, and **Ender's Delight** (moved here alongside End exploration).
+- **Aeronautics Levitite:** End-stone powder and levitite blends unlock anti-gravity **Create: Aeronautics** airship blocks.
 - *(Synergy note: PneumaticCraft already unlocked at Age 8, and Powah, Refined Storage 2, and Oritech unlocked at Age 9.)*
 
 ### New Optional Branches

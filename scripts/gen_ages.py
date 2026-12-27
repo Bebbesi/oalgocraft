@@ -88,7 +88,7 @@ NAMESPACE_AGE = {
     # of the Futuristic Age, Nature's Aura is the Divine Age's nature magic
     "bronze": 4, "createbionics": 11, "naturesaura": 7,
     # Create add-ons (Create Aeronautics and the add-on batches): Create's Age 8; electric ones 9, nuclear and ender 10
-    "aeroencasedpipe": 8, "aeronautics": 8, "aeronautics_dyeable_components": 8, "aeronautics_utility_objects": 8,
+    "aeroencasedpipe": 8, "aeronautics": 5, "aeronautics_dyeable_components": 8, "aeronautics_utility_objects": 8,
     "aeroworks": 8, "azimuth": 8, "ballastmod": 8, "bits_n_bobs": 8, "cgs": 8, "cmpackagecouriers": 8, "cms": 8,
     "create_aeronautics_automated_logistics": 8, "create_aeronautics_throwable_rope_connector": 8,
     "create_aeronautics_toolgun": 8, "create_better_motors": 9, "create_connected_encased": 8,
@@ -104,8 +104,8 @@ NAMESPACE_AGE = {
     "createthrusters": 8, "createutilities": 8, "crowns": 10, "ctl": 8, "deployer": 8, "direct_chute": 5,
     "dndecor": 8, "dyeable_ropes": 8, "electroenergetics": 9, "extendedwrenches": 8, "extra_gauges": 8,
     "fluidlogistics": 8, "garnished_additions": 8, "linearbearing": 8, "mechanical_botany": 8, "ntgl": 8,
-    "numismatics": 8, "offroad": 8, "pantographsandwires": 9, "pretty_in_pink": 5, "ratatouille": 8,
-    "rechiseledcreate": 8, "s_a_b": 8, "sim_copycats": 8, "simulated": 8, "sliceanddice": 4, "solarpunk": 8,
+    "numismatics": 8, "offroad": 5, "pantographsandwires": 9, "pretty_in_pink": 5, "ratatouille": 8,
+    "rechiseledcreate": 8, "s_a_b": 8, "sable": 5, "sim_copycats": 8, "simulated": 5, "sliceanddice": 4, "solarpunk": 8,
     "steampowered": 8, "tracksta": 8, "trading_floor": 8, "trainutilities": 8, "turbines": 8, "unionlib": 5,
     "vintage": 8,
     "industrialforegoing": 10, "deeperdarker": 11, "enderscape": 10,
@@ -234,6 +234,8 @@ VANILLA_PATTERNS = [
     # More Mekanism Processing's chains for Ad Astra's metals: only useful once those planets are reachable
     {"pattern": "moremekanismprocessing:*desh*", "age": 11},
     {"pattern": "moremekanismprocessing:*ostrum*", "age": 12},
+    # Create: Aeronautics end-stone anti-gravity levitite tier (Age 10 with The End)
+    {"pattern": "aeronautics:*levitite*", "age": 10},
     {"pattern": "moremekanismprocessing:*calorite*", "age": 12},
     {"pattern": "moremekanismprocessing:*titanium*", "age": 11},     # titanium comes from Ad Astra planets
     {"pattern": "moremekanismprocessing:*draconium*", "age": 14},    # Draconic Evolution is Age 14
@@ -1048,6 +1050,30 @@ def main() -> None:
         for item_id in ids:
             if item_id in registered:
                 config["items"][item_id] = age
+    # Create: Aeronautics / Offroad / Simulated explicit tiering (written unconditionally so rules
+    # are active as soon as the 26.4 Sable/Aeronautics bundle loads on live/re-dumped registries).
+    sable_aeronautics_items = {
+        6: [
+            "aeronautics:propeller_bearing", "aeronautics:gyroscopic_propeller_bearing",
+            "aeronautics:smart_propeller", "aeronautics:mounted_potato_cannon",
+            "offroad:rockcutting_wheel",
+            "simulated:gyroscopic_mechanism", "simulated:analog_transmission",
+            "simulated:directional_linked_receiver", "simulated:modulating_linked_receiver",
+            "simulated:gimbal_sensor", "simulated:navigation_table", "simulated:throttle_lever",
+            "simulated:docking_connector", "simulated:linked_typewriter",
+            "simulated:plunger_launcher", "simulated:redstone_accumulator",
+            "simulated:redstone_inductor",
+        ],
+        7: [
+            "simulated:optical_sensor", "simulated:laser_pointer", "simulated:laser_sensor",
+        ],
+        10: [
+            "aeronautics:end_stone_powder", "aeronautics:levitite_blend",
+        ],
+    }
+    for age, ids in sable_aeronautics_items.items():
+        for item_id in ids:
+            config["items"][item_id] = age
     # Dynamic tiering for sophisticatedstorage (too many colour/wood combos to hand-list)
     for item_id in sorted(registered):
         if item_id.startswith("sophisticatedstorage:"):

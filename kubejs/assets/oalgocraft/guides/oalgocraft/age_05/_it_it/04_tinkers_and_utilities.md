@@ -63,6 +63,7 @@ Il ferro rende subito realizzabile la Bussola vanilla, rendendo entrambe le buss
 - **Tom's Simple Storage e Pipez:** collega bauli e cassetti a un unico **<ItemLink id="toms_storage:crafting_terminal" />** e automatizza lo smistamento con le tubazioni **<ItemLink id="pipez:item_pipe" />**.
 - **Automazione Create in Ferro e Vapore:** lamina fogli 1:1 con la Pressa Meccanica (superando la forgiatura col bronzo dell'Età 4), amplia le caldaie di **<ItemLink id="create:fluid_tank" />** e avvia un **<ItemLink id="create:steam_engine" />** per molta più coppia!
 - **Immersive Aircraft:** costruisci un **<ItemLink id="immersive_aircraft:airship" />** a carbone o un rapido **<ItemLink id="immersive_aircraft:biplane" />** per esplorare le isole dell'Aether e le pianure innevate!
+- **Create: Aeronautics, Offroad e Simulated:** progetta dirigibili e rover fisici con mongolfiere, involucri, eliche e occhiali da aviatore (**Create: Aeronautics**), pneumatici, supporti ruota e cuscinetti da perforazione (**Create: Offroad**), più Assemblatori Fisici, volanti, molle e motori portatili (**Simulated**).
 - **Alex's Caves:** Grotte anomale sotterranee esplorabili con le Cave Tablets sulla <ItemLink id="alexscaves:spelunkery_table" /> (i contenuti nucleari e l'uranio restano bloccati fino all'Età 10!).
 - **Artifacts:** Cimeli rari nei dungeon come <ItemLink id="artifacts:umbrella" /> e <ItemLink id="artifacts:scarf_of_invisibility" />.
 

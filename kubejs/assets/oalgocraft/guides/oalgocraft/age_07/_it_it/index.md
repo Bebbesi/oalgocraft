@@ -42,6 +42,7 @@ Magia, alchimia e sapienza arcana guidano l'**Età 7**. L'**Acciaio Arcano** fon
 - **Malum, Hexerei, Forbidden & Arcanus, Eidolon Repraised** — alchimia spirituale, calderoni, scope volanti, Forgia di Efesto e tavoli rituali.
 - **Building Wands** — bacchette edilizie per costruire piattaforme e mura rapidamente.
 - **Sophisticated Backpacks (Diamante)** — upgrade Tier 4 e capienza estesa *(Inception ed Everlasting si sbloccano nell'Età 10!)*.
+- **Simulated (Ottica all'Ametista)** — sensori ottici, puntatori laser e sensori laser alimentati dall'ametista del Rinascimento!
 
 ## Recuperare questo Libro
 

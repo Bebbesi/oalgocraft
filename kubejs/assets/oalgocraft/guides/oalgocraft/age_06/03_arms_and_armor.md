@@ -63,6 +63,7 @@ All four pieces branch from your **Medieval Steel Axe**:
 
 - **Netherite & Advanced Netherite:** Once you mine Ancient Debris beneath Y = 15 in the Nether, smelt scrap into <ItemLink id="minecraft:netherite_ingot" />, then alloy **<ItemLink id="advancednetherite:netherite_iron_ingot" />** and upgrade gear at a smithing table with a Netherite Upgrade Smithing Template (**<ItemLink id="advancednetherite:netherite_iron_sword" />**!).
 - **Create Brass & Railways:** Blaze burners and quartz unlock **<ItemLink id="create:brass_casing" />**, **<ItemLink id="create:mechanical_crafter" />**, **<ItemLink id="create:track" />**, and **Steam 'n' Rails** (<ItemLink id="railways:conductor_whistle" />)!
+- **Aeronautics, Offroad & Simulated (Brass):** Precision Mechanisms and Crushing Wheels unlock **Aeronautics Brass** (gyroscopic and smart propellers, mounted potato cannon), the **Offroad Rockcutting Wheel**, and **Simulated Brass** (navigation table, throttle lever, docking connector, analog transmission).
 - **Epic Knights, Immersive Armors & Dragons:** Try heavy sets like <ItemLink id="immersive_armors:heavy_chestplate" />, temper a **<ItemLink id="magistuarmory:steel_claymore" />**, study the **<ItemLink id="iceandfire:bestiary" />**, and carve a **<ItemLink id="iceandfire:dragonbone_sword" />** using dragon bones and **witherbones**.
 - **Twilight Forest Fiery Tools:** Fiery Sword and Fiery Pickaxe unlock cleanly in Age 6.
 

@@ -34,6 +34,7 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 - **Ecosistema Mekanism:** Mekanism, Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers e RS-Mekanism Integration.
 - **Reattori e Industria:** Extreme Reactors, Create Nuclear e Industrial Foregoing.
 - **Dimensione e Cucina dell'End:** **l'End** (arricchito dai biomi di Nullscape), **End's Delight** ed **Ender's Delight** (ora sbloccate qui insieme all'esplorazione dell'End).
+- **Levitite di Aeronautics:** polvere di pietra dell'End e miscele di levitite sbloccano i blocchi antigravitazionali per dirigibili di **Create: Aeronautics**.
 - *(Sinergia: PneumaticCraft è già attiva dall'Età 8, mentre Powah, Refined Storage 2 e Oritech sono disponibili dall'Età 9.)*
 
 ### Nuovi rami facoltativi

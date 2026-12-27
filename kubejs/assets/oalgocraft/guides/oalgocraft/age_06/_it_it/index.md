@@ -35,6 +35,7 @@ L'acciaio tempra la tua armeria, apre il **Nether** e l'**Undergarden**, introdu
 </ItemGrid>
 
 - **Create Ottone e Steam 'n' Rails** — rivestimenti d'ottone, Crafter Meccanici, meccanismi di precisione, binari e fischietto del capotreno.
+- **Aeronautics, Offroad e Simulated (Livello Ottone)** — eliche giroscopiche e intelligenti e il cannone a patate montato (**Aeronautics**), la ruota tagliaroccia (**Offroad**), più tavoli di navigazione, leve dell'acceleratore, connettori di attracco e trasmissioni analogiche (**Simulated**).
 - **Waystones** — pilastri di teletrasporto permanenti, warp stone e pergamene di ritorno.
 - **The Undergarden** — dimensione sotterranea ricca di Cloggrum, Froststeel e Utherium.
 - **Advanced Netherite, Epic Knights, Armor of the Ages e Immersive Armors** — leghe di Netherite potenziata, armi storiche, scudi e armature pesanti.

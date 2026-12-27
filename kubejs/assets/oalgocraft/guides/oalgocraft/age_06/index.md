@@ -35,6 +35,7 @@ Steel hardens your armory, opens the **Nether** and the **Undergarden**, introdu
 </ItemGrid>
 
 - **Create Brass & Steam 'n' Rails** — brass casings, Mechanical Crafters, Precision Mechanisms, railway tracks, and Conductor Whistles.
+- **Aeronautics, Offroad & Simulated (Brass Tier)** — gyroscopic and smart propellers and the mounted potato cannon (**Aeronautics**), the rockcutting wheel (**Offroad**), and navigation tables, throttle levers, docking connectors, and analog transmissions (**Simulated**).
 - **Waystones** — permanent teleport pillars, warp stones, and return scrolls.
 - **The Undergarden** — cavernous subterranean dimension of Cloggrum, Froststeel, and Utherium.
 - **Advanced Netherite, Epic Knights, Armor of the Ages & Immersive Armors** — tiered Netherite alloys, medieval steel gear, shields, and historical sets.

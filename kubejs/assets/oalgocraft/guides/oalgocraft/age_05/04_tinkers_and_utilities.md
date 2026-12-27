@@ -63,6 +63,7 @@ Iron lets you craft a vanilla Compass easily, making both scouting compasses rea
 - **Tom's Simple Storage & Pipez:** Wire chests and drawers together into a single **<ItemLink id="toms_storage:crafting_terminal" />** and automate sorting with **<ItemLink id="pipez:item_pipe" />** conduits.
 - **Create Iron Automation & Steam:** Stamp sheets 1:1 with the Mechanical Press (replacing Age 4's bronze-forged recipes), scale **<ItemLink id="create:fluid_tank" />** boilers, and ignite a **<ItemLink id="create:steam_engine" />** for serious rotational torque.
 - **Immersive Aircraft:** Build a coal-powered **<ItemLink id="immersive_aircraft:airship" />** or fast **<ItemLink id="immersive_aircraft:biplane" />** to scout floating Aether islands and Frostmaw plains!
+- **Create: Aeronautics, Offroad & Simulated:** Craft custom physics airships and rovers with hot-air balloons, envelopes, propellers, and aviator's goggles (**Create: Aeronautics**), tires, wheel mounts, and borehead bearings (**Create: Offroad**), and Physics Assemblers, steering wheels, springs, and portable engines (**Simulated**).
 - **Alex's Caves:** Underground cavern anomalies open up — look for Cave Tablets and examine them on an <ItemLink id="alexscaves:spelunkery_table" />. (Nuclear and uranium content remains locked until Age 10!)
 - **Artifacts:** Rare dungeon curios such as <ItemLink id="artifacts:umbrella" /> and <ItemLink id="artifacts:scarf_of_invisibility" />.
 

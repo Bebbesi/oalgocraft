@@ -42,6 +42,7 @@ Magic, alchemy, and high scholarship take center stage in **Age 7**. **Arcane St
 - **Malum, Hexerei, Forbidden & Arcanus, Eidolon Repraised** — spirit alchemy, cauldron brewing, flying brooms, Hephaestus Forge, and ritual worktables.
 - **Building Wands** — fast large-scale construction helpers.
 - **Sophisticated Backpacks (Diamond Tier)** — Tier 4 stack upgrades and expanded capacity *(Inception and Everlasting upgrades unlock in Age 10!)*.
+- **Simulated (Amethyst Optics)** — optical and laser sensors and laser pointers powered by Renaissance amethyst!
 
 ## Recovering This Book
 
