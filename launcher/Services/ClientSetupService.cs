@@ -349,7 +349,8 @@ public sealed class ClientSetupService : IDisposable
     private async Task<JsonElement> EnsureVanillaAsync(bool verify, IProgress<string> progress, CancellationToken ct)
     {
         var json = _paths.MinecraftVersionJson;
-        if (!File.Exists(json))
+        JsonElement? parsed = await TryReadJsonAsync(json, ct);
+        if (parsed is null)
         {
             progress.Report($"Finding Minecraft {Platform.Minecraft}…");
             using var manifest = JsonDocument.Parse(await GetStringAsync(VersionManifestUrl, ct));
@@ -357,16 +358,32 @@ public sealed class ClientSetupService : IDisposable
                 .First(v => v.GetProperty("id").GetString() == Platform.Minecraft);
             await DownloadAsync(new Uri(entry.GetProperty("url").GetString()!), json, 0,
                 entry.GetProperty("sha1").GetString(), null, null, progress, ct);
+            parsed = await TryReadJsonAsync(json, ct)
+                     ?? throw new InvalidDataException($"Minecraft {Platform.Minecraft} metadata could not be read.");
         }
 
-        using var document = JsonDocument.Parse(await File.ReadAllTextAsync(json, ct));
-        var root = document.RootElement.Clone();
+        var root = parsed.Value;
         var client = root.GetProperty("downloads").GetProperty("client");
         var jar = Path.ChangeExtension(json, ".jar");
         if (NeedsDownload(jar, client.GetProperty("size").GetInt64(), client.GetProperty("sha1").GetString(), verify))
             await DownloadAsync(new Uri(client.GetProperty("url").GetString()!), jar, client.GetProperty("size").GetInt64(),
                 client.GetProperty("sha1").GetString(), null, "Downloading Minecraft", progress, ct);
         return root;
+    }
+
+    private static async Task<JsonElement?> TryReadJsonAsync(string path, CancellationToken ct)
+    {
+        if (!File.Exists(path))
+            return null;
+        try
+        {
+            using var document = JsonDocument.Parse(await File.ReadAllTextAsync(path, ct));
+            return document.RootElement.Clone();
+        }
+        catch (Exception exception) when (exception is JsonException or IOException)
+        {
+            return null;
+        }
     }
 
     // ------------------------------------------------------------------ NeoForge

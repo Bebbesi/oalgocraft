@@ -1,0 +1,8 @@
+- Launcher audit & unit tests (`launcher-unit-tests`):
+  - Fixed `SkinService` host check (`evilminecraft.net` lookalike bypass), scheme validation, UUID validation, stream disposal, and crop bounds check.
+  - Fixed `AccessService` response-body error handling and strict JSON validation in `ParseModFiles`, `SignInAsync`, and `ReadState`.
+  - Fixed `AccountStore` and `MicrosoftAuthService` hex UUID validation, non-JSON token response handling, and empty `DisplayClaims.xui` guard.
+  - Fixed `MinecraftLaunchService` library path traversal guard (`SafeLibraryPath`), Shenandoah `+UseCompactObjectHeaders` probe mismatch, process-exit tracking race, and `PackPlatform.Load` / `inheritsFrom` JSON type checks.
+  - Fixed `PackSyncService.Unpack` checking `ShaderConflictGuard`, `UserSettingsGuard`, `InLinkedFolder`, and manifest protection against raw zip paths instead of `SafePath`-canonicalized paths.
+  - Fixed `ClientSetupService.EnsureVanillaAsync` failing permanently on a corrupted vanilla version JSON even during Repair, `ModUpdateService` unlocked `_lastCheckUtc` / `_latestDiff` reads, and unguarded WPF `DragMove()` / undisposed `CancellationTokenSource` in sign-in dialogs.
+  - Added `AccountStoreTests`, `SkinServiceTests`, `MinecraftLaunchServiceTests`, `AccessServiceTests`, and a `PackSyncService` `..` canonicalization test, and updated stale G1/Metaspace/CodeCache figures in `launcher/README.md`.

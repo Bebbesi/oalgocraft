@@ -154,6 +154,7 @@ public sealed class MinecraftLaunchService
             logWriter.WriteLine($"[AOT] Training Project Leyden cache on clean exit: {aotPlan.TempOutputPath}");
 
         var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+        var exitedBeforeTracking = false;
         var logStateLock = new object();
         var processExited = false;
         var stdoutClosed = false;
@@ -210,6 +211,7 @@ public sealed class MinecraftLaunchService
 
             lock (_activeProcessLock)
             {
+                exitedBeforeTracking = true;
                 if (ReferenceEquals(_activeProcess, process))
                     _activeProcess = null;
             }
@@ -231,7 +233,10 @@ public sealed class MinecraftLaunchService
         }
 
         lock (_activeProcessLock)
-            _activeProcess = process;
+        {
+            if (!exitedBeforeTracking)
+                _activeProcess = process;
+        }
 
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
@@ -323,19 +328,19 @@ public sealed class MinecraftLaunchService
 
         var javaMajor = JavaMajorVersion(javaPath);
         var collector = LauncherSettings.GarbageCollector;
-        if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, GcFlags(collector)))
+        var collectorFlags = BuildCollectorFlags(collector, javaMajor);
+        if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, collectorFlags))
+        {
             collector = GarbageCollector.G1; // e.g. Shenandoah on a Java build without it
+            collectorFlags = BuildCollectorFlags(collector, javaMajor);
+        }
         // G1/ZGC/Shenandoah never uncommit below -Xms, so capping -Xms at 2G lets idle heap return to Windows.
         const int xmsCap = 2;
         var xmsGb = Math.Min(xmsCap, Math.Max(1, LauncherSettings.MemoryGb));
         startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
         startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher (host-RAM-aware default)
-        foreach (var flag in GcFlags(collector))
+        foreach (var flag in collectorFlags)
             startInfo.ArgumentList.Add(flag);
-        // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on
-        // G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault under modded heap load).
-        if (collector is GarbageCollector.Zgc or GarbageCollector.Shenandoah && javaMajor >= 25)
-            startInfo.ArgumentList.Add("-XX:+UseCompactObjectHeaders");
         // NeoForge's early loading window reads this before Default Options has copied options.txt, so without it the
         // very first launch shows the red Mojang background instead of the dark one the rest of the pack uses.
         startInfo.Environment["FML_EARLY_WINDOW_DARK"] = "1";
@@ -371,7 +376,21 @@ public sealed class MinecraftLaunchService
         return (startInfo, aotPlan);
     }
 
-    private static bool ForgeUsesIgnoreList(JsonElement forgeVersion)
+    internal static IReadOnlyList<string> BuildCollectorFlags(GarbageCollector collector, int javaMajor) =>
+        BuildCollectorFlags(collector, javaMajor, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes, Environment.ProcessorCount);
+
+    internal static IReadOnlyList<string> BuildCollectorFlags(
+        GarbageCollector collector, int javaMajor, long totalAvailableMemoryBytes, int processorCount)
+    {
+        var flags = new List<string>(GcFlags(collector, totalAvailableMemoryBytes, processorCount));
+        // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on
+        // G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault under modded heap load).
+        if (collector is GarbageCollector.Zgc or GarbageCollector.Shenandoah && javaMajor >= 25)
+            flags.Add("-XX:+UseCompactObjectHeaders");
+        return flags;
+    }
+
+    internal static bool ForgeUsesIgnoreList(JsonElement forgeVersion)
     {
         if (!forgeVersion.TryGetProperty("arguments", out var arguments) ||
             !arguments.TryGetProperty("jvm", out var jvmArgs) || jvmArgs.ValueKind != JsonValueKind.Array)
@@ -404,7 +423,14 @@ public sealed class MinecraftLaunchService
         return false;
     }
 
-    private static List<string> ResolveLibraries(JsonElement baseVersion, JsonElement forgeVersion, string libraryDirectory)
+    internal static string? SafeLibraryPath(string libraryDirectory, string relativePath)
+    {
+        var fullRoot = Path.GetFullPath(libraryDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var full = Path.GetFullPath(Path.Combine(fullRoot, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+        return full.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase) ? full : null;
+    }
+
+    internal static List<string> ResolveLibraries(JsonElement baseVersion, JsonElement forgeVersion, string libraryDirectory)
     {
         var paths = new List<string>();
         foreach (var version in new[] { baseVersion, forgeVersion })
@@ -418,15 +444,15 @@ public sealed class MinecraftLaunchService
                     continue;
                 if (!library.TryGetProperty("downloads", out var downloads) ||
                     !downloads.TryGetProperty("artifact", out var artifact) ||
-                    !artifact.TryGetProperty("path", out var pathElement))
+                    !artifact.TryGetProperty("path", out var pathElement) ||
+                    pathElement.ValueKind != JsonValueKind.String)
                     continue;
 
                 var relativePath = pathElement.GetString();
                 if (string.IsNullOrWhiteSpace(relativePath))
                     continue;
-                var fullPath = Path.GetFullPath(Path.Combine(libraryDirectory,
-                    relativePath.Replace('/', Path.DirectorySeparatorChar)));
-                if (File.Exists(fullPath))
+                var fullPath = SafeLibraryPath(libraryDirectory, relativePath);
+                if (fullPath is not null && File.Exists(fullPath))
                     paths.Add(fullPath);
             }
         }
@@ -487,7 +513,7 @@ public sealed class MinecraftLaunchService
         return true;
     }
 
-    private static void AddMetadataArguments(ProcessStartInfo startInfo, JsonElement version,
+    internal static void AddMetadataArguments(ProcessStartInfo startInfo, JsonElement version,
         string groupName, IReadOnlyDictionary<string, string> placeholders)
     {
         if (!version.TryGetProperty("arguments", out var arguments) ||
@@ -519,7 +545,7 @@ public sealed class MinecraftLaunchService
         }
     }
 
-    private static string ReplacePlaceholders(string value, IReadOnlyDictionary<string, string> placeholders)
+    internal static string ReplacePlaceholders(string value, IReadOnlyDictionary<string, string> placeholders)
     {
         foreach (var (placeholder, replacement) in placeholders)
             value = value.Replace(placeholder, replacement, StringComparison.Ordinal);
@@ -729,10 +755,12 @@ public sealed record PackPlatform(string Minecraft, string NeoForge, int JavaMaj
         {
             using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(projectRoot, "scripts", "platform.json")));
             var json = file.RootElement;
+            if (json.ValueKind != JsonValueKind.Object)
+                return BuiltIn;
             return new PackPlatform(
-                json.TryGetProperty("minecraft", out var mc) && mc.GetString() is { Length: > 0 } m ? m : BuiltIn.Minecraft,
-                json.TryGetProperty("neoforge", out var nf) && nf.GetString() is { Length: > 0 } n ? n : BuiltIn.NeoForge,
-                json.TryGetProperty("java", out var java) && java.TryGetInt32(out var j) ? j : BuiltIn.JavaMajor);
+                json.TryGetProperty("minecraft", out var mc) && mc.ValueKind == JsonValueKind.String && mc.GetString() is { Length: > 0 } m ? m : BuiltIn.Minecraft,
+                json.TryGetProperty("neoforge", out var nf) && nf.ValueKind == JsonValueKind.String && nf.GetString() is { Length: > 0 } n ? n : BuiltIn.NeoForge,
+                json.TryGetProperty("java", out var java) && java.ValueKind == JsonValueKind.Number && java.TryGetInt32(out var j) && j > 0 ? j : BuiltIn.JavaMajor);
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
@@ -763,7 +791,9 @@ public sealed class LauncherPaths
             try
             {
                 using var profile = JsonDocument.Parse(File.ReadAllText(NeoForgeVersionJson));
-                if (profile.RootElement.TryGetProperty("inheritsFrom", out var parent) && parent.GetString() is { Length: > 0 } id)
+                if (profile.RootElement.ValueKind == JsonValueKind.Object &&
+                    profile.RootElement.TryGetProperty("inheritsFrom", out var parent) &&
+                    parent.ValueKind == JsonValueKind.String && parent.GetString() is { Length: > 0 } id)
                     return id;
             }
             catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }

@@ -14,49 +14,114 @@ public static class SkinService
 
     public sealed record SkinFace(BitmapSource Face, BitmapSource Hat);
 
-    public static async Task<SkinFace?> LoadFaceAsync(string uuid, CancellationToken cancellationToken = default)
+    public static async Task<SkinFace?> LoadFaceAsync(string uuid, CancellationToken cancellationToken = default) =>
+        await LoadFaceAsync(uuid, Http, cancellationToken);
+
+    internal static async Task<SkinFace?> LoadFaceAsync(string uuid, HttpClient http,
+        CancellationToken cancellationToken = default)
     {
         try
         {
-            var id = uuid.Replace("-", "", StringComparison.Ordinal);
-            using var profile = JsonDocument.Parse(await Http.GetStringAsync(
-                $"https://sessionserver.mojang.com/session/minecraft/profile/{id}", cancellationToken));
-            var texturesValue = profile.RootElement.GetProperty("properties").EnumerateArray()
-                .First(property => property.GetProperty("name").GetString() == "textures")
-                .GetProperty("value").GetString();
-            if (texturesValue is null)
+            if (string.IsNullOrWhiteSpace(uuid))
+                return null;
+            var id = uuid.Replace("-", "", StringComparison.Ordinal).Trim();
+            if (id.Length != 32 || !id.All(char.IsAsciiHexDigit))
                 return null;
 
-            using var textures = JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(texturesValue)));
-            var skinUrl = textures.RootElement.GetProperty("textures").GetProperty("SKIN").GetProperty("url").GetString();
-            if (skinUrl is null || !Uri.TryCreate(skinUrl, UriKind.Absolute, out var skinUri) ||
-                !skinUri.Host.EndsWith("minecraft.net", StringComparison.OrdinalIgnoreCase))
+            var profileJson = await http.GetStringAsync(
+                $"https://sessionserver.mojang.com/session/minecraft/profile/{id}", cancellationToken);
+            var skinUri = ParseSkinUri(profileJson);
+            if (skinUri is null)
                 return null;
 
-            // textures.minecraft.net still answers over plain http; ask for https.
-            var bytes = await Http.GetByteArrayAsync(new UriBuilder(skinUri) { Scheme = "https", Port = -1 }.Uri, cancellationToken);
-            var skin = new BitmapImage();
-            skin.BeginInit();
-            skin.CacheOption = BitmapCacheOption.OnLoad;
-            skin.StreamSource = new MemoryStream(bytes);
-            skin.EndInit();
-            skin.Freeze();
-
-            // Face at (8,8) and the hat overlay at (40,8), 8×8 each, in skin pixels.
-            var scale = skin.PixelWidth / 64.0;
-            BitmapSource Crop(int x, int y)
-            {
-                var crop = new CroppedBitmap(skin, new Int32Rect(
-                    (int)(x * scale), (int)(y * scale), (int)(8 * scale), (int)(8 * scale)));
-                crop.Freeze();
-                return crop;
-            }
-
-            return new SkinFace(Crop(8, 8), Crop(40, 8));
+            var bytes = await http.GetByteArrayAsync(skinUri, cancellationToken);
+            return DecodeAndCropFace(bytes);
         }
         catch
         {
             return null; // No skin is fine: the launcher shows the name's initial instead.
         }
+    }
+
+    internal static Uri? ParseSkinUri(string profileJson)
+    {
+        using var profile = JsonDocument.Parse(profileJson);
+        if (!profile.RootElement.TryGetProperty("properties", out var properties) ||
+            properties.ValueKind != JsonValueKind.Array)
+            return null;
+
+        string? texturesValue = null;
+        foreach (var property in properties.EnumerateArray())
+        {
+            if (property.ValueKind == JsonValueKind.Object &&
+                property.TryGetProperty("name", out var nameEl) &&
+                nameEl.ValueKind == JsonValueKind.String &&
+                nameEl.GetString() == "textures" &&
+                property.TryGetProperty("value", out var valueEl) &&
+                valueEl.ValueKind == JsonValueKind.String)
+            {
+                texturesValue = valueEl.GetString();
+                break;
+            }
+        }
+        if (string.IsNullOrWhiteSpace(texturesValue))
+            return null;
+
+        using var textures = JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(texturesValue)));
+        if (!textures.RootElement.TryGetProperty("textures", out var texObj) ||
+            texObj.ValueKind != JsonValueKind.Object ||
+            !texObj.TryGetProperty("SKIN", out var skinObj) ||
+            skinObj.ValueKind != JsonValueKind.Object ||
+            !skinObj.TryGetProperty("url", out var urlEl) ||
+            urlEl.ValueKind != JsonValueKind.String)
+            return null;
+
+        var skinUrl = urlEl.GetString();
+        if (skinUrl is null || !Uri.TryCreate(skinUrl, UriKind.Absolute, out var skinUri))
+            return null;
+        if (skinUri.Scheme != Uri.UriSchemeHttp && skinUri.Scheme != Uri.UriSchemeHttps)
+            return null;
+        // Require exact domain or subdomain match so lookalike hosts such as evilminecraft.net are rejected.
+        if (!skinUri.Host.Equals("minecraft.net", StringComparison.OrdinalIgnoreCase) &&
+            !skinUri.Host.EndsWith(".minecraft.net", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        // textures.minecraft.net still answers over plain http; ask for https.
+        return new UriBuilder(skinUri) { Scheme = "https", Port = -1 }.Uri;
+    }
+
+    internal static SkinFace? DecodeAndCropFace(byte[] bytes)
+    {
+        if (bytes.Length == 0)
+            return null;
+
+        using var stream = new MemoryStream(bytes);
+        var skin = new BitmapImage();
+        skin.BeginInit();
+        skin.CacheOption = BitmapCacheOption.OnLoad;
+        skin.StreamSource = stream;
+        skin.EndInit();
+        skin.Freeze();
+
+        // Face at (8,8) and the hat overlay at (40,8), 8×8 each, in skin pixels.
+        var scale = skin.PixelWidth / 64.0;
+        var size = (int)(8 * scale);
+        if (size <= 0)
+            return null;
+
+        BitmapSource? Crop(int x, int y)
+        {
+            var px = (int)(x * scale);
+            var py = (int)(y * scale);
+            if (px < 0 || py < 0 || px + size > skin.PixelWidth || py + size > skin.PixelHeight)
+                return null;
+            var crop = new CroppedBitmap(skin, new Int32Rect(px, py, size, size));
+            crop.Freeze();
+            return crop;
+        }
+
+        var face = Crop(8, 8);
+        var hat = Crop(40, 8);
+        return face is null || hat is null ? null : new SkinFace(face, hat);
     }
 }

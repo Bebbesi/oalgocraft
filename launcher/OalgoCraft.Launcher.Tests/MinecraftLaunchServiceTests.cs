@@ -1,0 +1,205 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using OalgoCraft.Launcher.Services;
+using Xunit;
+
+namespace OalgoCraft.Launcher.Tests;
+
+public sealed class MinecraftLaunchServiceTests : IDisposable
+{
+    private readonly string _tempRoot;
+
+    public MinecraftLaunchServiceTests()
+    {
+        _tempRoot = Path.Combine(Path.GetTempPath(), "oalgo-launch-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_tempRoot);
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (Directory.Exists(_tempRoot))
+                Directory.Delete(_tempRoot, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private static string CurrentOsArch() => RuntimeInformation.ProcessArchitecture switch
+    {
+        Architecture.X86 => "x86",
+        Architecture.X64 => "x86_64",
+        Architecture.Arm64 => "aarch64",
+        _ => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()
+    };
+
+    [Fact]
+    public void RulesAllow_HandlesOsArchFeaturesAndAllowDisallowOrdering()
+    {
+        using var noRules = JsonDocument.Parse("{}");
+        Assert.True(MinecraftLaunchService.RulesAllow(noRules.RootElement));
+
+        using var allowWin = JsonDocument.Parse("""{"rules":[{"action":"allow","os":{"name":"windows"}}]}""");
+        Assert.True(MinecraftLaunchService.RulesAllow(allowWin.RootElement));
+
+        using var allowLinux = JsonDocument.Parse("""{"rules":[{"action":"allow","os":{"name":"linux"}}]}""");
+        Assert.False(MinecraftLaunchService.RulesAllow(allowLinux.RootElement));
+
+        using var allowAllExceptWin = JsonDocument.Parse("""{"rules":[{"action":"allow"},{"action":"disallow","os":{"name":"windows"}}]}""");
+        Assert.False(MinecraftLaunchService.RulesAllow(allowAllExceptWin.RootElement));
+
+        // Exact match ensures "x86" never matches "x86_64".
+        using var x86Only = JsonDocument.Parse("""{"rules":[{"action":"allow","os":{"name":"windows","arch":"x86"}}]}""");
+        Assert.Equal(CurrentOsArch() == "x86", MinecraftLaunchService.RulesAllow(x86Only.RootElement));
+
+        using var demoFeature = JsonDocument.Parse("""{"rules":[{"action":"allow","features":{"is_demo_user":true}}]}""");
+        Assert.False(MinecraftLaunchService.RulesAllow(demoFeature.RootElement));
+    }
+
+    [Fact]
+    public void SafeLibraryPath_BlocksDirectoryTraversal()
+    {
+        var libDir = Path.Combine(_tempRoot, "libraries");
+        Directory.CreateDirectory(libDir);
+
+        var ok = MinecraftLaunchService.SafeLibraryPath(libDir, "net/neoforged/example/1.0/example-1.0.jar");
+        Assert.NotNull(ok);
+        Assert.StartsWith(Path.GetFullPath(libDir) + Path.DirectorySeparatorChar, ok!, StringComparison.OrdinalIgnoreCase);
+
+        Assert.Null(MinecraftLaunchService.SafeLibraryPath(libDir, "../../evil.jar"));
+        Assert.Null(MinecraftLaunchService.SafeLibraryPath(libDir, @"C:\Windows\System32\kernel32.dll"));
+    }
+
+    [Fact]
+    public void ResolveLibraries_SkipsMissingDisallowedAndTraversalEntries()
+    {
+        var libDir = Path.Combine(_tempRoot, "libraries");
+        var validPath = Path.Combine(libDir, "org", "example", "ok.jar");
+        var outsideJar = Path.Combine(_tempRoot, "outside.jar");
+        Directory.CreateDirectory(Path.GetDirectoryName(validPath)!);
+        File.WriteAllBytes(validPath, [1, 2, 3]);
+        File.WriteAllBytes(outsideJar, [4, 5, 6]);
+
+        using var baseDoc = JsonDocument.Parse("""
+            {
+              "libraries": [
+                {"downloads":{"artifact":{"path":"org/example/ok.jar"}}},
+                {"downloads":{"artifact":{"path":"org/example/missing.jar"}}},
+                {"downloads":{"artifact":{"path":"../outside.jar"}}},
+                {"rules":[{"action":"allow","os":{"name":"osx"}}],"downloads":{"artifact":{"path":"org/example/ok.jar"}}},
+                {"downloads":{"artifact":{"path":123}}}
+              ]
+            }
+            """);
+        using var forgeDoc = JsonDocument.Parse("""{"libraries":[]}""");
+
+        var resolved = MinecraftLaunchService.ResolveLibraries(baseDoc.RootElement, forgeDoc.RootElement, libDir);
+        Assert.Equal([Path.GetFullPath(validPath)], resolved);
+    }
+
+    [Fact]
+    public void ReplacePlaceholders_AndAddMetadataArguments_SubstituteStringsAndRuleObjects()
+    {
+        var placeholders = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["${game_directory}"] = @"C:\Games\OalgoCraft",
+            ["${auth_player_name}"] = "Steve"
+        };
+        Assert.Equal(@"--gameDir=C:\Games\OalgoCraft", MinecraftLaunchService.ReplacePlaceholders("--gameDir=${game_directory}", placeholders));
+
+        using var version = JsonDocument.Parse("""
+            {
+              "arguments": {
+                "game": [
+                  "--username", "${auth_player_name}",
+                  {"rules":[{"action":"allow","os":{"name":"windows"}}],"value":["--gameDir","${game_directory}"]},
+                  {"rules":[{"action":"allow","os":{"name":"linux"}}],"value":"--skip-me"},
+                  {"rules":[{"action":"allow"}],"value":"--single"}
+                ]
+              }
+            }
+            """);
+        var startInfo = new ProcessStartInfo();
+        MinecraftLaunchService.AddMetadataArguments(startInfo, version.RootElement, "game", placeholders);
+
+        Assert.Equal(["--username", "Steve", "--gameDir", @"C:\Games\OalgoCraft", "--single"], startInfo.ArgumentList);
+    }
+
+    [Theory]
+    [InlineData("""{"arguments":{"jvm":["-DignoreList=bootstraplauncher"]}}""", true)]
+    [InlineData("""{"arguments":{"jvm":[{"rules":[{"action":"allow","os":{"name":"windows"}}],"value":["-DignoreList=foo"]}]}}""", true)]
+    [InlineData("""{"arguments":{"jvm":[{"rules":[{"action":"allow","os":{"name":"linux"}}],"value":["-DignoreList=foo"]}]}}""", false)]
+    [InlineData("""{"arguments":{"jvm":["-XX:+UseG1GC"]}}""", false)]
+    public void ForgeUsesIgnoreList_DetectsDirectAndRuleBasedFlags(string json, bool expected)
+    {
+        using var doc = JsonDocument.Parse(json);
+        Assert.Equal(expected, MinecraftLaunchService.ForgeUsesIgnoreList(doc.RootElement));
+    }
+
+    [Fact]
+    public void BuildCollectorFlags_IncludesCompactObjectHeadersOnlyOnZgcAndShenandoahJava25Plus()
+    {
+        const long giB = 1024L * 1024 * 1024;
+        Assert.Contains("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.Shenandoah, 25, 16 * giB, 8));
+        Assert.Contains("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.Zgc, 25, 16 * giB, 8));
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.Shenandoah, 21, 16 * giB, 8));
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.G1, 25, 16 * giB, 8));
+    }
+
+    [Theory]
+    [InlineData("JAVA_VERSION=\"25.0.4\"", 25)]
+    [InlineData("JAVA_VERSION=\"21.0.5+11\"", 21)]
+    [InlineData("JAVA_VERSION=\"25-ea\"", 25)]
+    [InlineData("JAVA_VERSION=\"1.8.0_402\"", 8)]
+    [InlineData("IMPLEMENTOR=\"Eclipse Adoptium\"", 0)]
+    public void JavaMajorVersion_ParsesReleaseFile(string releaseContent, int expected)
+    {
+        var jdkHome = Path.Combine(_tempRoot, "jdk-" + Guid.NewGuid().ToString("N"));
+        var binDir = Path.Combine(jdkHome, "bin");
+        Directory.CreateDirectory(binDir);
+        File.WriteAllText(Path.Combine(jdkHome, "release"), releaseContent + "\n");
+
+        Assert.Equal(expected, MinecraftLaunchService.JavaMajorVersion(Path.Combine(binDir, "java.exe")));
+    }
+
+    [Fact]
+    public void PackPlatformLoad_HandlesValidFallbackCorruptAndInvalidTypes()
+    {
+        var scriptsDir = Path.Combine(_tempRoot, "scripts");
+        Directory.CreateDirectory(scriptsDir);
+        var platformPath = Path.Combine(scriptsDir, "platform.json");
+
+        // Missing file falls back to BuiltIn.
+        Assert.Equal(PackPlatform.BuiltIn, PackPlatform.Load(_tempRoot));
+
+        // Valid custom platform.
+        File.WriteAllText(platformPath, """{"minecraft":"26.5","neoforge":"26.5.0.1","java":25}""");
+        Assert.Equal(new PackPlatform("26.5", "26.5.0.1", 25), PackPlatform.Load(_tempRoot));
+
+        // Non-string fields and non-positive java fall back cleanly without throwing.
+        File.WriteAllText(platformPath, """{"minecraft":123,"neoforge":true,"java":0}""");
+        Assert.Equal(PackPlatform.BuiltIn, PackPlatform.Load(_tempRoot));
+
+        // Corrupt JSON falls back to BuiltIn.
+        File.WriteAllText(platformPath, "{ broken");
+        Assert.Equal(PackPlatform.BuiltIn, PackPlatform.Load(_tempRoot));
+    }
+
+    [Fact]
+    public void LauncherPaths_ReadsInheritsFromAndFallsBackOnInvalidType()
+    {
+        var paths = new LauncherPaths(_tempRoot, developerCopy: false);
+        Assert.Equal(PackPlatform.BuiltIn.Minecraft, paths.MinecraftVersion);
+
+        Directory.CreateDirectory(Path.GetDirectoryName(paths.NeoForgeVersionJson)!);
+        File.WriteAllText(paths.NeoForgeVersionJson, """{"inheritsFrom":"26.4.1"}""");
+        Assert.Equal("26.4.1", paths.MinecraftVersion);
+
+        File.WriteAllText(paths.NeoForgeVersionJson, """{"inheritsFrom":42}""");
+        Assert.Equal(PackPlatform.BuiltIn.Minecraft, paths.MinecraftVersion);
+    }
+}

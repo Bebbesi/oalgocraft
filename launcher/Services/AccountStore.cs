@@ -14,24 +14,37 @@ public static class AccountStore
         "OalgoCraftLauncher",
         "account.json");
 
-    public static LauncherAccount? Load()
+    public static LauncherAccount? Load() => LoadFrom(AccountFilePath);
+
+    internal static LauncherAccount? LoadFrom(string filePath)
     {
-        if (!File.Exists(AccountFilePath))
+        if (!File.Exists(filePath))
             return null;
 
         try
         {
-            using var document = JsonDocument.Parse(File.ReadAllText(AccountFilePath));
+            using var document = JsonDocument.Parse(File.ReadAllText(filePath));
             var root = document.RootElement;
-            var mode = root.GetProperty("mode").GetString();
-            var name = root.GetProperty("name").GetString();
-            var uuid = root.GetProperty("uuid").GetString();
+            if (root.ValueKind != JsonValueKind.Object)
+                return null;
+            var mode = root.TryGetProperty("mode", out var modeEl) && modeEl.ValueKind == JsonValueKind.String
+                ? modeEl.GetString()
+                : null;
+            var name = root.TryGetProperty("name", out var nameEl) && nameEl.ValueKind == JsonValueKind.String
+                ? nameEl.GetString()
+                : null;
+            var uuid = root.TryGetProperty("uuid", out var uuidEl) && uuidEl.ValueKind == JsonValueKind.String
+                ? uuidEl.GetString()
+                : null;
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(uuid))
                 return null;
 
             if (string.Equals(mode, "Microsoft", StringComparison.OrdinalIgnoreCase))
             {
-                var protectedToken = root.GetProperty("refreshToken").GetString();
+                var protectedToken = root.TryGetProperty("refreshToken", out var tokenEl) &&
+                                     tokenEl.ValueKind == JsonValueKind.String
+                    ? tokenEl.GetString()
+                    : null;
                 if (string.IsNullOrWhiteSpace(protectedToken))
                     return null;
                 return new LauncherAccount(AccountMode.Microsoft, name, uuid, Unprotect(protectedToken));
@@ -47,42 +60,50 @@ public static class AccountStore
         }
     }
 
-    public static LauncherAccount SaveOffline(string name)
+    public static LauncherAccount SaveOffline(string name) => SaveOfflineTo(AccountFilePath, name);
+
+    internal static LauncherAccount SaveOfflineTo(string filePath, string name)
     {
         var uuid = CreateOfflineUuid(name);
-        Write(new AccountFile("Offline", name, uuid, null));
+        WriteTo(filePath, new AccountFile("Offline", name, uuid, null));
         return new LauncherAccount(AccountMode.Offline, name, uuid);
     }
 
-    public static LauncherAccount SaveMicrosoft(string name, string uuid, string refreshToken)
+    public static LauncherAccount SaveMicrosoft(string name, string uuid, string refreshToken) =>
+        SaveMicrosoftTo(AccountFilePath, name, uuid, refreshToken);
+
+    internal static LauncherAccount SaveMicrosoftTo(string filePath, string name, string uuid, string refreshToken)
     {
         if (string.IsNullOrWhiteSpace(refreshToken))
             throw new InvalidOperationException("Microsoft sign-in did not return a refresh token.");
 
-        Write(new AccountFile("Microsoft", name, NormalizeUuid(uuid), Protect(refreshToken)));
-        return new LauncherAccount(AccountMode.Microsoft, name, NormalizeUuid(uuid), refreshToken);
+        var normalizedUuid = NormalizeUuid(uuid);
+        WriteTo(filePath, new AccountFile("Microsoft", name, normalizedUuid, Protect(refreshToken)));
+        return new LauncherAccount(AccountMode.Microsoft, name, normalizedUuid, refreshToken);
     }
 
-    public static void SignOut()
+    public static void SignOut() => SignOutAt(AccountFilePath);
+
+    internal static void SignOutAt(string filePath)
     {
-        if (File.Exists(AccountFilePath))
-            File.Delete(AccountFilePath);
+        if (File.Exists(filePath))
+            File.Delete(filePath);
     }
 
-    private static void Write(AccountFile account)
+    private static void WriteTo(string filePath, AccountFile account)
     {
-        var directory = Path.GetDirectoryName(AccountFilePath)!;
+        var directory = Path.GetDirectoryName(filePath)!;
         Directory.CreateDirectory(directory);
-        var temporaryPath = AccountFilePath + ".tmp";
+        var temporaryPath = filePath + ".tmp";
         File.WriteAllText(temporaryPath, JsonSerializer.Serialize(account, new JsonSerializerOptions
         {
             WriteIndented = true,
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         }));
-        File.Move(temporaryPath, AccountFilePath, overwrite: true);
+        File.Move(temporaryPath, filePath, overwrite: true);
     }
 
-    private static string CreateOfflineUuid(string name)
+    internal static string CreateOfflineUuid(string name)
     {
         var bytes = MD5.HashData(Encoding.UTF8.GetBytes("OfflinePlayer:" + name));
         bytes[6] = (byte)((bytes[6] & 0x0F) | 0x30);
@@ -91,10 +112,10 @@ public static class AccountStore
         return $"{hex[..8]}-{hex[8..12]}-{hex[12..16]}-{hex[16..20]}-{hex[20..]}";
     }
 
-    private static string NormalizeUuid(string value)
+    internal static string NormalizeUuid(string value)
     {
         var hex = value.Replace("-", "", StringComparison.Ordinal).Trim();
-        if (hex.Length != 32)
+        if (hex.Length != 32 || !hex.All(char.IsAsciiHexDigit))
             throw new InvalidOperationException("Minecraft returned an invalid player ID.");
         return $"{hex[..8]}-{hex[8..12]}-{hex[12..16]}-{hex[16..20]}-{hex[20..]}".ToLowerInvariant();
     }

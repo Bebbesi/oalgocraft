@@ -35,7 +35,8 @@ public partial class MicrosoftSignInWindow : Window
     private async Task SignInAsync()
     {
         _attempt?.Cancel();
-        var attempt = _attempt = new CancellationTokenSource();
+        using var attempt = new CancellationTokenSource();
+        _attempt = attempt;
         ShowStarting();
 
         try
@@ -71,6 +72,11 @@ public partial class MicrosoftSignInWindow : Window
         {
             if (!_closed && !attempt.IsCancellationRequested)
                 ShowError(exception.Message);
+        }
+        finally
+        {
+            if (ReferenceEquals(_attempt, attempt))
+                _attempt = null;
         }
     }
 
@@ -150,5 +156,9 @@ public partial class MicrosoftSignInWindow : Window
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => Close();
 
-    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();
+    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+            DragMove();
+    }
 }

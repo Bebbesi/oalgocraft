@@ -336,6 +336,57 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.False(PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("StaleOld.jar"));
     }
 
+    [Fact]
+    public async Task SyncAsync_CanonicalizesDotDotZipPathsBeforeApplyingGuards()
+    {
+        var paths = CreatePaths();
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Directory.CreateDirectory(modsDir);
+        await File.WriteAllBytesAsync(Path.Combine(modsDir, "Radiante-NeoForge-26.4.jar"), [1, 2, 3]);
+        await File.WriteAllTextAsync(Path.Combine(paths.GameDirectory, "options.txt"), "renderDistance:20\n");
+        const string originalManifest = """{"ReleaseTag":"v1","ReleaseAssetId":1,"ReleaseFiles":[],"Mods":{"Keep.jar":"etag-k"}}""";
+        await File.WriteAllTextAsync(Path.Combine(paths.GameDirectory, ".oalgocraft-install.json"), originalManifest);
+
+        byte[] zipBytes;
+        using (var ms = new MemoryStream())
+        {
+            using (var zip = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+            {
+                using (var w = new StreamWriter(zip.CreateEntry("config/../mods/iris-neoforge.jar").Open()))
+                    w.Write("iris");
+                using (var w = new StreamWriter(zip.CreateEntry("config/../options.txt").Open()))
+                    w.Write("renderDistance:4\n");
+                using (var w = new StreamWriter(zip.CreateEntry("config/../.oalgocraft-install.json").Open()))
+                    w.Write("""{"Mods":{}}""");
+            }
+            zipBytes = ms.ToArray();
+        }
+        var sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zipBytes)).ToLowerInvariant();
+        var releaseJson = $$"""
+            {"tag_name":"v2","assets":[{"id":2,"name":"modpack.zip","size":{{zipBytes.Length}},
+             "digest":"sha256:{{sha}}",
+             "browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/v2/modpack.zip"}]}
+            """;
+
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(releaseJson, Encoding.UTF8, "application/json")
+                });
+            return Task.FromResult(BytesResponse(zipBytes));
+        });
+
+        using var sync = new PackSyncService(paths, handler) { ProcessorCount = 16 };
+        await sync.SyncAsync(new SequenceModListingClient([]), reinstall: false, new SyncProgress(new ConcurrentQueue<string>()),
+            CancellationToken.None, syncMods: false);
+
+        Assert.False(File.Exists(Path.Combine(modsDir, "iris-neoforge.jar")));
+        Assert.Equal("renderDistance:20\n", await File.ReadAllTextAsync(Path.Combine(paths.GameDirectory, "options.txt")));
+        Assert.True(PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Keep.jar"));
+    }
+
     private sealed class SequenceModListingClient(params IReadOnlyList<RemoteMod>[] listings) : IModListingClient
     {
         private int _calls;
