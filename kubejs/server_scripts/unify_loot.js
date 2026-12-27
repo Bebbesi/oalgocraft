@@ -293,13 +293,9 @@
         const itemId = item.id;
         if (!itemId || IGNORED_ITEMS[itemId]) return entry;
 
-        let targetItem = resolvedItemMap[itemId];
-        if (!targetItem) {
-          const dynId = resolveDynamicTargetId(Item.of(item));
-          if (dynId) {
-            targetItem = Item.getItem(dynId);
-          }
-        }
+        // During LootJS.lootTables (early datapack reload), MC 26.4 has not yet bound
+        // DataComponentMaps to Item Holders, so never instantiate ItemStack (Item.of) here.
+        const targetItem = resolvedItemMap[itemId];
 
         if (targetItem && targetItem !== item) {
           entry.setItem(targetItem);
