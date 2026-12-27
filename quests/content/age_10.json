@@ -1387,11 +1387,11 @@
       "subtitle": "Optional Industry · Atomic Age",
       "subtitle_it": "Industria Facoltativa · Età Atomica",
       "description": [
-        "Craft a Pity Machine Frame from 4 dark oak logs, 4 iron ingots, and 1 redstone block.",
+        "Craft a Pity Machine Frame from 4 logs, 4 iron ingots, and 1 redstone block.",
         "It unlocks latex extraction, plastic production, dissolution chambers, and automated mob slaughterhouses."
       ],
       "description_it": [
-        "Costruisci un Telaio Macchina Base con 4 tronchi di quercia scura, 4 lingotti di ferro e 1 blocco di pietrarossa.",
+        "Costruisci un Telaio Macchina Base con 4 tronchi, 4 lingotti di ferro e 1 blocco di pietrarossa.",
         "Sblocca l'estrazione del lattice, la plastica, la camera di dissoluzione e le fattorie automatiche di mob."
       ],
       "category": "Automation",

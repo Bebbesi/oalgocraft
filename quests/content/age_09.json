@@ -1176,8 +1176,8 @@
       "key": "a09_createadd_alternator",
       "title": "Spin Up an Alternator",
       "title_it": "Avvia un Alternatore",
-      "subtitle": "Optional Create New Age 3/3 · Electrical Age",
-      "subtitle_it": "Create New Age Facoltativo 3/3 · Età Elettrica",
+      "subtitle": "Optional Create Power 3/3 · Electrical Age",
+      "subtitle_it": "Create Power Facoltativo 3/3 · Età Elettrica",
       "description": [
         "Build an Alternator with mechanical crafters using 2 andesite alloy, 6 iron sheets, 4 copper spools, and 1 iron rod.",
         "Hook it onto your fastest Create shaft to generate clean FE directly from kinetic energy."
@@ -1261,11 +1261,11 @@
       "subtitle": "Optional EnderIO 2/2 · Electrical Age",
       "subtitle_it": "EnderIO Facoltativo 2/2 · Età Elettrica",
       "description": [
-        "Alloy-smelt iron ingots together with coal dust and obsidian to create tough Dark Steel ingots.",
+        "Alloy-smelt iron ingots together with coal or coal dust and obsidian to create tough Dark Steel ingots.",
         "Use Dark Steel for reinforced doors, grinding balls, and durable EnderIO tools across your workshop."
       ],
       "description_it": [
-        "Fondi insieme nella fonderia per leghe ferro, polvere di carbone e ossidiana per ottenere l'Acciaio Oscuro.",
+        "Fondi insieme nella fonderia per leghe ferro, carbone (o polvere di carbone) e ossidiana per ottenere l'Acciaio Oscuro.",
         "È ideale per porte rinforzate, sfere di macinazione e attrezzi EnderIO molto resistenti."
       ],
       "category": "Crafting",
@@ -1368,8 +1368,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:golden_carrot",
-          "count": 8
+          "item": "buildinggadgets2:template_manager",
+          "count": 1
         },
         {
           "type": "xp",
@@ -1384,11 +1384,11 @@
       "subtitle": "Optional Farming · Electrical Age",
       "subtitle_it": "Allevamento Facoltativo · Età Elettrica",
       "description": [
-        "Craft an Ironbound Containment Cage from 4 iron ingots, 2 iron bars, 2 exposed copper chains, and 1 lead.",
+        "Craft an Ironbound Containment Cage from 4 iron ingots, 2 iron bars, 2 chains, and 1 lead.",
         "Capture mobs cleanly for compact Easy Mob Farms, and keep the rewarded Basic Chunk Loader to run them while you explore."
       ],
       "description_it": [
-        "Costruisci una Gabbia di Contenimento in Ferro con 4 lingotti di ferro, 2 sbarre, 2 catene di rame esposto e 1 guinzaglio.",
+        "Costruisci una Gabbia di Contenimento in Ferro con 4 lingotti di ferro, 2 sbarre, 2 catene e 1 guinzaglio.",
         "Cattura i mob per creare compatte fattorie Easy Mob Farm e usa il Caricatore di Chunk in premio per tenerle attive mentre esplori."
       ],
       "category": "Farming",
