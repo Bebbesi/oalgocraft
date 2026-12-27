@@ -4,13 +4,18 @@ import com.oalgocraft.core.rules.AgeLock;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.junit.jupiter.api.AfterEach;
@@ -115,6 +120,14 @@ final class CoreEventsLockNoticeTest {
         assertSubscribed("onCraft", PlayerEvent.ItemCraftedEvent.class);
         assertSubscribed("onDimensionTravel", EntityTravelToDimensionEvent.class);
         assertSubscribed("onFinalBossDeath", LivingDeathEvent.class);
+        assertSubscribed("onBlockPlace", BlockEvent.EntityPlaceEvent.class);
+        assertSubscribed("onContainerOpen", PlayerContainerEvent.Open.class);
+    }
+
+    @Test
+    void interactiveStationHelperMatchesExpectedSignature() throws Exception {
+        Method helper = CoreEvents.class.getDeclaredMethod("isInteractiveStation", BlockState.class, Level.class, BlockPos.class);
+        assertEquals(boolean.class, helper.getReturnType());
     }
 
     private static void assertSubscribed(String methodName, Class<?> eventType) {

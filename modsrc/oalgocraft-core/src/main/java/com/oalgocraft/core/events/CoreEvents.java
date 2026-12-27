@@ -17,13 +17,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.scores.Objective;
@@ -38,6 +42,7 @@ import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -132,6 +137,13 @@ public final class CoreEvents {
         if (AgeLock.isLocked(player, held)) cancelInteraction(event, player);
     }
 
+    static boolean isInteractiveStation(BlockState state, Level level, BlockPos pos) {
+        return state.hasBlockEntity()
+                || state.is(BlockTags.ANVIL)
+                || state.getBlock() instanceof AnvilBlock
+                || state.getMenuProvider(level, pos) != null;
+    }
+
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -139,12 +151,32 @@ public final class CoreEvents {
             cancelInteraction(event, player);
             return;
         }
-        // Machines / blocks from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
+        // Machines / anvils / workstations from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
         BlockState state = player.level().getBlockState(event.getPos());
-        if (!state.hasBlockEntity()) return; // only machines and containers; doors, beds, buttons stay usable
+        if (!isInteractiveStation(state, player.level(), event.getPos())) return; // only machines, anvils, and containers; doors, beds, buttons stay usable
         ItemStack blockItem = new ItemStack(state.getBlock().asItem());
         if (!blockItem.isEmpty() && AgeLock.isLocked(player, blockItem)) {
             cancelInteraction(event, player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        ItemStack placed = new ItemStack(event.getPlacedBlock().getBlock().asItem());
+        if (!placed.isEmpty() && AgeLock.isLocked(player, placed)) {
+            event.setCanceled(true);
+            notifyLocked(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onContainerOpen(PlayerContainerEvent.Open event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && event.getContainer() instanceof AnvilMenu
+                && AgeLock.isLocked(player, new ItemStack(Items.ANVIL))) {
+            player.closeContainer();
+            notifyLocked(player);
         }
     }
 

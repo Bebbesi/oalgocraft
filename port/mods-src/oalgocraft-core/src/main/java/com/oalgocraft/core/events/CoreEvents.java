@@ -19,13 +19,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.scores.Objective;
@@ -40,6 +44,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -188,22 +193,34 @@ public final class CoreEvents {
     }
 
     /**
+     * Returns whether right-clicking {@code state} interacts with a machine, container, anvil, or
+     * stateless workstation (anything with a block entity, anvil tag/class, or menu provider).
+     * Decorative blocks return {@code false} so unlocked blocks/torches can still be placed against them.
+     */
+    static boolean isInteractiveStation(BlockState state, Level level, BlockPos pos) {
+        return state.hasBlockEntity()
+                || state.is(BlockTags.ANVIL)
+                || state.getBlock() instanceof AnvilBlock
+                || state.getMenuProvider(level, pos) != null;
+    }
+
+    /**
      * Pure decision helper for {@link #onRightClickBlock(PlayerInteractEvent.RightClickBlock)}:
-     * checks the clicked block entity first, then allows opening an unlocked container while
-     * holding a sealed item (unless sneaking) by denying only held-item use.
+     * checks the clicked interactive station first, then allows opening an unlocked container or
+     * station while holding a sealed item (unless sneaking) by denying only held-item use.
      */
     public static RightClickBlockAction resolveRightClickBlock(
-            boolean hasBlockEntity,
+            boolean isInteractiveStation,
             BooleanSupplier isBlockItemLocked,
             BooleanSupplier isHeldItemLocked,
             boolean isShiftKeyDown) {
-        if (hasBlockEntity && isBlockItemLocked.getAsBoolean()) {
+        if (isInteractiveStation && isBlockItemLocked.getAsBoolean()) {
             return RightClickBlockAction.CANCEL;
         }
         if (!isHeldItemLocked.getAsBoolean()) {
             return RightClickBlockAction.ALLOW;
         }
-        return (!isShiftKeyDown && hasBlockEntity)
+        return (!isShiftKeyDown && isInteractiveStation)
                 ? RightClickBlockAction.DENY_ITEM_USE_ONLY
                 : RightClickBlockAction.CANCEL;
     }
@@ -211,11 +228,11 @@ public final class CoreEvents {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        // Machines / blocks from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
+        // Machines / anvils / workstations from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
         BlockState state = player.level().getBlockState(event.getPos());
-        boolean hasBlockEntity = state.hasBlockEntity();
+        boolean interactiveStation = isInteractiveStation(state, player.level(), event.getPos());
         RightClickBlockAction action = resolveRightClickBlock(
-                hasBlockEntity,
+                interactiveStation,
                 () -> {
                     ItemStack blockItem = new ItemStack(state.getBlock().asItem());
                     return !blockItem.isEmpty() && AgeLock.isLocked(player, blockItem);
@@ -228,6 +245,26 @@ public final class CoreEvents {
             case CANCEL -> cancelInteraction(event, player);
             case ALLOW -> {
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        ItemStack placed = new ItemStack(event.getPlacedBlock().getBlock().asItem());
+        if (!placed.isEmpty() && AgeLock.isLocked(player, placed)) {
+            event.setCanceled(true);
+            notifyLocked(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onContainerOpen(PlayerContainerEvent.Open event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && event.getContainer() instanceof AnvilMenu
+                && AgeLock.isLocked(player, new ItemStack(Items.ANVIL))) {
+            player.closeContainer();
+            notifyLocked(player);
         }
     }
 

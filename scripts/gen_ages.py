@@ -481,7 +481,7 @@ VANILLA_PATTERNS = [
     {"pattern": "minecraft:ominous_bottle", "age": 1},
     {"pattern": "minecraft:bucket", "age": 5},
     {"pattern": "minecraft:shears", "age": 5},
-    {"pattern": "minecraft:anvil", "age": 5},
+    {"pattern": "minecraft:*anvil", "age": 5},
     {"pattern": "minecraft:shield", "age": 5},
     {"pattern": "minecraft:crossbow", "age": 5},
     {"pattern": "minecraft:netherite_*", "age": 6},
