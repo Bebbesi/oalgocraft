@@ -987,11 +987,11 @@
       "subtitle_it": "Cucina Create · Età del Bronzo",
       "description": [
         "Combine a cogwheel, andesite casing, and turntable to craft Slice and Dice's slicer.",
-        "Attach a knife and rotational power to slice vegetables and bread hands-free."
+        "Power it from the side above a depot or belt to slice vegetables and bread hands-free."
       ],
       "description_it": [
         "Unisci ingranaggio, telaio di andesite e piattaforma girevole per l'affettatrice.",
-        "Monta un coltello e collega il moto rotante per tagliare verdure e pane in automatico."
+        "Alimentala di lato sopra un deposito o un nastro per affettare verdure e pane in automatico."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -1126,7 +1126,7 @@
         {
           "type": "item",
           "title": "Craft 2 nut flour",
-          "title_it": "Crea 2 farine di noci",
+          "title_it": "Crea 2 farine di anacardi",
           "item": "garnished:nut_flour",
           "count": 2
         }
@@ -1372,7 +1372,7 @@
         {
           "type": "item",
           "title": "Craft 4 carvable wax",
-          "title_it": "Crea 4 cera intagliabile",
+          "title_it": "Crea 4 blocchi di cera intagliabile",
           "item": "the_bumblezone:carvable_wax",
           "count": 4
         }
@@ -1479,11 +1479,11 @@
       "subtitle_it": "Utilità Bronzo · Età del Bronzo",
       "description": [
         "Forge golden sheets (1 bronze + 2 gold), then combine with a cogwheel and stick for a wrench.",
-        "Rotate gears, configure chutes, and instantly pick up Create machines with one shift-click."
+        "Rotate gears, configure pipes and belts, and instantly pick up Create machines with Shift+right-click."
       ],
       "description_it": [
         "Forgia lastre d'oro (1 bronzo + 2 oro), poi uniscile a un ingranaggio e un bastone.",
-        "Ruota ingranaggi, regola blocchi e raccogli all'istante le macchine Create con un clic."
+        "Ruota ingranaggi, regola tubi e nastri e raccogli subito le macchine Create con Maiusc+clic destro."
       ],
       "category": "Technology",
       "mandatory": false,

@@ -1288,7 +1288,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "storagedrawers:one_stack_upgrade",
+          "item": "storagedrawers:drawer_key",
           "count": 1
         },
         {
@@ -1428,10 +1428,12 @@
       "subtitle_it": "Arredo Facoltativo · Età della Pietra",
       "description": [
         "Line seven bricks around bone meal and rich soil to build a decorative planter box.",
+        "Age organic compost near water or mushrooms until it turns into rich soil first.",
         "Grow flowers, herbs, and small crops cleanly on masonry balconies and kitchen sills."
       ],
       "description_it": [
         "Disponi sette mattoni attorno a farina d'ossa e terreno fertile per una fioriera decorativa.",
+        "Lascia maturare del compost organico vicino ad acqua o funghi per ottenere il terreno fertile.",
         "Coltiva fiori, erbe e piccole colture in ordine su balconi di pietra e davanzali."
       ],
       "category": "Crafting",

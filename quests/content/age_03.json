@@ -1307,11 +1307,11 @@
       "subtitle_it": "Accessori Create · Età del Rame",
       "description": [
         "Apply a copper ingot to a stripped log for a copper casing, then place dried kelp below it.",
-        "Keep your spout ready for the day full fluid tanks and pumps unlock in your foundry."
+        "Keep your spout ready for when fluid tanks and pumps unlock in the Bronze Age."
       ],
       "description_it": [
         "Applica un lingotto di rame su un tronco scortecciato per il telaio, poi abbina l'alga essiccata.",
-        "Tieni pronto il beccuccio per quando si sbloccheranno cisterne e pompe nei laboratori futuri."
+        "Tieni pronto il beccuccio per quando cisterne e pompe si sbloccheranno nell'Età del Bronzo."
       ],
       "category": "Technology",
       "mandatory": false,
@@ -1393,7 +1393,7 @@
         "Upgrade them with copper slots to stockpile ore, cobblestone, and kelp effortlessly."
       ],
       "description_it": [
-        "Circonda un baule con assi di legno per costruire cassetti bulk di Functional Storage.",
+        "Circonda un baule con assi di legno per costruire cassetti capienti di Functional Storage.",
         "Potenziali col rame per archiviare minerali, pietrisco e alghe senza sforzo."
       ],
       "category": "Storage",
