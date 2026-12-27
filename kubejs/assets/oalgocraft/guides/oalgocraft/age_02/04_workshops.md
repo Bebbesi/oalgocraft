@@ -48,11 +48,28 @@ Craft **1x <ItemLink id="farmersdelight:cutting_board" />** (rewards 16x <ItemLi
 - **Expand village chests:** Craft **4x <ItemLink id="minecraft:chest" />** (rewards 4x <ItemLink id="farmersdelight:canvas" /> + 40 XP). Pair chests side by side for double storage (including sealed future-Age drops), and save that free canvas for **Supplementaries** sacks in Age 3!
 - **Build a fast smoker:** Craft **1x <ItemLink id="minecraft:smoker" />** (rewards 16x <ItemLink id="minecraft:charcoal" /> + 60 XP) by surrounding a furnace with four logs to cook meat, fish, and potatoes twice as fast.
 
+## Optional Pantry, Wooden Storage & Workshop Branches
+
+### Farmer's Delight & Vinery Pantry
+- **Knap a flint knife** (<ItemLink id="farmersdelight:flint_knife" />) to slice meat and harvest **straw** from tall grass, then bind **<ItemLink id="farmersdelight:straw_bale" />** blocks.
+- **Build a pantry cabinet** (<ItemLink id="farmersdelight:oak_cabinet" />) to keep ingredients beside your cutting board, pack **<ItemLink id="farmersdelight:carrot_crate" />** bundles for surplus crops, and set a **<ItemLink id="vinery:grapevine_pot" />** to stomp grapes for juices and early vintages.
+
+### Wooden Storage Drawers & Sophisticated Storage
+- **Install storage drawers** (<ItemLink id="storagedrawers:oak_full_drawers_1" />) and expand into a **quad drawer wall** (<ItemLink id="storagedrawers:oak_full_drawers_4" />) to sort cobble, wood, dirt, and crops at a glance *(you also earn a handy Drawer Key to lock slots!)*.
+- **Upgrade to wood barrels** (<ItemLink id="sophisticatedstorage:barrel" />) for larger modular storage and craft **<ItemLink id="sophisticatedstorage:packing_tape" />** so you can move filled chests and barrels without spilling a single item.
+
+### Settlement Workshop & Decor
+- **Set a grindstone** (<ItemLink id="minecraft:grindstone" />) to repair worn stone gear and strip stray enchantments.
+- **Shape clay planters** (<ItemLink id="supplementaries:planter" />) — remember they hold **Rich Soil** (aged from organic compost near water or mushrooms, featured in Age 3!).
+- **Post a notice board** (<ItemLink id="supplementaries:notice_board" />) to display maps, checklists, and settlement notes.
+
 <ItemGrid>
   <ItemIcon id="minecraft:stone_bricks" />
   <ItemIcon id="minecraft:barrel" />
-  <ItemIcon id="minecraft:composter" />
-  <ItemIcon id="farmersdelight:beef_patty" />
+  <ItemIcon id="farmersdelight:oak_cabinet" />
+  <ItemIcon id="storagedrawers:oak_full_drawers_4" />
+  <ItemIcon id="sophisticatedstorage:barrel" />
+  <ItemIcon id="supplementaries:planter" />
   <ItemIcon id="minecraft:smoker" />
 </ItemGrid>
 

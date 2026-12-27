@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: Storage, Flight & Wroughtnaut
+  title: Arsenal, Vehicles & Wroughtnaut
   parent: index.md
   position: 60
   icon: mowziesmobs:wrought_axe
@@ -15,19 +15,19 @@ item_ids:
   - mowziesmobs:wrought_axe
 ---
 
-# 6. Storage, Flight & Wroughtnaut
+# 6. Arsenal, Vehicles & Wroughtnaut
 
-With factories humming, streamline your bulk storage, take to the skies with industrial aircraft, and conquer the **mandatory Age 8 Boss**.
+With factories humming, expand into **industrial firearms** and **heavy vehicles** (while scaling the storage and aircraft unlocked in Ages 2–5), and conquer the **mandatory Age 8 Boss**.
 
-## Industrial Storage Systems
+## Industrial Firearms & Heavy Vehicles
 
-- **Storage Drawers:** Stack bulk cobble, iron, copper, and brass inside <ItemLink id="storagedrawers:oak_full_drawers_1" /> linked to a central <ItemLink id="storagedrawers:controller" /> — pipes and Create chutes can deposit everything into one face!
-- **Sophisticated Storage:** Apply <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> to chests and barrels to add compacting, pickup, and stack upgrades right in your wall storage!
+- **TaCZ Gun Smith Table:** Set up a **<ItemLink id="tacz:gun_smith_table" />** to craft precision firearms and attachments for tough late-game encounters.
+- **MTS Vehicle Bench:** Open an **<ItemLink id="mts:mts.vehiclebench" />** to assemble heavy land and air vehicles for industrial cargo runs!
 
-## Aircraft & Airships
+## Scaling Storage & Earlier Aircraft *(Unlocked Ages 2–5)*
 
-- **Immersive Aircraft:** Craft a steady coal-powered <ItemLink id="immersive_aircraft:airship" /> or fast <ItemLink id="immersive_aircraft:biplane" /> to scout Wrought Chambers and survey factory sites.
-- **Valkyrien Skies / Eureka:** Assemble a custom floating vessel with a <ItemLink id="vs_eureka:oak_ship_helm" /> and <ItemLink id="vs_eureka:balloon" /> blocks to carry mobile bases across oceans and valleys!
+- **Storage Drawers & Sophisticated Storage:** Stack bulk cobble, iron, copper, and brass inside <ItemLink id="storagedrawers:oak_full_drawers_1" /> linked to a central <ItemLink id="storagedrawers:controller" />, and apply <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> to chests and barrels.
+- **Immersive Aircraft & Eureka:** Fly a steady coal-powered <ItemLink id="immersive_aircraft:airship" />, fast <ItemLink id="immersive_aircraft:biplane" />, or custom airship with <ItemLink id="vs_eureka:oak_ship_helm" /> and <ItemLink id="vs_eureka:balloon" /> blocks to scout Wrought Chambers.
 
 <ItemGrid>
   <ItemIcon id="storagedrawers:oak_full_drawers_1" />

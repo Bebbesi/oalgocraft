@@ -21,14 +21,20 @@ item_ids:
 
 # 5. Occult Crafts & Wands
 
-Ars Nouveau and Iron's Spells are only half of the Renaissance library. Four rich arcane mods and building wands also unlock at **Age 7** — all optional, all deeply rewarding.
+Ars Nouveau and Iron's Spells are only half of the Renaissance library. Five rich arcane mods and building wands also unlock at **Age 7** — all optional, all deeply rewarding.
+
+## Nature's Aura
+
+Harness ambient aura from living flora (newly moved up to Age 7; five ender-eye items stay at Age 10):
+- Weave **<ItemLink id="naturesaura:gold_fiber" />** from **leaves, short grass, and gold nuggets** and grow gleaming golden leaves.
+- Infuse **<ItemLink id="naturesaura:infused_iron" />** on a Natural Altar and work up to **<ItemLink id="naturesaura:sky_ingot" />** via the Offering Table!
 
 ## Malum
 
 Spirit alchemy centered around harvesting elemental spirits with a scythe:
 - Read <ItemLink id="malum:encyclopedia_arcana" /> for exact altar layouts.
 - Mine <ItemLink id="malum:raw_soulstone" /> deep underground and smelt it into <ItemLink id="malum:refined_soulstone" />.
-- Build a <ItemLink id="malum:spirit_altar" /> and wield a <ItemLink id="malum:crude_scythe" /> to collect Sacred, Wicked, Arcane, and Elemental spirits for trinkets and upgrades.
+- Build a <ItemLink id="malum:spirit_altar" /> and wield a <ItemLink id="malum:crude_scythe" /> to collect Sacred, Wicked, Arcane, and Elemental spirits, then forge **<ItemLink id="malum:soul_stained_steel_ingot" />** for upgrades and trinkets.
 
 <RecipeFor id="malum:spirit_altar" />
 
@@ -41,7 +47,7 @@ Witchcraft, swamp huts, herbal mixing, and **early flight**:
 ## Forbidden & Arcanus
 
 - Mine glowing blue <ItemLink id="forbidden_arcanus:arcane_crystal" /> underground and craft <ItemLink id="forbidden_arcanus:mundabitur_dust" />.
-- Assemble the multiblock <ItemLink id="forbidden_arcanus:hephaestus_forge" /> later for Eternal Stella (true unbreakable repairs!) and powerful charms.
+- Alloy **<ItemLink id="forbidden_arcanus:deorum_ingot" />** in a **Clibano** furnace (no crafting-grid recipe!), and assemble the multiblock <ItemLink id="forbidden_arcanus:hephaestus_forge" /> later for Eternal Stella and powerful charms.
 
 ## Eidolon Repraised
 

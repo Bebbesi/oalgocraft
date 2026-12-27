@@ -18,7 +18,7 @@ item_ids:
   </Column>
 </Row>
 
-Welcome to the **Bronze Age** — the culmination of early metallurgy. By alloying copper with tin, you forge **iron-tier tools** (harvest level **2**), hunt Endermen to claim **<ItemLink id="minecraft:ender_pearl" />**, step into **The Bumblezone**, and launch **Productive Bees**.
+Welcome to the **Bronze Age** — the culmination of early metallurgy. By alloying copper with tin, you forge **iron-tier tools** (harvest level **2**), hand-forge **Create copper & golden sheets** to unlock pipes, tanks, pumps, wrench, and goggles, expand into **Create Food / Garnished / Slice & Dice** and **Create Sifter**, hunt Endermen for **<ItemLink id="minecraft:ender_pearl" />**, step into **The Bumblezone**, and launch **Productive Bees**.
 
 > **Important:** Like every Age Relic, <ItemLink id="oalgocraft:relic_bronze" /> is **never consumed** by the completion seal. Store it safely with your first three relics — all **16 relics** are required together in **Age 16 (Singularity)**.
 
@@ -35,8 +35,10 @@ Welcome to the **Bronze Age** — the culmination of early metallurgy. By alloyi
 | Mod | Role in the Bronze Age |
 | --- | --- |
 | **Bronze** | <ItemLink id="bronze:bronze_ingot" />, <ItemLink id="bronze:bronze_block" />, knives, sickles, and <ItemLink id="bronze:bronze_horse_armor" /> |
+| **Create Fluids, Sifter & Contraptions** | Bronze-forged <ItemLink id="create:copper_sheet" /> & <ItemLink id="create:golden_sheet" /> unlock pipes, tanks, pumps, <ItemLink id="create:wrench" />, <ItemLink id="create:goggles" />, **Create Sifter**, linear chassis, and cart assemblers |
+| **Create Food, Garnished & Slice & Dice** | Kinetic slicing, plated feasts (<ItemLink id="createfood:beef_plate" />, bacon sandwiches), and roasted nut flours |
 | **Productive Bees** | <ItemLink id="productivebees:advanced_oak_beehive" />, <ItemLink id="productivebees:expansion_box_oak" />, bee cages, and <ItemLink id="productivebees:centrifuge" /> |
-| **The Bumblezone** | Giant honey dimension entered with an <ItemLink id="minecraft:ender_pearl" /> — best honeycomb source before Age 5 shears! |
+| **The Bumblezone & Ender QoL** | Giant honey dimension entered with an <ItemLink id="minecraft:ender_pearl" />, plus <ItemLink id="xpbook:xp_tome" /> and remote drawer upgrades |
 | **Dungeons Arise & Bosses** | Selected grand **Dungeons Arise** landmarks and **Block Factory's Bosses** *(Note: natural overworld woods, flora, and fruits from **Biomes O' Plenty** and **Atmospheric** are usable from Age 1, while Nether/End variants remain locked for Ages 6 and 10.)* |
 
 ## Recovering This Book

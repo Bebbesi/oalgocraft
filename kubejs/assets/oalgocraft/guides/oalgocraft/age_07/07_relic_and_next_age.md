@@ -10,7 +10,7 @@ item_ids:
 
 # 7. Relic & Next Age
 
-With your arcane library complete, spellbooks inscribed, and the **Wilden Chimera** slain, craft the **Renaissance Age Relic** to unlock factories, trains, and brass engineering in **Age 8**.
+With your arcane library complete, spellbooks inscribed, and the **Wilden Chimera** slain, craft the **Renaissance Age Relic** to unlock heavy industry, diesel fuel, compressed air, vehicles, and firearms in **Age 8**.
 
 ## Complete the Renaissance Age — Crafting the Relic
 
@@ -41,8 +41,8 @@ Before **Complete the Renaissance Age** unlocks, verify all **19 prerequisite qu
 ## Preparing for the Industrial Age
 
 Before launching Age 8, stockpile:
-- **Andesite**, **Zinc** (veins around Y = 0..70), **Copper**, **Iron**, **Redstone**, and **Steel**
-- **Kelp** (dried kelp makes Create conveyor belts!)
-- **1 empty Blaze Burner** ready to capture a **Nether Blaze**
+- **Clay, Bricks, Sandstone, and Coal** for **Immersive Engineering** Coke Ovens and Blast Furnaces
+- **Iron, Copper, Redstone, Zinc, and Steel** for **Industrial Steel**, **PneumaticCraft** compressed iron, and factory upgrades
+- **Crude oil locations** if you plan to jump straight into **Diesel Generators** and **Immersive Petroleum**
 
 Open **Age 08 — Industrial Age** when **Enter the Industrial Age** unlocks!

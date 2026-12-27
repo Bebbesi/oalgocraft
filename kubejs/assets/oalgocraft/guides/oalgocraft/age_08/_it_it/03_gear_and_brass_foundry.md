@@ -22,7 +22,7 @@ item_ids:
 
 # 3. Equipaggiamento e Ottone
 
-L'ottone sblocca la metà intelligente di Create: imbuti filtrati, deployer, assemblatori meccanici e **Meccanismi di Precisione**. Forgia prima utensili e armatura in Acciaio Industriale per entrare protetto nel Nether e nella Camera di Ferro.
+L'ottone (già sbloccato nell'**Età 6**!) alimenta la parte intelligente di Create: imbuti filtrati, deployer, assemblatori meccanici e **Meccanismi di Precisione**. Prima di espandere il complesso industriale, forgia utensili e armatura in Acciaio Industriale per affrontare al sicuro la Camera di Ferro.
 
 ## Utensili e Armi Obbligatorie
 

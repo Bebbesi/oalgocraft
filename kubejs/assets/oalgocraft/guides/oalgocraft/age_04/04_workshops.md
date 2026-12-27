@@ -46,18 +46,30 @@ Craft 8x <ItemLink id="minecraft:candle" /> (1 honeycomb + 1 string vertically; 
   <Column><RecipeFor id="minecraft:candle" /></Column>
 </Row>
 
-## Optional Guild & Apiary Upgrades
+## Optional Guild, Create & Culinary Branches
 
 - **Bake guild feast pies** *(after Bronze Hoe)*: Craft 4x <ItemLink id="minecraft:pumpkin_pie" /> (pumpkin + sugar + egg; rewards 6x <ItemLink id="minecraft:emerald" /> + 60 XP) — rotate pies with honey bottles and meat to keep Nourished bonuses high.
 - **Build supply barrels** *(after Bronze Axe)*: Craft 4x <ItemLink id="minecraft:barrel" /> (6 planks + 2 slabs; rewards 16x <ItemLink id="minecraft:oak_planks" /> + 60 XP). Barrels open even beneath solid blocks and safely store sealed future-Age drops for later *(open containers with an empty or unlocked hand)*.
-- **Add a hive expansion box** *(after Build an advanced hive)*: Surround 1 honeycomb with 8 oak planks for 1x <ItemLink id="productivebees:expansion_box_oak" /> (rewards 16x <ItemLink id="minecraft:glass_bottle" /> + 90 XP). Place it directly atop your <ItemLink id="productivebees:advanced_oak_beehive" /> to raise bee capacity and add upgrade slots — pair it later with a <ItemLink id="productivebees:centrifuge" /> and <ItemLink id="productivebees:feeder" />!
+- **Apiary & Bumblezone Extras:** Add a hive expansion box (<ItemLink id="productivebees:expansion_box_oak" />) atop your advanced hive, craft **<ItemLink id="productivebees:bee_cage" />** traps to move wild bees safely, and press **<ItemLink id="the_bumblezone:carvable_wax" />** blocks inside The Bumblezone.
+
+### Bronze-Forged Create Fluids, Tools & Contraptions
+Combine **1 bronze ingot + 2 copper or gold ingots** in any crafting grid to hand-forge **2 <ItemLink id="create:copper_sheet" />** or **2 <ItemLink id="create:golden_sheet" />** before Age 5's Mechanical Press arrives! That unlocks:
+- **Fluids:** Connect **<ItemLink id="create:fluid_pipe" />** runs into a **<ItemLink id="create:fluid_tank" />** *(rewards a <ItemLink id="create:mechanical_pump" />!)* and feed your Age 3 Spout.
+- **Engineering Tools:** Craft a **<ItemLink id="create:wrench" />** *(rotate gears, configure pipes/belts, and pick up machines with Shift+right-click; rewards <ItemLink id="create:goggles" />!)*, build **<ItemLink id="create:linear_chassis" />** frames, and mount a **<ItemLink id="create:cart_assembler" />**.
+- **Create Sifter:** Pair a **<ItemLink id="createsifter:sifter" />** with an **<ItemLink id="createsifter:andesite_mesh" />** to sift gravel, sand, and dust for extra ore nuggets.
+
+### Create Food, Garnished, Slice & Dice & Ender QoL
+- **Kinetic Kitchen:** Power a **<ItemLink id="sliceanddice:slicer" />** from the side above a depot or belt (built-in blade — no knife needed!), plate **<ItemLink id="createfood:beef_plate" />** and **<ItemLink id="createfood:bacon_sandwich" />**, and mill **<ItemLink id="garnished:nut_flour" />**.
+- **Ender QoL & Remote Storage:** Bind an **<ItemLink id="xpbook:xp_tome" />** to bank XP safely and craft a **<ItemLink id="storagedrawers:remote_upgrade" />** to link drawers across your workshop.
 
 <ItemGrid>
   <ItemIcon id="bronze:bronze_block" />
-  <ItemIcon id="minecraft:beehive" />
-  <ItemIcon id="productivebees:advanced_oak_beehive" />
-  <ItemIcon id="productivebees:expansion_box_oak" />
-  <ItemIcon id="minecraft:candle" />
+  <ItemIcon id="create:fluid_tank" />
+  <ItemIcon id="create:wrench" />
+  <ItemIcon id="createsifter:sifter" />
+  <ItemIcon id="sliceanddice:slicer" />
+  <ItemIcon id="productivebees:bee_cage" />
+  <ItemIcon id="xpbook:xp_tome" />
 </ItemGrid>
 
 **Next:** [5. Enderman Hunt & The Bumblezone](05_exploration_boss.md)

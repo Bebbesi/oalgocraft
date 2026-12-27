@@ -38,7 +38,10 @@ Il ferro battuto segna il passaggio dall'artigianato del bronzo alle miniere pro
 - **Twilight Forest** — foresta crepuscolare perenne con boss in sequenza e metalli unici.
 - **Tinkers' Construct** — utensili modulari, banchi per componenti e fonderie per metalli fusi.
 - **Alex's Caves** — biomi sotterranei unici esplorabili con le Cave Tablets e la Spelunkery Table.
-- **Iron Furnaces, Sophisticated Backpacks, Easy Villagers, Artifacts, Garnished** — fornaci veloci, zaini capienti, scambi compatti e reliquie rare.
+- **Automazione Create in Ferro e Vapore** — Pressa Meccanica (fogli 1:1, più conveniente del metodo col bronzo dell'Età 4), ventole, miscelatori, Item Vault e motori a vapore.
+- **Tom's Simple Storage, Pipez e Simple Magnets** — terminali di crafting collegati, tubazioni veloci e magneti.
+- **Immersive Aircraft e Valkyrien Skies / Eureka** — dirigibili, biplani e timoni volanti per esplorare Aether e Foresta del Crepuscolo.
+- **Iron Furnaces, Sophisticated Backpacks, Easy Villagers e Artifacts** — fornaci veloci, zaini capienti, scambi compatti e reliquie rare *(Garnished si sblocca già nell'Età 4!)*.
 - **Explorer's Compass & Nature's Compass** — già sbloccate in precedenza, e ora facili da creare usando una Bussola di ferro per localizzare biomi e strutture fino all'Età 5 (come la tana del Frostmaw).
 
 > **Consiglio Deposito:** Puoi raccogliere e conservare in sicurezza nell'inventario, nei bauli o negli zaini il bottino delle Età future (come uranio o ametista): i loro nomi reali e i tooltip dell'Età restano visibili, mentre creazione, equipaggiamento e uso si sbloccano quando raggiungi l'Età richiesta.

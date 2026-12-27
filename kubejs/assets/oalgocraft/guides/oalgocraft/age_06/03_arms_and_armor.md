@@ -59,11 +59,11 @@ All four pieces branch from your **Medieval Steel Axe**:
 
 > **Total cost:** **35** steel ingots for the mandatory tools (9), sword (2), and armor set (24), plus **4** for the Relic = **39** (**40** with the optional spear).
 
-## Bonus Gear Unlocked at Age 6
+## Bonus Gear & Create Brass Unlocked at Age 6
 
-- **Netherite:** Once you mine Ancient Debris beneath Y = 15 in the Nether, smelt scrap into <ItemLink id="minecraft:netherite_ingot" /> (Age 6!).
-- **Immersive Armors & Armor of the Ages:** Try specialty sets like <ItemLink id="immersive_armors:heavy_chestplate" /> for knockback resistance and stylish historical plates.
-- **Epic Knights:** Great selection of shields, lances, and heraldic armor.
+- **Netherite & Advanced Netherite:** Once you mine Ancient Debris beneath Y = 15 in the Nether, smelt scrap into <ItemLink id="minecraft:netherite_ingot" />, then alloy **<ItemLink id="advancednetherite:netherite_iron_ingot" />** and upgrade gear at a smithing table with a Netherite Upgrade Smithing Template (**<ItemLink id="advancednetherite:netherite_iron_sword" />**!).
+- **Create Brass & Railways:** Blaze burners and quartz unlock **<ItemLink id="create:brass_casing" />**, **<ItemLink id="create:mechanical_crafter" />**, **<ItemLink id="create:track" />**, and **Steam 'n' Rails** (<ItemLink id="railways:conductor_whistle" />)!
+- **Epic Knights, Immersive Armors & Dragons:** Try heavy sets like <ItemLink id="immersive_armors:heavy_chestplate" />, temper a **<ItemLink id="magistuarmory:steel_claymore" />**, study the **<ItemLink id="iceandfire:bestiary" />**, and carve a **<ItemLink id="iceandfire:dragonbone_sword" />** using dragon bones and **witherbones**.
 - **Twilight Forest Fiery Tools:** Fiery Sword and Fiery Pickaxe unlock cleanly in Age 6.
 
 ## Next Step

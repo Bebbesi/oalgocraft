@@ -38,7 +38,10 @@ Wrought iron marks your transition from bronze guild-work into deep mining, heav
 - **Twilight Forest** — perpetual-dusk woodland realm with progression bosses and unique metals.
 - **Tinkers' Construct** — modular tools, part builders, and molten-metal smelteries.
 - **Alex's Caves** — deep subterranean biomes (scouted with Cave Tablets and the Spelunkery Table).
-- **Iron Furnaces, Sophisticated Backpacks, Easy Villagers, Artifacts, Garnished** — faster smelting, upgraded carry capacity, compact trading, and dungeon curios.
+- **Iron Create Automation & Steam** — the Mechanical Press (1:1 sheet stamping, replacing Age 4 bronze-forged recipes), Encased Fans, Mechanical Mixers, Item Vaults, and Steam Engines.
+- **Tom's Simple Storage, Pipez & Simple Magnets** — linked crafting terminals, fast item/fluid pipes, and item magnets.
+- **Immersive Aircraft & Valkyrien Skies / Eureka** — airships, biplanes, and skyship helms for exploring The Aether and Twilight Forest.
+- **Iron Furnaces, Sophisticated Backpacks, Easy Villagers & Artifacts** — faster smelting, upgraded carry capacity, compact trading, and dungeon curios *(Garnished opened earlier in Age 4!)*.
 - **Explorer's Compass & Nature's Compass** — already unlocked earlier, and now easily crafted using an iron Compass to locate biomes and structures up to Age 5 (such as the Frostmaw Spawn).
 
 > **Storage Tip:** You can safely pick up and store higher-Age loot (such as uranium or amethyst) in your inventory, chests, or backpacks — their real names and Age tooltips stay visible, and crafting, equipping, or using them unlocks when you reach their Age.

@@ -10,7 +10,7 @@ item_ids:
 
 <ItemImage id="create:andesite_alloy" scale="3" />
 
-Macchinari cinetici, alberi rotanti, ferrovie, metallurgia pesante, aeronavi e aria compressa prendono vita nell'**Età 8**. L'**Acciaio Industriale** unisce l'acciaio medievale a rame e pietrarossa, sbloccando **Create**, **Immersive Engineering**, **PneumaticCraft**, **Storage Drawers**, **Sophisticated Storage**, **Immersive Aircraft** e **Valkyrien Skies / Eureka**.
+L'industria pesante prende vita nell'**Età 8**! Cinetica base di Create, fluidi, Ottone, treni, Storage Drawers, Sophisticated Storage e velivoli leggeri sono **già sbloccati tra l'Età 2 e l'Età 6**: questo capitolo è ora dedicato interamente a **Immersive Engineering**, **PneumaticCraft**, **Create Diesel Generators e Ore Excavation**, **Immersive Petroleum**, **Create Enchantment Industry**, **veicoli pesanti** e **armi da fuoco industriali**. L'**Acciaio Industriale** unisce l'acciaio medievale a rame e pietrarossa per alimentare l'intero complesso.
 
 ## Obiettivi dell'Età
 
@@ -36,12 +36,11 @@ Macchinari cinetici, alberi rotanti, ferrovie, metallurgia pesante, aeronavi e a
   <ItemIcon id="createoreexcavation:drilling_machine" />
 </ItemGrid>
 
-- **Ecosistema Create** — Create, Railways, Diesel Generators, Ore Excavation, Connected, Enchantment Industry, Copycats, Slice & Dice.
-- **Immersive Engineering** (+ Geology, Petroleum, Posts) — Forno da Coke, Altoforno, Forno per Leghe, Garden Cloche e macchinari multiblocco.
-- **PneumaticCraft** — ferro compresso, compressori d'aria, camere a pressione e upgrade pneumatici.
-- **Storage Drawers e Sophisticated Storage** — cassetti ad alta capacità, bauli potenziabili e item vault.
-- **Volo e Velivoli** — Immersive Aircraft, aeronavi Valkyrien Skies / Eureka, Man of Many Planes.
-- **Armi Industriali** — Point Blank, Just Enough Guns e NTGL.
+- **Immersive Engineering** (+ Geology, Petroleum, Posts) — Forno da Coke, Altoforno, Forno per Leghe, cavi in rame LV e macchinari multiblocco.
+- **PneumaticCraft** — ferro compresso, compressori d'aria, camere a pressione, plastica industriale e upgrade pneumatici.
+- **Estensioni Pesanti di Create** — Diesel Generators, trivelle Ore Excavation ed Enchantment Industry (Incantatore Blaze!).
+- **Veicoli e Armi da Fuoco** — Banco Veicoli MTS, Point Blank, Banco d'Armaiolo TaCZ, Just Enough Guns e NTGL.
+- *(Già sbloccati in precedenza: depositi in legno/rame nelle Età 2–3, Create base nelle Età 3–4, Tom's Storage/Pipez/Aerei/Vapore nell'Età 5, Ottone e Ferrovie nell'Età 6!)*
 
 ## Recuperare questo Libro
 

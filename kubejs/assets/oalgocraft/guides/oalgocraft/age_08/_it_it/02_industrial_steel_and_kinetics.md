@@ -26,9 +26,9 @@ Forgia **4** <ItemLink id="oalgocraft:industrial_steel_ingot" /> (**4×** **ling
 
 Metti da parte **39 lingotti** per coprire tutto il set obbligatorio (**35**) e la **Reliquia Industriale** (**4**; **40** con la lancia facoltativa).
 
-## Catena Cinetica Obbligatoria
+## Catena Industriale Obbligatoria
 
-Dopo **Cola lega di andesite** (Create 1/6 nel [Capitolo 1](01_start_and_kit.md)), completa questi passi in ordine:
+Molti blocchi iniziali di Create sono già disponibili dalle Età 3–6: puoi riutilizzare i tuoi impianti esistenti o costruire una linea industriale dedicata qui. Dopo **Cola lega di andesite** (Create 1/6 nel [Capitolo 1](01_start_and_kit.md)), completa questi passi in ordine:
 
 1. **Taglia ingranaggi** *(Create 2/6)*: Trasforma **2 Lega di Andesite** in **8 alberi**, poi uniscili ad assi di legno per ottenere **8** <ItemLink id="create:cogwheel" />. Abbina ingranaggi piccoli e <ItemLink id="create:large_cogwheel" /> per raddoppiare o dimezzare gli RPM.
    <RecipeFor id="create:cogwheel" />

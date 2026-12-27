@@ -29,17 +29,17 @@ Insieme a Create, l'**Età 8** sblocca **Immersive Engineering** (macchinari ind
 
 Tieni a portata di mano il <ItemLink id="immersiveengineering:manual" /> (*Manuale dell'Ingegnere*) per gli schemi 3D, e crea <ItemLink id="immersiveengineering:hammer" /> + <ItemLink id="immersiveengineering:wirecutter" />.
 
-1. **Forno da Coke (3×3×3):** Forgia **27** <ItemLink id="immersiveengineering:cokebrick" /> e colpisci il centro con il martello. Trasforma il carbone in <ItemLink id="immersiveengineering:coal_coke" /> e creosoto per il <ItemLink id="immersiveengineering:treated_wood_horizontal" />!
+1. **Forno da Coke (3×3×3):** Forgia **27** <ItemLink id="immersiveengineering:cokebrick" /> (argilla, mattoni e **arenaria**!) e colpisci il centro con il martello. Trasforma il carbone in <ItemLink id="immersiveengineering:coal_coke" /> e creosoto per il <ItemLink id="immersiveengineering:treated_wood_horizontal" />!
    <RecipeFor id="immersiveengineering:cokebrick" />
 2. **Altoforno Grezzo (3×3×3):** Costruiscilo con **27** <ItemLink id="immersiveengineering:blastbrick" /> per produrre acciaio costante da ferro e coke.
 3. **Forno per Leghe (2×2×2):** **8** <ItemLink id="immersiveengineering:alloybrick" /> per leghe rapide di ottone, bronzo ed electrum.
-4. **Banco da Lavoro e Garden Cloche:** Il <ItemLink id="immersiveengineering:workbench" /> realizza progetti speciali; quando nell'Età 9 arriverà l'elettricità stabile, le <ItemLink id="immersiveengineering:cloche" /> automatizzeranno le colture in un blocco!
+4. **Cavi LV, Banco da Lavoro e Garden Cloche:** avvolgi **<ItemLink id="immersiveengineering:wirecoil_copper" />** (filo di rame + **bastoni di legno**) per preparare la rete elettrica, usa il <ItemLink id="immersiveengineering:workbench" /> per i progetti speciali e prepara le <ItemLink id="immersiveengineering:cloche" /> per l'elettricità dell'Età 9!
 
 ## PneumaticCraft
 
 Prepara subito la linea pneumatica:
 - Crea il <ItemLink id="pneumaticcraft:ingot_iron_compressed" /> (all'inizio con piccole esplosioni controllate su lingotti di ferro, poi passa subito alla **Camera a Pressione** per zero perdite!).
-- Collega un <ItemLink id="pneumaticcraft:air_compressor" /> tramite <ItemLink id="pneumaticcraft:pressure_tube" /> a un cubo **3×3×3+** di <ItemLink id="pneumaticcraft:pressure_chamber_wall" /> per produrre ferro compresso, plastica e circuiti in totale sicurezza!
+- Collega un <ItemLink id="pneumaticcraft:air_compressor" /> tramite <ItemLink id="pneumaticcraft:pressure_tube" /> a un cubo **3×3×3+** di <ItemLink id="pneumaticcraft:pressure_chamber_wall" /> per produrre ferro compresso, **<ItemLink id="pneumaticcraft:plastic" />** industriale e circuiti in totale sicurezza!
 
 <ItemGrid>
   <ItemIcon id="immersiveengineering:hammer" />
@@ -56,4 +56,4 @@ Prepara subito la linea pneumatica:
 
 ## Prossimo Passo
 
-Organizza i magazzini di massa, costruisci velivoli e sconfiggi il **Ferrous Wroughtnaut** in [Archivi, Volo e Wroughtnaut](06_storage_flight_and_boss.md).
+Esplora armi da fuoco industriali e veicoli pesanti, potenzia depositi e velivoli precedenti e sconfiggi il **Ferrous Wroughtnaut** in [Arsenale, Veicoli e Wroughtnaut](06_storage_flight_and_boss.md).

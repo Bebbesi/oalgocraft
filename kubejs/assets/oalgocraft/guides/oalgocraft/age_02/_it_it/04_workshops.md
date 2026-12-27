@@ -48,11 +48,28 @@ Crea **1x <ItemLink id="farmersdelight:cutting_board" />** (ricompensa 16x <Item
 - **Espandi i bauli del villaggio:** crea **4x <ItemLink id="minecraft:chest" />** (ricompensa 4x <ItemLink id="farmersdelight:canvas" /> + 40 XP). Affiancali per raddoppiare la capienza (ottimi anche per il bottino di Età future) e conserva la tela gratuita per i sacchi di **Supplementaries** nell'Età 3!
 - **Costruisci un affumicatore:** crea **1x <ItemLink id="minecraft:smoker" />** (ricompensa 16x <ItemLink id="minecraft:charcoal" /> + 60 XP) circondando una fornace con quattro tronchi per cuocere carne, pesce e patate al doppio della velocità.
 
+## Rami Facoltativi: Dispensa, Depositi in Legno e Officina
+
+### Dispensa Farmer's Delight e Vinery
+- **Scheggia un coltello di selce** (<ItemLink id="farmersdelight:flint_knife" />) per affettare carni e ricavare **paglia** dall'erba alta, poi lega **<ItemLink id="farmersdelight:straw_bale" />**.
+- **Costruisci una dispensa** (<ItemLink id="farmersdelight:oak_cabinet" />) accanto al tagliere, riempi **<ItemLink id="farmersdelight:carrot_crate" />** per ordinare i raccolti e prepara un **<ItemLink id="vinery:grapevine_pot" />** per pigiare l'uva.
+
+### Storage Drawers e Sophisticated Storage in Legno
+- **Installa cassetti di deposito** (<ItemLink id="storagedrawers:oak_full_drawers_1" />) e allestisci **cassetti quadrupli** (<ItemLink id="storagedrawers:oak_full_drawers_4" />) per tenere in ordine pietra, legna e colture *(ricevi anche una chiave per bloccare gli slot!)*.
+- **Passa ai barili potenziabili** (<ItemLink id="sophisticatedstorage:barrel" />) e prepara **<ItemLink id="sophisticatedstorage:packing_tape" />** per spostare bauli e barili pieni senza rovesciare il contenuto.
+
+### Officina e Arredo dell'Insediamento
+- **Piazza una mola** (<ItemLink id="minecraft:grindstone" />) per riparare gli utensili di pietra e rimuovere incantesimi indesiderati.
+- **Modella fioriere in mattoni** (<ItemLink id="supplementaries:planter" />) — richiedono **terreno fertile** (compost organico maturato vicino ad acqua o funghi, approfondito nell'Età 3!).
+- **Affiggi una bacheca** (<ItemLink id="supplementaries:notice_board" />) per esporre mappe, appunti e liste del villaggio.
+
 <ItemGrid>
   <ItemIcon id="minecraft:stone_bricks" />
   <ItemIcon id="minecraft:barrel" />
-  <ItemIcon id="minecraft:composter" />
-  <ItemIcon id="farmersdelight:beef_patty" />
+  <ItemIcon id="farmersdelight:oak_cabinet" />
+  <ItemIcon id="storagedrawers:oak_full_drawers_4" />
+  <ItemIcon id="sophisticatedstorage:barrel" />
+  <ItemIcon id="supplementaries:planter" />
   <ItemIcon id="minecraft:smoker" />
 </ItemGrid>
 

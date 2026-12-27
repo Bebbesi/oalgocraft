@@ -14,7 +14,7 @@ item_ids:
 
 # 1. Starting Out & Field Kit
 
-**Age 8** introduces rotational engineering — no FE cables yet, just clean mechanical torque driven by water, wind, and steam. Start by securing Andesite Alloy, forging Industrial Steel, and unlocking goggles and vaults along your workshop track.
+**Age 8** shifts your workshop into **full-scale heavy industry**. You may already have Create shafts, fluids, and Brass humming from Ages 3–6 — now you pair them with **Industrial Steel**, **Immersive Engineering**, **PneumaticCraft**, diesel engines, oil rigs, heavy vehicles, and firearms.
 
 ## Step 1 — Enter the Industrial Age
 

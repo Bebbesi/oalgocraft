@@ -22,7 +22,7 @@ item_ids:
 
 # 3. Gear & Brass Foundry
 
-Brass unlocks the smart half of Create — funnels, tunnels, deployers, mechanical crafters, and **Precision Mechanisms**. Before you alloy brass, forge your Industrial Steel tools and armor so you're protected inside the Nether and Wrought Chamber.
+Brass (already unlocked in **Age 6**!) powers Create's smart factory half — funnels, tunnels, deployers, mechanical crafters, and **Precision Mechanisms**. Before scaling up your industrial complex, forge your Industrial Steel tools and armor so you're protected inside the Wrought Chamber.
 
 ## Mandatory Tools & Weapons
 

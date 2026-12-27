@@ -57,7 +57,7 @@ With a tier-30 enchanting library online, **Arcane Steel** gear shines when pair
 
 ## Diamond Backpack Upgrade
 
-Age 7 unlocks the <ItemLink id="sophisticatedbackpacks:diamond_backpack" /> along with **Tier 4 stack upgrades**, **Inception** (nest backpacks inside backpacks!), and **Everlasting** (indestructible backpack entity if dropped in lava/void — huge safety net in **The Alchemist's Reach**!).
+Age 7 unlocks the <ItemLink id="sophisticatedbackpacks:diamond_backpack" /> along with **Tier 4 stack upgrades** and extra module slots *(note: **Inception** and **Everlasting** upgrades require End materials and unlock in **Age 10**!)*.
 
 <RecipeFor id="sophisticatedbackpacks:diamond_backpack" />
 

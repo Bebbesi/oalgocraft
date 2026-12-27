@@ -60,4 +60,4 @@ Defeating the **Wilden Chimera** is **mandatory** (unlocks after crafting your *
 
 ## Next Step
 
-Seal your Renaissance studies and step into steam and brass in [Relic & Next Age](07_relic_and_next_age.md).
+Seal your Renaissance studies and step into heavy industry, diesel fuel, and compressed air in [Relic & Next Age](07_relic_and_next_age.md).

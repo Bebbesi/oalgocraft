@@ -58,7 +58,7 @@ Aggiungi **Pietrarossa** per prolungare la durata (8 min di Resistenza al Fuoco!
   <ItemIcon id="mynethersdelight:burnt_roll" />
 </ItemGrid>
 
-> **Consiglio:** Prova i cibi di **My Nether's Delight** (come <ItemLink id="mynethersdelight:burnt_roll" />) durante la razzia delle fortezze!
+> **Consiglio:** Prova i cibi di **My Nether's Delight** — come <ItemLink id="mynethersdelight:burnt_roll" />, **<ItemLink id="mynethersdelight:chilidog" />** e **<ItemLink id="mynethersdelight:blue_tenderloin_steak" />** — durante la razzia delle fortezze!
 
 ## Prossimo Passo
 

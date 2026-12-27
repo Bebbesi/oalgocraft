@@ -21,14 +21,20 @@ item_ids:
 
 # 5. Arti Occulte e Bacchette
 
-Ars Nouveau e Iron's Spells sono solo metà della biblioteca del Rinascimento. Altre quattro mod esoteriche e le bacchette edilizie si sbloccano nell'**Età 7** — tutte facoltative, ma ricche di bonus.
+Ars Nouveau e Iron's Spells sono solo metà della biblioteca del Rinascimento. Altre cinque mod esoteriche e le bacchette edilizie si sbloccano nell'**Età 7** — tutte facoltative, ma ricche di bonus.
+
+## Nature's Aura
+
+Sfrutta l'aura vivente dell'ambiente (anticipata all'Età 7; cinque oggetti legati all'End restano all'Età 10):
+- Intreccia **<ItemLink id="naturesaura:gold_fiber" />** con **foglie, erba bassa e pepite d'oro** per ottenere foglie dorate brillanti.
+- Infondi **<ItemLink id="naturesaura:infused_iron" />** sull'Altare Naturale e punta al **<ItemLink id="naturesaura:sky_ingot" />** tramite il Tavolo delle Offerte!
 
 ## Malum
 
 Alchimia spirituale basata sulla raccolta di spiriti con la falce:
 - Consulta l'<ItemLink id="malum:encyclopedia_arcana" /> per la disposizione degli altari.
 - Estrai <ItemLink id="malum:raw_soulstone" /> sottoterra e fondila in <ItemLink id="malum:refined_soulstone" />.
-- Costruisci un <ItemLink id="malum:spirit_altar" /> e usa una <ItemLink id="malum:crude_scythe" /> per raccogliere spiriti per amuleti e potenziamenti.
+- Costruisci un <ItemLink id="malum:spirit_altar" /> e usa una <ItemLink id="malum:crude_scythe" /> per raccogliere spiriti e forgiare **<ItemLink id="malum:soul_stained_steel_ingot" />** per amuleti e potenziamenti.
 
 <RecipeFor id="malum:spirit_altar" />
 
@@ -41,7 +47,7 @@ Stregoneria, calderoni erbali e **volo anticipato**:
 ## Forbidden & Arcanus
 
 - Estrai i brillanti <ItemLink id="forbidden_arcanus:arcane_crystal" /> azzurri e crea la <ItemLink id="forbidden_arcanus:mundabitur_dust" />.
-- Assembla la <ItemLink id="forbidden_arcanus:hephaestus_forge" /> per accedere in seguito a riparazioni indistruttibili (Eternal Stella) e potenti cimeli.
+- Fondi **<ItemLink id="forbidden_arcanus:deorum_ingot" />** nella fornace **Clibano** (nessuna ricetta in griglia!) e assembla la <ItemLink id="forbidden_arcanus:hephaestus_forge" /> per accedere a riparazioni indistruttibili e potenti cimeli.
 
 ## Eidolon Repraised
 

@@ -18,7 +18,7 @@ item_ids:
   </Column>
 </Row>
 
-Benvenuto nell'**Età del Rame**, la tua prima vera era metallurgica. Il rame velocizza lo scavo, potenzia le **Iron Furnaces**, introduce gli strumenti speleologici di **Spelunkery**, aggiunge zaini e cestini con **Sophisticated Backpacks** e **Trash Cans**, e prepara la strada a **stagno** e bronzo.
+Benvenuto nell'**Età del Rame**, la tua prima vera era metallurgica. Il rame velocizza lo scavo, inaugura la **prima cinetica di Create** con zinco e lega di andesite, potenzia le **Iron Furnaces**, introduce gli strumenti speleologici di **Spelunkery**, aggiunge i cassetti di **Functional Storage** e i barili/zaini di rame di **Sophisticated**, e prepara la strada a **stagno** e bronzo.
 
 > **Importante:** come ogni Reliquia dell'Età, <ItemLink id="oalgocraft:relic_copper" /> **non viene consumata** dal sigillo. Conservala accanto alle Reliquie Primitiva e della Pietra per l'**Età 16 (Singolarità)**.
 
@@ -34,10 +34,11 @@ Benvenuto nell'**Età del Rame**, la tua prima vera era metallurgica. Il rame ve
 
 | Mod | Ruolo nell'Età del Rame |
 | --- | --- |
+| **Create Iniziale (Zinco e Andesite)** | <ItemLink id="create:zinc_ingot" />, <ItemLink id="create:andesite_alloy" />, ruote idrauliche, mulini a vento, cambi, macine, nastri, beccucci e bombole subacquee *(fogli in rame/oro e tubi fluidi si sbloccano nell'Età 4 forgiandoli col bronzo; Pressa Meccanica e parti in ferro nell'Età 5!)* |
 | **Spelunkery** | <ItemLink id="spelunkery:rope_ladder" />, <ItemLink id="spelunkery:depth_gauge" />, <ItemLink id="spelunkery:magnetic_compass" />, glowstick e <ItemLink id="spelunkery:raw_magnetite" /> |
 | **Iron Furnaces** | <ItemLink id="ironfurnaces:copper_furnace" /> — molto più veloce delle fornaci in pietra |
 | **Botany Pots** | <ItemLink id="botanypots:terracotta_botany_pot" /> e versioni a tramoggia per colture compatte |
-| **Stoccaggio e rifiuti** | <ItemLink id="sophisticatedbackpacks:copper_backpack" /> e <ItemLink id="trashcans:item_trash_can" /> per lunghe spedizioni in grotta |
+| **Stoccaggio e rifiuti** | <ItemLink id="functionalstorage:oak_1" />, <ItemLink id="sophisticatedstorage:copper_barrel" />, <ItemLink id="sophisticatedbackpacks:copper_backpack" /> e <ItemLink id="trashcans:item_trash_can" /> |
 | **Utility e viaggio** | <ItemLink id="spelunkery:glowstick" />, <ItemLink id="ceramics:milk_clay_bucket" />, <ItemLink id="minecraft:lightning_rod" /> e <ItemLink id="minecraft:brush" /> *(Nota: **Nature's Compass** si sblocca nell'Età 2 e **Explorer's Compass** nell'Età 3 — la bussola interna richiede comunque ferro dell'Età 5. **XP Tome** e **Item Collectors** arrivano nell'Età 4; **Mega Torch** nell'Età 5.)* |
 | **Oceani e stagno** | Varianti di prismarino di **Upgrade Aquatic** (legni alla deriva e di fiume sono già utilizzabili dall'Età 1), **Awesome Dungeon Ocean**, **Lios Seafaring Dungeons** e giacimenti di stagno (**Bronze**) |
 

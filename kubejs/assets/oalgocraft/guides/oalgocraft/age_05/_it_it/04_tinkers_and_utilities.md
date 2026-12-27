@@ -26,7 +26,8 @@ Inizia creando una <ItemLink id="tconstruct:crafting_station" /> (collegata al b
 Per costruire una prima **Smeltery** compatta, cuoci grout (argilla, sabbia e ghiaia) in <ItemLink id="tconstruct:seared_bricks" /> e assembla:
 
 - Un <ItemLink id="tconstruct:seared_heater" /> o serbatoio di carburante + <ItemLink id="tconstruct:seared_melter" /> per leghe veloci iniziali
-- Oppure una vera <ItemLink id="tconstruct:smeltery_controller" /> con <ItemLink id="tconstruct:seared_faucet" />, <ItemLink id="tconstruct:seared_table" /> e <ItemLink id="tconstruct:seared_basin" />
+- Oppure una vera <ItemLink id="tconstruct:smeltery_controller" /> (colando rame fuso su **Mattoni o Pietra Scottata**) con <ItemLink id="tconstruct:seared_faucet" />, <ItemLink id="tconstruct:seared_table" /> e <ItemLink id="tconstruct:seared_basin" />
+- Poi passa all'**<ItemLink id="tconstruct:tinkers_anvil" />** per gli utensili pesanti da forgiatura!
 
 <RecipeFor id="tconstruct:seared_bricks" />
 
@@ -59,9 +60,11 @@ Il ferro rende subito realizzabile la Bussola vanilla, rendendo entrambe le buss
 
 ## Altre Mod Sbloccate Qui
 
+- **Tom's Simple Storage e Pipez:** collega bauli e cassetti a un unico **<ItemLink id="toms_storage:crafting_terminal" />** e automatizza lo smistamento con le tubazioni **<ItemLink id="pipez:item_pipe" />**.
+- **Automazione Create in Ferro e Vapore:** lamina fogli 1:1 con la Pressa Meccanica (superando la forgiatura col bronzo dell'Età 4), amplia le caldaie di **<ItemLink id="create:fluid_tank" />** e avvia un **<ItemLink id="create:steam_engine" />** per molta più coppia!
+- **Immersive Aircraft:** costruisci un **<ItemLink id="immersive_aircraft:airship" />** a carbone o un rapido **<ItemLink id="immersive_aircraft:biplane" />** per esplorare le isole dell'Aether e le pianure innevate!
 - **Alex's Caves:** Grotte anomale sotterranee esplorabili con le Cave Tablets sulla <ItemLink id="alexscaves:spelunkery_table" /> (i contenuti nucleari e l'uranio restano bloccati fino all'Età 10!).
 - **Artifacts:** Cimeli rari nei dungeon come <ItemLink id="artifacts:umbrella" /> e <ItemLink id="artifacts:scarf_of_invisibility" />.
-- **Garnished:** Cibi ricchi e blocchi decorativi di noci e pietra.
 
 ## Prossimo Passo
 
