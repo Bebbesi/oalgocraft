@@ -4943,6 +4943,12 @@
       "jars": ["journeymap-neoforge-26.4-6.0.12.jar"],
       "check": ["--check", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"],
       "apply": ["--apply", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"]
+    },
+    {
+      "script": "patch_remove_immersivegeology_26_4.py",
+      "jars": ["ImmersiveEngineering-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/ImmersiveEngineering-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/ImmersiveEngineering-Suite-26.4.jar"]
     }
   ],
   "old": [
