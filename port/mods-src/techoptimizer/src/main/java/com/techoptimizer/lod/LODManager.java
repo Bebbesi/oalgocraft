@@ -35,6 +35,9 @@ public final class LODManager {
         if (!settings.isLodEnabled()) {
             return LodLevel.LOD0;
         }
+        if (Double.isNaN(distanceSq)) {
+            return previousLod != null ? previousLod : LodLevel.LOD0;
+        }
 
         double distance = Math.sqrt(Math.max(0.0, distanceSq));
         double margin = Math.max(0.0, settings.getHysteresisMargin());

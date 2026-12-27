@@ -65,4 +65,11 @@ class LODManagerTest {
         assertTrue(p3.staticMinimalOnly());
         assertTrue(p3.renderModel());
     }
+
+    @Test
+    void nanDistanceDoesNotSuspendMachine() {
+        LODManager manager = new LODManager(LodSettings.fixed(true, 16.0, 32.0, 64.0, 128.0, 3.0));
+        assertEquals(LodLevel.LOD0, manager.resolveLod(Double.NaN, null, false, false));
+        assertEquals(LodLevel.LOD1, manager.resolveLod(Double.NaN, LodLevel.LOD1, false, false));
+    }
 }

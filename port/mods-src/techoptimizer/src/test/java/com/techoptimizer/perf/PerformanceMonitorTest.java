@@ -146,4 +146,22 @@ class PerformanceMonitorTest {
         assertEquals(2L, monitor.getDetailedMetrics().totalParticlesAvoided());
         assertTrue(monitor.getSnapshot().averageFrameTimeMs() > 0.0);
     }
+
+    @Test
+    void markFrameStartPreservesPreFrameParticlesUntilPostReset() {
+        monitor.recordParticleAvoided();
+        monitor.recordParticleAvoided();
+        monitor.markFrameStart();
+        monitor.recordParticleAvoided();
+        monitor.endFrameDeferred(OptimizationPreset.BALANCED, true);
+
+        assertEquals(3, monitor.getSnapshot().particlesSuppressed());
+        assertEquals(3L, monitor.getDetailedMetrics().totalParticlesAvoided());
+
+        monitor.resetFrameCounters();
+        monitor.markFrameStart();
+        monitor.endFrameDeferred(OptimizationPreset.BALANCED, true);
+        assertEquals(0, monitor.getSnapshot().particlesSuppressed());
+        assertEquals(3L, monitor.getDetailedMetrics().totalParticlesAvoided());
+    }
 }

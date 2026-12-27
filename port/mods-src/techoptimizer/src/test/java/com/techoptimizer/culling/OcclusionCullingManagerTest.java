@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.techoptimizer.api.TechMachineCategory;
+import java.lang.reflect.Proxy;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.AABB;
 import org.junit.jupiter.api.Test;
 
@@ -167,5 +169,26 @@ class OcclusionCullingManagerTest {
         manager.isBlockVisible(counting, 15, 10, 5, 0.5, 10.5, 5.5);
         manager.isBlockVisible(counting, 15, 80, 5, 0.5, 80.5, 5.5);
         assertTrue(lookupCalls.get() > afterWarm, "Invalidated chunk must recompute visibility");
+    }
+
+    @Test
+    void hugeFiniteBoundingBoxRemainsVisibleWithoutOverflow() {
+        OcclusionCullingManager manager = new OcclusionCullingManager(4.0, 10);
+        BlockGetter dummyLevel = (BlockGetter) Proxy.newProxyInstance(
+            BlockGetter.class.getClassLoader(),
+            new Class<?>[] { BlockGetter.class },
+            (proxy, method, args) -> {
+                throw new AssertionError("Oversized finite bounds should bypass block lookups: " + method.getName());
+            }
+        );
+        AABB hugeFinite = new AABB(-1e10, 0.0, -1e10, 1e10, 256.0, 1e10);
+        assertTrue(manager.isBoxVisible(dummyLevel, hugeFinite, 50_000_000.0, 64.0, 50_000_000.0));
+
+        assertTrue(manager.isBoxVisibleUncached(
+            (x, y, z) -> false,
+            Integer.MIN_VALUE, -64, Integer.MIN_VALUE,
+            Integer.MAX_VALUE, 320, Integer.MAX_VALUE,
+            0.5, 64.5, 0.5
+        ));
     }
 }

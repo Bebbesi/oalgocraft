@@ -146,4 +146,57 @@ class BlockEntityTrackerTest {
         assertTrue(tracker.getTrackedState(pos).orElseThrow().occluded(),
             "Occluded state must be preserved on throttled frames instead of overwritten with false");
     }
+
+    @Test
+    void removeAndReaddBeforeCompactionDoesNotDuplicateRoundRobinKeys() {
+        BlockEntityTracker tracker = createTracker();
+        DetectionResult det = sampleDetection("mekanism:crusher");
+        BlockPos pos = new BlockPos(8, 64, 8);
+
+        tracker.evaluateEntry(pos.asLong(), pos, det, 0, 64, 0, true, false, true);
+        assertEquals(1, tracker.getRoundRobinQueueSize());
+
+        for (int i = 0; i < 5; i++) {
+            tracker.removeBlockEntity(pos);
+            tracker.evaluateEntry(pos.asLong(), pos, det, 0, 64, 0, true, false, true);
+        }
+        assertEquals(1, tracker.getTrackedCount());
+        assertEquals(1, tracker.getRoundRobinQueueSize(),
+            "Re-adding before lazy compaction must not duplicate keys in roundRobinKeys");
+
+        tracker.removeChunk(0, 0);
+        tracker.evaluateEntry(pos.asLong(), pos, det, 0, 64, 0, true, false, true);
+        assertEquals(1, tracker.getTrackedCount());
+        assertEquals(1, tracker.getRoundRobinQueueSize(),
+            "Chunk unload/reload before lazy compaction must not duplicate keys in roundRobinKeys");
+    }
+
+    @Test
+    void processAmortizedTickDoesNotResurrectRemovedOrClobberOcclusion() {
+        BlockEntityTracker tracker = createTracker();
+        tracker.setTickBudget(10, 10_000_000L);
+        DetectionResult det = sampleDetection("mekanism:crusher");
+        BlockPos removedPos = new BlockPos(4, 64, 0);
+        BlockPos occludedPos = new BlockPos(12, 64, 0);
+
+        tracker.evaluateEntry(removedPos.asLong(), removedPos, det, 0, 64, 0, true, false, true);
+        tracker.evaluateEntry(occludedPos.asLong(), occludedPos, det, 0, 64, 0, true, false, true);
+
+        tracker.setCameraPosition(50.0, 64.0, 0.0);
+        tracker.processAmortizedTick(1L, state -> {
+            if (state.pos().equals(removedPos)) {
+                tracker.removeBlockEntity(removedPos);
+            } else if (state.pos().equals(occludedPos)) {
+                tracker.updateOcclusion(occludedPos, true);
+            }
+            return true;
+        }, null);
+
+        assertFalse(tracker.getTrackedState(removedPos).isPresent(),
+            "Amortized tick must not resurrect an entry removed mid-tick");
+        TrackedMachineState occludedState = tracker.getTrackedState(occludedPos).orElseThrow();
+        assertTrue(occludedState.occluded(),
+            "Amortized tick must preserve concurrent occlusion updates");
+        assertTrue(occludedState.distanceSq() > 1000.0);
+    }
 }

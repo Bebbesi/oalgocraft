@@ -71,10 +71,14 @@ public final class DebugOverlay implements IHudOverlay {
         PerformanceSnapshot snap = metrics.snapshot();
 
         String[] lines = buildLines(metrics, snap);
+        int panelWidth = PANEL_WIDTH;
+        for (String line : lines) {
+            panelWidth = Math.max(panelWidth, font.width(line) + (PADDING_X * 2));
+        }
         int panelHeight = (PADDING_Y * 2) + (lines.length * LINE_HEIGHT);
         int x0 = PANEL_X;
         int y0 = PANEL_Y;
-        int x1 = x0 + PANEL_WIDTH;
+        int x1 = x0 + panelWidth;
         int y1 = y0 + panelHeight;
 
         gui.fill(x0, y0, x1, y1, BG_COLOR);

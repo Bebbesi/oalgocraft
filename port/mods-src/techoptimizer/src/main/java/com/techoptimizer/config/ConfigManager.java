@@ -3,6 +3,7 @@ package com.techoptimizer.config;
 import com.techoptimizer.api.LodLevel;
 import com.techoptimizer.api.OptimizationPreset;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -124,22 +125,29 @@ public final class ConfigManager {
     }
 
     public boolean isWhitelisted(String blockEntityId) {
-        return getMachineWhitelist().contains(blockEntityId);
+        return matchesNormalized(getMachineWhitelist(), blockEntityId);
     }
 
     public boolean isBlacklisted(String blockEntityId) {
-        return getMachineBlacklist().contains(blockEntityId);
+        return matchesNormalized(getMachineBlacklist(), blockEntityId);
     }
 
     public boolean isModExcluded(String modId) {
-        return getExcludedMods().contains(modId);
+        return matchesNormalized(getExcludedMods(), modId);
     }
 
-    private static Set<String> normalizeList(List<? extends String> values) {
+    static Set<String> normalizeList(List<? extends String> values) {
         return values.stream()
             .filter(s -> s != null && !s.isBlank())
-            .map(String::trim)
+            .map(s -> s.trim().toLowerCase(Locale.ROOT))
             .collect(Collectors.toUnmodifiableSet());
+    }
+
+    static boolean matchesNormalized(Set<String> normalizedValues, String candidate) {
+        if (candidate == null || candidate.isBlank()) {
+            return false;
+        }
+        return normalizedValues.contains(candidate.trim().toLowerCase(Locale.ROOT));
     }
 
     private static final class ClientConfig {

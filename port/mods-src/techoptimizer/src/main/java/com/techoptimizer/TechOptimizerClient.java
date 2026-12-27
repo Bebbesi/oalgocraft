@@ -172,7 +172,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         cachedCamY = camPos.y;
         cachedCamZ = camPos.z;
         cameraCached = true;
-        performanceMonitor.beginFrame();
+        performanceMonitor.markFrameStart();
         animationManager.resetFrameCounters();
     }
 
@@ -187,6 +187,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             performanceMonitor.recordTrackedDistribution(blockEntityTracker.getAllTrackedStates());
         }
         performanceMonitor.endFrameDeferred(configManager.getPreset(), shouldPublish);
+        performanceMonitor.resetFrameCounters();
     }
 
     private void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
