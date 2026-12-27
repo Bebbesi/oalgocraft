@@ -31,7 +31,8 @@
   function bossLine(a, b) {
     var finalBoss = a.n === 16 && b.entity === "cataclysm:ender_guardian";
     var name = finalBoss ? "The Singularity" : OC.entityName(b.entity);
-    var link = el("a", {href: finalBoss ? "boss.html#finale" : "boss.html#boss-" + a.n}, name);
+    var anchor = finalBoss ? "finale" : (b.mandatory ? "boss-" + a.n : "boss-" + a.n + "-" + b.entity.split(":")[1]);
+    var link = el("a", {href: "boss.html#" + anchor}, name);
     return el("span", null, [
       link,
       finalBoss ? el("span", {class: "muted", text: " (" + OC.entityName(b.entity) + ")"}) : null,

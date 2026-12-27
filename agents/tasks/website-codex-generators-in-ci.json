@@ -2,10 +2,10 @@
   "id": "website-codex-generators-in-ci",
   "block": "website",
   "priority": 3,
-  "status": "todo",
+  "status": "blocked",
   "title": "Run gen_codex.py and gen_website.py in CI",
   "description": "They need _build/registry/names_en_us.json and the vanilla client jar, which the registry snapshot does not hold. Add them to the snapshot (or download the client jar like scripts/vanilla_reports.py) and add both generators to the 'Generated files match their generators' CI step.",
   "depends_on": [],
   "touches": [],
-  "notes": ""
+  "notes": "Blocked on cross-block changes in tooling and quests: (1) tooling (scripts/ci_registry.py, ci/registry/, scripts/vanilla_reports.py, scripts/ci_generated.py, .github/workflows/ci.yml) must snapshot names_en_us.json/names_it_it.json or fetch the MC 26.4 client jar and add both generators to ci_generated.py + install Node.js in the content job; (2) quests (scripts/gen_codex.py:116,141) reads _build/registry/names_{en_us,it_it}.json and ROOT/mods/*.jar directly; (3) website (scripts/gen_website.py) requires OALGO_CLIENT (game/mods/*.jar and versions/26.4/26.4.jar) plus Node.js. Website/assets/js/data.js is currently stale at v1.0.26 (427 quests, 596 item rules, 122 server JARs) and needs re-running gen_website.py against an installed v1.0.39 client."
 }

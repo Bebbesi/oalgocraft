@@ -151,7 +151,10 @@
   if (search) search.addEventListener("input", apply);
   if (ageSelect) ageSelect.addEventListener("change", function () {
     apply();
-    if (ageSelect.value) document.getElementById("eta-" + ageSelect.value).scrollIntoView();
+    if (ageSelect.value) {
+      var section = document.getElementById("eta-" + ageSelect.value);
+      if (section && !section.hidden) section.scrollIntoView();
+    }
   });
   kindButtons.forEach(function (b) {
     b.addEventListener("click", function () {
@@ -163,7 +166,10 @@
 
   // following a link to a hidden quest clears the filters first
   window.addEventListener("hashchange", function () {
-    var t = document.getElementById(location.hash.slice(1));
+    var raw = location.hash.slice(1);
+    var id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) { /* leave raw */ }
+    var t = id ? document.getElementById(id) : null;
     if (t && t.hidden) {
       if (search) search.value = "";
       if (ageSelect) ageSelect.value = "";
