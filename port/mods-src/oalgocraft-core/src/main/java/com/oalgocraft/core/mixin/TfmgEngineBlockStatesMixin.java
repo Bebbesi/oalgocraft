@@ -25,10 +25,14 @@ public abstract class TfmgEngineBlockStatesMixin {
     @Inject(method = "setBlockStates", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private void oalgocraft$skipWhenBlockGone(CallbackInfo ci) {
         if (!(((Object) this) instanceof BlockEntity be)) return;
+        if (be.isRemoved()) {
+            ci.cancel();
+            return;
+        }
         Level level = be.getLevel();
         if (level == null) return;
         BlockPos own = be.getBlockPos();
-        if (be.isRemoved() || !level.isLoaded(own) || level.getBlockState(own).getBlock() != be.getBlockState().getBlock()) {
+        if (!level.isLoaded(own) || level.getBlockState(own).getBlock() != be.getBlockState().getBlock()) {
             ci.cancel();
         }
     }

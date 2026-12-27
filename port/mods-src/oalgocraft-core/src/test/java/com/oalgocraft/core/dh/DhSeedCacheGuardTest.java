@@ -125,4 +125,39 @@ final class DhSeedCacheGuardTest {
         assertEquals(fallback, DhSeedCacheGuard.extractSeedHash(null, fallback));
         assertEquals(fallback, DhSeedCacheGuard.extractSeedHash(new Object(), fallback));
     }
+
+    @Test
+    void concurrentEnsureSeedMatchesUsesUniqueTempFiles(@TempDir Path tempDir) throws Exception {
+        long seedA = BiomeManager.obfuscateSeed(101L);
+        long seedB = BiomeManager.obfuscateSeed(202L);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(6);
+        try {
+            var gate = new java.util.concurrent.CountDownLatch(1);
+            var futures = new java.util.ArrayList<java.util.concurrent.Future<?>>();
+            for (int i = 0; i < 12; i++) {
+                long seed = (i % 2 == 0) ? seedA : seedB;
+                futures.add(pool.submit(() -> {
+                    try {
+                        gate.await();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    DhSeedCacheGuard.ensureSeedMatches(tempDir.toFile(), seed, "minecraft:overworld");
+                }));
+            }
+            gate.countDown();
+            for (var f : futures) {
+                f.get();
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        String finalContent = Files.readString(tempDir.resolve(DhSeedCacheGuard.MARKER_FILE_NAME), StandardCharsets.UTF_8);
+        assertTrue(finalContent.equals(DhSeedCacheGuard.formatMarker(seedA))
+                || finalContent.equals(DhSeedCacheGuard.formatMarker(seedB)));
+        try (var stream = Files.list(tempDir)) {
+            assertTrue(stream.noneMatch(p -> p.getFileName().toString().contains(".tmp")),
+                    "No stray temp marker files should remain");
+        }
+    }
 }
