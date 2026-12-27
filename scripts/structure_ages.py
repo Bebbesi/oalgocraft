@@ -179,7 +179,7 @@ def check(rules: StructureRules, registry: dict[str, list[str]]) -> tuple[list[s
     if not rules.enabled:
         warnings.append("structure gating is switched off (structures.enabled = false)")
     for key, age in list(rules.ids.items()) + [(g, a) for g, _, a in rules.patterns] + list(rules.namespaces.items()):
-        if not isinstance(age, int) or not 1 <= age <= 16:
+        if type(age) is not int or not 1 <= age <= 16:
             errors.append(f"structures: {key}: invalid age {age!r}")
     if rules.tags:
         warnings.append("structures.tags can't be resolved offline; their Ages are not checked here")

@@ -884,6 +884,8 @@ def main() -> None:
             "create:hose_pulley", "create:copper_valve_handle", "create_connected:fluid_vessel",
             "create:wrench", "create:goggles", "create:weighted_ejector", "create:brown_toolbox",
             "create:transmitter", "create:redstone_link", "copycats:copycat_fluid_pipe",
+            # crafted from createfood:marshmallow (Age 4)
+            "delightful:marshmallow_stick", "delightful:cooked_marshmallow_stick",
         ],
         5: [
             # storagedrawers iron/diamond/utility tier
@@ -937,6 +939,9 @@ def main() -> None:
             "create_connected:linked_transmitter", "create_connected:shear_pin",
             "extendedwrenches:wrench_cog_augment",
             "sliceanddice:sprinkler", "sliceanddice:floor_sprinkler",
+            # crafted from diamond / diamond_pickaxe (Age 5)
+            "constructionstick:template_destruction",
+            "quark:pickarang",
         ],
         6: [
             "storagedrawers:netherite_storage_upgrade",
@@ -985,6 +990,23 @@ def main() -> None:
             "garnished:melted_cinder_macadamia", "garnished:melted_cinder_peanut",
             "garnished:melted_cinder_pecan", "garnished:melted_cinder_pistachio",
             "garnished:melted_cinder_walnut",
+            # crafted from netherite / silver / blaze / nether wart / brass / wither skull / enchanted golden apple (Age 6)
+            "ironfurnaces:rainbow_core",
+            "ironfurnaces:upgrade_gold2",
+            "alexsmobs:straddleboard",
+            "alexsmobs:dimensional_carver",
+            "quark:blaze_lantern",
+            "quark:flamerang",
+            "quark:nether_wart_sack",
+            "supplementaries:netherite_door",
+            "supplementaries:netherite_trapdoor",
+            "suppsquared:heavy_key",
+            "suppsquared:brass_lantern",
+            "minecraft:end_rod",
+            "minecraft:red_nether_bricks",
+            "minecraft:nether_wart_block",
+            "minecraft:skull_banner_pattern",
+            "minecraft:mojang_banner_pattern",
         ],
         7: [
             "toms_storage:wireless_terminal", "toms_storage:adv_wireless_terminal",
@@ -1015,6 +1037,16 @@ def main() -> None:
             "storagedrawers:portability_upgrade",
             "ars_additions:warp_index",
             "modularrouters:player_module",
+            # crafted from ender_eye / dragon_head (Age 10)
+            "quark:ender_watcher",
+            "supplementaries:dragon_banner_pattern",
+        ],
+        11: [
+            # crafted from upgrade_productivity_3 / wireless_modem_normal / echo_shard / sculk_sensor (Age 11)
+            "productivelib:upgrade_productivity_4",
+            "pneumaticcraft:drone_interface",
+            "minecraft:recovery_compass",
+            "minecraft:calibrated_sculk_sensor",
         ],
         14: [
             "mekanism_extras:alloy_thermonuclear", "mekanism_extras:enriched_thermonuclear",
@@ -1044,6 +1076,10 @@ def main() -> None:
             "extendedae_plus:ultimate_super_assembler_matrix_builder",
             "extendedae_plus:c-h716",
             "ae2lt:infinite_storage_cell", "ae2lt:module_phase_flight",
+            # operator/creative-only vanilla blocks (exempt in creative mode)
+            "minecraft:command_block", "minecraft:chain_command_block",
+            "minecraft:repeating_command_block", "minecraft:command_block_minecart",
+            "minecraft:jigsaw", "minecraft:structure_block", "minecraft:structure_void",
         ],
     }
     for age, ids in rebalance_items.items():
@@ -1068,7 +1104,7 @@ def main() -> None:
             "simulated:optical_sensor", "simulated:laser_pointer", "simulated:laser_sensor",
         ],
         10: [
-            "aeronautics:end_stone_powder", "aeronautics:levitite_blend",
+            "aeronautics:end_stone_powder", "aeronautics:levitite_blend_bucket",
         ],
     }
     for age, ids in sable_aeronautics_items.items():
@@ -1111,7 +1147,6 @@ def main() -> None:
             "wild_salmonberries", "cactus_flesh", "cactus_steak", "chopped_clover",
             "green_tea_leaf", "raw_goat", "cooked_goat", "venison_chops", "cooked_venison_chops",
             "animal_fat", "sturgeon_roe", "aged_roe", "caviar",
-            "marshmallow_stick", "cooked_marshmallow_stick",
         ),
         "alexsmobs": (
             "banana", "banana_peel", "acacia_blossom", "maggot", "raw_catfish", "cooked_catfish",
