@@ -27,6 +27,7 @@ import net.minecraft.world.inventory.Slot;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -59,6 +60,11 @@ public final class CraftingConflictUiHandler {
 
     @SubscribeEvent
     public static void onScreenClosing(ScreenEvent.Closing event) {
+        invalidateCache();
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         invalidateCache();
     }
 

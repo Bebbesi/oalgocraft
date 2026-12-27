@@ -22,10 +22,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.BeaconMenu;
+import net.minecraft.world.inventory.BrewingStandMenu;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -33,9 +40,11 @@ import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.scores.Objective;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.EntityCapability;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.TriState;
@@ -43,6 +52,7 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -60,6 +70,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 @EventBusSubscriber(modid = OalgoCraft.MOD_ID)
 public final class CoreEvents {
@@ -171,7 +182,7 @@ public final class CoreEvents {
         ejectLockedInventory(player);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack held = player.getItemInHand(event.getHand());
@@ -184,6 +195,14 @@ public final class CoreEvents {
             return;
         }
         if (AgeLock.isLocked(player, held)) cancelInteraction(event, player);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (AgeLock.isLocked(player, player.getItemInHand(event.getHand()))) {
+            cancelInteraction(event, player);
+        }
     }
 
     public enum RightClickBlockAction {
@@ -199,9 +218,23 @@ public final class CoreEvents {
      */
     static boolean isInteractiveStation(BlockState state, Level level, BlockPos pos) {
         return state.hasBlockEntity()
-                || state.is(BlockTags.ANVIL)
-                || state.getBlock() instanceof AnvilBlock
+                || isAnvilBlock(state)
                 || state.getMenuProvider(level, pos) != null;
+    }
+
+    static boolean isAnvilBlock(BlockState state) {
+        return state != null && (state.is(BlockTags.ANVIL) || state.getBlock() instanceof AnvilBlock);
+    }
+
+    /**
+     * Pure helper ensuring chipped, damaged, and modded anvil variants inherit any Age lock placed
+     * on canonical {@code minecraft:anvil} as well as their own item ID.
+     */
+    static boolean isLockedBlockOrAnvilVariant(
+            boolean isAnvil,
+            BooleanSupplier isBlockItemLocked,
+            BooleanSupplier isCanonicalAnvilLocked) {
+        return isBlockItemLocked.getAsBoolean() || (isAnvil && isCanonicalAnvilLocked.getAsBoolean());
     }
 
     /**
@@ -225,18 +258,23 @@ public final class CoreEvents {
                 : RightClickBlockAction.CANCEL;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         // Machines / anvils / workstations from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
         BlockState state = player.level().getBlockState(event.getPos());
         boolean interactiveStation = isInteractiveStation(state, player.level(), event.getPos());
+        boolean anvil = isAnvilBlock(state);
         RightClickBlockAction action = resolveRightClickBlock(
                 interactiveStation,
-                () -> {
-                    ItemStack blockItem = new ItemStack(state.getBlock().asItem());
-                    return !blockItem.isEmpty() && AgeLock.isLocked(player, blockItem);
-                },
+                () -> isLockedBlockOrAnvilVariant(
+                        anvil,
+                        () -> {
+                            ItemStack blockItem = new ItemStack(state.getBlock().asItem());
+                            return !blockItem.isEmpty() && AgeLock.isLocked(player, blockItem);
+                        },
+                        () -> AgeLock.isLocked(player, new ItemStack(Items.ANVIL))
+                ),
                 () -> AgeLock.isLocked(player, player.getItemInHand(event.getHand())),
                 player.isShiftKeyDown()
         );
@@ -248,27 +286,56 @@ public final class CoreEvents {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        ItemStack placed = new ItemStack(event.getPlacedBlock().getBlock().asItem());
-        if (!placed.isEmpty() && AgeLock.isLocked(player, placed)) {
+        BlockState placedState = event.getPlacedBlock();
+        boolean anvil = isAnvilBlock(placedState);
+        if (isLockedBlockOrAnvilVariant(
+                anvil,
+                () -> {
+                    ItemStack placed = new ItemStack(placedState.getBlock().asItem());
+                    return !placed.isEmpty() && AgeLock.isLocked(player, placed);
+                },
+                () -> AgeLock.isLocked(player, new ItemStack(Items.ANVIL)))) {
             event.setCanceled(true);
             notifyLocked(player);
         }
     }
 
-    @SubscribeEvent
+    static Item workstationItemForMenu(AbstractContainerMenu menu) {
+        if (menu instanceof AnvilMenu) return Items.ANVIL;
+        if (menu instanceof BeaconMenu) return Items.BEACON;
+        if (menu instanceof EnchantmentMenu) return Items.ENCHANTING_TABLE;
+        if (menu instanceof SmithingMenu) return Items.SMITHING_TABLE;
+        if (menu instanceof BrewingStandMenu) return Items.BREWING_STAND;
+        return null;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onContainerOpen(PlayerContainerEvent.Open event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && event.getContainer() instanceof AnvilMenu
-                && AgeLock.isLocked(player, new ItemStack(Items.ANVIL))) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        Item workstationItem = workstationItemForMenu(event.getContainer());
+        if (workstationItem != null && AgeLock.isLocked(player, new ItemStack(workstationItem))) {
             player.closeContainer();
             notifyLocked(player);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
+        EquipmentSlot slot = event.getSlot();
+        if (slot == null || !slot.isArmor()) return;
+        ItemStack equipped = event.getTo();
+        if (equipped == null || equipped.isEmpty() || !AgeLock.isLocked(player, equipped)) return;
+        ItemStack preserved = equipped.copy();
+        player.setItemSlot(slot, ItemStack.EMPTY);
+        returnToInventoryOrDrop(player, preserved);
+        notifyLocked(player);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (event.getEntity() instanceof ServerPlayer player && AgeLock.isLocked(player, player.getMainHandItem())) {
             event.setUseItem(TriState.FALSE);
@@ -277,7 +344,7 @@ public final class CoreEvents {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAttack(AttackEntityEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && AgeLock.isLocked(player, player.getMainHandItem())) {
             event.setCanceled(true);
@@ -285,7 +352,7 @@ public final class CoreEvents {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBreak(BreakBlockEvent event) {
         if (event.getPlayer() instanceof ServerPlayer player && AgeLock.isLocked(player, player.getMainHandItem())) {
             event.setCanceled(true);
@@ -304,10 +371,37 @@ public final class CoreEvents {
         notifyLocked(player);
     }
 
-    @SubscribeEvent
+    /**
+     * Pure helper verifying whether a traveling entity or any indirect passenger is locked out of
+     * the destination dimension (prevents vehicles/rockets such as CreatingSpace rockets from
+     * teleporting away and dropping Age-locked riders mid-air).
+     */
+    static <T> boolean hasLockedDimensionTraveler(T root, Iterable<? extends T> passengers, Predicate<T> isLocked) {
+        if (root != null && isLocked.test(root)) {
+            return true;
+        }
+        if (passengers != null) {
+            for (T passenger : passengers) {
+                if (passenger != null && isLocked.test(passenger)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDimensionTravel(EntityTravelToDimensionEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (isDimensionLocked(player, event.getDimension())) event.setCanceled(true);
+        Entity entity = event.getEntity();
+        ResourceKey<Level> targetDimension = event.getDimension();
+        boolean locked = hasLockedDimensionTraveler(
+                entity,
+                entity.getIndirectPassengers(),
+                e -> e instanceof ServerPlayer player && isDimensionLocked(player, targetDimension)
+        );
+        if (locked) {
+            event.setCanceled(true);
+        }
     }
 
     /** {@return whether the Age of the player is too low for the dimension} Tells the player if it is. */
@@ -397,11 +491,17 @@ public final class CoreEvents {
         } else if (event instanceof PlayerInteractEvent.RightClickBlock blockEvent) {
             blockEvent.setCanceled(true);
             blockEvent.setCancellationResult(InteractionResult.FAIL);
+        } else if (event instanceof PlayerInteractEvent.EntityInteract entityEvent) {
+            entityEvent.setCanceled(true);
+            entityEvent.setCancellationResult(InteractionResult.FAIL);
         }
         notifyLocked(player);
     }
 
     public static void notifyLocked(ServerPlayer player) {
+        if (player == null || player instanceof FakePlayer) {
+            return;
+        }
         if (shouldSendLockNotice(player.getUUID(), System.nanoTime())) {
             player.sendSystemMessage(LOCKED_NOTICE);
         }

@@ -6,8 +6,10 @@ import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.MindTask;
 import com.oalgocraft.mind.api.SchematicSpec;
+import com.oalgocraft.mind.bridge.EventBusStream;
 import com.oalgocraft.mind.bridge.HttpApiServer;
 import com.oalgocraft.mind.bridge.JsonRpcDispatcher;
+import com.oalgocraft.mind.bridge.SseStreamHandler;
 import com.oalgocraft.mind.core.MacroScriptRunner;
 import com.oalgocraft.mind.core.TaskManager;
 import com.oalgocraft.mind.guard.CrashShieldState;
@@ -342,5 +344,51 @@ class BugHuntRegressionTest {
         Assertions.assertTrue(targets.contains("com.oalgocraft.mind.knowledge.RecipeKnowledgeIndex"));
         Assertions.assertNotNull(BlockInteractionEngine.class.getMethod("shutdown"));
         Assertions.assertNotNull(RecipeKnowledgeIndex.class.getMethod("unregister"));
+    }
+
+    @Test
+    void sseStreamHandlerNeverLeaksEventBusSubscriptionsOnConcurrentClose() throws Exception {
+        MindContext ctx = MindContext.get();
+        try (EventBusStream bus = new EventBusStream(64, 32, ctx)) {
+            for (int round = 0; round < 10; round++) {
+                try (SseStreamHandler sse = new SseStreamHandler(bus, 100L, 16, () -> TEST_TOKEN, ctx);
+                     HttpApiServer server = new HttpApiServer(0, TEST_TOKEN, "oalgomind", "1.0.0-mc26.4")) {
+                    server.start();
+                    HttpClient client = HttpClient.newBuilder()
+                            .connectTimeout(Duration.ofSeconds(2))
+                            .build();
+                    HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/events"))
+                            .header("Authorization", "Bearer " + TEST_TOKEN)
+                            .GET()
+                            .build();
+                    CompletableFuture<HttpResponse<java.io.InputStream>> respFuture =
+                            client.sendAsync(req, HttpResponse.BodyHandlers.ofInputStream());
+                    // Race closing SSE handler right as the client connects and subscribes.
+                    if (round % 2 == 0) {
+                        respFuture.thenAccept(r -> {
+                            try {
+                                r.body().close();
+                            } catch (Exception ignored) {
+                            }
+                        });
+                    }
+                    try {
+                        HttpResponse<java.io.InputStream> resp = respFuture.get(2, java.util.concurrent.TimeUnit.SECONDS);
+                        sse.close();
+                        resp.body().close();
+                    } catch (Exception ignored) {
+                        sse.close();
+                    }
+                    Assertions.assertEquals(0, sse.activeClientCount());
+                }
+            }
+            // Allow virtual stream threads a brief moment to complete teardown.
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+            while (bus.subscriberCount() > 0 && System.nanoTime() < deadline) {
+                Thread.sleep(10L);
+            }
+            Assertions.assertEquals(0, bus.subscriberCount(),
+                    "Closing SseStreamHandler concurrently with client connect must never leak EventBusStream subscriptions");
+        }
     }
 }

@@ -782,7 +782,9 @@ public final class StarLightInterface {
             } finally {
                 this.tasksLock.unlockWrite(stamp);
             }
-            Objects.requireNonNull(tasks);
+            if (tasks == null) {
+                return null;
+            }
             synchronized (tasks) {
                 tasks.isExecuting = true;
             }

@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -59,7 +60,7 @@ public final class StructureGateEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         if ((player.tickCount + player.getId()) % CHECK_INTERVAL != 0) return;
         if (!StructureGate.rules().blockEntry()) return;
         int age = StructureGate.gateAge(player);
@@ -242,6 +243,7 @@ public final class StructureGateEvents {
     }
 
     private static void notifyLocked(ServerPlayer player, StructureGate.Locked locked, boolean entry) {
+        if (player instanceof FakePlayer) return;
         long now = player.level().getGameTime();
         long previous = player.getPersistentData().getLongOr("oalgocraft_last_structure_notice", 0L);
         if (now - previous < 40 && now >= previous) return;

@@ -72,4 +72,13 @@ class LODManagerTest {
         assertEquals(LodLevel.LOD0, manager.resolveLod(Double.NaN, null, false, false));
         assertEquals(LodLevel.LOD1, manager.resolveLod(Double.NaN, LodLevel.LOD1, false, false));
     }
+
+    @Test
+    void nonMonotonicDistancesAreNormalizedSoBlacklistedLod0MachineIsNotSuspended() {
+        // Misconfigured lod0=40 > lod1=20: normalized d1 must be >= d0=40.
+        LODManager manager = new LODManager(LodSettings.fixed(true, 40.0, 20.0, 15.0, 10.0, 3.0));
+        assertEquals(LodLevel.LOD0, manager.resolveLod(30.0 * 30.0, null, false, true),
+                "Blacklisted machine inside LOD0 must not jump to SUSPENDED when lod0 > lod1");
+        assertEquals(LodLevel.SUSPENDED, manager.resolveLod(45.0 * 45.0, null, false, true));
+    }
 }

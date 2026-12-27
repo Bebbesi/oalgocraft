@@ -109,6 +109,7 @@ public final class LegacyDataMapBridge {
     );
 
     private static volatile ParsedEntries cachedModEntries;
+    private static final Object TAGS_UPDATE_LOCK = new Object();
     private static final Set<Identifier> BRIDGED_DIRECT_FUELS = ConcurrentHashMap.newKeySet();
     private static final Set<Identifier> BRIDGED_DIRECT_COMPOSTABLES = ConcurrentHashMap.newKeySet();
 
@@ -196,54 +197,60 @@ public final class LegacyDataMapBridge {
             return;
         }
 
-        Set<Item> removedCompItems = resolveTagItems(entries.removedCompostableTags);
-        Set<Item> removedFuelItems = resolveTagItems(entries.removedFuelTags);
-
-        int removedComp = stripBridgedComponents(removedCompItems, BRIDGED_DIRECT_COMPOSTABLES, DataComponents.COMPOSTABLE);
-        int removedFuel = stripBridgedComponents(removedFuelItems, BRIDGED_DIRECT_FUELS, DataComponents.COOKING_FUEL);
-
+        int removedComp;
+        int removedFuel;
         int addedComp = 0;
-        for (Map.Entry<Identifier, Float> e : entries.tagCompostables.entrySet()) {
-            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, e.getKey());
-            Compostable compostable = toCompostable(e.getValue());
-            for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
-                if (holder instanceof Holder.Reference<Item> ref && ref.areComponentsBound()) {
-                    Item item = ref.value();
-                    Identifier itemId = ref.key().identifier();
-                    if (removedCompItems.contains(item)
-                            || entries.removedCompostableItems.contains(itemId)
-                            || ref.components().get(DataComponents.COMPOSTABLE) != null) {
-                        continue;
+        int addedFuel = 0;
+        synchronized (TAGS_UPDATE_LOCK) {
+            Set<Item> removedCompItems = resolveTagItems(entries.removedCompostableTags);
+            Set<Item> removedFuelItems = resolveTagItems(entries.removedFuelTags);
+
+            removedComp = stripBridgedComponents(removedCompItems, BRIDGED_DIRECT_COMPOSTABLES, DataComponents.COMPOSTABLE);
+            removedFuel = stripBridgedComponents(removedFuelItems, BRIDGED_DIRECT_FUELS, DataComponents.COOKING_FUEL);
+
+            for (Map.Entry<Identifier, Float> e : entries.tagCompostables.entrySet()) {
+                TagKey<Item> tagKey = TagKey.create(Registries.ITEM, e.getKey());
+                Compostable compostable = toCompostable(e.getValue());
+                for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
+                    if (holder instanceof Holder.Reference<Item> ref && ref.areComponentsBound()) {
+                        Item item = ref.value();
+                        Identifier itemId = ref.key().identifier();
+                        if (removedCompItems.contains(item)
+                                || entries.removedCompostableItems.contains(itemId)
+                                || ref.components().get(DataComponents.COMPOSTABLE) != null) {
+                            continue;
+                        }
+                        DataComponentMap updated = DataComponentMap.builder()
+                                .addAll(ref.components())
+                                .set(DataComponents.COMPOSTABLE, compostable)
+                                .build();
+                        ref.bindComponents(updated);
+                        BRIDGED_DIRECT_COMPOSTABLES.add(itemId);
+                        addedComp++;
                     }
-                    DataComponentMap updated = DataComponentMap.builder()
-                            .addAll(ref.components())
-                            .set(DataComponents.COMPOSTABLE, compostable)
-                            .build();
-                    ref.bindComponents(updated);
-                    addedComp++;
                 }
             }
-        }
 
-        int addedFuel = 0;
-        for (Map.Entry<Identifier, Integer> e : entries.tagFuels.entrySet()) {
-            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, e.getKey());
-            CookingFuel fuel = toCookingFuel(e.getValue());
-            for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
-                if (holder instanceof Holder.Reference<Item> ref && ref.areComponentsBound()) {
-                    Item item = ref.value();
-                    Identifier itemId = ref.key().identifier();
-                    if (removedFuelItems.contains(item)
-                            || entries.removedFuelItems.contains(itemId)
-                            || ref.components().get(DataComponents.COOKING_FUEL) != null) {
-                        continue;
+            for (Map.Entry<Identifier, Integer> e : entries.tagFuels.entrySet()) {
+                TagKey<Item> tagKey = TagKey.create(Registries.ITEM, e.getKey());
+                CookingFuel fuel = toCookingFuel(e.getValue());
+                for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
+                    if (holder instanceof Holder.Reference<Item> ref && ref.areComponentsBound()) {
+                        Item item = ref.value();
+                        Identifier itemId = ref.key().identifier();
+                        if (removedFuelItems.contains(item)
+                                || entries.removedFuelItems.contains(itemId)
+                                || ref.components().get(DataComponents.COOKING_FUEL) != null) {
+                            continue;
+                        }
+                        DataComponentMap updated = DataComponentMap.builder()
+                                .addAll(ref.components())
+                                .set(DataComponents.COOKING_FUEL, fuel)
+                                .build();
+                        ref.bindComponents(updated);
+                        BRIDGED_DIRECT_FUELS.add(itemId);
+                        addedFuel++;
                     }
-                    DataComponentMap updated = DataComponentMap.builder()
-                            .addAll(ref.components())
-                            .set(DataComponents.COOKING_FUEL, fuel)
-                            .build();
-                    ref.bindComponents(updated);
-                    addedFuel++;
                 }
             }
         }
@@ -619,7 +626,7 @@ public final class LegacyDataMapBridge {
             }
             Set<Identifier> localRemovedItems = new HashSet<>();
             Set<Identifier> localRemovedTags = new HashSet<>();
-            parseRemovals(root, localRemovedItems, localRemovedTags);
+            parseRemovals(root, localRemovedItems, localRemovedTags, isModLoaded);
             for (Identifier rem : localRemovedItems) {
                 directCompostables.remove(rem);
                 villagerCompostables.remove(rem);
@@ -689,7 +696,7 @@ public final class LegacyDataMapBridge {
             }
             Set<Identifier> localRemovedItems = new HashSet<>();
             Set<Identifier> localRemovedTags = new HashSet<>();
-            parseRemovals(root, localRemovedItems, localRemovedTags);
+            parseRemovals(root, localRemovedItems, localRemovedTags, isModLoaded);
             for (Identifier rem : localRemovedItems) {
                 directFuels.remove(rem);
                 removedFuelItems.add(rem);
@@ -745,7 +752,7 @@ public final class LegacyDataMapBridge {
                 strippables.clear();
             }
             Set<Identifier> removedBlocks = new HashSet<>();
-            parseRemovals(root, removedBlocks, new HashSet<>());
+            parseRemovals(root, removedBlocks, new HashSet<>(), isModLoaded);
             removedBlocks.forEach(strippables::remove);
             JsonObject values = getObject(root, "values");
             if (values == null) {
@@ -829,18 +836,26 @@ public final class LegacyDataMapBridge {
             return element;
         }
 
-        private static void parseRemovals(JsonObject root, Set<Identifier> items, Set<Identifier> tags) {
+        private static void parseRemovals(
+                JsonObject root,
+                Set<Identifier> items,
+                Set<Identifier> tags,
+                Predicate<String> isModLoaded) {
             JsonElement remEl = root.get("remove");
             if (remEl == null || !remEl.isJsonArray()) {
                 return;
             }
             JsonArray arr = remEl.getAsJsonArray();
             for (JsonElement el : arr) {
+                JsonElement unwrapped = unwrapConditional(el, isModLoaded);
+                if (unwrapped == null) {
+                    continue;
+                }
                 String raw = null;
-                if (el.isJsonPrimitive() && el.getAsJsonPrimitive().isString()) {
-                    raw = el.getAsString();
-                } else if (el.isJsonObject()) {
-                    JsonObject obj = el.getAsJsonObject();
+                if (unwrapped.isJsonPrimitive() && unwrapped.getAsJsonPrimitive().isString()) {
+                    raw = unwrapped.getAsString();
+                } else if (unwrapped.isJsonObject()) {
+                    JsonObject obj = unwrapped.getAsJsonObject();
                     JsonElement idEl = obj.has("id") ? obj.get("id") : obj.get("value");
                     if (idEl != null && idEl.isJsonPrimitive() && idEl.getAsJsonPrimitive().isString()) {
                         raw = idEl.getAsString();

@@ -338,7 +338,8 @@ public final class OcclusionCullingManager {
             if ((meta & 1L) != 0L && cacheKeys[slot] == packedPos) {
                 int cachedCell = (int) ((meta >>> 2) & 0xFFFFFFL);
                 long cachedTick = meta >>> 26;
-                if (cachedCell == cellHash && (tick - cachedTick) <= cacheTtlTicks) {
+                long age = tick - cachedTick;
+                if (cachedCell == cellHash && age >= 0L && age <= cacheTtlTicks) {
                     return (meta & 2L) != 0L;
                 }
                 // Expired or camera moved cell; overwrite this slot after recomputing.

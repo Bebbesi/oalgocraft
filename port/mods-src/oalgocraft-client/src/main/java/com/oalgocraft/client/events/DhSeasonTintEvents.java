@@ -7,6 +7,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
@@ -41,5 +42,11 @@ public final class DhSeasonTintEvents {
         if (levelChanged || (tickCounter % POLL_INTERVAL_TICKS) == 0L) {
             DhSeasonTintSync.onClientTick(level, tickCounter);
         }
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        lastObservedLevel = null;
+        DhSeasonTintSync.onClientTick(null, tickCounter);
     }
 }

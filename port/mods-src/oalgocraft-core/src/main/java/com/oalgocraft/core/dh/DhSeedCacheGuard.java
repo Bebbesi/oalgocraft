@@ -28,9 +28,23 @@ public final class DhSeedCacheGuard {
     private static final String MARKER_PREFIX = "v1:";
 
     private static final Object SEED_SHARING_LOCK = new Object();
+    private static final Object[] DIR_LOCK_STRIPES = createLockStripes(64);
     private static volatile boolean seedSharingChecked;
     private static volatile Method seedSharingSharedBasis;
     private static volatile Method worldBasisSeed;
+
+    private static Object[] createLockStripes(int count) {
+        Object[] stripes = new Object[count];
+        for (int i = 0; i < count; i++) {
+            stripes[i] = new Object();
+        }
+        return stripes;
+    }
+
+    private static Object lockForDir(Path dirPath) {
+        Path normalized = dirPath.toAbsolutePath().normalize();
+        return DIR_LOCK_STRIPES[Math.floorMod(normalized.hashCode(), DIR_LOCK_STRIPES.length)];
+    }
 
     private DhSeedCacheGuard() {}
 
@@ -157,29 +171,31 @@ public final class DhSeedCacheGuard {
         Path markerPath = dirPath.resolve(MARKER_FILE_NAME);
         String expectedLine = String.format(Locale.ROOT, "%s%016x", MARKER_PREFIX, seedHash);
 
-        if (Files.isRegularFile(markerPath)) {
-            String existingRaw;
-            try {
-                existingRaw = Files.readString(markerPath, StandardCharsets.UTF_8).trim();
-            } catch (IOException e) {
-                LOGGER.warn("[OalgoCraft] Failed reading {} in {}: {}", MARKER_FILE_NAME, dirPath, e.toString());
-                return false;
-            }
-            if (expectedLine.equals(existingRaw)) {
-                return false;
+        synchronized (lockForDir(dirPath)) {
+            if (Files.isRegularFile(markerPath)) {
+                String existingRaw;
+                try {
+                    existingRaw = Files.readString(markerPath, StandardCharsets.UTF_8).trim();
+                } catch (IOException e) {
+                    LOGGER.warn("[OalgoCraft] Failed reading {} in {}: {}", MARKER_FILE_NAME, dirPath, e.toString());
+                    return false;
+                }
+                if (expectedLine.equals(existingRaw)) {
+                    return false;
+                }
+
+                LOGGER.info(
+                        "[OalgoCraft] Distant Horizons world seed changed (old={}, new={}) for {} ({}) — deleting stale DH SQLite cache",
+                        existingRaw, expectedLine, dirPath, levelId);
+                deleteDhSqliteFiles(dirPath);
+                writeMarkerAtomically(dirPath, markerPath, formatMarker(seedHash));
+                return true;
             }
 
-            LOGGER.info(
-                    "[OalgoCraft] Distant Horizons world seed changed (old={}, new={}) for {} ({}) — deleting stale DH SQLite cache",
-                    existingRaw, expectedLine, dirPath, levelId);
-            deleteDhSqliteFiles(dirPath);
+            // First run / upgrade: record current seed without wiping an unmarked pre-existing DB.
             writeMarkerAtomically(dirPath, markerPath, formatMarker(seedHash));
-            return true;
+            return false;
         }
-
-        // First run / upgrade: record current seed without wiping an unmarked pre-existing DB.
-        writeMarkerAtomically(dirPath, markerPath, formatMarker(seedHash));
-        return false;
     }
 
     private static void deleteDhSqliteFiles(Path dirPath) {

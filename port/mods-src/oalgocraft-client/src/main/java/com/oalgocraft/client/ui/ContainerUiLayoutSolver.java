@@ -40,7 +40,13 @@ public final class ContainerUiLayoutSolver {
             "lockindicator",
             "lockedslot",
             "recipebook",
-            "fancymenu"
+            "fancymenu",
+            "abstractsimiwidget",
+            "net.createmod.catnip.",
+            "com.simibubi.create.foundation.gui.widget.",
+            "com.rae.creatingspace.",
+            "com.george_vi.electroenergetics.",
+            "com.aeronautics."
     );
 
     private ContainerUiLayoutSolver() {}

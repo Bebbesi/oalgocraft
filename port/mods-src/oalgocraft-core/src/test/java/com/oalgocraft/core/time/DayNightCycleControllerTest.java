@@ -1,7 +1,10 @@
 package com.oalgocraft.core.time;
 
+import java.lang.reflect.Method;
+import net.minecraft.server.MinecraftServer;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,5 +45,13 @@ final class DayNightCycleControllerTest {
         assertTrue(Float.isNaN(DayNightCycleController.resolveDesiredRate(enabled, 12_000L, 1.0F, false, false, false, true)));
         assertTrue(Float.isNaN(DayNightCycleController.resolveDesiredRate(disabled, 0L, DayNightCycleConfig.DEFAULT_DAY_RATE, true, true, true, true)));
         assertTrue(Float.isNaN(DayNightCycleController.resolveDesiredRate(disabled, 0L, DayNightCycleConfig.DEFAULT_DAY_RATE, false, false, true, true)));
+    }
+
+    @Test
+    void syncRateGuardsNullServerAndNullConfig() throws Exception {
+        assertTrue(Float.isNaN(DayNightCycleController.resolveDesiredRate(null, 0L, 1.0F, false, true, false, true)));
+        Method syncRate = DayNightCycleController.class.getDeclaredMethod("syncRate", MinecraftServer.class);
+        syncRate.setAccessible(true);
+        assertDoesNotThrow(() -> syncRate.invoke(null, new Object[]{null}));
     }
 }

@@ -269,6 +269,70 @@ final class LegacyDataMapBridgeTest {
         assertSame(cleanOnly, LegacyDataMapBridge.prepareServerDataPacks(cleanOnly, LOADED));
     }
 
+    @Test
+    void conditionalRemovalsRespectNeoforgeConditions() {
+        LegacyDataMapBridge.ParsedEntries entries = new LegacyDataMapBridge.ParsedEntries();
+        Identifier keepItem = Identifier.fromNamespaceAndPath("farmersdelight", "onion");
+        Identifier dropItem = Identifier.fromNamespaceAndPath("farmersdelight", "rice");
+        Identifier keepTag = Identifier.fromNamespaceAndPath("farmersdelight", "crops");
+        Identifier dropTag = Identifier.fromNamespaceAndPath("blueprint", "wooden_chests");
+
+        entries.parseCompostables("""
+                {
+                  "values": {
+                    "farmersdelight:onion": 0.65,
+                    "farmersdelight:rice": 0.5,
+                    "#farmersdelight:crops": 0.85
+                  }
+                }
+                """, LOADED);
+        entries.parseCompostables("""
+                {
+                  "remove": [
+                    {
+                      "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "absent_mod"}],
+                      "value": "farmersdelight:onion"
+                    },
+                    {
+                      "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "absent_mod"}],
+                      "value": "#farmersdelight:crops"
+                    },
+                    {
+                      "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "farmersdelight"}],
+                      "value": "farmersdelight:rice"
+                    }
+                  ]
+                }
+                """, LOADED);
+
+        assertEquals(0.65f, entries.directCompostables.get(keepItem), "False-condition removal must not strip onion");
+        assertEquals(0.85f, entries.tagCompostables.get(keepTag), "False-condition removal must not strip #crops");
+        assertFalse(entries.removedCompostableItems.contains(keepItem));
+        assertFalse(entries.removedCompostableTags.contains(keepTag));
+        assertFalse(entries.directCompostables.containsKey(dropItem), "True-condition removal must strip rice");
+        assertTrue(entries.removedCompostableItems.contains(dropItem));
+
+        entries.parseFurnaceFuels("""
+                {
+                  "values": {
+                    "#blueprint:wooden_chests": 300
+                  }
+                }
+                """, LOADED);
+        entries.parseFurnaceFuels("""
+                {
+                  "remove": [
+                    {
+                      "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "blueprint"}],
+                      "value": "#blueprint:wooden_chests"
+                    }
+                  ]
+                }
+                """, LOADED);
+        assertFalse(entries.tagFuels.containsKey(dropTag));
+        assertTrue(entries.removedFuelTags.contains(dropTag));
+    }
+
     private record StubPack(String id, Map<Identifier, String> resources) implements PackResources {
         @Override
         public IoSupplier<InputStream> getRootResource(String... elements) {

@@ -121,4 +121,42 @@ final class GravestoneCuriosSupportTest {
         assertEquals("minecraft:diamond", remaining.get(0).id());
         assertTrue(autoEquipped.stream().noneMatch(s -> "minecraft:diamond".equals(s.id())));
     }
+
+    @Test
+    void ageLockedCuriosAreNeverAutoEquippedFromGravestoneAndServerStopClearsPendingSnapshots() {
+        List<FakeStack> graveAdditional = List.of(
+                new FakeStack("mod:locked_ring", 1, "locked"),
+                new FakeStack("mod:unlocked_ring", 1, "ok"),
+                new FakeStack("mod:locked_legacy_charm", 1, "locked_legacy"));
+        List<SlotHint> hints = List.of(
+                new SlotHint("ring", 0, false, "mod:locked_ring", 1),
+                new SlotHint("ring", 1, false, "mod:unlocked_ring", 1));
+
+        List<String> equippedTags = new ArrayList<>();
+        List<FakeStack> remaining = GravestoneCuriosSupport.restoreGeneric(
+                graveAdditional,
+                hints,
+                FakeStack::id,
+                FakeStack::count,
+                (hint, stack) -> {
+                    equippedTags.add("exact:" + stack.tag());
+                    return new PlaceOutcome<>(PlaceResult.PLACED, null);
+                },
+                stack -> {
+                    equippedTags.add("fallback:" + stack.tag());
+                    return true;
+                },
+                stack -> stack.id().startsWith("mod:locked_"));
+
+        assertEquals(List.of("exact:ok"), equippedTags,
+                "Locked Curios items must skip both exact and fallback auto-equip");
+        assertEquals(List.of("locked", "locked_legacy"),
+                remaining.stream().map(FakeStack::tag).toList(),
+                "Locked items must remain in leftover list for safe inventory/drop return");
+
+        GravestoneCuriosSupport.putPendingSnapshotForTest(java.util.UUID.randomUUID(), hints);
+        assertTrue(GravestoneCuriosSupport.pendingSnapshotCount() >= 1);
+        GravestoneCuriosSupport.clearPendingSnapshots();
+        assertEquals(0, GravestoneCuriosSupport.pendingSnapshotCount());
+    }
 }

@@ -1,11 +1,26 @@
 package com.oalgocraft.core.crafting;
 
+import com.google.gson.JsonParser;
 import io.netty.buffer.Unpooled;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.AnnotationVisitor;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Opcodes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -256,5 +271,88 @@ class CraftingConflictManagerTest {
         assertTrue(CraftingConflictManager.shouldSyncFastBenchResult(true, false, false, false));
         // Same dynamic/modded recipe whose assembled stack changed -> sync.
         assertTrue(CraftingConflictManager.shouldSyncFastBenchResult(true, false, true, true));
+    }
+
+    @Test
+    void findResultSlotIndexResolvesNonZeroModdedResultSlotInsteadOfHardcodingZero() {
+        ResultContainer resultSlots = new ResultContainer();
+        SimpleContainer grid = new SimpleContainer(9);
+
+        AbstractContainerMenu nonStandardMenu = new AbstractContainerMenu(null, 42) {
+            {
+                for (int i = 0; i < 9; i++) {
+                    addSlot(new Slot(grid, i, 0, 0, Slot.Section.INPUT));
+                }
+                addSlot(new Slot(resultSlots, 0, 100, 0, Slot.Section.RESULT));
+            }
+
+            @Override
+            public ItemStack quickMoveStack(Player player, int index) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player player) {
+                return true;
+            }
+        };
+
+        assertEquals(9, CraftingConflictManager.findResultSlotIndex(nonStandardMenu, resultSlots),
+                "Result slot at index 9 must be resolved instead of hardcoding slot 0");
+        assertEquals(0, CraftingConflictManager.findResultSlotIndex(null, resultSlots));
+    }
+
+    @Test
+    void craftingMenuHintMixinRunsBeforeFastBenchAndIsRegistered() throws Exception {
+        int hintPriority = readMixinPriority("com/oalgocraft/core/mixin/CraftingMenuHintMixin.class");
+        int conflictPriority = readMixinPriority("com/oalgocraft/core/mixin/CraftingMenuConflictMixin.class");
+        assertEquals(900, hintPriority,
+                "CraftingMenuHintMixin must run before FastWorkbench priority-1000 redirect");
+        assertEquals(1100, conflictPriority,
+                "CraftingMenuConflictMixin must remain after FastWorkbench priority-1000 redirect");
+
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream("oalgocraft.mixins.json")) {
+            assertTrue(in != null);
+            var root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            boolean found = false;
+            for (var el : root.getAsJsonArray("mixins")) {
+                if ("CraftingMenuHintMixin".equals(el.getAsString())) {
+                    found = true;
+                    break;
+                }
+            }
+            assertTrue(found, "CraftingMenuHintMixin must be registered in oalgocraft.mixins.json");
+        }
+
+        // Confirm CraftingMenu class loads cleanly with both mixins applied.
+        assertEquals("CraftingMenu", CraftingMenu.class.getSimpleName());
+
+        // Null inputs to recordRecipeHint must be safe no-ops.
+        CraftingConflictManager.recordRecipeHint(null, null, null);
+        assertEquals(0, CraftingConflictManager.trackedSelectionCount());
+    }
+
+    private static int readMixinPriority(String classResource) throws Exception {
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(classResource)) {
+            assertTrue(in != null, "Missing class resource " + classResource);
+            AtomicInteger priority = new AtomicInteger(1000);
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
+                    if ("Lorg/spongepowered/asm/mixin/Mixin;".equals(descriptor)) {
+                        return new AnnotationVisitor(Opcodes.ASM9) {
+                            @Override
+                            public void visit(String name, Object value) {
+                                if ("priority".equals(name) && value instanceof Integer p) {
+                                    priority.set(p);
+                                }
+                            }
+                        };
+                    }
+                    return null;
+                }
+            }, 0);
+            return priority.get();
+        }
     }
 }

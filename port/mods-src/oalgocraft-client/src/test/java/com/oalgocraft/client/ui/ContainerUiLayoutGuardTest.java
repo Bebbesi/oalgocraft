@@ -292,6 +292,57 @@ class ContainerUiLayoutGuardTest {
         }
     }
 
+    @Test
+    void nativeCreateAeronauticsElectroenergeticsAndCreatingSpaceWidgetsStayAnchoredWhileOverlaysYield() {
+        int leftPos = (SCREEN_W - 176) / 2;
+        int topPos = (SCREEN_H - 166) / 2;
+        ScreenBounds bounds = new ScreenBounds(SCREEN_W, SCREEN_H, leftPos, topPos, 176, 166);
+        List<UiRect> slots = buildInventorySlots(leftPos, topPos);
+
+        // Create intentionally layers Label on ScrollInput and Indicator next to/over IconButton.
+        WidgetEntry scrollInput = button(0, leftPos + 30, topPos + 20, 40, 18,
+                "com.simibubi.create.foundation.gui.widget.ScrollInput");
+        WidgetEntry label = button(1, leftPos + 32, topPos + 24, 36, 10,
+                "com.simibubi.create.foundation.gui.widget.Label");
+        WidgetEntry indicator = button(2, leftPos + 80, topPos + 20, 18, 6,
+                "com.simibubi.create.foundation.gui.widget.Indicator");
+        WidgetEntry iconBtn = button(3, leftPos + 80, topPos + 24, 18, 18,
+                "net.createmod.catnip.gui.widget.IconButton");
+        WidgetEntry csWidget = button(4, leftPos + 104, topPos + 24, 18, 18,
+                "com.rae.creatingspace.content.rocket.table.EngineerTableScreen$CraftButton");
+        WidgetEntry eeWidget = button(5, leftPos + 126, topPos + 24, 18, 18,
+                "com.george_vi.electroenergetics.content.panel.ElectricalPanelLinkScreen$ToggleWidget");
+        WidgetEntry aeroWidget = button(6, leftPos + 148, topPos + 24, 18, 18,
+                "com.aeronautics.client.gui.JoystickScreen$AxisButton");
+        // Colliding third-party IPN sort button sits directly on top of the Create IconButton.
+        WidgetEntry collidingIpn = button(7, leftPos + 82, topPos + 26, 10, 10,
+                "org.anti_ad.mc.ipnext.gui.SortButton");
+
+        List<WidgetEntry> widgets = List.of(
+                scrollInput, label, indicator, iconBtn, csWidget, eeWidget, aeroWidget, collidingIpn);
+
+        for (int i = 0; i <= 6; i++) {
+            assertFalse(widgets.get(i).isMovable(), "Native screen widget " + widgets.get(i).className() + " must not be movable");
+            assertTrue(widgets.get(i).isEligibleObstacle(), "Native screen widget must remain a fixed obstacle");
+        }
+        assertTrue(collidingIpn.isMovable());
+
+        Map<Integer, UiRect> moves = ContainerUiLayoutSolver.solve(bounds, slots, List.of(FTB_ZONE), widgets);
+        for (int i = 0; i <= 6; i++) {
+            assertFalse(moves.containsKey(i), "Native widget " + i + " must never be relocated");
+        }
+        UiRect movedIpn = moves.get(7);
+        assertTrue(movedIpn != null, "Colliding third-party IPN button must be relocated away from Create IconButton");
+        assertFalse(movedIpn.intersects(iconBtn.rect()), "Relocated IPN button must not overlap native IconButton");
+    }
+
+    @Test
+    void nativeSimiWidgetHierarchyDetectionHandlesNullAndNonSimiClasses() {
+        assertFalse(ContainerUiLayoutGuard.isNativeSimiWidgetClass(null));
+        assertFalse(ContainerUiLayoutGuard.isNativeSimiWidgetClass(Object.class));
+        assertFalse(ContainerUiLayoutGuard.isNativeSimiWidgetClass(String.class));
+    }
+
     private static Map<Integer, UiRect> verifyZeroOverlapsAfterSolve(
             ScreenBounds bounds, List<UiRect> slots, List<UiRect> forbidden, List<WidgetEntry> widgets) {
         Map<Integer, UiRect> moves = ContainerUiLayoutSolver.solve(bounds, slots, forbidden, widgets);

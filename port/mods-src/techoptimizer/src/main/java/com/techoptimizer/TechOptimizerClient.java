@@ -472,12 +472,20 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         return animationManager.shouldAnimate(pos, state.lodLevel(), clientTick);
     }
 
+    static boolean isValidParticleBlockCoord(double x, double y, double z) {
+        return Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)
+            && Math.abs(x) <= 30_000_000.0
+            && Math.abs(z) <= 30_000_000.0
+            && y >= -2048.0
+            && y <= 2047.0;
+    }
+
     @Override
     public boolean shouldSpawnParticle(double x, double y, double z) {
         if (!configManager.isAnimationOptimizationEnabled() || !configManager.getPreset().isThrottleParticles()) {
             return true;
         }
-        if (blockEntityTracker.getTrackedCount() == 0) {
+        if (blockEntityTracker.getTrackedCount() == 0 || !isValidParticleBlockCoord(x, y, z)) {
             return true;
         }
         long posLong = BlockPos.asLong(Mth.floor(x), Mth.floor(y), Mth.floor(z));

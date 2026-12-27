@@ -31,20 +31,20 @@ public class SimpleObjectPool<T> {
     }
 
     public T alloc() {
-        final T object;
+        T object = null;
         synchronized (this) {
-            if (this.allocatedCount >= this.size) { // oversized, falling back to normal alloc
-                object = this.constructor.apply(this);
-                return object;
+            if (this.allocatedCount < this.size) {
+                // get an object from the array
+                final int ordinal = this.allocatedCount++;
+                object = (T) this.cachedObjects[ordinal];
+                this.cachedObjects[ordinal] = null;
             }
-
-            // get an object from the array
-            final int ordinal = this.allocatedCount++;
-            object = (T) this.cachedObjects[ordinal];
-            this.cachedObjects[ordinal] = null;
+        }
+        if (object == null) { // oversized, falling back to normal alloc
+            object = this.constructor.apply(this);
         }
 
-        this.initializer.accept(object); // initialize the object
+        this.initializer.accept(object); // initialize the object uniformly for pooled and fallback allocations
 
         return object;
     }

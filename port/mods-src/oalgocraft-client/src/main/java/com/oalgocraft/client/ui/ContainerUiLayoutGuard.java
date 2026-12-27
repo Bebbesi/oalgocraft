@@ -39,7 +39,24 @@ public final class ContainerUiLayoutGuard {
     private static final int CREATIVE_LEFT_SIDE_TAB_WIDTH = 28;
     private static final int CREATIVE_LEFT_SIDE_TAB_HEIGHT = 135;
 
+    private static final ClassValue<Boolean> NATIVE_SIMI_WIDGET_CACHE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> cur = type; cur != null && cur != Object.class; cur = cur.getSuperclass()) {
+                String name = cur.getName();
+                if (name.startsWith("net.createmod.catnip.") || name.endsWith(".AbstractSimiWidget")) {
+                    return Boolean.TRUE;
+                }
+            }
+            return Boolean.FALSE;
+        }
+    };
+
     private ContainerUiLayoutGuard() {}
+
+    static boolean isNativeSimiWidgetClass(Class<?> widgetClass) {
+        return widgetClass != null && NATIVE_SIMI_WIDGET_CACHE.get(widgetClass);
+    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onScreenInitPost(ScreenEvent.Init.Post event) {
@@ -82,7 +99,9 @@ public final class ContainerUiLayoutGuard {
             boolean isRecipeBookButton = className.contains("RecipeBookToggleButton");
             boolean isSlotContainer = widget instanceof SlotGroup || widget instanceof SlotWidget;
             boolean isCreativeLeftRail = isCreativeScreen && widget.getX() < leftPos;
-            boolean isExplicitOverlay = ContainerUiLayoutSolver.hasExcludedClassMarker(className) || isCreativeLeftRail;
+            boolean isExplicitOverlay = ContainerUiLayoutSolver.hasExcludedClassMarker(className)
+                    || isCreativeLeftRail
+                    || isNativeSimiWidgetClass(widget.getClass());
             UiRect rect = new UiRect(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight());
             entries.add(new WidgetEntry(
                     id,
