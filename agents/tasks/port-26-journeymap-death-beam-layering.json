@@ -1,0 +1,11 @@
+{
+  "id": "port-26-journeymap-death-beam-layering",
+  "block": "port-26",
+  "priority": 1,
+  "status": "blocked",
+  "title": "Apply and publish JourneyMap death beacon beam depth-layering patch",
+  "description": "Patch journeymap-neoforge-26.4-6.0.12.jar using port/tools/patch_journeymap_beacon_depth_26_4.py, publish the patched JAR to R2, and verify visually in-game with and without shaders. Fixes Defect A (depthWrite=false / drawn before translucent terrain, particles, clouds, and weather), Bliss-Vulkan gl_Color.a < 1.0 clipping the inner beam, and Defect C double-submission in AfterTranslucentBlocks during executeClassicTransparency.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Patcher script is complete, registered in port/jar-patches.json, and verified offline (--self-test IDEM=True DET=True NEG=True, CheckClassAdapter/BasicVerifier/SimpleVerifier, javap). Original backup sha256=ec0ecaa47902ac35bf62ddf8e480a5b7eb4eb0d8daa48f8599f9e2909a86655d (4395807 B); staged patched JAR sha256=2b37fccb55de805998f8bace68bbb756093fd9cd89a8574ecc37361fc2877aea (4395601 B). Blocked on closing the running Minecraft instance locking the live JAR (javaw.exe PIDs 22040/24232), swapping/applying the patched JAR, running in-game visual verification, and publishing to R2. Open follow-ups: (1) Distant Horizons Reverse-Z depth occlusion (Defect B: DH writes no depth into MC's depth buffer), (2) 1-frame prepareFrame camera parallax lag (Defect C: requires an oalgocraft-client mixin submitting before prepareFrame), and (3) optional Bliss-Vulkan all_vanilla_emissives.vsh:54 threshold change (1.0 -> 0.15) if the translucent 0.4f outer beam glow should also render with shaders enabled."
+}
