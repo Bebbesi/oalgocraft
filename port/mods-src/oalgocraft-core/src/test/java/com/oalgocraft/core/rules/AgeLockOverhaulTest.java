@@ -341,6 +341,54 @@ final class AgeLockOverhaulTest {
     }
 
     @Test
+    void statelessInteractiveStationBlockedWhileDecorativeBlockAllowsUnlockedPlacement() {
+        // Locked stateless interactive station (e.g. vanilla/chipped/damaged anvil or menu-provider workstation)
+        // cancels right-click even when the player holds an unlocked item or empty hand.
+        AtomicBoolean heldChecked = new AtomicBoolean(false);
+        assertEquals(
+                CoreEvents.RightClickBlockAction.CANCEL,
+                CoreEvents.resolveRightClickBlock(
+                        true,
+                        () -> true,
+                        () -> {
+                            heldChecked.set(true);
+                            return false;
+                        },
+                        false
+                )
+        );
+        assertFalse(heldChecked.get(), "Locked stateless station must cancel before checking held item");
+
+        // Locked stateless station also cancels while sneaking.
+        assertEquals(
+                CoreEvents.RightClickBlockAction.CANCEL,
+                CoreEvents.resolveRightClickBlock(true, () -> true, () -> false, true)
+        );
+
+        // Decorative locked block (e.g. iron_ore, isInteractiveStation == false) allows placing unlocked torches/blocks
+        // against it without querying the block's Age lock.
+        AtomicBoolean decorativeBlockChecked = new AtomicBoolean(false);
+        assertEquals(
+                CoreEvents.RightClickBlockAction.ALLOW,
+                CoreEvents.resolveRightClickBlock(
+                        false,
+                        () -> {
+                            decorativeBlockChecked.set(true);
+                            return true;
+                        },
+                        () -> false,
+                        false
+                )
+        );
+        assertFalse(decorativeBlockChecked.get(), "Decorative block must not be blocked when placing unlocked items against it");
+
+        assertEquals(
+                CoreEvents.RightClickBlockAction.ALLOW,
+                CoreEvents.resolveRightClickBlock(false, () -> true, () -> false, true)
+        );
+    }
+
+    @Test
     void langFilesHaveParityAndMatchAgeLockFallbacks() throws Exception {
         JsonObject en = readLang("assets/oalgocraft/lang/en_us.json");
         JsonObject it = readLang("assets/oalgocraft/lang/it_it.json");
