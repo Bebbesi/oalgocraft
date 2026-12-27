@@ -18,15 +18,17 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-from jvm_flags import client_args  # noqa: E402
+from jvm_flags import client_args, java_major  # noqa: E402
 from launch_client import real_java  # noqa: E402
 
-JCMD = os.path.join(os.path.dirname(real_java()), "jcmd.exe" if os.name == "nt" else "jcmd")   # same JDK as the client, PATH may lack it
+JAVA = real_java()
+JCMD = os.path.join(os.path.dirname(JAVA), "jcmd.exe" if os.name == "nt" else "jcmd")   # same JDK as the client, PATH may lack it
+_CLIENT_GC = client_args(java_major(JAVA))
 
 VARIANTS = {
     "base": {"jvm": [], "mf": []},
-    "g1": {"jvm": client_args(), "mf": []},
-    "g1dyn": {"jvm": client_args(), "mf": ["mixin.perf.dynamic_resources=true"]},
+    "g1": {"jvm": _CLIENT_GC, "mf": []},
+    "g1dyn": {"jvm": _CLIENT_GC, "mf": ["mixin.perf.dynamic_resources=true"]},
     "dyn": {"jvm": [], "mf": ["mixin.perf.dynamic_resources=true"]},
 }
 
@@ -41,10 +43,13 @@ def heap_mb(pid):
     out = subprocess.run([JCMD if os.path.exists(JCMD) else "jcmd", str(pid), "GC.heap_info"],
                          capture_output=True, text=True, errors="replace").stdout
     m = re.search(r"total (?:reserved )?(\d+)K, (?:committed (\d+)K, )?used (\d+)K", out)
-    if not m:
-        m2 = re.search(r"garbage-first heap\s+total (\d+)K, used (\d+)K", out)
-        return {"committed": round(int(m2.group(1)) / 1024), "used": round(int(m2.group(2)) / 1024)} if m2 else {}
-    return {"committed": round(int(m.group(2) or m.group(1)) / 1024), "used": round(int(m.group(3)) / 1024)}
+    if m:
+        return {"committed": round(int(m.group(2) or m.group(1)) / 1024), "used": round(int(m.group(3)) / 1024)}
+    m2 = re.search(r"garbage-first heap\s+total (\d+)K, used (\d+)K", out)
+    if m2:
+        return {"committed": round(int(m2.group(1)) / 1024), "used": round(int(m2.group(2)) / 1024)}
+    m3 = re.search(r"used (\d+)M, capacity (\d+)M", out)
+    return {"committed": int(m3.group(2)), "used": int(m3.group(1))} if m3 else {}
 
 
 def run(name, v, a):
@@ -87,7 +92,7 @@ def run(name, v, a):
         for _ in range(5):
             samples.append(rss_mb(pid))
             time.sleep(2)
-        res["rss_mb"] = max(s for s in samples if s)
+        res["rss_mb"] = max((s for s in samples if s), default=None)
         res["heap"] = heap_mb(pid)
         txt = open(log, encoding="utf-8", errors="replace").read()
         res["log_errors"] = len(re.findall(r"/(ERROR|FATAL)\]", txt))
@@ -117,7 +122,8 @@ def main():
             res = run(name, VARIANTS[name], a)
             res["round"] = r
             print("RESULT", json.dumps(res), flush=True)
-            json.dump(res, open(os.path.join(ROOT, "_build", "profile", f"client_{name}_{r}.json"), "w"), indent=1)
+            with open(os.path.join(ROOT, "_build", "profile", f"client_{name}_{r}.json"), "w", encoding="utf-8") as fh:
+                json.dump(res, fh, indent=1)
             rows.append(res)
     print(f"{'variant':10} {'took_s':>7} {'rss_mb':>7} {'heap_used':>9} {'heap_comm':>9} {'errors':>6}")
     for x in rows:

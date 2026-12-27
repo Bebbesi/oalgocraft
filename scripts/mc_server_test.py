@@ -16,19 +16,38 @@ a = ap.parse_args()
 # ---- global boot lock: only ONE full-pack server may run at a time (RAM + shared _server dir) ----
 LOCK = os.path.join(ROOT, "_build", "mcboot.lock")
 os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+token = f"{a.owner} pid={os.getpid()} t={time.time()}"
 while True:
     try:
-        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, f"{a.owner} pid={os.getpid()} t={time.time()}".encode()); os.close(fd); break
+        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        try:
+            os.write(fd, token.encode("utf-8"))
+        finally:
+            os.close(fd)
+        break
     except FileExistsError:
         try:
             age = time.time() - os.path.getmtime(LOCK)
             if age > 1500: os.remove(LOCK); continue   # stale (>25 min)
-            print(f"[lock] waiting, held by: {open(LOCK).read()} ({age:.0f}s)", flush=True)
+            with open(LOCK, encoding="utf-8", errors="replace") as fh:
+                holder = fh.read()
+            print(f"[lock] waiting, held by: {holder} ({age:.0f}s)", flush=True)
         except FileNotFoundError: continue
         time.sleep(15)
-import atexit; atexit.register(lambda: os.path.exists(LOCK) and os.remove(LOCK))
+def _release_lock():
+    try:
+        with open(LOCK, encoding="utf-8", errors="replace") as fh:
+            if fh.read() == token:
+                os.remove(LOCK)
+    except FileNotFoundError:
+        pass
+import atexit; atexit.register(_release_lock)
 if a.fresh: shutil.rmtree(os.path.join(S, "world"), ignore_errors=True)
-args_file = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", "win_args.txt" if os.name == "nt" else "unix_args.txt"))[0]
+args_name = "win_args.txt" if os.name == "nt" else "unix_args.txt"
+args_matches = glob.glob(os.path.join(S, "libraries", "net", "neoforged", "neoforge", "*", args_name))
+if not args_matches:
+    sys.exit(f"NeoForge {args_name} not found under {S}; install NeoForge in _server/ first")
+args_file = args_matches[0]
 cmd = ["java", "@user_jvm_args.txt", "@" + os.path.relpath(args_file, S), "nogui"]
 os.makedirs(os.path.join(ROOT, "_build", "logs"), exist_ok=True)
 logp = os.path.join(ROOT, "_build", "logs", time.strftime("server-%H%M%S.log"))
@@ -40,23 +59,32 @@ def _pump():
 threading.Thread(target=_pump, daemon=True).start()
 lines, ready, t0, sent = [], False, time.time(), 0
 def send(c):
-    p.stdin.write(c + "\n"); p.stdin.flush(); lines.append(f"[test>] {c}\n")
+    try:
+        p.stdin.write(c + "\n"); p.stdin.flush(); lines.append(f"[test>] {c}\n")
+    except OSError:
+        lines.append(f"[test! failed to send] {c}\n")
 last_cmd = 0
-while time.time() - t0 < a.timeout:
-    try: l = q.get(timeout=1)
-    except queue.Empty: l = "__idle__"
-    if l is None: break
-    if l != "__idle__":
-        lines.append(l)
-        if not ready and re.search(r"Done \(.*\)! For help", l): ready, last_cmd = True, time.time() - a.wait
-    if ready and sent < len(a.cmd) and time.time() - last_cmd >= a.wait:
-        send(a.cmd[sent]); sent += 1; last_cmd = time.time()
-    if ready and sent >= len(a.cmd) and time.time() - last_cmd >= a.wait:
-        send("stop"); sent += 1; last_cmd = time.time() + 1e9
-if p.poll() is None:
-    try: p.wait(30)
-    except Exception: p.kill()
-open(logp, "w", encoding="utf-8").write("".join(lines))
+try:
+    while time.time() - t0 < a.timeout:
+        try: l = q.get(timeout=1)
+        except queue.Empty: l = "__idle__"
+        if l is None: break
+        if l != "__idle__":
+            lines.append(l)
+            if not ready and re.search(r"Done \(.*\)! For help", l): ready, last_cmd = True, time.time() - a.wait
+        if ready and sent < len(a.cmd) and time.time() - last_cmd >= a.wait:
+            send(a.cmd[sent]); sent += 1; last_cmd = time.time()
+        if ready and sent >= len(a.cmd) and time.time() - last_cmd >= a.wait:
+            send("stop"); sent += 1; last_cmd = time.time() + 1e9
+finally:
+    if p.stdin:
+        try: p.stdin.close()
+        except OSError: pass
+    if p.poll() is None:
+        try: p.wait(30)
+        except Exception: p.kill()
+    with open(logp, "w", encoding="utf-8") as fh:
+        fh.write("".join(lines))
 txt = "".join(lines)
 print(f"log: {logp}\nready={ready} exit={p.poll()} lines={len(lines)} elapsed={time.time()-t0:.0f}s")
 errs = [l.rstrip() for l in lines if re.search(r"/(ERROR|FATAL)\]|Exception|Failed to load|Missing or unsupported mandatory dependencies|Mod File .* needs", l)]

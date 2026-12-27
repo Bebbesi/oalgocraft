@@ -57,6 +57,17 @@ if ($Mode -eq 'status') {
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 
 if ($Mode -eq 'radiante') {
+    $haveProvidedRad = $false
+    if ($RadianteJar) {
+        if (-not (Test-Path -LiteralPath $RadianteJar -PathType Leaf)) {
+            throw "Provided -RadianteJar does not exist: $RadianteJar"
+        }
+        $haveProvidedRad = $true
+    }
+    if ($activeRad.Count -eq 0 -and -not $haveProvidedRad -and $backupRad.Count -eq 0) {
+        throw "Radiante JAR not found in _disabled_shaders and -RadianteJar was not provided or does not exist."
+    }
+
     foreach ($f in $activeIris) {
         $dst = Join-Path $backupDir $f.Name
         Move-Item -LiteralPath $f.FullName -Destination $dst -Force
@@ -68,21 +79,23 @@ if ($Mode -eq 'radiante') {
         exit 0
     }
 
-    if ($RadianteJar -and (Test-Path -LiteralPath $RadianteJar -PathType Leaf)) {
+    if ($haveProvidedRad) {
         $dst = Join-Path $ModsDir (Split-Path -Leaf $RadianteJar)
         Copy-Item -LiteralPath $RadianteJar -Destination $dst -Force
         Write-Output "Installed Radiante: $dst"
-    } elseif ($backupRad.Count -gt 0) {
+    } else {
         foreach ($f in $backupRad) {
             $dst = Join-Path $ModsDir $f.Name
             Move-Item -LiteralPath $f.FullName -Destination $dst -Force
             Write-Output "Restored Radiante from backup: $($f.Name)"
         }
-    } else {
-        throw "Radiante JAR not found in _disabled_shaders and -RadianteJar was not provided or does not exist."
     }
     Write-Output "Mode switched to RADIANTE (RTX hardware required; Iris backed up)."
 } elseif ($Mode -eq 'iris') {
+    if ($activeIris.Count -eq 0 -and $backupIris.Count -eq 0) {
+        throw "No Iris JAR found in $ModsDir or $backupDir."
+    }
+
     foreach ($f in $activeRad) {
         $dst = Join-Path $backupDir $f.Name
         Move-Item -LiteralPath $f.FullName -Destination $dst -Force
@@ -94,14 +107,10 @@ if ($Mode -eq 'radiante') {
         exit 0
     }
 
-    if ($backupIris.Count -gt 0) {
-        foreach ($f in $backupIris) {
-            $dst = Join-Path $ModsDir $f.Name
-            Move-Item -LiteralPath $f.FullName -Destination $dst -Force
-            Write-Output "Restored Iris from backup: $($f.Name)"
-        }
-    } else {
-        throw "No Iris JAR found in $ModsDir or $backupDir."
+    foreach ($f in $backupIris) {
+        $dst = Join-Path $ModsDir $f.Name
+        Move-Item -LiteralPath $f.FullName -Destination $dst -Force
+        Write-Output "Restored Iris from backup: $($f.Name)"
     }
     Write-Output "Mode switched to IRIS (base shader pack restored; Radiante backed up)."
 }

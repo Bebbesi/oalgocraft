@@ -69,7 +69,8 @@ def java_major(java="java"):
     if exe:
         release = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(exe))), "release")
         if os.path.isfile(release):
-            m = re.search(r'(?m)^JAVA_VERSION="(\d+)', open(release, encoding="utf-8", errors="replace").read())
+            with open(release, encoding="utf-8", errors="replace") as fh:
+                m = re.search(r'(?m)^JAVA_VERSION="(\d+)', fh.read())
             if m:
                 return int(m.group(1))
     try:

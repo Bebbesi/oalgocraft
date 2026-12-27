@@ -61,7 +61,8 @@ def main():
     ap.add_argument("--reset", action="store_true", help="reset all quest progress and set Age 1 first")
     a = ap.parse_args()
     r = Rcon()
-    unlocks = json.load(open(os.path.join(ROOT, "config", "oalgocraft", "age_unlock_quests.json")))
+    with open(os.path.join(ROOT, "config", "oalgocraft", "age_unlock_quests.json"), encoding="utf-8") as fh:
+        unlocks = json.load(fh)
 
     def age():
         out = r.cmd(f"oalgocraft age get {a.player}")

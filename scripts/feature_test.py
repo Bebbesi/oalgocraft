@@ -37,6 +37,14 @@ def number(text):
     return float(m[-1]) if m else None
 
 
+def is_online(r, player):
+    out = r.cmd("list")
+    if ":" not in out:
+        return False
+    names = {name.strip() for name in out.split(":", 1)[1].split(",") if name.strip()}
+    return player in names
+
+
 def count(r, player, item):
     """Items of this id in the player's inventory (`clear ... 0` only counts)."""
     out = r.cmd(f"clear {player} {item} 0")
@@ -47,7 +55,7 @@ def count(r, player, item):
 
 
 def check_lock(r, player):
-    if player not in r.cmd("list"):
+    if not is_online(r, player):
         return False, f"{player} is not online"
     m = re.search(r"is in Age (\d+)", r.cmd(f"oalgocraft age get {player}"))
     age_before = int(m.group(1)) if m else None
@@ -85,7 +93,7 @@ def check_lock(r, player):
 def check_curios(r, player):
     """A later-Age item put straight into a Curios slot (Create's goggles, Age 8, head slot) must be ejected to the
     ground like one in the inventory."""
-    if player not in r.cmd("list"):
+    if not is_online(r, player):
         return False, f"{player} is not online"
     m = re.search(r"is in Age (\d+)", r.cmd(f"oalgocraft age get {player}"))
     age_before = int(m.group(1)) if m else None
@@ -122,7 +130,7 @@ def check_curios(r, player):
 
 
 def check_classes(r, player):
-    if player not in r.cmd("list"):
+    if not is_online(r, player):
         return False, f"{player} is not online"
     get = lambda: number(r.cmd(f"puffish_skills points get {player} {CATEGORY}"))  # noqa: E731
     before = get()
@@ -140,7 +148,7 @@ def check_classes(r, player):
 def check_spawngate(r, player):
     """Natural spawns of later-Age monsters near an Age 1 player are refused; vanilla monsters are not; at Age 10 the
     Born in Chaos monster is allowed again. Uses /oalgocraft spawncheck (posts the spawner's own PositionCheck event)."""
-    if player not in r.cmd("list"):
+    if not is_online(r, player):
         return False, f"{player} is not online"
     m = re.search(r"is in Age (\d+)", r.cmd(f"oalgocraft age get {player}"))
     age_before = int(m.group(1)) if m else None
