@@ -1,0 +1,26 @@
+// Client-specific configuration for FTB Ultimine
+// Modpack defaults are defined in <instance>/config/ftbultimine-client.json5
+{
+	general: {
+		// Does the player need to be holding the Ultimine key to cycle through shapes with the keyboard?
+		require_ultimine_key_for_cycling: true,
+		// When true, display the newly-selected shape as a hotbar message after an Ultimine shape change
+		shape_feedback_hotbar_message: false,
+	},
+	rendering: {
+		// Maximum number of blocks the white outline should be rendered for (aligned with server max_blocks)
+		render_outline: 64,
+		// Alpha value (0-255) for dig preview lines which are 'inside' blocks
+		preview_line_alpha: 45,
+	},
+	overlay: {
+		// Number of shape names to display above and below the selected shape
+		shape_menu_context_lines: 2,
+		// When holding the Ultimine key, must the player also be sneaking to show the shapes menu?
+		require_sneak_for_menu: false,
+		overlay_pos: "top_left",
+		overlay_inset_x: 2,
+		overlay_inset_y: 2,
+		overlay_scale: 1.0,
+	},
+}

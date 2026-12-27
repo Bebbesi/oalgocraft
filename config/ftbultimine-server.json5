@@ -1,0 +1,48 @@
+// Server-specific configuration for FTB Ultimine
+// Modpack defaults are defined in <instance>/config/ftbultimine-server.json5
+{
+	features: {
+		// Right-click with an axe with the Ultimine key held to strip multiple logs and scrape/unwax copper blocks
+		right_click_axe: true,
+		// Right-click with a shovel with the Ultimine key held to flatten multiple grass/dirt blocks into dirt paths
+		right_click_shovel: true,
+		// Right-click with a hoe with the Ultimine key held to till multiple grass/dirt blocks into farmland
+		right_click_hoe: true,
+		// Right-click crops with the Ultimine key held to harvest multiple crop blocks
+		right_click_harvesting: true,
+		// Right-click budding crystals (e.g. amethyst, AE2 certus) with the Ultimine key held to harvest multiple crystals
+		right_click_crystals: true,
+		// When true, right-clicking a crop block without the Ultimine key held harvests it
+		single_crop_harvesting: true,
+	},
+	costs_limits: {
+		// Max amount of blocks that can be ultimined at once
+		max_blocks: 64,
+		// Hunger multiplier for each block ultimined (fractional values allowed)
+		exhaustion_per_block: 20.0,
+		// Amount of experience taken per block ultimined (fractional values allowed)
+		experience_per_block: 0.0,
+		// Require a damageable tool, or an item in the 'ftbultimine:tools' tag, to ultimine.
+		require_tool: false,
+		// Require a valid tool for the block being ultimined, i.e. one that can properly harvest the block
+		require_valid_tool_for_block: true,
+		// Cooldown in ticks between successive uses of the ultimine feature
+		ultimine_cooldown: 0,
+	},
+	misc: {
+		// These tags will be considered the same block when checking for blocks to Ultimine in shapeless mining mode
+		merge_tags: [
+			"minecraft:base_stone_overworld",
+			"c:ores/*",
+			"forge:ores/*",
+		],
+		// These tags will be considered the same block when checking for blocks to Ultimine in shaped mining modes
+		merge_tags_shaped: [
+			"*",
+		],
+		// Stop mining if tool reaches 1 durability so modded/enchanted tools do not accidentally shatter
+		prevent_tool_break: 1,
+		// Stop ultimining immediately if a block cannot be broken (claim boundary, Age-gated structure, unbreakable block)
+		cancel_on_block_break_fail: true,
+	},
+}
