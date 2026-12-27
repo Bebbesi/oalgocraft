@@ -173,11 +173,11 @@ float ld(float dist) {
 }
 
 vec4 texture2D_POMSwitch(
-	sampler2D sampler, 
+	sampler2D texSampler, 
 	vec2 lightmapCoord,
 	vec4 dcdxdcdy
 ) {
-	return textureGrad(sampler, lightmapCoord, dcdxdcdy.xy, dcdxdcdy.zw);
+	return textureGrad(texSampler, lightmapCoord, dcdxdcdy.xy, dcdxdcdy.zw);
 }
 
 uniform vec3 eyePosition;

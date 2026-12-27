@@ -130,32 +130,32 @@ vec2 sphereToCarte(vec3 dir) {
 	return vec2(lonlat * (0.5/pi) +0.5, 0.5*dir.y+0.5);
 }
 
-vec3 skyFromTex(vec3 pos,sampler2D sampler){
+vec3 skyFromTex(vec3 pos,sampler2D texSampler){
 
 	vec2 p = sphereToCarte(pos);
 
 	vec2 clampUV = vec2(1.0);
 	p = clamp(p*2.0-1.0, -clampUV, clampUV)*0.5+0.5;
 
-	return texture2D(sampler,p*texelSize*256.+vec2(18.5,1.5)*texelSize).rgb;
+	return texture2D(texSampler,p*texelSize*256.+vec2(18.5,1.5)*texelSize).rgb;
 }
 
-vec3 skyFromTexLOD(vec3 pos,sampler2D sampler, float LOD){
+vec3 skyFromTexLOD(vec3 pos,sampler2D texSampler, float LOD){
 	vec2 p = sphereToCarte(pos);
 
-	return textureLod(sampler,p*texelSize*256.+vec2(18.5,1.5)*texelSize,LOD).rgb;
+	return textureLod(texSampler,p*texelSize*256.+vec2(18.5,1.5)*texelSize,LOD).rgb;
 }
 
-vec4 skyCloudsFromTex(vec3 pos,sampler2D sampler){
+vec4 skyCloudsFromTex(vec3 pos,sampler2D texSampler){
 
 	vec2 p = sphereToCarte(pos);
 
 	vec2 uv = clamp(p, 0.0, 1.0) * texelSize*256. + vec2(18.5+257.,1.5)*texelSize;
 
-	return texture2D(sampler, uv);
+	return texture2D(texSampler, uv);
 }
 
-vec4 skyCloudsFromTexBLUR(vec3 pos,sampler2D sampler, float scaler){
+vec4 skyCloudsFromTexBLUR(vec3 pos,sampler2D texSampler, float scaler){
 
 	vec2 p = sphereToCarte(pos);
 	vec2 scaleA = texelSize*256.;
@@ -165,12 +165,12 @@ vec4 skyCloudsFromTexBLUR(vec3 pos,sampler2D sampler, float scaler){
 	vec2 uv = clamp(posi, 0.0, 1.0)*scaleA + scaleB;
 
 
-	vec4 color = texture2D(sampler, uv);
+	vec4 color = texture2D(texSampler, uv);
 
 	return color;
 }
 
-vec4 skyCloudsFromTexLOD(vec3 pos,sampler2D sampler, float roughness){
+vec4 skyCloudsFromTexLOD(vec3 pos,sampler2D texSampler, float roughness){
 	vec2 p = sphereToCarte(pos);
 
 	float omr = clamp(1.0 - roughness, 0.0, 1.0);
@@ -186,15 +186,15 @@ vec4 skyCloudsFromTexLOD(vec3 pos,sampler2D sampler, float roughness){
 
 	vec2 uv = p*texelSize*256.+vec2(18.5+257.,1.5)*texelSize;
 
-	return texture2D(sampler, uv);
+	return texture2D(texSampler, uv);
 }
 
-vec4 volumetricsFromTex(vec3 pos,sampler2D sampler, float LOD){
+vec4 volumetricsFromTex(vec3 pos,sampler2D texSampler, float LOD){
 	vec2 p = sphereToCarte(pos);
 
 	p = clamp(p, 0.0, 1.0);
 
 	vec2 uv = p*texelSize*256. + vec2(256.0 - 256.0*0.12,1.5)*texelSize;
 
-	return textureLod(sampler, uv, LOD);
+	return textureLod(texSampler, uv, LOD);
 }

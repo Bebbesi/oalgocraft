@@ -57,10 +57,6 @@ vec3 rodSample(vec2 Xi) {
 	return normalize(vec3(cos(phi) * r, sin(phi) * r, Xi.x)).xzy;
 }
 
-float tanh(float x) {
-	return (exp(x) - exp(-x))/(exp(x) + exp(-x));
-}
-
 float ld(float depth) {
 	return (2.0 * near) / (far + near - depth * (far - near)); // (-depth * (far - near)) = (2.0 * near)/ld - far - near
 }
