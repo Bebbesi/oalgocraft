@@ -3,8 +3,8 @@
   "key": "bronze",
   "chapter_title": "Bronze Age",
   "chapter_title_it": "Età del Bronzo",
-  "chapter_subtitle": "Alloy tin with copper, claim Ender Pearls, and raise Productive Bees.",
-  "chapter_subtitle_it": "Unisci lo stagno al rame, ottieni Perle di Ender e alleva api produttive.",
+  "chapter_subtitle": "Alloy bronze, sift minerals, pipe early fluids, cook Create feasts, and raise bees.",
+  "chapter_subtitle_it": "Forgia il bronzo, setaccia minerali, pompa i primi fluidi, cucina con Create e alleva api.",
   "icon": "bronze:bronze_ingot",
   "quests": [
     {
@@ -976,6 +976,618 @@
         {
           "type": "xp",
           "amount": 90
+        }
+      ]
+    },
+    {
+      "key": "a04_food_slicer",
+      "title": "Mount a kinetic slicer",
+      "title_it": "Monta un'affettatrice",
+      "subtitle": "Create Kitchen · Bronze Age",
+      "subtitle_it": "Cucina Create · Età del Bronzo",
+      "description": [
+        "Combine a cogwheel, andesite casing, and turntable to craft Slice and Dice's slicer.",
+        "Power it from the side above a depot or belt to slice vegetables and bread hands-free."
+      ],
+      "description_it": [
+        "Unisci ingranaggio, telaio di andesite e piattaforma girevole per l'affettatrice.",
+        "Alimentala di lato sopra un deposito o un nastro per affettare verdure e pane in automatico."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a04_farm"
+      ],
+      "icon": "sliceanddice:slicer",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a slicer",
+          "title_it": "Crea un'affettatrice",
+          "item": "sliceanddice:slicer",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:bread",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 74
+        }
+      ]
+    },
+    {
+      "key": "a04_food_beef_plate",
+      "title": "Plate roast beef",
+      "title_it": "Impiatta manzo arrosto",
+      "subtitle": "Create Food · Bronze Age",
+      "subtitle_it": "Cucina Create · Età del Bronzo",
+      "description": [
+        "Pair cooked beef with a wooden bowl to assemble a hearty Create Food beef plate.",
+        "Place plates on tables for base charm or grab them quickly for long bee expeditions."
+      ],
+      "description_it": [
+        "Abbina manzo cotto e una ciotola di legno per un ricco piatto di manzo di Create Food.",
+        "Esponilo sulla tavola per arredare la base o portalo nelle lunghe spedizioni tra gli alveari."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a04_farm"
+      ],
+      "icon": "createfood:beef_plate",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 beef plates",
+          "title_it": "Prepara 2 piatti di manzo",
+          "item": "createfood:beef_plate",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:cooked_beef",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 66
+        }
+      ]
+    },
+    {
+      "key": "a04_food_bacon_sandwich",
+      "title": "Stack bacon sandwiches",
+      "title_it": "Prepara panini col bacon",
+      "subtitle": "Create Food · Bronze Age",
+      "subtitle_it": "Cucina Create · Età del Bronzo",
+      "description": [
+        "Slice bread into four pieces on a cutting board, layer cooked porkchop, and close with bread.",
+        "Bacon sandwiches restore solid hunger while freeing up your hotbar on long cave dives."
+      ],
+      "description_it": [
+        "Affetta il pane in quattro sul tagliere, aggiungi maiale cotto e chiudi con un'altra fetta.",
+        "I panini al bacon sfamano a lungo e tengono ordinata la barra rapida durante le esplorazioni."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a04_food_slicer"
+      ],
+      "icon": "createfood:bacon_sandwich",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 bacon sandwiches",
+          "title_it": "Prepara 2 panini al bacon",
+          "item": "createfood:bacon_sandwich",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:cooked_porkchop",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 72
+        }
+      ]
+    },
+    {
+      "key": "a04_food_garnished",
+      "title": "Grind cashew nut flour",
+      "title_it": "Macina farina di anacardi",
+      "subtitle": "Garnished Pantry · Bronze Age",
+      "subtitle_it": "Dispensa Garnished · Età del Bronzo",
+      "description": [
+        "Gather raw cashews from Garnished trees and crack them inside a Create millstone.",
+        "Craft three cracked cashews together to blend fine nut flour for gourmet snacks."
+      ],
+      "description_it": [
+        "Raccogli anacardi selvatici dagli alberi di Garnished e schiacciali nella macina di Create.",
+        "Unisci tre anacardi schiacciati per ottenere una farina fine perfetta per nuove ricette."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a04_food_beef_plate"
+      ],
+      "icon": "garnished:nut_flour",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 nut flour",
+          "title_it": "Crea 2 farine di anacardi",
+          "item": "garnished:nut_flour",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:sweet_berries",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 70
+        }
+      ]
+    },
+    {
+      "key": "a04_create_sifter",
+      "title": "Build a kinetic sifter",
+      "title_it": "Costruisci un setaccio cinetico",
+      "subtitle": "Create Sifter · Bronze Age",
+      "subtitle_it": "Setacciatura Create · Età del Bronzo",
+      "description": [
+        "Craft a mechanical sifter from planks, sticks, andesite casing, cogwheel, and andesite.",
+        "Power it from below to sift gravel, sand, and dust into extra ores and gems."
+      ],
+      "description_it": [
+        "Crea un setaccio meccanico con assi, bastoni, telaio di andesite, ingranaggio e andesite.",
+        "Alimentalo dal basso per setacciare ghiaia, sabbia e polvere ricavando minerali extra."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a04_step_bronze_stock"
+      ],
+      "icon": "createsifter:sifter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a sifter",
+          "title_it": "Crea un setaccio",
+          "item": "createsifter:sifter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createsifter:string_mesh",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
+    },
+    {
+      "key": "a04_create_mesh",
+      "title": "Weave an andesite mesh",
+      "title_it": "Intreccia una rete di andesite",
+      "subtitle": "Create Sifter · Bronze Age",
+      "subtitle_it": "Setacciatura Create · Età del Bronzo",
+      "description": [
+        "Surround one Andesite Alloy with eight sticks to upgrade past the basic string mesh.",
+        "Drop the mesh into your sifter to unlock richer raw metal and mineral drops."
+      ],
+      "description_it": [
+        "Circonda una Lega di Andesite con otto bastoni per superare la rete di spago base.",
+        "Inserisci la rete nel setaccio per ottenere rese migliori di metalli grezzi e minerali."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a04_create_sifter"
+      ],
+      "icon": "createsifter:andesite_mesh",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an andesite mesh",
+          "title_it": "Crea una rete di andesite",
+          "item": "createsifter:andesite_mesh",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gravel",
+          "count": 32
+        },
+        {
+          "type": "xp",
+          "amount": 74
+        }
+      ]
+    },
+    {
+      "key": "a04_create_chassis",
+      "title": "Frame linear chassis",
+      "title_it": "Costruisci telai lineari",
+      "subtitle": "Create Contraptions · Bronze Age",
+      "subtitle_it": "Congegni Create · Età del Bronzo",
+      "description": [
+        "Clamp three logs between two Andesite Alloy pieces to craft three linear chassis.",
+        "Chassis bind moving blocks together cleanly for doors, windmills, and rail builds."
+      ],
+      "description_it": [
+        "Stringi tre tronchi tra due Leghe di Andesite per ottenere tre telai lineari.",
+        "I telai collegano insieme i blocchi mobili per porte, mulini e futuri convogli."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a04_create_sifter"
+      ],
+      "icon": "create:linear_chassis",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 3 linear chassis",
+          "title_it": "Crea 3 telai lineari",
+          "item": "create:linear_chassis",
+          "count": 3
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:radial_chassis",
+          "count": 3
+        },
+        {
+          "type": "xp",
+          "amount": 76
+        }
+      ]
+    },
+    {
+      "key": "a04_create_cart_assembler",
+      "title": "Place a cart assembler",
+      "title_it": "Prepara un assemblatore su binari",
+      "subtitle": "Create Contraptions · Bronze Age",
+      "subtitle_it": "Congegni Create · Età del Bronzo",
+      "description": [
+        "Combine two alloy, two logs, and redstone to craft a rail-mounted cart assembler.",
+        "Power it with redstone to turn attached blocks into a mobile minecart contraption."
+      ],
+      "description_it": [
+        "Unisci due leghe, due tronchi e pietrarossa per l'assemblatore da binari.",
+        "Attivalo con pietrarossa per trasformare i blocchi collegati in una struttura mobile."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a04_create_chassis"
+      ],
+      "icon": "create:cart_assembler",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a cart assembler",
+          "title_it": "Crea un assemblatore su binari",
+          "item": "create:cart_assembler",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:rail",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
+    },
+    {
+      "key": "a04_bee_cage",
+      "title": "Craft bee cages",
+      "title_it": "Costruisci gabbie per api",
+      "subtitle": "Productive Bees · Bronze Age",
+      "subtitle_it": "Api Produttive · Età del Bronzo",
+      "description": [
+        "Pair two planks with one honey bottle to craft four portable bee cages.",
+        "Scoop up useful wild bees and release them safely right beside your advanced oak hive."
+      ],
+      "description_it": [
+        "Unisci due assi e un'ampolla di miele per creare quattro gabbie portatili per api.",
+        "Cattura api selvatiche utili e liberale al sicuro accanto al tuo alveare avanzato."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a04_automation"
+      ],
+      "icon": "productivebees:bee_cage",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 bee cages",
+          "title_it": "Crea 4 gabbie per api",
+          "item": "productivebees:bee_cage",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "productivebees:honey_treat",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 72
+        }
+      ]
+    },
+    {
+      "key": "a04_bumble_wax",
+      "title": "Press carvable wax",
+      "title_it": "Pressa cera intagliabile",
+      "subtitle": "The Bumblezone · Bronze Age",
+      "subtitle_it": "Bumblezone · Età del Bronzo",
+      "description": [
+        "Pack nine honeycombs into carvable wax blocks, or smelt beehive beeswax from the hive realm.",
+        "Carvable wax cuts into crisp decorative tiles and supplies glowing super candles."
+      ],
+      "description_it": [
+        "Compatta nove favi in blocchi di cera intagliabile, oppure fondi cera raccolta nel Bumblezone.",
+        "Si presta a decorazioni nitide e alla creazione delle luminose super candele."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a04_frontier"
+      ],
+      "icon": "the_bumblezone:carvable_wax",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 carvable wax",
+          "title_it": "Crea 4 blocchi di cera intagliabile",
+          "item": "the_bumblezone:carvable_wax",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "the_bumblezone:honey_crystal_shards",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 74
+        }
+      ]
+    },
+    {
+      "key": "a04_create_fluid_pipe",
+      "title": "Forge copper fluid pipes",
+      "title_it": "Forgia tubi per fluidi in rame",
+      "subtitle": "Bronze Fluids · Bronze Age",
+      "subtitle_it": "Fluidi di Bronzo · Età del Bronzo",
+      "description": [
+        "Hammer bronze with copper ingots (1 bronze + 2 copper) into two copper sheets.",
+        "Shape copper sheets and an ingot into fluid pipes to carry water, milk, and honey early."
+      ],
+      "description_it": [
+        "Lavora un lingotto di bronzo con due di rame per ottenere due lastre di rame.",
+        "Combina lastre e un lingotto di rame in tubi per trasportare acqua, latte e miele in anticipo."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a04_step_bronze_stock"
+      ],
+      "icon": "create:fluid_pipe",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 fluid pipes",
+          "title_it": "Crea 4 tubi per fluidi",
+          "item": "create:fluid_pipe",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:copper_sheet",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 78
+        }
+      ]
+    },
+    {
+      "key": "a04_create_fluid_tank",
+      "title": "Stack a fluid tank",
+      "title_it": "Impila una cisterna per fluidi",
+      "subtitle": "Bronze Fluids · Bronze Age",
+      "subtitle_it": "Fluidi di Bronzo · Età del Bronzo",
+      "description": [
+        "Sandwich a wooden barrel between two copper sheets to build a modular Create fluid tank.",
+        "Pair it with the bonus mechanical pump to move honey, lava, or milk straight into storage."
+      ],
+      "description_it": [
+        "Racchiudi un barile di legno tra due lastre di rame per una cisterna modulare di Create.",
+        "Abbinala alla pompa meccanica in premio per spostare miele, lava o latte nei serbatoi."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a04_create_fluid_pipe"
+      ],
+      "icon": "create:fluid_tank",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a fluid tank",
+          "title_it": "Crea una cisterna per fluidi",
+          "item": "create:fluid_tank",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:mechanical_pump",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 84
+        }
+      ]
+    },
+    {
+      "key": "a04_create_wrench",
+      "title": "Craft a Create wrench",
+      "title_it": "Crea una chiave inglese Create",
+      "subtitle": "Bronze QoL · Bronze Age",
+      "subtitle_it": "Utilità Bronzo · Età del Bronzo",
+      "description": [
+        "Forge golden sheets (1 bronze + 2 gold), then combine with a cogwheel and stick for a wrench.",
+        "Rotate gears, configure pipes and belts, and instantly pick up Create machines with Shift+right-click."
+      ],
+      "description_it": [
+        "Forgia lastre d'oro (1 bronzo + 2 oro), poi uniscile a un ingranaggio e un bastone.",
+        "Ruota ingranaggi, regola tubi e nastri e raccogli subito le macchine Create con Maiusc+clic destro."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a04_create_fluid_pipe"
+      ],
+      "icon": "create:wrench",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Create wrench",
+          "title_it": "Crea una chiave inglese Create",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:goggles",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a04_qol_xp_tome",
+      "title": "Bind an XP tome",
+      "title_it": "Rilega un tomo XP",
+      "subtitle": "Optional QoL · Bronze Age",
+      "subtitle_it": "Utilità Facoltativa · Età del Bronzo",
+      "description": [
+        "Surround a book with four Ender Pearls to bind an Experience Tome for safe storage.",
+        "Bank hard-earned levels before dangerous caves or boss fights and reclaim them anytime."
+      ],
+      "description_it": [
+        "Circonda un libro con quattro Perle di Ender per rilegare un Tomo dell'Esperienza.",
+        "Metti al sicuro i livelli prima di grotte pericolose o boss e riprendili quando vuoi."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a04_storage"
+      ],
+      "icon": "xpbook:xp_tome",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an XP tome",
+          "title_it": "Crea un tomo XP",
+          "item": "xpbook:xp_tome",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp_levels",
+          "amount": 3
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a04_storage_remote",
+      "title": "Link a remote drawer",
+      "title_it": "Collega un potenziamento remoto",
+      "subtitle": "Optional Storage · Bronze Age",
+      "subtitle_it": "Deposito Facoltativo · Età del Bronzo",
+      "description": [
+        "Combine an Ender Pearl, redstone, sticks, and an upgrade template for a remote upgrade.",
+        "Prepare your drawer wall for wireless linking as your storage network grows across Ages."
+      ],
+      "description_it": [
+        "Unisci Perla di Ender, pietrarossa, bastoni e un modello base per il potenziamento remoto.",
+        "Prepara la parete di cassetti al collegamento wireless man mano che la rete cresce."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a04_storage"
+      ],
+      "icon": "storagedrawers:remote_upgrade",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a remote upgrade",
+          "title_it": "Crea un potenziamento remoto",
+          "item": "storagedrawers:remote_upgrade",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:ender_pearl",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 78
         }
       ]
     },

@@ -57,7 +57,7 @@ Con la biblioteca di livello 30 pronta, il set in **Acciaio Arcano** dà il megl
 
 ## Zaino di Diamante
 
-L'Età 7 sblocca il <ItemLink id="sophisticatedbackpacks:diamond_backpack" /> con upgrade **Tier 4**, **Inception** (zaini dentro altri zaini!) ed **Everlasting** (lo zaino non brucia e non cade nel vuoto — utilissimo nelle **Terre dell'Alchimista**!).
+L'Età 7 sblocca il <ItemLink id="sophisticatedbackpacks:diamond_backpack" /> con upgrade **Tier 4** e slot modulo extra *(nota: gli upgrade **Inception** ed **Everlasting** richiedono materiali dell'End e si sbloccano nell'**Età 10**!)*.
 
 <RecipeFor id="sophisticatedbackpacks:diamond_backpack" />
 

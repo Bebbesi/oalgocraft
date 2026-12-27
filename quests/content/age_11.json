@@ -1219,6 +1219,211 @@
       "shape": "diamond"
     },
     {
+      "key": "a11_cc_advanced",
+      "title": "Build an Advanced Computer",
+      "title_it": "Costruisci un Computer Avanzato",
+      "subtitle": "Optional Computers · Futuristic Age",
+      "subtitle_it": "Computer Facoltativi · Età Futuristica",
+      "description": [
+        "Surround 1 glass pane and 1 redstone dust with 7 gold ingots to craft a color Advanced Computer.",
+        "Attach the rewarded wireless modems to control doors, monitors, and farms across your base with Lua scripts."
+      ],
+      "description_it": [
+        "Circonda 1 pannello di vetro e 1 pietrarossa con 7 lingotti d'oro per costruire un Computer Avanzato a colori.",
+        "Collega i modem wireless in premio per controllare porte, monitor e fattorie in tutta la base tramite script Lua."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a11_research"
+      ],
+      "icon": "computercraft:computer_advanced",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Advanced Computer",
+          "title_it": "Crea un Computer Avanzato",
+          "item": "computercraft:computer_advanced",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "computercraft:wireless_modem_advanced",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 175
+        }
+      ]
+    },
+    {
+      "key": "a11_ap_me_bridge",
+      "title": "Bridge Lua to Your ME Network",
+      "title_it": "Collega Lua alla Rete ME",
+      "subtitle": "Optional Peripherals · Futuristic Age",
+      "subtitle_it": "Periferiche Facoltative · Età Futuristica",
+      "description": [
+        "Craft an ME Bridge from 4 Fluix Blocks, 4 ME Interfaces, and 1 Peripheral Casing.",
+        "Connect it beside a ComputerCraft terminal to query stock levels, trigger autocrafting, and display live factory dashboards."
+      ],
+      "description_it": [
+        "Costruisci un Ponte ME con 4 Blocchi Fluix, 4 Interfacce ME e 1 Involucro per Periferiche.",
+        "Collegalo a un computer per controllare le scorte, avviare autocrafting e creare pannelli di stato in tempo reale."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a11_step_turtle"
+      ],
+      "icon": "advancedperipherals:me_bridge",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an ME Bridge",
+          "title_it": "Crea un Ponte ME",
+          "item": "advancedperipherals:me_bridge",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "advancedperipherals:player_detector",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 195
+        }
+      ]
+    },
+    {
+      "key": "a11_flux_plug",
+      "title": "Go Wireless with Flux Networks",
+      "title_it": "Energia Senza Fili con Flux Networks",
+      "subtitle": "Optional Power · Futuristic Age",
+      "subtitle_it": "Energia Facoltativa · Età Futuristica",
+      "description": [
+        "Craft a Flux Plug from 4 Flux Cores and 1 Flux Block (make Flux Dust by left-clicking redstone squeezed between obsidian and bedrock).",
+        "Send power cleanly across chunks and dimensions to your Moon base and remote ME subnetworks."
+      ],
+      "description_it": [
+        "Costruisci un Connettore Flux con 4 Nuclei Flux e 1 Blocco Flux (ottieni la Polvere Flux schiacciando pietrarossa tra ossidiana e bedrock).",
+        "Trasmetti energia senza cavi attraverso chunk e dimensioni fino alla base lunare e alle sottoreti ME."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a11_step_me_controller"
+      ],
+      "icon": "fluxnetworks:flux_plug",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Flux Plug",
+          "title_it": "Crea un Connettore Flux",
+          "item": "fluxnetworks:flux_plug",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "fluxnetworks:flux_point",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
+      "key": "a11_mega_cell",
+      "title": "Condense a 1M MEGA Component",
+      "title_it": "Condensa un Componente MEGA da 1M",
+      "subtitle": "Optional Storage · Futuristic Age",
+      "subtitle_it": "Archivio Facoltativo · Età Futuristica",
+      "description": [
+        "Combine 4 Sky Dust, 1 Accumulation Processor, 3 256k Storage Components, and 1 Quartz Vibrant Glass.",
+        "MEGA Cells stretch your ME Drive far beyond standard drives for spacefaring automation."
+      ],
+      "description_it": [
+        "Unisci 4 Polveri del Cielo, 1 Processore di Accumulo, 3 Componenti da 256k e 1 Vetro Vibrante di Quarzo.",
+        "Le Celle MEGA espandono enormemente lo spazio della tua Unità ME per l'automazione spaziale."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a11_storage"
+      ],
+      "icon": "megacells:cell_component_1m",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a 1M MEGA Storage Component",
+          "title_it": "Crea un Componente MEGA da 1M",
+          "item": "megacells:cell_component_1m",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "megacells:sky_steel_ingot",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ]
+    },
+    {
+      "key": "a11_dd_resonarium",
+      "title": "Smith a Resonarium Pickaxe",
+      "title_it": "Forgia un Piccone di Resonarium",
+      "subtitle": "Optional Otherside · Futuristic Age",
+      "subtitle_it": "Oltremondo Facoltativo · Età Futuristica",
+      "description": [
+        "Upgrade a diamond pickaxe at a smithing table using a Resonarium Upgrade Template and a Resonarium Plate.",
+        "Craft plates from Otherside resonarium and armadillo scutes to unlock a faster, tougher deep-delving tool."
+      ],
+      "description_it": [
+        "Potenzia un piccone di diamante al banco da forgiatura con uno Schema Resonarium e una Piastra di Resonarium.",
+        "Crea le piastre con resonarium dell'Oltremondo e scaglie di armadillo per ottenere uno strumento più veloce e robusto."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a11_frontier_extra_deeperdarker_otherside"
+      ],
+      "icon": "deeperdarker:resonarium_pickaxe",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Smith a Resonarium Pickaxe",
+          "title_it": "Forgia un Piccone di Resonarium",
+          "item": "deeperdarker:resonarium_pickaxe",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "deeperdarker:resonarium_plate",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    {
       "key": "a11_complete",
       "title": "Complete the Futuristic Age",
       "title_it": "Completa l'Età Futuristica",

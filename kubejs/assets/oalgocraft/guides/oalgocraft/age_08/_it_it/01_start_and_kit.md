@@ -14,7 +14,7 @@ item_ids:
 
 # 1. Primi Passi e Kit da Campo
 
-L'**Età 8** introduce l'ingegneria rotazionale: niente cavi elettrici ancora, solo coppia meccanica pura alimentata da acqua, vento e vapore. Inizia con lega di andesite e acciaio industriale, poi aggiungi occhiali e depositi lungo il ramo dell'officina.
+L'**Età 8** porta la tua officina nell'**industria pesante su larga scala**. Potresti avere già alberi cinetici, fluidi e ottone di Create attivi dalle Età 3–6: ora li abbini a **Acciaio Industriale**, **Immersive Engineering**, **PneumaticCraft**, motori diesel, trivelle, veicoli pesanti e armi da fuoco.
 
 ## Passo 1 — Entra nell'Età Industriale
 
@@ -26,7 +26,7 @@ Crea **8** <ItemLink id="create:andesite_alloy" /> unendo **2 andesite** con **2
 
 <RecipeFor id="create:andesite_alloy" />
 
-> **Consiglio:** Appena avrai un **Mechanical Mixer**, passa alla miscelazione in bacino per raddoppiare la resa per pepita!
+> **Consiglio:** Appena avrai un **Miscelatore Meccanico**, passa alla miscelazione in bacino per raddoppiare la resa per pepita!
 
 ## Passo 3 — Indossa gli occhiali da ingegnere (Facoltativo)
 

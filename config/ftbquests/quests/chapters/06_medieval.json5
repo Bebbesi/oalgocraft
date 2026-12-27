@@ -56,7 +56,7 @@
     {
       "id": "4AF8F5192A55636D",
       "x": 2.6,
-      "y": -4.0,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:ingot_steel",
@@ -97,7 +97,7 @@
     {
       "id": "416FFA8BCD514FE3",
       "x": 2.6,
-      "y": 6.0,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:obsidian",
@@ -128,8 +128,8 @@
     },
     {
       "id": "1E986497CDCB08CE",
-      "x": 5.85,
-      "y": 6.0,
+      "x": 6.85,
+      "y": 6.75,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:soul_lantern",
@@ -169,8 +169,8 @@
     },
     {
       "id": "6DAF63A72782A432",
-      "x": 5.85,
-      "y": -1.5,
+      "x": 6.85,
+      "y": 1.75,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:ender_pearl",
@@ -210,8 +210,8 @@
     },
     {
       "id": "7647699B2F36910A",
-      "x": 5.85,
-      "y": 0.5,
+      "x": 6.85,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:crossbow",
@@ -250,8 +250,8 @@
     },
     {
       "id": "27ED47B5D463BE59",
-      "x": 8.25,
-      "y": 2.0,
+      "x": 10.05,
+      "y": 8.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:blaze_rod",
@@ -292,8 +292,8 @@
     },
     {
       "id": "6644C8A6E69AA497",
-      "x": 11.45,
-      "y": -0.5,
+      "x": 12.45,
+      "y": 8.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:nether_wart",
@@ -333,8 +333,8 @@
     },
     {
       "id": "2AE10A40BB8555FD",
-      "x": 13.85,
-      "y": -2.5,
+      "x": 14.85,
+      "y": 5.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:brewing_stand",
@@ -373,8 +373,8 @@
     },
     {
       "id": "751C523B7C1A5C49",
-      "x": 5.85,
-      "y": -5.5,
+      "x": 6.85,
+      "y": -0.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_pickaxe",
@@ -413,8 +413,8 @@
     },
     {
       "id": "324106088824352F",
-      "x": 5.85,
-      "y": -9.5,
+      "x": 6.85,
+      "y": -8.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_axe",
@@ -453,8 +453,8 @@
     },
     {
       "id": "21960D805FCF256C",
-      "x": 5.85,
-      "y": -3.5,
+      "x": 6.85,
+      "y": -2.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_shovel",
@@ -493,8 +493,8 @@
     },
     {
       "id": "47B23EA7913F47B3",
-      "x": 5.85,
-      "y": -7.5,
+      "x": 6.85,
+      "y": -6.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_hoe",
@@ -533,8 +533,8 @@
     },
     {
       "id": "67087454F6E64749",
-      "x": 8.25,
-      "y": -5.0,
+      "x": 10.05,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_sword",
@@ -573,8 +573,8 @@
     },
     {
       "id": "567712E6B38347F4",
-      "x": 11.45,
-      "y": -6.0,
+      "x": 12.45,
+      "y": -2.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:medieval_steel_spear",
@@ -605,8 +605,8 @@
     },
     {
       "id": "0F3F554A042F91E4",
-      "x": 8.25,
-      "y": -9.0,
+      "x": 10.05,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_helmet",
@@ -636,8 +636,8 @@
     },
     {
       "id": "4A0D98F4B3BB89BB",
-      "x": 11.45,
-      "y": -8.0,
+      "x": 12.45,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_chestplate",
@@ -676,8 +676,8 @@
     },
     {
       "id": "3D67EE2BFD541438",
-      "x": 13.85,
-      "y": -6.5,
+      "x": 14.85,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_leggings",
@@ -707,8 +707,8 @@
     },
     {
       "id": "5600DA9975DC3E50",
-      "x": 16.25,
-      "y": -5.5,
+      "x": 17.25,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_boots",
@@ -747,8 +747,8 @@
     },
     {
       "id": "02253180B81AF8A0",
-      "x": 8.25,
-      "y": -7.0,
+      "x": 10.05,
+      "y": -6.5,
       "shape": "circle",
       "icon": {
         "id": "minecraft:cake",
@@ -788,8 +788,8 @@
     },
     {
       "id": "3754136B82928CAF",
-      "x": 8.25,
-      "y": -11.0,
+      "x": 10.05,
+      "y": -10.5,
       "shape": "circle",
       "icon": {
         "id": "waystones:andesite_waystone",
@@ -829,8 +829,8 @@
     },
     {
       "id": "42E8282D049A8D37",
-      "x": 8.25,
-      "y": -1.0,
+      "x": 10.05,
+      "y": 4.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:comparator",
@@ -871,8 +871,8 @@
     },
     {
       "id": "3AB30DD53DD7C058",
-      "x": 11.45,
-      "y": -3.0,
+      "x": 12.45,
+      "y": 0.5,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:netherrack",
@@ -910,8 +910,8 @@
     },
     {
       "id": "4EE8499B9386DF08",
-      "x": 8.25,
-      "y": -3.0,
+      "x": 10.05,
+      "y": 2.0,
       "shape": "diamond",
       "icon": {
         "id": "undergarden:depthrock",
@@ -948,8 +948,8 @@
     },
     {
       "id": "5CC4926D3273B14C",
-      "x": 18.65,
-      "y": -4.5,
+      "x": 19.65,
+      "y": 0.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:wither_skeleton_skull",
@@ -987,9 +987,504 @@
       ]
     },
     {
-      "id": "03CFDBEAED01536E",
-      "x": 21.25,
+      "id": "207515263B61C3A3",
+      "x": 12.45,
+      "y": 4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "create:brass_casing",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "42E8282D049A8D37"
+      ],
+      "tasks": [
+        {
+          "id": "7274FD7C5C6B293C",
+          "type": "item",
+          "item": {
+            "id": "create:brass_casing",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "601750C6616A2EE9",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "5FAFB7AD7A63F03D",
+          "type": "xp",
+          "xp": 115
+        }
+      ]
+    },
+    {
+      "id": "6CB9B6F300A5333C",
+      "x": 14.85,
+      "y": 3.5,
+      "shape": "circle",
+      "icon": {
+        "id": "create:mechanical_crafter",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "207515263B61C3A3"
+      ],
+      "tasks": [
+        {
+          "id": "01D91A6B5412B206",
+          "type": "item",
+          "item": {
+            "id": "create:mechanical_crafter",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1BDB3C1B21FC50AE",
+          "type": "item",
+          "item": {
+            "id": "create:electron_tube",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "6A4A2B427BF7B276",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
+      "id": "61C79EFD793903DE",
+      "x": 14.85,
+      "y": 1.5,
+      "shape": "circle",
+      "icon": {
+        "id": "create:track",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "207515263B61C3A3"
+      ],
+      "tasks": [
+        {
+          "id": "00DE86212A0CAAEA",
+          "type": "item",
+          "item": {
+            "id": "create:track",
+            "count": 1
+          },
+          "count": 32,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "68C8E5AC49CC9C32",
+          "type": "item",
+          "item": {
+            "id": "railways:track_switch_brass",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "77BC6F060A87659B",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
+      "id": "45575FD70128A619",
+      "x": 17.25,
+      "y": 1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "railways:conductor_whistle",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "61C79EFD793903DE"
+      ],
+      "tasks": [
+        {
+          "id": "133921298FB282A1",
+          "type": "item",
+          "item": {
+            "id": "railways:conductor_whistle",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "10991779953B9174",
+          "type": "item",
+          "item": {
+            "id": "create:track",
+            "count": 1
+          },
+          "count": 32
+        },
+        {
+          "id": "37CAAE359EEA7590",
+          "type": "xp",
+          "xp": 125
+        }
+      ]
+    },
+    {
+      "id": "43A7A0A5A7C2A486",
+      "x": 6.85,
+      "y": -4.25,
+      "shape": "circle",
+      "icon": {
+        "id": "magistuarmory:steel_claymore",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "12698E907FDE42ED",
+          "type": "item",
+          "item": {
+            "id": "magistuarmory:steel_claymore",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "152CE5882B8B0F5A",
+          "type": "item",
+          "item": {
+            "id": "magistuarmory:blacksmith_hammer",
+            "count": 1
+          }
+        },
+        {
+          "id": "1F0127155765370D",
+          "type": "xp",
+          "xp": 110
+        }
+      ]
+    },
+    {
+      "id": "1BF8260EB78E1012",
+      "x": 10.05,
       "y": -4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "advancednetherite:netherite_iron_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "43A7A0A5A7C2A486"
+      ],
+      "tasks": [
+        {
+          "id": "04DFF9A90EC554CD",
+          "type": "item",
+          "item": {
+            "id": "advancednetherite:netherite_iron_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3FC85E5EBED67F5A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "08CF848F76C24209",
+          "type": "xp",
+          "xp": 135
+        }
+      ]
+    },
+    {
+      "id": "4B79BE72E68D7F3D",
+      "x": 12.45,
+      "y": -4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "advancednetherite:netherite_iron_sword",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1BF8260EB78E1012"
+      ],
+      "tasks": [
+        {
+          "id": "3096009AAD700133",
+          "type": "item",
+          "item": {
+            "id": "advancednetherite:netherite_iron_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "18C107F0BC8E47A4",
+          "type": "item",
+          "item": {
+            "id": "advancednetherite:netherite_iron_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "6FD2CA555DE0D8D4",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "13F80F12E8565174",
+      "x": 12.45,
+      "y": 2.5,
+      "shape": "circle",
+      "icon": {
+        "id": "undergarden:cloggrum_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4EE8499B9386DF08"
+      ],
+      "tasks": [
+        {
+          "id": "258B7EC8C53E6DD3",
+          "type": "item",
+          "item": {
+            "id": "undergarden:cloggrum_ingot",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "26565F0596257EFA",
+          "type": "item",
+          "item": {
+            "id": "undergarden:froststeel_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "387FDA734DABF897",
+          "type": "xp",
+          "xp": 115
+        }
+      ]
+    },
+    {
+      "id": "1E7DFD872A211AFC",
+      "x": 10.05,
+      "y": 6.0,
+      "shape": "circle",
+      "icon": {
+        "id": "iceandfire:bestiary",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7647699B2F36910A"
+      ],
+      "tasks": [
+        {
+          "id": "2A0FACA6EF7AE4EE",
+          "type": "item",
+          "item": {
+            "id": "iceandfire:bestiary",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "659165E30EDAF9F6",
+          "type": "item",
+          "item": {
+            "id": "iceandfire:manuscript",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "35262FE45054BF24",
+          "type": "xp",
+          "xp": 100
+        }
+      ]
+    },
+    {
+      "id": "1900592B02B4D363",
+      "x": 12.45,
+      "y": 6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "iceandfire:dragonbone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1E7DFD872A211AFC"
+      ],
+      "tasks": [
+        {
+          "id": "6F5FF973EE7AB5CE",
+          "type": "item",
+          "item": {
+            "id": "iceandfire:dragonbone_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3625E038E8000168",
+          "type": "item",
+          "item": {
+            "id": "iceandfire:dragon_horn",
+            "count": 1
+          }
+        },
+        {
+          "id": "515B9F8577F64D5B",
+          "type": "xp",
+          "xp": 140
+        }
+      ]
+    },
+    {
+      "id": "77ED7A2E65A70758",
+      "x": 12.45,
+      "y": -6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "mynethersdelight:chilidog",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "02253180B81AF8A0"
+      ],
+      "tasks": [
+        {
+          "id": "26B04DC494B5F01F",
+          "type": "item",
+          "item": {
+            "id": "mynethersdelight:chilidog",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "561DA499DD6EA458",
+          "type": "item",
+          "item": {
+            "id": "mynethersdelight:bullet_pepper",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "22C53C1AFCA20646",
+          "type": "xp",
+          "xp": 95
+        }
+      ]
+    },
+    {
+      "id": "3830EE9B2A76E565",
+      "x": 14.85,
+      "y": -4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mynethersdelight:blue_tenderloin_steak",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "77ED7A2E65A70758"
+      ],
+      "tasks": [
+        {
+          "id": "34CD7A7CAC74935D",
+          "type": "item",
+          "item": {
+            "id": "mynethersdelight:blue_tenderloin_steak",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5EE1A9C4CDB2DBCE",
+          "type": "item",
+          "item": {
+            "id": "mynethersdelight:ghast_salad",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "298E1E200EC3935E",
+          "type": "xp",
+          "xp": 110
+        }
+      ]
+    },
+    {
+      "id": "03CFDBEAED01536E",
+      "x": 22.25,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_medieval",

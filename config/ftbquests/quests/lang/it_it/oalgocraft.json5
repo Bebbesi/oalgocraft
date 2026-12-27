@@ -180,6 +180,76 @@
     "Tieni torce alle tue spalle e arretra tra un colpo e l'altro per non farti circondare."
   ],
   "task.02CB0A27BBEB7A32.title": "Sconfiggi 100 zombi",
+  "quest.6783261DB5CAEF52.title": "Raccogli bacche dolci",
+  "quest.6783261DB5CAEF52.subtitle": "Raccolta Facoltativa · Età Primitiva",
+  "quest.6783261DB5CAEF52.quest_desc": [
+    "Raccogli le bacche dolci dai cespugli della taiga: sono uno spuntino rapido senza fuoco.",
+    "Ripianta qualche bacca vicino al campo per avere una siepe sempre pronta anche per futuri succhi."
+  ],
+  "task.6D1114564B170B4C.title": "Raccogli 16 bacche dolci",
+  "quest.3802830F0297AA9A.title": "Prepara zuppa di funghi",
+  "quest.3802830F0297AA9A.subtitle": "Cucina Facoltativa · Età Primitiva",
+  "quest.3802830F0297AA9A.quest_desc": [
+    "Unisci un fungo rosso e un fungo marrone con una ciotola di legno per una zuppa sostanziosa.",
+    "Cerca funghi selvatici nei boschi ombrosi e agli ingressi delle grotte quando scarseggia la carne."
+  ],
+  "task.6408B52F95C4596F.title": "Prepara 2 zuppe di funghi",
+  "quest.4F57E3BF9C34B95D.title": "Prepara una canna da pesca",
+  "quest.4F57E3BF9C34B95D.subtitle": "Pesca Facoltativa · Età Primitiva",
+  "quest.4F57E3BF9C34B95D.quest_desc": [
+    "Crea una canna da pesca con tre bastoni e due spaghi per pescare da riva o dalla barca.",
+    "La pesca garantisce cibo costante, pelle e tesori inattesi senza dover cacciare mostri."
+  ],
+  "task.0F7DDF74CCDC3CE6.title": "Crea una canna da pesca",
+  "quest.62189937D1CB6746.title": "Cuoci merluzzo alla brace",
+  "quest.62189937D1CB6746.subtitle": "Cucina Facoltativa · Età Primitiva",
+  "quest.62189937D1CB6746.quest_desc": [
+    "Arrostisci il merluzzo crudo direttamente sul falò per ottenere razioni affidabili da viaggio.",
+    "Alternare il pesce a pane e bacche aiuta a tenere equilibrati i bonus della dieta iniziale."
+  ],
+  "task.79F65BF221E4DCB3.title": "Cuoci 6 merluzzi",
+  "quest.04CE3D9A5D726AB9.title": "Compatta alghe essiccate",
+  "quest.04CE3D9A5D726AB9.subtitle": "Scorte Facoltative · Età Primitiva",
+  "quest.04CE3D9A5D726AB9.quest_desc": [
+    "Essicca le alghe sul falò e compattane nove in un blocco di alghe essiccate.",
+    "Questi blocchi durano a lungo nelle future fornaci e serviranno per i nastri di Create."
+  ],
+  "task.24B9FF628882A426.title": "Crea un blocco di alghe essiccate",
+  "quest.7379110352963C03.title": "Prepara un letto al campo",
+  "quest.7379110352963C03.subtitle": "Rifugio Facoltativo · Età Primitiva",
+  "quest.7379110352963C03.quest_desc": [
+    "Crea un letto con tre lane bianche e tre assi per fissare il punto di rinascita alla base.",
+    "Tieni il sacco a pelo per le spedizioni lasciando il letto al sicuro nel tuo rifugio."
+  ],
+  "task.414C94DD4284CBC8.title": "Crea un letto bianco",
+  "quest.001C6849C13A1824.title": "Monta porte al rifugio",
+  "quest.001C6849C13A1824.subtitle": "Costruzione Facoltativa · Età Primitiva",
+  "quest.001C6849C13A1824.quest_desc": [
+    "Crea porte di quercia con sei assi per chiudere l'ingresso contro scheletri e ragni vaganti.",
+    "Una singola ricetta produce tre porte: abbastanza per l'entrata principale e il magazzino."
+  ],
+  "task.6D65D91B9C5A92A2.title": "Crea 3 porte di quercia",
+  "quest.290F05DEE12F60ED.title": "Costruisci scale a pioli",
+  "quest.290F05DEE12F60ED.subtitle": "Costruzione Facoltativa · Età Primitiva",
+  "quest.290F05DEE12F60ED.quest_desc": [
+    "Usa i bastoni per costruire scale comode per pozzi di carbone e torri d'osservazione.",
+    "Le scale sono anche discese sicure quando risali in superficie con l'inventario pieno."
+  ],
+  "task.283B282B8531396C.title": "Crea 8 scale a pioli",
+  "quest.7D8812BF20B9EEBA.title": "Cuci una sacca di pelle",
+  "quest.7D8812BF20B9EEBA.subtitle": "Deposito Facoltativo · Età Primitiva",
+  "quest.7D8812BF20B9EEBA.quest_desc": [
+    "Unisci uno spago e una pelle per cucire una sacca compatta per semi e piccoli oggetti.",
+    "Raccoglie decine di oggetti diversi in un solo slot molto prima degli zaini di rame."
+  ],
+  "task.182332434257F1CB.title": "Crea una sacca",
+  "quest.2CB09C8BA395EEF2.title": "Intaglia un arco da caccia",
+  "quest.2CB09C8BA395EEF2.subtitle": "Combattimento Facoltativo · Età Primitiva",
+  "quest.2CB09C8BA395EEF2.quest_desc": [
+    "Curva tre bastoni e tre spaghi in un arco per affrontare creeper e scheletri a distanza.",
+    "Abbinalo alle frecce lasciate dagli scheletri o alle piume raccolte dai polli vicini."
+  ],
+  "task.0F7FBCAB1CC0EB55.title": "Crea un arco",
   "quest.0A6B4B78A4849343.title": "Completa l'Età Primitiva",
   "quest.0A6B4B78A4849343.subtitle": "Tappa obbligatoria dell'Età",
   "quest.0A6B4B78A4849343.quest_desc": [
@@ -188,7 +258,7 @@
   ],
   "task.5FBABA14F6267036.title": "Mostra la reliquia dell'Età Primitiva",
   "chapter.2BC6CD85DCA1F542.title": "Età della Pietra",
-  "chapter.2BC6CD85DCA1F542.subtitle": "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
+  "chapter.2BC6CD85DCA1F542.subtitle": "Mura di pietra, cassetti, taglieri e utensili affidabili trasformano il campo in un insediamento.",
   "quest.236F5A1AF96CB766.title": "Entra nell'Età della Pietra",
   "quest.236F5A1AF96CB766.subtitle": "Inizio Capitolo · Età della Pietra",
   "quest.236F5A1AF96CB766.quest_desc": [
@@ -365,6 +435,91 @@
     "Le ossa raccolte ti forniranno farina d'ossa e frecce per le spedizioni future."
   ],
   "task.5EA5B3430AAE7822.title": "Sconfiggi 100 scheletri",
+  "quest.711D197201709668.title": "Scheggia un coltello di selce",
+  "quest.711D197201709668.subtitle": "Cucina Facoltativa · Età della Pietra",
+  "quest.711D197201709668.quest_desc": [
+    "Unisci una selce sopra un bastone in diagonale per il coltello di selce di Farmer's Delight.",
+    "Affetta la carne sul tagliere e raccogli paglia tagliando l'erba alta selvatica."
+  ],
+  "task.5A1634A93EA7673A.title": "Crea un coltello di selce",
+  "quest.1A877533114CF7C2.title": "Costruisci una dispensa",
+  "quest.1A877533114CF7C2.subtitle": "Cucina Facoltativa · Età della Pietra",
+  "quest.1A877533114CF7C2.quest_desc": [
+    "Crea un mobiletto di quercia con sei lastre e due botole per ordinare la cucina.",
+    "Le dispense si allineano pulite lungo le pareti e si aprono anche sotto i piani di lavoro."
+  ],
+  "task.3C4F2DA5DAFDDDA7.title": "Crea un mobiletto di quercia",
+  "quest.1394E77D47FD6872.title": "Lega balle di paglia",
+  "quest.1394E77D47FD6872.subtitle": "Costruzione Facoltativa · Età della Pietra",
+  "quest.1394E77D47FD6872.quest_desc": [
+    "Compatta nove fasci di paglia ottenuta col coltello in una balla calda per tetti rustici.",
+    "Le balle attutiscono anche le cadute e servono per tele, corde o compost organico."
+  ],
+  "task.10D2599A453AB3FF.title": "Crea 2 balle di paglia",
+  "quest.38A58959897CFE23.title": "Riempi casse di carote",
+  "quest.38A58959897CFE23.subtitle": "Agricoltura Facoltativa · Età della Pietra",
+  "quest.38A58959897CFE23.quest_desc": [
+    "Riponi nove carote in una cassa di legno per compattare i raccolti in pile ordinate.",
+    "Apri la cassa quando ti servono ortaggi freschi per cucinare, scambiare o allevare animali."
+  ],
+  "task.29709B3C2938FB2E.title": "Crea una cassa di carote",
+  "quest.41C1D3964C4DCE62.title": "Prepara un tino da uva",
+  "quest.41C1D3964C4DCE62.subtitle": "Fermentazione Facoltativa · Età della Pietra",
+  "quest.41C1D3964C4DCE62.quest_desc": [
+    "Crea un tino con tre assi e due lastre di quercia per pigiare l'uva appena raccolta.",
+    "Cerca uva rossa o bianca selvatica su colline soleggiate e boschi per avviare la cantina."
+  ],
+  "task.1CDB30DD65464786.title": "Crea un tino per uva",
+  "quest.4D191040BAC9980C.title": "Installa cassetti di deposito",
+  "quest.4D191040BAC9980C.subtitle": "Deposito Facoltativo · Età della Pietra",
+  "quest.4D191040BAC9980C.quest_desc": [
+    "Crea un cassetto di quercia con sei assi e un baule per conservare grandi pile di un oggetto.",
+    "Clic sinistro per estrarre e clic destro per depositare pietra o legno in un solo gesto."
+  ],
+  "task.5C13CA2CAC90F07F.title": "Crea un cassetto singolo di quercia",
+  "quest.13817D9D92538DD3.title": "Allestisci cassetti quadrupli",
+  "quest.13817D9D92538DD3.subtitle": "Deposito Facoltativo · Età della Pietra",
+  "quest.13817D9D92538DD3.quest_desc": [
+    "Disponi quattro bauli con assi di quercia per creare quattro cassetti quadrupli alla volta.",
+    "Ogni blocco compatto ordina quattro materiali diversi mostrandone subito l'icona sul davanti."
+  ],
+  "task.3AC04B4A132C1599.title": "Crea 4 cassetti quadrupli di quercia",
+  "quest.52BDEC5435F92469.title": "Passa ai barili potenziabili",
+  "quest.52BDEC5435F92469.subtitle": "Deposito Facoltativo · Età della Pietra",
+  "quest.52BDEC5435F92469.quest_desc": [
+    "Crea un barile di Sophisticated Storage con assi, lastre e una leva.",
+    "Questi barili in legno si potranno poi potenziare direttamente in rame, ferro e diamante."
+  ],
+  "task.3F9FB21E2FCC6353.title": "Crea un barile potenziabile",
+  "quest.5C329D1B62E84622.title": "Prepara nastro da imballo",
+  "quest.5C329D1B62E84622.subtitle": "Logistica Facoltativa · Età della Pietra",
+  "quest.5C329D1B62E84622.quest_desc": [
+    "Unisci una palla di slime e un foglio di carta per il nastro da imballo.",
+    "Sigilla un barile pieno, rompilo e spostalo intero con tutto il contenuto nella nuova base."
+  ],
+  "task.0C2805B60290E49E.title": "Crea il nastro da imballo",
+  "quest.2681D494173982FA.title": "Piazza una mola",
+  "quest.2681D494173982FA.subtitle": "Officina Facoltativa · Età della Pietra",
+  "quest.2681D494173982FA.quest_desc": [
+    "Fissa una lastra di pietra tra bastoni e assi per costruire una mola da officina.",
+    "Unisci attrezzi usurati per ripararli e ripulire incantesimi sgraditi quando arriverà la magia."
+  ],
+  "task.17A8AD51731A61EF.title": "Crea una mola",
+  "quest.60A53EAFC70C3E32.title": "Modella fioriere in mattoni",
+  "quest.60A53EAFC70C3E32.subtitle": "Arredo Facoltativo · Età della Pietra",
+  "quest.60A53EAFC70C3E32.quest_desc": [
+    "Disponi sette mattoni attorno a farina d'ossa e terreno fertile per una fioriera decorativa.",
+    "Lascia maturare del compost organico vicino ad acqua o funghi per ottenere il terreno fertile.",
+    "Coltiva fiori, erbe e piccole colture in ordine su balconi di pietra e davanzali."
+  ],
+  "task.303E5D7861960A70.title": "Crea una fioriera",
+  "quest.544165CBBD897AFE.title": "Affiggi una bacheca",
+  "quest.544165CBBD897AFE.subtitle": "Arredo Facoltativo · Età della Pietra",
+  "quest.544165CBBD897AFE.quest_desc": [
+    "Circonda un foglio di carta con otto assi per costruire una robusta bacheca del villaggio.",
+    "Inserisci mappe, libri o stendardi per segnare le rotte tra la cava e il tuo insediamento."
+  ],
+  "task.0470D6FBF870AF0C.title": "Crea una bacheca",
   "quest.7538E49A0E823B7B.title": "Completa l'Età della Pietra",
   "quest.7538E49A0E823B7B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.7538E49A0E823B7B.quest_desc": [
@@ -373,7 +528,7 @@
   ],
   "task.2F091B878697A4F1.title": "Mostra la reliquia dell'Età della Pietra",
   "chapter.20DB44CAD3CA0EEC.title": "Età del Rame",
-  "chapter.20DB44CAD3CA0EEC.subtitle": "Fondi il rame, esplora caverne più profonde e difendi la costa.",
+  "chapter.20DB44CAD3CA0EEC.subtitle": "Fondi il rame, avvia le prime macchine Create, esplora le caverne e difendi la costa.",
   "quest.27EB1B19CF6D6BFD.title": "Entra nell'Età del Rame",
   "quest.27EB1B19CF6D6BFD.subtitle": "Inizio Capitolo · Età del Rame",
   "quest.27EB1B19CF6D6BFD.quest_desc": [
@@ -544,6 +699,97 @@
     "Porta armatura e spada di Rame complete insieme a cibo per riprenderti tra uno scontro e l'altro."
   ],
   "task.1D11C896D5EDED3B.title": "Sconfiggi 30 Annegati",
+  "quest.32D40FF45D0DE4B9.title": "Fondi lingotti di zinco",
+  "quest.32D40FF45D0DE4B9.subtitle": "Primi Passi Create · Età del Rame",
+  "quest.32D40FF45D0DE4B9.quest_desc": [
+    "Cerca nel sottosuolo le vene di zinco verde chiaro mentre scavi il rame.",
+    "Fondi lo zinco grezzo in lingotti e dividili in pepite per creare la Lega di Andesite."
+  ],
+  "task.7AAA1BE6A24F80BC.title": "Fondi 8 lingotti di zinco",
+  "quest.018ABE60ABD6E593.title": "Crea la lega di andesite",
+  "quest.018ABE60ABD6E593.subtitle": "Primi Passi Create · Età del Rame",
+  "quest.018ABE60ABD6E593.quest_desc": [
+    "Unisci due pepite di zinco e due blocchi di andesite in diagonale per la Lega di Andesite.",
+    "Questo materiale versatile sblocca alberi, ingranaggi, ruote idrauliche e le prime macchine Create."
+  ],
+  "task.6DFB1142E4108747.title": "Crea 16 leghe di andesite",
+  "quest.311DA1522D3FDBBE.title": "Costruisci una ruota idraulica",
+  "quest.311DA1522D3FDBBE.subtitle": "Cinetica Create · Età del Rame",
+  "quest.311DA1522D3FDBBE.quest_desc": [
+    "Trasforma due leghe in alberi, poi circonda un albero con otto assi per la ruota idraulica.",
+    "Fai scorrere acqua lungo le pale per energia continua e gratuita senza alcun combustibile."
+  ],
+  "task.54CD4CD162F5B7F4.title": "Crea una ruota idraulica",
+  "quest.6EBAC019647F41E4.title": "Assembla un cambio",
+  "quest.6EBAC019647F41E4.subtitle": "Cinetica Create · Età del Rame",
+  "quest.6EBAC019647F41E4.quest_desc": [
+    "Usa una Lega di Andesite su un tronco scortecciato per il telaio, poi circondalo con quattro ingranaggi.",
+    "I cambi dividono e deviano la forza rotante lungo pareti, pavimenti e laboratori."
+  ],
+  "task.1469393757D8EEB3.title": "Crea un cambio",
+  "quest.65579AB79651A6EC.title": "Installa una macina",
+  "quest.65579AB79651A6EC.subtitle": "Lavorazione Create · Età del Rame",
+  "quest.65579AB79651A6EC.quest_desc": [
+    "Unisci ingranaggio, telaio di andesite e base di andesite per costruire la tua prima macina.",
+    "Inserisci grano, ossa o fiori per automatizzare farina, farina d'ossa e coloranti."
+  ],
+  "task.243D359A8260293D.title": "Crea una macina",
+  "quest.6AAB7AD24E6E4E42.title": "Macina farina di grano",
+  "quest.6AAB7AD24E6E4E42.subtitle": "Panificio Create · Età del Rame",
+  "quest.6AAB7AD24E6E4E42.quest_desc": [
+    "Lascia cadere il grano nella macina in rotazione per ottenere farina fresca in automatico.",
+    "Clic destro sulla macina per raccoglierla e preparare i dolci dell'Età del Bronzo."
+  ],
+  "task.1FA3F3491F24E463.title": "Macina 8 farine di grano",
+  "quest.056948EE0B5DC7AF.title": "Posa un perno da mulino",
+  "quest.056948EE0B5DC7AF.subtitle": "Cinetica Create · Età del Rame",
+  "quest.056948EE0B5DC7AF.quest_desc": [
+    "Unisci una lastra di legno, andesite e un albero per il perno rotante del mulino a vento.",
+    "Aggancia le vele sulle colline aperte per tanta potenza senza canalizzazioni idriche."
+  ],
+  "task.1205CD82A48D5050.title": "Crea un perno da mulino",
+  "quest.5C8235753CEE937A.title": "Intreccia nastri meccanici",
+  "quest.5C8235753CEE937A.subtitle": "Logistica Create · Età del Rame",
+  "quest.5C8235753CEE937A.quest_desc": [
+    "Disponi sei alghe essiccate su due file per creare un nastro trasportatore elastico.",
+    "Collega due alberi allineati per muovere gli oggetti lungo l'intera officina."
+  ],
+  "task.696E384914008C32.title": "Crea 2 nastri meccanici",
+  "quest.2D197600BBB6AACC.title": "Crea un beccuccio di rame",
+  "quest.2D197600BBB6AACC.subtitle": "Accessori Create · Età del Rame",
+  "quest.2D197600BBB6AACC.quest_desc": [
+    "Applica un lingotto di rame su un tronco scortecciato per il telaio, poi abbina l'alga essiccata.",
+    "Tieni pronto il beccuccio per quando cisterne e pompe si sbloccheranno nell'Età del Bronzo."
+  ],
+  "task.7CC6459E256668C1.title": "Crea un beccuccio",
+  "quest.29FABC898B910952.title": "Forgia una bombola di rame",
+  "quest.29FABC898B910952.subtitle": "Immersione Facoltativa · Età del Rame",
+  "quest.29FABC898B910952.quest_desc": [
+    "Assembla lingotti e blocco di rame, lega e un albero in una bombola d'aria indossabile.",
+    "Ricaricala vicino a una ruota idraulica per esplorare grotte sommerse e relitti più a lungo."
+  ],
+  "task.048806B5203BF3A9.title": "Crea una bombola di rame",
+  "quest.452729A676921F0F.title": "Crea cassetti funzionali",
+  "quest.452729A676921F0F.subtitle": "Deposito Facoltativo · Età del Rame",
+  "quest.452729A676921F0F.quest_desc": [
+    "Circonda un baule con assi di legno per costruire cassetti capienti di Functional Storage.",
+    "Potenziali col rame per archiviare minerali, pietrisco e alghe senza sforzo."
+  ],
+  "task.023CBC2C0DECDCEE.title": "Crea un cassetto di quercia 1x1",
+  "quest.4E3A67828E379EBB.title": "Potenzia al barile di rame",
+  "quest.4E3A67828E379EBB.subtitle": "Deposito Facoltativo · Età del Rame",
+  "quest.4E3A67828E379EBB.quest_desc": [
+    "Circonda un barile in legno potenziabile con otto lingotti di rame per ampliarne gli slot.",
+    "Oppure applica il potenziamento di rame direttamente sul barile già piazzato senza svuotarlo."
+  ],
+  "task.67BC7738E1F25F5D.title": "Crea un barile di rame",
+  "quest.31DF35C09100EE4E.title": "Prepara un vaso botanico",
+  "quest.31DF35C09100EE4E.subtitle": "Agricoltura Facoltativa · Età del Rame",
+  "quest.31DF35C09100EE4E.quest_desc": [
+    "Disponi la terracotta attorno a un vaso da fiori per un vaso botanico compatto da interni.",
+    "Aggiungi terra e semi o alberelli per coltivare comodamente dentro il tuo laboratorio."
+  ],
+  "task.02FFA23447060992.title": "Crea un vaso botanico in terracotta",
   "quest.592957F72F957DA5.title": "Completa l'Età del Rame",
   "quest.592957F72F957DA5.subtitle": "Tappa obbligatoria dell'Età",
   "quest.592957F72F957DA5.quest_desc": [
@@ -552,7 +798,7 @@
   ],
   "task.72DFD64893E234BD.title": "Consegna la reliquia dell'Età del Rame",
   "chapter.521E967859A55CEB.title": "Età del Bronzo",
-  "chapter.521E967859A55CEB.subtitle": "Unisci lo stagno al rame, ottieni Perle di Ender e alleva api produttive.",
+  "chapter.521E967859A55CEB.subtitle": "Forgia il bronzo, setaccia minerali, pompa i primi fluidi, cucina con Create e alleva api.",
   "quest.2194586097F58338.title": "Entra nell'Età del Bronzo",
   "quest.2194586097F58338.subtitle": "Inizio Capitolo · Età del Bronzo",
   "quest.2194586097F58338.quest_desc": [
@@ -725,6 +971,111 @@
     "Posizionala sopra l'alveare avanzato per aumentare la capienza e sbloccare gli slot potenziamento."
   ],
   "task.55BE954C5F14BC4C.title": "Crea una scatola d'espansione",
+  "quest.3AD03B4B76C0BB45.title": "Monta un'affettatrice",
+  "quest.3AD03B4B76C0BB45.subtitle": "Cucina Create · Età del Bronzo",
+  "quest.3AD03B4B76C0BB45.quest_desc": [
+    "Unisci ingranaggio, telaio di andesite e piattaforma girevole per l'affettatrice.",
+    "Alimentala di lato sopra un deposito o un nastro per affettare verdure e pane in automatico."
+  ],
+  "task.56E7908F6B038F02.title": "Crea un'affettatrice",
+  "quest.0D3714BC1256ADF1.title": "Impiatta manzo arrosto",
+  "quest.0D3714BC1256ADF1.subtitle": "Cucina Create · Età del Bronzo",
+  "quest.0D3714BC1256ADF1.quest_desc": [
+    "Abbina manzo cotto e una ciotola di legno per un ricco piatto di manzo di Create Food.",
+    "Esponilo sulla tavola per arredare la base o portalo nelle lunghe spedizioni tra gli alveari."
+  ],
+  "task.5EB0E039C357A50F.title": "Prepara 2 piatti di manzo",
+  "quest.506CF31EFAF8E55F.title": "Prepara panini col bacon",
+  "quest.506CF31EFAF8E55F.subtitle": "Cucina Create · Età del Bronzo",
+  "quest.506CF31EFAF8E55F.quest_desc": [
+    "Affetta il pane in quattro sul tagliere, aggiungi maiale cotto e chiudi con un'altra fetta.",
+    "I panini al bacon sfamano a lungo e tengono ordinata la barra rapida durante le esplorazioni."
+  ],
+  "task.6C5B7B388076D6EE.title": "Prepara 2 panini al bacon",
+  "quest.6303C0253C0DF558.title": "Macina farina di anacardi",
+  "quest.6303C0253C0DF558.subtitle": "Dispensa Garnished · Età del Bronzo",
+  "quest.6303C0253C0DF558.quest_desc": [
+    "Raccogli anacardi selvatici dagli alberi di Garnished e schiacciali nella macina di Create.",
+    "Unisci tre anacardi schiacciati per ottenere una farina fine perfetta per nuove ricette."
+  ],
+  "task.674868D82F6B43C7.title": "Crea 2 farine di anacardi",
+  "quest.2319D0CE6952A538.title": "Costruisci un setaccio cinetico",
+  "quest.2319D0CE6952A538.subtitle": "Setacciatura Create · Età del Bronzo",
+  "quest.2319D0CE6952A538.quest_desc": [
+    "Crea un setaccio meccanico con assi, bastoni, telaio di andesite, ingranaggio e andesite.",
+    "Alimentalo dal basso per setacciare ghiaia, sabbia e polvere ricavando minerali extra."
+  ],
+  "task.2ED60440B39B00C1.title": "Crea un setaccio",
+  "quest.7C817C5F2BC4AB25.title": "Intreccia una rete di andesite",
+  "quest.7C817C5F2BC4AB25.subtitle": "Setacciatura Create · Età del Bronzo",
+  "quest.7C817C5F2BC4AB25.quest_desc": [
+    "Circonda una Lega di Andesite con otto bastoni per superare la rete di spago base.",
+    "Inserisci la rete nel setaccio per ottenere rese migliori di metalli grezzi e minerali."
+  ],
+  "task.2D92330E21D4B52F.title": "Crea una rete di andesite",
+  "quest.70DE28714F4E87F6.title": "Costruisci telai lineari",
+  "quest.70DE28714F4E87F6.subtitle": "Congegni Create · Età del Bronzo",
+  "quest.70DE28714F4E87F6.quest_desc": [
+    "Stringi tre tronchi tra due Leghe di Andesite per ottenere tre telai lineari.",
+    "I telai collegano insieme i blocchi mobili per porte, mulini e futuri convogli."
+  ],
+  "task.24F120E2E826E4E3.title": "Crea 3 telai lineari",
+  "quest.0AA47B02851F1DBE.title": "Prepara un assemblatore su binari",
+  "quest.0AA47B02851F1DBE.subtitle": "Congegni Create · Età del Bronzo",
+  "quest.0AA47B02851F1DBE.quest_desc": [
+    "Unisci due leghe, due tronchi e pietrarossa per l'assemblatore da binari.",
+    "Attivalo con pietrarossa per trasformare i blocchi collegati in una struttura mobile."
+  ],
+  "task.4883CD31A8431235.title": "Crea un assemblatore su binari",
+  "quest.7B56DD44EB67A493.title": "Costruisci gabbie per api",
+  "quest.7B56DD44EB67A493.subtitle": "Api Produttive · Età del Bronzo",
+  "quest.7B56DD44EB67A493.quest_desc": [
+    "Unisci due assi e un'ampolla di miele per creare quattro gabbie portatili per api.",
+    "Cattura api selvatiche utili e liberale al sicuro accanto al tuo alveare avanzato."
+  ],
+  "task.1F816496E3861A76.title": "Crea 4 gabbie per api",
+  "quest.0AABC4051185BAAC.title": "Pressa cera intagliabile",
+  "quest.0AABC4051185BAAC.subtitle": "Bumblezone · Età del Bronzo",
+  "quest.0AABC4051185BAAC.quest_desc": [
+    "Compatta nove favi in blocchi di cera intagliabile, oppure fondi cera raccolta nel Bumblezone.",
+    "Si presta a decorazioni nitide e alla creazione delle luminose super candele."
+  ],
+  "task.07109FA46000EBAF.title": "Crea 4 blocchi di cera intagliabile",
+  "quest.3292599DDBD8837E.title": "Forgia tubi per fluidi in rame",
+  "quest.3292599DDBD8837E.subtitle": "Fluidi di Bronzo · Età del Bronzo",
+  "quest.3292599DDBD8837E.quest_desc": [
+    "Lavora un lingotto di bronzo con due di rame per ottenere due lastre di rame.",
+    "Combina lastre e un lingotto di rame in tubi per trasportare acqua, latte e miele in anticipo."
+  ],
+  "task.6484C52D6CB7536F.title": "Crea 4 tubi per fluidi",
+  "quest.60B037944F28D678.title": "Impila una cisterna per fluidi",
+  "quest.60B037944F28D678.subtitle": "Fluidi di Bronzo · Età del Bronzo",
+  "quest.60B037944F28D678.quest_desc": [
+    "Racchiudi un barile di legno tra due lastre di rame per una cisterna modulare di Create.",
+    "Abbinala alla pompa meccanica in premio per spostare miele, lava o latte nei serbatoi."
+  ],
+  "task.3DC4BE0C53157A9F.title": "Crea una cisterna per fluidi",
+  "quest.7D4455DEE26361FE.title": "Crea una chiave inglese Create",
+  "quest.7D4455DEE26361FE.subtitle": "Utilità Bronzo · Età del Bronzo",
+  "quest.7D4455DEE26361FE.quest_desc": [
+    "Forgia lastre d'oro (1 bronzo + 2 oro), poi uniscile a un ingranaggio e un bastone.",
+    "Ruota ingranaggi, regola tubi e nastri e raccogli subito le macchine Create con Maiusc+clic destro."
+  ],
+  "task.43648F66CAAD8447.title": "Crea una chiave inglese Create",
+  "quest.5E127526857D6420.title": "Rilega un tomo XP",
+  "quest.5E127526857D6420.subtitle": "Utilità Facoltativa · Età del Bronzo",
+  "quest.5E127526857D6420.quest_desc": [
+    "Circonda un libro con quattro Perle di Ender per rilegare un Tomo dell'Esperienza.",
+    "Metti al sicuro i livelli prima di grotte pericolose o boss e riprendili quando vuoi."
+  ],
+  "task.41620115D01939B9.title": "Crea un tomo XP",
+  "quest.2E8B1CFBACA93F60.title": "Collega un potenziamento remoto",
+  "quest.2E8B1CFBACA93F60.subtitle": "Deposito Facoltativo · Età del Bronzo",
+  "quest.2E8B1CFBACA93F60.quest_desc": [
+    "Unisci Perla di Ender, pietrarossa, bastoni e un modello base per il potenziamento remoto.",
+    "Prepara la parete di cassetti al collegamento wireless man mano che la rete cresce."
+  ],
+  "task.2B4F490A986EDF60.title": "Crea un potenziamento remoto",
   "quest.4270FF2D7EA4EC8B.title": "Completa l'Età del Bronzo",
   "quest.4270FF2D7EA4EC8B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4270FF2D7EA4EC8B.quest_desc": [
@@ -733,7 +1084,7 @@
   ],
   "task.70746401A47A0091.title": "Consegna la reliquia dell'Età del Bronzo",
   "chapter.5F5069394C608840.title": "Età del Ferro",
-  "chapter.5F5069394C608840.subtitle": "Il ferro battuto sblocca miniere profonde, incudini, bussole e le isole dell'Aether.",
+  "chapter.5F5069394C608840.subtitle": "Il ferro battuto sblocca incudini, fonderie Tinkers, magazzini intelligenti, dirigibili e l'Aether.",
   "quest.22BB60641D9645D5.title": "Entra nell'Età del Ferro",
   "quest.22BB60641D9645D5.subtitle": "Inizio Capitolo · Età del Ferro",
   "quest.22BB60641D9645D5.quest_desc": [
@@ -923,6 +1274,76 @@
     "Alza lo scudo contro le artigliate, aggira il soffio di ghiaccio e conquista il suo Cristallo di Ghiaccio."
   ],
   "task.36D652E4DF8866C8.title": "Sconfiggi il Frostmaw",
+  "quest.386049CB5ADBAC9F.title": "Costruisci un Fonditore Scottato",
+  "quest.386049CB5ADBAC9F.subtitle": "Tinkers' 1/3 · Età del Ferro",
+  "quest.386049CB5ADBAC9F.quest_desc": [
+    "Cuoci la malta in mattoni scottati per creare un Fonditore Scottato e appoggialo sopra un riscaldatore dedicato.",
+    "Abbinalo a un rubinetto e a un tavolo o bacino di colata per fondere pezzi di utensili su misura."
+  ],
+  "task.6919140790C74414.title": "Crea un Fonditore Scottato",
+  "quest.37FF36420689BAEA.title": "Assembla una Fonderia",
+  "quest.37FF36420689BAEA.subtitle": "Tinkers' 2/3 · Età del Ferro",
+  "quest.37FF36420689BAEA.quest_desc": [
+    "Versa rame fuso su mattoni o pietra scottati nel bacino di colata per forgiare il Controller della Fonderia.",
+    "Circonda un pavimento di mattoni scottati con pareti, serbatoio di carburante e scarico per fondere leghe in quantità."
+  ],
+  "task.00293178F9DA57BC.title": "Crea un Controller della Fonderia",
+  "quest.2FC437490AD71221.title": "Forgia un'Incudine da Artigiano",
+  "quest.2FC437490AD71221.subtitle": "Tinkers' 3/3 · Età del Ferro",
+  "quest.2FC437490AD71221.quest_desc": [
+    "Unisci tre blocchi di lega o metallo sopra quattro blocchi di pietra scottata per costruire un'Incudine da Artigiano.",
+    "Sblocca attrezzi pesanti come martelli, escavatori, asce larghe e mannaie per scavi e scontri rapidi."
+  ],
+  "task.0E37BDFFA6EC70AF.title": "Crea un'Incudine da Artigiano",
+  "quest.4637558F50F08112.title": "Collega un Terminale di Crafting",
+  "quest.4637558F50F08112.subtitle": "Logistica 1/2 · Età del Ferro",
+  "quest.4637558F50F08112.quest_desc": [
+    "Collega un Connettore di Inventario ai tuoi bauli, barili o cassetti, poi affiancaci un Terminale di Crafting.",
+    "Cerca ogni oggetto da un'unica schermata e crea ricette direttamente dalle scorte senza aprire mille casse."
+  ],
+  "task.6F9054A170CB5052.title": "Crea un Terminale di Crafting",
+  "quest.60CBB38E5C7943E9.title": "Posa le Tubazioni Pipez",
+  "quest.60CBB38E5C7943E9.subtitle": "Logistica 2/2 · Età del Ferro",
+  "quest.60CBB38E5C7943E9.quest_desc": [
+    "Crea un fascio di Tubi per Oggetti per estrarre materiali da fornaci, fonderie e fattorie con linee compatte.",
+    "Usa la chiave sui terminali tenendo premuto Maiusc per impostare l'estrazione e aggiungi potenziamenti per più velocità."
+  ],
+  "task.3711FF11C6394D3C.title": "Crea 16 Tubi per Oggetti",
+  "quest.1A7D5C1454FE8259.title": "Passa allo Zaino di Ferro",
+  "quest.1A7D5C1454FE8259.subtitle": "Equipaggiamento · Età del Ferro",
+  "quest.1A7D5C1454FE8259.quest_desc": [
+    "Circonda uno zaino di pelle con 8 lingotti di ferro per ampliare spazio e slot di potenziamento.",
+    "Inserisci moduli di raccolta, alimentazione o calamita per rendere le spedizioni in miniera comode e ordinate."
+  ],
+  "task.6D5DCA7E7EC6A7FB.title": "Crea uno Zaino di Ferro",
+  "quest.61B4420160A5A0AE.title": "Installa Serbatoi di Fluidi",
+  "quest.61B4420160A5A0AE.subtitle": "Create Ferro 1/2 · Età del Ferro",
+  "quest.61B4420160A5A0AE.quest_desc": [
+    "Produci fogli di rame in serie con la Pressa Meccanica per ampliare Serbatoi di Fluidi e tubature oltre i primi modelli di bronzo.",
+    "Impila i serbatoi in colonne 1x1, 2x2 o 3x3 per conservare grandi riserve d'acqua, lava o vapore."
+  ],
+  "task.51BF58291416BA46.title": "Crea 4 Serbatoi di Fluidi",
+  "quest.3C8F6A8950279AFF.title": "Avvia un Motore a Vapore",
+  "quest.3C8F6A8950279AFF.subtitle": "Create Ferro 2/2 · Età del Ferro",
+  "quest.3C8F6A8950279AFF.quest_desc": [
+    "Monta un Motore a Vapore sul fianco di una caldaia formata da Serbatoi di Fluidi riscaldati e alimentati ad acqua.",
+    "Collegalo a un albero per generare un'enorme coppia cinetica, ideale per grandi linee industriali."
+  ],
+  "task.0A3C3E10A5668729.title": "Crea un Motore a Vapore",
+  "quest.28A0E15FB2202D56.title": "Fai decollare un Dirigibile",
+  "quest.28A0E15FB2202D56.subtitle": "Aviazione 1/2 · Età del Ferro",
+  "quest.28A0E15FB2202D56.quest_desc": [
+    "Costruisci un Dirigibile con scafi in legno, vele, un'elica e un motore a carbone per sorvolare vette e foreste.",
+    "Trasporta carichi extra e rende molto più rapida la ricerca di villaggi, isole e picchi del Frostmaw."
+  ],
+  "task.501CA7E83A067A4C.title": "Costruisci un Dirigibile",
+  "quest.54AB7F8535176CE8.title": "Pilota un Biplano",
+  "quest.54AB7F8535176CE8.subtitle": "Aviazione 2/2 · Età del Ferro",
+  "quest.54AB7F8535176CE8.quest_desc": [
+    "Potenzia l'hangar con un veloce Biplano oppure prova le varianti leggere da ricognizione di Man of Many Planes.",
+    "Porta carburante di scorta e cambia motori o carrelli per tarare velocità, portanza e salita."
+  ],
+  "task.750165296F63428E.title": "Costruisci un Biplano",
   "quest.4F8FEE1289605C09.title": "Completa l'Età del Ferro",
   "quest.4F8FEE1289605C09.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4F8FEE1289605C09.quest_desc": [
@@ -931,7 +1352,7 @@
   ],
   "task.69B0EB06CC099BB5.title": "Consegna la reliquia dell'Età del Ferro",
   "chapter.2B174061B320BCF1.title": "Età Medievale",
-  "chapter.2B174061B320BCF1.subtitle": "Acciaio unificato, alchimia del Nether e Undergarden ti preparano al Wither.",
+  "chapter.2B174061B320BCF1.subtitle": "Acciaio unificato, ferrovie d'ottone Create, draghi, cucina del Nether e Netherite Avanzata.",
   "quest.6C7DABB751D9360A.title": "Entra nell'Età Medievale",
   "quest.6C7DABB751D9360A.subtitle": "Inizio Capitolo · Età Medievale",
   "quest.6C7DABB751D9360A.quest_desc": [
@@ -1107,6 +1528,90 @@
     "Porta pozioni di Forza e Cura, mele d'oro e secchi di latte per togliere l'effetto Wither; conserva la Stella del Nether per l'Età 13!"
   ],
   "task.7B83AD1811B38371.title": "Sconfiggi il Wither",
+  "quest.207515263B61C3A3.title": "Crea Rivestimenti d'Ottone",
+  "quest.207515263B61C3A3.subtitle": "Ottone 1/2 · Età Medievale",
+  "quest.207515263B61C3A3.quest_desc": [
+    "Con un blaze catturato nel Bruciatore Blaze, unisci rame e zinco in lingotti d'ottone e applicali a tronchi scortecciati.",
+    "I Rivestimenti d'Ottone aprono imbuti intelligenti, deployer, crafter meccanici e linee di smistamento avanzate."
+  ],
+  "task.7274FD7C5C6B293C.title": "Crea 4 Rivestimenti d'Ottone",
+  "quest.6CB9B6F300A5333C.title": "Collega i Crafter Meccanici",
+  "quest.6CB9B6F300A5333C.subtitle": "Ottone 2/2 · Età Medievale",
+  "quest.6CB9B6F300A5333C.quest_desc": [
+    "Collega i Crafter Meccanici in griglie giganti e usa la chiave inglese sul retro per indirizzare il flusso degli oggetti.",
+    "Permettono di creare ricette enormi come le Ruote Frantumatrici e assemblaggi automatici avanzati."
+  ],
+  "task.01D91A6B5412B206.title": "Crea 6 Crafter Meccanici",
+  "quest.61C79EFD793903DE.title": "Posa i Binari Ferroviari",
+  "quest.61C79EFD793903DE.subtitle": "Ferrovie 1/2 · Età Medievale",
+  "quest.61C79EFD793903DE.quest_desc": [
+    "Applica pepite di ferro o zinco su lastre tramite Deployer e pressa per assemblare resistenti Binari Ferroviari.",
+    "Abbina curve ampie a stazioni e scambi ferroviari per collegare miniere lontane e avamposti."
+  ],
+  "task.00DE86212A0CAAEA.title": "Crea 32 Binari Ferroviari",
+  "quest.45575FD70128A619.title": "Suona il Fischietto del Capotreno",
+  "quest.45575FD70128A619.subtitle": "Ferrovie 2/2 · Età Medievale",
+  "quest.45575FD70128A619.quest_desc": [
+    "Crea un Fischietto del Capotreno per richiamare il treno più vicino direttamente alla stazione in cui ti trovi.",
+    "Abbinalo ai berretti da macchinista e ai vagoni di Steam 'n' Rails per linee cargo persino nel Nether."
+  ],
+  "task.133921298FB282A1.title": "Crea un Fischietto del Capotreno",
+  "quest.43A7A0A5A7C2A486.title": "Tempra una Claymore d'Acciaio",
+  "quest.43A7A0A5A7C2A486.subtitle": "Armeria 1/3 · Età Medievale",
+  "quest.43A7A0A5A7C2A486.quest_desc": [
+    "Forgia una Claymore d'Acciaio unificato per ampi fendenti a due mani contro le orde delle fortezze.",
+    "Epic Knights aggiunge scudi, alabarde e armature complete per ogni stile di combattimento medievale."
+  ],
+  "task.12698E907FDE42ED.title": "Forgia una Claymore d'Acciaio",
+  "quest.1BF8260EB78E1012.title": "Forgia la Netherite-Ferro",
+  "quest.1BF8260EB78E1012.subtitle": "Armeria 2/3 · Età Medievale",
+  "quest.1BF8260EB78E1012.quest_desc": [
+    "Unisci un lingotto di netherite con lingotti di ferro per sbloccare il primo grado di Netherite Avanzata.",
+    "I gradi successivi in oro, smeraldo e diamante aggiungono bonus utili contro piglin, enderman e phantom."
+  ],
+  "task.04DFF9A90EC554CD.title": "Crea un Lingotto di Netherite-Ferro",
+  "quest.4B79BE72E68D7F3D.title": "Impugna la Spada di Netherite-Ferro",
+  "quest.4B79BE72E68D7F3D.subtitle": "Armeria 3/3 · Età Medievale",
+  "quest.4B79BE72E68D7F3D.quest_desc": [
+    "Potenzia una spada di netherite al tavolo da forgiatura usando un modello di potenziamento in netherite e un lingotto di Netherite-Ferro.",
+    "Resiste alla lava e abbatte facilmente non morti, draghi e predatori dell'Undergarden."
+  ],
+  "task.3096009AAD700133.title": "Forgia la Spada di Netherite-Ferro",
+  "quest.13F80F12E8565174.title": "Fondi Lingotti di Cloggrum",
+  "quest.13F80F12E8565174.subtitle": "Undergarden · Età Medievale",
+  "quest.13F80F12E8565174.quest_desc": [
+    "Estrai minerale di Cloggrum sotto la roccia dell'Undergarden e fondilo in lingotti duri e resistenti alla putrefazione.",
+    "Le armi di Cloggrum infliggono danni extra alle creature locali mentre cerchi froststeel e utherium."
+  ],
+  "task.258B7EC8C53E6DD3.title": "Fondi 6 Lingotti di Cloggrum",
+  "quest.1E7DFD872A211AFC.title": "Studia il Bestiario dei Draghi",
+  "quest.1E7DFD872A211AFC.subtitle": "Mitologia 1/2 · Età Medievale",
+  "quest.1E7DFD872A211AFC.quest_desc": [
+    "Rilega i manoscritti trovati nelle rovine di Ice and Fire in un Bestiario prima di affrontare un nido di drago.",
+    "Aggiungi altri manoscritti sul leggio per sbloccare i capitoli su draghi, ippogrifi e forgiatura mitica."
+  ],
+  "task.2A0FACA6EF7AE4EE.title": "Crea un Bestiario",
+  "quest.1900592B02B4D363.title": "Scolpisci una Spada d'Osso di Drago",
+  "quest.1900592B02B4D363.subtitle": "Mitologia 2/2 · Età Medievale",
+  "quest.1900592B02B4D363.quest_desc": [
+    "Recupera ossa di drago dagli scheletri nel deserto o da draghi sconfitti e abbinale a ossa wither per forgiare una lama possente.",
+    "L'equipaggiamento d'osso di drago colpisce duramente e può essere infuso con sangue di drago per attacchi elementali."
+  ],
+  "task.6F5FF973EE7AB5CE.title": "Forgia una Spada d'Osso di Drago",
+  "quest.77ED7A2E65A70758.title": "Cuoci un Chilidog del Nether",
+  "quest.77ED7A2E65A70758.subtitle": "Cucina 1/2 · Età Medievale",
+  "quest.77ED7A2E65A70758.quest_desc": [
+    "Caccia gli hoglin per tagli saporiti, raccogli peperoncini proiettile nei biomi cremisi e prepara un Chilidog piccante.",
+    "I piatti decisi del Nether aumentano la varietà di Nourished e sostengono la resistenza nelle fortezze."
+  ],
+  "task.26B04DC494B5F01F.title": "Cuoci 2 Chilidog",
+  "quest.3830EE9B2A76E565.title": "Scotta una Bistecca di Filetto Blu",
+  "quest.3830EE9B2A76E565.subtitle": "Cucina 2/2 · Età Medievale",
+  "quest.3830EE9B2A76E565.quest_desc": [
+    "Abbina lonza di hoglin, fungo distorto e spezie per servire una Bistecca di Filetto Blu degna di un banchetto reale.",
+    "Portane una scorta con te prima di sfidare draghi, l'Undergarden o il Wither."
+  ],
+  "task.34CD7A7CAC74935D.title": "Cuoci 2 Bistecche di Filetto Blu",
   "quest.03CFDBEAED01536E.title": "Completa l'Età Medievale",
   "quest.03CFDBEAED01536E.subtitle": "Tappa obbligatoria dell'Età",
   "quest.03CFDBEAED01536E.quest_desc": [
@@ -1115,7 +1620,7 @@
   ],
   "task.06A339EDA3BF6D15.title": "Consegna la reliquia dell'Età Medievale",
   "chapter.6B684D1AD9954ACB.title": "Età del Rinascimento",
-  "chapter.6B684D1AD9954ACB.subtitle": "L'acciaio arcano unisce magia della Fonte, grimori e alchimia dei cieli.",
+  "chapter.6B684D1AD9954ACB.subtitle": "L'acciaio arcano unisce Ars Nouveau, grimori, Nature's Aura, Hexerei, Malum ed Eidolon.",
   "quest.45FB9D3778A3CE97.title": "Entra nell'Età del Rinascimento",
   "quest.45FB9D3778A3CE97.subtitle": "Inizio Capitolo · Età del Rinascimento",
   "quest.45FB9D3778A3CE97.quest_desc": [
@@ -1299,6 +1804,83 @@
     "Evocala lontano dalla base: il rituale distrugge i blocchi in un'area 11x11 e la Chimera rilascia il Tributo Wilden."
   ],
   "task.0B497429EC43E51C.title": "Sconfiggi la Chimera Wilden",
+  "quest.4C820FF53E28A99B.title": "Intreccia Fibra Brillante",
+  "quest.4C820FF53E28A99B.subtitle": "Nature's Aura 1/3 · Rinascimento",
+  "quest.4C820FF53E28A99B.quest_desc": [
+    "Intreccia foglie, erba bassa e pepite d'oro in Fibra Brillante per iniziare Nature's Aura già nel Rinascimento.",
+    "Applicala sulle foglie di un albero e attendi che il bagliore dorato si propaghi per raccogliere Foglie d'Oro."
+  ],
+  "task.70874A8BA2480B94.title": "Crea 4 Fibre Brillanti",
+  "quest.2CB500D58795881C.title": "Infondi Ferro dell'Aura",
+  "quest.2CB500D58795881C.subtitle": "Nature's Aura 2/3 · Rinascimento",
+  "quest.2CB500D58795881C.quest_desc": [
+    "Costruisci un Altare Naturale usando Foglie d'Oro e rituali della foresta, poi inserisci lingotti di ferro per assorbire l'Aura.",
+    "Il Ferro Infuso crea strumenti vivi che si autoriparano lentamente e nutrono le colture vicine."
+  ],
+  "task.780E2A404BB38D45.title": "Infondi 4 Lingotti di Ferro dell'Aura",
+  "quest.5580DEEC107BB212.title": "Offri un Lingotto del Cielo",
+  "quest.5580DEEC107BB212.subtitle": "Nature's Aura 3/3 · Rinascimento",
+  "quest.5580DEEC107BB212.quest_desc": [
+    "Prepara un Tavolo delle Offerte con Oro Contaminato e gettaci Ferro Infuso insieme a uno Spirito Chiamante.",
+    "I Lingotti del Cielo forgiano armature leggere, strumenti di mobilità e raffinata automazione dell'Aura."
+  ],
+  "task.07D05BBC9A78B8E2.title": "Ottieni 2 Lingotti del Cielo",
+  "quest.7ED81B4315580A20.title": "Forgia un'Incudine Arcana",
+  "quest.7ED81B4315580A20.subtitle": "Grimori 1/2 · Rinascimento",
+  "quest.7ED81B4315580A20.quest_desc": [
+    "Costruisci un'Incudine Arcana con blocchi di ametista e ardesia profonda levigata per potenziare pergamene, armi e anelli.",
+    "Unisci pergamene identiche con l'inchiostro o infondi Essenza Arcana direttamente sul tuo equipaggiamento."
+  ],
+  "task.3BDF48269A0ECC09.title": "Crea un'Incudine Arcana",
+  "quest.46DDEE68D07A9E88.title": "Costruisci una Forgia di Pergamene",
+  "quest.46DDEE68D07A9E88.subtitle": "Grimori 2/2 · Rinascimento",
+  "quest.46DDEE68D07A9E88.quest_desc": [
+    "Assembla una Forgia di Pergamene con ossidiana piangente e ardesia levigata per scrivere nuovi incantesimi su misura.",
+    "Abbina i catalizzatori delle varie scuole a carta e inchiostro per forgiare magie di cura, fuga o distruzione."
+  ],
+  "task.546F3FAE138CB875.title": "Crea una Forgia di Pergamene",
+  "quest.35406AE73DF30E9F.title": "Mescola nel Calderone",
+  "quest.35406AE73DF30E9F.subtitle": "Stregoneria 1/2 · Rinascimento",
+  "quest.35406AE73DF30E9F.quest_desc": [
+    "Posiziona un Calderone di Hexerei sopra una fonte di calore, riempilo d'acqua e mescola erbe, fiori e gemme.",
+    "Il calderone prepara scope volanti, amuleti, sego e intrugli potenti senza consumare polvere di blaze."
+  ],
+  "task.2736E54080F9C22C.title": "Crea un Calderone di Hexerei",
+  "quest.1EC2AB4D7D3B0BF1.title": "Vola su una Scopa di Mogano",
+  "quest.1EC2AB4D7D3B0BF1.subtitle": "Stregoneria 2/2 · Rinascimento",
+  "quest.1EC2AB4D7D3B0BF1.quest_desc": [
+    "Infondi una Scopa di Mogano nel Calderone per librarti sopra valli arcane e isole sospese.",
+    "Aggiungi borse, spazzole e fischietto per richiamare la tua scopa in volo durante ogni spedizione."
+  ],
+  "task.3C5FF223842A7ED5.title": "Prepara una Scopa di Mogano",
+  "quest.3F5AE233809E7C75.title": "Erigi un Altare degli Spiriti",
+  "quest.3F5AE233809E7C75.subtitle": "Spiritismo 1/2 · Rinascimento",
+  "quest.3F5AE233809E7C75.quest_desc": [
+    "Intaglia assi di Runewood e prepara un Altare degli Spiriti circondato da piedistalli per canalizzare le anime raccolte.",
+    "Colpisci le creature con una Falce Grezza per ottenere spiriti elementali e sbloccare leghe e amuleti arcani."
+  ],
+  "task.7276D2E526E7AB0A.title": "Crea un Altare degli Spiriti",
+  "quest.70DE9F73E294DB9E.title": "Forgia Acciaio Macchiato d'Anima",
+  "quest.70DE9F73E294DB9E.subtitle": "Spiritismo 2/2 · Rinascimento",
+  "quest.70DE9F73E294DB9E.quest_desc": [
+    "Unisci lingotti di ferro con spiriti arcani e malvagi sull'Altare degli Spiriti per creare Acciaio Macchiato d'Anima.",
+    "Questa lega scura scherma i colpi magici e alimenta armature, falci e talismani spirituali."
+  ],
+  "task.6C45FB971EA7400B.title": "Infondi 4 Lingotti d'Acciaio Macchiato d'Anima",
+  "quest.30FB71364056235A.title": "Fondi Lingotti di Deorum",
+  "quest.30FB71364056235A.subtitle": "Arcana 1/2 · Rinascimento",
+  "quest.30FB71364056235A.quest_desc": [
+    "Unisci oro, Polvere di Cristallo Arcano e Polvere Mundabitur dentro una fornace Clibano per forgiare il Deorum.",
+    "Il Deorum alimenta la Forgia di Efesto, aprendo reliquie eterne e rituali di Forbidden and Arcanus."
+  ],
+  "task.720CC17184351271.title": "Crea 4 Lingotti di Deorum",
+  "quest.55425BBBFEC1257B.title": "Accendi un Crogiolo Alchemico",
+  "quest.55425BBBFEC1257B.subtitle": "Arcana 2/2 · Rinascimento",
+  "quest.55425BBBFEC1257B.quest_desc": [
+    "Costruisci un Crogiolo di Eidolon sopra una fiamma, riempilo d'acqua e cuoci i reagenti in fasi successive.",
+    "Abbinalo al Braciere e agli strumenti di peltro per sbloccare rituali, talismani e oro arcano di Eidolon."
+  ],
+  "task.7EB86D2A4218E541.title": "Crea un Crogiolo di Eidolon",
   "quest.3F80B0AD0B3D2990.title": "Completa l'Età del Rinascimento",
   "quest.3F80B0AD0B3D2990.subtitle": "Tappa obbligatoria dell'Età",
   "quest.3F80B0AD0B3D2990.quest_desc": [
@@ -1307,19 +1889,19 @@
   ],
   "task.683EFE4338C0046E.title": "Mostra la Reliquia del Rinascimento",
   "chapter.6B36B8467E452756.title": "Età Industriale",
-  "chapter.6B36B8467E452756.subtitle": "L'acciaio industriale muove alberi rotanti, fonderie di ottone e officine automatiche.",
+  "chapter.6B36B8467E452756.subtitle": "L'industria pesante espande Create con Immersive Engineering, PneumaticCraft, diesel, trivelle e armi da fuoco.",
   "quest.784DE22624552D0D.title": "Entra nell'Età Industriale",
   "quest.784DE22624552D0D.subtitle": "Inizio Capitolo · Età Industriale",
   "quest.784DE22624552D0D.quest_desc": [
-    "Forza rotazionale, lamiere metalliche e leghe di ottone aprono Create e l'ingegneria pesante.",
-    "Ritira la guida dell'Età Industriale e avvia i due rami: equipaggiamento in Acciaio Industriale e prima officina cinetica."
+    "Cinetica e fonderie d'ottone si evolvono ora in industria pesante, sistemi pneumatici, diesel e grandi strutture d'acciaio.",
+    "Ritira la guida dell'Età Industriale e avvia i due rami: equipaggiamento in Acciaio Industriale e nuova sala macchine."
   ],
   "task.6E82A93F040A6272.title": "Inizia l'Età Industriale",
   "quest.0C4EA55FA8E485A6.title": "Cola lega di andesite",
   "quest.0C4EA55FA8E485A6.subtitle": "Create 1/6 · Età Industriale",
   "quest.0C4EA55FA8E485A6.quest_desc": [
-    "Crea 8 Lega di Andesite unendo 2 andesite con 2 pepite di ferro o 2 pepite di zinco.",
-    "La Lega di Andesite è la base di alberi, ingranaggi, rivestimenti e macchinari Create."
+    "Prepara 8 Lega di Andesite (2 andesite con 2 pepite di ferro o zinco) per ampliare le linee avviate nell'Età 3.",
+    "Anche le fabbriche pesanti consumano alberi, ingranaggi e rivestimenti in grandi quantità."
   ],
   "task.02118CB857C87542.title": "Crea 8 Lega di Andesite",
   "quest.47E5D3AD1501DB6B.title": "Forgia l'acciaio industriale",
@@ -1346,8 +1928,8 @@
   "quest.45F999C1DC62295E.title": "Costruisci una pressa meccanica",
   "quest.45F999C1DC62295E.subtitle": "Create 4/6 · Età Industriale",
   "quest.45F999C1DC62295E.quest_desc": [
-    "Costruisci una Pressa Meccanica con 1 albero, 1 rivestimento di andesite e 1 blocco di ferro.",
-    "Montala sopra un deposito o nastro collegato alla Ruota Idraulica per laminare fogli di ferro, rame e oro."
+    "Assicurati di avere una Pressa Meccanica pronta a laminare acciaio, rame, ferro e ottone a ritmo industriale.",
+    "Montala sopra un nastro o deposito ben alimentato per rifornire senza sosta i nuovi macchinari."
   ],
   "task.0790813B1BFD3287.title": "Costruisci una Pressa Meccanica",
   "quest.1538EBED012DE2CB.title": "Forgia una chiave inglese",
@@ -1360,8 +1942,8 @@
   "quest.35A9A060DE3A80B2.title": "Cattura un bruciatore blaze",
   "quest.35A9A060DE3A80B2.subtitle": "Create 5/6 · Età Industriale",
   "quest.35A9A060DE3A80B2.quest_desc": [
-    "Crea un Bruciatore Blaze Vuoto con 4 fogli di ferro laminati e 1 blocco di netherrack.",
-    "Fai tasto destro su un Blaze in una Fortezza del Nether per catturarlo e sbloccare la miscelazione riscaldata."
+    "Tieni pronto un Bruciatore Blaze per la miscelazione riscaldata accanto ai forni da coke e ai compressori.",
+    "Usa un Bruciatore Blaze Vuoto su un Blaze vivo se ti servono bruciatori extra per le nuove linee."
   ],
   "task.75348DCCB7D30BBE.title": "Cattura un Bruciatore Blaze",
   "quest.328F8FFBDCCE538D.title": "Cola lingotti d'ottone",
@@ -1484,6 +2066,90 @@
     "Se hai già ripulito una camera in precedenza, cercane una nuova per riscattare i Meccanismi di Precisione."
   ],
   "task.5292D947F791E100.title": "Sconfiggi il Ferrous Wroughtnaut",
+  "quest.7E0906AEEB323E12.title": "Forgia un Martello da Ingegnere",
+  "quest.7E0906AEEB323E12.subtitle": "Ingegneria 1/3 · Industriale",
+  "quest.7E0906AEEB323E12.quest_desc": [
+    "Crea un Martello da Ingegnere con bastoni, filo e ferro per attivare i multiblocchi di Immersive Engineering.",
+    "Colpisci le strutture in mattoni con il tasto destro per formare Forni da Coke, Altiforni e macchinari pesanti."
+  ],
+  "task.60522CCC9B80A225.title": "Crea un Martello da Ingegnere",
+  "quest.251F2C741AE924A5.title": "Costruisci un Forno da Coke",
+  "quest.251F2C741AE924A5.subtitle": "Ingegneria 2/3 · Industriale",
+  "quest.251F2C741AE924A5.quest_desc": [
+    "Prepara 27 Mattoni da Coke con argilla, mattoni e arenaria, forma un cubo 3x3x3 e attivalo col martello al centro.",
+    "Produce Coke ad alta resa dal carbone e raccoglie Olio di Creosoto per le travi di legno trattato."
+  ],
+  "task.00DAC36BE2D65F21.title": "Crea 27 Mattoni da Coke",
+  "quest.5ADF44A6F624D7D5.title": "Tendi Cavi in Rame LV",
+  "quest.5ADF44A6F624D7D5.subtitle": "Ingegneria 3/3 · Industriale",
+  "quest.5ADF44A6F624D7D5.quest_desc": [
+    "Avvolgi cavi in rame su bastoni di legno per collegare generatori, mulini e presse industriali in alto.",
+    "Fai attenzione ai fili LV scoperti: usa cavi isolati oppure solleva i relè sopra pali d'acciaio."
+  ],
+  "task.17A20B55BC2F150C.title": "Crea 4 Bobine di Cavo LV",
+  "quest.11D8273336315920.title": "Comprimi il Ferro",
+  "quest.11D8273336315920.subtitle": "Pneumatica 1/3 · Industriale",
+  "quest.11D8273336315920.quest_desc": [
+    "Lascia lingotti o blocchi di ferro accanto a un'esplosione controllata di TNT per ottenere Ferro Compresso.",
+    "Resiste a calore e pressione elevati ed è la base di ogni tubo, manometro e compressore di PneumaticCraft."
+  ],
+  "task.184A88B7323BEC3D.title": "Ottieni 8 Lingotti di Ferro Compresso",
+  "quest.0606B244CA8620F3.title": "Costruisci un Compressore d'Aria",
+  "quest.0606B244CA8620F3.subtitle": "Pneumatica 2/3 · Industriale",
+  "quest.0606B244CA8620F3.quest_desc": [
+    "Crea un Compressore d'Aria e brucia carbone per spingere aria compressa dentro i Tubi a Pressione.",
+    "Tieni d'occhio i manometri o monta un potenziamento di sicurezza per evitare scoppi dovuti a sovrapressione."
+  ],
+  "task.0F916B3F345A5EF5.title": "Crea un Compressore d'Aria",
+  "quest.69AD038E74C5D569.title": "Raffina Plastica Industriale",
+  "quest.69AD038E74C5D569.subtitle": "Pneumatica 3/3 · Industriale",
+  "quest.69AD038E74C5D569.quest_desc": [
+    "Raffina il petrolio grezzo in GPL nella Raffineria, crea plastica fusa nell'impianto termopneumatico e raffreddala in fogli.",
+    "La Plastica Industriale sblocca circuiti stampati, droni, ordini Amadron e stazioni di assemblaggio."
+  ],
+  "task.795E5D9C755A2A35.title": "Produci 4 Fogli di Plastica",
+  "quest.222FE9F7634854C8.title": "Avvia un Motore Diesel",
+  "quest.222FE9F7634854C8.subtitle": "Carburante e Scavo 1/2 · Industriale",
+  "quest.222FE9F7634854C8.quest_desc": [
+    "Assembla un Motore Diesel con ottone, pistoni e componenti meccanici, poi alimentalo con biodiesel o gasolio raffinato.",
+    "Genera un'enorme coppia cinetica in pochissimo spazio, perfetta per alimentare trivelle e frantumatori senza sosta."
+  ],
+  "task.61E937E4286D387D.title": "Crea un Motore Diesel",
+  "quest.3F0C89471815D6F0.title": "Riempi un Oliatore",
+  "quest.3F0C89471815D6F0.subtitle": "Officina Petrolifera · Industriale",
+  "quest.3F0C89471815D6F0.quest_desc": [
+    "Crea un Oliatore di Immersive Petroleum, riempilo di lubrificante e applicalo sui macchinari pesanti per velocizzarli.",
+    "Abbinalo a torri di distillazione e trivelle petrolifere per produrre benzina, diesel e asfalto su scala."
+  ],
+  "task.47C81843CBDFEBCB.title": "Crea un Oliatore",
+  "quest.3A2C1C4928FC15E2.title": "Installa una Trivella Mineraria",
+  "quest.3A2C1C4928FC15E2.subtitle": "Carburante e Scavo 2/2 · Industriale",
+  "quest.3A2C1C4928FC15E2.quest_desc": [
+    "Sonda il terreno con una trivella campione e l'atlante delle vene, poi piazza una Trivella Mineraria sui giacimenti ricchi.",
+    "Con buona coppia cinetica e la punta adatta estrae minerali grezzi infiniti direttamente dal sottosuolo profondo."
+  ],
+  "task.48FC29F62699A296.title": "Crea una Trivella Mineraria",
+  "quest.64598113EC9FA293.title": "Allestisci un Banco d'Armaiolo",
+  "quest.64598113EC9FA293.subtitle": "Arsenale 1/2 · Industriale",
+  "quest.64598113EC9FA293.quest_desc": [
+    "Costruisci un Banco d'Armaiolo per fabbricare armi moderne, ottiche e munizioni dedicate alle spedizioni difficili.",
+    "Prova anche Point Blank e Just Enough Guns per armare al meglio la tua officina e la tua squadra."
+  ],
+  "task.10BD28E28BA09652.title": "Crea un Banco d'Armaiolo",
+  "quest.58332CD4772F1E39.title": "Apri un Banco Veicoli",
+  "quest.58332CD4772F1E39.subtitle": "Arsenale 2/2 · Industriale",
+  "quest.58332CD4772F1E39.quest_desc": [
+    "Piazza un Banco Veicoli MTS accanto al Banco Motori per costruire auto, camion e mezzi da trasporto pesante.",
+    "Porta una tanica di carburante raffinato e traccia strade in asfalto tra fabbriche e stazioni ferroviarie."
+  ],
+  "task.1E845B85A3FADB71.title": "Crea un Banco Veicoli",
+  "quest.0E79C2D6E0B7F951.title": "Automatizza l'Incantamento Blaze",
+  "quest.0E79C2D6E0B7F951.subtitle": "Magia Industriale · Industriale",
+  "quest.0E79C2D6E0B7F951.quest_desc": [
+    "Unisci un modello di potenziamento Blaze, un Bruciatore Blaze e un Tavolo da Incantamento al tavolo da forgiatura.",
+    "Collegalo a drenaggi e a una Stampante Meccanica per duplicare i tuoi migliori libri incantati su ogni attrezzo."
+  ],
+  "task.6D0208A4F3180222.title": "Crea un Incantatore Blaze",
   "quest.431E9D15220F6974.title": "Completa l'Età Industriale",
   "quest.431E9D15220F6974.subtitle": "Tappa obbligatoria dell'Età",
   "quest.431E9D15220F6974.quest_desc": [
@@ -1668,6 +2334,76 @@
     "Scendi con l'equipaggiamento in Lega Voltaica e le Carote d'Oro, schiva i colpi pesanti del Guardiano Dimenticato e abbattilo."
   ],
   "task.09750574AB2F7A73.title": "Sconfiggi il Guardiano Dimenticato",
+  "quest.71FD4FEC6BDE0C0E.title": "Costruisci un Generatore Base Oritech",
+  "quest.71FD4FEC6BDE0C0E.subtitle": "Oritech Facoltativo 1/2 · Età Elettrica",
+  "quest.71FD4FEC6BDE0C0E.quest_desc": [
+    "Costruisci un Generatore Base con 2 lingotti di nichel, 1 bobina magnetica, 1 fornace e 1 lingotto di rame.",
+    "Brucia carbone o altri combustibili solidi per alimentare le macchine Oritech e aprire un secondo ramo tecnico."
+  ],
+  "task.0477F1C2D374F329.title": "Crea un Generatore Base Oritech",
+  "quest.091CB3B30F97DBF9.title": "Assembla una Fonderia Oritech",
+  "quest.091CB3B30F97DBF9.subtitle": "Oritech Facoltativo 2/2 · Età Elettrica",
+  "quest.091CB3B30F97DBF9.quest_desc": [
+    "Unisci 2 lingotti di rame, 1 calderone, 1 motore Oritech e 1 lingotto di elettro per creare una Fonderia.",
+    "Usala per produrre bioacciaio, adamantite e altre leghe avanzate per la tua base elettrica."
+  ],
+  "task.6F89C9DEC3A38FF3.title": "Crea una Fonderia Oritech",
+  "quest.6C6EAAE0357EF872.title": "Avvolgi una Bobina Generatrice",
+  "quest.6C6EAAE0357EF872.subtitle": "Create New Age Facoltativo 1/3 · Età Elettrica",
+  "quest.6C6EAAE0357EF872.quest_desc": [
+    "Circonda un blocco di lega di andesite con 8 lingotti di rame per ottenere una Bobina Generatrice.",
+    "Posiziona i magneti attorno alla bobina rotante e collega le spazzole di carbone per convertire la rotazione Create in corrente."
+  ],
+  "task.4FBB052AD8F3CA02.title": "Crea una Bobina Generatrice",
+  "quest.026BCF9B16B6AB24.title": "Installa un Motore Elettrico Base",
+  "quest.026BCF9B16B6AB24.subtitle": "Create New Age Facoltativo 2/3 · Età Elettrica",
+  "quest.026BCF9B16B6AB24.quest_desc": [
+    "Assembla un Motore Base con 6 pepite di ferro, 1 blocco di magnetite, 1 involucro di andesite e 1 albero.",
+    "Alimentalo con energia FE dalla tua rete per azionare i macchinari Create senza ruote idrauliche o caldaie."
+  ],
+  "task.7B8D54B9298627FD.title": "Crea un Motore Base",
+  "quest.1340EC52A9228A3C.title": "Avvia un Alternatore",
+  "quest.1340EC52A9228A3C.subtitle": "Create Power Facoltativo 3/3 · Età Elettrica",
+  "quest.1340EC52A9228A3C.quest_desc": [
+    "Costruisci un Alternatore con gli assemblatori meccanici usando 2 leghe di andesite, 6 lamiere di ferro, 4 rocchetti di rame e 1 asta di ferro.",
+    "Collegalo al tuo albero Create più veloce per generare energia FE pulita direttamente dal moto rotatorio."
+  ],
+  "task.525B7FE8C3B2E596.title": "Crea un Alternatore",
+  "quest.27C97743BA3C24EB.title": "Cuoci il Legante per Condotti",
+  "quest.27C97743BA3C24EB.subtitle": "EnderIO Facoltativo 1/2 · Età Elettrica",
+  "quest.27C97743BA3C24EB.quest_desc": [
+    "Impasta ghiaia, argilla e sabbia per il Composto per Condotti, poi cuocilo o fondilo nell'altoforno per ottenere il Legante.",
+    "Ti serviranno intere scorte di legante per far passare oggetti, fluidi ed energia nello stesso blocco."
+  ],
+  "task.2200178CB1B84977.title": "Ottieni 8 Legante per Condotti",
+  "quest.447C2E1F964E99B7.title": "Forgia l'Acciaio Oscuro",
+  "quest.447C2E1F964E99B7.subtitle": "EnderIO Facoltativo 2/2 · Età Elettrica",
+  "quest.447C2E1F964E99B7.quest_desc": [
+    "Fondi insieme nella fonderia per leghe ferro, carbone (o polvere di carbone) e ossidiana per ottenere l'Acciaio Oscuro.",
+    "È ideale per porte rinforzate, sfere di macinazione e attrezzi EnderIO molto resistenti."
+  ],
+  "task.2C7FC6A97118736D.title": "Forgia 4 Lingotti di Acciaio Oscuro",
+  "quest.4B741215EF7DD176.title": "Attiva un Router Modulare",
+  "quest.4B741215EF7DD176.subtitle": "Utility Facoltativa · Età Elettrica",
+  "quest.4B741215EF7DD176.quest_desc": [
+    "Costruisci 4 Router Modulari con 4 lingotti di ferro, 4 sbarre di ferro e 1 Modulo Vuoto.",
+    "Inserisci moduli di prelievo, invio o attivazione per gestire gli oggetti senza grovigli di tubi."
+  ],
+  "task.1D81624DB40C68E8.title": "Crea un Router Modulare",
+  "quest.30C8C3FAA2BA5456.title": "Crea un Gadget Edile",
+  "quest.30C8C3FAA2BA5456.subtitle": "Costruzione Facoltativa · Età Elettrica",
+  "quest.30C8C3FAA2BA5456.quest_desc": [
+    "Crea un Gadget Edile con 4 lingotti di ferro, 2 polveri di pietrarossa, 2 diamanti e 1 lapislazzulo.",
+    "Caricalo a FE per posare pareti, pavimenti e sale macchine in pochi secondi."
+  ],
+  "task.075C6E053B5010F5.title": "Crea un Gadget Edile",
+  "quest.06BB44F42ECCC179.title": "Costruisci una Gabbia di Contenimento",
+  "quest.06BB44F42ECCC179.subtitle": "Allevamento Facoltativo · Età Elettrica",
+  "quest.06BB44F42ECCC179.quest_desc": [
+    "Costruisci una Gabbia di Contenimento in Ferro con 4 lingotti di ferro, 2 sbarre, 2 catene e 1 guinzaglio.",
+    "Cattura i mob per creare compatte fattorie Easy Mob Farm e usa il Caricatore di Chunk in premio per tenerle attive mentre esplori."
+  ],
+  "task.751FB0F8E8802E83.title": "Crea una Gabbia di Contenimento",
   "quest.1A605C0C5308B4EF.title": "Completa l'Età Elettrica",
   "quest.1A605C0C5308B4EF.subtitle": "Tappa obbligatoria dell'Età",
   "quest.1A605C0C5308B4EF.quest_desc": [
@@ -1852,6 +2588,76 @@
     "Colpisci il drago quando si posa sulla fontana centrale e raccogli in bottiglia le nubi di Soffio di Drago."
   ],
   "task.5C067B4935D90D68.title": "Sconfiggi l'Ender Dragon",
+  "quest.447704210962B154.title": "Prepara il Tè al Latte di Chorus",
+  "quest.447704210962B154.subtitle": "Cucina dell'End Facoltativa 1/3 · Età Atomica",
+  "quest.447704210962B154.quest_desc": [
+    "Cuoci il frutto di chorus con un secchio di latte nella pentola di Farmer's Delight per preparare questo tè speciale.",
+    "I raccolti dell'End aprono un intero ramo culinario tra torte esotiche, stufati e bibite al soffio di drago."
+  ],
+  "task.5637C8958DB0514D.title": "Prepara 2 Tè al Latte di Chorus",
+  "quest.10024FB78DDF0615.title": "Prepara lo Shulker alla Griglia",
+  "quest.10024FB78DDF0615.subtitle": "Cucina dell'End Facoltativa 2/3 · Età Atomica",
+  "quest.10024FB78DDF0615.quest_desc": [
+    "Arrostisci la carne di shulker raccolta nelle Città dell'End e impiattala con succulenta di chorus, cipolla, pomodoro, frutto di chorus e un guscio.",
+    "Metti in tavola il banchetto insieme agli amici per ricaricarvi tra una spedizione e l'altra."
+  ],
+  "task.6F2627B26D644AF2.title": "Prepara lo Shulker alla Griglia",
+  "quest.21A5E80F127D9497.title": "Cuoci lo Stufato di Chorus",
+  "quest.21A5E80F127D9497.subtitle": "Cucina dell'End Facoltativa 3/3 · Età Atomica",
+  "quest.21A5E80F127D9497.quest_desc": [
+    "Cuoci insieme frutto di chorus e fiore di chorus nella pentola per preparare un caldo Stufato di Chorus.",
+    "Abbinalo alle Torte di Chorus in ricompensa per scorte a tema End."
+  ],
+  "task.4C75524701C547AC.title": "Prepara 2 Stufati di Chorus",
+  "quest.15DFA87E7362C042.title": "Assembla un Contatore Geiger",
+  "quest.15DFA87E7362C042.subtitle": "Sicurezza Nucleare Facoltativa · Età Atomica",
+  "quest.15DFA87E7362C042.quest_desc": [
+    "Costruisci un Contatore Geiger con 4 lingotti di piombo e 1 Circuito di Controllo Base prima di accendere qualsiasi reattore.",
+    "Controlla tubi e barili di scorie per individuare subito eventuali fughe e indossa la Maschera Hazmat in premio."
+  ],
+  "task.070BC8DE079F67A3.title": "Crea un Contatore Geiger",
+  "quest.73A00426BBFA638F.title": "Costruisci un Frantoio Mekanism",
+  "quest.73A00426BBFA638F.subtitle": "Mekanism Facoltativo 1/2 · Età Atomica",
+  "quest.73A00426BBFA638F.quest_desc": [
+    "Unisci 1 Involucro d'Acciaio, 2 Circuiti Base, 4 pietrarossa e 2 secchi di lava per ottenere un Frantoio.",
+    "Polverizza i lingotti e trasforma i raccolti direttamente in Biocarburante per generare energia."
+  ],
+  "task.0EF33A4255686FB3.title": "Crea un Frantoio Mekanism",
+  "quest.7C5529CF5643BA37.title": "Forgia un Disassemblatore Atomico",
+  "quest.7C5529CF5643BA37.subtitle": "Mekanism Facoltativo 2/2 · Età Atomica",
+  "quest.7C5529CF5643BA37.quest_desc": [
+    "Crea questo multi-utensile con 4 Lega Infusa, 1 Tavoletta Energetica, 1 Lega Atomica e 1 lingotto di Ossidiana Raffinata.",
+    "Cambia velocità e modalità di scavo al volo sfruttando la batteria ricaricabile a FE."
+  ],
+  "task.0A59DDC9ABD3CCE6.title": "Crea un Disassemblatore Atomico",
+  "quest.60CE28A64780FB61.title": "Costruisci un Jetpack Mekanism",
+  "quest.60CE28A64780FB61.subtitle": "Mobilità Facoltativa · Età Atomica",
+  "quest.60CE28A64780FB61.quest_desc": [
+    "Assembla un Jetpack con 2 lingotti d'acciaio, 1 Circuito Base, 3 lingotti di stagno e 1 Serbatoio Chimico Base.",
+    "Caricalo con idrogeno dal Separatore Elettrolitico per librarti mentre costruisci reattori alti o esplori le isole dell'End."
+  ],
+  "task.6148278B9D75BDA5.title": "Crea un Jetpack",
+  "quest.440834A64C10873A.title": "Costruisci un Controller Reattore Base",
+  "quest.440834A64C10873A.subtitle": "Extreme Reactors Facoltativo · Età Atomica",
+  "quest.440834A64C10873A.quest_desc": [
+    "Crea un Controller Reattore Base con 4 rivestimenti base, 1 comparatore, 2 lingotti di uranio, 1 diamante e 1 pietrarossa.",
+    "A differenza della fissione Mekanism, Extreme Reactors offre energia all'uranio sicura e senza rischio di fusione del nocciolo."
+  ],
+  "task.17AFF21A0A0ABDF6.title": "Crea un Controller Reattore Base",
+  "quest.5388A789CB709C13.title": "Prepara Involucri Nucleari Create",
+  "quest.5388A789CB709C13.subtitle": "Create Nuclear Facoltativo · Età Atomica",
+  "quest.5388A789CB709C13.quest_desc": [
+    "Applica un lingotto d'acciaio su un Involucro di Ottone per ottenere gli Involucri del Reattore Nucleare Create.",
+    "Prepara lo yellowcake d'uranio per alimentare un reattore integrato nella tua officina Create."
+  ],
+  "task.443060158D2AF520.title": "Ottieni 4 Involucri del Reattore",
+  "quest.5B009BDC1C6A5416.title": "Avvia Industrial Foregoing",
+  "quest.5B009BDC1C6A5416.subtitle": "Industria Facoltativa · Età Atomica",
+  "quest.5B009BDC1C6A5416.quest_desc": [
+    "Costruisci un Telaio Macchina Base con 4 tronchi, 4 lingotti di ferro e 1 blocco di pietrarossa.",
+    "Sblocca l'estrazione del lattice, la plastica, la camera di dissoluzione e le fattorie automatiche di mob."
+  ],
+  "task.23504245BDBE9B54.title": "Crea un Telaio Macchina Base",
   "quest.5A0E6BE7C8AC59FC.title": "Completa l'Età Atomica",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Tappa obbligatoria dell'Età",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -2071,6 +2877,41 @@
     "Il Warden lascia il Cuore; nell'Oltremondo potrai raccogliere materiali Eco e Resonarium."
   ],
   "task.7C9883674B5E1C54.title": "Raggiungi l'Oltremondo",
+  "quest.4B82D517E9E76517.title": "Costruisci un Computer Avanzato",
+  "quest.4B82D517E9E76517.subtitle": "Computer Facoltativi · Età Futuristica",
+  "quest.4B82D517E9E76517.quest_desc": [
+    "Circonda 1 pannello di vetro e 1 pietrarossa con 7 lingotti d'oro per costruire un Computer Avanzato a colori.",
+    "Collega i modem wireless in premio per controllare porte, monitor e fattorie in tutta la base tramite script Lua."
+  ],
+  "task.20860BA7D47184B0.title": "Crea un Computer Avanzato",
+  "quest.01B1B676A1EFDD83.title": "Collega Lua alla Rete ME",
+  "quest.01B1B676A1EFDD83.subtitle": "Periferiche Facoltative · Età Futuristica",
+  "quest.01B1B676A1EFDD83.quest_desc": [
+    "Costruisci un Ponte ME con 4 Blocchi Fluix, 4 Interfacce ME e 1 Involucro per Periferiche.",
+    "Collegalo a un computer per controllare le scorte, avviare autocrafting e creare pannelli di stato in tempo reale."
+  ],
+  "task.71EB695660330C9E.title": "Crea un Ponte ME",
+  "quest.50E7815EA86E301E.title": "Energia Senza Fili con Flux Networks",
+  "quest.50E7815EA86E301E.subtitle": "Energia Facoltativa · Età Futuristica",
+  "quest.50E7815EA86E301E.quest_desc": [
+    "Costruisci un Connettore Flux con 4 Nuclei Flux e 1 Blocco Flux (ottieni la Polvere Flux schiacciando pietrarossa tra ossidiana e bedrock).",
+    "Trasmetti energia senza cavi attraverso chunk e dimensioni fino alla base lunare e alle sottoreti ME."
+  ],
+  "task.4AFCD3B03A81CF6A.title": "Crea un Connettore Flux",
+  "quest.125A720228C22924.title": "Condensa un Componente MEGA da 1M",
+  "quest.125A720228C22924.subtitle": "Archivio Facoltativo · Età Futuristica",
+  "quest.125A720228C22924.quest_desc": [
+    "Unisci 4 Polveri del Cielo, 1 Processore di Accumulo, 3 Componenti da 256k e 1 Vetro Vibrante di Quarzo.",
+    "Le Celle MEGA espandono enormemente lo spazio della tua Unità ME per l'automazione spaziale."
+  ],
+  "task.49DFE3BE65D84B94.title": "Crea un Componente MEGA da 1M",
+  "quest.0B9D1BC29D4A2A48.title": "Forgia un Piccone di Resonarium",
+  "quest.0B9D1BC29D4A2A48.subtitle": "Oltremondo Facoltativo · Età Futuristica",
+  "quest.0B9D1BC29D4A2A48.quest_desc": [
+    "Potenzia un piccone di diamante al banco da forgiatura con uno Schema Resonarium e una Piastra di Resonarium.",
+    "Crea le piastre con resonarium dell'Oltremondo e scaglie di armadillo per ottenere uno strumento più veloce e robusto."
+  ],
+  "task.2F62AD90520A7ED9.title": "Forgia un Piccone di Resonarium",
   "quest.2652B47108916206.title": "Completa l'Età Futuristica",
   "quest.2652B47108916206.subtitle": "Tappa obbligatoria dell'Età",
   "quest.2652B47108916206.quest_desc": [
@@ -2294,6 +3135,41 @@
     "Spezza le fasi corazzate del Golem di Luce Stellare nella sua camera per conquistare l'Età Cosmica."
   ],
   "task.7D518680342367BE.title": "Sconfiggi il Golem di Luce Stellare nella Forgia del Golem",
+  "quest.117CE4A4B2F3DCED.title": "Costruisci un Assemblatore di Cristalli",
+  "quest.117CE4A4B2F3DCED.subtitle": "ExtendedAE Facoltativo · Età Cosmica",
+  "quest.117CE4A4B2F3DCED.quest_desc": [
+    "Combina un Terminale di Crafting, 2 Processori Logici, 1 Telaio ExtendedAE, 2 cavi in vetro ME e un Serbatoio di Sky Stone.",
+    "Automatizza le ricette speciali di cristalli ExtendedAE senza bagni manuali nel mondo."
+  ],
+  "task.5204CC4F27CFB1A6.title": "Crea un Assemblatore di Cristalli",
+  "quest.4520396AA6BCC3D0.title": "Attiva un Crafter Quantico",
+  "quest.4520396AA6BCC3D0.subtitle": "Advanced AE Facoltativo · Età Cosmica",
+  "quest.4520396AA6BCC3D0.quest_desc": [
+    "Costruisci un Crafter Quantico con 4 Singolarità Infrante, 2 Acceleratori Quantici, 2 componenti da 64k e 1 Unità Quantica.",
+    "Mantieni sempre riforniti i materiali ricorsivi direttamente dentro la tua rete ME cosmica."
+  ],
+  "task.1F09B9E889866285.title": "Crea un Crafter Quantico",
+  "quest.14B9E1692DEB06B5.title": "Sfrutta la Tecnologia dei Fulmini",
+  "quest.14B9E1692DEB06B5.subtitle": "AE2 Fulmini Facoltativo · Età Cosmica",
+  "quest.14B9E1692DEB06B5.quest_desc": [
+    "Usa la simulazione di fulmine su Lega Overload, Processore Overload e Blocco di Cristallo Overload per il Collettore di Fulmini.",
+    "Cattura l'energia delle tempeste e alimenta i processi overload per espandere la rete AE2 ad alta velocità."
+  ],
+  "task.01A1FB2D5A0B5A1C.title": "Crea un Collettore di Fulmini",
+  "quest.34CA2E7CB35A85D0.title": "Passa ai Circuiti Assoluti",
+  "quest.34CA2E7CB35A85D0.subtitle": "Mekanism Extras Facoltativo · Età Cosmica",
+  "quest.34CA2E7CB35A85D0.quest_desc": [
+    "Unisci 1 Circuito di Controllo Definitivo a 2 Lega di Radianza per ottenere un Circuito di Controllo Assoluto.",
+    "Questo livello aggiuntivo apre fabbriche più rapide, cubi energetici più capienti e serbatoi maggiori."
+  ],
+  "task.5E937B69CF60EE9C.title": "Crea 2 Circuiti di Controllo Assoluti",
+  "quest.4FA45852541A8A94.title": "Forgia un Piccone di Pietra Termale",
+  "quest.4FA45852541A8A94.subtitle": "Starlight Facoltativo · Età Cosmica",
+  "quest.4FA45852541A8A94.quest_desc": [
+    "Fondi la Pietra Termale estratta nelle grotte di Eternal Starlight in lingotti e forgiane 3 con 2 bastoni.",
+    "È un ottimo strumento stellare per scavare in profondità mentre cerchi Diamanti Stellati e la Forgia del Golem."
+  ],
+  "task.6B2ED6D99799C278.title": "Crea un Piccone di Pietra Termale",
   "quest.75468DEAD31CB89B.title": "Completa l'Età Cosmica",
   "quest.75468DEAD31CB89B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -2307,7 +3183,7 @@
   "quest.3F38CC1516A0F697.subtitle": "Inizio Capitolo · Età Divina",
   "quest.3F38CC1516A0F697.quest_desc": [
     "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
-    "Ritira la guida dell'Età 13 per seguire Mystical Agriculture, rituali di Occultism, Nature's Aura e Macabre."
+    "Ritira la guida dell'Età 13 per esplorare Mystical Agriculture, rituali di Occultism, Macabre e Ars Ocultas."
   ],
   "task.1D5733A7850ABE17.title": "Inizia l'Età Divina",
   "quest.0735A7FC7427C6DC.title": "Carica una riserva d'aura",
@@ -2486,6 +3362,55 @@
     "Porta un piccone con Fortuna per il Minerale Ripugnante, cure abbondanti e una via di fuga: sotto ti attendono Baal e gli orrori di Macabre."
   ],
   "task.241565D7EE088257.title": "Raggiungi la Fossa",
+  "quest.0D5BFD95F258582B.title": "Forgia un Cristallo d'Infusione Maestro",
+  "quest.0D5BFD95F258582B.subtitle": "Agricoltura Opzionale · Età Divina",
+  "quest.0D5BFD95F258582B.quest_desc": [
+    "Circonda una Gemma Supremium con 4 Essenze Supremium e 4 Frammenti di Prosperità per creare un Cristallo Maestro riutilizzabile.",
+    "Non si consuma mai, rendendo immediata la compressione di essenze in grandi quantità per i semi avanzati."
+  ],
+  "task.0C130FAEAACD0FF7.title": "Forgia un Cristallo d'Infusione Maestro",
+  "quest.346DC807A425A6F9.title": "Costruisci una Mietitrice Mistica",
+  "quest.346DC807A425A6F9.subtitle": "Agricoltura Opzionale · Età Divina",
+  "quest.346DC807A425A6F9.quest_desc": [
+    "Assembla una Mietitrice con un Telaio Macchina, lingotti di Ferro e Soulium e Falci di Diamante.",
+    "Alimentala vicino ai tuoi campi per raccogliere e ripiantare automaticamente le colture mistiche."
+  ],
+  "task.5DCE527206819816.title": "Costruisci una Mietitrice Mistica",
+  "quest.4C6BE0F0A27C02AC.title": "Erigi l'Altare del Risveglio",
+  "quest.4C6BE0F0A27C02AC.subtitle": "Rituale Opzionale · Età Divina",
+  "quest.4C6BE0F0A27C02AC.quest_desc": [
+    "Crea un Altare del Risveglio con Pietra dell'Anima, lingotti d'Oro e Lana Arancione per le infusioni di alto grado.",
+    "Abbinalo a Piedistalli del Risveglio e Vasi Elementali per prepararti al Supremium Risvegliato della prossima Età."
+  ],
+  "task.04828499FF49F867.title": "Crea un Altare del Risveglio",
+  "quest.2153D642E798DB77.title": "Vincola un Telecomando d'Archivio",
+  "quest.2153D642E798DB77.subtitle": "Archivio Opzionale · Età Divina",
+  "quest.2153D642E798DB77.quest_desc": [
+    "Esegui il rituale di Occultism per vincolare un Telecomando Inerte con Perle di Ender e Quarzo.",
+    "Collegalo al tuo Attuatore d'Archivio per prelevare materiali e depositare bottino anche tra dimensioni diverse."
+  ],
+  "task.23A65CACCE1D4C61.title": "Vincola un Telecomando d'Archivio",
+  "quest.06C75E3D2B0CB5F1.title": "Evoca un Minatore Djinni",
+  "quest.06C75E3D2B0CB5F1.subtitle": "Occultism Opzionale · Età Divina",
+  "quest.06C75E3D2B0CB5F1.quest_desc": [
+    "Potenzia uno spirito minatore Foliot con un Piccone di Iesnium, Blocco di Ferro, Oro e Lapislazzuli.",
+    "Inseriscilo in un Pozzo Dimensionale per estrarre passivamente Iesnium, Prosperità e minerali rari dall'Altromondo."
+  ],
+  "task.0FC69E7E01817452.title": "Ottieni una lampada Minatore Djinni",
+  "quest.4BADE15E9DA9BA52.title": "Forgia un'Incudine di Iesnium",
+  "quest.4BADE15E9DA9BA52.subtitle": "Creazione Opzionale · Età Divina",
+  "quest.4BADE15E9DA9BA52.quest_desc": [
+    "Vincola un'incudine comune con 3 Blocchi di Iesnium ed Essenza di Marid in un rituale avanzato di Occultism.",
+    "L'Incudine di Iesnium non si consuma mai e riduce il costo in esperienza per riparazioni e incantamenti."
+  ],
+  "task.3F4286829BB40757.title": "Forgia un'Incudine di Iesnium",
+  "quest.7BAA419FE81592FA.title": "Forgia un Pugnale Sacrificale",
+  "quest.7BAA419FE81592FA.subtitle": "Macabre Opzionale · Età Divina",
+  "quest.7BAA419FE81592FA.quest_desc": [
+    "Combina 2 Blocchi di Verruche del Nether, un lingotto di Netherite, una Verga di Blaze e una Pepita d'Oro per il Pugnale Sacrificale.",
+    "Tieni pronte cure e vita piena prima di compiere le quattro offerte che aprono la via verso la Fossa."
+  ],
+  "task.4FDD10342AE94445.title": "Forgia un Pugnale Sacrificale",
   "quest.64AAA3EAEFB59898.title": "Completa l'Età Divina",
   "quest.64AAA3EAEFB59898.subtitle": "Tappa obbligatoria dell'Età",
   "quest.64AAA3EAEFB59898.quest_desc": [
@@ -2661,7 +3586,7 @@
   "quest.143F1CC6D7BEBC75.quest_desc": [
     "Le Isole del Caos compaiono nell'End Esterno ogni 10.000 blocchi: vola con scudi Viverna o Draconici, totem e un Portatore Carico di fuga.",
     "Distruggi tutti i cristalli scudo (inclusi quelli in gabbia) prima di colpire il Guardiano e riparati dietro gli ostacoli durante i raggi.",
-    "Raccogli poi Frammenti del Caos e Cuori di Drago per alimentare Draconio Risvegliato e potenziamenti Caotici."
+    "Raccogli i Cuori di Drago per il Draconio Risvegliato; conserva i Frammenti del Caos per i potenziamenti Caotici nell'Età 15 (Età dell'Oblio)."
   ],
   "task.6AD82747A9B65F79.title": "Sconfiggi il Guardiano del Caos",
   "quest.446090E4F9E98223.title": "Esplora il Crawling",
@@ -2678,6 +3603,55 @@
     "Raccogli chitina dagli sciami di aracnidi e segna un punto sicuro di rientro prima di addentrarti."
   ],
   "task.05AF871DCCFACC15.title": "Raggiungi le Stanze delle Ragnatele",
+  "quest.176B4E3A8F9FBAAC.title": "Costruisci un Builder RFTools",
+  "quest.176B4E3A8F9FBAAC.subtitle": "Automazione Opzionale · Età Dimensionale",
+  "quest.176B4E3A8F9FBAAC.quest_desc": [
+    "Costruisci un Builder RFTools con un Telaio Macchina, Mattoni, Pietrarossa e una Perla di Ender.",
+    "Inserisci una Scheda Cava per scavare enormi zone minerarie o replicare intere strutture usando energia FE."
+  ],
+  "task.0D1A70A244D1A0D0.title": "Costruisci un Builder RFTools",
+  "quest.2FD36E00878603CE.title": "Collega un Controller XNet",
+  "quest.2FD36E00878603CE.subtitle": "Logistica Opzionale · Età Dimensionale",
+  "quest.2FD36E00878603CE.quest_desc": [
+    "Forgia un Controller XNet con Telaio Macchina, Ripetitori, Comparatore, Pietrarossa, Ferro e Oro.",
+    "Gestisci oggetti, fluidi, segnali di pietrarossa ed energia lungo un solo cavo grazie ai canali configurabili."
+  ],
+  "task.2C4C79AE2E6AA339.title": "Forgia un Controller XNet",
+  "quest.0D6276C12764E922.title": "Forgia Iniettori di Fusione Base",
+  "quest.0D6276C12764E922.subtitle": "Draconico Opzionale · Età Dimensionale",
+  "quest.0D6276C12764E922.quest_desc": [
+    "Assembla gli Iniettori Base con Andesite, Diamanti, un Blocco di Ferro e un Nucleo di Draconio.",
+    "Disponili ad anello rivolti verso il Nucleo di Fusione e alimentali per sbloccare potenziamenti Viverna e Risvegliati."
+  ],
+  "task.158EADC1BED2C4B5.title": "Forgia 4 Iniettori di Fusione Base",
+  "quest.492843A65603D8FB.title": "Fondi una Corazza Viverna",
+  "quest.492843A65603D8FB.subtitle": "Draconico Opzionale · Età Dimensionale",
+  "quest.492843A65603D8FB.quest_desc": [
+    "Avvia la fusione con un Nucleo di Draconio, lingotti di Draconio, Cristalli Relè Base e un Nucleo Energetico Viverna.",
+    "Inserisci moduli di scudo e volo per assorbire con più sicurezza i raggi del Guardiano del Caos."
+  ],
+  "task.13B2E0161CE1662F.title": "Fondi una Corazza Viverna",
+  "quest.4D76206119B8309A.title": "Forgia il Supremium Risvegliato",
+  "quest.4D76206119B8309A.subtitle": "Agricoltura Opzionale · Età Dimensionale",
+  "quest.4D76206119B8309A.quest_desc": [
+    "Combina Essenza di Supremium Risvegliato con un Lingotto di Prosperità per forgiare il Supremium Risvegliato.",
+    "Questo livello apre la strada ad armature potenziate, strumenti rapidissimi e alla sintesi dell'essenza Insanium."
+  ],
+  "task.3EFEB7C6B4374A26.title": "Forgia 2 Lingotti di Supremium Risvegliato",
+  "quest.53188EE95CF7E54F.title": "Infondi un Circuito Supremo",
+  "quest.53188EE95CF7E54F.subtitle": "Tecnologia Opzionale · Età Dimensionale",
+  "quest.53188EE95CF7E54F.quest_desc": [
+    "Potenzia un Circuito Assoluto tramite infusione metallurgica termonucleare fino al Circuito di Controllo Supremo.",
+    "Fabbriche, cubi energetici e celle d'induzione Supreme portano la tua rete Mekanism a livelli straordinari."
+  ],
+  "task.5CAFB60EA552E60F.title": "Forgia un Circuito di Controllo Supremo",
+  "quest.0FC89309E28ACA6E.title": "Forgia la Bussola del Crawling",
+  "quest.0FC89309E28ACA6E.subtitle": "Esplorazione Opzionale · Età Dimensionale",
+  "quest.0FC89309E28ACA6E.quest_desc": [
+    "Combina un'Antenna di Arphex, una Bussola e un lingotto di Netherite per creare la Bussola del Crawling.",
+    "Seguila fino agli altari nascosti che conducono nei regni insettoidi di Arphex e ai giacimenti di Cristallo Abissale."
+  ],
+  "task.37B6E7A73A6D225C.title": "Forgia la Bussola del Crawling",
   "quest.3028B26511698791.title": "Completa l'Età Dimensionale",
   "quest.3028B26511698791.subtitle": "Tappa obbligatoria dell'Età",
   "quest.3028B26511698791.quest_desc": [
@@ -2856,6 +3830,69 @@
     "Esplora le Lande Abissali e la Corruzione del Vuoto; riusa il sigillo per tornare a casa."
   ],
   "task.1542585AB4203541.title": "Raggiungi l'Oblio",
+  "quest.072CE91770088AA4.title": "Intaglia una Bacchetta Oscura",
+  "quest.072CE91770088AA4.subtitle": "Goety Opzionale · Età dell'Oblio",
+  "quest.072CE91770088AA4.quest_desc": [
+    "Crea una Bacchetta Oscura con Stoffa Magica, Lapislazzuli, un Focus Vuoto e assi di quercia.",
+    "Incanala Energia dell'Anima nei Focus per lanciare incantesimi oscuri e attivare i rituali dell'altare di Goety."
+  ],
+  "task.592C01181A0A5A15.title": "Crea una Bacchetta Oscura",
+  "quest.5E3CE82CEC4E8504.title": "Innalza un Altare Oscuro",
+  "quest.5E3CE82CEC4E8504.subtitle": "Goety Opzionale · Età dell'Oblio",
+  "quest.5E3CE82CEC4E8504.quest_desc": [
+    "Combina Pietra d'Ombra, Smeraldi Magici e un Piedistallo per costruire l'Altare Oscuro di Goety.",
+    "Circondalo di Piedistalli per celebrare rituali oscuri, forgiare reliquie dell'anima ed evocare l'Apostolo."
+  ],
+  "task.743BFBF6F0D4D782.title": "Costruisci un Altare Oscuro",
+  "quest.72659C96D4E585DE.title": "Forgia un'Incudine Oscura",
+  "quest.72659C96D4E585DE.subtitle": "Creazione Opzionale · Età dell'Oblio",
+  "quest.72659C96D4E585DE.quest_desc": [
+    "Assembla l'Incudine Oscura di Goety con 4 Lingotti Oscuri e 3 Blocchi di Metallo Oscuro.",
+    "Consente riparazioni e fusioni d'incantamento senza usurarsi, ideale per la tua fucina occulta."
+  ],
+  "task.3669D74A54DB68E9.title": "Forgia un'Incudine Oscura",
+  "quest.38BBE469667BCB20.title": "Sconfiggi l'Harbinger",
+  "quest.38BBE469667BCB20.subtitle": "Boss Opzionale · Età dell'Oblio",
+  "quest.38BBE469667BCB20.quest_desc": [
+    "Usa l'Occhio Meccanico per raggiungere l'Antica Fabbrica, poi risveglia l'Harbinger con una Stella del Nether.",
+    "Schiva i suoi raggi laser e missili a ricerca per raccogliere Witherite e forgiare artiglieria di Cataclysm."
+  ],
+  "task.2FC5478DF41A5C7A.title": "Sconfiggi l'Harbinger",
+  "quest.39C3F3F5C8445B60.title": "Tempra la Corazza di Ignitium",
+  "quest.39C3F3F5C8445B60.subtitle": "Armatura Opzionale · Età dell'Oblio",
+  "quest.39C3F3F5C8445B60.quest_desc": [
+    "Potenzia una Corazza di Netherite al tavolo da forgiatura con uno Schema di Ignitium e un Lingotto di Ignitium.",
+    "Offre protezione dal fuoco eccezionale e solidità perfetta per affrontare Oblio e Singolarità."
+  ],
+  "task.152C95F6875B49E9.title": "Forgia la Corazza di Ignitium",
+  "quest.41887715C99C7B64.title": "Vincola il Grimorio di Ignis",
+  "quest.41887715C99C7B64.subtitle": "Magia Opzionale · Età dell'Oblio",
+  "quest.41887715C99C7B64.quest_desc": [
+    "Forgia il Grimorio di Ignis unendo un Libro di Incantesimi Blaze (trovato nelle Fortezze del Nether o dai Piromanti), Schema e Lingotto di Ignitium.",
+    "Potenzia la magia del fuoco fino a livelli devastanti per gli incantatori nelle arene finali."
+  ],
+  "task.45BA0ADEF03407B4.title": "Forgia il Grimorio di Ignis",
+  "quest.619BC6E39F046CC6.title": "Fondi un Nucleo Caotico",
+  "quest.619BC6E39F046CC6.subtitle": "Draconico Opzionale · Età dell'Oblio",
+  "quest.619BC6E39F046CC6.quest_desc": [
+    "Combina Draconio Risvegliato, Nuclei Risvegliati e Grandi Frammenti del Caos in un rituale di Fusione Caotica.",
+    "I Nuclei Caotici sbloccano l'apice assoluto di scudi, armi e reattori di Draconic Evolution."
+  ],
+  "task.54EFDCD11E1C3BCF.title": "Fondi un Nucleo Caotico",
+  "quest.1FA84C334AA026FB.title": "Forgia un Circuito Cosmico",
+  "quest.1FA84C334AA026FB.subtitle": "Tecnologia Opzionale · Età dell'Oblio",
+  "quest.1FA84C334AA026FB.quest_desc": [
+    "Unisci Lega Splendente e un Circuito di Controllo Supremo per creare un Circuito Cosmico.",
+    "Il grado Cosmico sblocca fabbriche e accumulatori estremi prima dell'ultimo salto verso l'Infinito."
+  ],
+  "task.784E865193F5CB3A.title": "Forgia un Circuito di Controllo Cosmico",
+  "quest.7DAC6E04EE8A265B.title": "Installa un Co-Processore 256x",
+  "quest.7DAC6E04EE8A265B.subtitle": "Automazione Opzionale · Età dell'Oblio",
+  "quest.7DAC6E04EE8A265B.quest_desc": [
+    "Unisci un'Unità di Co-Elaborazione a un Componente 256k per creare un Acceleratore di Creazione 256x.",
+    "Potenzia la CPU AE2 per completare in un attimo le pesanti catene di compressione di Avaritia."
+  ],
+  "task.0A8817B346852156.title": "Forgia un Acceleratore 256x",
   "quest.4CA6B54F0C98100E.title": "Completa l'Età dell'Oblio",
   "quest.4CA6B54F0C98100E.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4CA6B54F0C98100E.quest_desc": [
@@ -3026,6 +4063,69 @@
     "Clic destro nell'Overworld per raggiungere l'arena della Singolarità e clic destro all'interno per rientrare."
   ],
   "task.1040E1F8C6C83F3A.title": "Raggiungi la Singolarità",
+  "quest.317B655A14C02352.title": "Costruisci il Tavolo dello Sculk",
+  "quest.317B655A14C02352.subtitle": "Tavolo Opzionale · Età della Singolarità",
+  "quest.317B655A14C02352.quest_desc": [
+    "Unisci il Banco a Doppia Compressione con Frammenti d'Eco, Sculk, un Urlatore e un Catalizzatore di Sculk.",
+    "Il Tavolo dello Sculk è il primo gradino della scala di Avaritia e riduce i costi dei Reticoli di Diamante."
+  ],
+  "task.1EEBEE1EFE4D994E.title": "Costruisci il Tavolo dello Sculk",
+  "quest.5FF7A75970EE5B26.title": "Potenzia a Collettore Denso",
+  "quest.5FF7A75970EE5B26.subtitle": "Automazione Opzionale · Età della Singolarità",
+  "quest.5FF7A75970EE5B26.quest_desc": [
+    "Combina 8 Collettori di Neutroni attorno a una Perla Suprema con Reticoli di Diamante, Blocchi di Smeraldo, Perle di Ender, Stelle del Nether e Neutronio.",
+    "Il Collettore Denso moltiplica la produzione passiva di neutroni occupando molto meno spazio alla base."
+  ],
+  "task.199DD906BA966EE5.title": "Costruisci un Collettore di Neutroni Denso",
+  "quest.685D406C96F15E68.title": "Costruisci un Compressore di Neutroni",
+  "quest.685D406C96F15E68.subtitle": "Automazione Opzionale · Età della Singolarità",
+  "quest.685D406C96F15E68.quest_desc": [
+    "Costruisci un Compressore di Neutroni sul Tavolo Estremo 9x9 con Blocchi di Ferro, Neutronio, Matrice Cristallina e Tramogge.",
+    "Alimentalo con migliaia di lingotti o Ardesia Profonda per forgiare Singolarità e Bedrock per i Catalizzatori dell'Infinito."
+  ],
+  "task.2F8BBD48BF65ABA3.title": "Costruisci un Compressore di Neutroni",
+  "quest.685110D345701417.title": "Condensa una Singolarità Eterna",
+  "quest.685110D345701417.subtitle": "Maestria Opzionale · Età della Singolarità",
+  "quest.685110D345701417.quest_desc": [
+    "Riunisci 26 diverse Singolarità compresse sul Tavolo da Lavoro Estremo per forgiare una Singolarità Eterna.",
+    "È la prova definitiva che la tua rete di automazione ha dominato ogni risorsa del pacchetto."
+  ],
+  "task.0B0F07A0054049EC.title": "Forgia una Singolarità Eterna",
+  "quest.23BDD8EAB35CE1C4.title": "Forgia la Spada del Cosmo",
+  "quest.23BDD8EAB35CE1C4.subtitle": "Maestria Opzionale · Età della Singolarità",
+  "quest.23BDD8EAB35CE1C4.quest_desc": [
+    "Disponi Lingotti dell'Infinito, Matrice Cristallina, Neutronio e un Catalizzatore dell'Infinito sulla griglia 9x9.",
+    "Nessuna corazza o barra boss resiste alla sua lama cosmica: è l'arma trofeo definitiva."
+  ],
+  "task.1982BA8C4EE1DC81.title": "Forgia la Spada del Cosmo",
+  "quest.12E385E9CDDF103D.title": "Forgia il Frantumamondi",
+  "quest.12E385E9CDDF103D.subtitle": "Maestria Opzionale · Età della Singolarità",
+  "quest.12E385E9CDDF103D.quest_desc": [
+    "Crea il Piccone dell'Infinito di Avaritia sulla griglia 9x9 con Lingotti dell'Infinito, Matrice Cristallina, Neutronio e Catalizzatore.",
+    "Attiva la modalità martello per polverizzare intere montagne raccogliendo tutto in un solo colpo."
+  ],
+  "task.523D4A66E43AD3E4.title": "Forgia il Piccone dell'Infinito",
+  "quest.1C08459E7B9DA259.title": "Forgia le Ali dell'Infinito",
+  "quest.1C08459E7B9DA259.subtitle": "Maestria Opzionale · Età della Singolarità",
+  "quest.1C08459E7B9DA259.quest_desc": [
+    "Potenzia delle Elitre comuni al Tavolo da Forgiatura Estremo con un Nucleo di Potenziamento, Matrice Cristallina e Neutronio.",
+    "Solca senza limiti i cieli di tutte le sedici Età conquistate con ali degne del Gran Finale."
+  ],
+  "task.56FAE5D4B07E5866.title": "Forgia le Elitre dell'Infinito",
+  "quest.78DBFDBDBAFDD7D3.title": "Forgia un Circuito Infinito",
+  "quest.78DBFDBDBAFDD7D3.subtitle": "Gran Finale · Età della Singolarità",
+  "quest.78DBFDBDBAFDD7D3.quest_desc": [
+    "Potenzia un Circuito di Controllo Cosmico con Lega Spettrale per forgiare il Circuito Infinito di Mekanism Extras.",
+    "Corona la scalata da Supremo a Cosmico fino a Infinito, sbloccando cubi energetici e fabbriche al massimo grado."
+  ],
+  "task.5FD01F942CC644F1.title": "Forgia un Circuito di Controllo Infinito",
+  "quest.7BEC16B0A6FE02E3.title": "Forgia una Cella d'Archivio Infinita",
+  "quest.7BEC16B0A6FE02E3.subtitle": "Gran Finale · Età della Singolarità",
+  "quest.7BEC16B0A6FE02E3.quest_desc": [
+    "Vincola una Singolarità dell'Oblio, un Nucleo dell'Infinito, Blocchi di Netherite, Stelle del Nether e Vetro di Quarzo Vibrante.",
+    "Questa cella ME senza limiti custodisce l'intero bottino del tuo impero post-Singolarità in un solo slot."
+  ],
+  "task.43D9C8D84448C95B.title": "Forgia una Cella d'Archivio Infinita",
   "quest.0F482D3E7A1C8B27.title": "Completa l'Età della Singolarità",
   "quest.0F482D3E7A1C8B27.subtitle": "Tappa obbligatoria dell'Età",
   "quest.0F482D3E7A1C8B27.quest_desc": [
@@ -3666,18 +4766,18 @@
     "Crea Porta di pino (fabbricazione).",
     "Ingredienti: Assi di pino"
   ],
-  "task.469535618DEBD928.title": "Crea: Piccone di Bronzo",
-  "quest.0A5559A0FBBA8EE2.title": "Crea: Piccone di Bronzo",
+  "task.469535618DEBD928.title": "Crea: Bronzo Ascia (Bronze)",
+  "quest.0A5559A0FBBA8EE2.title": "Crea: Bronzo Ascia (Bronze)",
   "quest.0A5559A0FBBA8EE2.subtitle": "Natura e Artigianato · Età del Bronzo",
   "quest.0A5559A0FBBA8EE2.quest_desc": [
-    "Crea Piccone di Bronzo (fabbricazione).",
+    "Crea Bronze Axe (fabbricazione).",
     "Ingredienti: Bronze Ingot, Bastone"
   ],
-  "task.6685976284F87056.title": "Crea: Zappa di Bronzo",
-  "quest.4C2CFA2D8BF2CB51.title": "Crea: Zappa di Bronzo",
+  "task.6685976284F87056.title": "Crea: Bronzo Zappa (Bronze)",
+  "quest.4C2CFA2D8BF2CB51.title": "Crea: Bronzo Zappa (Bronze)",
   "quest.4C2CFA2D8BF2CB51.subtitle": "Natura e Artigianato · Età del Bronzo",
   "quest.4C2CFA2D8BF2CB51.quest_desc": [
-    "Crea Zappa di Bronzo (fabbricazione).",
+    "Crea Bronze Hoe (fabbricazione).",
     "Ingredienti: Bronze Ingot, Bastone"
   ],
   "task.790DEB9DDE43D94D.title": "Crea: Bronzo Knife",
@@ -4032,13 +5132,6 @@
     "Crea Dynasty Door (fabbricazione).",
     "Ingredienti: Assi distorte, Lingotto di rame"
   ],
-  "task.50D46F4ECADAB0F1.title": "Crea: Uovo di drago liquido",
-  "quest.77714BB86A0E49E0.title": "Crea: Uovo di drago liquido",
-  "quest.77714BB86A0E49E0.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.77714BB86A0E49E0.quest_desc": [
-    "Crea Uovo di drago liquido (taglio).",
-    "Ingredienti: Uovo di drago non covabile"
-  ],
   "task.7DCFF63F35D057ED.title": "Crea: Insalata del Nether",
   "quest.56EAAEBAE41310D9.title": "Crea: Insalata del Nether",
   "quest.56EAAEBAE41310D9.subtitle": "Ferro, Aether e Nether · Età Medievale",
@@ -4157,6 +5250,13 @@
   "quest.69590FB264BCE4A0.quest_desc": [
     "Crea Cloggrum Shield (fabbricazione).",
     "Ingredienti: Cloggrum Ingot, Assi di quercia"
+  ],
+  "task.6C6321D067D0C1D6.title": "Crea: Blank Pergamena",
+  "quest.718DB3C5E45BE7F1.title": "Crea: Blank Pergamena",
+  "quest.718DB3C5E45BE7F1.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.718DB3C5E45BE7F1.quest_desc": [
+    "Crea Blank Scroll (fabbricazione).",
+    "Ingredienti: Pepita d'oro, Piuma, Carta"
   ],
   "chapter.08E233E042F37AFD.title": "Magia e Alchimia",
   "chapter.08E233E042F37AFD.subtitle": "Strumenti magici chiave dell'Età 7",
@@ -4848,12 +5948,12 @@
     "Crea Ender Linker (fabbricazione).",
     "Ingredienti: Ossidiana, Perla di ender, Verga di blaze"
   ],
-  "task.1C8A38A8E29E639F.title": "Crea: Stack Upgrade Omega Tier (Sophisticated Storage)",
-  "quest.0EDE87A3BF3EF8FB.title": "Crea: Stack Upgrade Omega Tier (Sophisticated Storage)",
-  "quest.0EDE87A3BF3EF8FB.subtitle": "Industria e Create · Età Industriale",
-  "quest.0EDE87A3BF3EF8FB.quest_desc": [
-    "Crea Stack Upgrade Omega Tier (fabbricazione).",
-    "Ingredienti: Stack Upgrade Tier 5"
+  "task.149F0AFD1B1646D7.title": "Crea: Diamond Serbatoio",
+  "quest.417DF01D116B6607.title": "Crea: Diamond Serbatoio",
+  "quest.417DF01D116B6607.subtitle": "Industria e Create · Età Industriale",
+  "quest.417DF01D116B6607.quest_desc": [
+    "Crea Diamond Tank (fabbricazione).",
+    "Ingredienti: Diamante, Gold Tank"
   ],
   "task.5833ACFEBBBE9700.title": "Crea: Stack Upgrade Tier 5",
   "quest.5A5264E2D2F127E4.title": "Crea: Stack Upgrade Tier 5",
@@ -5566,26 +6666,26 @@
     "Crea ME Void Cell (fabbricazione).",
     "Ingredienti: Vetro di quarzo, Condensatore di materia, Scheda di distruzione eccessi, Componente per immagazzinaggio da 16k ME, Scheggia di ametista"
   ],
-  "task.09A1EAEEB00AE01F.title": "Crea: Cosmico Injecting Fabbrica",
-  "quest.069EDF868687D79D.title": "Crea: Cosmico Injecting Fabbrica",
-  "quest.069EDF868687D79D.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
-  "quest.069EDF868687D79D.quest_desc": [
-    "Crea Cosmic Injecting Factory (fabbricazione).",
-    "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Injecting Factory"
+  "task.2CED98CE9F162F24.title": "Crea: Absolute Combining Fabbrica",
+  "quest.78CD9523F2F57420.title": "Crea: Absolute Combining Fabbrica",
+  "quest.78CD9523F2F57420.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
+  "quest.78CD9523F2F57420.quest_desc": [
+    "Crea Absolute Combining Factory (fabbricazione).",
+    "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di combinazione definitiva"
   ],
-  "task.01EB89AD4E72753F.title": "Crea: Cosmico Purifying Fabbrica",
-  "quest.0AE4BA6F53498BB1.title": "Crea: Cosmico Purifying Fabbrica",
-  "quest.0AE4BA6F53498BB1.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
-  "quest.0AE4BA6F53498BB1.quest_desc": [
-    "Crea Cosmic Purifying Factory (fabbricazione).",
-    "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Purifying Factory"
+  "task.5315F6F49947D222.title": "Crea: Absolute Injecting Fabbrica",
+  "quest.133B5883E1F5E2A8.title": "Crea: Absolute Injecting Fabbrica",
+  "quest.133B5883E1F5E2A8.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
+  "quest.133B5883E1F5E2A8.quest_desc": [
+    "Crea Absolute Injecting Factory (fabbricazione).",
+    "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di iniezione definitiva"
   ],
-  "task.666BFBFB3CA1E261.title": "Crea: Supreme Injecting Fabbrica",
-  "quest.10AD1566823554B5.title": "Crea: Supreme Injecting Fabbrica",
-  "quest.10AD1566823554B5.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
-  "quest.10AD1566823554B5.quest_desc": [
-    "Crea Supreme Injecting Factory (fabbricazione).",
-    "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Injecting Factory"
+  "task.69E253941D83A919.title": "Crea: Absolute Purifying Fabbrica",
+  "quest.4B41DFF42C074A25.title": "Crea: Absolute Purifying Fabbrica",
+  "quest.4B41DFF42C074A25.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
+  "quest.4B41DFF42C074A25.quest_desc": [
+    "Crea Absolute Purifying Factory (fabbricazione).",
+    "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di purificazione definitiva"
   ],
   "task.2E5730023AB4E69D.title": "Crea: Ascia quantistica",
   "quest.6E1ECF3483DA0B52.title": "Crea: Ascia quantistica",
@@ -5673,12 +6773,12 @@
     "Crea Stella del Nether (fabbricazione).",
     "Ingredienti: Nether Star Shard"
   ],
-  "task.797301BC689E5F75.title": "Crea: Insanium Essence",
-  "quest.28FF30CD183F325A.title": "Crea: Insanium Essence",
-  "quest.28FF30CD183F325A.subtitle": "Divino, Oblio e Singolarità · Età Divina",
-  "quest.28FF30CD183F325A.quest_desc": [
-    "Crea Essenza di Insanium (fabbricazione).",
-    "Ingredienti: 4 Essenze di Supremium, Cristallo di Infusione Maestro"
+  "task.697E5F6EC4BAA9BE.title": "Crea: Imperium Paxel",
+  "quest.72A1AF0DC91B4EF6.title": "Crea: Imperium Paxel",
+  "quest.72A1AF0DC91B4EF6.subtitle": "Divino, Oblio e Singolarità · Età Divina",
+  "quest.72A1AF0DC91B4EF6.quest_desc": [
+    "Crea Imperium Paxel (fabbricazione).",
+    "Ingredienti: Imperium Axe, Imperium Pickaxe, Imperium Shovel, Bastone"
   ],
   "task.3AF552B34271D1C1.title": "Crea: Supremium Paxel",
   "quest.46806D3D06A4DB8E.title": "Crea: Supremium Paxel",
@@ -5743,19 +6843,19 @@
     "Crea Lingotto d'oro in netherite (fabbricazione).",
     "Ingredienti: Blocco d'oro in netherite"
   ],
-  "task.365CBD8FB064CCB9.title": "Crea: Chaotic Bastone of Power",
-  "quest.1A5A710E430FF0EF.title": "Crea: Chaotic Bastone of Power",
-  "quest.1A5A710E430FF0EF.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
-  "quest.1A5A710E430FF0EF.quest_desc": [
-    "Crea Chaotic Staff of Power (fabbricazione a fusione).",
-    "Ingredienti: Small Chaos Fragment, Chaotic Pickaxe, Chaotic Sword, Chaotic Shovel, Chaotic Energy Controller"
+  "task.29A57D3CC3A54D4D.title": "Crea: Draconic Capacitor",
+  "quest.2C2F42C005139908.title": "Crea: Draconic Capacitor",
+  "quest.2C2F42C005139908.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
+  "quest.2C2F42C005139908.quest_desc": [
+    "Crea Draconic Capacitor (fabbricazione a fusione).",
+    "Ingredienti: Awakened Draconium Ingot, Draconic Core, Draconic Energy Controller"
   ],
-  "task.07F69A0D62268CF8.title": "Crea: Reactor Stabilizer",
-  "quest.73D792785C863A82.title": "Crea: Reactor Stabilizer",
-  "quest.73D792785C863A82.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
-  "quest.73D792785C863A82.quest_desc": [
-    "Crea Reactor Stabilizer (fabbricazione a fusione).",
-    "Ingredienti: Draconic Energy Controller, Reactor Stabilizer Rotor Assembly, Reactor Stabilizer Focus Ring, Awakened Draconium Ingot, Chaotic Core, Large Chaos Fragment"
+  "task.22408390794A25CB.title": "Crea: Draconic Bastone of Power",
+  "quest.38DEEDD55EB58CE0.title": "Crea: Draconic Bastone of Power",
+  "quest.38DEEDD55EB58CE0.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
+  "quest.38DEEDD55EB58CE0.quest_desc": [
+    "Crea Draconic Staff of Power (fabbricazione a fusione).",
+    "Ingredienti: Awakened Draconium Ingot, Draconic Pickaxe, Draconic Sword, Draconic Shovel, Draconic Energy Controller"
   ],
   "task.2A9EC8C74A0503EA.title": "Crea: Awakened Draconium Crux",
   "quest.55532A1430602289.title": "Crea: Awakened Draconium Crux",
@@ -6895,32 +7995,25 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.777300BBF7F7CDDD.title": "Apri la sezione Età Divina",
-  "task.3C7FA987734982BA.title": "Raccogli 4x Gemma di Insanium",
-  "quest.2C8C6CA717353048.title": "Raccogli: Gemma di Insanium",
-  "quest.2C8C6CA717353048.subtitle": "Risorse II (Età 9–16) · Età Divina",
-  "quest.2C8C6CA717353048.quest_desc": [
-    "Raccogli 4 Insanium Gemstone.",
+  "task.43F74FF5FD0938B8.title": "Raccogli 4x Imperium Gemma",
+  "quest.7C74C3E3E6D44140.title": "Raccogli: Imperium Gemma",
+  "quest.7C74C3E3E6D44140.subtitle": "Risorse II (Età 9–16) · Età Divina",
+  "quest.7C74C3E3E6D44140.quest_desc": [
+    "Raccogli 4 Imperium Gemstone.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.7BDB6A1992D04218.title": "Raccogli 8x Insanium Lingotto",
-  "quest.508CA4779CDCD5AD.title": "Raccogli: Insanium Lingotto",
-  "quest.508CA4779CDCD5AD.subtitle": "Risorse II (Età 9–16) · Età Divina",
-  "quest.508CA4779CDCD5AD.quest_desc": [
-    "Raccogli 8 Insanium Ingot.",
+  "task.2472FC2FB4217EDA.title": "Raccogli 8x Imperium Lingotto",
+  "quest.370E1A9DF2D53BFC.title": "Raccogli: Imperium Lingotto",
+  "quest.370E1A9DF2D53BFC.subtitle": "Risorse II (Età 9–16) · Età Divina",
+  "quest.370E1A9DF2D53BFC.quest_desc": [
+    "Raccogli 8 Imperium Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.10FFDC353E5514B4.title": "Raccogli 4x Awakened Supremium Gemma",
-  "quest.0BEF50E891DD67C1.title": "Raccogli: Awakened Supremium Gemma",
-  "quest.0BEF50E891DD67C1.subtitle": "Risorse II (Età 9–16) · Età Divina",
-  "quest.0BEF50E891DD67C1.quest_desc": [
-    "Raccogli 4 Awakened Supremium Gemstone.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.1959689AB907E05F.title": "Raccogli 8x Awakened Supremium Lingotto",
-  "quest.298F8528C49331BF.title": "Raccogli: Awakened Supremium Lingotto",
-  "quest.298F8528C49331BF.subtitle": "Risorse II (Età 9–16) · Età Divina",
-  "quest.298F8528C49331BF.quest_desc": [
-    "Raccogli 8 Awakened Supremium Ingot.",
+  "task.5B34C78378C85F2B.title": "Raccogli 4x Inferium Gemma",
+  "quest.1D885D09CEC5862C.title": "Raccogli: Inferium Gemma",
+  "quest.1D885D09CEC5862C.subtitle": "Risorse II (Età 9–16) · Età Divina",
+  "quest.1D885D09CEC5862C.quest_desc": [
+    "Raccogli 4 Inferium Gemstone.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "task.2C56987CFA4F19A1.title": "Raccogli 8x Lingotto of the Depths",
@@ -6928,6 +8021,13 @@
   "quest.4B42372EBCB9844C.subtitle": "Risorse II (Età 9–16) · Età Divina",
   "quest.4B42372EBCB9844C.quest_desc": [
     "Raccogli 8 Ingot of the Depths.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.6ABED4594CF48EA7.title": "Raccogli 8x Infused Ferro Lingotto",
+  "quest.0F321BED933C4511.title": "Raccogli: Infused Ferro Lingotto",
+  "quest.0F321BED933C4511.subtitle": "Risorse II (Età 9–16) · Età Divina",
+  "quest.0F321BED933C4511.quest_desc": [
+    "Raccogli 8 Infused Iron Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "task.3C6584A503109438.title": "Raccogli 8x Lingotto of the Skies",

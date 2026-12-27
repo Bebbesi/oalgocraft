@@ -18,7 +18,7 @@ item_ids:
   </Column>
 </Row>
 
-Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legando rame e stagno forgi utensili di **livello ferro** (grado di scavo **2**), cacci Enderman per ottenere la <ItemLink id="minecraft:ender_pearl" />, entri nel **Bumblezone** e avvii **Productive Bees**.
+Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legando rame e stagno forgi utensili di **livello ferro** (grado di scavo **2**), forgi a mano i **fogli in rame e oro di Create** per sbloccare tubi, cisterne, pompe, chiave inglese e occhiali, esplori **Create Food / Garnished / Slice & Dice** e **Create Sifter**, cacci Enderman per la <ItemLink id="minecraft:ender_pearl" />, entri nel **Bumblezone** e avvii **Productive Bees**.
 
 > **Importante:** come ogni Reliquia dell'Età, <ItemLink id="oalgocraft:relic_bronze" /> **non viene consumata** dal sigillo. Custodiscila accanto alle prime tre: tutte e **16 le reliquie** servono nell'**Età 16 (Singolarità)**.
 
@@ -35,8 +35,10 @@ Benvenuto nell'**Età del Bronzo**, il vertice della metallurgia iniziale. Legan
 | Mod | Ruolo nell'Età del Bronzo |
 | --- | --- |
 | **Bronze** | <ItemLink id="bronze:bronze_ingot" />, <ItemLink id="bronze:bronze_block" />, coltelli, falcetti e <ItemLink id="bronze:bronze_horse_armor" /> |
+| **Create Fluidi, Sifter e Congegni** | I fogli forgiati col bronzo (<ItemLink id="create:copper_sheet" /> e <ItemLink id="create:golden_sheet" />) sbloccano tubi, cisterne, pompe, <ItemLink id="create:wrench" />, <ItemLink id="create:goggles" />, **Create Sifter**, telai lineari e assemblatori su binari |
+| **Create Food, Garnished e Slice & Dice** | Affettatrici cinetiche, piatti completi (<ItemLink id="createfood:beef_plate" />, panini col bacon) e farine di frutta secca |
 | **Productive Bees** | <ItemLink id="productivebees:advanced_oak_beehive" />, <ItemLink id="productivebees:expansion_box_oak" />, gabbie per api e <ItemLink id="productivebees:centrifuge" /> |
-| **The Bumblezone** | Dimensione di miele accessibile con una <ItemLink id="minecraft:ender_pearl" /> — fonte ideale di favi prima dell'Età 5! |
+| **The Bumblezone e Utility Ender** | Dimensione di miele accessibile con una <ItemLink id="minecraft:ender_pearl" />, oltre a <ItemLink id="xpbook:xp_tome" /> e potenziamenti remoti per cassetti |
 | **Dungeons Arise e Boss** | Strutture monumentali selezionate di **Dungeons Arise** e **Block Factory's Bosses** *(Nota: legni, flora e frutti naturali dell'Overworld di **Biomes O' Plenty** e **Atmospheric** sono utilizzabili dall'Età 1; le varianti del Nether e dell'End restano alle Età 6 e 10.)* |
 
 ## Recuperare questo Libro

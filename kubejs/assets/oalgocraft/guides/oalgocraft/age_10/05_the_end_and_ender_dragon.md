@@ -11,6 +11,9 @@ item_ids:
   - minecraft:dragon_breath
   - minecraft:elytra
   - minecraft:shulker_shell
+  - ends_delight:chorus_fruit_milk_tea
+  - ends_delight:grilled_shulker_block
+  - endersdelight:chorus_stew
 ---
 
 # 5. The End & Ender Dragon
@@ -39,3 +42,11 @@ Craft your full **Irradiated Alloy** armor (including **Irradiated Alloy Boots**
 
 - **Rewards:** **8x <ItemLink id="minecraft:dragon_breath" />** + **5 XP levels**.
 - **After the dragon falls:** Jump into the small End Gateway portal to explore **Nullscape's** dramatic outer End islands, loot **End Cities** for an **<ItemLink id="minecraft:elytra" />** and **<ItemLink id="minecraft:shulker_shell" />**s, and scout **Draconium** veins (mining unlocks in Age 14; any drops you find can already be picked up and stored in chests!).
+
+## Optional End Kitchen Branch (1/3–3/3)
+
+Both **End's Delight** and **Ender's Delight** now unlock right here in Age 10 alongside End exploration:
+
+1. **Brew Chorus Fruit Milk Tea (1/3):** Craft <ItemLink id="ends_delight:chorus_fruit_milk_tea" /> (rewards **4×** Chorus Cookies).
+2. **Host a Grilled Shulker Feast (2/3):** Serve a <ItemLink id="ends_delight:grilled_shulker_block" /> feast (rewards **2×** Dragon Breath Soda).
+3. **Simmer Chorus Stew (3/3):** Cook <ItemLink id="endersdelight:chorus_stew" /> (rewards **2×** Chorus Pies).

@@ -33,6 +33,7 @@ Recover **4×** <ItemLink id="cataclysm:ancient_metal_ingot" /> (rewards **202 X
 
 - *(Optional)* **Craft a Mech Eye** — Combine **4× Redstone Blocks**, **4× Iron Ingots**, and **1× Eye of Ender** into a <ItemLink id="cataclysm:mech_eye" /> (rewards **4×** Ancient Metal Ingots!). Throw it in the Overworld to pinpoint Cataclysm's underground **Ancient Factory**.
 - **Claim Witherite** — Activate **The Harbinger** inside the Ancient Factory using a **Nether Star**, defeat it, and gather **4×** <ItemLink id="cataclysm:witherite_ingot" /> (rewards **2×** Shadow Essence and **202 XP**). Clear sightlines first and bring milk or Wither resistance against its beams!
+- *(Optional)* **Slay The Harbinger** — Defeat **The Harbinger** directly for a dedicated boss trophy reward (**2×** Witherite Ingots and an XP level).
 
 <RecipeFor id="cataclysm:mech_eye" fallbackText="4 Redstone Blocks, 4 Iron Ingots, and 1 Eye of Ender." />
 

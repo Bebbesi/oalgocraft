@@ -35,6 +35,12 @@ item_ids:
 - **Informatica e Logistica:** ComputerCraft (CC: Tweaked), Advanced Peripherals, CCCBridge, Super Factory Manager, Flux Networks, Extended Crafting e Iron Jetpacks.
 - **Spazio e Dimensioni Tascabili:** **Ad Astra (Livello 1: Orbita Terrestre, Luna, Orbita Lunare)**, **Compact Machines** (Mondo Compatto), **Archivio Spaziale AE2** e **Deeper and Darker** (l'Oltremondo). *(Marte, Venere, Mercurio, Glacio e i razzi 2–4 si sbloccano nell'Età 12.)*
 
+### Nuovi rami facoltativi
+
+- **Computer e Periferiche:** **Costruisci un Computer Avanzato** e **Collega Lua alla Rete ME**.
+- **Energia e Archivio:** **Energia Senza Fili con Flux Networks** e **Condensa un Componente MEGA da 1M**.
+- **Oltremondo:** **Forgia un Piccone di Resonarium**.
+
 ## Indice dei Capitoli
 
 | Capitolo | Tema | Tappe Principali |

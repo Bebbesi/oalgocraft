@@ -9,6 +9,8 @@ item_ids:
   - cataclysm:burning_ashes
   - cataclysm:the_incinerator
   - cataclysm:bulwark_of_the_flame
+  - cataclysm_spellbooks:ignis_spell_book
+  - draconicevolution:chaotic_core
   - minecraft:totem_of_undying
   - minecraft:nether_star
 ---
@@ -35,6 +37,12 @@ Sbloccata da **Sconfiggi Ignis**. Raccogli **3×** <ItemLink id="cataclysm:ignit
 
 - **Importante:** l'Ignitium non si fonde da un minerale — devi ottenerlo sconfiggendo **Ignis** nell'Arena Ardente!
 - Conserva i lingotti per armi leggendarie ignifughe come <ItemLink id="cataclysm:the_incinerator" /> o <ItemLink id="cataclysm:bulwark_of_the_flame" /> (oppure rievocalo con altre Burning Ashes).
+
+## Potenziamenti facoltativi in Ignitium e Caotici
+
+- **Tempra la Corazza di Ignitium** — Forgia una <ItemLink id="cataclysm:ignitium_chestplate" /> ignifuga per il combattimento finale (ricompensa: un <ItemLink id="cataclysm:bulwark_of_the_flame" />).
+- **Vincola il Grimorio di Ignis** — Potenzia un **Grimorio di Blaze** (trovato nelle Fortezze del Nether o dai Piromanti, non creabile) nel <ItemLink id="cataclysm_spellbooks:ignis_spell_book" /> (ricompensa: **2×** Mele d'oro incantate).
+- **Fondi un Nucleo Caotico** — Usa i **Frammenti del Caos** messi da parte nell'Età 14 per fondere un <ItemLink id="draconicevolution:chaotic_core" /> nell'Età 15 (ricompensa: **1×** Frammento del Caos)!
 
 <ItemGrid>
   <ItemIcon id="cataclysm:burning_ashes" />

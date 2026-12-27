@@ -179,7 +179,7 @@
     {
       "id": "49FD25D1F0D74EA2",
       "x": 8.25,
-      "y": 3.0,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "bronze:bronze_block",
@@ -251,7 +251,7 @@
     {
       "id": "78ED2122567ADAC3",
       "x": 8.25,
-      "y": -3.0,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_axe",
@@ -291,7 +291,7 @@
     {
       "id": "3F028419DB39CCFB",
       "x": 8.25,
-      "y": -1.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_shovel",
@@ -371,7 +371,7 @@
     {
       "id": "0328F2559D734435",
       "x": 10.65,
-      "y": 0.0,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_sword",
@@ -410,8 +410,8 @@
     },
     {
       "id": "1EF32BDC9B390CBA",
-      "x": 13.05,
-      "y": 1.0,
+      "x": 15.45,
+      "y": 8.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:bronze_spear",
@@ -443,7 +443,7 @@
     {
       "id": "1DC250C64C13E05A",
       "x": 10.65,
-      "y": -3.0,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_helmet",
@@ -473,8 +473,8 @@
     },
     {
       "id": "64FAA5F7791FDFE2",
-      "x": 13.05,
-      "y": -3.0,
+      "x": 15.45,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_chestplate",
@@ -513,7 +513,7 @@
     },
     {
       "id": "3900DE57F318B869",
-      "x": 15.45,
+      "x": 21.05,
       "y": -3.0,
       "shape": "rsquare",
       "icon": {
@@ -544,8 +544,8 @@
     },
     {
       "id": "4E10B03D807EBD64",
-      "x": 17.85,
-      "y": -2.0,
+      "x": 23.45,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_boots",
@@ -584,8 +584,8 @@
     },
     {
       "id": "09615A259B43290F",
-      "x": 20.25,
-      "y": 0.0,
+      "x": 25.85,
+      "y": 4.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:ender_pearl",
@@ -632,8 +632,8 @@
     },
     {
       "id": "2527DBB00D15D558",
-      "x": 24.25,
-      "y": 0.0,
+      "x": 29.85,
+      "y": 2.75,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:honey_block",
@@ -670,8 +670,8 @@
     },
     {
       "id": "10EC4AC4319E118E",
-      "x": 24.25,
-      "y": 3.0,
+      "x": 29.85,
+      "y": 4.75,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:honeycomb",
@@ -711,8 +711,8 @@
     },
     {
       "id": "54B12880E25240B7",
-      "x": 26.65,
-      "y": 3.5,
+      "x": 32.25,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:beehive",
@@ -751,7 +751,7 @@
     },
     {
       "id": "06BB11F225FEBE05",
-      "x": 29.05,
+      "x": 34.65,
       "y": 5.0,
       "shape": "rsquare",
       "icon": {
@@ -791,8 +791,8 @@
     },
     {
       "id": "76D84FEB3B00BC93",
-      "x": 26.65,
-      "y": 5.75,
+      "x": 32.25,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:candle",
@@ -833,7 +833,7 @@
     {
       "id": "173939461E7F0FE0",
       "x": 10.65,
-      "y": -7.0,
+      "y": -9.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:pumpkin_pie",
@@ -875,7 +875,7 @@
     {
       "id": "106BA343D5E800BC",
       "x": 10.65,
-      "y": -5.0,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:barrel",
@@ -916,7 +916,7 @@
     },
     {
       "id": "7E0C763B72B47CAE",
-      "x": 31.45,
+      "x": 37.05,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -956,8 +956,620 @@
       ]
     },
     {
+      "id": "3AD03B4B76C0BB45",
+      "x": 15.45,
+      "y": -12.0,
+      "shape": "circle",
+      "icon": {
+        "id": "sliceanddice:slicer",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "173939461E7F0FE0"
+      ],
+      "tasks": [
+        {
+          "id": "56E7908F6B038F02",
+          "type": "item",
+          "item": {
+            "id": "sliceanddice:slicer",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7BAB3AD5F4824E27",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "1FDE24F39F3A85F0",
+          "type": "xp",
+          "xp": 74
+        }
+      ]
+    },
+    {
+      "id": "0D3714BC1256ADF1",
+      "x": 15.45,
+      "y": -10.0,
+      "shape": "circle",
+      "icon": {
+        "id": "createfood:beef_plate",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "173939461E7F0FE0"
+      ],
+      "tasks": [
+        {
+          "id": "5EB0E039C357A50F",
+          "type": "item",
+          "item": {
+            "id": "createfood:beef_plate",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "143D4DB1CD319A55",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "66A192BEB3F8EA06",
+          "type": "xp",
+          "xp": 66
+        }
+      ]
+    },
+    {
+      "id": "506CF31EFAF8E55F",
+      "x": 21.05,
+      "y": -13.0,
+      "shape": "circle",
+      "icon": {
+        "id": "createfood:bacon_sandwich",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3AD03B4B76C0BB45"
+      ],
+      "tasks": [
+        {
+          "id": "6C5B7B388076D6EE",
+          "type": "item",
+          "item": {
+            "id": "createfood:bacon_sandwich",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "14EB6B5D4C72FEFF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_porkchop",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "130A33FC1AE412C8",
+          "type": "xp",
+          "xp": 72
+        }
+      ]
+    },
+    {
+      "id": "6303C0253C0DF558",
+      "x": 21.05,
+      "y": -10.0,
+      "shape": "circle",
+      "icon": {
+        "id": "garnished:nut_flour",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0D3714BC1256ADF1"
+      ],
+      "tasks": [
+        {
+          "id": "674868D82F6B43C7",
+          "type": "item",
+          "item": {
+            "id": "garnished:nut_flour",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "05457474F635E48B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:sweet_berries",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "69AB5A56D12EF724",
+          "type": "xp",
+          "xp": 70
+        }
+      ]
+    },
+    {
+      "id": "2319D0CE6952A538",
+      "x": 10.65,
+      "y": -1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "createsifter:sifter",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "49FD25D1F0D74EA2"
+      ],
+      "tasks": [
+        {
+          "id": "2ED60440B39B00C1",
+          "type": "item",
+          "item": {
+            "id": "createsifter:sifter",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C8894412AAA1F74",
+          "type": "item",
+          "item": {
+            "id": "createsifter:string_mesh",
+            "count": 1
+          }
+        },
+        {
+          "id": "6B69A68A096B29FD",
+          "type": "xp",
+          "xp": 80
+        }
+      ]
+    },
+    {
+      "id": "7C817C5F2BC4AB25",
+      "x": 15.45,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "createsifter:andesite_mesh",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2319D0CE6952A538"
+      ],
+      "tasks": [
+        {
+          "id": "2D92330E21D4B52F",
+          "type": "item",
+          "item": {
+            "id": "createsifter:andesite_mesh",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "35BD2E651C53D7BD",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gravel",
+            "count": 1
+          },
+          "count": 32
+        },
+        {
+          "id": "7DD84A3323C04C11",
+          "type": "xp",
+          "xp": 74
+        }
+      ]
+    },
+    {
+      "id": "70DE28714F4E87F6",
+      "x": 15.45,
+      "y": -2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:linear_chassis",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2319D0CE6952A538"
+      ],
+      "tasks": [
+        {
+          "id": "24F120E2E826E4E3",
+          "type": "item",
+          "item": {
+            "id": "create:linear_chassis",
+            "count": 1
+          },
+          "count": 3,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4EEF53D9C93276F7",
+          "type": "item",
+          "item": {
+            "id": "create:radial_chassis",
+            "count": 1
+          },
+          "count": 3
+        },
+        {
+          "id": "6C14797AA193A9C7",
+          "type": "xp",
+          "xp": 76
+        }
+      ]
+    },
+    {
+      "id": "0AA47B02851F1DBE",
+      "x": 21.05,
+      "y": -1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:cart_assembler",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "70DE28714F4E87F6"
+      ],
+      "tasks": [
+        {
+          "id": "4883CD31A8431235",
+          "type": "item",
+          "item": {
+            "id": "create:cart_assembler",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "02162E73432B1AE3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:rail",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "3EF63A16C2AAB752",
+          "type": "xp",
+          "xp": 80
+        }
+      ]
+    },
+    {
+      "id": "7B56DD44EB67A493",
+      "x": 39.45,
+      "y": 5.0,
+      "shape": "circle",
+      "icon": {
+        "id": "productivebees:bee_cage",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7E0C763B72B47CAE"
+      ],
+      "tasks": [
+        {
+          "id": "1F816496E3861A76",
+          "type": "item",
+          "item": {
+            "id": "productivebees:bee_cage",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1B3E1496C2A7F033",
+          "type": "item",
+          "item": {
+            "id": "productivebees:honey_treat",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "0D889337881B9C1F",
+          "type": "xp",
+          "xp": 72
+        }
+      ]
+    },
+    {
+      "id": "0AABC4051185BAAC",
+      "x": 32.25,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "the_bumblezone:carvable_wax",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2527DBB00D15D558"
+      ],
+      "tasks": [
+        {
+          "id": "07109FA46000EBAF",
+          "type": "item",
+          "item": {
+            "id": "the_bumblezone:carvable_wax",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2CF04528DBB9E24B",
+          "type": "item",
+          "item": {
+            "id": "the_bumblezone:honey_crystal_shards",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "486DAB05340929B0",
+          "type": "xp",
+          "xp": 74
+        }
+      ]
+    },
+    {
+      "id": "3292599DDBD8837E",
+      "x": 10.65,
+      "y": 3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:fluid_pipe",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "49FD25D1F0D74EA2"
+      ],
+      "tasks": [
+        {
+          "id": "6484C52D6CB7536F",
+          "type": "item",
+          "item": {
+            "id": "create:fluid_pipe",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6376DF8C10B1A4C4",
+          "type": "item",
+          "item": {
+            "id": "create:copper_sheet",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "7F35BA460379FF6E",
+          "type": "xp",
+          "xp": 78
+        }
+      ]
+    },
+    {
+      "id": "60B037944F28D678",
+      "x": 15.45,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:fluid_tank",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3292599DDBD8837E"
+      ],
+      "tasks": [
+        {
+          "id": "3DC4BE0C53157A9F",
+          "type": "item",
+          "item": {
+            "id": "create:fluid_tank",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "21FF0E79E24244D1",
+          "type": "item",
+          "item": {
+            "id": "create:mechanical_pump",
+            "count": 1
+          }
+        },
+        {
+          "id": "0427165FFE6C934D",
+          "type": "xp",
+          "xp": 84
+        }
+      ]
+    },
+    {
+      "id": "7D4455DEE26361FE",
+      "x": 15.45,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "create:wrench",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "3292599DDBD8837E"
+      ],
+      "tasks": [
+        {
+          "id": "43648F66CAAD8447",
+          "type": "item",
+          "item": {
+            "id": "create:wrench",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "51811DAE9C753CD4",
+          "type": "item",
+          "item": {
+            "id": "create:goggles",
+            "count": 1
+          }
+        },
+        {
+          "id": "57D474DFF300B05B",
+          "type": "xp",
+          "xp": 80
+        }
+      ]
+    },
+    {
+      "id": "5E127526857D6420",
+      "x": 15.45,
+      "y": -6.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "xpbook:xp_tome",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "106BA343D5E800BC"
+      ],
+      "tasks": [
+        {
+          "id": "41620115D01939B9",
+          "type": "item",
+          "item": {
+            "id": "xpbook:xp_tome",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4D5CA218131453CC",
+          "type": "xp_levels",
+          "xp_levels": 3
+        }
+      ]
+    },
+    {
+      "id": "2E8B1CFBACA93F60",
+      "x": 15.45,
+      "y": -8.0,
+      "shape": "circle",
+      "icon": {
+        "id": "storagedrawers:remote_upgrade",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "106BA343D5E800BC"
+      ],
+      "tasks": [
+        {
+          "id": "2B4F490A986EDF60",
+          "type": "item",
+          "item": {
+            "id": "storagedrawers:remote_upgrade",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "63E01C7C17F7D63F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "30D53F6878446949",
+          "type": "xp",
+          "xp": 78
+        }
+      ]
+    },
+    {
       "id": "4270FF2D7EA4EC8B",
-      "x": 34.05,
+      "x": 42.05,
       "y": -1.0,
       "shape": "octagon",
       "icon": {

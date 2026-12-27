@@ -61,4 +61,21 @@ Queste tre missioni facoltative ripagano subito mentre ampli la base:
   <Column><RecipeFor id="comforts:sleeping_bag_white" /></Column>
 </Row>
 
+## Altre Missioni Facoltative: Cibo, Rifugio ed Equipaggiamento
+
+Completa il primo accampamento con calma grazie a questi rami facoltativi:
+
+- **Raccolta e cucina da campo:** raccogli **<ItemLink id="minecraft:sweet_berries" />**, prepara **<ItemLink id="minecraft:mushroom_stew" />**, costruisci una **<ItemLink id="minecraft:fishing_rod" />**, cuoci **<ItemLink id="minecraft:cooked_cod" />** sul falò e compatta **<ItemLink id="minecraft:dried_kelp_block" />** per le scorte di viaggio.
+- **Rifugio e comodità:** crea un **<ItemLink id="minecraft:white_bed" />** (tre lane bianche) per fissare la rinascita al campo, monta **<ItemLink id="minecraft:oak_door" />** e posiziona **<ItemLink id="minecraft:ladder" />**.
+- **Viaggio e difesa a distanza:** cuci una **<ItemLink id="minecraft:bundle" />** per raccogliere semi e bacche in un solo slot e intaglia un **<ItemLink id="minecraft:bow" />** prima di esplorare le grotte buie.
+
+<ItemGrid>
+  <ItemIcon id="minecraft:sweet_berries" />
+  <ItemIcon id="minecraft:mushroom_stew" />
+  <ItemIcon id="minecraft:fishing_rod" />
+  <ItemIcon id="minecraft:white_bed" />
+  <ItemIcon id="minecraft:bundle" />
+  <ItemIcon id="minecraft:bow" />
+</ItemGrid>
+
 **Avanti:** [5. Esplorazione e Orda Notturna](05_exploration_boss.md)

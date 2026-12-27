@@ -60,4 +60,4 @@ Sconfiggere la **Chimera Wilden** è **obbligatorio** (si sblocca dopo **Spada d
 
 ## Prossimo Passo
 
-Sigilla gli studi del Rinascimento e passa a vapore e ottone in [Reliquia e Prossima Età](07_relic_and_next_age.md).
+Sigilla gli studi del Rinascimento e passa a industria pesante, diesel e aria compressa in [Reliquia e Prossima Età](07_relic_and_next_age.md).

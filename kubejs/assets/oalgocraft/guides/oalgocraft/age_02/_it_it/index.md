@@ -36,9 +36,10 @@ Benvenuto nell'**Età della Pietra**. Frutti, colture e legni naturali dell'Over
 | --- | --- |
 | **Farmer's Delight** *(+ add-on)* | Postazioni come <ItemLink id="farmersdelight:cutting_board" />, <ItemLink id="farmersdelight:flint_knife" /> e <ItemLink id="farmersdelight:beef_patty" /> *(la pentola richiede ferro dell'Età 5!)* |
 | **Ceramics** | <ItemLink id="ceramics:empty_clay_bucket" /> e forni in argilla per acqua e latte prima dei secchi di ferro |
-| **Supplementaries & Quark** | <ItemLink id="supplementaries:sack" />, corda, <ItemLink id="quark:crate" /> e stoccaggio compatto |
+| **Supplementaries & Quark** | <ItemLink id="supplementaries:sack" />, corda, <ItemLink id="quark:crate" />, fioriere in mattoni e bacheche |
+| **Storage Drawers e Sophisticated Storage** | Pareti di cassetti <ItemLink id="storagedrawers:oak_full_drawers_1" />, <ItemLink id="sophisticatedstorage:barrel" /> potenziabili e <ItemLink id="sophisticatedstorage:packing_tape" /> |
 | **Aquaculture** | Canne da pesca migliorate, coltelli da sfilettatura e casse <ItemLink id="aquaculture:box" /> *(il pesce crudo è usabile già dall'Età 1!)* |
-| **Cooking / Farming for Blockheads** | Cucine modulari e <ItemLink id="farmingforblockheads:market" /> per commerciare semi |
+| **Cooking / Farming for Blockheads e Vinery** | Cucine modulari, <ItemLink id="farmingforblockheads:market" /> per commerciare semi e <ItemLink id="vinery:grapevine_pot" /> |
 | **Edilizia e comfort** | **Rechiseled**, **FramedBlocks**, **Just Hammers**, **Sophisticated Backpacks**, **Serene Seasons** e **Alex's Mobs** |
 
 ## Recuperare questo Libro

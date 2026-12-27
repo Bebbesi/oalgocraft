@@ -15,10 +15,13 @@ item_ids:
   - goety:totem_of_souls
   - goety:arca
   - goety:dark_altar
+  - goety:dark_anvil
   - goety:pedestal
   - goety:dark_wand
   - goety:necro_cape
   - goety:dark_robe
+  - mekanism_extras:cosmic_control_circuit
+  - extendedae_plus:256x_crafting_accelerator
   - minecraft:string
   - minecraft:lapis_lazuli
   - minecraft:amethyst_shard
@@ -40,9 +43,16 @@ Available immediately after **Enter the Age of Oblivion** — you do **not** nee
 
 ## Goety Soul Energy & Optional Night Beacon — **Claim a Night Beacon**
 
-- Fill a <ItemLink id="goety:totem_of_souls" /> by defeating undead mobs, then bind a base <ItemLink id="goety:arca" /> and surround a <ItemLink id="goety:dark_altar" /> with <ItemLink id="goety:pedestal" /> blocks to channel Goety rituals and <ItemLink id="goety:dark_wand" /> foci.
+- *(Optional)* **Carve a Dark Wand** — Craft a <ItemLink id="goety:dark_wand" /> to cast Goety foci and trigger dark rituals (rewards a <ItemLink id="goety:totem_of_souls" />).
+- *(Optional)* **Raise a Dark Altar** — Surround a <ItemLink id="goety:dark_altar" /> with <ItemLink id="goety:pedestal" /> blocks above an <ItemLink id="goety:arca" /> to channel Soul Energy rituals (rewards a Focus Bag).
+- *(Optional)* **Forge a Dark Anvil** — Upgrade to Goety's <ItemLink id="goety:dark_anvil" /> for high-level enchanting and repairs (rewards **6×** Cursed Ingots).
 - Gather <ItemLink id="goety:ectoplasm" /> from Goety undead drops and crypt chests, and refine <ItemLink id="goety:cursed_ingot" /> and <ItemLink id="goety:shadow_essence" />.
 - *(Optional)* **Claim a Night Beacon** — Unlocked by **Weave Dark Fabric**. Perform Goety's Nether summoning ritual to challenge and defeat the **Apostle** boss for a <ItemLink id="goety:night_beacon" />. Place it atop a Nether Portal frame when you want perpetual night — not a storage chest! (Rewards an <ItemLink id="cataclysm:abyss_eye" /> and **170 XP**.)
+
+## Optional Cosmic Tech & Automation
+
+- **Craft a Cosmic Circuit** — Advance Mekanism Extras past Supreme into <ItemLink id="mekanism_extras:cosmic_control_circuit" /> (rewards **4×** Shining Alloys).
+- **Install a 256x Co-Processor** — Accelerate massive AE2 autocrafting trees with an <ItemLink id="extendedae_plus:256x_crafting_accelerator" /> (rewards **2×** Nether Stars).
 
 ## Step 5/5: Craft the Abyssal Attunement Sigil
 

@@ -46,7 +46,7 @@ Sbloccata da **Comprimi i Banchi da Lavoro** e **Forgia Lingotti di Matrice Cris
   <ItemIcon id="avaritia:extreme_smithing_table" />
 </ItemGrid>
 
-1. Passa dal Banco a Doppia Compressione attraverso i tavoli **Sculk** (<ItemLink id="avaritia:sculk_crafting_table" />), **Nether** (<ItemLink id="avaritia:nether_crafting_table" />) e **End** (<ItemLink id="avaritia:end_crafting_table" />): controlla ogni schema in JEI.
+1. *(Facoltativa)* **Costruisci il Tavolo dello Sculk** — Passa dal Banco a Doppia Compressione al tavolo **Sculk** (<ItemLink id="avaritia:sculk_crafting_table" />, ricompensa: **4×** Reticoli di Diamante), poi ai tavoli **Nether** (<ItemLink id="avaritia:nether_crafting_table" />) ed **End** (<ItemLink id="avaritia:end_crafting_table" />): controlla ogni schema in JEI.
 2. Ottieni i **Telai del Portale dell'End** per il Tavolo dell'End usando il **Nucleosintetizzatore di Mekanism** dai **Cristalli dell'End** (oppure tramite i tavoli avanzati di Avaritia).
 3. Assembla il Tavolo Estremo 9×9 (<ItemLink id="avaritia:extreme_crafting_table" />) sul **Tavolo dell'End** (premia con **214 XP**) e posizionalo accanto a un terminale **ME** per riempire facilmente gli 81 slot!
 

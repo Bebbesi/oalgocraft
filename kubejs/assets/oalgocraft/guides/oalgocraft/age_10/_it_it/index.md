@@ -33,8 +33,15 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 
 - **Ecosistema Mekanism:** Mekanism, Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers e RS-Mekanism Integration.
 - **Reattori e Industria:** Extreme Reactors, Create Nuclear e Industrial Foregoing.
-- **Dimensione:** **l'End** (arricchito dai biomi di Nullscape).
+- **Dimensione e Cucina dell'End:** **l'End** (arricchito dai biomi di Nullscape), **End's Delight** ed **Ender's Delight** (ora sbloccate qui insieme all'esplorazione dell'End).
+- **Levitite di Aeronautics:** polvere di pietra dell'End e miscele di levitite sbloccano i blocchi antigravitazionali per dirigibili di **Create: Aeronautics**.
 - *(Sinergia: PneumaticCraft è già attiva dall'Età 8, mentre Powah, Refined Storage 2 e Oritech sono disponibili dall'Età 9.)*
+
+### Nuovi rami facoltativi
+
+- **Cucina dell'End (1/3–3/3):** **Prepara il Tè al Latte di Chorus**, **Prepara lo Shulker alla Griglia** e **Cuoci lo Stufato di Chorus**.
+- **Sicurezza e Reattori Alternativi:** **Assembla un Contatore Geiger**, **Costruisci un Controller Reattore Base** e **Prepara Involucri Nucleari Create**.
+- **Mekanism e Industria:** **Costruisci un Frantoio Mekanism**, **Forgia un Disassemblatore Atomico**, **Costruisci un Jetpack Mekanism** e **Avvia Industrial Foregoing**.
 
 ## Indice dei Capitoli
 

@@ -10,7 +10,7 @@ item_ids:
 
 <ItemImage id="ars_nouveau:source_gem" scale="3" />
 
-Magia, alchimia e sapienza arcana guidano l'**Età 7**. L'**Acciaio Arcano** fonde la metallurgia medievale con Ametista e Lapislazzuli, aprendo **Ars Nouveau**, **Iron's Spells 'n Spellbooks**, **Malum**, **Hexerei**, **Forbidden & Arcanus**, **Eidolon** e la prima dimensione personalizzata di OalgoCraft: **Le Terre dell'Alchimista**.
+Magia, alchimia e sapienza arcana guidano l'**Età 7**. L'**Acciaio Arcano** fonde la metallurgia medievale con Ametista e Lapislazzuli, aprendo **Ars Nouveau**, **Iron's Spells 'n Spellbooks**, **Nature's Aura**, **Malum**, **Hexerei**, **Forbidden & Arcanus**, **Eidolon** e la prima dimensione personalizzata di OalgoCraft: **Le Terre dell'Alchimista**.
 
 ## Obiettivi dell'Età
 
@@ -38,9 +38,11 @@ Magia, alchimia e sapienza arcana guidano l'**Età 7**. L'**Acciaio Arcano** fon
 
 - **Ars Nouveau** (+ Ars Additions / Ars Ocultas) — incantesimi componibili a glifi, energia della Fonte, rituali e apparati.
 - **Iron's Spells 'n Spellbooks** — pergamene, scuole arcane, Incudine Arcana, Forgia di Pergamene e Dimensione Tascabile.
+- **Nature's Aura** — energia naturale vivente, fibra dorata brillante, Ferro dell'Aura e Lingotti del Cielo *(anticipata dall'Età 13; 5 oggetti ender restano all'Età 10!)*.
 - **Malum, Hexerei, Forbidden & Arcanus, Eidolon Repraised** — alchimia spirituale, calderoni, scope volanti, Forgia di Efesto e tavoli rituali.
 - **Building Wands** — bacchette edilizie per costruire piattaforme e mura rapidamente.
-- **Sophisticated Backpacks (Diamante)** — upgrade Tier 4, Inception ed Everlasting.
+- **Sophisticated Backpacks (Diamante)** — upgrade Tier 4 e capienza estesa *(Inception ed Everlasting si sbloccano nell'Età 10!)*.
+- **Simulated (Ottica all'Ametista)** — sensori ottici, puntatori laser e sensori laser alimentati dall'ametista del Rinascimento!
 
 ## Recuperare questo Libro
 

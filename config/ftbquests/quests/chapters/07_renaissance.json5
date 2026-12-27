@@ -56,7 +56,7 @@
     {
       "id": "665410072A7FD3B1",
       "x": 2.6,
-      "y": -4.0,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_ingot",
@@ -97,7 +97,7 @@
     {
       "id": "24D90A4055FE6742",
       "x": 2.6,
-      "y": 3.0,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "ars_nouveau:imbuement_chamber",
@@ -136,8 +136,8 @@
     },
     {
       "id": "303B8E1B0C8E2039",
-      "x": 5.6,
-      "y": 3.0,
+      "x": 6.6,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "ars_nouveau:source_gem",
@@ -177,8 +177,8 @@
     },
     {
       "id": "24E624DDB25BCD35",
-      "x": 8.6,
-      "y": 6.0,
+      "x": 11.1,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "ars_nouveau:source_berry_pie",
@@ -218,8 +218,8 @@
     },
     {
       "id": "379DC980922AC724",
-      "x": 8.6,
-      "y": 3.0,
+      "x": 11.1,
+      "y": 3.5,
       "shape": "rsquare",
       "icon": {
         "id": "ars_nouveau:novice_spell_book",
@@ -258,8 +258,8 @@
     },
     {
       "id": "27537BAD86847707",
-      "x": 11.0,
-      "y": 3.0,
+      "x": 15.1,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "irons_spellbooks:inscription_table",
@@ -299,7 +299,7 @@
     {
       "id": "1675189F8F8CC181",
       "x": 2.6,
-      "y": 0.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:enchanting_table",
@@ -329,8 +329,8 @@
     },
     {
       "id": "05C99CEA33CA843B",
-      "x": 5.6,
-      "y": 0.5,
+      "x": 6.6,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:bookshelf",
@@ -370,8 +370,8 @@
     },
     {
       "id": "01344C9C85910A2D",
-      "x": 5.6,
-      "y": -1.5,
+      "x": 6.6,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_pickaxe",
@@ -410,8 +410,8 @@
     },
     {
       "id": "02A6C53BE93039B5",
-      "x": 5.6,
-      "y": -8.0,
+      "x": 6.6,
+      "y": -11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_axe",
@@ -450,8 +450,8 @@
     },
     {
       "id": "0B4EB70A339AA0DD",
-      "x": 5.6,
-      "y": -4.0,
+      "x": 6.6,
+      "y": -9.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_shovel",
@@ -490,8 +490,8 @@
     },
     {
       "id": "4F2697DCA4D0A170",
-      "x": 5.6,
-      "y": -6.0,
+      "x": 6.6,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_hoe",
@@ -530,8 +530,8 @@
     },
     {
       "id": "48847643F187C68D",
-      "x": 8.6,
-      "y": -1.5,
+      "x": 11.1,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_sword",
@@ -570,8 +570,8 @@
     },
     {
       "id": "38D1C9BEB799D9FF",
-      "x": 11.0,
-      "y": -2.5,
+      "x": 15.1,
+      "y": -7.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:arcane_steel_spear",
@@ -602,8 +602,8 @@
     },
     {
       "id": "5EA0B05662F8D881",
-      "x": 8.6,
-      "y": -8.0,
+      "x": 11.1,
+      "y": -13.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_helmet",
@@ -633,8 +633,8 @@
     },
     {
       "id": "2D707E6CF0121E28",
-      "x": 11.0,
-      "y": -6.0,
+      "x": 15.1,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_chestplate",
@@ -673,8 +673,8 @@
     },
     {
       "id": "2F10EA7D6F4A31C3",
-      "x": 13.4,
-      "y": -4.0,
+      "x": 17.5,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_leggings",
@@ -704,8 +704,8 @@
     },
     {
       "id": "5A1FB3E70F0AC2E4",
-      "x": 15.8,
-      "y": -2.5,
+      "x": 19.9,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_boots",
@@ -744,8 +744,8 @@
     },
     {
       "id": "3E0D68D8C99616FD",
-      "x": 8.6,
-      "y": -6.0,
+      "x": 11.1,
+      "y": -9.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_carrot",
@@ -786,8 +786,8 @@
     },
     {
       "id": "1A88259CD123391E",
-      "x": 5.6,
-      "y": 5.5,
+      "x": 6.6,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "ars_nouveau:source_jar",
@@ -827,8 +827,8 @@
     },
     {
       "id": "1BFFB73979E92851",
-      "x": 8.6,
-      "y": 8.0,
+      "x": 11.1,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "ars_nouveau:agronomic_sourcelink",
@@ -868,8 +868,8 @@
     },
     {
       "id": "002DB805B00BC970",
-      "x": 11.0,
-      "y": -0.25,
+      "x": 15.1,
+      "y": -1.0,
       "shape": "diamond",
       "icon": {
         "id": "ars_nouveau:source_gem_block",
@@ -907,8 +907,8 @@
     },
     {
       "id": "59E3FB486FBABDB9",
-      "x": 8.6,
-      "y": 10.5,
+      "x": 11.1,
+      "y": -3.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:netherrack",
@@ -945,8 +945,8 @@
     },
     {
       "id": "1833EC8802CE9E89",
-      "x": 13.4,
-      "y": 3.0,
+      "x": 17.5,
+      "y": 5.0,
       "shape": "diamond",
       "icon": {
         "id": "irons_spellbooks:wayward_compass",
@@ -983,8 +983,8 @@
     },
     {
       "id": "1CD598B432DB966E",
-      "x": 18.2,
-      "y": -1.0,
+      "x": 22.3,
+      "y": -0.5,
       "shape": "gear",
       "icon": {
         "id": "ars_nouveau:wilden_tribute",
@@ -1022,9 +1022,461 @@
       ]
     },
     {
+      "id": "4C820FF53E28A99B",
+      "x": 6.6,
+      "y": 3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "naturesaura:gold_fiber",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "24D90A4055FE6742"
+      ],
+      "tasks": [
+        {
+          "id": "70874A8BA2480B94",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:gold_fiber",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "726D6E260DD720B2",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:gold_leaf",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "65BDD6E4D7D78A13",
+          "type": "xp",
+          "xp": 115
+        }
+      ]
+    },
+    {
+      "id": "2CB500D58795881C",
+      "x": 11.1,
+      "y": 5.5,
+      "shape": "circle",
+      "icon": {
+        "id": "naturesaura:infused_iron",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4C820FF53E28A99B"
+      ],
+      "tasks": [
+        {
+          "id": "780E2A404BB38D45",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:infused_iron",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0B580DE2EFF9B10C",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:aura_cache",
+            "count": 1
+          }
+        },
+        {
+          "id": "0AB637BDC1E53216",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
+      "id": "5580DEEC107BB212",
+      "x": 15.1,
+      "y": 6.0,
+      "shape": "circle",
+      "icon": {
+        "id": "naturesaura:sky_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2CB500D58795881C"
+      ],
+      "tasks": [
+        {
+          "id": "07D05BBC9A78B8E2",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:sky_ingot",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5D5E9B0E97A8956A",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:infused_iron",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3BC17C65CA18CFBE",
+          "type": "xp",
+          "xp": 145
+        }
+      ]
+    },
+    {
+      "id": "7ED81B4315580A20",
+      "x": 17.5,
+      "y": 3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "irons_spellbooks:arcane_anvil",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "27537BAD86847707"
+      ],
+      "tasks": [
+        {
+          "id": "3BDF48269A0ECC09",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:arcane_anvil",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2131A7981270217B",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:rare_ink",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "782D467F13923B2D",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
+      "id": "46DDEE68D07A9E88",
+      "x": 19.9,
+      "y": 3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "irons_spellbooks:scroll_forge",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7ED81B4315580A20"
+      ],
+      "tasks": [
+        {
+          "id": "546F3FAE138CB875",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:scroll_forge",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5F6AAD3F3931FD38",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:common_ink",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "5664F121A576FCCC",
+          "type": "xp",
+          "xp": 135
+        }
+      ]
+    },
+    {
+      "id": "35406AE73DF30E9F",
+      "x": 11.1,
+      "y": 1.5,
+      "shape": "circle",
+      "icon": {
+        "id": "hexerei:mixing_cauldron",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "303B8E1B0C8E2039"
+      ],
+      "tasks": [
+        {
+          "id": "2736E54080F9C22C",
+          "type": "item",
+          "item": {
+            "id": "hexerei:mixing_cauldron",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0B9F6CC4BD4BEEB4",
+          "type": "item",
+          "item": {
+            "id": "hexerei:pestle_and_mortar",
+            "count": 1
+          }
+        },
+        {
+          "id": "2690B48DE0503971",
+          "type": "xp",
+          "xp": 115
+        }
+      ]
+    },
+    {
+      "id": "1EC2AB4D7D3B0BF1",
+      "x": 15.1,
+      "y": 1.5,
+      "shape": "circle",
+      "icon": {
+        "id": "hexerei:mahogany_broom",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "35406AE73DF30E9F"
+      ],
+      "tasks": [
+        {
+          "id": "3C5FF223842A7ED5",
+          "type": "item",
+          "item": {
+            "id": "hexerei:mahogany_broom",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D8872E1BDF0261B",
+          "type": "item",
+          "item": {
+            "id": "hexerei:broom_whistle",
+            "count": 1
+          }
+        },
+        {
+          "id": "375F05A910F56097",
+          "type": "xp",
+          "xp": 140
+        }
+      ]
+    },
+    {
+      "id": "3F5AE233809E7C75",
+      "x": 6.6,
+      "y": 9.0,
+      "shape": "circle",
+      "icon": {
+        "id": "malum:spirit_altar",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1675189F8F8CC181"
+      ],
+      "tasks": [
+        {
+          "id": "7276D2E526E7AB0A",
+          "type": "item",
+          "item": {
+            "id": "malum:spirit_altar",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4E96D865499A1E2F",
+          "type": "item",
+          "item": {
+            "id": "malum:encyclopedia_arcana",
+            "count": 1
+          }
+        },
+        {
+          "id": "0B9A60BC018BC2D1",
+          "type": "xp",
+          "xp": 115
+        }
+      ]
+    },
+    {
+      "id": "70DE9F73E294DB9E",
+      "x": 11.1,
+      "y": 9.5,
+      "shape": "circle",
+      "icon": {
+        "id": "malum:soul_stained_steel_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3F5AE233809E7C75"
+      ],
+      "tasks": [
+        {
+          "id": "6C45FB971EA7400B",
+          "type": "item",
+          "item": {
+            "id": "malum:soul_stained_steel_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "222384241BB0E435",
+          "type": "item",
+          "item": {
+            "id": "malum:hallowed_gold_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3E027A79EED7C4C8",
+          "type": "xp",
+          "xp": 135
+        }
+      ]
+    },
+    {
+      "id": "30FB71364056235A",
+      "x": 6.6,
+      "y": 7.0,
+      "shape": "circle",
+      "icon": {
+        "id": "forbidden_arcanus:deorum_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1675189F8F8CC181"
+      ],
+      "tasks": [
+        {
+          "id": "720CC17184351271",
+          "type": "item",
+          "item": {
+            "id": "forbidden_arcanus:deorum_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "06204EF8D04E1B9E",
+          "type": "item",
+          "item": {
+            "id": "forbidden_arcanus:arcane_crystal",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "73B0EEFAD0A356FD",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
+      "id": "55425BBBFEC1257B",
+      "x": 11.1,
+      "y": 7.5,
+      "shape": "circle",
+      "icon": {
+        "id": "eidolon_repraised:crucible",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "30FB71364056235A"
+      ],
+      "tasks": [
+        {
+          "id": "7EB86D2A4218E541",
+          "type": "item",
+          "item": {
+            "id": "eidolon_repraised:crucible",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "00E13AE452796832",
+          "type": "item",
+          "item": {
+            "id": "eidolon_repraised:arcane_gold_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5BD91520CA5A2AA2",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
       "id": "3F80B0AD0B3D2990",
-      "x": 20.8,
-      "y": -1.0,
+      "x": 24.9,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_renaissance",

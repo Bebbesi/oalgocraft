@@ -59,11 +59,12 @@ Tutti e quattro i pezzi partono dall'**Ascia d'Acciaio Medievale**:
 
 > **Costo totale:** **35** lingotti d'acciaio per utensili obbligatori (9), spada (2) e armatura (24), più **4** per la Reliquia = **39** (**40** con la lancia facoltativa).
 
-## Equipaggiamento Extra dell'Età 6
+## Equipaggiamento Extra e Create Ottone nell'Età 6
 
-- **Netherite:** Scava detriti antichi sotto Y = 15 nel Nether e fondi i frammenti in <ItemLink id="minecraft:netherite_ingot" /> (sbloccato nell'Età 6!).
-- **Immersive Armors & Armor of the Ages:** Prova pezzi pesanti come <ItemLink id="immersive_armors:heavy_chestplate" /> per bonus e resistenza al contraccolpo.
-- **Epic Knights:** Vasta scelta di scudi, lance e armature storiche.
+- **Netherite e Advanced Netherite:** scava detriti antichi sotto Y = 15 nel Nether, fondi <ItemLink id="minecraft:netherite_ingot" />, poi lega la **<ItemLink id="advancednetherite:netherite_iron_ingot" />** e potenzia l'arma al banco da fabbro col modello di Netherite (**<ItemLink id="advancednetherite:netherite_iron_sword" />**!).
+- **Create Ottone e Ferrovie:** i bruciatori blaze e il quarzo sbloccano **<ItemLink id="create:brass_casing" />**, **<ItemLink id="create:mechanical_crafter" />**, **<ItemLink id="create:track" />** e **Steam 'n' Rails** (<ItemLink id="railways:conductor_whistle" />)!
+- **Aeronautics, Offroad e Simulated (Ottone):** Meccanismi di Precisione e Ruote di Frantumazione sbloccano **Aeronautics Ottone** (eliche giroscopiche e intelligenti, cannone a patate montato), la **Ruota Tagliaroccia di Offroad** e **Simulated Ottone** (tavolo di navigazione, leva dell'acceleratore, connettore di attracco e trasmissione analogica).
+- **Epic Knights, Immersive Armors e Draghi:** prova pezzi pesanti come <ItemLink id="immersive_armors:heavy_chestplate" />, tempra una **<ItemLink id="magistuarmory:steel_claymore" />**, studia il **<ItemLink id="iceandfire:bestiary" />** e scolpisci una **<ItemLink id="iceandfire:dragonbone_sword" />** con ossa di drago e **ossa wither**.
 - **Attrezzi Fiery (Twilight Forest):** Spada e piccone infuocati si sbloccano in questa Età.
 
 ## Prossimo Passo

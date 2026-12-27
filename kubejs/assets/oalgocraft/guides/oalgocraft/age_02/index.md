@@ -36,9 +36,10 @@ Welcome to the **Stone Age**. Natural overworld fruits, crops, and biome woods h
 | --- | --- |
 | **Farmer's Delight** *(+ add-ons)* | Prep stations like <ItemLink id="farmersdelight:cutting_board" />, <ItemLink id="farmersdelight:flint_knife" />, and <ItemLink id="farmersdelight:beef_patty" /> *(note: the Cooking Pot needs Age 5 iron!)* |
 | **Ceramics** | <ItemLink id="ceramics:empty_clay_bucket" /> and kilns for carrying water and milk long before iron buckets |
-| **Supplementaries & Quark** | <ItemLink id="supplementaries:sack" />, rope, <ItemLink id="quark:crate" />, and compact storage |
+| **Supplementaries & Quark** | <ItemLink id="supplementaries:sack" />, rope, <ItemLink id="quark:crate" />, clay planters, and notice boards |
+| **Storage Drawers & Sophisticated Storage** | Wooden <ItemLink id="storagedrawers:oak_full_drawers_1" /> bulk walls, upgradeable <ItemLink id="sophisticatedstorage:barrel" /> units, and <ItemLink id="sophisticatedstorage:packing_tape" /> |
 | **Aquaculture** | Improved fishing rods, fillet knives, and treasure <ItemLink id="aquaculture:box" /> crates *(raw fish are usable from Age 1!)* |
-| **Cooking / Farming for Blockheads** | Kitchen tables and the <ItemLink id="farmingforblockheads:market" /> for trading seeds |
+| **Cooking / Farming for Blockheads & Vinery** | Kitchen tables, the <ItemLink id="farmingforblockheads:market" /> for trading seeds, and <ItemLink id="vinery:grapevine_pot" /> presses |
 | **Building & Mobility** | **Rechiseled**, **FramedBlocks**, **Just Hammers**, **Sophisticated Backpacks**, **Serene Seasons**, and **Alex's Mobs** |
 
 ## Recovering This Book

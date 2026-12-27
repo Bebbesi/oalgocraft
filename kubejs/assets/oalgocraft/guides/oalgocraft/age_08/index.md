@@ -10,7 +10,7 @@ item_ids:
 
 <ItemImage id="create:andesite_alloy" scale="3" />
 
-Kinetic machinery, spinning shafts, railways, heavy metallurgy, airships, and pressurized automation roar to life in **Age 8**. **Industrial Steel** combines Medieval Steel with Copper and Redstone, unlocking **Create**, **Immersive Engineering**, **PneumaticCraft**, **Storage Drawers**, **Sophisticated Storage**, **Immersive Aircraft**, and **Valkyrien Skies / Eureka**.
+Heavy industry roars to life in **Age 8**! Early Create kinetics, fluids, Brass, trains, Storage Drawers, Sophisticated Storage, and aircraft are **already open from Ages 2–6** — so this chapter focuses cleanly on **Immersive Engineering**, **PneumaticCraft**, **Create Diesel Generators & Ore Excavation**, **Immersive Petroleum**, **Create Enchantment Industry**, **heavy vehicles**, and **industrial firearms**. **Industrial Steel** combines Medieval Steel with Copper and Redstone to power the entire industrial complex.
 
 ## Era Goals
 
@@ -36,12 +36,11 @@ Kinetic machinery, spinning shafts, railways, heavy metallurgy, airships, and pr
   <ItemIcon id="createoreexcavation:drilling_machine" />
 </ItemGrid>
 
-- **Create Ecosystem** — Create, Railways, Diesel Generators, Ore Excavation, Connected, Enchantment Industry, Copycats, Slice & Dice.
-- **Immersive Engineering** (+ Geology, Petroleum, Posts) — Coke Oven, Blast Furnace, Alloy Kiln, Garden Cloche, heavy multiblocks.
-- **PneumaticCraft** — compressed iron, air compressors, pressure chambers, and pneumatic upgrades.
-- **Storage Drawers & Sophisticated Storage** — high-density bulk drawers, upgraded chests/barrels, and item vaults.
-- **Flight & Vehicles** — Immersive Aircraft, Valkyrien Skies / Eureka airships, Man of Many Planes.
-- **Industrial Firearms** — Point Blank, Just Enough Guns, and NTGL.
+- **Immersive Engineering** (+ Geology, Petroleum, Posts) — Coke Oven, Blast Furnace, Alloy Kiln, LV copper wiring, and heavy multiblocks.
+- **PneumaticCraft** — compressed iron, air compressors, pressure chambers, plastic refining, and pneumatic upgrades.
+- **Heavy Create Addons** — Diesel Generators, Ore Excavation drilling machines, and Enchantment Industry (Blaze Enchanter!).
+- **Vehicles & Firearms** — MTS Vehicle Bench, Point Blank, TaCZ Gun Smith Table, Just Enough Guns, and NTGL.
+- *(Already unlocked earlier: wooden/copper storage in Ages 2–3, early Create in Ages 3–4, Tom's Storage/Pipez/Aircraft/Steam in Age 5, Brass & Railways in Age 6!)*
 
 ## Recovering This Book
 

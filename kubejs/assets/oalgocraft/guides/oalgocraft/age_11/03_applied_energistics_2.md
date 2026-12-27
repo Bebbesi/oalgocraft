@@ -14,6 +14,7 @@ item_ids:
   - ae2:inscriber
   - ae2:spatial_io_port
   - ae2:sky_stone_block
+  - megacells:cell_component_1m
 ---
 
 # 3. Applied Energistics 2
@@ -37,7 +38,8 @@ item_ids:
 
 ## Optional Storage & Autocrafting Quests
 
-- **Format a 4k ME Cell (optional):** After **Install an ME Drive**, craft **1x <ItemLink id="ae2:item_storage_cell_4k" />** (rewards **4x <ItemLink id="ae2:calculation_processor" />**). Later upgrade to <ItemLink id="megacells:item_storage_cell_1m" /> for massive endgame storage!
+- **Format a 4k ME Cell (optional):** After **Install an ME Drive**, craft **1x <ItemLink id="ae2:item_storage_cell_4k" />** (rewards **4x <ItemLink id="ae2:calculation_processor" />**).
+- **Condense a 1M MEGA Component (optional):** Build a <ItemLink id="megacells:cell_component_1m" /> (rewards **6×** Sky Steel Ingots) to unlock <ItemLink id="megacells:item_storage_cell_1m" /> for massive storage!
 - **Install a Molecular Assembler (optional):** After **Build an ME Controller**, craft **1x <ItemLink id="ae2:molecular_assembler" />** (rewards **4x <ItemLink id="ae2:engineering_processor" />**). Place it beside a <ItemLink id="ae2:pattern_provider" /> and build a multiblock Crafting CPU (<ItemLink id="ae2:crafting_unit" /> + <ItemLink id="ae2:4k_crafting_storage" />) for hands-free autocrafting.
 - **Wireless & QoL addons:** Combine wireless terminals with <ItemLink id="ae2wtlib:wireless_universal_terminal" /> + <ItemLink id="aeinfinitybooster:infinity_card" />, automate stock levels with <ItemLink id="merequester:requester" />, and store bulk fluids/items via <ItemLink id="ae2:fluid_storage_cell_4k" />.
 

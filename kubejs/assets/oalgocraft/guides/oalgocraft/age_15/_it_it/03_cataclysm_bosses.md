@@ -33,6 +33,7 @@ Recupera **4×** <ItemLink id="cataclysm:ancient_metal_ingot" /> (ricompensa: **
 
 - *(Facoltativa)* **Forgia un Occhio Meccanico** — Unisci **4× Blocchi di Pietrarossa**, **4× Lingotti di Ferro** e **1× Occhio di Ender** per creare un <ItemLink id="cataclysm:mech_eye" /> (premia con **4×** Lingotti di Metallo Antico!). Lancialo nell'Overworld per individuare l'**Antica Fabbrica** sotterranea di Cataclysm.
 - **Ottieni la Witherite** — Attiva **The Harbinger** nell'Antica Fabbrica con una **Stella del Nether**, sconfiggilo e raccogli **4×** <ItemLink id="cataclysm:witherite_ingot" /> (ricompensa: **2×** Essenza d'Ombra e **202 XP**). Libera prima la visuale e porta latte o cure contro l'effetto Wither!
+- *(Facoltativa)* **Sconfiggi l'Harbinger** — Abbatti direttamente **The Harbinger** per una ricompensa trofeo extra (**2×** lingotti di Witherite e un livello XP).
 
 <RecipeFor id="cataclysm:mech_eye" fallbackText="4 Blocchi di Pietrarossa, 4 Lingotti di Ferro e 1 Occhio di Ender." />
 

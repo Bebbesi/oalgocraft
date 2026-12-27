@@ -41,7 +41,8 @@ Si sblocca dopo il Sigillo di Sintonizzazione e la Spada d'Oro Celeste (ricompen
 
 Entrambe le dimensioni di Macabre si sbloccano nell'Età 13 dopo la Spada d'Oro Celeste (ciascuna premia con una <ItemLink id="minecraft:enchanted_golden_apple" /> e 240 XP):
 
+- **Forgia un Pugnale Sacrificale** — Crea un <ItemLink id="macabre:sacrificial_dirk" /> con pepita d'oro, blocchi di verruche del Nether, lingotto di netherite e verga di blaze (ricompensa: **4×** Lingotti di Grumo di Sangue) per aprire il rituale verso **la Fossa**.
 - **Esplora il Limbo** — Raggiungi il **Limbo**. Preparati a cieli ostili della Luna di Sangue e blocchi di <ItemLink id="macabre:abhorrent_block" />, con pergamene di rientro pronte.
-- **Esplora la Fossa** — Crea un <ItemLink id="macabre:sacrificial_dirk" /> (pepita d'oro, blocchi di verruche del Nether, lingotto di netherite e verga di blaze), usalo **4 volte a vita piena** e mangia <ItemLink id="macabre:crystalized_blood" /> per entrare nella **Fossa**. Porta un piccone con Fortuna per <ItemLink id="macabre:abhorrent_ore" />, cure abbondanti e una via di fuga: sotto ti attendono **Baal** e gli orrori di Macabre.
+- **Esplora la Fossa** — Usa il Pugnale Sacrificale **4 volte a vita piena** e mangia <ItemLink id="macabre:crystalized_blood" /> per entrare nella **Fossa**. Porta un piccone con Fortuna per <ItemLink id="macabre:abhorrent_ore" />, cure abbondanti e una via di fuga: sotto ti attendono **Baal** e gli orrori di Macabre.
 
 > **Consiglio:** tieni sempre <ItemLink id="oalgocraft:attunement_age13" /> o una pergamena di ritorno sulla barra rapida: cadere nel vuoto è il pericolo principale in questa fase.

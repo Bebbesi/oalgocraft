@@ -21,11 +21,11 @@ item_ids:
 
 Strictly matching OalgoCraft's Age gate, this chapter opens:
 
-- **Nature's Aura** — Ambient aura harvesting, <ItemLink id="naturesaura:nature_altar" />, <ItemLink id="naturesaura:offering_table" />, and aura-charged gear.
-- **Occultism** — Spiritfire attunement, chalk pentacles, spirit miners, and dimensional storage (<ItemLink id="occultism:storage_controller" />).
-- **Mystical Agriculture & Agradditions** — Renewable resource crops from <ItemLink id="mysticalagriculture:inferium_essence" /> up through Insanium and boss cruxes.
+- **Nature's Aura** *(recap — unlocked in Age 7)* — Ambient aura harvesting, <ItemLink id="naturesaura:nature_altar" />, <ItemLink id="naturesaura:offering_table" />, and aura-charged gear remain useful alongside Divine Age magic.
+- **Occultism** — Spiritfire attunement, chalk pentacles, spirit miners, Iesnium forging, and dimensional storage (<ItemLink id="occultism:storage_controller" />).
+- **Mystical Agriculture** — Renewable resource crops from <ItemLink id="mysticalagriculture:inferium_essence" /> up through Supremium, plus harvesters and Awakening Altars (Awakened Supremium, Insanium, and boss cruxes unlock in Age 14).
 - **Summoning Rituals & Ars Ocultas** — Cross-mod ritual altars (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) linking earlier Ars Nouveau magic (Age 7) with Occultism spirits.
-- **Macabre** — Optional high-risk Blood Moon dimensions (**Limbo** and **The Pit**).
+- **Macabre** — Optional high-risk Blood Moon dimensions (**Limbo** and **The Pit**) and sacrificial blade crafting.
 
 > **Age locks reminder:** You can pick up, carry, and store future-Age items (Ages 14–16) in your inventory, chests, barrels, or backpacks — their real names and Age requirement tooltips remain visible. Crafting, equipping, using, and running those items or machines still unlock at their respective Age, while JEI keeps future-Age recipes hidden.
 
@@ -37,6 +37,12 @@ After confirming **Enter the Divine Age**, work through three parallel tracks:
 2. **Mystical Agriculture (1/2 → 2/2):** Gather **32×** <ItemLink id="mysticalagriculture:inferium_essence" />, then mine **8×** <ItemLink id="mysticalagriculture:prosperity_shard" />.
 3. **Occultism (1/2 → 2/2):** Craft an <ItemLink id="occultism:sacrificial_bowl" />, then attune **2×** <ItemLink id="occultism:spirit_attuned_gem" /> in Spiritfire.
 4. **Boss & Seal:** Summon and **Banish the Unbound Afrit** via *Abras' Open Conjure* pentacle, then present <ItemLink id="oalgocraft:relic_divine" /> at the chapter seal.
+
+### New Optional Branches
+
+- **Mystical Agriculture:** Craft a **Master Infusion Crystal**, automate crops with a **Mystical Harvester**, and raise an **Awakening Altar**.
+- **Occultism:** Bind a **Storage Accessor**, summon a **Djinni Ore Miner**, and forge an **Iesnium Anvil**.
+- **Macabre:** Craft a **Sacrificial Dirk** to unlock **The Pit**.
 
 > **Relic retention:** Completing the Divine Age **does not consume** <ItemLink id="oalgocraft:relic_divine" />. Store it alongside your earlier 12 relics — you will need all **16** at the Age 16 Singularity seal.
 

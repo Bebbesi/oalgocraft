@@ -56,3 +56,11 @@ Both optional power quests unlock right after **Store energy**:
 - **Start a thermo generator (optional):** Craft **1x <ItemLink id="powah:thermo_generator_basic" />** (upgrading a Starter Thermo Generator with Thermoelectric Plates, Dielectric Paste, iron, and Basic Capacitors). Place it directly over lava, magma, or blazing crystal blocks and supply water for nonstop FE (rewards **2x <ItemLink id="powah:crystal_niotic" />** + **165 XP**).
 - **Build a Powah energizing orb (optional):** Craft **1x <ItemLink id="powah:energizing_orb" />** from glass, 1 Dielectric Casing, and 3 horizontal Dielectric Rods, then aim powered **<ItemLink id="powah:energizing_rod_basic" />** rods at it to create <ItemLink id="powah:steel_energized" />, <ItemLink id="powah:crystal_blazing" />, <ItemLink id="powah:crystal_niotic" />, and <ItemLink id="powah:crystal_spirited" /> (rewards **8x <ItemLink id="powah:energy_cable_basic" />** + **170 XP**).
 - **Next-tier generation:** Look into <ItemLink id="powah:magmator_basic" /> (lava fuel) and <ItemLink id="powah:reactor_basic" /> (uraninite once you approach Age 10), plus <ItemLink id="powah:player_transmitter_basic" /> to recharge items directly in your inventory.
+
+## Optional Create Power Branch (1/3–3/3)
+
+Bridge kinetic Create lines into FE electricity and back again:
+
+1. **Wind a Generator Coil (1/3):** Craft a <ItemLink id="create_new_age:generator_coil" /> (rewards **2×** Carbon Brushes).
+2. **Install a Basic Electric Motor (2/3):** Build a <ItemLink id="create_new_age:basic_motor" /> to turn FE back into rotational SU (rewards **4×** Electrical Connectors).
+3. **Spin Up an Alternator (3/3):** Assemble a <ItemLink id="createaddition:alternator" /> to harvest FE from Create stress (rewards **2×** Capacitors).

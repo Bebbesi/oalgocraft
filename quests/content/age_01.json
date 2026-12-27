@@ -1024,6 +1024,416 @@
       "shape": "gear"
     },
     {
+      "key": "a01_food_berries",
+      "title": "Forage sweet berries",
+      "title_it": "Raccogli bacche dolci",
+      "subtitle": "Optional Foraging · Primitive Age",
+      "subtitle_it": "Raccolta Facoltativa · Età Primitiva",
+      "description": [
+        "Harvest sweet berries from taiga bushes as a quick early snack that needs no fuel.",
+        "Replant a few berries near camp to keep a handy hedge for snacks and future juice."
+      ],
+      "description_it": [
+        "Raccogli le bacche dolci dai cespugli della taiga: sono uno spuntino rapido senza fuoco.",
+        "Ripianta qualche bacca vicino al campo per avere una siepe sempre pronta anche per futuri succhi."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a01_step_logs"
+      ],
+      "icon": "minecraft:sweet_berries",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 16x sweet berries",
+          "title_it": "Raccogli 16 bacche dolci",
+          "item": "minecraft:sweet_berries",
+          "count": 16
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:sugar",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "key": "a01_food_stew",
+      "title": "Simmer mushroom stew",
+      "title_it": "Prepara zuppa di funghi",
+      "subtitle": "Optional Cooking · Primitive Age",
+      "subtitle_it": "Cucina Facoltativa · Età Primitiva",
+      "description": [
+        "Pair one red mushroom and one brown mushroom with a wooden bowl to craft hearty stew.",
+        "Check shady forests and cave entrances for wild mushrooms whenever meat runs low."
+      ],
+      "description_it": [
+        "Unisci un fungo rosso e un fungo marrone con una ciotola di legno per una zuppa sostanziosa.",
+        "Cerca funghi selvatici nei boschi ombrosi e agli ingressi delle grotte quando scarseggia la carne."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a01_food_berries"
+      ],
+      "icon": "minecraft:mushroom_stew",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x mushroom stew",
+          "title_it": "Prepara 2 zuppe di funghi",
+          "item": "minecraft:mushroom_stew",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:bowl",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 32
+        }
+      ]
+    },
+    {
+      "key": "a01_food_fishing",
+      "title": "Rig a fishing rod",
+      "title_it": "Prepara una canna da pesca",
+      "subtitle": "Optional Foraging · Primitive Age",
+      "subtitle_it": "Pesca Facoltativa · Età Primitiva",
+      "description": [
+        "Craft a fishing rod from three sticks and two string to fish safely from shore or boat.",
+        "Fishing supplies steady food, leather, and surprise treasure even without hunting mobs."
+      ],
+      "description_it": [
+        "Crea una canna da pesca con tre bastoni e due spaghi per pescare da riva o dalla barca.",
+        "La pesca garantisce cibo costante, pelle e tesori inattesi senza dover cacciare mostri."
+      ],
+      "category": "Survival",
+      "mandatory": false,
+      "depends_on": [
+        "a01_frontier"
+      ],
+      "icon": "minecraft:fishing_rod",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a fishing rod",
+          "title_it": "Crea una canna da pesca",
+          "item": "minecraft:fishing_rod",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:string",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "key": "a01_food_cod",
+      "title": "Grill river cod",
+      "title_it": "Cuoci merluzzo alla brace",
+      "subtitle": "Optional Cooking · Primitive Age",
+      "subtitle_it": "Cucina Facoltativa · Età Primitiva",
+      "description": [
+        "Roast raw cod right on your campfire to turn fresh catches into reliable travel rations.",
+        "Keeping fish alongside bread and berries helps balance your early diet bonuses."
+      ],
+      "description_it": [
+        "Arrostisci il merluzzo crudo direttamente sul falò per ottenere razioni affidabili da viaggio.",
+        "Alternare il pesce a pane e bacche aiuta a tenere equilibrati i bonus della dieta iniziale."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a01_food_fishing"
+      ],
+      "icon": "minecraft:cooked_cod",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cook 6x cod",
+          "title_it": "Cuoci 6 merluzzi",
+          "item": "minecraft:cooked_cod",
+          "count": 6
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:cooked_salmon",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 34
+        }
+      ]
+    },
+    {
+      "key": "a01_food_kelp",
+      "title": "Bundle dried kelp",
+      "title_it": "Compatta alghe essiccate",
+      "subtitle": "Optional Supplies · Primitive Age",
+      "subtitle_it": "Scorte Facoltative · Età Primitiva",
+      "description": [
+        "Dry raw kelp over a campfire and pack nine pieces into a solid dried kelp block.",
+        "These blocks burn long in future furnaces and provide the rubbery strips for Create belts later."
+      ],
+      "description_it": [
+        "Essicca le alghe sul falò e compattane nove in un blocco di alghe essiccate.",
+        "Questi blocchi durano a lungo nelle future fornaci e serviranno per i nastri di Create."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a01_food_cod"
+      ],
+      "icon": "minecraft:dried_kelp_block",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a dried kelp block",
+          "title_it": "Crea un blocco di alghe essiccate",
+          "item": "minecraft:dried_kelp_block",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:dried_kelp",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 36
+        }
+      ]
+    },
+    {
+      "key": "a01_build_bed",
+      "title": "Claim a camp bed",
+      "title_it": "Prepara un letto al campo",
+      "subtitle": "Optional Shelter · Primitive Age",
+      "subtitle_it": "Rifugio Facoltativo · Età Primitiva",
+      "description": [
+        "Craft a bed from three white wool and three planks to anchor your home spawn point.",
+        "Keep the sleeping bag for field trips while your bed stays safe inside your shelter."
+      ],
+      "description_it": [
+        "Crea un letto con tre lane bianche e tre assi per fissare il punto di rinascita alla base.",
+        "Tieni il sacco a pelo per le spedizioni lasciando il letto al sicuro nel tuo rifugio."
+      ],
+      "category": "Survival",
+      "mandatory": false,
+      "depends_on": [
+        "a01_automation"
+      ],
+      "icon": "minecraft:white_bed",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a white bed",
+          "title_it": "Crea un letto bianco",
+          "item": "minecraft:white_bed",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:white_wool",
+          "count": 3
+        },
+        {
+          "type": "xp",
+          "amount": 32
+        }
+      ]
+    },
+    {
+      "key": "a01_build_door",
+      "title": "Hang shelter doors",
+      "title_it": "Monta porte al rifugio",
+      "subtitle": "Optional Building · Primitive Age",
+      "subtitle_it": "Costruzione Facoltativa · Età Primitiva",
+      "description": [
+        "Craft oak doors from six planks to seal your doorway against wandering skeletons and spiders.",
+        "One crafting recipe yields three doors, plenty for a main entrance and a storage room."
+      ],
+      "description_it": [
+        "Crea porte di quercia con sei assi per chiudere l'ingresso contro scheletri e ragni vaganti.",
+        "Una singola ricetta produce tre porte: abbastanza per l'entrata principale e il magazzino."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a01_storage"
+      ],
+      "icon": "minecraft:oak_door",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 3x oak door",
+          "title_it": "Crea 3 porte di quercia",
+          "item": "minecraft:oak_door",
+          "count": 3
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:oak_planks",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "key": "a01_build_ladder",
+      "title": "Build climbing ladders",
+      "title_it": "Costruisci scale a pioli",
+      "subtitle": "Optional Building · Primitive Age",
+      "subtitle_it": "Costruzione Facoltativa · Età Primitiva",
+      "description": [
+        "Shape sticks into ladders for tidy vertical shafts into shallow coal pockets and watchtowers.",
+        "Ladders double as safe drop chutes when climbing back out with a full inventory."
+      ],
+      "description_it": [
+        "Usa i bastoni per costruire scale comode per pozzi di carbone e torri d'osservazione.",
+        "Le scale sono anche discese sicure quando risali in superficie con l'inventario pieno."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a01_build_door"
+      ],
+      "icon": "minecraft:ladder",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 8x ladder",
+          "title_it": "Crea 8 scale a pioli",
+          "item": "minecraft:ladder",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:stick",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 26
+        }
+      ]
+    },
+    {
+      "key": "a01_storage_bundle",
+      "title": "Stitch a leather bundle",
+      "title_it": "Cuci una sacca di pelle",
+      "subtitle": "Optional Storage · Primitive Age",
+      "subtitle_it": "Deposito Facoltativo · Età Primitiva",
+      "description": [
+        "Combine one string and one leather to stitch a compact bundle for stray seeds and trinkets.",
+        "Bundles tuck dozens of mixed single items into one slot long before copper backpacks arrive."
+      ],
+      "description_it": [
+        "Unisci uno spago e una pelle per cucire una sacca compatta per semi e piccoli oggetti.",
+        "Raccoglie decine di oggetti diversi in un solo slot molto prima degli zaini di rame."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a01_step_hides"
+      ],
+      "icon": "minecraft:bundle",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a bundle",
+          "title_it": "Crea una sacca",
+          "item": "minecraft:bundle",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:string",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 32
+        }
+      ]
+    },
+    {
+      "key": "a01_combat_bow",
+      "title": "Carve a hunting bow",
+      "title_it": "Intaglia un arco da caccia",
+      "subtitle": "Optional Combat · Primitive Age",
+      "subtitle_it": "Combattimento Facoltativo · Età Primitiva",
+      "description": [
+        "Bend three sticks and three string into a bow to engage creepers and skeletons from range.",
+        "Pair it with arrows dropped by skeletons or feathers gathered near camp chickens."
+      ],
+      "description_it": [
+        "Curva tre bastoni e tre spaghi in un arco per affrontare creeper e scheletri a distanza.",
+        "Abbinalo alle frecce lasciate dagli scheletri o alle piume raccolte dai polli vicini."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a01_spear"
+      ],
+      "icon": "minecraft:bow",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a bow",
+          "title_it": "Crea un arco",
+          "item": "minecraft:bow",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:arrow",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 36
+        }
+      ]
+    },
+    {
       "key": "a01_complete",
       "title": "Complete the Primitive Age",
       "title_it": "Completa l'Età Primitiva",

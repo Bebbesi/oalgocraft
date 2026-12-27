@@ -41,9 +41,10 @@ Refined Storage 2 removes the need to rummage through dozens of chests. No chann
 
 Pair Refined Storage with **Functional Storage**: link banks of <ItemLink id="functionalstorage:oak_1" /> drawers to a **<ItemLink id="functionalstorage:storage_controller" />**, then attach an RS **External Storage** bus onto the controller with **higher priority** (e.g., **+10**). Cobblestone, redstone, copper, and coal flow into drawers automatically while disks stay spacious for tools and crafted parts.
 
-## Lightweight Alternatives & Base Utilities
+## Optional QoL, Building & Mob Farm Branches
 
-- **Tom's Simple Storage:** If you want instant searching across existing vanilla chests before printing RS silicon, link them through <ItemLink id="toms_storage:inventory_connector" /> and <ItemLink id="toms_storage:crafting_terminal" /> (or <ItemLink id="toms_storage:storage_terminal" />).
-- **Pipez:** Compact, lag-friendly <ItemLink id="pipez:item_pipe" />, <ItemLink id="pipez:fluid_pipe" />, <ItemLink id="pipez:energy_pipe" />, and <ItemLink id="pipez:universal_pipe" /> cables for fast machine routing.
-- **Modular Routers:** Craft a **<ItemLink id="modularrouters:modular_router" />** for wireless item, fluid, and block manipulation without messy cable spaghetti.
-- **Chunk Loading & QoL:** Place a **<ItemLink id="chunkloaders:single_chunk_loader" />** over your generator and storage room, carry a **<ItemLink id="simplemagnets:basicmagnet" />** when mining, and speed up base construction with **<ItemLink id="buildinggadgets2:gadget_building" />**.
+- **Modular Routers — Deploy a Modular Router:** Craft a <ItemLink id="modularrouters:modular_router" /> (rewards **4×** Blank Modules) for wireless item, fluid, and block manipulation without messy cable spaghetti.
+- **Building Gadgets — Craft a Building Gadget:** Craft a <ItemLink id="buildinggadgets2:gadget_building" /> (rewards a Template Manager) to speed up large factory construction.
+- **Easy Mob Farm — Craft a Containment Cage:** Build an <ItemLink id="easy_mob_farm:ironbound_containment_cage" /> (rewards an Enduring Capture Net and a Basic Chunk Loader) for compact, lag-friendly mob loot.
+- **Chunk Loading:** Place a <ItemLink id="chunkloaders:single_chunk_loader" /> over your generator and storage room to keep automation running.
+- *(From earlier Ages:)* **Tom's Simple Storage** (<ItemLink id="toms_storage:crafting_terminal" />, Age 5), **Pipez** (<ItemLink id="pipez:universal_pipe" />, Age 5), **Functional Storage** (Age 3), and **Simple Magnets** (<ItemLink id="simplemagnets:basicmagnet" />, Age 5) pair seamlessly with Refined Storage 2.

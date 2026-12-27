@@ -34,11 +34,13 @@ Steel hardens your armory, opens the **Nether** and the **Undergarden**, introdu
   <ItemIcon id="iceandfire:dragonbone" />
 </ItemGrid>
 
+- **Create Brass & Steam 'n' Rails** — brass casings, Mechanical Crafters, Precision Mechanisms, railway tracks, and Conductor Whistles.
+- **Aeronautics, Offroad & Simulated (Brass Tier)** — gyroscopic and smart propellers and the mounted potato cannon (**Aeronautics**), the rockcutting wheel (**Offroad**), and navigation tables, throttle levers, docking connectors, and analog transmissions (**Simulated**).
 - **Waystones** — permanent teleport pillars, warp stones, and return scrolls.
 - **The Undergarden** — cavernous subterranean dimension of Cloggrum, Froststeel, and Utherium.
-- **Epic Knights, Armor of the Ages, Immersive Armors** — medieval steel gear, shields, and historical sets.
-- **My Nether's Delight & End's Delight / Ender's Delight** — Nether camp cooking and culinary buffs.
-- **Mutant Monsters, Guard Villagers, Ice and Fire, Legendary Monsters** — tougher field threats and village defense.
+- **Advanced Netherite, Epic Knights, Armor of the Ages & Immersive Armors** — tiered Netherite alloys, medieval steel gear, shields, and historical sets.
+- **My Nether's Delight** — Nether camp cooking and culinary buffs *(End's Delight and Ender's Delight unlock with the End in Age 10!)*.
+- **Mutant Monsters, Guard Villagers, Ice and Fire, Legendary Monsters** — tougher field threats, dragonbone weapons, and village defense.
 - **Vanilla Nether & Netherite** — fortresses, bastions, brewing, ancient debris, and gold/diamond upgrades.
 
 > **Storage Tip:** You can safely pick up and store higher-Age loot (such as Amethyst Shards or Echo Shards) in your inventory, chests, or backpacks — their real names and Age tooltips stay visible, and crafting, equipping, or using them unlocks when you reach their Age.

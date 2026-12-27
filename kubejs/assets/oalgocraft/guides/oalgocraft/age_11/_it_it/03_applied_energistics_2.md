@@ -14,6 +14,7 @@ item_ids:
   - ae2:inscriber
   - ae2:spatial_io_port
   - ae2:sky_stone_block
+  - megacells:cell_component_1m
 ---
 
 # 3. Reti Applied Energistics 2
@@ -37,7 +38,8 @@ item_ids:
 
 ## Missioni Facoltative: Archivio e Autocrafting
 
-- **Formatta una Cella ME 4k (facoltativa):** Dopo **Installa un'Unità ME**, crea **1x <ItemLink id="ae2:item_storage_cell_4k" />** (premia con **4x <ItemLink id="ae2:calculation_processor" />**). Più avanti potrai passare a <ItemLink id="megacells:item_storage_cell_1m" />!
+- **Formatta una Cella ME 4k (facoltativa):** Dopo **Installa un'Unità ME**, crea **1x <ItemLink id="ae2:item_storage_cell_4k" />** (premia con **4x <ItemLink id="ae2:calculation_processor" />**).
+- **Condensa un Componente MEGA da 1M (facoltativa):** Forgia un <ItemLink id="megacells:cell_component_1m" /> (ricompensa: **6×** Lingotti di Sky Steel) per preparare celle <ItemLink id="megacells:item_storage_cell_1m" /> ad alta capienza!
 - **Installa un Assemblatore Molecolare (facoltativa):** Dopo **Costruisci un Controller ME**, crea **1x <ItemLink id="ae2:molecular_assembler" />** (premia con **4x <ItemLink id="ae2:engineering_processor" />**). Affiancalo a un <ItemLink id="ae2:pattern_provider" /> e costruisci una CPU di crafting (<ItemLink id="ae2:crafting_unit" /> + <ItemLink id="ae2:4k_crafting_storage" />).
 - **Addon wireless e comodità:** Usa <ItemLink id="ae2wtlib:wireless_universal_terminal" /> + <ItemLink id="aeinfinitybooster:infinity_card" /> per accesso infinito ovunque, <ItemLink id="merequester:requester" /> per mantenere scorte automatiche e <ItemLink id="ae2:fluid_storage_cell_4k" /> per i fluidi.
 

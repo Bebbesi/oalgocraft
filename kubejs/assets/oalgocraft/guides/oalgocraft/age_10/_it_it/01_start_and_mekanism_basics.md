@@ -51,3 +51,4 @@ Entrambe le comodità facoltative si sbloccano subito dopo **Stampa circuiti di 
 
 - **Costruisci un baule personale (facoltativa):** Crea **1x <ItemLink id="mekanism:personal_chest" />** con 5 lingotti d'acciaio, 2 bauli, 1 vetro e 1 Circuito di Controllo Base. Conserva il contenuto quando lo rompi e premia con una **<ItemLink id="minecraft:shulker_box" />** + **120 XP**!
 - **Innalza un generatore eolico (facoltativa):** Crea **1x <ItemLink id="mekanismgenerators:wind_generator" />** (3 lingotti di osmio, 1 Lega Infusa, 2 Tavolette Energetiche, 1 Circuito di Controllo Base) e piazzalo in cima a una torre alta a cielo aperto: maggiore è la quota, più FE continuo produce (premia con **2x <ItemLink id="mekanism:advanced_control_circuit" />** + **180 XP**).
+- **Costruisci un Jetpack Mekanism (facoltativa):** Forgia un <ItemLink id="mekanism:jetpack" /> a idrogeno (ricompensa: **Stivali Free Runners**) per volare comodamente tra fabbriche e isole dell'End.

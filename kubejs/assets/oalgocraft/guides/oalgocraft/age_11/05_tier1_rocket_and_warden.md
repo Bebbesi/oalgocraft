@@ -15,6 +15,7 @@ item_ids:
   - deeperdarker:heart_of_the_deep
   - deeperdarker:gloomslate
   - deeperdarker:reinforced_echo_shard
+  - deeperdarker:resonarium_pickaxe
 ---
 
 # 5. Tier 1 Rocket, Moon & Warden
@@ -51,3 +52,5 @@ After **Seal a Space Helmet**, assemble **1x <ItemLink id="ad_astra:tier_1_rocke
 ## Optional Dimension — Enter the Otherside
 
 After **Defeat the Warden**, clear sculk veins off the giant Ancient City central frame and right-click it with the **<ItemLink id="deeperdarker:heart_of_the_deep" />** to light the portal to **The Otherside** (rewards **4x <ItemLink id="deeperdarker:reinforced_echo_shard" />**!). Scout <ItemLink id="deeperdarker:gloomslate" /> and echo/Resonarium materials safely.
+
+- *(Optional)* **Smith a Resonarium Pickaxe:** Combine Resonarium plates and armadillo scutes to craft a <ItemLink id="deeperdarker:resonarium_pickaxe" /> (rewards **2×** Resonarium Plates).

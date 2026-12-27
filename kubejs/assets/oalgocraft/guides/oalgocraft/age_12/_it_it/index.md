@@ -35,6 +35,12 @@ item_ids:
 - **AE2 Quantico e Tech Avanzata:** ExtendedAE (+Plus), Advanced AE, Applied Mekanistics, AE2 OmniCells, AE2LT e Mekanism Extras.
 - **Dimensioni e Boss:** **Eternal Starlight** e Bosses of Mass Destruction.
 
+### Nuovi rami facoltativi
+
+- **Extended e Advanced AE2:** **Costruisci un Assemblatore di Cristalli** e **Attiva un Crafter Quantico**.
+- **Tech Avanzata e Fulmini:** **Sfrutta la Tecnologia dei Fulmini** e **Passa ai Circuiti Assoluti**.
+- **Eternal Starlight:** **Forgia un Piccone di Pietra Termale**.
+
 ## Indice dei Capitoli
 
 | Capitolo | Tema | Tappe Principali |

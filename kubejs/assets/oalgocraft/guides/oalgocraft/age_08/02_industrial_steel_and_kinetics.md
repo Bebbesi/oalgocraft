@@ -26,9 +26,9 @@ Craft **4** <ItemLink id="oalgocraft:industrial_steel_ingot" /> (**4×** unified
 
 Plan on **39** ingots to cover the full mandatory tool and armor set (**35**) plus the **Industrial Age Relic** (**4**; **40** with the optional spear).
 
-## Mandatory Kinetic Chain
+## Mandatory Industrial Commissioning Chain
 
-Following **Cast andesite alloy** (Create 1/6 in [Chapter 1](01_start_and_kit.md)), build these steps in order:
+Many early Create blocks are already available from Ages 3–6, so you can reuse your existing base machinery or build a dedicated industrial line right here. Following **Cast andesite alloy** (Create 1/6 in [Chapter 1](01_start_and_kit.md)), verify these steps in order:
 
 1. **Cut cogwheels** *(Create 2/6)*: Turn **2 Andesite Alloy** into **8 shafts**, then combine shafts with wooden planks to craft **8** <ItemLink id="create:cogwheel" />. Pair small cogwheels with <ItemLink id="create:large_cogwheel" /> to step rotational speed up or down (halving/doubling RPM).
    <RecipeFor id="create:cogwheel" />

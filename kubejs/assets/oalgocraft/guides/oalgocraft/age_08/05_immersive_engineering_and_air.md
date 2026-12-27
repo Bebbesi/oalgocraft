@@ -29,17 +29,17 @@ Alongside Create, **Age 8** unlocks **Immersive Engineering** (heavy brick multi
 
 Keep the <ItemLink id="immersiveengineering:manual" /> (*Engineer's Manual*) in your library for 3D multiblock blueprints, and craft an <ItemLink id="immersiveengineering:hammer" /> + <ItemLink id="immersiveengineering:wirecutter" />.
 
-1. **Coke Oven (3×3×3):** Craft **27** <ItemLink id="immersiveengineering:cokebrick" /> and right-click the center face with your Engineer's Hammer. Turns coal into long-burning <ItemLink id="immersiveengineering:coal_coke" /> and creosote oil — coat planks in creosote to make <ItemLink id="immersiveengineering:treated_wood_horizontal" />!
+1. **Coke Oven (3×3×3):** Craft **27** <ItemLink id="immersiveengineering:cokebrick" /> (clay, bricks, and **sandstone**!) and right-click the center face with your Engineer's Hammer. Turns coal into long-burning <ItemLink id="immersiveengineering:coal_coke" /> and creosote oil — coat planks in creosote to make <ItemLink id="immersiveengineering:treated_wood_horizontal" />!
    <RecipeFor id="immersiveengineering:cokebrick" />
 2. **Crude Blast Furnace (3×3×3):** Build with **27** <ItemLink id="immersiveengineering:blastbrick" /> and hit with the hammer to produce reliable steel ingots from iron + coal coke.
 3. **Alloy Kiln (2×2×2):** Build with **8** <ItemLink id="immersiveengineering:alloybrick" /> for effortless brass, bronze, and electrum alloying.
-4. **Engineer's Workbench & Garden Cloche:** Craft an <ItemLink id="immersiveengineering:workbench" /> for blueprint parts, and once Age 9 adds steady electricity, <ItemLink id="immersiveengineering:cloche" /> units automate crops compactly!
+4. **LV Copper Wiring, Workbench & Garden Cloche:** Spool **<ItemLink id="immersiveengineering:wirecoil_copper" />** (copper wire + **wooden sticks**) to prep your base power grid, craft an <ItemLink id="immersiveengineering:workbench" /> for blueprint parts, and get ready for <ItemLink id="immersiveengineering:cloche" /> units once Age 9 adds steady electricity!
 
 ## PneumaticCraft
 
 Start pressurized automation early:
 - Craft <ItemLink id="pneumaticcraft:ingot_iron_compressed" /> (safely blast iron ingots with small TNT/explosion charges in an enclosed pit — watch out for losses, or build a **Pressure Chamber** quickly!).
-- Build an <ItemLink id="pneumaticcraft:air_compressor" /> linked via <ItemLink id="pneumaticcraft:pressure_tube" /> to a **3×3×3+** hollow shell of <ItemLink id="pneumaticcraft:pressure_chamber_wall" />s for lossless compressed iron, plastic, and PCB manufacturing later!
+- Build an <ItemLink id="pneumaticcraft:air_compressor" /> linked via <ItemLink id="pneumaticcraft:pressure_tube" /> to a **3×3×3+** hollow shell of <ItemLink id="pneumaticcraft:pressure_chamber_wall" />s for lossless compressed iron, refined **<ItemLink id="pneumaticcraft:plastic" />**, and PCB manufacturing later!
 
 <ItemGrid>
   <ItemIcon id="immersiveengineering:hammer" />
@@ -56,4 +56,4 @@ Start pressurized automation early:
 
 ## Next Step
 
-Organize bulk factory storage, build aircraft or airships, and defeat the **Ferrous Wroughtnaut** in [Storage, Flight & Wroughtnaut](06_storage_flight_and_boss.md).
+Expand into industrial firearms and heavy vehicles, scale earlier storage and aircraft, and defeat the **Ferrous Wroughtnaut** in [Arsenal, Vehicles & Wroughtnaut](06_storage_flight_and_boss.md).

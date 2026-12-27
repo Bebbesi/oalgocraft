@@ -9,6 +9,8 @@ item_ids:
   - cataclysm:burning_ashes
   - cataclysm:the_incinerator
   - cataclysm:bulwark_of_the_flame
+  - cataclysm_spellbooks:ignis_spell_book
+  - draconicevolution:chaotic_core
   - minecraft:totem_of_undying
   - minecraft:nether_star
 ---
@@ -35,6 +37,12 @@ Unlocked by **Defeat Ignis**. Collect **3×** <ItemLink id="cataclysm:ignitium_i
 
 - **Important:** Ignitium cannot be smelted from ore — you must claim it from **Ignis** in the Burning Arena!
 - Save your ingots if you want to craft legendary fireproof gear later like <ItemLink id="cataclysm:the_incinerator" /> or <ItemLink id="cataclysm:bulwark_of_the_flame" /> (or re-summon Ignis with more Burning Ashes).
+
+## Optional Ignitium & Chaotic Upgrades
+
+- **Temper Ignitium Chestplate** — Smith a <ItemLink id="cataclysm:ignitium_chestplate" /> for lava-proof endgame armor (rewards a <ItemLink id="cataclysm:bulwark_of_the_flame" />).
+- **Bind the Ignis Spell Book** — Upgrade a **Blaze Spell Book** (looted from Nether Fortresses or Pyromancers — no crafting recipe) into the <ItemLink id="cataclysm_spellbooks:ignis_spell_book" /> (rewards **2×** Enchanted Golden Apples).
+- **Fuse a Chaotic Core** — Use the **Chaos Shards** saved from Age 14's Chaos Guardian to fuse a <ItemLink id="draconicevolution:chaotic_core" /> here in Age 15 (rewards **1×** Chaos Shard)!
 
 <ItemGrid>
   <ItemIcon id="cataclysm:burning_ashes" />

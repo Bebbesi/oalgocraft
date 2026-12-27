@@ -1009,6 +1009,421 @@
       "shape": "gear"
     },
     {
+      "key": "a09_oritech_generator",
+      "title": "Build an Oritech Basic Generator",
+      "title_it": "Costruisci un Generatore Base Oritech",
+      "subtitle": "Optional Oritech 1/2 · Electrical Age",
+      "subtitle_it": "Oritech Facoltativo 1/2 · Età Elettrica",
+      "description": [
+        "Craft a Basic Generator from 2 nickel ingots, 1 magnetic coil, 1 furnace, and 1 copper ingot.",
+        "Burn coal or other solid fuels inside to power Oritech machines and open your second tech line."
+      ],
+      "description_it": [
+        "Costruisci un Generatore Base con 2 lingotti di nichel, 1 bobina magnetica, 1 fornace e 1 lingotto di rame.",
+        "Brucia carbone o altri combustibili solidi per alimentare le macchine Oritech e aprire un secondo ramo tecnico."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a09_step_energy_cell"
+      ],
+      "icon": "oritech:basic_generator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Oritech Basic Generator",
+          "title_it": "Crea un Generatore Base Oritech",
+          "item": "oritech:basic_generator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "oritech:magnetic_coil",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a09_oritech_foundry",
+      "title": "Assemble an Oritech Foundry",
+      "title_it": "Assembla una Fonderia Oritech",
+      "subtitle": "Optional Oritech 2/2 · Electrical Age",
+      "subtitle_it": "Oritech Facoltativo 2/2 · Età Elettrica",
+      "description": [
+        "Combine 2 copper ingots, 1 cauldron, 1 Oritech motor, and 1 electrum ingot into a Foundry.",
+        "Use it to blend biosteel, adamant, and other advanced alloys for your expanding electrical base."
+      ],
+      "description_it": [
+        "Unisci 2 lingotti di rame, 1 calderone, 1 motore Oritech e 1 lingotto di elettro per creare una Fonderia.",
+        "Usala per produrre bioacciaio, adamantite e altre leghe avanzate per la tua base elettrica."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a09_oritech_generator"
+      ],
+      "icon": "oritech:foundry",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Oritech Foundry",
+          "title_it": "Crea una Fonderia Oritech",
+          "item": "oritech:foundry",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "oritech:biosteel_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
+      "key": "a09_new_age_coil",
+      "title": "Wind a Generator Coil",
+      "title_it": "Avvolgi una Bobina Generatrice",
+      "subtitle": "Optional Create New Age 1/3 · Electrical Age",
+      "subtitle_it": "Create New Age Facoltativo 1/3 · Età Elettrica",
+      "description": [
+        "Surround a block of andesite alloy with 8 copper ingots to craft a Generator Coil.",
+        "Place magnets around a spinning coil and wire carbon brushes to turn Create rotation into electricity."
+      ],
+      "description_it": [
+        "Circonda un blocco di lega di andesite con 8 lingotti di rame per ottenere una Bobina Generatrice.",
+        "Posiziona i magneti attorno alla bobina rotante e collega le spazzole di carbone per convertire la rotazione Create in corrente."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a09_step_furnator"
+      ],
+      "icon": "create_new_age:generator_coil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Generator Coil",
+          "title_it": "Crea una Bobina Generatrice",
+          "item": "create_new_age:generator_coil",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create_new_age:carbon_brushes",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
+      "key": "a09_new_age_motor",
+      "title": "Install a Basic Electric Motor",
+      "title_it": "Installa un Motore Elettrico Base",
+      "subtitle": "Optional Create New Age 2/3 · Electrical Age",
+      "subtitle_it": "Create New Age Facoltativo 2/3 · Età Elettrica",
+      "description": [
+        "Assemble a Basic Motor from 6 iron nuggets, 1 magnetite block, 1 andesite casing, and 1 shaft.",
+        "Feed it steady FE from your power grid to spin Create contraptions without water wheels or boilers."
+      ],
+      "description_it": [
+        "Assembla un Motore Base con 6 pepite di ferro, 1 blocco di magnetite, 1 involucro di andesite e 1 albero.",
+        "Alimentalo con energia FE dalla tua rete per azionare i macchinari Create senza ruote idrauliche o caldaie."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a09_new_age_coil"
+      ],
+      "icon": "create_new_age:basic_motor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Basic Motor",
+          "title_it": "Crea un Motore Base",
+          "item": "create_new_age:basic_motor",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create_new_age:electrical_connector",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "key": "a09_createadd_alternator",
+      "title": "Spin Up an Alternator",
+      "title_it": "Avvia un Alternatore",
+      "subtitle": "Optional Create Power 3/3 · Electrical Age",
+      "subtitle_it": "Create Power Facoltativo 3/3 · Età Elettrica",
+      "description": [
+        "Build an Alternator with mechanical crafters using 2 andesite alloy, 6 iron sheets, 4 copper spools, and 1 iron rod.",
+        "Hook it onto your fastest Create shaft to generate clean FE directly from kinetic energy."
+      ],
+      "description_it": [
+        "Costruisci un Alternatore con gli assemblatori meccanici usando 2 leghe di andesite, 6 lamiere di ferro, 4 rocchetti di rame e 1 asta di ferro.",
+        "Collegalo al tuo albero Create più veloce per generare energia FE pulita direttamente dal moto rotatorio."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a09_new_age_motor"
+      ],
+      "icon": "createaddition:alternator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Alternator",
+          "title_it": "Crea un Alternatore",
+          "item": "createaddition:alternator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createaddition:capacitor",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
+      "key": "a09_enderio_conduits",
+      "title": "Bake Conduit Binder",
+      "title_it": "Cuoci il Legante per Condotti",
+      "subtitle": "Optional EnderIO 1/2 · Electrical Age",
+      "subtitle_it": "EnderIO Facoltativo 1/2 · Età Elettrica",
+      "description": [
+        "Mix gravel, clay balls, and sand into Conduit Binder Composite, then smelt or blast it into Conduit Binder.",
+        "You will burn through stacks of binder while wrapping items, fluids, and power conduits into a single block space."
+      ],
+      "description_it": [
+        "Impasta ghiaia, argilla e sabbia per il Composto per Condotti, poi cuocilo o fondilo nell'altoforno per ottenere il Legante.",
+        "Ti serviranno intere scorte di legante per far passare oggetti, fluidi ed energia nello stesso blocco."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a09_research"
+      ],
+      "icon": "enderio:conduit_binder",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Smelt 8 Conduit Binder",
+          "title_it": "Ottieni 8 Legante per Condotti",
+          "item": "enderio:conduit_binder",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "enderio:conductive_alloy_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "key": "a09_enderio_dark_steel",
+      "title": "Forge Dark Steel",
+      "title_it": "Forgia l'Acciaio Oscuro",
+      "subtitle": "Optional EnderIO 2/2 · Electrical Age",
+      "subtitle_it": "EnderIO Facoltativo 2/2 · Età Elettrica",
+      "description": [
+        "Alloy-smelt iron ingots together with coal or coal dust and obsidian to create tough Dark Steel ingots.",
+        "Use Dark Steel for reinforced doors, grinding balls, and durable EnderIO tools across your workshop."
+      ],
+      "description_it": [
+        "Fondi insieme nella fonderia per leghe ferro, carbone (o polvere di carbone) e ossidiana per ottenere l'Acciaio Oscuro.",
+        "È ideale per porte rinforzate, sfere di macinazione e attrezzi EnderIO molto resistenti."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a09_enderio_conduits"
+      ],
+      "icon": "enderio:dark_steel_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Alloy 4 Dark Steel Ingots",
+          "title_it": "Forgia 4 Lingotti di Acciaio Oscuro",
+          "item": "enderio:dark_steel_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "enderio:double_layer_capacitor",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
+    },
+    {
+      "key": "a09_modular_router",
+      "title": "Deploy a Modular Router",
+      "title_it": "Attiva un Router Modulare",
+      "subtitle": "Optional QoL · Electrical Age",
+      "subtitle_it": "Utility Facoltativa · Età Elettrica",
+      "description": [
+        "Craft 4 Modular Routers from 4 iron ingots, 4 iron bars, and 1 Blank Module.",
+        "Slot in puller, sender, or activator modules to move items cleanly without sprawling pipe tangles."
+      ],
+      "description_it": [
+        "Costruisci 4 Router Modulari con 4 lingotti di ferro, 4 sbarre di ferro e 1 Modulo Vuoto.",
+        "Inserisci moduli di prelievo, invio o attivazione per gestire gli oggetti senza grovigli di tubi."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a09_storage"
+      ],
+      "icon": "modularrouters:modular_router",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Modular Router",
+          "title_it": "Crea un Router Modulare",
+          "item": "modularrouters:modular_router",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modularrouters:blank_module",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "key": "a09_building_gadget",
+      "title": "Craft a Building Gadget",
+      "title_it": "Crea un Gadget Edile",
+      "subtitle": "Optional Builder · Electrical Age",
+      "subtitle_it": "Costruzione Facoltativa · Età Elettrica",
+      "description": [
+        "Craft a Building Gadget from 4 iron ingots, 2 redstone dust, 2 diamonds, and 1 lapis lazuli.",
+        "Charge it with FE to place walls, floors, and generator halls in seconds instead of block by block."
+      ],
+      "description_it": [
+        "Crea un Gadget Edile con 4 lingotti di ferro, 2 polveri di pietrarossa, 2 diamanti e 1 lapislazzulo.",
+        "Caricalo a FE per posare pareti, pavimenti e sale macchine in pochi secondi."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a09_step_solar"
+      ],
+      "icon": "buildinggadgets2:gadget_building",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Building Gadget",
+          "title_it": "Crea un Gadget Edile",
+          "item": "buildinggadgets2:gadget_building",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "buildinggadgets2:template_manager",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a09_mob_farm",
+      "title": "Craft a Containment Cage",
+      "title_it": "Costruisci una Gabbia di Contenimento",
+      "subtitle": "Optional Farming · Electrical Age",
+      "subtitle_it": "Allevamento Facoltativo · Età Elettrica",
+      "description": [
+        "Craft an Ironbound Containment Cage from 4 iron ingots, 2 iron bars, 2 chains, and 1 lead.",
+        "Capture mobs cleanly for compact Easy Mob Farms, and keep the rewarded Basic Chunk Loader to run them while you explore."
+      ],
+      "description_it": [
+        "Costruisci una Gabbia di Contenimento in Ferro con 4 lingotti di ferro, 2 sbarre, 2 catene e 1 guinzaglio.",
+        "Cattura i mob per creare compatte fattorie Easy Mob Farm e usa il Caricatore di Chunk in premio per tenerle attive mentre esplori."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a09_step_rs_controller"
+      ],
+      "icon": "easy_mob_farm:ironbound_containment_cage",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Ironbound Containment Cage",
+          "title_it": "Crea una Gabbia di Contenimento",
+          "item": "easy_mob_farm:ironbound_containment_cage",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "easy_mob_farm:enduring_capture_net",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "chunkloaders:basic_chunk_loader",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
       "key": "a09_complete",
       "title": "Complete the Electrical Age",
       "title_it": "Completa l'Età Elettrica",

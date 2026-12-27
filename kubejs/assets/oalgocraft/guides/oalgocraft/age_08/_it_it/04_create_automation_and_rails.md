@@ -37,10 +37,11 @@ Con l'ottone disponibile, **Create** si apre alla piena automazione industriale:
 - Sfrutta i blocchi logistici (<ItemLink id="create:packager" />, <ItemLink id="create:stock_link" />) per reti di pacchi su scala fabbrica!
 - Posa i <ItemLink id="create:track" />, una <ItemLink id="create:track_station" /> e i <ItemLink id="create:controls" /> per creare treni automatici e semafori con **Steam 'n' Rails** (<ItemLink id="railways:semaphore" />).
 
-## Estensioni Create Consigliate
+## Estensioni Create Sbloccate nell'Età 8
 
-- **Create Ore Excavation:** Individuati i giacimenti profondi, installa una <ItemLink id="createoreexcavation:drilling_machine" /> per estrarre rame, ferro, zinco e oro all'infinito!
-- **Create Diesel Generators:** Distilla carburante per i compatti <ItemLink id="createdieselgenerators:diesel_engine" />.
+- **Create Ore Excavation:** prima individua i giacimenti profondi, poi installa una **<ItemLink id="createoreexcavation:drilling_machine" />** *(premio: una punta pronta da inserire!)* per estrarre rame, ferro, zinco e oro all'infinito!
+- **Create Diesel Generators e Immersive Petroleum:** distilla carburante per i compatti **<ItemLink id="createdieselgenerators:diesel_engine" />** e tieni lubrificate le macchine con un **<ItemLink id="immersivepetroleum:oil_can" />**.
+- **Create Enchantment Industry:** potenzia un Bruciatore Blaze al **Banco da Fabbro** con un **Modello di Potenziamento Blaze** e un **Tavolo da Incantamento** per creare un **<ItemLink id="create_enchantment_industry:blaze_enchanter" />** e automatizzare gli incantesimi!
 
 <ItemGrid>
   <ItemIcon id="create:steam_engine" />

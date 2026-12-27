@@ -41,7 +41,8 @@ Unlocked after crafting both the Attunement Sigil and your Celestial Gold Sword 
 
 Both Macabre dimensions unlock in Age 13 after crafting your Celestial Gold Sword (each rewards an <ItemLink id="minecraft:enchanted_golden_apple" /> and 240 XP):
 
+- **Craft a Sacrificial Dirk** — Forge a <ItemLink id="macabre:sacrificial_dirk" /> from a gold nugget, nether wart blocks, a netherite ingot, and a blaze rod (rewards **4×** Blood Clot Ingots) to unlock the ritual into **The Pit**.
 - **Chart Limbo** — Visit **Limbo**. Expect hostile Blood Moon skies and <ItemLink id="macabre:abhorrent_block" /> formations; pack reliable return scrolls.
-- **Chart the Pit** — Craft a <ItemLink id="macabre:sacrificial_dirk" /> (gold nugget, nether wart blocks, netherite ingot, and blaze rod), use it **4 times at full health**, and eat <ItemLink id="macabre:crystalized_blood" /> to enter **The Pit**. Bring a Fortune pickaxe for <ItemLink id="macabre:abhorrent_ore" />, strong healing, and recall items — **Baal** and Macabre's horrors wait below.
+- **Chart the Pit** — Use your Sacrificial Dirk **4 times at full health**, and eat <ItemLink id="macabre:crystalized_blood" /> to enter **The Pit**. Bring a Fortune pickaxe for <ItemLink id="macabre:abhorrent_ore" />, strong healing, and recall items — **Baal** and Macabre's horrors wait below.
 
 > **Prep tip:** Keep your <ItemLink id="oalgocraft:attunement_age13" /> or Waystone return scrolls on your hotbar when scouting sky islands or Macabre pits — void knockback is the #1 hazard in this era.

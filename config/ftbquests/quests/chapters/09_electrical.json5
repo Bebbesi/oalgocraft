@@ -56,7 +56,7 @@
     {
       "id": "692FC543194DE58E",
       "x": 2.6,
-      "y": 0.5,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:redstone_block",
@@ -97,7 +97,7 @@
     {
       "id": "7FDF6EC5F9CE2DAB",
       "x": 5.0,
-      "y": -1.5,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_alloy_ingot",
@@ -177,8 +177,8 @@
     },
     {
       "id": "368C89F511BD2028",
-      "x": 7.4,
-      "y": 3.0,
+      "x": 7.75,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "powah:energy_cell_basic",
@@ -208,8 +208,8 @@
     },
     {
       "id": "0B63B7381B91273C",
-      "x": 7.4,
-      "y": 5.0,
+      "x": 7.75,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "powah:energy_cable_basic",
@@ -249,7 +249,7 @@
     },
     {
       "id": "0BDA706A09F341DA",
-      "x": 9.8,
+      "x": 12.55,
       "y": 1.0,
       "shape": "rsquare",
       "icon": {
@@ -290,8 +290,8 @@
     },
     {
       "id": "0479452C68D64C7E",
-      "x": 9.8,
-      "y": 3.0,
+      "x": 12.55,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "refinedstorage:controller",
@@ -330,8 +330,8 @@
     },
     {
       "id": "01F95AC658504D8E",
-      "x": 9.8,
-      "y": 7.0,
+      "x": 12.55,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "powah:solar_panel_basic",
@@ -370,8 +370,8 @@
     },
     {
       "id": "2CBADA07395ADF10",
-      "x": 7.4,
-      "y": -3.0,
+      "x": 7.75,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_pickaxe",
@@ -410,8 +410,8 @@
     },
     {
       "id": "1118E2780CF8C016",
-      "x": 7.4,
-      "y": -5.0,
+      "x": 7.75,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_axe",
@@ -450,8 +450,8 @@
     },
     {
       "id": "23D1CB1D8A932929",
-      "x": 7.4,
-      "y": 1.0,
+      "x": 7.75,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_shovel",
@@ -490,8 +490,8 @@
     },
     {
       "id": "443A9D3CB0092C7E",
-      "x": 7.4,
-      "y": -1.0,
+      "x": 7.75,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_hoe",
@@ -530,8 +530,8 @@
     },
     {
       "id": "3DADC4EA3F7D19BD",
-      "x": 9.8,
-      "y": -5.0,
+      "x": 12.55,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_sword",
@@ -570,8 +570,8 @@
     },
     {
       "id": "7DD0A501C8A1987A",
-      "x": 13.0,
-      "y": -2.0,
+      "x": 16.55,
+      "y": -3.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:voltaic_spear",
@@ -602,8 +602,8 @@
     },
     {
       "id": "228E2151B1BC0F18",
-      "x": 9.8,
-      "y": -7.0,
+      "x": 12.55,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_helmet",
@@ -633,8 +633,8 @@
     },
     {
       "id": "149C743C54873784",
-      "x": 13.0,
-      "y": -5.0,
+      "x": 16.55,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_chestplate",
@@ -673,8 +673,8 @@
     },
     {
       "id": "003244207BF2D20D",
-      "x": 15.4,
-      "y": -4.0,
+      "x": 19.75,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_leggings",
@@ -704,8 +704,8 @@
     },
     {
       "id": "2D585B7D5C1DEF06",
-      "x": 17.8,
-      "y": -2.5,
+      "x": 22.15,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_boots",
@@ -744,8 +744,8 @@
     },
     {
       "id": "378E42E414D1BF5E",
-      "x": 9.8,
-      "y": -3.0,
+      "x": 12.55,
+      "y": -7.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_carrot",
@@ -786,8 +786,8 @@
     },
     {
       "id": "7626DC6A216DE0EF",
-      "x": 13.0,
-      "y": 3.0,
+      "x": 16.55,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "refinedstorage:crafting_grid",
@@ -826,8 +826,8 @@
     },
     {
       "id": "3ED2A86A3EC9EB08",
-      "x": 9.8,
-      "y": -1.0,
+      "x": 12.55,
+      "y": 9.0,
       "shape": "circle",
       "icon": {
         "id": "powah:thermo_generator_basic",
@@ -867,8 +867,8 @@
     },
     {
       "id": "3F181B96635E7B31",
-      "x": 9.8,
-      "y": 5.0,
+      "x": 12.55,
+      "y": 11.5,
       "shape": "circle",
       "icon": {
         "id": "powah:energizing_orb",
@@ -908,8 +908,8 @@
     },
     {
       "id": "32E90731522185AF",
-      "x": 13.0,
-      "y": 0.0,
+      "x": 16.55,
+      "y": -1.5,
       "shape": "diamond",
       "icon": {
         "id": "powah:crystal_niotic",
@@ -947,8 +947,8 @@
     },
     {
       "id": "72FA28AF0C49A48B",
-      "x": 20.2,
-      "y": 0.0,
+      "x": 24.55,
+      "y": -1.5,
       "shape": "gear",
       "icon": {
         "id": "undergarden:forgotten_nugget",
@@ -985,9 +985,427 @@
       ]
     },
     {
-      "id": "1A605C0C5308B4EF",
-      "x": 22.8,
+      "id": "71FD4FEC6BDE0C0E",
+      "x": 12.55,
+      "y": 3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "oritech:basic_generator",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "368C89F511BD2028"
+      ],
+      "tasks": [
+        {
+          "id": "0477F1C2D374F329",
+          "type": "item",
+          "item": {
+            "id": "oritech:basic_generator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7D3E1E7B77E4CDFC",
+          "type": "item",
+          "item": {
+            "id": "oritech:magnetic_coil",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "198763E4B9304AF0",
+          "type": "xp",
+          "xp": 140
+        }
+      ]
+    },
+    {
+      "id": "091CB3B30F97DBF9",
+      "x": 16.55,
+      "y": 2.5,
+      "shape": "circle",
+      "icon": {
+        "id": "oritech:foundry",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "71FD4FEC6BDE0C0E"
+      ],
+      "tasks": [
+        {
+          "id": "6F89C9DEC3A38FF3",
+          "type": "item",
+          "item": {
+            "id": "oritech:foundry",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "49302553D49AAC2C",
+          "type": "item",
+          "item": {
+            "id": "oritech:biosteel_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "1F0AEE8C234FA094",
+          "type": "xp",
+          "xp": 160
+        }
+      ]
+    },
+    {
+      "id": "6C6EAAE0357EF872",
+      "x": 7.75,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create_new_age:generator_coil",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4D89DD4EF75F6C60"
+      ],
+      "tasks": [
+        {
+          "id": "4FBB052AD8F3CA02",
+          "type": "item",
+          "item": {
+            "id": "create_new_age:generator_coil",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7F69D9EF3F9DC682",
+          "type": "item",
+          "item": {
+            "id": "create_new_age:carbon_brushes",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "03B0B28BBC212EC1",
+          "type": "xp",
+          "xp": 135
+        }
+      ]
+    },
+    {
+      "id": "026BCF9B16B6AB24",
+      "x": 9.4,
+      "y": 1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create_new_age:basic_motor",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6C6EAAE0357EF872"
+      ],
+      "tasks": [
+        {
+          "id": "7B8D54B9298627FD",
+          "type": "item",
+          "item": {
+            "id": "create_new_age:basic_motor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "093BB056CD197360",
+          "type": "item",
+          "item": {
+            "id": "create_new_age:electrical_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "230B117D016A7034",
+          "type": "xp",
+          "xp": 145
+        }
+      ]
+    },
+    {
+      "id": "1340EC52A9228A3C",
+      "x": 11.0,
       "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "createaddition:alternator",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "026BCF9B16B6AB24"
+      ],
+      "tasks": [
+        {
+          "id": "525B7FE8C3B2E596",
+          "type": "item",
+          "item": {
+            "id": "createaddition:alternator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "631CFF69BC98B856",
+          "type": "item",
+          "item": {
+            "id": "createaddition:capacitor",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2C9BBA5F43218879",
+          "type": "xp",
+          "xp": 160
+        }
+      ]
+    },
+    {
+      "id": "27C97743BA3C24EB",
+      "x": 16.55,
+      "y": 0.5,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:conduit_binder",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0BDA706A09F341DA"
+      ],
+      "tasks": [
+        {
+          "id": "2200178CB1B84977",
+          "type": "item",
+          "item": {
+            "id": "enderio:conduit_binder",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "14A8A7D8F6452814",
+          "type": "item",
+          "item": {
+            "id": "enderio:conductive_alloy_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "0073E3DD1D9E6747",
+          "type": "xp",
+          "xp": 125
+        }
+      ]
+    },
+    {
+      "id": "447C2E1F964E99B7",
+      "x": 19.75,
+      "y": 0.5,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:dark_steel_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "27C97743BA3C24EB"
+      ],
+      "tasks": [
+        {
+          "id": "2C7FC6A97118736D",
+          "type": "item",
+          "item": {
+            "id": "enderio:dark_steel_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "43564FDBF69B4FAF",
+          "type": "item",
+          "item": {
+            "id": "enderio:double_layer_capacitor",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "125B1DE4A2412412",
+          "type": "xp",
+          "xp": 165
+        }
+      ]
+    },
+    {
+      "id": "4B741215EF7DD176",
+      "x": 19.75,
+      "y": 6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "modularrouters:modular_router",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7626DC6A216DE0EF"
+      ],
+      "tasks": [
+        {
+          "id": "1D81624DB40C68E8",
+          "type": "item",
+          "item": {
+            "id": "modularrouters:modular_router",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "56A0877AF0F34DEE",
+          "type": "item",
+          "item": {
+            "id": "modularrouters:blank_module",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "6F2E4DE5384FDA86",
+          "type": "xp",
+          "xp": 145
+        }
+      ]
+    },
+    {
+      "id": "30C8C3FAA2BA5456",
+      "x": 16.55,
+      "y": 4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "buildinggadgets2:gadget_building",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "01F95AC658504D8E"
+      ],
+      "tasks": [
+        {
+          "id": "075C6E053B5010F5",
+          "type": "item",
+          "item": {
+            "id": "buildinggadgets2:gadget_building",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2D89B868D89C7D41",
+          "type": "item",
+          "item": {
+            "id": "buildinggadgets2:template_manager",
+            "count": 1
+          }
+        },
+        {
+          "id": "5A27F98BA13C266C",
+          "type": "xp",
+          "xp": 140
+        }
+      ]
+    },
+    {
+      "id": "06BB44F42ECCC179",
+      "x": 16.55,
+      "y": 8.5,
+      "shape": "circle",
+      "icon": {
+        "id": "easy_mob_farm:ironbound_containment_cage",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0479452C68D64C7E"
+      ],
+      "tasks": [
+        {
+          "id": "751FB0F8E8802E83",
+          "type": "item",
+          "item": {
+            "id": "easy_mob_farm:ironbound_containment_cage",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "579688D6D1B39D61",
+          "type": "item",
+          "item": {
+            "id": "easy_mob_farm:enduring_capture_net",
+            "count": 1
+          }
+        },
+        {
+          "id": "6287FD5CB0D9FE8C",
+          "type": "item",
+          "item": {
+            "id": "chunkloaders:basic_chunk_loader",
+            "count": 1
+          }
+        },
+        {
+          "id": "5BE2FAB0D925DC0A",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "1A605C0C5308B4EF",
+      "x": 27.15,
+      "y": 4.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_electrical",

@@ -42,5 +42,6 @@ Unlocked after crafting both the Attunement Sigil and your Dimensional Alloy Swo
 
 Both Arphex dimensions unlock in Age 14 after crafting your Dimensional Alloy Sword (each rewards **1×** Netherite Ingot and 255 XP):
 
-- **Chart the Crawling** — Visit **The Crawling**. Craft a <ItemLink id="arphex:crawling_compass" /> from <ItemLink id="arphex:antenna" />, a Compass, and a Netherite Ingot to track <ItemLink id="arphex:crawling_altar" /> structures, and mine <ItemLink id="arphex:abyssal_crystal" /> deposits while keeping a Charged Porter ready.
+- **Craft a Crawling Compass** — Unlocked off the Age 14 research branch! Craft a <ItemLink id="arphex:crawling_compass" /> from <ItemLink id="arphex:antenna" />, a Compass, and a Netherite Ingot (rewards **6×** Abyssal Crystals) to locate <ItemLink id="arphex:crawling_altar" /> structures before entering **The Crawling**.
+- **Chart the Crawling** — Visit **The Crawling** and mine <ItemLink id="arphex:abyssal_crystal" /> deposits while keeping a Charged Porter ready.
 - **Chart the Webrooms** — Visit **The Webrooms**. Pack shears, fire, or cleaving weapons for dense cobwebs and harvest <ItemLink id="arphex:chitin" /> from swarming arachnids.

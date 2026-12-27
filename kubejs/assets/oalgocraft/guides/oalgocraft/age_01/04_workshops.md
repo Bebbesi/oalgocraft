@@ -61,4 +61,21 @@ These three optional quests pay off immediately as your camp expands:
   <Column><RecipeFor id="comforts:sleeping_bag_white" /></Column>
 </Row>
 
+## More Optional Foraging, Shelter & Gear
+
+Round out your first base camp at your own pace with these optional quests:
+
+- **Foraging & Camp Cooking:** Pick **<ItemLink id="minecraft:sweet_berries" />**, simmer **<ItemLink id="minecraft:mushroom_stew" />**, rig a **<ItemLink id="minecraft:fishing_rod" />**, grill **<ItemLink id="minecraft:cooked_cod" />** over your campfire, and compact **<ItemLink id="minecraft:dried_kelp_block" />** for longer expeditions.
+- **Shelter & Comfort:** Craft a **<ItemLink id="minecraft:white_bed" />** (three white wool) to lock your home spawn, hang **<ItemLink id="minecraft:oak_door" />** frames, and build **<ItemLink id="minecraft:ladder" />** shafts.
+- **Travel & Ranged Defense:** Stitch a **<ItemLink id="minecraft:bundle" />** to tuck loose seeds and berries into one slot, and carve a **<ItemLink id="minecraft:bow" />** before venturing into dark caves.
+
+<ItemGrid>
+  <ItemIcon id="minecraft:sweet_berries" />
+  <ItemIcon id="minecraft:mushroom_stew" />
+  <ItemIcon id="minecraft:fishing_rod" />
+  <ItemIcon id="minecraft:white_bed" />
+  <ItemIcon id="minecraft:bundle" />
+  <ItemIcon id="minecraft:bow" />
+</ItemGrid>
+
 **Next:** [5. Exploration & the Night Horde](05_exploration_boss.md)

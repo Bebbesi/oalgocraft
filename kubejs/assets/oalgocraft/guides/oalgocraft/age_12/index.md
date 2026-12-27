@@ -35,6 +35,12 @@ item_ids:
 - **Quantum AE2 & Late Tech:** ExtendedAE (+Plus), Advanced AE, Applied Mekanistics, AE2 OmniCells, AE2LT, and Mekanism Extras.
 - **Dimensions & Boss Mods:** **Eternal Starlight** and Bosses of Mass Destruction.
 
+### New Optional Branches
+
+- **Extended & Advanced AE2:** **Build a Crystal Assembler** and **Deploy a Quantum Crafter**.
+- **Late Tech & Lightning:** **Harness Lightning Tech** and **Upgrade to Absolute Circuits**.
+- **Eternal Starlight:** **Forge a Springstone Pickaxe**.
+
 ## Chapter Overview
 
 | Chapter | Focus | Key Milestones |

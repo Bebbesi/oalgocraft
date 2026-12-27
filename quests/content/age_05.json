@@ -3,8 +3,8 @@
   "key": "iron",
   "chapter_title": "Iron Age",
   "chapter_title_it": "Età del Ferro",
-  "chapter_subtitle": "Wrought iron unlocks deep mining, anvils, compasses, and the floating Aether.",
-  "chapter_subtitle_it": "Il ferro battuto sblocca miniere profonde, incudini, bussole e le isole dell'Aether.",
+  "chapter_subtitle": "Wrought iron unlocks anvils, Tinkers' smelteries, smart storage, airships, and the Aether.",
+  "chapter_subtitle_it": "Il ferro battuto sblocca incudini, fonderie Tinkers, magazzini intelligenti, dirigibili e l'Aether.",
   "icon": "oalgocraft:wrought_iron_ingot",
   "quests": [
     {
@@ -1091,6 +1091,416 @@
         }
       ],
       "shape": "gear"
+    },
+    {
+      "key": "a05_tcon_melter",
+      "title": "Build a Seared Melter",
+      "title_it": "Costruisci un Fonditore Scottato",
+      "subtitle": "Tinkers' 1/3 · Iron Age",
+      "subtitle_it": "Tinkers' 1/3 · Età del Ferro",
+      "description": [
+        "Smelt grout into seared bricks to craft a Seared Melter, then set it above a Seared Heater.",
+        "Pair it with a Seared Faucet and Casting Table or Basin to pour custom metal tool parts cleanly."
+      ],
+      "description_it": [
+        "Cuoci la malta in mattoni scottati per creare un Fonditore Scottato e appoggialo sopra un riscaldatore dedicato.",
+        "Abbinalo a un rubinetto e a un tavolo o bacino di colata per fondere pezzi di utensili su misura."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a05_step_blast_furnace"
+      ],
+      "icon": "tconstruct:seared_melter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Seared Melter",
+          "title_it": "Crea un Fonditore Scottato",
+          "item": "tconstruct:seared_melter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "tconstruct:grout",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ]
+    },
+    {
+      "key": "a05_tcon_smeltery",
+      "title": "Assemble a Smeltery",
+      "title_it": "Assembla una Fonderia",
+      "subtitle": "Tinkers' 2/3 · Iron Age",
+      "subtitle_it": "Tinkers' 2/3 · Età del Ferro",
+      "description": [
+        "Pour molten copper over Seared Bricks or Seared Stone inside a Casting Basin to forge the Smeltery Controller.",
+        "Ring a seared brick floor with walls, a Seared Fuel Tank, and a drain to melt ores in bulk and mix alloys."
+      ],
+      "description_it": [
+        "Versa rame fuso su mattoni o pietra scottati nel bacino di colata per forgiare il Controller della Fonderia.",
+        "Circonda un pavimento di mattoni scottati con pareti, serbatoio di carburante e scarico per fondere leghe in quantità."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a05_tcon_melter"
+      ],
+      "icon": "tconstruct:smeltery_controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Smeltery Controller",
+          "title_it": "Crea un Controller della Fonderia",
+          "item": "tconstruct:smeltery_controller",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "tconstruct:seared_brick",
+          "count": 24
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
+    },
+    {
+      "key": "a05_tcon_anvil",
+      "title": "Raise a Tinker's Anvil",
+      "title_it": "Forgia un'Incudine da Artigiano",
+      "subtitle": "Tinkers' 3/3 · Iron Age",
+      "subtitle_it": "Tinkers' 3/3 · Età del Ferro",
+      "description": [
+        "Combine three alloy or metal storage blocks over four seared stone blocks to build a Tinker's Anvil.",
+        "It unlocks heavy forged gear such as hammers, excavators, broad axes, and cleavers for fast mining and combat."
+      ],
+      "description_it": [
+        "Unisci tre blocchi di lega o metallo sopra quattro blocchi di pietra scottata per costruire un'Incudine da Artigiano.",
+        "Sblocca attrezzi pesanti come martelli, escavatori, asce larghe e mannaie per scavi e scontri rapidi."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a05_tcon_smeltery"
+      ],
+      "icon": "tconstruct:tinkers_anvil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Tinker's Anvil",
+          "title_it": "Crea un'Incudine da Artigiano",
+          "item": "tconstruct:tinkers_anvil",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "tconstruct:seared_table",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a05_toms_storage",
+      "title": "Link a Crafting Terminal",
+      "title_it": "Collega un Terminale di Crafting",
+      "subtitle": "Logistics 1/2 · Iron Age",
+      "subtitle_it": "Logistica 1/2 · Età del Ferro",
+      "description": [
+        "Attach an Inventory Connector to a bank of chests, barrels, or drawers, then place a Crafting Terminal against it.",
+        "Search every stored item from one window and craft straight from your stockpile without rummaging through chests."
+      ],
+      "description_it": [
+        "Collega un Connettore di Inventario ai tuoi bauli, barili o cassetti, poi affiancaci un Terminale di Crafting.",
+        "Cerca ogni oggetto da un'unica schermata e crea ricette direttamente dalle scorte senza aprire mille casse."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a05_storage"
+      ],
+      "icon": "toms_storage:crafting_terminal",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Crafting Terminal",
+          "title_it": "Crea un Terminale di Crafting",
+          "item": "toms_storage:crafting_terminal",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "toms_storage:inventory_cable",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 95
+        }
+      ]
+    },
+    {
+      "key": "a05_pipez_logistics",
+      "title": "Run Pipez Conduits",
+      "title_it": "Posa le Tubazioni Pipez",
+      "subtitle": "Logistics 2/2 · Iron Age",
+      "subtitle_it": "Logistica 2/2 · Età del Ferro",
+      "description": [
+        "Craft a bundle of Item Pipes to pull finished goods out of furnaces, smelteries, and farms in compact lines.",
+        "Shift-right-click a pipe end with a Pipe Wrench to set it to extract, then add Pipe Upgrades to boost speed."
+      ],
+      "description_it": [
+        "Crea un fascio di Tubi per Oggetti per estrarre materiali da fornaci, fonderie e fattorie con linee compatte.",
+        "Usa la chiave sui terminali tenendo premuto Maiusc per impostare l'estrazione e aggiungi potenziamenti per più velocità."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a05_toms_storage"
+      ],
+      "icon": "pipez:item_pipe",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 16 Item Pipes",
+          "title_it": "Crea 16 Tubi per Oggetti",
+          "item": "pipez:item_pipe",
+          "count": 16
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "pipez:basic_upgrade",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 95
+        }
+      ]
+    },
+    {
+      "key": "a05_iron_backpack",
+      "title": "Upgrade to an Iron Backpack",
+      "title_it": "Passa allo Zaino di Ferro",
+      "subtitle": "Optional Gear · Iron Age",
+      "subtitle_it": "Equipaggiamento · Età del Ferro",
+      "description": [
+        "Surround a leather backpack with 8 iron ingots to expand your mobile inventory and upgrade slots.",
+        "Slot in pickup, feeding, or magnet upgrades so long mining trips stay tidy and hands-free."
+      ],
+      "description_it": [
+        "Circonda uno zaino di pelle con 8 lingotti di ferro per ampliare spazio e slot di potenziamento.",
+        "Inserisci moduli di raccolta, alimentazione o calamita per rendere le spedizioni in miniera comode e ordinate."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a05_toms_storage"
+      ],
+      "icon": "sophisticatedbackpacks:iron_backpack",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Iron Backpack",
+          "title_it": "Crea uno Zaino di Ferro",
+          "item": "sophisticatedbackpacks:iron_backpack",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "sophisticatedbackpacks:pickup_upgrade",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "key": "a05_create_fluids",
+      "title": "Pressurize Fluid Tanks",
+      "title_it": "Installa Serbatoi di Fluidi",
+      "subtitle": "Create Iron 1/2 · Iron Age",
+      "subtitle_it": "Create Ferro 1/2 · Età del Ferro",
+      "description": [
+        "Mass-produce copper sheets with your Mechanical Press to scale up Fluid Tanks and pipes beyond bronze-forged setups.",
+        "Stack Fluid Tanks in a 1x1, 2x2, or 3x3 column to store massive reserves of water, lava, or boiler supply."
+      ],
+      "description_it": [
+        "Produci fogli di rame in serie con la Pressa Meccanica per ampliare Serbatoi di Fluidi e tubature oltre i primi modelli di bronzo.",
+        "Impila i serbatoi in colonne 1x1, 2x2 o 3x3 per conservare grandi riserve d'acqua, lava o vapore."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a05_automation"
+      ],
+      "icon": "create:fluid_tank",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 Fluid Tanks",
+          "title_it": "Crea 4 Serbatoi di Fluidi",
+          "item": "create:fluid_tank",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:fluid_pipe",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 105
+        }
+      ]
+    },
+    {
+      "key": "a05_create_steam",
+      "title": "Ignite a Steam Engine",
+      "title_it": "Avvia un Motore a Vapore",
+      "subtitle": "Create Iron 2/2 · Iron Age",
+      "subtitle_it": "Create Ferro 2/2 · Età del Ferro",
+      "description": [
+        "Mount a Steam Engine on the side of a heated Fluid Tank boiler fed steadily with water.",
+        "Pair it with a shaft to output huge rotational torque—far beyond water wheels—for sprawling automated factories."
+      ],
+      "description_it": [
+        "Monta un Motore a Vapore sul fianco di una caldaia formata da Serbatoi di Fluidi riscaldati e alimentati ad acqua.",
+        "Collegalo a un albero per generare un'enorme coppia cinetica, ideale per grandi linee industriali."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a05_create_fluids"
+      ],
+      "icon": "create:steam_engine",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Steam Engine",
+          "title_it": "Crea un Motore a Vapore",
+          "item": "create:steam_engine",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:copper_sheet",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "key": "a05_aircraft_airship",
+      "title": "Launch an Airship",
+      "title_it": "Fai decollare un Dirigibile",
+      "subtitle": "Aviation 1/2 · Iron Age",
+      "subtitle_it": "Aviazione 1/2 · Età del Ferro",
+      "description": [
+        "Build an Airship from wooden hulls, sails, a propeller, and a coal-fired engine to glide above jagged peaks.",
+        "It carries extra cargo and makes hunting Aether islands, villages, and Frostmaw peaks dramatically faster."
+      ],
+      "description_it": [
+        "Costruisci un Dirigibile con scafi in legno, vele, un'elica e un motore a carbone per sorvolare vette e foreste.",
+        "Trasporta carichi extra e rende molto più rapida la ricerca di villaggi, isole e picchi del Frostmaw."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "immersive_aircraft:airship",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Airship",
+          "title_it": "Costruisci un Dirigibile",
+          "item": "immersive_aircraft:airship",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersive_aircraft:propeller",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
+    },
+    {
+      "key": "a05_aircraft_biplane",
+      "title": "Pilot a Biplane",
+      "title_it": "Pilota un Biplano",
+      "subtitle": "Aviation 2/2 · Iron Age",
+      "subtitle_it": "Aviazione 2/2 · Età del Ferro",
+      "description": [
+        "Upgrade your hangar with a fast Biplane—or check Man of Many Planes for compact scout variants.",
+        "Keep spare fuel stocked and swap engines or landing gear to tune speed, lift, and climbing power."
+      ],
+      "description_it": [
+        "Potenzia l'hangar con un veloce Biplano oppure prova le varianti leggere da ricognizione di Man of Many Planes.",
+        "Porta carburante di scorta e cambia motori o carrelli per tarare velocità, portanza e salita."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a05_aircraft_airship"
+      ],
+      "icon": "immersive_aircraft:biplane",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Biplane",
+          "title_it": "Costruisci un Biplano",
+          "item": "immersive_aircraft:biplane",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersive_aircraft:engine",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
     },
     {
       "key": "a05_complete",

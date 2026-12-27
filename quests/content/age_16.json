@@ -926,6 +926,375 @@
       "shape": "diamond"
     },
     {
+      "key": "a16_avaritia_sculk_table",
+      "title": "Build the Sculk Crafting Table",
+      "title_it": "Costruisci il Tavolo dello Sculk",
+      "subtitle": "Optional Table · Age of Singularity",
+      "subtitle_it": "Tavolo Opzionale · Età della Singolarità",
+      "description": [
+        "Combine your Double Compressed Crafting Table with Echo Shards, Sculk, a Sculk Shrieker, and a Sculk Catalyst.",
+        "The Sculk Table is the first stepping stone up Avaritia's tiered tables and cuts costs on Diamond Lattices."
+      ],
+      "description_it": [
+        "Unisci il Banco a Doppia Compressione con Frammenti d'Eco, Sculk, un Urlatore e un Catalizzatore di Sculk.",
+        "Il Tavolo dello Sculk è il primo gradino della scala di Avaritia e riduce i costi dei Reticoli di Diamante."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a16_research"
+      ],
+      "icon": "avaritia:sculk_crafting_table",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft the Sculk Crafting Table",
+          "title_it": "Costruisci il Tavolo dello Sculk",
+          "item": "avaritia:sculk_crafting_table",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:diamond_lattice",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
+    },
+    {
+      "key": "a16_avaritia_dense_collector",
+      "title": "Upgrade to a Dense Collector",
+      "title_it": "Potenzia a Collettore Denso",
+      "subtitle": "Optional Automation · Age of Singularity",
+      "subtitle_it": "Automazione Opzionale · Età della Singolarità",
+      "description": [
+        "Compress 8 Neutron Collectors around an Endest Pearl with Diamond Lattices, Emerald Blocks, Ender Pearls, Nether Stars, and Neutronium.",
+        "Dense Collectors multiply passive Neutron Pile generation dramatically while freeing up floor space in your base."
+      ],
+      "description_it": [
+        "Combina 8 Collettori di Neutroni attorno a una Perla Suprema con Reticoli di Diamante, Blocchi di Smeraldo, Perle di Ender, Stelle del Nether e Neutronio.",
+        "Il Collettore Denso moltiplica la produzione passiva di neutroni occupando molto meno spazio alla base."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a16_step_neutron_collector"
+      ],
+      "icon": "avaritia:dense_neutron_collector",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Dense Neutron Collector",
+          "title_it": "Costruisci un Collettore di Neutroni Denso",
+          "item": "avaritia:dense_neutron_collector",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:neutron_ingot",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 290
+        }
+      ]
+    },
+    {
+      "key": "a16_avaritia_neutron_compressor",
+      "title": "Build a Neutron Compressor",
+      "title_it": "Costruisci un Compressore di Neutroni",
+      "subtitle": "Optional Automation · Age of Singularity",
+      "subtitle_it": "Automazione Opzionale · Età della Singolarità",
+      "description": [
+        "Construct a Neutron Compressor on the 9x9 Extreme Table using Iron Blocks, Neutronium, Crystal Matrix, Hoppers, and Redstone.",
+        "Feed it thousands of ingots or Deepslate to stamp out Singularities and Bedrock for Infinity Catalysts."
+      ],
+      "description_it": [
+        "Costruisci un Compressore di Neutroni sul Tavolo Estremo 9x9 con Blocchi di Ferro, Neutronio, Matrice Cristallina e Tramogge.",
+        "Alimentalo con migliaia di lingotti o Ardesia Profonda per forgiare Singolarità e Bedrock per i Catalizzatori dell'Infinito."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a16_step_neutronium"
+      ],
+      "icon": "avaritia:neutron_compressor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Neutron Compressor",
+          "title_it": "Costruisci un Compressore di Neutroni",
+          "item": "avaritia:neutron_compressor",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:crystal_matrix_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "a16_avaritia_eternal_singularity",
+      "title": "Condense an Eternal Singularity",
+      "title_it": "Condensa una Singolarità Eterna",
+      "subtitle": "Optional Mastery · Age of Singularity",
+      "subtitle_it": "Maestria Opzionale · Età della Singolarità",
+      "description": [
+        "Gather 26 distinct compressed Singularities inside the Extreme Crafting Table to forge an Eternal Singularity.",
+        "It stands as proof that your automation conquered every metal and resource chain in the pack."
+      ],
+      "description_it": [
+        "Riunisci 26 diverse Singolarità compresse sul Tavolo da Lavoro Estremo per forgiare una Singolarità Eterna.",
+        "È la prova definitiva che la tua rete di automazione ha dominato ogni risorsa del pacchetto."
+      ],
+      "category": "Endgame",
+      "mandatory": false,
+      "depends_on": [
+        "a16_avaritia_neutron_compressor"
+      ],
+      "icon": "avaritia:eternal_singularity",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Eternal Singularity",
+          "title_it": "Forgia una Singolarità Eterna",
+          "item": "avaritia:eternal_singularity",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:star_fuel",
+          "count": 4
+        },
+        {
+          "type": "xp_levels",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "key": "a16_avaritia_infinity_sword",
+      "title": "Forge the Sword of the Cosmos",
+      "title_it": "Forgia la Spada del Cosmo",
+      "subtitle": "Optional Mastery · Age of Singularity",
+      "subtitle_it": "Maestria Opzionale · Età della Singolarità",
+      "description": [
+        "Align Infinity Ingots, Crystal Matrix, Neutronium, and an Infinity Catalyst across the 9x9 grid.",
+        "No armor or boss bar can withstand its cosmic edge — the ultimate celebratory trophy weapon."
+      ],
+      "description_it": [
+        "Disponi Lingotti dell'Infinito, Matrice Cristallina, Neutronio e un Catalizzatore dell'Infinito sulla griglia 9x9.",
+        "Nessuna corazza o barra boss resiste alla sua lama cosmica: è l'arma trofeo definitiva."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a16_step_infinity"
+      ],
+      "icon": "avaritia:infinity_sword",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge the Sword of the Cosmos",
+          "title_it": "Forgia la Spada del Cosmo",
+          "item": "avaritia:infinity_sword",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:enhancement_core",
+          "count": 1
+        },
+        {
+          "type": "xp_levels",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "key": "a16_avaritia_infinity_pickaxe",
+      "title": "Forge the World Breaker",
+      "title_it": "Forgia il Frantumamondi",
+      "subtitle": "Optional Mastery · Age of Singularity",
+      "subtitle_it": "Maestria Opzionale · Età della Singolarità",
+      "description": [
+        "Craft Avaritia's Infinity Pickaxe on the 9x9 grid using Infinity Ingots, Crystal Matrix Blocks, Neutronium, and a Catalyst.",
+        "Toggle its hammer mode to shatter entire cliffs into tidy loot bundles in a single swing."
+      ],
+      "description_it": [
+        "Crea il Piccone dell'Infinito di Avaritia sulla griglia 9x9 con Lingotti dell'Infinito, Matrice Cristallina, Neutronio e Catalizzatore.",
+        "Attiva la modalità martello per polverizzare intere montagne raccogliendo tutto in un solo colpo."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a16_step_infinity"
+      ],
+      "icon": "avaritia:infinity_pickaxe",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge the Infinity Pickaxe",
+          "title_it": "Forgia il Piccone dell'Infinito",
+          "item": "avaritia:infinity_pickaxe",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 64
+        },
+        {
+          "type": "xp_levels",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "key": "a16_avaritia_infinity_elytra",
+      "title": "Upgrade to Infinity Wings",
+      "title_it": "Forgia le Ali dell'Infinito",
+      "subtitle": "Optional Mastery · Age of Singularity",
+      "subtitle_it": "Maestria Opzionale · Età della Singolarità",
+      "description": [
+        "Elevate ordinary Elytra with an Enhancement Core, Crystal Matrix, Neutronium, and an Upgrade Template at the Extreme Smithing Table.",
+        "Soar effortlessly across every conquered Age dimension with style worthy of the Grand Finale."
+      ],
+      "description_it": [
+        "Potenzia delle Elitre comuni al Tavolo da Forgiatura Estremo con un Nucleo di Potenziamento, Matrice Cristallina e Neutronio.",
+        "Solca senza limiti i cieli di tutte le sedici Età conquistate con ali degne del Gran Finale."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a16_avaritia_infinity_pickaxe"
+      ],
+      "icon": "avaritia:infinity_elytra",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge the Infinity Elytra",
+          "title_it": "Forgia le Elitre dell'Infinito",
+          "item": "avaritia:infinity_elytra",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:cosmic_meatballs",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "key": "a16_mek_extras_infinite",
+      "title": "Craft an Infinite Circuit",
+      "title_it": "Forgia un Circuito Infinito",
+      "subtitle": "Grand Finale · Age of Singularity",
+      "subtitle_it": "Gran Finale · Età della Singolarità",
+      "description": [
+        "Upgrade a Cosmic Control Circuit with Spectrum Alloy to forge Mekanism Extras' Infinite Control Circuit.",
+        "It completes the Supreme to Cosmic to Infinite arc and unlocks peak energy cubes and factory tiers."
+      ],
+      "description_it": [
+        "Potenzia un Circuito di Controllo Cosmico con Lega Spettrale per forgiare il Circuito Infinito di Mekanism Extras.",
+        "Corona la scalata da Supremo a Cosmico fino a Infinito, sbloccando cubi energetici e fabbriche al massimo grado."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a16_step_infinity"
+      ],
+      "icon": "mekanism_extras:infinite_control_circuit",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Infinite Control Circuit",
+          "title_it": "Forgia un Circuito di Controllo Infinito",
+          "item": "mekanism_extras:infinite_control_circuit",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism_extras:infinite_energy_cube",
+          "count": 1
+        },
+        {
+          "type": "xp_levels",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "key": "a16_infinite_ae2_cell",
+      "title": "Craft an Infinity Storage Cell",
+      "title_it": "Forgia una Cella d'Archivio Infinita",
+      "subtitle": "Grand Finale · Age of Singularity",
+      "subtitle_it": "Gran Finale · Età della Singolarità",
+      "description": [
+        "Bind an Oblivion Singularity, an Infinity Core, Netherite Blocks, Nether Stars, and Vibrant Quartz Glass.",
+        "This limitless ME cell holds your entire post-Singularity empire inside a single drive bay."
+      ],
+      "description_it": [
+        "Vincola una Singolarità dell'Oblio, un Nucleo dell'Infinito, Blocchi di Netherite, Stelle del Nether e Vetro di Quarzo Vibrante.",
+        "Questa cella ME senza limiti custodisce l'intero bottino del tuo impero post-Singolarità in un solo slot."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a16_mek_extras_infinite"
+      ],
+      "icon": "extendedae_plus:infinity_biginteger_cell",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Infinity Storage Cell",
+          "title_it": "Forgia una Cella d'Archivio Infinita",
+          "item": "extendedae_plus:infinity_biginteger_cell",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "extendedae_plus:1024x_crafting_accelerator",
+          "count": 1
+        },
+        {
+          "type": "xp_levels",
+          "amount": 12
+        }
+      ]
+    },
+    {
       "key": "a16_complete",
       "title": "Complete the Age of Singularity",
       "title_it": "Completa l'Età della Singolarità",

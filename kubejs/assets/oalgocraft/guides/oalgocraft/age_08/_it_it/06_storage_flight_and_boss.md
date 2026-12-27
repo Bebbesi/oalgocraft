@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: Archivi, Volo e Wroughtnaut
+  title: Arsenale, Veicoli e Wroughtnaut
   parent: index.md
   position: 60
   icon: mowziesmobs:wrought_axe
@@ -15,19 +15,19 @@ item_ids:
   - mowziesmobs:wrought_axe
 ---
 
-# 6. Archivi, Volo e Wroughtnaut
+# 6. Arsenale, Veicoli e Wroughtnaut
 
-Con le fabbriche attive, razionalizza i depositi di massa, spicca il volo con aerei o dirigibili e sconfiggi il **boss obbligatorio dell'Età 8**.
+Con le fabbriche attive, esplora le **armi da fuoco industriali** e i **veicoli pesanti** (potenziando depositi e velivoli già sbloccati tra l'Età 2 e l'Età 5) e sconfiggi il **boss obbligatorio dell'Età 8**.
 
-## Archiviazione Industriale
+## Armi da Fuoco Industriali e Veicoli Pesanti
 
-- **Storage Drawers:** Raccogli grandi quantità di pietra, ferro, rame e ottone in <ItemLink id="storagedrawers:oak_full_drawers_1" /> collegati a un <ItemLink id="storagedrawers:controller" /> — imbuti e scivoli Create possono scaricare tutto da un'unica faccia!
-- **Sophisticated Storage:** Applica <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> a bauli e barili per aggiungere compattazione, filtro e capienza extra direttamente nei tuoi magazzini!
+- **Banco d'Armaiolo TaCZ:** allestisci un **<ItemLink id="tacz:gun_smith_table" />** per costruire armi di precisione e accessori per gli scontri avanzati.
+- **Banco Veicoli MTS:** apri un **<ItemLink id="mts:mts.vehiclebench" />** per assemblare mezzi pesanti terrestri e aerei dedicati ai trasporti industriali!
 
-## Aerei e Aeronavi
+## Depositi e Velivoli Precedenti *(Sbloccati nelle Età 2–5)*
 
-- **Immersive Aircraft:** Costruisci un <ItemLink id="immersive_aircraft:airship" /> o un rapido <ItemLink id="immersive_aircraft:biplane" /> a carbone per esplorare dall'alto e cercare le Camere di Ferro.
-- **Valkyrien Skies / Eureka:** Crea la tua nave volante con un <ItemLink id="vs_eureka:oak_ship_helm" /> e blocchi <ItemLink id="vs_eureka:balloon" /> per trasportare basi mobili ovunque!
+- **Storage Drawers e Sophisticated Storage:** raccogli grandi quantità di materiali in <ItemLink id="storagedrawers:oak_full_drawers_1" /> collegati a un <ItemLink id="storagedrawers:controller" /> e applica <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> a bauli e barili.
+- **Immersive Aircraft ed Eureka:** pilota un <ItemLink id="immersive_aircraft:airship" />, un rapido <ItemLink id="immersive_aircraft:biplane" /> o una nave volante con <ItemLink id="vs_eureka:oak_ship_helm" /> e <ItemLink id="vs_eureka:balloon" /> per cercare le Camere di Ferro.
 
 <ItemGrid>
   <ItemIcon id="storagedrawers:oak_full_drawers_1" />

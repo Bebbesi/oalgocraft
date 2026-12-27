@@ -38,7 +38,7 @@ Sbloccata dopo **Accumula energia**, la missione di ricerca obbligatoria **Forgi
 - **Primi passi:** Dai fuoco alla bedrock con l'acciarino per raccogliere **<ItemLink id="enderio:grains_of_infinity" />**, uniscili al ferro per il Telaio del Vuoto e costruisci l'**<ItemLink id="enderio:alloy_smelter" />** con ingranaggi di ferro, fornaci, ossidiana e telaio.
 - **Macchine chiave:** Costruisci un **<ItemLink id="enderio:sag_mill" />** per frantumare minerali e un **<ItemLink id="enderio:alloy_smelter" />** per forgiare <ItemLink id="enderio:conductive_alloy_ingot" />, <ItemLink id="enderio:pulsating_alloy_ingot" />, <ItemLink id="enderio:vibrant_alloy_ingot" /> e <ItemLink id="enderio:soularium_ingot" />.
 - **Condensatori:** Velocizza le macchine passando da <ItemLink id="enderio:basic_capacitor" /> a <ItemLink id="enderio:double_layer_capacitor" /> e infine a <ItemLink id="enderio:octadic_capacitor" />.
-- **Cablaggio pulito:** Inserisci oggetti, fluidi, energia e pietrarossa in un unico blocco grazie a **<ItemLink id="enderio:conduit" />**, <ItemLink id="enderio:conduit_binder" /> e <ItemLink id="enderio:conduit_probe" />.
+- **Cablaggio pulito e ramo facoltativo Ender IO (1/2–2/2):** Inserisci oggetti, fluidi, energia e pietrarossa in un unico blocco grazie a **<ItemLink id="enderio:conduit" />**, <ItemLink id="enderio:conduit_binder" /> (**Cuoci il Legante per Condotti 1/2**, ricompensa: **4×** Lingotti di Lega Conduttiva) e <ItemLink id="enderio:conduit_probe" />. Prosegui con **Forgia l'Acciaio Oscuro (2/2)** (<ItemLink id="enderio:dark_steel_ingot" />, con ferro, ossidiana e carbone o polvere di carbone; ricompensa: **2×** Condensatori a Doppio Strato).
 
 ## Oritech — Fabbriche Modulari ad Alta Tecnologia
 
@@ -56,7 +56,8 @@ Oritech introduce macchinari modulari alimentati da nuclei potenziabili (<ItemLi
 </ItemGrid>
 
 - **Leghe chiave:** <ItemLink id="oritech:adamant_ingot" />, <ItemLink id="oritech:energite_ingot" />, <ItemLink id="oritech:duratium_ingot" /> e <ItemLink id="oritech:fluxite" /> alimentano <ItemLink id="oritech:motor" />, <ItemLink id="oritech:hand_drill" /> e <ItemLink id="oritech:chainsaw" />.
-- **Generatori:** <ItemLink id="oritech:basic_generator" />, <ItemLink id="oritech:bio_generator" />, <ItemLink id="oritech:fuel_generator" />, <ItemLink id="oritech:lava_generator" /> e <ItemLink id="oritech:big_solar_panel" />, oltre al reattore modulare <ItemLink id="oritech:nuclear_reactor_controller" />.
+- **Ramo facoltativo Oritech (1/2–2/2):** Inizia con **Costruisci un Generatore Base Oritech (1/2)** (<ItemLink id="oritech:basic_generator" />, ricompensa: **2×** Bobine Magnetiche), poi **Assembla una Fonderia Oritech (2/2)** (<ItemLink id="oritech:foundry" />, ricompensa: **4×** Lingotti di Biosteel).
+- **Altri generatori:** Espandi con <ItemLink id="oritech:bio_generator" />, <ItemLink id="oritech:fuel_generator" />, <ItemLink id="oritech:lava_generator" /> e <ItemLink id="oritech:big_solar_panel" />, oltre al reattore modulare <ItemLink id="oritech:nuclear_reactor_controller" />.
 
 ## Altri Strumenti dell'Età 9
 

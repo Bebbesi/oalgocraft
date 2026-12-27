@@ -1045,7 +1045,7 @@
       "y": 5.0,
       "shape": "circle",
       "icon": {
-        "id": "mekanism:raw_uranium",
+        "id": "immersiveengineering:raw_uranium",
         "count": 1
       },
       "optional": true,
@@ -1058,7 +1058,7 @@
           "id": "4E9922091D4B1427",
           "type": "item",
           "item": {
-            "id": "mekanism:raw_uranium",
+            "id": "immersiveengineering:raw_uranium",
             "count": 1
           },
           "count": 8,
@@ -2072,7 +2072,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "mysticalagradditions:insanium_gemstone",
+        "id": "mysticalagriculture:imperium_gemstone",
         "count": 1
       },
       "dependencies": [
@@ -2086,12 +2086,12 @@
       ]
     },
     {
-      "id": "2C8C6CA717353048",
+      "id": "7C74C3E3E6D44140",
       "x": 2.0,
       "y": 14.0,
       "shape": "circle",
       "icon": {
-        "id": "mysticalagradditions:insanium_gemstone",
+        "id": "mysticalagriculture:imperium_gemstone",
         "count": 1
       },
       "optional": true,
@@ -2101,10 +2101,10 @@
       ],
       "tasks": [
         {
-          "id": "3C7FA987734982BA",
+          "id": "43F74FF5FD0938B8",
           "type": "item",
           "item": {
-            "id": "mysticalagradditions:insanium_gemstone",
+            "id": "mysticalagriculture:imperium_gemstone",
             "count": 1
           },
           "count": 4,
@@ -2113,12 +2113,12 @@
       ],
       "rewards": [
         {
-          "id": "0845283E05DCA83E",
+          "id": "63E2D391985ABD98",
           "type": "xp",
           "xp": 31
         },
         {
-          "id": "4EBC63EBBFB4B8E7",
+          "id": "0CF44A38B2CFA7BE",
           "type": "item",
           "item": {
             "id": "minecraft:enchanted_golden_apple",
@@ -2128,12 +2128,12 @@
       ]
     },
     {
-      "id": "508CA4779CDCD5AD",
+      "id": "370E1A9DF2D53BFC",
       "x": 4.0,
       "y": 14.0,
       "shape": "circle",
       "icon": {
-        "id": "mysticalagradditions:insanium_ingot",
+        "id": "mysticalagriculture:imperium_ingot",
         "count": 1
       },
       "optional": true,
@@ -2143,10 +2143,10 @@
       ],
       "tasks": [
         {
-          "id": "7BDB6A1992D04218",
+          "id": "2472FC2FB4217EDA",
           "type": "item",
           "item": {
-            "id": "mysticalagradditions:insanium_ingot",
+            "id": "mysticalagriculture:imperium_ingot",
             "count": 1
           },
           "count": 8,
@@ -2155,12 +2155,12 @@
       ],
       "rewards": [
         {
-          "id": "00F95D0741B76DB3",
+          "id": "7CC151AE8C459B8C",
           "type": "xp",
           "xp": 31
         },
         {
-          "id": "512B0845E11F3021",
+          "id": "33C0327AE582855A",
           "type": "item",
           "item": {
             "id": "minecraft:diamond",
@@ -2171,12 +2171,12 @@
       ]
     },
     {
-      "id": "0BEF50E891DD67C1",
+      "id": "1D885D09CEC5862C",
       "x": 6.0,
       "y": 14.0,
       "shape": "circle",
       "icon": {
-        "id": "mysticalagriculture:awakened_supremium_gemstone",
+        "id": "mysticalagriculture:inferium_gemstone",
         "count": 1
       },
       "optional": true,
@@ -2186,10 +2186,10 @@
       ],
       "tasks": [
         {
-          "id": "10FFDC353E5514B4",
+          "id": "5B34C78378C85F2B",
           "type": "item",
           "item": {
-            "id": "mysticalagriculture:awakened_supremium_gemstone",
+            "id": "mysticalagriculture:inferium_gemstone",
             "count": 1
           },
           "count": 4,
@@ -2198,67 +2198,23 @@
       ],
       "rewards": [
         {
-          "id": "12E19E90571E3F3C",
+          "id": "50693DE6D114899B",
           "type": "xp",
           "xp": 31
         },
         {
-          "id": "6E210D5A157AB4F3",
+          "id": "7951C198782192D2",
           "type": "item",
           "item": {
-            "id": "oalgocraft:celestial_gold_ingot",
+            "id": "minecraft:enchanted_golden_apple",
             "count": 1
-          },
-          "count": 3
-        }
-      ]
-    },
-    {
-      "id": "298F8528C49331BF",
-      "x": 8.0,
-      "y": 14.0,
-      "shape": "circle",
-      "icon": {
-        "id": "mysticalagriculture:awakened_supremium_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "56486A29C4CC43FD"
-      ],
-      "tasks": [
-        {
-          "id": "1959689AB907E05F",
-          "type": "item",
-          "item": {
-            "id": "mysticalagriculture:awakened_supremium_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "66B283F7F85A0036",
-          "type": "xp",
-          "xp": 31
-        },
-        {
-          "id": "3FA51C07AD893E25",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 1
-          },
-          "count": 12
+          }
         }
       ]
     },
     {
       "id": "4B42372EBCB9844C",
-      "x": 10.0,
+      "x": 8.0,
       "y": 14.0,
       "shape": "circle",
       "icon": {
@@ -2295,6 +2251,49 @@
             "id": "minecraft:enchanted_golden_apple",
             "count": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "0F321BED933C4511",
+      "x": 10.0,
+      "y": 14.0,
+      "shape": "circle",
+      "icon": {
+        "id": "naturesaura:infused_iron",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "56486A29C4CC43FD"
+      ],
+      "tasks": [
+        {
+          "id": "6ABED4594CF48EA7",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:infused_iron",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5DED68ADE4DE1A21",
+          "type": "xp",
+          "xp": 31
+        },
+        {
+          "id": "5F8F0A28974EF80B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },

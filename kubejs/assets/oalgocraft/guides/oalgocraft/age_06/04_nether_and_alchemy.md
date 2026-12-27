@@ -58,7 +58,7 @@ Add **Redstone** to extend duration (8 min Fire Resistance!), or **Glowstone Dus
   <ItemIcon id="mynethersdelight:burnt_roll" />
 </ItemGrid>
 
-> **Bonus:** Check **My Nether's Delight** recipes (like <ItemLink id="mynethersdelight:burnt_roll" />) for filling Nether foods while farming fortresses!
+> **Bonus:** Check **My Nether's Delight** recipes — like <ItemLink id="mynethersdelight:burnt_roll" />, **<ItemLink id="mynethersdelight:chilidog" />**, and **<ItemLink id="mynethersdelight:blue_tenderloin_steak" />** — for filling Nether foods while farming fortresses!
 
 ## Next Step
 

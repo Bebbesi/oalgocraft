@@ -24,6 +24,7 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 - **Re-Avaritia** — Tiered crafting tables up to the 9×9 <ItemLink id="avaritia:extreme_crafting_table" />, Neutron Collectors, Neutron Compressors, <ItemLink id="avaritia:infinity_ingot" />, and Infinity gear.
 - **Extended Crafting Singularities** — Endgame singularity catalysts (<ItemLink id="extendedcrafting:singularity" />, <ItemLink id="extendedcrafting:ultimate_singularity" />).
 - **Mystical Agradditions Neutronium** — <ItemLink id="mysticalagradditions:neutronium_crux" /> for late-game essence production.
+- **Mekanism Extras & ExtendedAE Plus (Infinity)** — Infinite Control Circuits, Infinity Storage Cells, and 1024× crafting accelerators.
 - **OalgoCraft Endgame** — Singularity gear, <ItemLink id="oalgocraft:singularity_core" />, <ItemLink id="oalgocraft:attunement_age16" />, and <ItemLink id="oalgocraft:singularity_catalyst" />.
 
 ## Progression Roadmap (19 Mandatory Quests)
@@ -33,6 +34,12 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 3. Complete **Step 1/5: Forge Crystal Matrix Ingots** (**4×** <ItemLink id="avaritia:crystal_matrix_ingot" />), then **Step 2/5: Build the Extreme Crafting Table** (<ItemLink id="avaritia:extreme_crafting_table" />).
 4. Place **Step 3/5: Build a Neutron Collector** (<ItemLink id="avaritia:neutron_collector" />), finish **Step 4/5: Compress Neutronium** (**4×** <ItemLink id="avaritia:neutron_ingot" />), and complete **Step 5/5: Forge an Infinity Ingot** (<ItemLink id="avaritia:infinity_ingot" />).
 5. Present **all 16 Age relics** (non-consuming at the seal!) in **Complete the Age of Singularity** to earn <ItemLink id="oalgocraft:singularity_catalyst" /> and unlock the optional final battle: **The Singularity** (**Defeat the Singularity Guardian** — right-clicking the catalyst in The Singularity *consumes* all 16 relics!).
+
+### Grand Finale & Optional Mastery Branches
+
+- **Avaritia Automation:** Build the **Sculk Crafting Table**, upgrade to a **Dense Collector**, build a **Neutron Compressor**, and condense an **Eternal Singularity**.
+- **Infinity Mastery:** Forge the **Sword of the Cosmos**, **World Breaker**, and **Infinity Wings**.
+- **Grand Finale Tech:** Craft an **Infinite Circuit** and an **Infinity Storage Cell**.
 
 <ItemGrid>
   <ItemIcon id="avaritia:diamond_lattice" />

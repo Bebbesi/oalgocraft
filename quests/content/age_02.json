@@ -3,8 +3,8 @@
   "key": "stone",
   "chapter_title": "Stone Age",
   "chapter_title_it": "Età della Pietra",
-  "chapter_subtitle": "Stone walls and dependable tools turn a camp into a settlement.",
-  "chapter_subtitle_it": "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
+  "chapter_subtitle": "Stone walls, drawers, cutting boards, and dependable tools turn a camp into a settlement.",
+  "chapter_subtitle_it": "Mura di pietra, cassetti, taglieri e utensili affidabili trasformano il campo in un insediamento.",
   "icon": "minecraft:cobblestone",
   "quests": [
     {
@@ -1009,6 +1009,501 @@
         }
       ],
       "shape": "gear"
+    },
+    {
+      "key": "a02_food_knife",
+      "title": "Knap a flint knife",
+      "title_it": "Scheggia un coltello di selce",
+      "subtitle": "Optional Kitchen · Stone Age",
+      "subtitle_it": "Cucina Facoltativa · Età della Pietra",
+      "description": [
+        "Combine one flint diagonally above a stick to craft Farmer's Delight's flint knife.",
+        "Slice raw meats on your cutting board and harvest straw when cutting tall wild grass."
+      ],
+      "description_it": [
+        "Unisci una selce sopra un bastone in diagonale per il coltello di selce di Farmer's Delight.",
+        "Affetta la carne sul tagliere e raccogli paglia tagliando l'erba alta selvatica."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a02_step_cooking_pot"
+      ],
+      "icon": "farmersdelight:flint_knife",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a flint knife",
+          "title_it": "Crea un coltello di selce",
+          "item": "farmersdelight:flint_knife",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "farmersdelight:straw",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 38
+        }
+      ]
+    },
+    {
+      "key": "a02_food_cabinet",
+      "title": "Build a pantry cabinet",
+      "title_it": "Costruisci una dispensa",
+      "subtitle": "Optional Kitchen · Stone Age",
+      "subtitle_it": "Cucina Facoltativa · Età della Pietra",
+      "description": [
+        "Craft an oak cabinet from six slabs and two oak trapdoors for neat kitchen storage.",
+        "Cabinets keep a single clean line along walls and open beneath solid countertops."
+      ],
+      "description_it": [
+        "Crea un mobiletto di quercia con sei lastre e due botole per ordinare la cucina.",
+        "Le dispense si allineano pulite lungo le pareti e si aprono anche sotto i piani di lavoro."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a02_food_knife"
+      ],
+      "icon": "farmersdelight:oak_cabinet",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an oak cabinet",
+          "title_it": "Crea un mobiletto di quercia",
+          "item": "farmersdelight:oak_cabinet",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:oak_planks",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    {
+      "key": "a02_food_straw",
+      "title": "Bind straw bales",
+      "title_it": "Lega balle di paglia",
+      "subtitle": "Optional Building · Stone Age",
+      "subtitle_it": "Costruzione Facoltativa · Età della Pietra",
+      "description": [
+        "Compress nine straw from knife-cut grass into a warm straw bale for cozy barn roofs.",
+        "Straw bales also soften hard falls and decompose into canvas, rope, or organic compost."
+      ],
+      "description_it": [
+        "Compatta nove fasci di paglia ottenuta col coltello in una balla calda per tetti rustici.",
+        "Le balle attutiscono anche le cadute e servono per tele, corde o compost organico."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a02_food_knife"
+      ],
+      "icon": "farmersdelight:straw_bale",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x straw bale",
+          "title_it": "Crea 2 balle di paglia",
+          "item": "farmersdelight:straw_bale",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "farmersdelight:rope",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 38
+        }
+      ]
+    },
+    {
+      "key": "a02_food_carrot_crate",
+      "title": "Pack harvest crates",
+      "title_it": "Riempi casse di carote",
+      "subtitle": "Optional Farming · Stone Age",
+      "subtitle_it": "Agricoltura Facoltativa · Età della Pietra",
+      "description": [
+        "Pack nine carrots into a wooden crate to condense farm harvests into tidy stacks.",
+        "Unpack a crate whenever you need fresh crops for cooking, trading, or feeding animals."
+      ],
+      "description_it": [
+        "Riponi nove carote in una cassa di legno per compattare i raccolti in pile ordinate.",
+        "Apri la cassa quando ti servono ortaggi freschi per cucinare, scambiare o allevare animali."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a02_farm"
+      ],
+      "icon": "farmersdelight:carrot_crate",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a carrot crate",
+          "title_it": "Crea una cassa di carote",
+          "item": "farmersdelight:carrot_crate",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:carrot",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 38
+        }
+      ]
+    },
+    {
+      "key": "a02_food_wine_pot",
+      "title": "Set a grapevine pot",
+      "title_it": "Prepara un tino da uva",
+      "subtitle": "Optional Brewing · Stone Age",
+      "subtitle_it": "Fermentazione Facoltativa · Età della Pietra",
+      "description": [
+        "Craft a grapevine pot from three oak planks and two slabs to stomp freshly picked grapes.",
+        "Collect wild red or white grapes from sunny hills and forests to start your cellar early."
+      ],
+      "description_it": [
+        "Crea un tino con tre assi e due lastre di quercia per pigiare l'uva appena raccolta.",
+        "Cerca uva rossa o bianca selvatica su colline soleggiate e boschi per avviare la cantina."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a02_step_barrel"
+      ],
+      "icon": "vinery:grapevine_pot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a grapevine pot",
+          "title_it": "Crea un tino per uva",
+          "item": "vinery:grapevine_pot",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "vinery:red_grape",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 42
+        }
+      ]
+    },
+    {
+      "key": "a02_storage_drawer",
+      "title": "Install storage drawers",
+      "title_it": "Installa cassetti di deposito",
+      "subtitle": "Optional Storage · Stone Age",
+      "subtitle_it": "Deposito Facoltativo · Età della Pietra",
+      "description": [
+        "Craft an oak full drawer from six planks and one chest to hold huge stacks of one item.",
+        "Left-click to pull a stack out and right-click to deposit cobblestone or timber in one tap."
+      ],
+      "description_it": [
+        "Crea un cassetto di quercia con sei assi e un baule per conservare grandi pile di un oggetto.",
+        "Clic sinistro per estrarre e clic destro per depositare pietra o legno in un solo gesto."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a02_storage"
+      ],
+      "icon": "storagedrawers:oak_full_drawers_1",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an oak full drawer",
+          "title_it": "Crea un cassetto singolo di quercia",
+          "item": "storagedrawers:oak_full_drawers_1",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "storagedrawers:oak_trim",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "key": "a02_storage_drawer4",
+      "title": "Build a quad drawer wall",
+      "title_it": "Allestisci cassetti quadrupli",
+      "subtitle": "Optional Storage · Stone Age",
+      "subtitle_it": "Deposito Facoltativo · Età della Pietra",
+      "description": [
+        "Arrange four chests around oak planks to craft four quad drawers in one go.",
+        "Each compact block sorts four different materials while showing clear front icons."
+      ],
+      "description_it": [
+        "Disponi quattro bauli con assi di quercia per creare quattro cassetti quadrupli alla volta.",
+        "Ogni blocco compatto ordina quattro materiali diversi mostrandone subito l'icona sul davanti."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a02_storage_drawer"
+      ],
+      "icon": "storagedrawers:oak_full_drawers_4",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4x quad oak drawer",
+          "title_it": "Crea 4 cassetti quadrupli di quercia",
+          "item": "storagedrawers:oak_full_drawers_4",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "storagedrawers:drawer_key",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 52
+        }
+      ]
+    },
+    {
+      "key": "a02_storage_soph_barrel",
+      "title": "Upgrade to wood barrels",
+      "title_it": "Passa ai barili potenziabili",
+      "subtitle": "Optional Storage · Stone Age",
+      "subtitle_it": "Deposito Facoltativo · Età della Pietra",
+      "description": [
+        "Craft a Sophisticated Storage barrel from planks, slabs, and a lever.",
+        "These handsome wooden barrels later upgrade straight into copper, iron, and diamond tiers."
+      ],
+      "description_it": [
+        "Crea un barile di Sophisticated Storage con assi, lastre e una leva.",
+        "Questi barili in legno si potranno poi potenziare direttamente in rame, ferro e diamante."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a02_storage"
+      ],
+      "icon": "sophisticatedstorage:barrel",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Sophisticated barrel",
+          "title_it": "Crea un barile potenziabile",
+          "item": "sophisticatedstorage:barrel",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "sophisticatedstorage:paintbrush",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "key": "a02_storage_tape",
+      "title": "Roll packing tape",
+      "title_it": "Prepara nastro da imballo",
+      "subtitle": "Optional Logistics · Stone Age",
+      "subtitle_it": "Logistica Facoltativa · Età della Pietra",
+      "description": [
+        "Combine one slime ball and one paper to craft packing tape for relocating loaded barrels.",
+        "Tape a full container, break it cleanly, and carry its entire inventory to a new workshop."
+      ],
+      "description_it": [
+        "Unisci una palla di slime e un foglio di carta per il nastro da imballo.",
+        "Sigilla un barile pieno, rompilo e spostalo intero con tutto il contenuto nella nuova base."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a02_storage_soph_barrel"
+      ],
+      "icon": "sophisticatedstorage:packing_tape",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft packing tape",
+          "title_it": "Crea il nastro da imballo",
+          "item": "sophisticatedstorage:packing_tape",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:paper",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 44
+        }
+      ]
+    },
+    {
+      "key": "a02_build_grindstone",
+      "title": "Set a grindstone",
+      "title_it": "Piazza una mola",
+      "subtitle": "Optional Workshop · Stone Age",
+      "subtitle_it": "Officina Facoltativa · Età della Pietra",
+      "description": [
+        "Mount a stone slab between sticks and planks to craft a workshop grindstone.",
+        "Merge worn tools to extend their life and strip unwanted curses once magic unlocks."
+      ],
+      "description_it": [
+        "Fissa una lastra di pietra tra bastoni e assi per costruire una mola da officina.",
+        "Unisci attrezzi usurati per ripararli e ripulire incantesimi sgraditi quando arriverà la magia."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a02_step_bricks"
+      ],
+      "icon": "minecraft:grindstone",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a grindstone",
+          "title_it": "Crea una mola",
+          "item": "minecraft:grindstone",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:stone_bricks",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 42
+        }
+      ]
+    },
+    {
+      "key": "a02_build_planter",
+      "title": "Shape clay planters",
+      "title_it": "Modella fioriere in mattoni",
+      "subtitle": "Optional Decor · Stone Age",
+      "subtitle_it": "Arredo Facoltativo · Età della Pietra",
+      "description": [
+        "Line seven bricks around bone meal and rich soil to build a decorative planter box.",
+        "Age organic compost near water or mushrooms until it turns into rich soil first.",
+        "Grow flowers, herbs, and small crops cleanly on masonry balconies and kitchen sills."
+      ],
+      "description_it": [
+        "Disponi sette mattoni attorno a farina d'ossa e terreno fertile per una fioriera decorativa.",
+        "Lascia maturare del compost organico vicino ad acqua o funghi per ottenere il terreno fertile.",
+        "Coltiva fiori, erbe e piccole colture in ordine su balconi di pietra e davanzali."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a02_step_bricks"
+      ],
+      "icon": "supplementaries:planter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a planter",
+          "title_it": "Crea una fioriera",
+          "item": "supplementaries:planter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:brick",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 42
+        }
+      ]
+    },
+    {
+      "key": "a02_build_notice",
+      "title": "Post a notice board",
+      "title_it": "Affiggi una bacheca",
+      "subtitle": "Optional Decor · Stone Age",
+      "subtitle_it": "Arredo Facoltativo · Età della Pietra",
+      "description": [
+        "Surround one sheet of paper with eight planks to frame a sturdy village notice board.",
+        "Pin maps, books, or banners inside to mark directions between your quarry and homestead."
+      ],
+      "description_it": [
+        "Circonda un foglio di carta con otto assi per costruire una robusta bacheca del villaggio.",
+        "Inserisci mappe, libri o stendardi per segnare le rotte tra la cava e il tuo insediamento."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a02_frontier"
+      ],
+      "icon": "supplementaries:notice_board",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a notice board",
+          "title_it": "Crea una bacheca",
+          "item": "supplementaries:notice_board",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:map",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 46
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a02_complete",

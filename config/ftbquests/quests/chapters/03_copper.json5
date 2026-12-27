@@ -56,7 +56,7 @@
     {
       "id": "2794ABC79BD5A05B",
       "x": 2.6,
-      "y": 0.5,
+      "y": -0.5,
       "shape": "rsquare",
       "icon": {
         "id": "spelunkery:rope_ladder",
@@ -96,8 +96,8 @@
     },
     {
       "id": "571F611194C1D3B3",
-      "x": 6.6,
-      "y": -0.5,
+      "x": 5.0,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:raw_copper",
@@ -137,8 +137,8 @@
     },
     {
       "id": "6335F4AB22685D21",
-      "x": 9.0,
-      "y": 1.0,
+      "x": 7.75,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:raw_copper_block",
@@ -178,8 +178,8 @@
     },
     {
       "id": "2A2A61FC5A4A04A5",
-      "x": 9.0,
-      "y": -1.0,
+      "x": 7.75,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:copper_ingot",
@@ -219,8 +219,8 @@
     },
     {
       "id": "5A7708D3B6581C70",
-      "x": 14.8,
-      "y": 1.5,
+      "x": 12.75,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:copper_block",
@@ -251,8 +251,8 @@
     },
     {
       "id": "57EAA03B854E7399",
-      "x": 14.8,
-      "y": 3.5,
+      "x": 12.75,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:lightning_rod",
@@ -291,8 +291,8 @@
     },
     {
       "id": "4B3397CB251B72C8",
-      "x": 14.8,
-      "y": -0.5,
+      "x": 12.75,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:brush",
@@ -331,8 +331,8 @@
     },
     {
       "id": "4B3C07248DB8D907",
-      "x": 6.6,
-      "y": 1.5,
+      "x": 5.0,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "farmersdelight:rich_soil",
@@ -372,8 +372,8 @@
     },
     {
       "id": "1863C98CAA42D616",
-      "x": 14.8,
-      "y": -2.5,
+      "x": 12.75,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_pickaxe",
@@ -412,8 +412,8 @@
     },
     {
       "id": "3A22F65DEF639A5B",
-      "x": 14.8,
-      "y": -7.0,
+      "x": 12.75,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_axe",
@@ -452,8 +452,8 @@
     },
     {
       "id": "3AEA5876F4A6D4F5",
-      "x": 14.8,
-      "y": -5.0,
+      "x": 12.75,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_shovel",
@@ -492,8 +492,8 @@
     },
     {
       "id": "2B87D073763FAAB5",
-      "x": 14.8,
-      "y": -9.0,
+      "x": 12.75,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_hoe",
@@ -532,8 +532,8 @@
     },
     {
       "id": "550B7B0108561891",
-      "x": 17.2,
-      "y": -4.0,
+      "x": 15.15,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_sword",
@@ -572,8 +572,8 @@
     },
     {
       "id": "1DF9F83ECB95BFB6",
-      "x": 19.6,
-      "y": -3.0,
+      "x": 18.35,
+      "y": 2.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:copper_spear",
@@ -604,7 +604,7 @@
     },
     {
       "id": "5C19E5EC3E87770B",
-      "x": 17.2,
+      "x": 15.15,
       "y": -6.0,
       "shape": "rsquare",
       "icon": {
@@ -635,8 +635,8 @@
     },
     {
       "id": "711E07C40E4EF3BA",
-      "x": 19.6,
-      "y": -6.0,
+      "x": 18.35,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_chestplate",
@@ -675,8 +675,8 @@
     },
     {
       "id": "6DE923C865676BC7",
-      "x": 22.0,
-      "y": -6.0,
+      "x": 20.75,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_leggings",
@@ -706,8 +706,8 @@
     },
     {
       "id": "6E0DE19DC453ADF8",
-      "x": 24.4,
-      "y": -4.5,
+      "x": 23.15,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:copper_boots",
@@ -746,8 +746,8 @@
     },
     {
       "id": "092D5C288D0E147F",
-      "x": 17.2,
-      "y": -10.0,
+      "x": 15.15,
+      "y": -2.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:bread",
@@ -788,8 +788,8 @@
     },
     {
       "id": "62F496D3E464EC9E",
-      "x": 17.2,
-      "y": -8.0,
+      "x": 15.15,
+      "y": -4.0,
       "shape": "circle",
       "icon": {
         "id": "supplementaries:sack",
@@ -830,8 +830,8 @@
     },
     {
       "id": "62F4609BB00C6166",
-      "x": 14.8,
-      "y": 5.5,
+      "x": 12.75,
+      "y": 4.0,
       "shape": "circle",
       "icon": {
         "id": "ironfurnaces:copper_furnace",
@@ -871,8 +871,8 @@
     },
     {
       "id": "4310568418391802",
-      "x": 9.0,
-      "y": -3.0,
+      "x": 7.75,
+      "y": 2.0,
       "shape": "diamond",
       "icon": {
         "id": "spelunkery:magnetic_compass",
@@ -913,8 +913,8 @@
     },
     {
       "id": "34A30A7CEE80CBFA",
-      "x": 26.8,
-      "y": -3.5,
+      "x": 25.55,
+      "y": -1.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:nautilus_shell",
@@ -951,9 +951,544 @@
       ]
     },
     {
+      "id": "32D40FF45D0DE4B9",
+      "x": 7.75,
+      "y": 4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:zinc_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "571F611194C1D3B3"
+      ],
+      "tasks": [
+        {
+          "id": "7AAA1BE6A24F80BC",
+          "type": "item",
+          "item": {
+            "id": "create:zinc_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "619D950F798919D8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:andesite",
+            "count": 1
+          },
+          "count": 32
+        },
+        {
+          "id": "31D7F97819462E42",
+          "type": "xp",
+          "xp": 60
+        }
+      ]
+    },
+    {
+      "id": "018ABE60ABD6E593",
+      "x": 12.75,
+      "y": 8.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:andesite_alloy",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "32D40FF45D0DE4B9"
+      ],
+      "tasks": [
+        {
+          "id": "6DFB1142E4108747",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 1
+          },
+          "count": 16,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4714D590D3B26055",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_casing",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "26B1F907957D8469",
+          "type": "xp",
+          "xp": 68
+        }
+      ]
+    },
+    {
+      "id": "311DA1522D3FDBBE",
+      "x": 15.15,
+      "y": 9.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:water_wheel",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "018ABE60ABD6E593"
+      ],
+      "tasks": [
+        {
+          "id": "54CD4CD162F5B7F4",
+          "type": "item",
+          "item": {
+            "id": "create:water_wheel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "74FF581CA13BE7B2",
+          "type": "item",
+          "item": {
+            "id": "create:cogwheel",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "60EF1561352CFA5B",
+          "type": "xp",
+          "xp": 72
+        }
+      ]
+    },
+    {
+      "id": "6EBAC019647F41E4",
+      "x": 18.35,
+      "y": 11.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:gearbox",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "311DA1522D3FDBBE"
+      ],
+      "tasks": [
+        {
+          "id": "1469393757D8EEB3",
+          "type": "item",
+          "item": {
+            "id": "create:gearbox",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0F24B3D817BFE51A",
+          "type": "item",
+          "item": {
+            "id": "create:large_cogwheel",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "6AAEF12B94E3CBA6",
+          "type": "xp",
+          "xp": 68
+        }
+      ]
+    },
+    {
+      "id": "65579AB79651A6EC",
+      "x": 20.75,
+      "y": 8.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:millstone",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6EBAC019647F41E4"
+      ],
+      "tasks": [
+        {
+          "id": "243D359A8260293D",
+          "type": "item",
+          "item": {
+            "id": "create:millstone",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0303CB8816B07302",
+          "type": "item",
+          "item": {
+            "id": "minecraft:wheat",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "54196481CDC9EC01",
+          "type": "xp",
+          "xp": 78
+        }
+      ]
+    },
+    {
+      "id": "6AAB7AD24E6E4E42",
+      "x": 23.15,
+      "y": 8.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:wheat_flour",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "65579AB79651A6EC"
+      ],
+      "tasks": [
+        {
+          "id": "1FA3F3491F24E463",
+          "type": "item",
+          "item": {
+            "id": "create:wheat_flour",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7C3D404294987D65",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "5E1A86381EFAAAF3",
+          "type": "xp",
+          "xp": 64
+        }
+      ]
+    },
+    {
+      "id": "056948EE0B5DC7AF",
+      "x": 18.35,
+      "y": 8.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:windmill_bearing",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "311DA1522D3FDBBE"
+      ],
+      "tasks": [
+        {
+          "id": "1205CD82A48D5050",
+          "type": "item",
+          "item": {
+            "id": "create:windmill_bearing",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "56355A3C961994F6",
+          "type": "item",
+          "item": {
+            "id": "create:white_sail",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "2ABB21F2CF7CBB6B",
+          "type": "xp",
+          "xp": 74
+        }
+      ]
+    },
+    {
+      "id": "5C8235753CEE937A",
+      "x": 15.15,
+      "y": 4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:belt_connector",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "018ABE60ABD6E593"
+      ],
+      "tasks": [
+        {
+          "id": "696E384914008C32",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "60FD6578101E6979",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_funnel",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6E32CA734BDF3045",
+          "type": "xp",
+          "xp": 66
+        }
+      ]
+    },
+    {
+      "id": "2D197600BBB6AACC",
+      "x": 18.35,
+      "y": 4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create:spout",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "5C8235753CEE937A"
+      ],
+      "tasks": [
+        {
+          "id": "7CC6459E256668C1",
+          "type": "item",
+          "item": {
+            "id": "create:spout",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0D5CAE60E62A029F",
+          "type": "item",
+          "item": {
+            "id": "create:copper_casing",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "64FC3004E05BC44F",
+          "type": "xp",
+          "xp": 72
+        }
+      ]
+    },
+    {
+      "id": "29FABC898B910952",
+      "x": 15.15,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "create:copper_backtank",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "5A7708D3B6581C70"
+      ],
+      "tasks": [
+        {
+          "id": "048806B5203BF3A9",
+          "type": "item",
+          "item": {
+            "id": "create:copper_backtank",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2FD48E4CC0F94953",
+          "type": "item",
+          "item": {
+            "id": "create:copper_diving_helmet",
+            "count": 1
+          }
+        },
+        {
+          "id": "6E2DDB6A0CE85D34",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "452729A676921F0F",
+      "x": 18.35,
+      "y": -3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "functionalstorage:oak_1",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "62F496D3E464EC9E"
+      ],
+      "tasks": [
+        {
+          "id": "023CBC2C0DECDCEE",
+          "type": "item",
+          "item": {
+            "id": "functionalstorage:oak_1",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1A033B7ADD14E5DC",
+          "type": "item",
+          "item": {
+            "id": "functionalstorage:copper_upgrade",
+            "count": 1
+          }
+        },
+        {
+          "id": "5A986D8675D460A2",
+          "type": "xp",
+          "xp": 64
+        }
+      ]
+    },
+    {
+      "id": "4E3A67828E379EBB",
+      "x": 20.75,
+      "y": -2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "sophisticatedstorage:copper_barrel",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "452729A676921F0F"
+      ],
+      "tasks": [
+        {
+          "id": "67BC7738E1F25F5D",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedstorage:copper_barrel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2171DAA657D5A789",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedstorage:basic_to_copper_tier_upgrade",
+            "count": 1
+          }
+        },
+        {
+          "id": "2121ED853A428CC9",
+          "type": "xp",
+          "xp": 66
+        }
+      ]
+    },
+    {
+      "id": "31DF35C09100EE4E",
+      "x": 7.75,
+      "y": -4.0,
+      "shape": "circle",
+      "icon": {
+        "id": "botanypots:terracotta_botany_pot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4B3C07248DB8D907"
+      ],
+      "tasks": [
+        {
+          "id": "02FFA23447060992",
+          "type": "item",
+          "item": {
+            "id": "botanypots:terracotta_botany_pot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7F77D404F2EA4B61",
+          "type": "item",
+          "item": {
+            "id": "minecraft:terracotta",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "3B48266D6754D857",
+          "type": "xp",
+          "xp": 62
+        }
+      ]
+    },
+    {
       "id": "592957F72F957DA5",
-      "x": 29.4,
-      "y": -3.5,
+      "x": 28.15,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_copper",

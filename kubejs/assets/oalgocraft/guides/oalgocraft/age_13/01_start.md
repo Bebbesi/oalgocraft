@@ -16,7 +16,7 @@ item_ids:
 
 # 1. Aura, Stars & Celestial Gold
 
-Start the Divine Age by confirming the chapter entry quest (**Enter the Divine Age**). Right from the start you can branch into Nature's Aura and Nether Stars — both support the rest of the era.
+Start the Divine Age by confirming the chapter entry quest (**Enter the Divine Age**). Nature's Aura already unlocked back in Age 7, so you can bring an existing Aura Cache or craft a fresh one alongside your Nether Star hunts.
 
 ## Field Kit: Aura Cache — **Charge an aura cache**
 
@@ -34,7 +34,7 @@ Claim a <ItemLink id="minecraft:nether_star" /> to unlock the Celestial Gold lin
 
 - Nether Stars drop from the **Wither** (4 Soul Sand and 3 Wither Skeleton Skulls, unlocked back in Age 6). Fight it inside a reinforced obsidian or deepslate bunker.
 - Save extra stars: **every** <ItemLink id="oalgocraft:celestial_gold_ingot" /> consumes one Nether Star, the Attunement Sigil and Divine Relic each take another, and Age 13 also opens <ItemLink id="minecraft:beacon" /> crafting!
-- Later in this chapter you can automate Nether Stars with <ItemLink id="mysticalagradditions:nether_star_crux" /> beneath Mystical Agriculture crops.
+- Once you reach Age 14 (Dimensional Age), you can automate Nether Stars with a **Nether Star Crux** beneath Mystical Agriculture crops.
 
 ## Signature Material: Celestial Gold — **Secure celestial gold**
 

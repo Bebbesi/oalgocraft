@@ -48,12 +48,23 @@ Craft 1x <ItemLink id="minecraft:brush" /> (feather + copper ingot + stick verti
 - **Bake expedition loaves** *(after Copper Hoe)*: Craft 16x <ItemLink id="minecraft:bread" /> (rewards 8x <ItemLink id="minecraft:cooked_beef" /> + 50 XP). Pair bread with Age 1 natural fruits, cooked fish, and **Botany Pots** (<ItemLink id="botanypots:terracotta_botany_pot" />) to keep Nourished bonuses strong.
 - **Sew traveling sacks** *(after Copper Axe)*: Craft 2x <ItemLink id="supplementaries:sack" /> (rewards 8x <ItemLink id="minecraft:leather" /> + 50 XP). Combine 1 string with 7 **<ItemLink id="supplementaries:flax" />** or 7 **<ItemLink id="farmersdelight:canvas" />** (4 straw per canvas) — sacks keep their contents when picked up!
 - **Upgrade to a copper furnace** *(after Smelt copper ingots)*: Surround a standard furnace with 8 copper ingots to craft 1x <ItemLink id="ironfurnaces:copper_furnace" /> (rewards 24x <ItemLink id="minecraft:charcoal" /> + 75 XP). Faster smelting pays off immediately while prepping copper and tin for Bronze!
+- **Copper Storage & Drawers:** Craft **<ItemLink id="functionalstorage:oak_1" />** for spacious drawer walls and upgrade a wooden barrel into a **<ItemLink id="sophisticatedstorage:copper_barrel" />** for extra slots and future upgrade tiers.
+
+## Early Create Kinetics (Optional Branch)
+
+Rotational power now begins right here in the Copper Age! Every machine below runs without iron, brass, or electricity:
+
+- **Zinc & Andesite Alloy:** Smelt **<ItemLink id="create:zinc_ingot" />** and mix **<ItemLink id="create:andesite_alloy" />** from andesite + zinc nuggets to build your first shafts and casings.
+- **Power & Routing:** Spin a **<ItemLink id="create:water_wheel" />** or raise a **<ItemLink id="create:windmill_bearing" />**, redirect torque with a **<ItemLink id="create:gearbox" />**, and connect machines using **<ItemLink id="create:belt_connector" />** belts woven from dried kelp.
+- **Milling & Diving:** Grind wheat into **<ItemLink id="create:wheat_flour" />** on a **<ItemLink id="create:millstone" />**, prep a **<ItemLink id="create:spout" />** *(ready for Bronze Age fluid tanks and pumps!)*, and forge a **<ItemLink id="create:copper_backtank" />** (rewarding a matching diving helmet!) for long coastal ruins dives.
 
 <ItemGrid>
   <ItemIcon id="minecraft:copper_block" />
-  <ItemIcon id="minecraft:lightning_rod" />
-  <ItemIcon id="minecraft:raw_copper_block" />
-  <ItemIcon id="farmersdelight:rich_soil" />
+  <ItemIcon id="create:water_wheel" />
+  <ItemIcon id="create:millstone" />
+  <ItemIcon id="create:copper_backtank" />
+  <ItemIcon id="functionalstorage:oak_1" />
+  <ItemIcon id="sophisticatedstorage:copper_barrel" />
   <ItemIcon id="supplementaries:sack" />
 </ItemGrid>
 

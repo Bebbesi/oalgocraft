@@ -3,8 +3,8 @@
   "key": "industrial",
   "chapter_title": "Industrial Age",
   "chapter_title_it": "Età Industriale",
-  "chapter_subtitle": "Industrial steel drives spinning shafts, brass mills, and automated workshops.",
-  "chapter_subtitle_it": "L'acciaio industriale muove alberi rotanti, fonderie di ottone e officine automatiche.",
+  "chapter_subtitle": "Heavy industry expands Create with Immersive Engineering, PneumaticCraft, diesel, excavation, and firearms.",
+  "chapter_subtitle_it": "L'industria pesante espande Create con Immersive Engineering, PneumaticCraft, diesel, trivelle e armi da fuoco.",
   "icon": "create:andesite_alloy",
   "quests": [
     {
@@ -14,12 +14,12 @@
       "subtitle": "Chapter Start · Industrial Age",
       "subtitle_it": "Inizio Capitolo · Età Industriale",
       "description": [
-        "Rotational force, sheet metal, and brass alloys open Create and heavy engineering.",
-        "Claim your Industrial guide and start both tracks: Industrial Steel gear and your first kinetic workshop."
+        "Early kinetics and brass mills mature now into full heavy industry, pressure systems, diesel, and steel frameworks.",
+        "Claim your Industrial guide and start both tracks: Industrial Steel gear and your upgraded factory floor."
       ],
       "description_it": [
-        "Forza rotazionale, lamiere metalliche e leghe di ottone aprono Create e l'ingegneria pesante.",
-        "Ritira la guida dell'Età Industriale e avvia i due rami: equipaggiamento in Acciaio Industriale e prima officina cinetica."
+        "Cinetica e fonderie d'ottone si evolvono ora in industria pesante, sistemi pneumatici, diesel e grandi strutture d'acciaio.",
+        "Ritira la guida dell'Età Industriale e avvia i due rami: equipaggiamento in Acciaio Industriale e nuova sala macchine."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -58,12 +58,12 @@
       "subtitle": "Create 1/6 · Industrial Age",
       "subtitle_it": "Create 1/6 · Età Industriale",
       "description": [
-        "Craft 8 Andesite Alloy by pairing 2 andesite with 2 iron nuggets or 2 zinc nuggets.",
-        "Andesite Alloy is the backbone of Create shafts, cogwheels, casings, and early machines."
+        "Stock up on 8 Andesite Alloy (2 andesite with 2 iron or zinc nuggets) to expand older Age 3 lines into heavy halls.",
+        "Every industrial workshop still burns through shafts, cogwheels, and casings by the stack."
       ],
       "description_it": [
-        "Crea 8 Lega di Andesite unendo 2 andesite con 2 pepite di ferro o 2 pepite di zinco.",
-        "La Lega di Andesite è la base di alberi, ingranaggi, rivestimenti e macchinari Create."
+        "Prepara 8 Lega di Andesite (2 andesite con 2 pepite di ferro o zinco) per ampliare le linee avviate nell'Età 3.",
+        "Anche le fabbriche pesanti consumano alberi, ingranaggi e rivestimenti in grandi quantità."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -217,12 +217,12 @@
       "subtitle": "Create 4/6 · Industrial Age",
       "subtitle_it": "Create 4/6 · Età Industriale",
       "description": [
-        "Craft a Mechanical Press from 1 shaft, 1 Andesite Casing (right-click stripped log with alloy), and 1 iron block.",
-        "Mount it above a depot or belt powered by your Water Wheel to stamp iron, copper, and golden sheets."
+        "Verify your Mechanical Press line is ready to stamp steel, copper, iron, and brass sheets at industrial pace.",
+        "Mount it above a belt or depot connected to sturdy torque to keep every new machine supplied."
       ],
       "description_it": [
-        "Costruisci una Pressa Meccanica con 1 albero, 1 rivestimento di andesite e 1 blocco di ferro.",
-        "Montala sopra un deposito o nastro collegato alla Ruota Idraulica per laminare fogli di ferro, rame e oro."
+        "Assicurati di avere una Pressa Meccanica pronta a laminare acciaio, rame, ferro e ottone a ritmo industriale.",
+        "Montala sopra un nastro o deposito ben alimentato per rifornire senza sosta i nuovi macchinari."
       ],
       "category": "Research",
       "mandatory": true,
@@ -299,12 +299,12 @@
       "subtitle": "Create 5/6 · Industrial Age",
       "subtitle_it": "Create 5/6 · Età Industriale",
       "description": [
-        "Craft an Empty Blaze Burner from 4 pressed iron sheets and 1 netherrack block.",
-        "Right-click a living Blaze in a Nether Fortress (or a Blaze spawner) to fill it and unlock heated mixing."
+        "Make sure a captured Blaze Burner powers your heated mixing station alongside your coke ovens and compressors.",
+        "Right-click a living Blaze with an Empty Blaze Burner if you need a spare burner for new assembly lines."
       ],
       "description_it": [
-        "Crea un Bruciatore Blaze Vuoto con 4 fogli di ferro laminati e 1 blocco di netherrack.",
-        "Fai tasto destro su un Blaze in una Fortezza del Nether per catturarlo e sbloccare la miscelazione riscaldata."
+        "Tieni pronto un Bruciatore Blaze per la miscelazione riscaldata accanto ai forni da coke e ai compressori.",
+        "Usa un Bruciatore Blaze Vuoto su un Blaze vivo se ti servono bruciatori extra per le nuove linee."
       ],
       "category": "Research",
       "mandatory": true,
@@ -1010,6 +1010,498 @@
         }
       ],
       "shape": "gear"
+    },
+    {
+      "key": "a08_ie_hammer",
+      "title": "Forge an Engineer's Hammer",
+      "title_it": "Forgia un Martello da Ingegnere",
+      "subtitle": "Engineering 1/3 · Industrial",
+      "subtitle_it": "Ingegneria 1/3 · Industriale",
+      "description": [
+        "Craft an Engineer's Hammer from sticks, string, and iron to unlock Immersive Engineering multiblocks.",
+        "Right-click finished brick structures with the hammer to form Coke Ovens, Blast Furnaces, and massive machines."
+      ],
+      "description_it": [
+        "Crea un Martello da Ingegnere con bastoni, filo e ferro per attivare i multiblocchi di Immersive Engineering.",
+        "Colpisci le strutture in mattoni con il tasto destro per formare Forni da Coke, Altiforni e macchinari pesanti."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_signature_material"
+      ],
+      "icon": "immersiveengineering:hammer",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Engineer's Hammer",
+          "title_it": "Crea un Martello da Ingegnere",
+          "item": "immersiveengineering:hammer",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersiveengineering:treated_wood_horizontal",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a08_ie_coke",
+      "title": "Lay a Coke Oven",
+      "title_it": "Costruisci un Forno da Coke",
+      "subtitle": "Engineering 2/3 · Industrial",
+      "subtitle_it": "Ingegneria 2/3 · Industriale",
+      "description": [
+        "Press clay, bricks, and sandstone into 27 Coke Bricks, arrange a 3x3x3 cube, and tap a center face with your hammer.",
+        "It bakes coal into high-output Coal Coke and harvests Creosote Oil for treated timber framing."
+      ],
+      "description_it": [
+        "Prepara 27 Mattoni da Coke con argilla, mattoni e arenaria, forma un cubo 3x3x3 e attivalo col martello al centro.",
+        "Produce Coke ad alta resa dal carbone e raccoglie Olio di Creosoto per le travi di legno trattato."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_ie_hammer"
+      ],
+      "icon": "immersiveengineering:cokebrick",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 27 Coke Bricks",
+          "title_it": "Crea 27 Mattoni da Coke",
+          "item": "immersiveengineering:cokebrick",
+          "count": 27
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersiveengineering:steel_scaffolding_standard",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a08_ie_wire",
+      "title": "String LV Copper Wiring",
+      "title_it": "Tendi Cavi in Rame LV",
+      "subtitle": "Engineering 3/3 · Industrial",
+      "subtitle_it": "Ingegneria 3/3 · Industriale",
+      "description": [
+        "Spool copper wires onto wooden sticks to link generators, windmills, and heavy factory presses overhead.",
+        "Watch your step around bare LV wires—switch to insulated coils or mount relays high on steel posts."
+      ],
+      "description_it": [
+        "Avvolgi cavi in rame su bastoni di legno per collegare generatori, mulini e presse industriali in alto.",
+        "Fai attenzione ai fili LV scoperti: usa cavi isolati oppure solleva i relè sopra pali d'acciaio."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_ie_coke"
+      ],
+      "icon": "immersiveengineering:wirecoil_copper",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 LV Wire Coils",
+          "title_it": "Crea 4 Bobine di Cavo LV",
+          "item": "immersiveengineering:wirecoil_copper",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersiveengineering:connector_lv",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "key": "a08_pnc_iron",
+      "title": "Compress Iron Ingots",
+      "title_it": "Comprimi il Ferro",
+      "subtitle": "Pneumatics 1/3 · Industrial",
+      "subtitle_it": "Pneumatica 1/3 · Industriale",
+      "description": [
+        "Drop iron ingots or blocks near a controlled TNT blast (wait safely behind cover!) to forge Compressed Iron.",
+        "It resists blistering heat and pressure, anchoring every PneumaticCraft tube, gauge, and compressor."
+      ],
+      "description_it": [
+        "Lascia lingotti o blocchi di ferro accanto a un'esplosione controllata di TNT per ottenere Ferro Compresso.",
+        "Resiste a calore e pressione elevati ed è la base di ogni tubo, manometro e compressore di PneumaticCraft."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_research"
+      ],
+      "icon": "pneumaticcraft:ingot_iron_compressed",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Obtain 8 Compressed Iron Ingots",
+          "title_it": "Ottieni 8 Lingotti di Ferro Compresso",
+          "item": "pneumaticcraft:ingot_iron_compressed",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "pneumaticcraft:pressure_tube",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
+      "key": "a08_pnc_compressor",
+      "title": "Build an Air Compressor",
+      "title_it": "Costruisci un Compressore d'Aria",
+      "subtitle": "Pneumatics 2/3 · Industrial",
+      "subtitle_it": "Pneumatica 2/3 · Industriale",
+      "description": [
+        "Craft an Air Compressor and burn coal or charcoal to pump pressurized air into connected Pressure Tubes.",
+        "Add a Security Upgrade or monitor pressure gauges closely—over-pressurized blocks vent loudly and burst!"
+      ],
+      "description_it": [
+        "Crea un Compressore d'Aria e brucia carbone per spingere aria compressa dentro i Tubi a Pressione.",
+        "Tieni d'occhio i manometri o monta un potenziamento di sicurezza per evitare scoppi dovuti a sovrapressione."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_pnc_iron"
+      ],
+      "icon": "pneumaticcraft:air_compressor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Air Compressor",
+          "title_it": "Crea un Compressore d'Aria",
+          "item": "pneumaticcraft:air_compressor",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "pneumaticcraft:pressure_gauge",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a08_pnc_plastic",
+      "title": "Refine Industrial Plastic",
+      "title_it": "Raffina Plastica Industriale",
+      "subtitle": "Pneumatics 3/3 · Industrial",
+      "subtitle_it": "Pneumatica 3/3 · Industriale",
+      "description": [
+        "Pump crude oil through a heated Refinery into LPG, mix molten plastic in a Thermopneumatic Processing Plant, and cool sheets.",
+        "Industrial Plastic unlocks PCBs, drones, Amadron ordering, and sleek automated assembly stations."
+      ],
+      "description_it": [
+        "Raffina il petrolio grezzo in GPL nella Raffineria, crea plastica fusa nell'impianto termopneumatico e raffreddala in fogli.",
+        "La Plastica Industriale sblocca circuiti stampati, droni, ordini Amadron e stazioni di assemblaggio."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_pnc_compressor"
+      ],
+      "icon": "pneumaticcraft:plastic",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Produce 4 Plastic Sheets",
+          "title_it": "Produci 4 Fogli di Plastica",
+          "item": "pneumaticcraft:plastic",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "pneumaticcraft:printed_circuit_board",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
+    },
+    {
+      "key": "a08_diesel_engine",
+      "title": "Start a Diesel Engine",
+      "title_it": "Avvia un Motore Diesel",
+      "subtitle": "Fuel and Mining 1/2 · Industrial",
+      "subtitle_it": "Carburante e Scavo 1/2 · Industriale",
+      "description": [
+        "Assemble a Create Diesel Generator from brass, pistons, and engines, then pipe in biodiesel or refined diesel.",
+        "It generates massive steady rotational power in a tiny footprint—ideal for running drills and crushers nonstop."
+      ],
+      "description_it": [
+        "Assembla un Motore Diesel con ottone, pistoni e componenti meccanici, poi alimentalo con biodiesel o gasolio raffinato.",
+        "Genera un'enorme coppia cinetica in pochissimo spazio, perfetta per alimentare trivelle e frantumatori senza sosta."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_step_coke_brick"
+      ],
+      "icon": "createdieselgenerators:diesel_engine",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Diesel Engine",
+          "title_it": "Crea un Motore Diesel",
+          "item": "createdieselgenerators:diesel_engine",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createdieselgenerators:asphalt_block",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a08_petroleum_can",
+      "title": "Pack an Oil Can",
+      "title_it": "Riempi un Oliatore",
+      "subtitle": "Oilfield Utility · Industrial",
+      "subtitle_it": "Officina Petrolifera · Industriale",
+      "description": [
+        "Craft an Immersive Petroleum Oil Can, fill it with lubricant, and tap heavy machinery to boost operating speed.",
+        "Pair it with distillation towers and derricks when scaling up gasoline, diesel, and asphalt production."
+      ],
+      "description_it": [
+        "Crea un Oliatore di Immersive Petroleum, riempilo di lubrificante e applicalo sui macchinari pesanti per velocizzarli.",
+        "Abbinalo a torri di distillazione e trivelle petrolifere per produrre benzina, diesel e asfalto su scala."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_diesel_engine"
+      ],
+      "icon": "immersivepetroleum:oil_can",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Oil Can",
+          "title_it": "Crea un Oliatore",
+          "item": "immersivepetroleum:oil_can",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createdieselgenerators:oil_scanner",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
+      "key": "a08_ore_drill",
+      "title": "Raise a Drilling Machine",
+      "title_it": "Installa una Trivella Mineraria",
+      "subtitle": "Fuel and Mining 2/2 · Industrial",
+      "subtitle_it": "Carburante e Scavo 2/2 · Industriale",
+      "description": [
+        "Survey chunks with a Sample Drill and Vein Atlas, then lower a Create Ore Excavation Drilling Machine over rich deposits.",
+        "With enough kinetic power and a sturdy drill head, it pulls endless raw ore straight out of deep bedrock veins."
+      ],
+      "description_it": [
+        "Sonda il terreno con una trivella campione e l'atlante delle vene, poi piazza una Trivella Mineraria sui giacimenti ricchi.",
+        "Con buona coppia cinetica e la punta adatta estrae minerali grezzi infiniti direttamente dal sottosuolo profondo."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a08_diesel_engine"
+      ],
+      "icon": "createoreexcavation:drilling_machine",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Drilling Machine",
+          "title_it": "Crea una Trivella Mineraria",
+          "item": "createoreexcavation:drilling_machine",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createoreexcavation:drill",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
+      "key": "a08_firearms_table",
+      "title": "Set Up a Gun Smith Table",
+      "title_it": "Allestisci un Banco d'Armaiolo",
+      "subtitle": "Arsenal 1/2 · Industrial",
+      "subtitle_it": "Arsenale 1/2 · Industriale",
+      "description": [
+        "Craft a Gun Smith Table to manufacture modern firearms, optics, and custom ammo crates for tough raids.",
+        "Explore Point Blank and Just Enough Guns side by side when equipping your industrial defense squad."
+      ],
+      "description_it": [
+        "Costruisci un Banco d'Armaiolo per fabbricare armi moderne, ottiche e munizioni dedicate alle spedizioni difficili.",
+        "Prova anche Point Blank e Just Enough Guns per armare al meglio la tua officina e la tua squadra."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a08_sword"
+      ],
+      "icon": "tacz:gun_smith_table",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Gun Smith Table",
+          "title_it": "Crea un Banco d'Armaiolo",
+          "item": "tacz:gun_smith_table",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "tacz:ammo_box",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a08_vehicles_bench",
+      "title": "Open a Vehicle Bench",
+      "title_it": "Apri un Banco Veicoli",
+      "subtitle": "Arsenal 2/2 · Industrial",
+      "subtitle_it": "Arsenale 2/2 · Industriale",
+      "description": [
+        "Set up an MTS Vehicle Bench alongside an Engine Bench to build roadsters, trucks, and heavy utility transports.",
+        "Keep a jerrycan full of refined fuel and roll smooth asphalt highways between your factories and rail depots."
+      ],
+      "description_it": [
+        "Piazza un Banco Veicoli MTS accanto al Banco Motori per costruire auto, camion e mezzi da trasporto pesante.",
+        "Porta una tanica di carburante raffinato e traccia strade in asfalto tra fabbriche e stazioni ferroviarie."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a08_firearms_table"
+      ],
+      "icon": "mts:mts.vehiclebench",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Vehicle Bench",
+          "title_it": "Crea un Banco Veicoli",
+          "item": "mts:mts.vehiclebench",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mts:mts.jerrycan",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "key": "a08_enchant_industry",
+      "title": "Automate Blaze Enchanting",
+      "title_it": "Automatizza l'Incantamento Blaze",
+      "subtitle": "Factory Magic · Industrial",
+      "subtitle_it": "Magia Industriale · Industriale",
+      "description": [
+        "Combine a Blaze Upgrade Smithing Template, a Blaze Burner, and an Enchanting Table at a Smithing Table to forge it.",
+        "Link it with drains and a Mechanical Printer to duplicate your strongest enchanted books across every tool."
+      ],
+      "description_it": [
+        "Unisci un modello di potenziamento Blaze, un Bruciatore Blaze e un Tavolo da Incantamento al tavolo da forgiatura.",
+        "Collegalo a drenaggi e a una Stampante Meccanica per duplicare i tuoi migliori libri incantati su ogni attrezzo."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a08_automation"
+      ],
+      "icon": "create_enchantment_industry:blaze_enchanter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Blaze Enchanter",
+          "title_it": "Crea un Incantatore Blaze",
+          "item": "create_enchantment_industry:blaze_enchanter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create_enchantment_industry:experience_lantern",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
     },
     {
       "key": "a08_complete",

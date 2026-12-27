@@ -10,7 +10,7 @@ item_ids:
 
 # 7. Reliquia e Prossima Età
 
-Completati biblioteca, tomi incantati e la prova della **Chimera Wilden**, forgia la **Reliquia dell'Età del Rinascimento** per entrare nell'era di ingranaggi e fabbriche dell'**Età 8**.
+Completati biblioteca, tomi incantati e la prova della **Chimera Wilden**, forgia la **Reliquia dell'Età del Rinascimento** per sbloccare industria pesante, carburante diesel, aria compressa, veicoli e armi da fuoco nell'**Età 8**.
 
 ## Completa l'Età del Rinascimento — Forgiare la Reliquia
 
@@ -41,8 +41,8 @@ Prima che **Completa l'Età del Rinascimento** si sblocchi, verifica che siano t
 ## Prepararsi all'Età Industriale
 
 Prima di iniziare l'Età 8, raccogli:
-- **Andesite**, **Zinco** (vene attorno a Y = 0..70), **Rame**, **Ferro**, **Pietrarossa** e **Acciaio**
-- **Alghe (Kelp)** da essiccare per i nastri trasportatori di Create
-- Un **Bruciatore Blaze vuoto** pronto per catturare un **Blaze del Nether**
+- **Argilla, Mattoni, Arenaria e Carbone** per i Forni da Coke e gli Altiforni di **Immersive Engineering**
+- **Ferro, Rame, Pietrarossa, Zinco e Acciaio** per l'**Acciaio Industriale**, il ferro compresso **PneumaticCraft** e le linee industriali
+- **Giacimenti di petrolio** se vuoi partire subito con **Diesel Generators** e **Immersive Petroleum**
 
 Apri la guida dell'**Età 08 — Età Industriale** non appena sblocchi **Entra nell'Età Industriale**!

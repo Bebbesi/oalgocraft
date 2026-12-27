@@ -46,4 +46,4 @@ Craft **1x <ItemLink id="oalgocraft:relic_cosmic" />** using **4x <ItemLink id="
 
 - **<ItemLink id="minecraft:gold_ingot" /> & <ItemLink id="minecraft:nether_star" />:** Age 13's Celestial Gold costs **8 gold ingots + 1 Nether Star** per ingot — consider automating Wither fights now!
 - **Occultism ritual prep:** Age 13 challenges you to **Banish the Unbound Afrit** via the *Abras' Open Conjure* pentacle (orange, lime, white, and gray chalks, 8 candles, 8 skeleton skulls, sacrificial bowls with netherrack, an iesnium ingot, flint and steel, gunpowder, a bound Afrit book, and a cow sacrifice). Pack Fire Resistance! *(For an extra challenge, Macabre's Pit hides Baal.)*
-- **Magic & farming prep:** Clear flat space for **Nature's Aura**, **Occultism** chalk pentacles, and **Mystical Agriculture** essence crops.
+- **Magic & farming prep:** Clear flat space for **Occultism** chalk pentacles and **Mystical Agriculture** essence crops *(Nature's Aura is already available since Age 7!)*.

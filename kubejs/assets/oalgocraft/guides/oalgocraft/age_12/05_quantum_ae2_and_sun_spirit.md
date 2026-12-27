@@ -7,9 +7,13 @@ navigation:
 item_ids:
   - advanced_ae:quantum_alloy
   - advanced_ae:quantum_processor
+  - advanced_ae:quantum_crafter
   - advanced_ae:reaction_chamber
+  - extendedae:crystal_assembler
   - extendedae:ex_molecular_assembler
   - extendedae:ex_pattern_provider
+  - ae2lt:lightning_collector
+  - mekanism_extras:absolute_control_circuit
   - eternal_starlight:golem_steel_ingot
 ---
 
@@ -20,6 +24,10 @@ item_ids:
 - **Forge Quantum Alloy (mandatory):** After **Grow Entro Crystals**, synthesize **2x <ItemLink id="advanced_ae:quantum_alloy" />** inside an **<ItemLink id="advanced_ae:reaction_chamber" />** using copper, <ItemLink id="advanced_ae:shattered_singularity" />, <ItemLink id="ae2:singularity" />, and quantum infusion (rewards **2x <ItemLink id="advanced_ae:quantum_alloy_plate" />**).
 - **Build an Extended Assembler (optional):** After **Grow Entro Crystals**, craft **1x <ItemLink id="extendedae:ex_molecular_assembler" />** (rewards **1x <ItemLink id="ae2:item_storage_cell_64k" />**). Each Extended Assembler runs **8 parallel crafts** in a single block!
 - **Print Quantum Processors (optional):** After **Forge Quantum Alloy**, press **2x <ItemLink id="advanced_ae:quantum_processor" />** in an Inscriber (rewards **2x <ItemLink id="advanced_ae:quantum_alloy" />**).
+- **Build a Crystal Assembler (optional):** Craft an <ItemLink id="extendedae:crystal_assembler" /> using **2× ME glass cables** (rewards **2×** Extended Interfaces) to speed up crystal and processor crafting.
+- **Deploy a Quantum Crafter (optional):** Build an <ItemLink id="advanced_ae:quantum_crafter" /> (rewards a Quantum Accelerator) to maintain automatic recursive crafting orders.
+- **Harness Lightning Tech (optional):** Place an <ItemLink id="ae2lt:lightning_collector" /> (rewards **8×** Overload Crystals) to harvest storm energy for AE2 Lightning Tech.
+- **Upgrade to Absolute Circuits (optional):** Push Mekanism Extras into <ItemLink id="mekanism_extras:absolute_control_circuit" /> (rewards an Absolute Tier Installer).
 - **Endgame ME powerhouses:** Build an **Assembler Matrix** (<ItemLink id="extendedae:assembler_matrix_frame" />, <ItemLink id="extendedae:assembler_matrix_crafter" />, <ItemLink id="extendedae:assembler_matrix_speed" />), upgrade to a **Quantum Computer** (<ItemLink id="advanced_ae:quantum_core" />), craft Quantum Armor (<ItemLink id="advanced_ae:quantum_chestplate" />), store Mekanism gases via **AppMek** (<ItemLink id="appmek:chemical_storage_cell_4k" />), and expand Mekanism processing with **Mekanism Extras** (<ItemLink id="mekanism_extras:alloy_radiance" />).
 
 <ItemGrid>

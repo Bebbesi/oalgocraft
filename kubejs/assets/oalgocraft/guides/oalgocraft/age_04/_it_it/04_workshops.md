@@ -46,18 +46,30 @@ Modella 8x <ItemLink id="minecraft:candle" /> (1 favo + 1 spago in verticale; ri
   <Column><RecipeFor id="minecraft:candle" /></Column>
 </Row>
 
-## Migliorie Facoltative
+## Rami Facoltativi: Apiario, Create e Cucina
 
 - **Prepara torte della gilda** *(dopo Zappa di Bronzo)*: prepara 4x <ItemLink id="minecraft:pumpkin_pie" /> (zucca + zucchero + uovo; ricompensa 6x <ItemLink id="minecraft:emerald" /> + 60 XP) — alternale a miele e carne per mantenere alti i bonus di Nourished.
 - **Costruisci barili di scorte** *(dopo Ascia di Bronzo)*: crea 4x <ItemLink id="minecraft:barrel" /> (6 assi + 2 lastre; ricompensa 16x <ItemLink id="minecraft:oak_planks" /> + 60 XP). Si aprono anche sotto blocchi solidi e custodiscono senza limiti gli oggetti delle Età future *(apri i contenitori con mano vuota o sbloccata)*.
-- **Aggiungi una scatola d'espansione** *(dopo Costruisci un alveare avanzato)*: circonda 1 favo con 8 assi di quercia per 1x <ItemLink id="productivebees:expansion_box_oak" /> (ricompensa 16x <ItemLink id="minecraft:glass_bottle" /> + 90 XP). Posala sopra il tuo <ItemLink id="productivebees:advanced_oak_beehive" /> per aumentare capienza e slot potenziamento — più avanti abbinala a <ItemLink id="productivebees:centrifuge" /> e <ItemLink id="productivebees:feeder" />!
+- **Extra Apiario e Bumblezone:** posa una scatola d'espansione (<ItemLink id="productivebees:expansion_box_oak" />) sopra l'alveare avanzato, costruisci gabbie **<ItemLink id="productivebees:bee_cage" />** per spostare le api selvatiche e pressa **<ItemLink id="the_bumblezone:carvable_wax" />** nel Bumblezone.
+
+### Fluidi, Strumenti e Congegni di Create Forgiati col Bronzo
+Unisci **1 lingotto di bronzo + 2 lingotti di rame o oro** nella griglia per forgiare a mano **2 <ItemLink id="create:copper_sheet" />** o **2 <ItemLink id="create:golden_sheet" />** prima della Pressa Meccanica dell'Età 5! Questo sblocca subito:
+- **Fluidi:** collega tubi **<ItemLink id="create:fluid_pipe" />** a una cisterna **<ItemLink id="create:fluid_tank" />** *(premio: <ItemLink id="create:mechanical_pump" />!)* per alimentare il beccuccio dell'Età 3.
+- **Strumenti da Ingegnere:** crea una chiave inglese **<ItemLink id="create:wrench" />** *(ruota ingranaggi, regola tubi e nastri, raccogli macchine con Maiusc+clic destro; premio: <ItemLink id="create:goggles" />!)*, telai **<ItemLink id="create:linear_chassis" />** e un **<ItemLink id="create:cart_assembler" />**.
+- **Create Sifter:** abbina un setaccio **<ItemLink id="createsifter:sifter" />** a una rete **<ItemLink id="createsifter:andesite_mesh" />** per setacciare ghiaia, sabbia e polvere in pepite bonus.
+
+### Create Food, Garnished, Slice & Dice e Utility Ender
+- **Cucina Cinetica:** alimenta un'affettatrice **<ItemLink id="sliceanddice:slicer" />** di lato sopra un deposito o un nastro (ha la lama integrata!), impiatta **<ItemLink id="createfood:beef_plate" />** e **<ItemLink id="createfood:bacon_sandwich" />**, e macina **<ItemLink id="garnished:nut_flour" />**.
+- **Utility Ender e Depositi Remoti:** rilega un **<ItemLink id="xpbook:xp_tome" />** per salvare esperienza e crea un **<ItemLink id="storagedrawers:remote_upgrade" />** per collegare i cassetti a distanza.
 
 <ItemGrid>
   <ItemIcon id="bronze:bronze_block" />
-  <ItemIcon id="minecraft:beehive" />
-  <ItemIcon id="productivebees:advanced_oak_beehive" />
-  <ItemIcon id="productivebees:expansion_box_oak" />
-  <ItemIcon id="minecraft:candle" />
+  <ItemIcon id="create:fluid_tank" />
+  <ItemIcon id="create:wrench" />
+  <ItemIcon id="createsifter:sifter" />
+  <ItemIcon id="sliceanddice:slicer" />
+  <ItemIcon id="productivebees:bee_cage" />
+  <ItemIcon id="xpbook:xp_tome" />
 </ItemGrid>
 
 **Avanti:** [5. Enderman e il Bumblezone](05_exploration_boss.md)

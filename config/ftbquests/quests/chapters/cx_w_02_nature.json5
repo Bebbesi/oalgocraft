@@ -1401,7 +1401,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:bronze_pickaxe",
+        "id": "bronze:bronze_axe",
         "count": 1
       },
       "optional": true,
@@ -1414,7 +1414,7 @@
           "id": "469535618DEBD928",
           "type": "item",
           "item": {
-            "id": "oalgocraft:bronze_pickaxe",
+            "id": "bronze:bronze_axe",
             "count": 1
           },
           "consume_items": false
@@ -1443,7 +1443,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:bronze_hoe",
+        "id": "bronze:bronze_hoe",
         "count": 1
       },
       "optional": true,
@@ -1456,7 +1456,7 @@
           "id": "6685976284F87056",
           "type": "item",
           "item": {
-            "id": "oalgocraft:bronze_hoe",
+            "id": "bronze:bronze_hoe",
             "count": 1
           },
           "consume_items": false
@@ -1484,7 +1484,7 @@
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "delightful:bronze_knife",
+        "id": "bronze:bronze_knife",
         "count": 1
       },
       "optional": true,
@@ -1497,7 +1497,7 @@
           "id": "790DEB9DDE43D94D",
           "type": "item",
           "item": {
-            "id": "delightful:bronze_knife",
+            "id": "bronze:bronze_knife",
             "count": 1
           },
           "consume_items": false

@@ -51,3 +51,4 @@ Both optional utilities unlock right after **Print control circuits**:
 
 - **Build a personal chest (optional):** Craft **1x <ItemLink id="mekanism:personal_chest" />** from 5 steel ingots, 2 chests, 1 glass block, and 1 Basic Control Circuit. It retains its inventory when broken and rewards a **<ItemLink id="minecraft:shulker_box" />** + **120 XP**!
 - **Raise a wind generator (optional):** Craft **1x <ItemLink id="mekanismgenerators:wind_generator" />** (3 osmium ingots, 1 Infused Alloy, 2 Energy Tablets, 1 Basic Control Circuit) and mount it on a tall tower under open sky—higher elevation yields stronger free power 24/7 (rewards **2x <ItemLink id="mekanism:advanced_control_circuit" />** + **180 XP**).
+- **Craft a Mekanism Jetpack (optional):** Build a hydrogen-fueled <ItemLink id="mekanism:jetpack" /> (rewards a pair of **Free Runners**) for smooth flight across factories and End islands.
