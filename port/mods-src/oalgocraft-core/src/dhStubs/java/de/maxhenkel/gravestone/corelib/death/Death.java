@@ -10,6 +10,14 @@ public class Death {
         return null;
     }
 
+    public UUID getPlayerUUID() {
+        return null;
+    }
+
+    public String getPlayerName() {
+        return null;
+    }
+
     public NonNullList<ItemStack> getAdditionalItems() {
         return NonNullList.create();
     }
