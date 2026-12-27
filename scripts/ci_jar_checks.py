@@ -16,8 +16,15 @@ def run(*args):
 
 
 def main():
-    failed = [args[0] for args in (("scripts/check_deps.py", "mods"), ("scripts/check_bridge_recipes.py",))
-              if run(*args).returncode]
+    failed = [
+        args[0]
+        for args in (
+            ("scripts/check_deps.py", "mods"),
+            ("scripts/check_bridge_recipes.py",),
+            ("scripts/check_ore_tags.py", "--mods", "mods"),
+        )
+        if run(*args).returncode
+    ]
     for f in failed:
         print(f"FAILED: {f}")
     return 1 if failed else 0

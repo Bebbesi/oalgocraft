@@ -27,6 +27,8 @@ public partial class MainWindow : Window
     private readonly CustomModsService _customMods;
     private readonly ClientSetupService _setup;
     private readonly LauncherUpdater _updater;
+    private readonly LauncherUpdatePromptCoordinator _launcherUpdatePrompts = new();
+    private bool _launcherCheckInFlight;
     private bool _modCheckStarted;
     private bool _launcherUpdatePromptOpen;
     private bool _modUpdateDialogOpen;
@@ -58,7 +60,7 @@ public partial class MainWindow : Window
         _packSync = new PackSyncService(_launchService.Paths, _releaseClient);
         _modUpdates = new ModUpdateService(_launchService.Paths, _access);
         _customMods = new CustomModsService(_launchService.Paths.GameDirectory,
-            () => _modUpdates.LatestDiff?.RemoteListing.Select(mod => mod.Name) ?? []);
+            () => (_modUpdates.LatestDiff?.AllRemoteListing ?? _modUpdates.LatestDiff?.RemoteListing)?.Select(mod => mod.Name) ?? []);
         _setup = new ClientSetupService(_launchService.Paths);
         _updater = new LauncherUpdater(_releaseClient);
         try
@@ -617,7 +619,7 @@ public partial class MainWindow : Window
         finally
         {
             SetBusy(false);
-            ShowDeferredModUpdateIfReady();
+            ShowDeferredPromptsIfReady();
         }
     }
 
@@ -625,10 +627,37 @@ public partial class MainWindow : Window
     // An installed launcher compares itself with OalgoCraft-Setup.exe in the latest GitHub release (by SHA-256) and,
     // when they differ, offers to update; it downloads only after the player says yes.
 
-    private async Task CheckLauncherUpdateAsync()
+    private async Task CheckLauncherUpdateAsync(bool forceRefresh = false)
     {
-        var update = await _updater.CheckAsync(CancellationToken.None);
-        if (update is null || _busy || _gameProcess is not null)
+        if (_windowClosed || _launcherCheckInFlight)
+            return;
+        _launcherCheckInFlight = true;
+        LauncherUpdater.LauncherUpdate? update;
+        try
+        {
+            var (found, succeeded) = await _updater.CheckWithStatusAsync(forceRefresh, CancellationToken.None);
+            _launcherUpdatePrompts.RecordAttempt(succeeded);
+            update = found;
+        }
+        catch
+        {
+            _launcherUpdatePrompts.RecordAttempt(succeeded: false);
+            return;
+        }
+        finally
+        {
+            _launcherCheckInFlight = false;
+        }
+
+        if (_windowClosed)
+            return;
+        if (_launcherUpdatePrompts.ShouldPromptNowOrDefer(update, _busy, _gameProcess is not null, DialogOpen))
+            await PromptForLauncherUpdateAsync(update!);
+    }
+
+    private async Task PromptForLauncherUpdateAsync(LauncherUpdater.LauncherUpdate update)
+    {
+        if (_windowClosed || _busy || _gameProcess is not null || DialogOpen)
             return;
         MessageBoxResult answer;
         _launcherUpdatePromptOpen = true;
@@ -645,7 +674,8 @@ public partial class MainWindow : Window
         }
         if (answer != MessageBoxResult.Yes)
         {
-            ShowDeferredModUpdateIfReady();
+            _launcherUpdatePrompts.RecordDeclined(update.Sha256);
+            ShowDeferredPromptsIfReady();
             return;
         }
         if (_busy || _gameProcess is not null)
@@ -682,11 +712,21 @@ public partial class MainWindow : Window
 
     private async Task OnWindowActivatedAsync()
     {
-        if (_windowClosed || !_accessGranted || _busy || DialogOpen || !CanCheckModUpdates())
+        if (_windowClosed || _busy || DialogOpen)
+            return;
+        if (_launcherUpdatePrompts.HasDeferredPrompt)
+        {
+            ShowDeferredPromptsIfReady();
+            return;
+        }
+        if (_launcherUpdatePrompts.ShouldRecheckOnFocus())
+            _ = CheckLauncherUpdateAsync(forceRefresh: false);
+
+        if (!_accessGranted || !CanCheckModUpdates())
             return;
         if (_modUpdates.Prompts.HasDeferredPrompt)
         {
-            ShowDeferredModUpdateIfReady();
+            ShowDeferredPromptsIfReady();
             return;
         }
         if (_modUpdates.ShouldRecheckOnFocus())
@@ -709,9 +749,17 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowDeferredModUpdateIfReady()
+    private void ShowDeferredPromptsIfReady()
     {
-        if (_windowClosed || !_accessGranted || !CanCheckModUpdates())
+        if (_windowClosed)
+            return;
+        var deferredLauncher = _launcherUpdatePrompts.TryTakeDeferredPrompt(_busy, _gameProcess is not null, DialogOpen);
+        if (deferredLauncher is not null)
+        {
+            _ = PromptForLauncherUpdateAsync(deferredLauncher);
+            return;
+        }
+        if (!_accessGranted || !CanCheckModUpdates())
             return;
         var deferred = _modUpdates.Prompts.TryTakeDeferredPrompt(
             _busy, _gameProcess is not null, DialogOpen);
@@ -864,7 +912,9 @@ public partial class MainWindow : Window
             _customModsOpen = false;
         }
         CheckPack(); // the mod count
-        ShowDeferredModUpdateIfReady();
+        if (_modUpdates.RefreshLocalDiff() is { } refreshedDiff)
+            UpdateModStatusIndicator(refreshedDiff);
+        ShowDeferredPromptsIfReady();
     }
 
     private void FilesButton_Click(object sender, RoutedEventArgs e)
@@ -933,7 +983,7 @@ public partial class MainWindow : Window
             SetStatus("Game closed. Ready when you are.");
         else
             SetStatus($"The game closed with error {exitCode}. Its log is in the game folder, under logs.", error: true);
-        ShowDeferredModUpdateIfReady();
+        ShowDeferredPromptsIfReady();
     }
 
     // ------------------------------------------------------------------ memory

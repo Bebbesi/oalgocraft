@@ -387,6 +387,175 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.True(PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Keep.jar"));
     }
 
+    [Fact]
+    public async Task SyncAsync_RetriesWithFreshListing_WhenPresignedUrlReturns403MidSync()
+    {
+        var paths = CreatePaths();
+        var alphaBytes = Enumerable.Repeat((byte)'A', 64).ToArray();
+        var betaBytes = Enumerable.Repeat((byte)'B', 96).ToArray();
+
+        var listing1 = new[]
+        {
+            Mod("Alpha.jar", alphaBytes.Length, "etag-a", "alpha-t1.jar"),
+            Mod("Beta.jar", betaBytes.Length, "etag-b", "beta-expired.jar")
+        };
+        var listing2 = new[]
+        {
+            Mod("Alpha.jar", alphaBytes.Length, "etag-a", "alpha-t2.jar"),
+            Mod("Beta.jar", betaBytes.Length, "etag-b", "beta-fresh.jar")
+        };
+
+        var listingClient = new SequenceModListingClient(listing1, listing2);
+        var hits = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        using var handler = new StubHttpMessageHandler(async (request, ct) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return GitHubNotFound();
+            var file = Path.GetFileName(request.RequestUri.AbsolutePath);
+            hits.AddOrUpdate(file, 1, (_, c) => c + 1);
+            if (file == "alpha-t1.jar")
+                return BytesResponse(alphaBytes);
+            if (file == "beta-expired.jar")
+            {
+                var deadline = DateTime.UtcNow.AddSeconds(5);
+                while (DateTime.UtcNow < deadline &&
+                       !PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Alpha.jar"))
+                {
+                    await Task.Delay(10, ct);
+                }
+                return new HttpResponseMessage(HttpStatusCode.Forbidden);
+            }
+            if (file == "beta-fresh.jar")
+                return BytesResponse(betaBytes);
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+
+        using var sync = new PackSyncService(paths, handler);
+        var result = await sync.SyncAsync(listingClient, reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+
+        Assert.Equal(2, listingClient.CallCount);
+        Assert.Equal(1, hits["alpha-t1.jar"]);
+        Assert.False(hits.ContainsKey("alpha-t2.jar"));
+        Assert.Equal(1, hits["beta-expired.jar"]);
+        Assert.Equal(1, hits["beta-fresh.jar"]);
+        Assert.Equal(betaBytes, await File.ReadAllBytesAsync(Path.Combine(paths.GameDirectory, "mods", "Beta.jar")));
+        Assert.Contains("2 mods downloaded", result.Summary);
+    }
+
+    [Fact]
+    public async Task SyncAsync_RetriesLockedDeletedReleaseFileOnNextSyncWithoutNewRelease_AndPrunesEmptyFolder()
+    {
+        var paths = CreatePaths();
+        var zipV1 = BuildZip(new Dictionary<string, string>
+        {
+            ["options.txt"] = "renderDistance:12\n",
+            ["scripts/patch_jei_lower_bookmarks.py"] = "# obsolete script\n",
+            ["config/pack.toml"] = "v = 1\n"
+        });
+        var zipV2 = BuildZip(new Dictionary<string, string>
+        {
+            ["options.txt"] = "renderDistance:8\n",
+            ["config/pack.toml"] = "v = 2\n"
+        });
+        var sha1 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zipV1)).ToLowerInvariant();
+        var sha2 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zipV2)).ToLowerInvariant();
+        var rel1 = $$"""{"tag_name":"v1.0.39","assets":[{"id":1,"name":"modpack.zip","size":{{zipV1.Length}},"digest":"sha256:{{sha1}}","browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.39/modpack.zip"}]}""";
+        var rel2 = $$"""{"tag_name":"v1.0.40","assets":[{"id":2,"name":"modpack.zip","size":{{zipV2.Length}},"digest":"sha256:{{sha2}}","browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.40/modpack.zip"}]}""";
+
+        var currentRel = rel1;
+        var currentZip = zipV1;
+        var zipDownloads = 0;
+        StubHttpMessageHandler CreateHandler() => new((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(currentRel, Encoding.UTF8, "application/json")
+                });
+            Interlocked.Increment(ref zipDownloads);
+            return Task.FromResult(BytesResponse(currentZip));
+        });
+
+        using (var handler1 = CreateHandler())
+        using (var sync1 = new PackSyncService(paths, handler1) { ProcessorCount = 16 })
+        {
+            await sync1.SyncAsync(new SequenceModListingClient([]), reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None, syncMods: false);
+        }
+
+        // User edits options.txt and marks config/pack.toml read-only.
+        var optionsPath = Path.Combine(paths.GameDirectory, "options.txt");
+        await File.WriteAllTextAsync(optionsPath, "renderDistance:20\n");
+        var packToml = Path.Combine(paths.GameDirectory, "config", "pack.toml");
+        File.SetAttributes(packToml, FileAttributes.ReadOnly);
+        var obsoleteScript = Path.Combine(paths.GameDirectory, "scripts", "patch_jei_lower_bookmarks.py");
+        Assert.True(File.Exists(obsoleteScript));
+
+        // Update to v1.0.40 while obsolete script is temporarily locked.
+        currentRel = rel2;
+        currentZip = zipV2;
+        using var handler2 = CreateHandler();
+        using var sync2 = new PackSyncService(paths, handler2) { ProcessorCount = 16 };
+        using (new FileStream(obsoleteScript, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            await sync2.SyncAsync(new SequenceModListingClient([]), reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None, syncMods: false);
+            Assert.True(File.Exists(obsoleteScript));
+            Assert.Equal("v = 2\n", await File.ReadAllTextAsync(packToml));
+            Assert.Equal("renderDistance:20\n", await File.ReadAllTextAsync(optionsPath));
+        }
+
+        // Next sync has the SAME release tag/assetId -> must NOT re-download zip, yet MUST delete the queued file & empty dir!
+        var downloadsBefore = Volatile.Read(ref zipDownloads);
+        await sync2.SyncAsync(new SequenceModListingClient([]), reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None, syncMods: false);
+        Assert.Equal(downloadsBefore, Volatile.Read(ref zipDownloads));
+        Assert.False(File.Exists(obsoleteScript));
+        Assert.False(Directory.Exists(Path.Combine(paths.GameDirectory, "scripts")));
+        Assert.Equal("renderDistance:20\n", await File.ReadAllTextAsync(optionsPath));
+    }
+
+    [Fact]
+    public async Task SyncAsync_CleansOrphanedPartFiles_AndDeletesReadOnlyStaleJar()
+    {
+        var paths = CreatePaths();
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Directory.CreateDirectory(modsDir);
+        var orphanPart = Path.Combine(modsDir, "Interrupted.jar.part");
+        var roStale = Path.Combine(modsDir, "OldReadOnly.jar");
+        await File.WriteAllBytesAsync(orphanPart, [1, 2, 3]);
+        await File.WriteAllBytesAsync(roStale, [4, 5, 6]);
+        File.SetAttributes(roStale, FileAttributes.ReadOnly);
+        await File.WriteAllTextAsync(
+            Path.Combine(paths.GameDirectory, ".oalgocraft-install.json"),
+            """{"Mods":{"OldReadOnly.jar":"etag-ro"}}""");
+
+        using var handler = new StubHttpMessageHandler((request, _) =>
+            Task.FromResult(request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase)
+                ? GitHubNotFound()
+                : new HttpResponseMessage(HttpStatusCode.NotFound)));
+
+        using var sync = new PackSyncService(paths, handler);
+        var result = await sync.SyncAsync(new SequenceModListingClient([[]]), reinstall: false,
+            new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+
+        Assert.False(File.Exists(orphanPart));
+        Assert.False(File.Exists(roStale));
+        Assert.Contains("1 old mod removed", result.Summary);
+    }
+
+    private static byte[] BuildZip(Dictionary<string, string> entries)
+    {
+        using var ms = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (name, content) in entries)
+            {
+                using var w = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
+                w.Write(content);
+            }
+        }
+        return ms.ToArray();
+    }
+
     private sealed class SequenceModListingClient(params IReadOnlyList<RemoteMod>[] listings) : IModListingClient
     {
         private int _calls;

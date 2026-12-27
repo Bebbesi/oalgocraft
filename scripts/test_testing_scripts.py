@@ -19,6 +19,7 @@ sys.path.insert(0, str(SCRIPTS))
 import au_client_measure  # noqa: E402
 import bench_client  # noqa: E402
 import feature_test  # noqa: E402
+import package  # noqa: E402
 import profile_server  # noqa: E402
 import rcon  # noqa: E402
 import server_loader  # noqa: E402
@@ -166,6 +167,76 @@ class BenchmarkHelperTests(unittest.TestCase):
             with mock.patch.object(server_loader, "CACHE", cache), mock.patch.object(server_loader, "PACK_MODS", pack_mods):
                 with self.assertRaisesRegex(RuntimeError, r"sha1 0000000000000000"):
                     server_loader.fetch_jar(entry)
+
+    def test_server_loader_sync_pack_files_prunes_deleted_and_backs_up_modified(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "repo"
+            target = Path(d) / "srv"
+            (root / "config" / "sub").mkdir(parents=True)
+            (root / "config" / "keep.toml").write_text("a = 1\n", encoding="utf-8")
+            (root / "config" / "sub" / "old.toml").write_text("old = true\n", encoding="utf-8")
+            target.mkdir()
+            (target / "config").mkdir()
+            (target / "config" / "owner_custom.toml").write_text("mine = 1\n", encoding="utf-8")
+
+            state: dict = {"mods": {}, "files": {}}
+            with mock.patch.object(server_loader, "ROOT", root):
+                server_loader.sync_pack_files(target, state)
+                self.assertTrue((target / "config" / "sub" / "old.toml").is_file())
+
+                # Admin edits old.toml, then pack deletes config/sub/old.toml.
+                (target / "config" / "sub" / "old.toml").write_text("old = edited\n", encoding="utf-8")
+                (root / "config" / "sub" / "old.toml").unlink()
+                server_loader.sync_pack_files(target, state)
+
+            self.assertFalse((target / "config" / "sub" / "old.toml").exists())
+            self.assertFalse((target / "config" / "sub").exists())
+            self.assertTrue((target / "config" / "owner_custom.toml").is_file())
+            self.assertNotIn("config/sub/old.toml", state["files"])
+            backups = list((target / ".oalgocraft-loader-backup").rglob("old.toml"))
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(backups[0].read_text(encoding="utf-8"), "old = edited\n")
+
+    def test_server_loader_sync_mods_clears_readonly_and_retains_locked_stale_jar(self):
+        import stat
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "srv"
+            mods = target / "mods"
+            mods.mkdir(parents=True)
+            core = Path(d) / "oalgocraft-core-1.0.0.jar"
+            core.write_bytes(b"core")
+            stale_ro = mods / "StaleReadOnly.jar"
+            stale_ro.write_bytes(b"old")
+            os.chmod(stale_ro, stat.S_IREAD)
+            state = {"mods": {"StaleReadOnly.jar": {"size": 3, "mtime": 0}}, "files": {}}
+            server_loader.sync_mods(target, {"mods": []}, core, state, workers=1)
+            self.assertFalse(stale_ro.exists())
+            self.assertNotIn("StaleReadOnly.jar", state["mods"])
+
+    def test_package_build_modpack_zip_excludes_jars_runtime_state_and_pycache(self):
+        import hashlib
+        import zipfile
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "repo"
+            (root / "config" / "spark" / "tmp").mkdir(parents=True)
+            (root / "config" / "pack.toml").write_text("ok = true\n", encoding="utf-8")
+            (root / "config" / "spark" / "tmp" / "ignored.bin").write_bytes(b"x")
+            (root / "scripts" / "__pycache__").mkdir(parents=True)
+            (root / "scripts" / "tool.py").write_text("print(1)\n", encoding="utf-8")
+            (root / "scripts" / "__pycache__" / "tool.cpython-314.pyc").write_bytes(b"pyc")
+            (root / "README.md").write_text("# OalgoCraft\n", encoding="utf-8")
+            outdir = Path(d) / "out"
+
+            zip_path, count, digest = package.build_modpack_zip(outdir, root=root)
+            self.assertEqual(count, 3)
+            self.assertEqual(digest, hashlib.sha256(zip_path.read_bytes()).hexdigest())
+            self.assertEqual((outdir / "SHA256.txt").read_text(encoding="utf-8").strip(), f"{digest}  modpack.zip")
+            with zipfile.ZipFile(zip_path) as zf:
+                names = set(zf.namelist())
+                self.assertIn("config/pack.toml", names)
+                self.assertIn("scripts/tool.py", names)
+                self.assertIn("README.md", names)
+                self.assertFalse(any("__pycache__" in n or n.endswith(".pyc") or "spark/tmp" in n for n in names))
 
 
 class BootLockTests(unittest.TestCase):

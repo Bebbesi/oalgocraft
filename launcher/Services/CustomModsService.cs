@@ -55,15 +55,30 @@ public sealed class CustomModsService
         RequireReady();
         Directory.CreateDirectory(ModsDirectory);
         var packNames = PackNames();
+        var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
+        var seenBatch = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var added = new List<string>();
         var problems = new List<string>();
         foreach (var source in sourcePaths)
         {
+            if (string.IsNullOrWhiteSpace(source))
+            {
+                problems.Add("An empty file path cannot be added.");
+                continue;
+            }
             var name = Path.GetFileName(source);
             if (!PackSyncService.IsPlainJarName(name))
                 problems.Add($"{name} is not a mod file (.jar).");
+            else if (Directory.Exists(source))
+                problems.Add($"{name} is a folder, not a mod file.");
+            else if (!File.Exists(source))
+                problems.Add($"{name} could not be found.");
             else if (packNames.Contains(name))
                 problems.Add($"{name} is already part of the pack.");
+            else if (radianteInstalled && ShaderConflictGuard.IsIrisJar(name))
+                problems.Add($"{name} conflicts with Radiante (RTX) which is already installed.");
+            else if (!seenBatch.Add(name))
+                problems.Add($"{name} was selected more than once.");
             else if (CopyJar(source, Path.Combine(ModsDirectory, name)) is { } problem)
                 problems.Add(problem);
             else
@@ -78,9 +93,11 @@ public sealed class CustomModsService
         RequireReady();
         if (!PackSyncService.IsPlainJarName(name) || PackNames().Contains(name))
             throw new InvalidOperationException($"{name} is part of the pack and cannot be removed here.");
+        var path = Path.Combine(ModsDirectory, name);
         try
         {
-            File.Delete(Path.Combine(ModsDirectory, name));
+            ClearReadOnlyIfPresent(path);
+            File.Delete(path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -117,6 +134,7 @@ public sealed class CustomModsService
                 return null; // picked from the mods folder itself
             File.Copy(source, part, overwrite: true);
             File.SetAttributes(part, FileAttributes.Normal); // a read-only download would refuse to be removed later
+            ClearReadOnlyIfPresent(destination);
             File.Move(part, destination, overwrite: true);
             return null;
         }
@@ -137,6 +155,21 @@ public sealed class CustomModsService
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
             }
+        }
+    }
+
+    private static void ClearReadOnlyIfPresent(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return;
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
         }
     }
 }

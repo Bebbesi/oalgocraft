@@ -180,6 +180,76 @@ public sealed class ServerFilesServiceTests : IDisposable
         await Assert.ThrowsAsync<InvalidDataException>(() => ServerFilesService.CopyWithLimitAsync(input, output, remainingBytes: 1024, CancellationToken.None));
     }
 
+    [Fact]
+    public async Task BackupRestore_SkipsTmpFiles_EnforcesRestoreLimit_AndHandlesReadOnlyModsAndColonProps()
+    {
+        var server = Path.Combine(_tempDir, "srv-ro");
+        Directory.CreateDirectory(server);
+        File.WriteAllText(Path.Combine(server, "server.properties"), "server-port:25566\nmotd=Hello: World\n");
+        var props = ServerFilesService.ReadProperties(server);
+        Assert.Equal("25566", props["server-port"]);
+        Assert.Equal("Hello: World", props["motd"]);
+
+        var srcJar = Path.Combine(_tempDir, "ReadOnly.jar");
+        File.WriteAllText(srcJar, "mod-content");
+        File.SetAttributes(srcJar, FileAttributes.ReadOnly);
+        ServerFilesService.AddMods(server, new[] { srcJar });
+        File.SetAttributes(srcJar, FileAttributes.Normal);
+
+        var installedJar = Path.Combine(server, "mods", "ReadOnly.jar");
+        File.SetAttributes(installedJar, FileAttributes.ReadOnly);
+        ServerFilesService.RemoveMod(installedJar);
+        Assert.False(File.Exists(installedJar));
+
+        File.WriteAllText(Path.Combine(server, "volatile.tmp"), "skip-me");
+        File.WriteAllText(Path.Combine(server, "payload.txt"), new string('Z', 2048));
+        var backupZip = await ServerFilesService.CreateBackupAsync(server);
+        using (var zip = ZipFile.OpenRead(backupZip))
+        {
+            Assert.DoesNotContain(zip.Entries, e => e.FullName.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase));
+        }
+
+        var capTarget = Path.Combine(_tempDir, "restore-cap");
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            ServerFilesService.RestoreBackupAsync(backupZip, capTarget, maxExpandedBytes: 512));
+        Assert.Empty(Directory.GetFiles(capTarget, "*.restore.tmp", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public void ServerRotatingLogWriter_RotatesLogsAtMaxBytes_AndBoundsArchives()
+    {
+        var logPath = Path.Combine(_tempDir, "logs", "oalgocraft-server-manager.log");
+        using (var writer = new ServerRotatingLogWriter(logPath, maxBytes: 1024, maxArchived: 2))
+        {
+            for (var i = 0; i < 60; i++)
+                writer.WriteLine($"line-{i:D3}-" + new string('X', 60));
+        }
+
+        Assert.True(File.Exists(logPath));
+        Assert.True(File.Exists(ServerFilesService.RotatedLogPath(logPath, 1)));
+        Assert.True(File.Exists(ServerFilesService.RotatedLogPath(logPath, 2)));
+        Assert.False(File.Exists(ServerFilesService.RotatedLogPath(logPath, 3)));
+        Assert.True(new FileInfo(logPath).Length <= 1024);
+    }
+
+    [Fact]
+    public void ServerProcessService_Start_UsesConsistentEulaValidation()
+    {
+        var server = Path.Combine(_tempDir, "srv-eula");
+        Directory.CreateDirectory(server);
+        File.WriteAllText(Path.Combine(server, "run.bat"), "java @libraries\\net\\neoforged\\neoforge\\26.4.0.32-beta\\win_args.txt");
+        File.WriteAllText(Path.Combine(server, "eula.txt"), "eula=true\neula=false\n");
+
+        using var svc = new ServerProcessService();
+        var ex = Assert.Throws<InvalidOperationException>(() => svc.Start(server, "java"));
+        Assert.Contains("EULA", ex.Message, StringComparison.OrdinalIgnoreCase);
+
+        // With spaced eula = true, EULA check passes and reaches the missing NeoForge argsFile check instead.
+        File.WriteAllText(Path.Combine(server, "eula.txt"), "eula = true\n");
+        var ex2 = Assert.Throws<InvalidOperationException>(() => svc.Start(server, "java"));
+        Assert.Contains("argument file", ex2.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static void WriteEntry(ZipArchive zip, string name, string content)
     {
         var entry = zip.CreateEntry(name);

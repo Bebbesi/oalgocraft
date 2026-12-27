@@ -43,6 +43,7 @@ LAUNCHER_SESSION_DAYS = 60
 SESSIONS_PER_USER = 5
 ADMIN_SESSION_IDLE = 2 * 3600        # seconds
 ADMIN_SESSION_MAX = 12 * 3600
+MAX_ADMIN_SESSIONS = 32
 MAX_ACCOUNTS = 5000
 MAX_WHITELIST = 5000
 MAX_BODY = 8 * 1024
@@ -84,9 +85,10 @@ def valid_password(password, minimum):
 # --------------------------------------------------------------------------------------------- storage
 
 def _write_private(path, write_fn):
-    """Writes path atomically with mode 0600 from creation and fsync before replace."""
-    tmp = path + ".tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    """Writes path atomically with mode 0600 from creation, unique temp file, and fsync before replace."""
+    tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.{secrets.token_hex(4)}.tmp"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(tmp, flags, 0o600)
     try:
         os.chmod(tmp, 0o600)
     except OSError:
@@ -96,7 +98,14 @@ def _write_private(path, write_fn):
             write_fn(f)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, path)
+        for attempt in range(4):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 3:
+                    raise
+                time.sleep(0.02 * (attempt + 1))
     except Exception:
         try:
             os.remove(tmp)
@@ -118,7 +127,10 @@ class Store:
         self.data = {"admin": None, "users": {}, "whitelist": {}, "sessions": {}}
         if os.path.exists(path):
             with open(path, "r", encoding="utf-8") as f:
-                self.data.update(json.load(f))
+                loaded = json.load(f)
+            if not isinstance(loaded, dict):
+                raise ValueError(f"Corrupt state file (expected JSON object): {path}")
+            self.data.update(loaded)
 
     def save(self):
         _write_private(self.path, lambda f: json.dump(self.data, f, separators=(",", ":")))
@@ -313,11 +325,15 @@ class R2:
             conn.putheader("Content-Length", str(length))
             conn.endheaders()
             if body is not None:
+                sent = 0
                 while True:
                     chunk = body.read(256 * 1024)
                     if not chunk:
                         break
                     conn.send(chunk)
+                    sent += len(chunk)
+                if sent != length:
+                    raise R2Error("Upload size changed while sending to Cloudflare R2.")
             reply = conn.getresponse()
             data = reply.read(max_reply) if method != "HEAD" else b""
             return reply.status, data
@@ -363,6 +379,8 @@ class R2:
                     size = int(c.findtext(ns + "Size", "0") or 0)
                 except ValueError:
                     raise R2Error("R2 sent a reply the panel could not read.")
+                if size < 0:
+                    raise R2Error("R2 sent a reply the panel could not read.")
                 items.append((c.findtext(ns + "Key", ""), size,
                               c.findtext(ns + "LastModified", ""), c.findtext(ns + "ETag", "").strip('"')))
             token = root.findtext(ns + "NextContinuationToken")
@@ -386,7 +404,7 @@ class R2:
         if status == 403 and self._error_code(data) in ("", "AccessDenied"):
             raise R2Error("R2 refused to save it: these keys can only read. Make a token with "
                           "Object Read & Write for this bucket and save it under Storage settings.")
-        if status != 200:
+        if status not in (200, 204):
             raise R2Error(self.error_text(status, data))
 
     def delete(self, key):
@@ -411,10 +429,13 @@ class R2Config:
                "secret_key": os.environ.get("OALGO_R2_SECRET_KEY", "")}
         with self.lock:
             if os.path.exists(self.path):
-                with open(self.path, "r", encoding="utf-8") as f:
-                    loaded = json.load(f)
-                if isinstance(loaded, dict):
-                    cfg.update({k: v for k, v in loaded.items() if k in cfg and isinstance(v, str)})
+                try:
+                    with open(self.path, "r", encoding="utf-8") as f:
+                        loaded = json.load(f)
+                    if isinstance(loaded, dict):
+                        cfg.update({k: v for k, v in loaded.items() if k in cfg and isinstance(v, str)})
+                except (ValueError, OSError) as e:
+                    sys.stderr.write("could not read R2 settings (%s); falling back to defaults\n" % e.__class__.__name__)
         return cfg
 
     def save(self, cfg):
@@ -545,7 +566,11 @@ class SpoolFile:
         if len(self.head) < 4:
             self.head += data[: 4 - len(self.head)]
         self.sha.update(data)
-        self.f.write(data)
+        try:
+            self.f.write(data)
+        except OSError:
+            self.discard()
+            raise UploadRejected("The server ran out of disk space during the upload.")
 
     def close(self):
         if self.f is not None:
@@ -708,25 +733,26 @@ class Handler(BaseHTTPRequestHandler):
     def send(self, status, body, content_type, extra=None):
         data = body.encode("utf-8") if isinstance(body, str) else body
         self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(data)))
+        if status != 304:
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")  # "no-referrer" makes browsers send Origin: null on form posts
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Security-Policy",
                          "default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
-        if content_type.startswith("text/css"):
+        if content_type and content_type.startswith("text/css"):
             self.send_header("Cache-Control", "public, max-age=86400")
         else:
             self.send_header("Cache-Control", "no-store")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
-        if self.command != "HEAD":
+        if self.command != "HEAD" and status != 304:
             self.wfile.write(data)
 
-    def json(self, status, obj):
-        self.send(status, json.dumps(obj), "application/json; charset=utf-8")
+    def json(self, status, obj, extra=None):
+        self.send(status, json.dumps(obj), "application/json; charset=utf-8", extra)
 
     def html(self, body, status=200, extra=None):
         self.send(status, body, "text/html; charset=utf-8", extra)
@@ -743,7 +769,10 @@ class Handler(BaseHTTPRequestHandler):
             return None
         if length < 0 or length > MAX_BODY:
             return None
-        return self.rfile.read(length) if length else b""
+        if not length:
+            return b""
+        raw = self.rfile.read(length)
+        return raw if len(raw) == length else None
 
     def json_body(self):
         raw = self.read_body()
@@ -872,7 +901,9 @@ class Handler(BaseHTTPRequestHandler):
         if body is None:
             return self.json(400, {"error": "Bad request."})
         name, password = body.get("username"), body.get("password")
-        if not isinstance(name, str) or not isinstance(password, str) or len(password) > PASSWORD_MAX or len(name) > 32:
+        if (not isinstance(name, str) or not isinstance(password, str)
+                or not name.strip() or not password
+                or len(password) > PASSWORD_MAX or len(name) > 32):
             return self.json(400, {"error": "Enter your username and password."})
         key = name.lower()
         if LOGIN_FAIL_IP.blocked(self.ip()) or LOGIN_FAIL_USER.blocked(key):
@@ -926,14 +957,38 @@ class Handler(BaseHTTPRequestHandler):
         except R2Error as e:
             self.log_message("api/mods: %s", e)
             return self.json(503, {"error": "The mod storage did not answer. Try again in a minute."})
-        files = []
+        filtered = []
         for name, size, _, etag in items:
-            # Top-level .jar files only; anything with a folder or odd name in it is left alone.
-            if (not name.lower().endswith(".jar") or "/" in name or "\\" in name or ".." in name
-                    or name.startswith(".") or any(ord(ch) < 32 for ch in name)):
+            # Top-level .jar files only; anything with a folder, odd name, or Windows-invalid char is left alone.
+            if (not name or name != name.strip() or not name.lower().endswith(".jar")
+                    or "/" in name or "\\" in name or ".." in name
+                    or name.startswith(".") or any(ord(ch) < 32 or ch in '<>:"|?*' for ch in name)):
                 continue
-            files.append({"name": name, "size": size, "etag": etag, "url": client.presign_get(name)})
-        self.json(200, {"files": files})
+            filtered.append((name, size, etag))
+        listing_hash = hashlib.sha256(
+            "".join(f"{n.lower()}|{s}|{e}\n" for n, s, e in sorted(filtered, key=lambda x: x[0].lower())).encode("utf-8")
+        ).hexdigest()[:32]
+        listing_etag = f'"{listing_hash}"'
+        if self._etag_matches(self.headers.get("If-None-Match", ""), listing_etag):
+            return self.send(304, b"", None, {"ETag": listing_etag})
+        files = [{"name": name, "size": size, "etag": etag, "url": client.presign_get(name)}
+                 for name, size, etag in filtered]
+        self.json(200, {"files": files}, {"ETag": listing_etag})
+
+    @staticmethod
+    def _etag_matches(if_none_match, current_etag):
+        if not if_none_match:
+            return False
+        want = current_etag.strip().strip('"')
+        for part in if_none_match.split(","):
+            token = part.strip()
+            if token == "*":
+                return True
+            if token.startswith(("W/", "w/")):
+                token = token[2:].strip()
+            if token.strip('"') == want:
+                return True
+        return False
 
     def api_logout(self):
         token = self.bearer()
@@ -1048,8 +1103,12 @@ class Handler(BaseHTTPRequestHandler):
         token = secrets.token_urlsafe(32)
         with self.admin_lock:
             t = time.monotonic()
-            for k in [k for k, s in self.admin_sessions.items() if t - s["seen"] > ADMIN_SESSION_IDLE]:
+            for k in [k for k, s in self.admin_sessions.items()
+                      if t - s["seen"] > ADMIN_SESSION_IDLE or t - s["created"] > ADMIN_SESSION_MAX]:
                 del self.admin_sessions[k]
+            while len(self.admin_sessions) >= MAX_ADMIN_SESSIONS:
+                oldest = min(self.admin_sessions, key=lambda k: self.admin_sessions[k]["seen"])
+                del self.admin_sessions[oldest]
             self.admin_sessions[token] = {"csrf": secrets.token_urlsafe(24), "created": t, "seen": t}
         self.log_message("admin signed in")
         self.redirect("/admin/credentials" if admin.get("must_change") else "/admin",
@@ -1355,7 +1414,8 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
         self.r2config.save({"endpoint": endpoint, "bucket": bucket, "access_key": access_key, "secret_key": secret_key})
         self.log_message("r2 settings saved")
         try:
-            n = len(self.r2config.client().list())
+            test_client = R2(endpoint, bucket, access_key, secret_key)
+            n = len(test_client.list())
             self.flash(s, True, f"Saved. Connected to the bucket: {n} file{'s' if n != 1 else ''} in it.")
         except R2Error as e:
             self.flash(s, False, f"Saved, but the test failed: {e}")
@@ -1426,11 +1486,16 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
             if not chosen:
                 self.flash(s, False, "Choose at least one .jar file.")
                 return self.redirect("/admin/files")
-            done, failed = [], []
+            done, failed, seen_names = [], [], set()
             for sp in chosen:
                 if sp.error:
                     failed.append(f"{sp.original}: {sp.error}")
                     continue
+                low_name = sp.name.lower()
+                if low_name in seen_names:
+                    failed.append(f"{sp.original}: duplicate file name in this upload ({sp.name})")
+                    continue
+                seen_names.add(low_name)
                 try:
                     replaced = client.exists(sp.name)
                     client.put_file(sp.name, sp.path, sp.sha.hexdigest(), sp.size)

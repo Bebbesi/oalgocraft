@@ -190,8 +190,7 @@ public static class ServerFilesService
             updated.Add(line);
         }
         if (!replaced) updated.Add($"eula={value}");
-        Directory.CreateDirectory(directory);
-        File.WriteAllLines(path, updated, new UTF8Encoding(false));
+        WriteLinesAtomic(path, updated);
     }
 
     public static void SetHeap(string directory, int gigabytes)
@@ -223,7 +222,7 @@ public static class ServerFilesService
             insertAt++;
         updated.Insert(insertAt, $"-Xmx{gigabytes}G");
         updated.Insert(insertAt, $"-Xms{Math.Min(2, gigabytes)}G");
-        File.WriteAllLines(path, updated, new UTF8Encoding(false));
+        WriteLinesAtomic(path, updated);
     }
 
     public static Dictionary<string, string> ReadProperties(string directory)
@@ -235,11 +234,26 @@ public static class ServerFilesService
         {
             var trimmed = line.Trim();
             if (trimmed.Length == 0 || trimmed.StartsWith('#') || trimmed.StartsWith('!')) continue;
-            var separator = trimmed.IndexOf('=');
+            var separator = trimmed.IndexOfAny(new[] { '=', ':' });
             if (separator <= 0) continue;
             values[trimmed[..separator].Trim()] = trimmed[(separator + 1)..].Trim();
         }
         return values;
+    }
+
+    /// <summary>
+    /// Resolves the host address to probe locally for Minecraft status / RCON: uses <c>server-ip</c> from
+    /// <c>server.properties</c> when bound to a specific non-wildcard address, else <c>127.0.0.1</c>.
+    /// </summary>
+    public static string ResolveLocalHost(IReadOnlyDictionary<string, string> properties)
+    {
+        if (properties.TryGetValue("server-ip", out var rawIp) && !string.IsNullOrWhiteSpace(rawIp))
+        {
+            var ip = rawIp.Trim();
+            if (ip != "0.0.0.0" && ip != "::" && ip != "*" && ip != "[::]")
+                return ip;
+        }
+        return "127.0.0.1";
     }
 
     public static void UpdateProperties(string directory, IReadOnlyDictionary<string, string> updates)
@@ -271,7 +285,7 @@ public static class ServerFilesService
             if (!replaced) next.Add(key + "=" + safeValue);
             lines = next;
         }
-        File.WriteAllLines(path, lines, new UTF8Encoding(false));
+        WriteLinesAtomic(path, lines);
     }
 
     public static IReadOnlyList<string> ListMods(string directory)
@@ -307,7 +321,17 @@ public static class ServerFilesService
                 throw new InvalidOperationException($"Select a valid .jar mod file: {Path.GetFileName(source)}");
             var destination = Path.Combine(mods, Path.GetFileName(source));
             if (File.Exists(destination)) throw new IOException($"A mod named {Path.GetFileName(source)} is already installed.");
-            File.Copy(source, destination);
+            var part = $"{destination}.{Environment.ProcessId}.{Guid.NewGuid():N}.part";
+            try
+            {
+                File.Copy(source, part, overwrite: true);
+                File.SetAttributes(part, FileAttributes.Normal);
+                File.Move(part, destination, overwrite: false);
+            }
+            finally
+            {
+                try { if (File.Exists(part)) File.Delete(part); } catch { }
+            }
         }
     }
 
@@ -315,6 +339,7 @@ public static class ServerFilesService
     {
         if (!File.Exists(modPath) || !string.Equals(Path.GetExtension(modPath), ".jar", StringComparison.OrdinalIgnoreCase))
             throw new FileNotFoundException("The selected mod file no longer exists.", modPath);
+        ClearReadOnlyIfPresent(modPath);
         File.Delete(modPath);
     }
 
@@ -347,12 +372,14 @@ public static class ServerFilesService
             {
                 using (var archive = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: true))
                 {
+                    var backupPrefix = EnsureTrailingSeparator(backupDirectory);
                     foreach (var source in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var fullPath = Path.GetFullPath(source);
-                        if (fullPath.StartsWith(backupDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (fullPath.StartsWith(backupPrefix, StringComparison.OrdinalIgnoreCase)) continue;
                         var relative = Path.GetRelativePath(root, fullPath);
+                        if (relative.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) continue;
                         var entry = archive.CreateEntry(relative.Replace(Path.DirectorySeparatorChar, '/'), CompressionLevel.Fastest);
                         FileStream input;
                         try
@@ -390,23 +417,50 @@ public static class ServerFilesService
         }
     }
 
-    public static async Task RestoreBackupAsync(string backupZip, string serverDirectory, CancellationToken cancellationToken = default)
+    public static Task RestoreBackupAsync(string backupZip, string serverDirectory, CancellationToken cancellationToken = default) =>
+        RestoreBackupAsync(backupZip, serverDirectory, MaxServerPackExpandedBytes, cancellationToken);
+
+    internal static async Task RestoreBackupAsync(string backupZip, string serverDirectory, long maxExpandedBytes, CancellationToken cancellationToken = default)
     {
         if (!File.Exists(backupZip)) throw new FileNotFoundException("Backup archive was not found.", backupZip);
         var root = Path.GetFullPath(serverDirectory);
         Directory.CreateDirectory(root);
         using var archive = ZipFile.OpenRead(backupZip);
+        long declaredBytes = 0;
+        foreach (var entry in archive.Entries)
+        {
+            var normalized = entry.FullName.Replace('\\', '/');
+            if (string.IsNullOrEmpty(entry.Name) || normalized.EndsWith('/')) continue;
+            declaredBytes = checked(declaredBytes + Math.Max(0, entry.Length));
+            if (declaredBytes > maxExpandedBytes)
+                throw new InvalidDataException("Backup archive expands beyond the 20 GB safety limit.");
+        }
+
+        long totalWritten = 0;
         foreach (var entry in archive.Entries)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (string.IsNullOrEmpty(entry.Name)) continue;
-            var destination = Path.GetFullPath(Path.Combine(root, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
+            var normalized = entry.FullName.Replace('\\', '/');
+            if (string.IsNullOrEmpty(entry.Name) || normalized.EndsWith('/')) continue;
+            var destination = Path.GetFullPath(Path.Combine(root, normalized.Replace('/', Path.DirectorySeparatorChar)));
             if (!destination.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected archive contains a path outside the server folder.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            await using var input = entry.Open();
-            await using var output = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, 65536, useAsync: true);
-            await input.CopyToAsync(output, cancellationToken);
+            var tempDest = $"{destination}.{Environment.ProcessId}.{Guid.NewGuid():N}.restore.tmp";
+            try
+            {
+                await using (var input = entry.Open())
+                await using (var output = new FileStream(tempDest, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, useAsync: true))
+                {
+                    totalWritten += await CopyWithLimitAsync(input, output, maxExpandedBytes - totalWritten, cancellationToken);
+                }
+                ClearReadOnlyIfPresent(destination);
+                File.Move(tempDest, destination, overwrite: true);
+            }
+            finally
+            {
+                try { if (File.Exists(tempDest)) File.Delete(tempDest); } catch { }
+            }
         }
     }
 
@@ -489,4 +543,170 @@ public static class ServerFilesService
 
     private static string EnsureTrailingSeparator(string path) =>
         path.EndsWith(Path.DirectorySeparatorChar) ? path : path + Path.DirectorySeparatorChar;
+
+    private static void WriteLinesAtomic(string path, IEnumerable<string> lines)
+    {
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+        var tempPath = $"{path}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllLines(tempPath, lines, new UTF8Encoding(false));
+            ClearReadOnlyIfPresent(path);
+            File.Move(tempPath, path, overwrite: true);
+        }
+        finally
+        {
+            try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+        }
+    }
+
+    private static void ClearReadOnlyIfPresent(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return;
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    public const long DefaultMaxManagerLogBytes = 5L * 1024 * 1024; // 5 MiB
+    public const int DefaultMaxRotatedManagerLogs = 2;
+
+    public static string RotatedLogPath(string logPath, int index)
+    {
+        var ext = Path.GetExtension(logPath);
+        if (string.IsNullOrEmpty(ext)) return $"{logPath}.{index}";
+        var stem = logPath[..^ext.Length];
+        return $"{stem}.{index}{ext}";
+    }
+
+    public static void RotateLogFile(
+        string logPath,
+        long maxBytes = DefaultMaxManagerLogBytes,
+        int maxArchived = DefaultMaxRotatedManagerLogs,
+        bool force = false)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(logPath) || !File.Exists(logPath) || maxArchived < 1)
+                return;
+            if (!force && new FileInfo(logPath).Length <= maxBytes)
+                return;
+
+            var oldest = RotatedLogPath(logPath, maxArchived);
+            if (File.Exists(oldest))
+            {
+                ClearReadOnlyIfPresent(oldest);
+                File.Delete(oldest);
+            }
+
+            for (var i = maxArchived - 1; i >= 1; i--)
+            {
+                var src = RotatedLogPath(logPath, i);
+                if (File.Exists(src))
+                    File.Move(src, RotatedLogPath(logPath, i + 1), overwrite: true);
+            }
+
+            File.Move(logPath, RotatedLogPath(logPath, 1), overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+        }
+    }
+}
+
+/// <summary>
+/// Thread-safe UTF-8 (no BOM) rotating log writer for server manager stdout/stderr capture
+/// (<c>logs/oalgocraft-server-manager.log</c>), keeping stdout-only JVM/FML crashes on disk with bounded size.
+/// </summary>
+public sealed class ServerRotatingLogWriter : IDisposable
+{
+    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+    private static readonly int NewLineBytes = Utf8NoBom.GetByteCount(Environment.NewLine);
+
+    private readonly string _logPath;
+    private readonly long _maxBytes;
+    private readonly int _maxArchived;
+    private readonly object _lock = new();
+    private StreamWriter? _writer;
+    private long _bytesWritten;
+    private bool _disposed;
+
+    public ServerRotatingLogWriter(
+        string logPath,
+        long maxBytes = ServerFilesService.DefaultMaxManagerLogBytes,
+        int maxArchived = ServerFilesService.DefaultMaxRotatedManagerLogs)
+    {
+        _logPath = logPath;
+        _maxBytes = Math.Max(1024, maxBytes);
+        _maxArchived = Math.Max(1, maxArchived);
+        try
+        {
+            var dir = Path.GetDirectoryName(logPath);
+            if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+            ServerFilesService.RotateLogFile(logPath, _maxBytes, _maxArchived, force: false);
+            _writer = TryOpenWriter(logPath);
+        }
+        catch
+        {
+            _writer = null;
+        }
+    }
+
+    public void WriteLine(string? line)
+    {
+        if (line is null) return;
+        lock (_lock)
+        {
+            if (_disposed || _writer is null) return;
+            try
+            {
+                var lineBytes = Utf8NoBom.GetByteCount(line) + NewLineBytes;
+                if (_bytesWritten > 0 && _bytesWritten + lineBytes > _maxBytes)
+                {
+                    _writer.Dispose();
+                    _writer = null;
+                    ServerFilesService.RotateLogFile(_logPath, _maxBytes, _maxArchived, force: true);
+                    _writer = TryOpenWriter(_logPath);
+                    _bytesWritten = 0;
+                    if (_writer is null) return;
+                }
+                _writer.WriteLine(line);
+                _bytesWritten += lineBytes;
+            }
+            catch (Exception ex) when (ex is ObjectDisposedException or IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            try { _writer?.Dispose(); } catch { }
+            _writer = null;
+        }
+    }
+
+    private static StreamWriter? TryOpenWriter(string path)
+    {
+        try
+        {
+            return new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite), Utf8NoBom)
+            {
+                AutoFlush = true
+            };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
 }

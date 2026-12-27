@@ -169,6 +169,81 @@ public sealed class RconMetricsAndWatchdogTests : IDisposable
         Assert.Equal("02m 09s", ServerWatchdogService.FormatDuration(new TimeSpan(0, 2, 9)));
     }
 
+    [Fact]
+    public void ServerWatchdogService_SuppressesFreezeKillDuringGracefulStopAndActiveModdedBoot()
+    {
+        var now = new DateTimeOffset(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+        var wd = new ServerWatchdogService(() => now);
+        var settings = new AppSettings
+        {
+            WatchdogEnabled = true,
+            WatchdogAutoRestartOnCrash = true,
+            WatchdogFreezeTimeoutSeconds = 60,
+            WatchdogScheduledRestartMinutes = 30
+        };
+
+        var freezeCalls = 0;
+        var gracefulCalls = 0;
+        wd.OnServerStarted(30);
+
+        // 1. Slow modded boot past 180s grace + 60s freeze timeout: active console output prevents false freeze kill.
+        now = now.AddSeconds(250);
+        var recentLog = now.AddSeconds(-10);
+        var booting = wd.Evaluate(settings, true, false, false, _ => { }, () => gracefulCalls++, () => freezeCalls++,
+            isStoppingGracefully: false, lastConsoleActivityUtc: recentLog);
+        Assert.Equal("HEALTHY", booting.StateText);
+        Assert.Equal(0, freezeCalls);
+
+        // 2. Once console output goes silent past freeze timeout while still never healthy, freeze recovery fires.
+        now = now.AddSeconds(70);
+        var wedgedBoot = wd.Evaluate(settings, true, false, false, _ => { }, () => gracefulCalls++, () => freezeCalls++,
+            isStoppingGracefully: false, lastConsoleActivityUtc: recentLog);
+        Assert.Equal("FREEZE RECOVERY", wedgedBoot.StateText);
+        Assert.Equal(1, freezeCalls);
+
+        // 3. During an intentional graceful /stop saving 42 dims, unresponsive server must NEVER trigger freeze kill.
+        wd.OnServerStarted(30);
+        now = now.AddSeconds(30);
+        wd.Evaluate(settings, true, false, true, _ => { }, () => gracefulCalls++, () => freezeCalls++,
+            isStoppingGracefully: false, lastConsoleActivityUtc: now);
+        wd.OnGracefulStopRequested();
+        // Updating scheduled restart minutes while stopping must not reset restart/stop state.
+        wd.UpdateScheduledRestartMinutes(15, serverRunning: true);
+        now = now.AddSeconds(300);
+        var stopping = wd.Evaluate(settings, true, false, false, _ => { }, () => gracefulCalls++, () => freezeCalls++,
+            isStoppingGracefully: true, lastConsoleActivityUtc: null);
+        Assert.Equal("STOPPING", stopping.StateText);
+        Assert.Equal(1, freezeCalls);
+        Assert.Equal(0, gracefulCalls);
+    }
+
+    [Fact]
+    public void RconClient_AndServerMetrics_RespectServerIpAndSanitizeMetrics()
+    {
+        File.WriteAllText(Path.Combine(_tempDir, "server.properties"),
+            "enable-rcon:true\nrcon.port:25590\nrcon.password=pw123\nserver-ip=192.168.1.50\n");
+        var cfg = RconClient.ReadConfig(_tempDir);
+        Assert.True(cfg.Enabled);
+        Assert.Equal(25590, cfg.Port);
+        Assert.Equal("192.168.1.50", cfg.Host);
+
+        File.WriteAllText(Path.Combine(_tempDir, "server.properties"), "server-ip=0.0.0.0\n");
+        Assert.Equal("127.0.0.1", ServerFilesService.ResolveLocalHost(ServerFilesService.ReadProperties(_tempDir)));
+
+        File.WriteAllText(Path.Combine(_tempDir, "server.properties"), "server-ip=::\n");
+        Assert.Equal("127.0.0.1", ServerFilesService.ResolveLocalHost(ServerFilesService.ReadProperties(_tempDir)));
+
+        var freshMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        File.WriteAllText(Path.Combine(_tempDir, ".oalgo-metrics.json"),
+            $$"""{"timestampMs":{{freshMs}},"tps":-5.0,"mspt":-1.0,"onlinePlayers":-2,"maxPlayers":-1}""");
+        var parsed = ServerMetricsService.TryReadJsonFile(_tempDir);
+        Assert.NotNull(parsed);
+        Assert.Null(parsed!.Tps);
+        Assert.Null(parsed.Mspt);
+        Assert.Equal(0, parsed.OnlinePlayers);
+        Assert.Equal(0, parsed.MaxPlayers);
+    }
+
     private static async Task WritePacketAsync(NetworkStream stream, int id, int type, string payload)
     {
         var body = Encoding.UTF8.GetBytes(payload);

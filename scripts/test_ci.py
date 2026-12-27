@@ -5,10 +5,14 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import audit_log  # noqa: E402
+import check_ore_tags  # noqa: E402
+import ci_checks  # noqa: E402
 import ci_coverage as cov  # noqa: E402
 import ci_generated as gen  # noqa: E402
 import ci_registry as reg  # noqa: E402
 import check_deps as deps  # noqa: E402
+import validate_ages  # noqa: E402
 
 
 class JarToolsTests(unittest.TestCase):
@@ -478,6 +482,133 @@ sys.exit(0 if name in jar.read_text() or action == "--apply" else 1)
                              ([{**good, "script": "patch_gone.py"}], [])):
             with self.subTest(patches=patches, old=old):
                 self.assertTrue(self.tool.problems({"patches": patches, "old": old}, scripts)[0])
+
+
+class ValidatorHardeningTests(unittest.TestCase):
+    def test_config_local_common_catches_mismatch_and_missing_local_mirror(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cfg = root / "config"
+            cfg.mkdir()
+            (cfg / "create_dragons_plus-common.toml").write_text(
+                '[features.recipe]\n"fluid/fragile_fluid_tank" = false\n', encoding="utf-8"
+            )
+            # Missing -local.toml: warning in non-strict mode, hard error in strict mode.
+            errs, warns = ci_checks.check_local_common_configs(d, strict_missing=False)
+            self.assertEqual(errs, [])
+            self.assertEqual(len(warns), 1)
+            self.assertIn("create_dragons_plus-local.toml", warns[0])
+
+            strict_errs, _ = ci_checks.check_local_common_configs(d, strict_missing=True)
+            self.assertEqual(len(strict_errs), 1)
+            self.assertIn("create_dragons_plus-local.toml", strict_errs[0])
+
+            # Present -local.toml with conflicting value: ALWAYS hard error.
+            (cfg / "create_dragons_plus-local.toml").write_text(
+                '[features.recipe]\n"fluid/fragile_fluid_tank" = true\n', encoding="utf-8"
+            )
+            errs2, warns2 = ci_checks.check_local_common_configs(d, strict_missing=False)
+            self.assertEqual(len(errs2), 1)
+            self.assertIn("disagrees", errs2[0])
+            self.assertEqual(warns2, [])
+
+            # Matching -local.toml: 0 errors, 0 warnings.
+            (cfg / "create_dragons_plus-local.toml").write_text(
+                '[features.recipe]\n"fluid/fragile_fluid_tank" = false\n', encoding="utf-8"
+            )
+            self.assertEqual(ci_checks.check_local_common_configs(d, strict_missing=True), ([], []))
+
+    def test_ci_checks_strict_catches_unregistered_patch_script(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            tools = root / "port" / "tools"
+            tools.mkdir(parents=True)
+            (root / "port" / "jar-patches.json").write_text('{"patches":[],"old":[]}\n', encoding="utf-8")
+            (tools / "patch_unlisted_test.py").write_text("# test\n", encoding="utf-8")
+
+            errs, warns = ci_checks.run_checks(d, strict=False)
+            self.assertEqual(errs, [])
+            self.assertEqual(len(warns), 1)
+
+            strict_errs, _ = ci_checks.run_checks(d, strict=True)
+            self.assertTrue(any("patch_unlisted_test.py" in e for e in strict_errs))
+
+    def test_check_ore_tags_catches_stone_deepslate_conflicts_and_respects_replace(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            mods = root / "mods"
+            mods.mkdir()
+            jar_path = mods / "Create-Suite-26.4.jar"
+            with zipfile.ZipFile(jar_path, "w") as zf:
+                zf.writestr(
+                    "data/c/tags/block/ores_in_ground/stone.json",
+                    '{"values":["creatingspace:nickel_ore","creatingspace:deepslate_nickel_ore"]}',
+                )
+                zf.writestr(
+                    "data/c/tags/block/ores_in_ground/deepslate.json",
+                    '{"values":["creatingspace:deepslate_nickel_ore"]}',
+                )
+
+            conflicts = check_ore_tags.find_conflicts(mods_dir=mods, kubejs_data_dir=root / "kubejs" / "data")
+            self.assertEqual(len(conflicts), 1)
+            self.assertIn("creatingspace:deepslate_nickel_ore", conflicts[0])
+
+            # KubeJS override with replace=true resolves the conflict cleanly.
+            tag_dir = root / "kubejs" / "data" / "c" / "tags" / "block" / "ores_in_ground"
+            tag_dir.mkdir(parents=True)
+            (tag_dir / "stone.json").write_text(
+                '{"replace":true,"values":["creatingspace:nickel_ore"]}', encoding="utf-8"
+            )
+            self.assertEqual(check_ore_tags.find_conflicts(mods_dir=mods, kubejs_data_dir=root / "kubejs" / "data"), [])
+
+            # Single-tag naming mismatch (deepslate ore in stone.json alone) is also caught.
+            (tag_dir / "stone.json").write_text(
+                '{"replace":true,"values":["creatingspace:deepslate_cobalt_ore"]}', encoding="utf-8"
+            )
+            mismatches = check_ore_tags.find_conflicts(mods_dir=None, kubejs_data_dir=root / "kubejs" / "data")
+            self.assertEqual(len(mismatches), 1)
+            self.assertIn("deepslate_cobalt_ore", mismatches[0])
+
+    def test_validate_ages_catches_fallback_rows_unmapped_dims_and_log_regressions(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            tsv = root / "item_ages.tsv"
+            tsv.write_text(
+                "item\tage\tsource\n"
+                "minecraft:stone\t1\tnamespace minecraft\n"
+                "creatingspace:nickel_ore\t16\tfallback_age\n",
+                encoding="utf-8",
+            )
+            fb_errs = validate_ages.check_item_ages_fallback(tsv)
+            self.assertEqual(len(fb_errs), 1)
+            self.assertIn("creatingspace=1", fb_errs[0])
+
+            dims_txt = root / "dimensions.txt"
+            dims_txt.write_text("minecraft:overworld\ncreatingspace:the_moon\n", encoding="utf-8")
+            dim_errs = validate_ages.check_dimensions_coverage({"dimensions": {"minecraft:overworld": 1}}, dims_txt)
+            self.assertEqual(len(dim_errs), 1)
+            self.assertIn("creatingspace:the_moon", dim_errs[0])
+
+            log = root / "latest.log"
+            log.write_text(
+                "[Server thread/WARN] [com.oalgocraft.core.OalgoCraft/]: "
+                "[oalgocraft] 533 items in 19 namespaces fall back to fallback_age=16: creatingspace=173\n",
+                encoding="utf-8",
+            )
+            log_errs = validate_ages.check_server_log_fallbacks(log)
+            self.assertEqual(len(log_errs), 1)
+            self.assertIn("533 items", log_errs[0])
+
+    def test_audit_log_surfaces_fallback_age_ore_tags_and_registry_fatals(self):
+        lines = [
+            "[Server thread/WARN] [com.oalgocraft.core.OalgoCraft/]: [oalgocraft] 533 items in 19 namespaces fall back to fallback_age=16",
+            "[Almost Unified/ERROR]: creatingspace:deepslate_nickel_ore is bound to multiple stone variant tags: stone and deepslate",
+            "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [create_dragons_plus:crafting/fragile_fluid_tank]",
+        ]
+        groups = audit_log.analyze_lines(lines, {"minecraft", "creatingspace"}, set())
+        self.assertIn(("age_fallback", "REVIEW"), groups)
+        self.assertIn(("ore_tags", "REVIEW"), groups)
+        self.assertIn(("registry", "REVIEW"), groups)
 
 
 if __name__ == "__main__":

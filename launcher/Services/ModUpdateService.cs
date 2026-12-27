@@ -13,7 +13,8 @@ public sealed record ModUpdateDiff(
     IReadOnlyList<RemoteMod> Updated,
     IReadOnlyList<string> Removed,
     string RemoteFingerprint,
-    IReadOnlyList<RemoteMod> RemoteListing)
+    IReadOnlyList<RemoteMod> RemoteListing,
+    IReadOnlyList<RemoteMod>? AllRemoteListing = null)
 {
     public bool HasChanges => Added.Count > 0 || Updated.Count > 0 || Removed.Count > 0;
     public int TotalChanges => Added.Count + Updated.Count + Removed.Count;
@@ -117,7 +118,7 @@ internal sealed class ModUpdateStateStore
             LauncherUpdater.TryDeleteFile(_statePath);
             return;
         }
-        var temporary = $"{_statePath}.{Environment.ProcessId}.tmp";
+        var temporary = $"{_statePath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
         try
         {
             var dir = Path.GetDirectoryName(_statePath);
@@ -170,7 +171,7 @@ internal sealed class ModUpdatePromptCoordinator
     {
         if (!diff.HasChanges)
         {
-            _deferredDiff = null;
+            RecordSynced();
             return false;
         }
         if (IsDismissed(diff.RemoteFingerprint))
@@ -246,6 +247,7 @@ internal sealed class ModUpdatePromptCoordinator
 public sealed class ModUpdateService : IDisposable
 {
     public static readonly TimeSpan FocusRecheckInterval = TimeSpan.FromMinutes(10);
+    public static readonly TimeSpan FailedRecheckInterval = TimeSpan.FromMinutes(1);
 
     private readonly LauncherPaths _paths;
     private readonly IModListingClient _listingClient;
@@ -254,6 +256,8 @@ public sealed class ModUpdateService : IDisposable
     private readonly object _stateLock = new();
     private long _syncGeneration;
 
+    private bool _hasAttemptedCheck;
+    private DateTimeOffset _lastAttemptUtc = DateTimeOffset.MinValue;
     private DateTimeOffset _lastCheckUtc = DateTimeOffset.MinValue;
     private string? _lastHttpETag;
     private IReadOnlyList<RemoteMod>? _lastRemoteListing;
@@ -290,9 +294,36 @@ public sealed class ModUpdateService : IDisposable
     public bool ShouldRecheckOnFocus()
     {
         DateTimeOffset lastCheckUtc;
+        DateTimeOffset lastAttemptUtc;
+        bool hasAttempted;
         lock (_stateLock)
+        {
             lastCheckUtc = _lastCheckUtc;
-        return lastCheckUtc != DateTimeOffset.MinValue && (_utcNow() - lastCheckUtc) >= FocusRecheckInterval;
+            lastAttemptUtc = _lastAttemptUtc;
+            hasAttempted = _hasAttemptedCheck;
+        }
+        if (!hasAttempted && lastCheckUtc == DateTimeOffset.MinValue)
+            return false;
+        var now = _utcNow();
+        if (lastCheckUtc == DateTimeOffset.MinValue)
+            return (now - lastAttemptUtc) >= FailedRecheckInterval;
+        return (now - lastCheckUtc) >= FocusRecheckInterval;
+    }
+
+    /// <summary>Recomputes the diff against the last fetched remote listing without making a network request.</summary>
+    public ModUpdateDiff? RefreshLocalDiff()
+    {
+        IReadOnlyList<RemoteMod>? cached;
+        lock (_stateLock)
+            cached = _lastRemoteListing;
+        if (cached is null)
+            return null;
+        var recomputed = ComputeDiff(_paths.GameDirectory, cached);
+        lock (_stateLock)
+        {
+            _latestDiff = recomputed;
+            return _latestDiff;
+        }
     }
 
     /// <summary>
@@ -338,6 +369,12 @@ public sealed class ModUpdateService : IDisposable
                                                   or HttpRequestException or TaskCanceledException
                                                   or IOException or JsonException && !ct.IsCancellationRequested)
             {
+                var failedAt = _utcNow();
+                lock (_stateLock)
+                {
+                    _hasAttemptedCheck = true;
+                    _lastAttemptUtc = failedAt;
+                }
                 LauncherUpdater.Log($"ModUpdateService check skipped ({exception.GetType().Name}): {exception.Message}");
                 return null;
             }
@@ -355,6 +392,12 @@ public sealed class ModUpdateService : IDisposable
             }
             else
             {
+                var failedAt = _utcNow();
+                lock (_stateLock)
+                {
+                    _hasAttemptedCheck = true;
+                    _lastAttemptUtc = failedAt;
+                }
                 return null;
             }
 
@@ -364,6 +407,8 @@ public sealed class ModUpdateService : IDisposable
             {
                 if (generation != _syncGeneration)
                     return null;
+                _hasAttemptedCheck = true;
+                _lastAttemptUtc = checkedAt;
                 _lastRemoteListing = listing;
                 _lastHttpETag = nextETag;
                 _lastCheckUtc = checkedAt;
@@ -429,14 +474,20 @@ public sealed class ModUpdateService : IDisposable
         IReadOnlyList<RemoteMod> remoteMods)
     {
         var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(modsDirectory);
+        var allPlainByName = new Dictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
         var wantedByName = new Dictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
         foreach (var mod in remoteMods)
         {
-            if (PackSyncService.IsPlainJarName(mod.Name) &&
-                !ShaderConflictGuard.ShouldExcludeRemoteMod(mod.Name, radianteInstalled))
+            if (!PackSyncService.IsPlainJarName(mod.Name))
+                continue;
+            allPlainByName[mod.Name] = mod;
+            if (!ShaderConflictGuard.ShouldExcludeRemoteMod(mod.Name, radianteInstalled))
                 wantedByName[mod.Name] = mod;
         }
 
+        var allPlain = allPlainByName.Values
+            .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
         var wanted = wantedByName.Values
             .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -464,7 +515,7 @@ public sealed class ModUpdateService : IDisposable
             }
 
             var tracked = manifestMods.TryGetValue(mod.Name, out var localEtag);
-            if (!tracked || !string.Equals(localEtag, mod.ETag, StringComparison.Ordinal) || localSize != mod.Size)
+            if (!tracked || !PackSyncService.ETagsMatch(localEtag, mod.ETag) || localSize != mod.Size)
                 updated.Add(mod);
         }
 
@@ -480,7 +531,7 @@ public sealed class ModUpdateService : IDisposable
         }
 
         var fingerprint = ComputeRemoteFingerprint(wanted);
-        return new ModUpdateDiff(added, updated, removed, fingerprint, wanted);
+        return new ModUpdateDiff(added, updated, removed, fingerprint, wanted, allPlain);
     }
 
     internal static string ComputeRemoteFingerprint(IReadOnlyList<RemoteMod> plainSortedRemoteMods)

@@ -84,16 +84,18 @@ public static class ServerMetricsService
             if (dto is null || dto.TimestampMs <= 0) return null;
             var ts = DateTimeOffset.FromUnixTimeMilliseconds(dto.TimestampMs);
             if (DateTimeOffset.UtcNow - ts > FreshThreshold) return null;
+            double? tps = double.IsFinite(dto.Tps) && dto.Tps >= 0 ? dto.Tps : null;
+            double? mspt = double.IsFinite(dto.Mspt) && dto.Mspt >= 0 ? dto.Mspt : null;
             var players = dto.Players ?? new List<PlayerTelemetry>();
             return new LiveServerMetrics(
                 true,
                 "gpucraft-json",
                 ts,
                 dto.UptimeSec,
-                dto.Tps,
-                dto.Mspt,
-                dto.OnlinePlayers,
-                dto.MaxPlayers,
+                tps,
+                mspt,
+                Math.Max(0, dto.OnlinePlayers),
+                Math.Max(0, dto.MaxPlayers),
                 dto.SpawnX,
                 dto.SpawnY,
                 dto.SpawnZ,
@@ -155,7 +157,7 @@ public static class ServerMetricsService
             string? tickText = null;
             try
             {
-                tickText = await RconClient.ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, "tick query", timeout.Token);
+                tickText = await RconClient.ExecuteAsync(cfg.Host, cfg.Port, cfg.Password, "tick query", timeout.Token);
             }
             catch (UnauthorizedAccessException) { return null; }
             catch (OperationCanceledException) when (ct.IsCancellationRequested || timeout.IsCancellationRequested) { return null; }
@@ -164,7 +166,7 @@ public static class ServerMetricsService
             string? listText = null;
             try
             {
-                listText = await RconClient.ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, "list", timeout.Token);
+                listText = await RconClient.ExecuteAsync(cfg.Host, cfg.Port, cfg.Password, "list", timeout.Token);
             }
             catch (UnauthorizedAccessException) { return null; }
             catch { }

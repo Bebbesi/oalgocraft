@@ -4,7 +4,7 @@ using System.Text;
 
 namespace NeoForgeServerManager.Services;
 
-public sealed record RconConfig(bool Enabled, int Port, string Password);
+public sealed record RconConfig(bool Enabled, int Port, string Password, string Host = "127.0.0.1");
 
 /// <summary>
 /// Minimal, allocation-light Source RCON client for fallback metrics (/tick query, /list)
@@ -20,11 +20,12 @@ public static class RconClient
             var enabled = props.TryGetValue("enable-rcon", out var en) && en.Equals("true", StringComparison.OrdinalIgnoreCase);
             var port = props.TryGetValue("rcon.port", out var p) && int.TryParse(p, out var parsed) && parsed is > 0 and <= 65535 ? parsed : 25575;
             var password = props.GetValueOrDefault("rcon.password", "");
-            return new RconConfig(enabled && !string.IsNullOrEmpty(password), port, password);
+            var host = ServerFilesService.ResolveLocalHost(props);
+            return new RconConfig(enabled && !string.IsNullOrEmpty(password), port, password, host);
         }
         catch
         {
-            return new RconConfig(false, 25575, "");
+            return new RconConfig(false, 25575, "", "127.0.0.1");
         }
     }
 
@@ -32,7 +33,7 @@ public static class RconClient
     {
         var cfg = ReadConfig(serverDirectory);
         if (!cfg.Enabled) return null;
-        return await ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, command, cancellationToken);
+        return await ExecuteAsync(cfg.Host, cfg.Port, cfg.Password, command, cancellationToken);
     }
 
     public static async Task<string?> ExecuteAsync(string host, int port, string password, string command, CancellationToken cancellationToken = default)

@@ -116,10 +116,19 @@ public sealed class PackSyncService : IDisposable
         // 1. modpack.zip from the latest GitHub release
         progress.Report("Checking for a new pack version…");
         var release = await GetLatestReleaseAsync(manifest, reinstall, warnings, ct);
-        if (release is not null && (reinstall || release.Tag != manifest.ReleaseTag || release.AssetId != manifest.ReleaseAssetId))
+        var digestChanged = release is not null &&
+            !string.IsNullOrWhiteSpace(release.Digest) &&
+            !string.IsNullOrWhiteSpace(manifest.ReleaseDigest) &&
+            !string.Equals(release.Digest.Trim(), manifest.ReleaseDigest.Trim(), StringComparison.OrdinalIgnoreCase);
+        if (release is not null && (reinstall || release.Tag != manifest.ReleaseTag ||
+                                    release.AssetId != manifest.ReleaseAssetId || digestChanged))
         {
             var files = await InstallReleaseAsync(release, manifest, progress, ct);
             done.Add($"pack {release.Tag} installed ({files} files)");
+        }
+        else if (manifest.PendingDeleteFiles.Count > 0)
+        {
+            RetryPendingReleaseDeletes(manifest);
         }
 
         // Targeted, idempotent migration for existing DistantHorizons.toml files preserved by UserSettingsGuard.
@@ -150,16 +159,20 @@ public sealed class PackSyncService : IDisposable
                 {
                     (_, removed) = await SyncModsAsync(mods, manifest, reinstall, sessionDownloaded, progress, ct);
                 }
-                catch (InvalidDataException) when (!ct.IsCancellationRequested)
+                catch (Exception ex) when ((ex is InvalidDataException or StaleModDownloadException) && !ct.IsCancellationRequested)
                 {
                     // R2 can be updated mid-sync (for example a rolling mod upload changes a jar's byte length
-                    // after the listing was fetched). Refresh the listing and retry once, skipping jars that
-                    // already match the fresh listing from this sync.
+                    // or removes a renamed jar) or a 15-minute presigned URL can expire on a slow connection.
+                    // Refresh the listing and retry once, skipping jars that already match the fresh listing.
                     progress.Report("Mod list changed during download; refreshing…");
                     try
                     {
                         mods = await GetModFilesAsync(access, ct);
                         (_, removed) = await SyncModsAsync(mods, manifest, reinstall, sessionDownloaded, progress, ct);
+                    }
+                    catch (StaleModDownloadException staleRetry)
+                    {
+                        throw new InvalidOperationException(staleRetry.Message, staleRetry);
                     }
                     catch (AccessUnavailableException exception) when (!reinstall)
                     {
@@ -244,28 +257,78 @@ public sealed class PackSyncService : IDisposable
         progress.Report($"Unpacking pack {release.Tag}…");
         var installed = await Task.Run(() => Unpack(zipPath, ct), ct);
 
-        // Files the previous release put there and this one no longer has.
+        // Files the previous release put there (plus any prior pending deletes) that this release no longer has.
         var managedMods = manifest.Mods.Keys.Select(name => "mods/" + name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var toDelete = manifest.ReleaseFiles
+            .Concat(manifest.PendingDeleteFiles)
+            .Except(installed, StringComparer.OrdinalIgnoreCase)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
         var retainedOld = new List<string>();
-        foreach (var old in manifest.ReleaseFiles.Except(installed, StringComparer.OrdinalIgnoreCase))
+        foreach (var old in toDelete)
         {
             if (!managedMods.Contains(old) && !InLinkedFolder(GameDirectory, old) &&
                 !UserSettingsGuard.IsPreservedUserConfig(old))
             {
                 var oldPath = SafePath(GameDirectory, old);
-                if (oldPath is not null && !TryDeleteFile(oldPath) && File.Exists(oldPath))
-                    retainedOld.Add(old);
+                if (oldPath is not null)
+                {
+                    if (!TryDeleteFile(oldPath) && File.Exists(oldPath))
+                        retainedOld.Add(old);
+                    else
+                        PruneEmptyParentDirectories(oldPath);
+                }
             }
         }
 
         manifest.ReleaseTag = release.Tag;
         manifest.ReleaseAssetId = release.AssetId;
-        manifest.ReleaseFiles = retainedOld.Count == 0
-            ? installed
-            : installed.Concat(retainedOld).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        manifest.ReleaseDigest = string.IsNullOrWhiteSpace(release.Digest) ? null : release.Digest.Trim();
+        manifest.ReleaseFiles = installed;
+        manifest.PendingDeleteFiles = retainedOld;
         SaveManifest(manifest);
         TryDeleteFile(zipPath);
         return installed.Count;
+    }
+
+    private void RetryPendingReleaseDeletes(InstallManifest manifest)
+    {
+        var managedMods = manifest.Mods.Keys.Select(name => "mods/" + name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var installedSet = manifest.ReleaseFiles.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var stillPending = new List<string>();
+        var changed = false;
+        foreach (var old in manifest.PendingDeleteFiles.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (installedSet.Contains(old) || managedMods.Contains(old) ||
+                InLinkedFolder(GameDirectory, old) || UserSettingsGuard.IsPreservedUserConfig(old))
+            {
+                changed = true;
+                continue;
+            }
+            var oldPath = SafePath(GameDirectory, old);
+            if (oldPath is null || !File.Exists(oldPath))
+            {
+                changed = true;
+                continue;
+            }
+            if (TryDeleteFile(oldPath))
+            {
+                PruneEmptyParentDirectories(oldPath);
+                changed = true;
+            }
+            else if (File.Exists(oldPath))
+            {
+                stillPending.Add(old);
+            }
+            else
+            {
+                changed = true;
+            }
+        }
+        if (changed || stillPending.Count != manifest.PendingDeleteFiles.Count)
+        {
+            manifest.PendingDeleteFiles = stillPending;
+            SaveManifest(manifest);
+        }
     }
 
     private List<string> Unpack(string zipPath, CancellationToken ct)
@@ -281,6 +344,7 @@ public sealed class PackSyncService : IDisposable
             prefix = tops[0] + "/";
 
         var installed = new List<string>();
+        var installedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var gameRoot = Path.GetFullPath(GameDirectory);
         var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
         foreach (var entry in zip.Entries)
@@ -310,10 +374,13 @@ public sealed class PackSyncService : IDisposable
             var existed = File.Exists(destination);
             if (UserSettingsGuard.IsPreservedUserConfig(relative) && existed)
             {
-                installed.Add(relative);
+                if (installedSet.Add(relative))
+                    installed.Add(relative);
                 continue; // preserve existing user video/DH/shader/keybind preferences across pack updates
             }
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            if (existed)
+                ClearReadOnlyIfPresent(destination);
             entry.ExtractToFile(destination, overwrite: true);
             if (!existed && ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
             {
@@ -324,7 +391,8 @@ public sealed class PackSyncService : IDisposable
                 else if (string.Equals(relative, "options.txt", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshOptionsTxt(destination);
             }
-            installed.Add(relative);
+            if (installedSet.Add(relative))
+                installed.Add(relative);
         }
         if (ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
             ClientSetupService.ApplyFourCoreFreshInstallProfile(gameRoot, ProcessorCount);
@@ -338,6 +406,7 @@ public sealed class PackSyncService : IDisposable
         IProgress<string> progress, CancellationToken ct)
     {
         Directory.CreateDirectory(ModsDirectory);
+        CleanOrphanedPartFiles(ModsDirectory);
         var movedIris = ShaderConflictGuard.MoveConflictingIrisToBackup(ModsDirectory, ShaderGuardLog);
         foreach (var movedName in movedIris)
         {
@@ -355,8 +424,8 @@ public sealed class PackSyncService : IDisposable
             if (!File.Exists(path) || new FileInfo(path).Length != m.Size)
                 return true;
             var alreadyCurrent = reinstall
-                ? sessionDownloaded.TryGetValue(m.Name, out var sessionEtag) && sessionEtag == m.ETag
-                : manifest.Mods.TryGetValue(m.Name, out var etag) && etag == m.ETag;
+                ? sessionDownloaded.TryGetValue(m.Name, out var sessionEtag) && ETagsMatch(sessionEtag, m.ETag)
+                : manifest.Mods.TryGetValue(m.Name, out var etag) && ETagsMatch(etag, m.ETag);
             return !alreadyCurrent;
         }).ToList();
 
@@ -386,10 +455,12 @@ public sealed class PackSyncService : IDisposable
             async (mod, token) =>
             {
                 await DownloadAsync(mod.Url, Path.Combine(ModsDirectory, mod.Name), mod.Size, label: null, progress,
-                    token, Received, expectedMd5Etag: mod.ETag);
+                    token, Received, expectedMd5Etag: mod.ETag, retryListingOnHttpStale: true);
                 lock (gate)
                 {
+                    manifest.Mods.Remove(mod.Name);
                     manifest.Mods[mod.Name] = mod.ETag;
+                    sessionDownloaded.Remove(mod.Name);
                     sessionDownloaded[mod.Name] = mod.ETag;
                     SaveManifest(manifest);
                 }
@@ -422,9 +493,30 @@ public sealed class PackSyncService : IDisposable
         return (downloaded, removed);
     }
 
-    internal static bool IsPlainJarName(string name) =>
-        name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) && name == Path.GetFileName(name) &&
-        !name.Contains("..") && !name.StartsWith('.') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+    internal static bool IsPlainJarName(string? name) =>
+        !string.IsNullOrWhiteSpace(name) &&
+        name == name.Trim() &&
+        name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) &&
+        name == Path.GetFileName(name) &&
+        !name.Contains("..") &&
+        !name.StartsWith('.') &&
+        !name.Any(char.IsControl) &&
+        name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+
+    internal static string NormalizeETag(string? etag)
+    {
+        if (string.IsNullOrWhiteSpace(etag))
+            return "";
+        var trimmed = etag.Trim();
+        if (trimmed.StartsWith("W/", StringComparison.OrdinalIgnoreCase))
+            trimmed = trimmed[2..].Trim();
+        return trimmed.Trim('"');
+    }
+
+    internal static bool ETagsMatch(string? left, string? right) =>
+        string.Equals(NormalizeETag(left), NormalizeETag(right), StringComparison.OrdinalIgnoreCase);
+
+    private sealed class StaleModDownloadException(string message) : Exception(message);
 
     // ------------------------------------------------------------------ downloads
 
@@ -434,15 +526,20 @@ public sealed class PackSyncService : IDisposable
     /// </summary>
     private async Task DownloadAsync(Uri url, string destination, long expectedSize, string? label,
         IProgress<string> progress, CancellationToken ct, Action<long>? received = null,
-        string? expectedDigest = null, string? expectedMd5Etag = null)
+        string? expectedDigest = null, string? expectedMd5Etag = null, bool retryListingOnHttpStale = false)
     {
         var part = destination + ".part";
         try
         {
             using var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
             if (!response.IsSuccessStatusCode)
-                throw new InvalidOperationException(
-                    $"{Path.GetFileName(destination)} could not be downloaded ({(int)response.StatusCode}).");
+            {
+                var message = $"{Path.GetFileName(destination)} could not be downloaded ({(int)response.StatusCode}).";
+                if (retryListingOnHttpStale &&
+                    response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound)
+                    throw new StaleModDownloadException(message);
+                throw new InvalidOperationException(message);
+            }
             await using (var source = await response.Content.ReadAsStreamAsync(ct))
             await using (var target = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, true))
             {
@@ -462,7 +559,7 @@ public sealed class PackSyncService : IDisposable
                         progress.Report($"{label}… {Math.Min(100, total * 100 / expectedSize)}%");
                     }
                 }
-                if (expectedSize > 0 && total != expectedSize)
+                if (total == 0 || (expectedSize > 0 && total != expectedSize))
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} arrived incomplete ({total} of {expectedSize} bytes). Try again.");
             }
@@ -523,7 +620,9 @@ public sealed class PackSyncService : IDisposable
     {
         public string? ReleaseTag { get; set; }
         public long ReleaseAssetId { get; set; }
+        public string? ReleaseDigest { get; set; }
         public List<string> ReleaseFiles { get; set; } = [];
+        public List<string> PendingDeleteFiles { get; set; } = [];
         public Dictionary<string, string> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
@@ -558,6 +657,7 @@ public sealed class PackSyncService : IDisposable
                 {
                     manifest.Mods = new Dictionary<string, string>(manifest.Mods ?? [], StringComparer.OrdinalIgnoreCase);
                     manifest.ReleaseFiles ??= [];
+                    manifest.PendingDeleteFiles ??= [];
                     return manifest;
                 }
             }
@@ -572,9 +672,16 @@ public sealed class PackSyncService : IDisposable
 
     private void SaveManifest(InstallManifest manifest)
     {
-        var temporary = ManifestPath + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(manifest, IndentedJsonOptions));
-        MoveFileWithRetry(temporary, ManifestPath);
+        var temporary = $"{ManifestPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllText(temporary, JsonSerializer.Serialize(manifest, IndentedJsonOptions));
+            MoveFileWithRetry(temporary, ManifestPath);
+        }
+        finally
+        {
+            TryDeleteFile(temporary);
+        }
     }
 
     private static async Task MoveFileWithRetryAsync(string source, string destination, CancellationToken ct)
@@ -583,6 +690,7 @@ public sealed class PackSyncService : IDisposable
         {
             try
             {
+                ClearReadOnlyIfPresent(destination);
                 File.Move(source, destination, overwrite: true);
                 return;
             }
@@ -600,6 +708,7 @@ public sealed class PackSyncService : IDisposable
         {
             try
             {
+                ClearReadOnlyIfPresent(destination);
                 File.Move(source, destination, overwrite: true);
                 return;
             }
@@ -635,18 +744,72 @@ public sealed class PackSyncService : IDisposable
         return false;
     }
 
+    private static void ClearReadOnlyIfPresent(string? path)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+                return;
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
     private static bool TryDeleteFile(string? path)
     {
         try
         {
             if (path is null || !File.Exists(path))
                 return false;
+            ClearReadOnlyIfPresent(path);
             File.Delete(path);
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             return false;
+        }
+    }
+
+    private void PruneEmptyParentDirectories(string deletedFilePath)
+    {
+        try
+        {
+            var gameRoot = Path.GetFullPath(GameDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var dir = Path.GetDirectoryName(Path.GetFullPath(deletedFilePath));
+            while (!string.IsNullOrEmpty(dir) &&
+                   !string.Equals(dir, gameRoot, StringComparison.OrdinalIgnoreCase) &&
+                   dir.StartsWith(gameRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                var rel = Path.GetRelativePath(gameRoot, dir).Replace('\\', '/');
+                if (GameFolders.Contains(rel))
+                    break;
+                var info = new DirectoryInfo(dir);
+                if (!info.Exists || info.Attributes.HasFlag(FileAttributes.ReparsePoint) ||
+                    Directory.EnumerateFileSystemEntries(dir).Any())
+                    break;
+                Directory.Delete(dir);
+                dir = Path.GetDirectoryName(dir);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private static void CleanOrphanedPartFiles(string modsDirectory)
+    {
+        try
+        {
+            foreach (var part in Directory.EnumerateFiles(modsDirectory, "*.jar.part", SearchOption.TopDirectoryOnly))
+                TryDeleteFile(part);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
         }
     }
 
