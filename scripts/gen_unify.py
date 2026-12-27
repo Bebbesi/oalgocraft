@@ -50,6 +50,9 @@ METAL_FORMS = ["c:ingots/{material}", "c:nuggets/{material}", "c:raw_materials/{
 MINERALS = ["coal", "charcoal", "diamond", "emerald", "lapis", "quartz", "obsidian", "sulfur", "saltpeter", "salt",
             "fluorite", "amethyst"]
 MINERAL_FORMS = ["c:dusts/{material}"]
+# Extra mineral tags unified explicitly (same 9:1 compacting ratio across all members; avoids unsafe tags like
+# c:storage_blocks/salt (4:1 vs 9:1), c:storage_blocks/emerald (Goety awakened), and c:storage_blocks/quartz (rough)).
+MINERAL_EXTRA_TAGS = ["c:storage_blocks/charcoal", "c:storage_blocks/saltpeter"]
 
 # Items that carry a unified tag but are a different thing: never a target, never replaced.
 IGNORED_ITEMS = [
@@ -159,6 +162,7 @@ CANONICAL_MOD_OVERRIDES = {
     "c:rods/iron": "immersiveengineering",
     "c:rods/steel": "immersiveengineering",
     "c:storage_blocks/bronze": "bronze",
+    "c:storage_blocks/charcoal": "quark",
     "c:storage_blocks/electrum": "immersiveengineering",
     "c:storage_blocks/knightmetal": "twilightforest",
     "c:storage_blocks/lead": "mekanism",
@@ -168,6 +172,7 @@ CANONICAL_MOD_OVERRIDES = {
     "c:storage_blocks/raw_silver": "iceandfire",
     "c:storage_blocks/raw_tin": "bronze",
     "c:storage_blocks/raw_uranium": "mekanism",
+    "c:storage_blocks/saltpeter": "spelunkery",
     "c:storage_blocks/silicon": "oritech",
     "c:storage_blocks/silver": "iceandfire",
     "c:storage_blocks/steel": "mekanism",
@@ -201,7 +206,15 @@ def load(root: Path = REG):
     if ages_json.is_file():
         ages_cfg = json.loads(ages_json.read_text(encoding="utf-8"))
         tag_ages = ages_cfg.get("tags", {})
-        exact_items = set(ages_cfg.get("items", {})) | set(ages_cfg.get("exempt_items", []))
+        exact_map = ages_cfg.get("items", {})
+        exempt_set = set(ages_cfg.get("exempt_items", []))
+        for item in exempt_set:
+            if item in ages:
+                ages[item] = 0
+        for item, age in exact_map.items():
+            if item in ages and item not in exempt_set:
+                ages[item] = int(age)
+        exact_items = set(exact_map) | exempt_set
         item_tag_min = {}
         for t, age in tag_ages.items():
             for item in tags.get(t, []):
@@ -237,6 +250,10 @@ def unify_tags(tags) -> dict[str, list[str]]:
                 members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS and i.split(":", 1)[0] not in REMOVED_MODS]
                 if len(members) > 1:
                     wanted[t] = members
+    for t in MINERAL_EXTRA_TAGS:
+        members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS and i.split(":", 1)[0] not in REMOVED_MODS]
+        if len(members) > 1:
+            wanted[t] = members
     return wanted
 
 
@@ -267,6 +284,35 @@ def check(ages, targets) -> list[str]:
     return bad
 
 
+def split_overrides(targets) -> dict[str, dict[str, str]]:
+    """Split target mod-id overrides into metal vs mineral config maps."""
+    over = {"metal": {}, "mineral": {}}
+    for t, (target, members, _) in targets.items():
+        ns = target.split(":", 1)[0]
+        if sum(1 for m in members if m.split(":", 1)[0] == ns) != 1:
+            raise SystemExit(f"{t}: {ns} has several items in the tag; a mod-id override can't pick {target}")
+        kind = "metal" if any(re.fullmatch(f.replace("{material}", "(" + "|".join(METALS) + ")"), t)
+                              for f in METAL_FORMS) else "mineral"
+        over[kind][t] = ns
+    return {k: dict(sorted(v.items())) for k, v in over.items()}
+
+
+def check_config_sync(targets) -> list[str]:
+    bad = []
+    expected = split_overrides(targets)
+    for kind, filename in (("metal", "materials.json"), ("mineral", "minerals.json")):
+        path = OUT / filename
+        if not path.is_file():
+            bad.append(f"missing {path.relative_to(ROOT).as_posix()}")
+            continue
+        actual = json.loads(path.read_text(encoding="utf-8")).get("priority_overrides", {})
+        if actual != expected[kind]:
+            for tag in sorted(set(actual) | set(expected[kind])):
+                if actual.get(tag) != expected[kind].get(tag):
+                    bad.append(f"{filename}: {tag} committed={actual.get(tag)!r} generated={expected[kind].get(tag)!r}")
+    return bad
+
+
 def main():
     if "--compare" in sys.argv:
         i = sys.argv.index("--compare")
@@ -274,7 +320,8 @@ def main():
         if "--duplicates" in sys.argv:
             rc |= 1 if check_duplicates(Path(sys.argv[i + 1]), Path(sys.argv[sys.argv.index("--duplicates") + 1])) else 0
         sys.exit(rc)
-    src = Path(sys.argv[sys.argv.index("--dump") + 1]) if "--dump" in sys.argv else REG
+    custom_dump = "--dump" in sys.argv
+    src = Path(sys.argv[sys.argv.index("--dump") + 1]) if custom_dump else REG
     ages, tags = load(src)
     targets = pick_targets(ages, tags)
     for t, (target, members, low) in targets.items():
@@ -282,6 +329,8 @@ def main():
     bad = check(ages, targets)
     if "--check" not in sys.argv:
         write_config(targets, {i.split(":", 1)[0] for i in ages})
+    elif not custom_dump:
+        bad.extend(check_config_sync(targets))
     if bad:
         print("\n".join(["AGE CHECK FAILED"] + bad)); sys.exit(1)
     print(f"{len(targets)} tags, {sum(len(m) - 1 for _, m, _ in targets.values())} items folded into a target")
@@ -292,12 +341,12 @@ def write_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def unification_file(forms, placeholder, overrides, namespaces):
+def unification_file(forms, placeholder, overrides, namespaces, extra_tags=()):
     return {
         "mod_priorities": [m for m in MOD_ORDER if m in namespaces and m not in REMOVED_MODS],
         "priority_overrides": dict(sorted(overrides.items())),
         "stone_variants": ["stone", "andesite", "deepslate", "diorite", "granite", "netherrack", "end_stone"],
-        "tags": [f.replace("{material}", "{" + placeholder + "}") for f in forms],
+        "tags": [f.replace("{material}", "{" + placeholder + "}") for f in forms] + list(extra_tags),
         "ignored_tags": [],
         "ignored_items": IGNORED_ITEMS,
         "ignored_recipe_types": IGNORED_RECIPE_TYPES,
@@ -311,17 +360,11 @@ def unification_file(forms, placeholder, overrides, namespaces):
 def write_config(targets, namespaces):
     """Almost Unified 1.4 config: placeholders.json, unification/materials.json (metals), unification/minerals.json.
     priority_overrides takes a mod id per tag, so a target mod must have exactly one item in that tag."""
-    over = {"metal": {}, "mineral": {}}
-    for t, (target, members, _) in targets.items():
-        ns = target.split(":", 1)[0]
-        if sum(1 for m in members if m.split(":", 1)[0] == ns) != 1:
-            raise SystemExit(f"{t}: {ns} has several items in the tag; a mod-id override can't pick {target}")
-        kind = "metal" if any(re.fullmatch(f.replace("{material}", "(" + "|".join(METALS) + ")"), t)
-                              for f in METAL_FORMS) else "mineral"
-        over[kind][t] = ns
+    over = split_overrides(targets)
     write_json(OUT.parent / "placeholders.json", {"metal": METALS, "mineral": MINERALS})
     write_json(OUT / "materials.json", unification_file(METAL_FORMS, "metal", over["metal"], namespaces))
-    write_json(OUT / "minerals.json", unification_file(MINERAL_FORMS, "mineral", over["mineral"], namespaces))
+    write_json(OUT / "minerals.json", unification_file(MINERAL_FORMS, "mineral", over["mineral"], namespaces,
+                                                       extra_tags=MINERAL_EXTRA_TAGS))
 
 
 def recipes(root: Path):

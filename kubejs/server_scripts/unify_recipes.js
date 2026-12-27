@@ -136,7 +136,7 @@
     'c:rods/gold': { canonical: 'immersiveposts:stick_gold', items: ['immersiveposts:stick_gold', 'createaddition:gold_rod'] },
     'c:dusts/gold': { canonical: 'immersiveengineering:dust_gold', items: ['immersiveengineering:dust_gold', 'enderio:powdered_gold', 'mekanism:dust_gold', 'occultism:gold_dust', 'oritech:gold_dust'] },
 
-    'c:nuggets/netherite': { canonical: 'tconstruct:netherite_nugget', items: ['tconstruct:netherite_nugget', 'immersiveengineering:nugget_netherite'] },
+    'c:nuggets/netherite': { canonical: 'tconstruct:netherite_nugget', items: ['tconstruct:netherite_nugget', 'createdeco:netherite_nugget', 'immersiveengineering:nugget_netherite'] },
     'c:dusts/netherite': { canonical: 'mekanism:dust_netherite', items: ['mekanism:dust_netherite', 'occultism:netherite_dust'] },
 
     // --- Mineral Dusts ---
@@ -147,7 +147,7 @@
     'c:dusts/lapis': { canonical: 'enderio:powdered_lapis_lazuli', items: ['enderio:powdered_lapis_lazuli', 'mekanism:dust_lapis_lazuli', 'occultism:lapis_dust'] },
     'c:dusts/obsidian': { canonical: 'create:powdered_obsidian', items: ['create:powdered_obsidian', 'enderio:powdered_obsidian', 'mekanism:dust_obsidian', 'occultism:obsidian_dust'] },
     'c:dusts/quartz': { canonical: 'oritech:quartz_dust', items: ['oritech:quartz_dust', 'ae2cs:nether_quartz_dust', 'enderio:powdered_quartz', 'mekanism:dust_quartz'] },
-    'c:dusts/salt': { canonical: 'expandeddelight:salt', items: ['expandeddelight:salt', 'culturaldelights:salt', 'immersivetechnology:salt', 'mekanism:salt', 'spelunkery:salt'] },
+    'c:dusts/salt': { canonical: 'expandeddelight:salt', items: ['expandeddelight:salt', 'createfood:salt', 'culturaldelights:salt', 'garnished:crushed_salt', 'immersivetechnology:salt', 'meadow:alpine_salt', 'mekanism:salt', 'spelunkery:salt'] },
     'c:dusts/saltpeter': { canonical: 'spelunkery:saltpeter', items: ['spelunkery:saltpeter', 'eternal_starlight:saltpeter_powder', 'immersiveengineering:dust_saltpeter'] },
     'c:dusts/sulfur': { canonical: 'spelunkery:sulfur', items: ['spelunkery:sulfur', 'alexscaves:sulfur_dust', 'eidolon_repraised:sulfur', 'immersiveengineering:dust_sulfur', 'mekanism:dust_sulfur'] }
   };

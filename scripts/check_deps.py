@@ -46,16 +46,23 @@ def scan(jar, side, provided, needs):
             needs += [(owner, dep["modId"], dep.get("versionRange", ""))
                       for owner, dep in dependencies(toml, mod_ids) if is_required(dep, side)]
             break
+    name_set = set(names)
     for path in jars_inside(jar):
-        with zipfile.ZipFile(io.BytesIO(jar.read(path))) as nested:
-            scan(nested, side, provided, needs)
+        if path not in name_set:
+            print(f"cannot read nested jar {path}", file=sys.stderr)
+            continue
+        try:
+            with zipfile.ZipFile(io.BytesIO(jar.read(path))) as nested:
+                scan(nested, side, provided, needs)
+        except (zipfile.BadZipFile, OSError, KeyError) as e:
+            print(f"cannot read nested jar {path}: {e}", file=sys.stderr)
 
 
 def find_missing(mods_dir, side="CLIENT"):
     """(provided mod ids, {missing dependency: [who needs it]})."""
     if not os.path.isdir(mods_dir):
         raise FileNotFoundError(f"mods directory not found: {mods_dir}")
-    provided, needs = set(BUILT_IN), []
+    provided, needs, bad_jars = set(BUILT_IN), [], []
     for f in sorted(os.listdir(mods_dir)):
         if f.endswith(".jar"):
             try:
@@ -63,10 +70,13 @@ def find_missing(mods_dir, side="CLIENT"):
                     scan(jar, side, provided, needs)
             except Exception as e:
                 print("cannot read", f, e)
+                bad_jars.append(f)
     missing = {}
     for owner, dep, versions in needs:
         if dep not in provided:
             missing.setdefault(dep, set()).add(f"{owner} {versions}".strip())
+    if bad_jars:
+        missing["<unreadable-jar>"] = sorted(bad_jars)
     return provided, {dep: sorted(by) for dep, by in sorted(missing.items())}
 
 

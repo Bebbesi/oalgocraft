@@ -36,7 +36,9 @@
     "c:dusts/quartz": "oritech",
     "c:dusts/salt": "expandeddelight",
     "c:dusts/saltpeter": "spelunkery",
-    "c:dusts/sulfur": "spelunkery"
+    "c:dusts/sulfur": "spelunkery",
+    "c:storage_blocks/charcoal": "quark",
+    "c:storage_blocks/saltpeter": "spelunkery"
   },
   "stone_variants": [
     "stone",
@@ -48,7 +50,9 @@
     "end_stone"
   ],
   "tags": [
-    "c:dusts/{mineral}"
+    "c:dusts/{mineral}",
+    "c:storage_blocks/charcoal",
+    "c:storage_blocks/saltpeter"
   ],
   "ignored_tags": [],
   "ignored_items": [

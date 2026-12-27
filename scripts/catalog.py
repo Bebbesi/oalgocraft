@@ -17,6 +17,7 @@ for c in cats:
             if h["slug"] in seen: continue
             seen.add(h["slug"])
             rows.append((h["slug"], h["downloads"], c, h["client_side"], h["server_side"], h["title"].replace("\t"," "), (h["description"] or "").replace("\t"," ").replace("\n"," ")[:110]))
+os.makedirs(os.path.join(ROOT, "_build"), exist_ok=True)
 with open(os.path.join(ROOT, "_build", "catalog.tsv"), "w", encoding="utf-8") as w:
     for r in rows: w.write("\t".join(map(str, r)) + "\n")
 print(len(rows), "unique projects")

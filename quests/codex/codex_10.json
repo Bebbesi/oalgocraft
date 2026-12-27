@@ -403,7 +403,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:glass"
      ],
      "tasks": [
@@ -420,7 +420,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_glass"
      ],
      "icon": "mekanism:basic_pressurized_tube"
@@ -443,7 +442,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:bucket"
      ],
      "tasks": [
@@ -460,7 +459,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_bucket"
      ],
      "icon": "mekanism:dynamic_tank"
@@ -483,7 +481,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:glass",
       "minecraft:barrel",
       "mekanism:basic_control_circuit"
@@ -502,7 +500,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_barrel",
       "cx_w_minecraft_glass"
      ],
@@ -1136,7 +1133,7 @@
      "ingredients": [
       "minecraft:iron_ingot",
       "mekanism:ingot_osmium",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1152,7 +1149,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_mekanism_ingot_osmium",
       "cx_g_minecraft_iron_ingot"
      ],
@@ -1262,7 +1258,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:glass",
       "mekanism:ingot_osmium"
      ],
@@ -1280,7 +1276,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_mekanism_ingot_osmium",
       "cx_w_minecraft_glass"
      ],
@@ -1559,7 +1554,7 @@
      ],
      "depth": 23,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "mekanism:basic_control_circuit",
       "bronze:tin_ingot",
       "mekanism:basic_chemical_tank"
@@ -1579,7 +1574,6 @@
      ],
      "depends_on": [
       "cx_w_mekanism_basic_chemical_tank",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_bronze_tin_ingot"
      ],
      "icon": "mekanism:jetpack"
@@ -2068,8 +2062,8 @@
      "depth": 24,
      "ingredients": [
       "createaddition:diamond_grit",
-      "mekanism:ingot_bronze",
-      "immersiveengineering:storage_steel",
+      "bronze:bronze_ingot",
+      "mekanism:block_steel",
       "mekanism:jetpack"
      ],
      "tasks": [
@@ -2087,7 +2081,6 @@
      ],
      "depends_on": [
       "cx_w_mekanism_jetpack",
-      "cx_g_mekanism_ingot_bronze",
       "cx_g_createaddition_diamond_grit"
      ],
      "icon": "mekanism:jetpack_armored"
@@ -4008,7 +4001,7 @@
       "oritech:plastic_sheet",
       "minecraft:water_bucket",
       "industrialforegoing:machine_frame_pity",
-      "enderio:iron_gear",
+      "industrialforegoing:iron_gear",
       "minecraft:redstone"
      ],
      "tasks": [
@@ -4026,8 +4019,7 @@
      ],
      "depends_on": [
       "cx_w_industrialforegoing_machine_frame_pity",
-      "cx_g_minecraft_redstone",
-      "cx_w_enderio_iron_gear"
+      "cx_g_minecraft_redstone"
      ],
      "icon": "industrialforegoing:fluid_placer"
     },
@@ -4186,7 +4178,7 @@
       "minecraft:flower_pot",
       "minecraft:piston",
       "industrialforegoing:machine_frame_pity",
-      "enderio:iron_gear",
+      "industrialforegoing:iron_gear",
       "minecraft:redstone"
      ],
      "tasks": [
@@ -4204,8 +4196,7 @@
      ],
      "depends_on": [
       "cx_w_industrialforegoing_machine_frame_pity",
-      "cx_g_minecraft_redstone",
-      "cx_w_enderio_iron_gear"
+      "cx_g_minecraft_redstone"
      ],
      "icon": "industrialforegoing:plant_sower"
     },
@@ -4275,7 +4266,7 @@
       "minecraft:bucket",
       "minecraft:brick",
       "industrialforegoing:machine_frame_pity",
-      "enderio:iron_gear"
+      "industrialforegoing:iron_gear"
      ],
      "tasks": [
       {
@@ -4292,7 +4283,6 @@
      ],
      "depends_on": [
       "cx_w_industrialforegoing_machine_frame_pity",
-      "cx_w_enderio_iron_gear",
       "cx_w_minecraft_brick"
      ],
      "icon": "industrialforegoing:sewer"
@@ -4769,204 +4759,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_mekanismtools_bronze_axe",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:bronze_axe",
-     "title": "Craft: Bronze Axe (Mekanism: Tools)",
-     "title_it": "Crea: Ascia di Bronzo (Mekanism: Tools)",
-     "description": [
-      "Make Bronze Axe (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Ascia di Bronzo (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:bronze_axe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "mekanismtools:bronze_axe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_bronze_helmet",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:bronze_helmet",
-     "title": "Craft: Bronze Helmet (Mekanism: Tools)",
-     "title_it": "Crea: Elmo di Bronzo (Mekanism: Tools)",
-     "description": [
-      "Make Bronze Helmet (crafting).",
-      "From: Bronze Ingot"
-     ],
-     "description_it": [
-      "Crea Elmo di Bronzo (fabbricazione).",
-      "Ingredienti: Bronze Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:bronze_helmet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze"
-     ],
-     "icon": "mekanismtools:bronze_helmet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_bronze_hoe",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:bronze_hoe",
-     "title": "Craft: Bronze Hoe (Mekanism: Tools)",
-     "title_it": "Crea: Zappa di Bronzo (Mekanism: Tools)",
-     "description": [
-      "Make Bronze Hoe (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Zappa di Bronzo (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:bronze_hoe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "mekanismtools:bronze_hoe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_bronze_pickaxe",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:bronze_pickaxe",
-     "title": "Craft: Bronze Pickaxe (Mekanism: Tools)",
-     "title_it": "Crea: Piccone di Bronzo (Mekanism: Tools)",
-     "description": [
-      "Make Bronze Pickaxe (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Piccone di Bronzo (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:bronze_pickaxe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "mekanismtools:bronze_pickaxe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_bronze_shovel",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:bronze_shovel",
-     "title": "Craft: Bronze Shovel (Mekanism: Tools)",
-     "title_it": "Crea: Pala di Bronzo (Mekanism: Tools)",
-     "description": [
-      "Make Bronze Shovel (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Pala di Bronzo (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:bronze_shovel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "mekanismtools:bronze_shovel"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_mekanismtools_gold_paxel",
      "age": 10,
      "ns": "mekanismtools",
@@ -5007,204 +4799,6 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "mekanismtools:gold_paxel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_steel_helmet",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:steel_helmet",
-     "title": "Craft: Steel Helmet (Mekanism: Tools)",
-     "title_it": "Crea: Elmo d'Acciaio (Mekanism: Tools)",
-     "description": [
-      "Make Steel Helmet (crafting).",
-      "From: Steel Ingot"
-     ],
-     "description_it": [
-      "Crea Elmo d'Acciaio (fabbricazione).",
-      "Ingredienti: Steel Ingot"
-     ],
-     "depth": 11,
-     "ingredients": [
-      "immersiveengineering:ingot_steel"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:steel_helmet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel"
-     ],
-     "icon": "mekanismtools:steel_helmet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_steel_axe",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:steel_axe",
-     "title": "Craft: Steel Axe (Mekanism: Tools)",
-     "title_it": "Crea: Ascia d'Acciaio (Mekanism: Tools)",
-     "description": [
-      "Make Steel Axe (crafting).",
-      "From: Steel Ingot, Iron Ingot"
-     ],
-     "description_it": [
-      "Crea Ascia d'Acciaio (fabbricazione).",
-      "Ingredienti: Steel Ingot, Lingotto di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "immersiveengineering:ingot_steel",
-      "minecraft:iron_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:steel_axe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
-      "cx_g_minecraft_iron_ingot"
-     ],
-     "icon": "mekanismtools:steel_axe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_steel_hoe",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:steel_hoe",
-     "title": "Craft: Steel Hoe (Mekanism: Tools)",
-     "title_it": "Crea: Zappa d'Acciaio (Mekanism: Tools)",
-     "description": [
-      "Make Steel Hoe (crafting).",
-      "From: Steel Ingot, Iron Ingot"
-     ],
-     "description_it": [
-      "Crea Zappa d'Acciaio (fabbricazione).",
-      "Ingredienti: Steel Ingot, Lingotto di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "immersiveengineering:ingot_steel",
-      "minecraft:iron_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:steel_hoe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
-      "cx_g_minecraft_iron_ingot"
-     ],
-     "icon": "mekanismtools:steel_hoe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_steel_pickaxe",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:steel_pickaxe",
-     "title": "Craft: Steel Pickaxe (Mekanism: Tools)",
-     "title_it": "Crea: Piccone d'Acciaio (Mekanism: Tools)",
-     "description": [
-      "Make Steel Pickaxe (crafting).",
-      "From: Steel Ingot, Iron Ingot"
-     ],
-     "description_it": [
-      "Crea Piccone d'Acciaio (fabbricazione).",
-      "Ingredienti: Steel Ingot, Lingotto di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "immersiveengineering:ingot_steel",
-      "minecraft:iron_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:steel_pickaxe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
-      "cx_g_minecraft_iron_ingot"
-     ],
-     "icon": "mekanismtools:steel_pickaxe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_mekanismtools_steel_shovel",
-     "age": 10,
-     "ns": "mekanismtools",
-     "item": "mekanismtools:steel_shovel",
-     "title": "Craft: Steel Shovel (Mekanism: Tools)",
-     "title_it": "Crea: Pala d'Acciaio (Mekanism: Tools)",
-     "description": [
-      "Make Steel Shovel (crafting).",
-      "From: Steel Ingot, Iron Ingot"
-     ],
-     "description_it": [
-      "Crea Pala d'Acciaio (fabbricazione).",
-      "Ingredienti: Steel Ingot, Lingotto di ferro"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "immersiveengineering:ingot_steel",
-      "minecraft:iron_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanismtools:steel_shovel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
-      "cx_g_minecraft_iron_ingot"
-     ],
-     "icon": "mekanismtools:steel_shovel"
     },
     {
      "kind": "workshop",
@@ -5818,7 +5412,7 @@
      "depth": 11,
      "ingredients": [
       "create:brass_casing",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -5834,7 +5428,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_create_brass_casing"
      ],
      "icon": "createnuclear:reactor_casing"
@@ -5858,7 +5451,7 @@
      "depth": 12,
      "ingredients": [
       "createnuclear:reactor_casing",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "createnuclear:reinforced_glass",
       "minecraft:blue_ice"
      ],
@@ -5877,8 +5470,7 @@
      ],
      "depends_on": [
       "cx_w_createnuclear_reactor_casing",
-      "cx_w_createnuclear_reinforced_glass",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_createnuclear_reinforced_glass"
      ],
      "icon": "createnuclear:reactor_cooler"
     },
@@ -5902,7 +5494,7 @@
      "ingredients": [
       "createnuclear:reactor_casing",
       "create:precision_mechanism",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "createnuclear:uranium_bucket"
      ],
      "tasks": [
@@ -5919,8 +5511,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_createnuclear_reactor_casing",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_createnuclear_reactor_casing"
      ],
      "icon": "createnuclear:reactor_core"
     },
@@ -5943,7 +5534,7 @@
      "depth": 12,
      "ingredients": [
       "createnuclear:reactor_casing",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "createnuclear:reinforced_glass",
       "minecraft:bucket"
      ],
@@ -5962,8 +5553,7 @@
      ],
      "depends_on": [
       "cx_w_createnuclear_reactor_casing",
-      "cx_w_createnuclear_reinforced_glass",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_createnuclear_reinforced_glass"
      ],
      "icon": "createnuclear:reactor_frame"
     },
@@ -6149,7 +5739,7 @@
      ],
      "depth": 21,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "create:display_board",
       "create:precision_mechanism",
       "create:empty_schematic"
@@ -6168,7 +5758,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_create_display_board",
       "cx_w_create_empty_schematic"
      ],
@@ -6860,7 +6449,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "mekanism:alloy_infused"
      ],
      "tasks": [
@@ -6877,7 +6466,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_a10_w_misc_1_entry"
      ],
      "icon": "mekanismgenerators:turbine_blade"
     },
@@ -6987,7 +6576,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "mekanism:ingot_osmium"
      ],
      "tasks": [
@@ -7004,7 +6593,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_mekanism_ingot_osmium"
      ],
      "icon": "mekanismgenerators:turbine_casing"
@@ -8060,6 +7648,85 @@
       "cx_w_minecraft_iron_trapdoor"
      ],
      "icon": "pneumaticcraft:vacuum_trap"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ironfurnaces_million_furnace",
+     "age": 10,
+     "ns": "ironfurnaces",
+     "item": "ironfurnaces:million_furnace",
+     "title": "Craft: Rainbow Furnace",
+     "title_it": "Crea: Rainbow Fornace",
+     "description": [
+      "Make Rainbow Furnace (crafting).",
+      "From: Rainbow Plating, Rainbow Core"
+     ],
+     "description_it": [
+      "Crea Rainbow Furnace (fabbricazione).",
+      "Ingredienti: Rainbow Plating, Rainbow Core"
+     ],
+     "depth": 25,
+     "ingredients": [
+      "ironfurnaces:rainbow_plating"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ironfurnaces:million_furnace",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "ironfurnaces:million_furnace"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_productivebees_heated_centrifuge",
+     "age": 10,
+     "ns": "productivebees",
+     "item": "productivebees:heated_centrifuge",
+     "title": "Craft: Heated Centrifuge",
+     "title_it": "Crea: Centrifuga Riscaldata",
+     "description": [
+      "Make Heated Centrifuge (crafting).",
+      "From: Iron Ingot, Inactive Dragon Egg, Block of Copper, Powered Centrifuge"
+     ],
+     "description_it": [
+      "Crea Centrifuga Riscaldata (fabbricazione).",
+      "Ingredienti: Lingotto di ferro, Uovo di Drago Inattivo, Blocco di rame, Centrifuga Alimentata"
+     ],
+     "depth": 20,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "productivelib:upgrade_time",
+      "productivebees:inactive_dragon_egg",
+      "minecraft:copper_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "productivebees:heated_centrifuge",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "productivebees:heated_centrifuge"
     }
    ]
   },
@@ -9168,44 +8835,6 @@
       "cx_a10_w_misc_2_entry"
      ],
      "icon": "powah:ender_cell_starter"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_immersiveengineering_raw_block_uranium",
-     "age": 10,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:raw_block_uranium",
-     "title": "Craft: Block of Raw Uranium",
-     "title_it": "Crea: Blocco di uranio grezzo",
-     "description": [
-      "Make Block of Raw Uranium (crafting).",
-      "From: Raw Uranium"
-     ],
-     "description_it": [
-      "Crea Block di Raw Uranium (fabbricazione).",
-      "Ingredienti: Raw Uranium"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "immersiveengineering:raw_uranium"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:raw_block_uranium",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 24
-      }
-     ],
-     "depends_on": [
-      "cx_a10_w_misc_2_entry"
-     ],
-     "icon": "immersiveengineering:raw_block_uranium"
     }
    ]
   },
@@ -9888,42 +9517,6 @@
       "cx_a10_resources_0_entry"
      ],
      "icon": "mekanism:sawdust"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_immersiveengineering_raw_uranium",
-     "age": 10,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:raw_uranium",
-     "title": "Gather: Raw Uranium (Immersive Engineering)",
-     "title_it": "Raccogli: Grezzo Uranium (Immersive Engineering)",
-     "description": [
-      "Collect 8 Raw Uranium.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Uranium.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:raw_uranium",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 25
-      }
-     ],
-     "depends_on": [
-      "cx_a10_resources_0_entry"
-     ],
-     "icon": "immersiveengineering:raw_uranium"
     }
    ]
   },

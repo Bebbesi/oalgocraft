@@ -239,8 +239,6 @@ key_key.sfm.label_gun.target_manager_modifier:key.keyboard.right.alt
 key_key.sfm.text_editor.accept_intellisense:key.keyboard.backslash
 key_key.sfm.manager.text_editor:key.keyboard.e:CONTROL
 key_key.sfm.title_screen.text_editor:key.keyboard.e:CONTROL
-key_key.valkyrienskies.ship_down:key.keyboard.v
-key_key.valkyrienskies.ship_cruise:key.keyboard.c
 key_key.macabre.eye_slot_1:key.keyboard.1:ALT
 key_key.macabre.eye_slot_2:key.keyboard.2:ALT
 key_key.macabre.eye_slot_3:key.keyboard.3:ALT

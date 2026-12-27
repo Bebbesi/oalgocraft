@@ -779,12 +779,12 @@
       ]
     },
     {
-      "id": "4411B40FBA7ADFA6",
+      "id": "2A2877095319540C",
       "x": 18.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "justhammers:reinforced_core",
+        "id": "justhammers:gold_hammer",
         "count": 1
       },
       "optional": true,
@@ -794,10 +794,10 @@
       ],
       "tasks": [
         {
-          "id": "48D37811D10F5CE8",
+          "id": "5C28C4C746FE3074",
           "type": "item",
           "item": {
-            "id": "justhammers:reinforced_core",
+            "id": "justhammers:gold_hammer",
             "count": 1
           },
           "consume_items": false
@@ -805,18 +805,18 @@
       ],
       "rewards": [
         {
-          "id": "787877B82104924D",
+          "id": "38BCA9D7C847DAB3",
           "type": "xp",
           "xp": 8
         },
         {
-          "id": "17AA6FF2EE265B10",
+          "id": "2F4ACD28D6ED16CE",
           "type": "item",
           "item": {
-            "id": "oalgocraft:wrought_iron_ingot",
+            "id": "minecraft:diamond",
             "count": 1
           },
-          "count": 4
+          "count": 2
         }
       ]
     },
@@ -1552,8 +1552,50 @@
       ]
     },
     {
-      "id": "34AE3CB33A384E21",
+      "id": "4411B40FBA7ADFA6",
       "x": 4.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "justhammers:reinforced_core",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "04F8F57140A09F59"
+      ],
+      "tasks": [
+        {
+          "id": "48D37811D10F5CE8",
+          "type": "item",
+          "item": {
+            "id": "justhammers:reinforced_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "787877B82104924D",
+          "type": "xp",
+          "xp": 16
+        },
+        {
+          "id": "17AA6FF2EE265B10",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 1
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "34AE3CB33A384E21",
+      "x": 6.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1595,7 +1637,7 @@
     },
     {
       "id": "768A3BC0C0BA5B05",
-      "x": 6.0,
+      "x": 8.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1637,7 +1679,7 @@
     },
     {
       "id": "29DAAAD7B7FF2A4C",
-      "x": 8.0,
+      "x": 10.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1679,7 +1721,7 @@
     },
     {
       "id": "24C94C17C8BA745F",
-      "x": 10.0,
+      "x": 12.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1721,7 +1763,7 @@
     },
     {
       "id": "6677F2C444D4356A",
-      "x": 12.0,
+      "x": 14.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1763,7 +1805,7 @@
     },
     {
       "id": "7D3D2F248F45AEE7",
-      "x": 14.0,
+      "x": 16.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1805,7 +1847,7 @@
     },
     {
       "id": "562F2DD4EDF52A75",
-      "x": 16.0,
+      "x": 18.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1847,7 +1889,7 @@
     },
     {
       "id": "73FEA018538BD3A0",
-      "x": 18.0,
+      "x": 20.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1888,8 +1930,8 @@
     },
     {
       "id": "264C0240B5635DAE",
-      "x": 20.0,
-      "y": 9.0,
+      "x": 2.0,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "sophisticatedbackpacks:gold_backpack",
@@ -1930,7 +1972,7 @@
     },
     {
       "id": "52759E642756A74B",
-      "x": 2.0,
+      "x": 4.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -1971,7 +2013,7 @@
     },
     {
       "id": "038B5E0F1905A800",
-      "x": 4.0,
+      "x": 6.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -2013,7 +2055,7 @@
     },
     {
       "id": "645D32D5C1B8B4BC",
-      "x": 6.0,
+      "x": 8.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -2055,7 +2097,7 @@
     },
     {
       "id": "69590FB264BCE4A0",
-      "x": 8.0,
+      "x": 10.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -2091,48 +2133,6 @@
             "id": "minecraft:netherite_scrap",
             "count": 1
           }
-        }
-      ]
-    },
-    {
-      "id": "718DB3C5E45BE7F1",
-      "x": 10.0,
-      "y": 11.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "waystones:blank_scroll",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "04F8F57140A09F59"
-      ],
-      "tasks": [
-        {
-          "id": "6C6321D067D0C1D6",
-          "type": "item",
-          "item": {
-            "id": "waystones:blank_scroll",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "48BFD6172E3EDEA0",
-          "type": "xp",
-          "xp": 16
-        },
-        {
-          "id": "359063A2AB3CD35F",
-          "type": "item",
-          "item": {
-            "id": "minecraft:quartz",
-            "count": 1
-          },
-          "count": 8
         }
       ]
     }

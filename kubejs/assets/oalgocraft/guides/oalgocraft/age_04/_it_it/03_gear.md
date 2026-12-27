@@ -49,7 +49,7 @@ Varianti extra e utensili agricoli del bronzo:
   <ItemIcon id="oalgocraft:bronze_greatsword" />
   <ItemIcon id="oalgocraft:bronze_halberd" />
   <ItemIcon id="oalgocraft:bronze_battle_axe" />
-  <ItemIcon id="bronze:bronze_knife" />
+  <ItemIcon id="delightful:bronze_knife" />
   <ItemIcon id="bronze:bronze_sickle" />
 </ItemGrid>
 

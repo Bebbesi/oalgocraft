@@ -8957,44 +8957,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_raw_silver_block",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:raw_silver_block",
-     "title": "Craft: Block of Raw Silver",
-     "title_it": "Crea: Blocco d'argento grezzo",
-     "description": [
-      "Make Block of Raw Silver (crafting).",
-      "From: Raw Silver"
-     ],
-     "description_it": [
-      "Crea Block di Raw Silver (fabbricazione).",
-      "Ingredienti: Raw Silver"
-     ],
-     "depth": 1,
-     "ingredients": [
-      "eidolon_repraised:raw_silver"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:raw_silver_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_raw_silver"
-     ],
-     "icon": "eidolon_repraised:raw_silver_block"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_eidolon_repraised_illwood_planks",
      "age": 7,
      "ns": "eidolon_repraised",
@@ -9398,7 +9360,7 @@
      "depth": 4,
      "ingredients": [
       "eidolon_repraised:imbued_bones",
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "eidolon_repraised:holy_symbol",
       "eidolon_repraised:tattered_cloth"
      ],
@@ -9416,7 +9378,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
+      "cx_a07_w_eidolon_repraised_0_entry"
      ],
      "icon": "eidolon_repraised:bonelord_helm"
     },
@@ -9501,434 +9463,6 @@
       "cx_w_eidolon_repraised_enchanted_ash"
      ],
      "icon": "eidolon_repraised:ender_calx"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_axe",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_axe",
-     "title": "Craft: Silver Axe",
-     "title_it": "Crea: Argento Ascia",
-     "description": [
-      "Make Silver Axe (crafting).",
-      "From: Silver Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Silver Axe (fabbricazione).",
-      "Ingredienti: Silver Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_axe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "eidolon_repraised:silver_axe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_block",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_block",
-     "title": "Craft: Silver Block",
-     "title_it": "Crea: Argento Blocco",
-     "description": [
-      "Make Silver Block (crafting).",
-      "From: Silver Ingot"
-     ],
-     "description_it": [
-      "Crea Silver Block (fabbricazione).",
-      "Ingredienti: Silver Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_block",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
-     ],
-     "icon": "eidolon_repraised:silver_block"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_boots",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_boots",
-     "title": "Craft: Silver Boots",
-     "title_it": "Crea: Argento Stivali",
-     "description": [
-      "Make Silver Boots (crafting).",
-      "From: Silver Ingot"
-     ],
-     "description_it": [
-      "Crea Silver Boots (fabbricazione).",
-      "Ingredienti: Silver Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_boots",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
-     ],
-     "icon": "eidolon_repraised:silver_boots"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_chestplate",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_chestplate",
-     "title": "Craft: Silver Chestplate",
-     "title_it": "Crea: Argento Corazza",
-     "description": [
-      "Make Silver Chestplate (crafting).",
-      "From: Silver Ingot"
-     ],
-     "description_it": [
-      "Crea Silver Chestplate (fabbricazione).",
-      "Ingredienti: Silver Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_chestplate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
-     ],
-     "icon": "eidolon_repraised:silver_chestplate"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_helmet",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_helmet",
-     "title": "Craft: Silver Helmet",
-     "title_it": "Crea: Argento Elmo",
-     "description": [
-      "Make Silver Helmet (crafting).",
-      "From: Silver Ingot"
-     ],
-     "description_it": [
-      "Crea Silver Helmet (fabbricazione).",
-      "Ingredienti: Silver Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_helmet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
-     ],
-     "icon": "eidolon_repraised:silver_helmet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_hoe",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_hoe",
-     "title": "Craft: Silver Hoe",
-     "title_it": "Crea: Argento Zappa",
-     "description": [
-      "Make Silver Hoe (crafting).",
-      "From: Silver Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Silver Hoe (fabbricazione).",
-      "Ingredienti: Silver Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_hoe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "eidolon_repraised:silver_hoe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_leggings",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_leggings",
-     "title": "Craft: Silver Leggings",
-     "title_it": "Crea: Argento Gambali",
-     "description": [
-      "Make Silver Leggings (crafting).",
-      "From: Silver Ingot"
-     ],
-     "description_it": [
-      "Crea Silver Leggings (fabbricazione).",
-      "Ingredienti: Silver Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_leggings",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
-     ],
-     "icon": "eidolon_repraised:silver_leggings"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_nugget",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_nugget",
-     "title": "Craft: Silver Nugget (Eidolon:Repraised)",
-     "title_it": "Crea: Argento Pepita (Eidolon:Repraised)",
-     "description": [
-      "Make Silver Nugget (crafting).",
-      "From: Silver Ingot"
-     ],
-     "description_it": [
-      "Crea Silver Nugget (fabbricazione).",
-      "Ingredienti: Silver Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
-     ],
-     "icon": "eidolon_repraised:silver_nugget"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_pickaxe",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_pickaxe",
-     "title": "Craft: Silver Pickaxe",
-     "title_it": "Crea: Argento Piccone",
-     "description": [
-      "Make Silver Pickaxe (crafting).",
-      "From: Silver Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Silver Pickaxe (fabbricazione).",
-      "Ingredienti: Silver Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_pickaxe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "eidolon_repraised:silver_pickaxe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_shovel",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_shovel",
-     "title": "Craft: Silver Shovel",
-     "title_it": "Crea: Argento Pala",
-     "description": [
-      "Make Silver Shovel (crafting).",
-      "From: Silver Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Silver Shovel (fabbricazione).",
-      "Ingredienti: Silver Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_shovel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "eidolon_repraised:silver_shovel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_eidolon_repraised_silver_sword",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_sword",
-     "title": "Craft: Silver Sword",
-     "title_it": "Crea: Argento Spada",
-     "description": [
-      "Make Silver Sword (crafting).",
-      "From: Silver Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Silver Sword (fabbricazione).",
-      "Ingredienti: Silver Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "eidolon_repraised:silver_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_sword",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "eidolon_repraised:silver_sword"
     },
     {
      "kind": "workshop",
@@ -10427,7 +9961,7 @@
      ],
      "depth": 18,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "eidolon_repraised:imbued_bones",
       "eidolon_repraised:wraith_heart",
       "eidolon_repraised:holy_symbol",
@@ -10448,8 +9982,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_eidolon_repraised_lesser_soul_gem",
-      "cx_g_eidolon_repraised_silver_ingot"
+      "cx_w_eidolon_repraised_lesser_soul_gem"
      ],
      "icon": "eidolon_repraised:bonelord_chestplate"
     },
@@ -10472,7 +10005,7 @@
      "depth": 18,
      "ingredients": [
       "eidolon_repraised:imbued_bones",
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "eidolon_repraised:holy_symbol",
       "eidolon_repraised:lesser_soul_gem",
       "eidolon_repraised:enchanted_ash"
@@ -10492,8 +10025,7 @@
      ],
      "depends_on": [
       "cx_w_eidolon_repraised_enchanted_ash",
-      "cx_w_eidolon_repraised_lesser_soul_gem",
-      "cx_g_eidolon_repraised_silver_ingot"
+      "cx_w_eidolon_repraised_lesser_soul_gem"
      ],
      "icon": "eidolon_repraised:bonelord_greaves"
     },
@@ -10777,7 +10309,7 @@
       "eidolon_repraised:pewter_inlay",
       "minecraft:ender_pearl",
       "minecraft:gold_nugget",
-      "eidolon_repraised:silver_nugget"
+      "iceandfire:silver_nugget"
      ],
      "tasks": [
       {
@@ -10794,7 +10326,6 @@
      ],
      "depends_on": [
       "cx_w_eidolon_repraised_pewter_inlay",
-      "cx_w_eidolon_repraised_silver_nugget",
       "cx_g_eidolon_repraised_pewter_ingot"
      ],
      "icon": "eidolon_repraised:athame"
@@ -15437,7 +14968,7 @@
      ],
      "depth": 8,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "minecraft:stick",
       "magistuarmory:hilt"
      ],
@@ -15455,7 +14986,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_hilt",
       "cx_w_minecraft_stick"
      ],
@@ -15479,7 +15009,7 @@
      ],
      "depth": 8,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:hilt"
      ],
      "tasks": [
@@ -15496,7 +15026,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_hilt"
      ],
      "icon": "magistuarmory:silver_katzbalger"
@@ -15519,7 +15048,7 @@
      ],
      "depth": 8,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:hilt"
      ],
      "tasks": [
@@ -15536,7 +15065,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_hilt"
      ],
      "icon": "magistuarmory:silver_shortsword"
@@ -15559,7 +15087,7 @@
      ],
      "depth": 8,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:hilt"
      ],
      "tasks": [
@@ -15576,7 +15104,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_hilt"
      ],
      "icon": "magistuarmory:silver_stylet"
@@ -15599,7 +15126,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:pole"
      ],
      "tasks": [
@@ -15616,7 +15143,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_pole"
      ],
      "icon": "magistuarmory:silver_ahlspiess"
@@ -15639,7 +15165,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:silver_shortsword"
      ],
      "tasks": [
@@ -15656,8 +15182,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_silver_shortsword",
-      "cx_g_eidolon_repraised_silver_ingot"
+      "cx_w_magistuarmory_silver_shortsword"
      ],
      "icon": "magistuarmory:silver_claymore"
     },
@@ -15679,7 +15204,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:silver_shortsword"
      ],
      "tasks": [
@@ -15696,8 +15221,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_silver_shortsword",
-      "cx_g_eidolon_repraised_silver_ingot"
+      "cx_w_magistuarmory_silver_shortsword"
      ],
      "icon": "magistuarmory:silver_estoc"
     },
@@ -15719,7 +15243,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:silver_shortsword",
       "magistuarmory:pole"
      ],
@@ -15738,7 +15262,6 @@
      ],
      "depends_on": [
       "cx_w_magistuarmory_silver_shortsword",
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_pole"
      ],
      "icon": "magistuarmory:silver_guisarme"
@@ -15761,7 +15284,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:pole"
      ],
      "tasks": [
@@ -15778,7 +15301,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_pole"
      ],
      "icon": "magistuarmory:silver_lochaberaxe"
@@ -15801,7 +15323,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "minecraft:stick",
       "magistuarmory:pole"
      ],
@@ -15819,7 +15341,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_pole",
       "cx_w_minecraft_stick"
      ],
@@ -15843,7 +15364,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "magistuarmory:silver_shortsword",
       "magistuarmory:hilt"
      ],
@@ -15862,7 +15383,6 @@
      ],
      "depends_on": [
       "cx_w_magistuarmory_silver_shortsword",
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_magistuarmory_hilt"
      ],
      "icon": "magistuarmory:silver_zweihander"
@@ -15923,7 +15443,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:amethyst_shard",
       "minecraft:lapis_lazuli"
      ],
@@ -15941,7 +15461,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_minecraft_amethyst_shard",
       "cx_g_minecraft_lapis_lazuli"
      ],
@@ -17291,78 +16810,6 @@
     },
     {
      "kind": "resources",
-     "key": "cx_g_eidolon_repraised_raw_lead",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:raw_lead",
-     "title": "Gather: Raw Lead (Eidolon:Repraised)",
-     "title_it": "Raccogli: Grezzo Lead (Eidolon:Repraised)",
-     "description": [
-      "Collect 8 Raw Lead.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Lead.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:raw_lead",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 19
-      }
-     ],
-     "depends_on": [
-      "cx_a07_resources_0_entry"
-     ],
-     "icon": "eidolon_repraised:raw_lead"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_eidolon_repraised_raw_silver",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:raw_silver",
-     "title": "Gather: Raw Silver (Eidolon:Repraised)",
-     "title_it": "Raccogli: Grezzo Argento (Eidolon:Repraised)",
-     "description": [
-      "Collect 8 Raw Silver.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Raw Silver.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:raw_silver",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 19
-      }
-     ],
-     "depends_on": [
-      "cx_a07_resources_0_entry"
-     ],
-     "icon": "eidolon_repraised:raw_silver"
-    },
-    {
-     "kind": "resources",
      "key": "cx_g_eidolon_repraised_shadow_gem",
      "age": 7,
      "ns": "eidolon_repraised",
@@ -17396,42 +16843,6 @@
       "cx_a07_resources_0_entry"
      ],
      "icon": "eidolon_repraised:shadow_gem"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_eidolon_repraised_silver_ingot",
-     "age": 7,
-     "ns": "eidolon_repraised",
-     "item": "eidolon_repraised:silver_ingot",
-     "title": "Gather: Silver Ingot (Eidolon:Repraised)",
-     "title_it": "Raccogli: Argento Lingotto (Eidolon:Repraised)",
-     "description": [
-      "Collect 8 Silver Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Silver Ingot.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "eidolon_repraised:silver_ingot",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 19
-      }
-     ],
-     "depends_on": [
-      "cx_a07_resources_0_entry"
-     ],
-     "icon": "eidolon_repraised:silver_ingot"
     },
     {
      "kind": "resources",

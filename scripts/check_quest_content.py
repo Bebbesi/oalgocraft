@@ -151,21 +151,40 @@ def planned_age(item_id: str, contract: dict[str, int]) -> int:
 # Contract resolution against ages.json (or the core mod dump)
 # --------------------------------------------------------------------------------------------------
 class AgeResolver:
-    def __init__(self, ages_json: Path | None = None, item_ages: Path | None = None) -> None:
+    def __init__(self, ages_json: Path | None = None, item_ages: Path | None = None,
+                 reg_dir: Path | None = None, ci_reg_dir: Path | None = None) -> None:
         self.cfg: dict[str, Any] = {}
         self.dump: dict[str, int] = {}
         self.dump_path: Path | None = None
+        self.item_tags: dict[str, set[str]] = {}
+        self.tags_path: Path | None = None
+        reg = reg_dir if reg_dir is not None else REG
+        ci_reg = ci_reg_dir if ci_reg_dir is not None else CI_REG
         cfg_path = ages_json if ages_json is not None else AGES_JSON
         if cfg_path.is_file():
             try:
                 self.cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
             except Exception as exc:  # noqa: BLE001
                 print(f"WARNING: cannot parse {cfg_path}: {exc}")
+        self.fallback = int(self.cfg.get("fallback_age", 16))
+        raw_exempt = list(self.cfg.get("exempt_items", []))
+        self.exempt = {e for e in raw_exempt if isinstance(e, str) and "*" not in e and "?" not in e}
+        self.exempt_globs = [e for e in raw_exempt if isinstance(e, str) and ("*" in e or "?" in e)]
+        self.items = self.cfg.get("items", {}) or {}
+        self.patterns = self._norm_patterns(self.cfg.get("patterns", []))
+        self.tags = {k.lstrip("#"): int(v) for k, v in (self.cfg.get("tags", {}) or {}).items()}
+        self.namespaces = self.cfg.get("namespaces", {}) or {}
+        cfg_populated = bool(self.items or self.patterns or self.namespaces or self.tags)
+
+        # Prefer a live/unpacked item_ages.tsv (or explicit --item-ages). On a clean checkout without
+        # _build/registry/item_ages.tsv, resolve ages.json directly against item_tags.tsv(.xz) so edits to
+        # ages.json are checked immediately instead of against a stale ci/registry/item_ages.tsv.xz snapshot.
         cands = (
             (item_ages,)
             if item_ages is not None
-            else (REG / "item_ages.tsv", ROOT / "_server" / "oalgocraft_dump" / "item_ages.tsv",
-                  ROOT / "oalgocraft_dump" / "item_ages.tsv", CI_REG / "item_ages.tsv.xz")
+            else (reg / "item_ages.tsv", ROOT / "_server" / "oalgocraft_dump" / "item_ages.tsv",
+                  ROOT / "oalgocraft_dump" / "item_ages.tsv")
+            + (() if cfg_populated else (ci_reg / "item_ages.tsv.xz",))
         )
         for cand in cands:
             if cand is not None and cand.is_file():
@@ -180,13 +199,21 @@ class AgeResolver:
                         self.dump[parts[0].strip()] = int(parts[1])
                 self.dump_path = cand
                 break
-        self.fallback = int(self.cfg.get("fallback_age", 16))
-        self.exempt = set(self.cfg.get("exempt_items", []))
-        self.items = self.cfg.get("items", {}) or {}
-        self.patterns = self._norm_patterns(self.cfg.get("patterns", []))
-        self.tags = self.cfg.get("tags", {}) or {}
-        self.namespaces = self.cfg.get("namespaces", {}) or {}
-        self.populated = bool(self.dump) or bool(self.items or self.patterns or self.namespaces or self.tags)
+        if not self.dump and cfg_populated:
+            for tcand in (reg / "item_tags.tsv", ci_reg / "item_tags.tsv.xz"):
+                if tcand.is_file():
+                    if tcand.suffix == ".xz":
+                        with lzma.open(tcand, "rt", encoding="utf-8", errors="replace") as fh:
+                            tlines = fh.read().splitlines()
+                    else:
+                        tlines = tcand.read_text(encoding="utf-8", errors="replace").splitlines()
+                    for line in tlines[1:]:
+                        parts = line.split("\t")
+                        if len(parts) >= 2 and parts[0]:
+                            self.item_tags[parts[0]] = set(filter(None, parts[1].split(",")))
+                    self.tags_path = tcand
+                    break
+        self.populated = bool(self.dump) or cfg_populated
 
     @staticmethod
     def _norm_patterns(raw: Any) -> list[tuple[str, int]]:
@@ -209,14 +236,21 @@ class AgeResolver:
         if self.dump:
             if item_id in self.dump:
                 return self.dump[item_id], "dump"
-        if item_id in self.exempt:
+        if item_id in self.exempt or item_id == "minecraft:air":
             return 1, "exempt"
+        for g in self.exempt_globs:
+            if fnmatch.fnmatchcase(item_id, g):
+                return 1, f"exempt {g}"
         if item_id in self.items:
             return int(self.items[item_id]), "items"
         for pat, age in self.patterns:
             if fnmatch.fnmatchcase(item_id, pat):
                 return age, f"pattern {pat}"
-        # tags cannot be resolved offline (no tag dump) -> skipped unless the core mod dump exists
+        if self.item_tags and self.tags:
+            itags = self.item_tags.get(item_id, ())
+            for t, age in self.tags.items():
+                if t in itags:
+                    return age, f"tag #{t}"
         ns = item_id.split(":", 1)[0]
         if ns in self.namespaces:
             return int(self.namespaces[ns]), f"namespace {ns}"
@@ -226,14 +260,19 @@ class AgeResolver:
 # --------------------------------------------------------------------------------------------------
 # Registry indices
 # --------------------------------------------------------------------------------------------------
-def read_lines(p: Path) -> set[str]:
+def _read_lines_with_presence(p: Path, ci_reg: Path = CI_REG) -> tuple[set[str], bool]:
     if p.is_file():
-        return {l.strip() for l in p.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip() and not l.startswith("#")}
-    xz = CI_REG / (p.name + ".xz")
+        return ({l.strip() for l in p.read_text(encoding="utf-8", errors="replace").splitlines()
+                 if l.strip() and not l.startswith("#")}, True)
+    xz = ci_reg / (p.name + ".xz")
     if xz.is_file():
         with lzma.open(xz, "rt", encoding="utf-8", errors="replace") as fh:
-            return {l.strip() for l in fh if l.strip() and not l.startswith("#")}
-    return set()
+            return ({l.strip() for l in fh if l.strip() and not l.startswith("#")}, True)
+    return set(), False
+
+
+def read_lines(p: Path, ci_reg: Path = CI_REG) -> set[str]:
+    return _read_lines_with_presence(p, ci_reg)[0]
 
 
 def scan_data_ids() -> tuple[set[str], set[str]]:
@@ -297,21 +336,32 @@ def _add_kubejs_data(structs: set[str], advs: set[str]) -> None:
 
 
 class Index:
-    def __init__(self) -> None:
+    def __init__(self, reg_dir: Path | None = None, ci_reg_dir: Path | None = None) -> None:
+        reg = reg_dir if reg_dir is not None else REG
+        ci_reg = ci_reg_dir if ci_reg_dir is not None else CI_REG
+        self.reg_dir = reg
+        self.ci_reg_dir = ci_reg
+        self.missing_dumps: list[str] = []
         self.contract = contract_custom_items()
-        self.items = read_lines(REG / "items.txt")
-        self.kubejs_manifest = read_lines(REG / "kubejs_items.txt")
+        self.items, ok_items = _read_lines_with_presence(reg / "items.txt", ci_reg)
+        if not ok_items:
+            self.missing_dumps.append("items.txt")
+        self.kubejs_manifest = read_lines(reg / "kubejs_items.txt", ci_reg)
         # KubeJS registrations are created at startup and do not appear in the older
         # native registry snapshot. The checked gear spec and custom progression IDs
         # form the source-backed manifest when a live dump is not available.
         self.kubejs_manifest |= {item for item in self.contract if item.startswith("oalgocraft:")}
         self.items |= self.kubejs_manifest
-        self.entities = read_lines(REG / "entities.txt")
-        self.dimensions = read_lines(REG / "dimensions.txt")
-        self.biomes = read_lines(REG / "biomes.txt")
-        self.blocks = read_lines(REG / "blocks.txt")
+        self.entities, ok_ents = _read_lines_with_presence(reg / "entities.txt", ci_reg)
+        if not ok_ents:
+            self.missing_dumps.append("entities.txt")
+        self.dimensions, ok_dims = _read_lines_with_presence(reg / "dimensions.txt", ci_reg)
+        if not ok_dims:
+            self.missing_dumps.append("dimensions.txt")
+        self.biomes = read_lines(reg / "biomes.txt", ci_reg)
+        self.blocks = read_lines(reg / "blocks.txt", ci_reg)
         self.structures, self.advancements = scan_data_ids()
-        self.structures |= read_lines(REG / "structures.txt")
+        self.structures |= read_lines(reg / "structures.txt", ci_reg)
 
     def item_known(self, i: str) -> bool:
         return i in self.items or i in self.contract
@@ -357,6 +407,373 @@ def _geom_point_seg_dist(p: tuple[float, float], a: tuple[float, float], b: tupl
     return ((p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2) ** 0.5
 
 
+_FTB_TOKEN = re.compile(
+    r"""(?P<ws>\s+|//[^\n]*|/\*.*?\*/|\#[^\n]*)
+      | (?P<str>"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')
+      | (?P<arr>\[[BIL];)
+      | (?P<word>[A-Za-z0-9_\-.+$]+)
+      | (?P<punct>[{}\[\]:,])""",
+    re.X | re.S,
+)
+
+
+def parse_ftb_text(text: str) -> Any:
+    """Parse FTB Quests JSON, JSON5, or SNBT into Python objects (tolerant of FTB Quests rewrites)."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        pass
+    tokens: list[tuple[str, str]] = []
+    pos = 0
+    while pos < len(text):
+        m = _FTB_TOKEN.match(text, pos)
+        if not m:
+            raise ValueError(f"unexpected character {text[pos]!r} at offset {pos}")
+        pos = m.end()
+        if m.lastgroup != "ws":
+            tokens.append((m.lastgroup or "", m.group()))
+    tokens.append(("end", ""))
+    i = 0
+
+    def unquote(tok: str) -> str:
+        if tok.startswith('"'):
+            return json.loads(tok)
+        body = tok[1:-1]
+        return re.sub(r"\\(.)", lambda mm: {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", "'": "'", '"': '"'}.get(mm.group(1), mm.group(1)), body)
+
+    def parse_atom(tok: str) -> Any:
+        if tok == "true":
+            return True
+        if tok == "false":
+            return False
+        if tok == "null":
+            return None
+        m_int = re.fullmatch(r"([+-]?\d+)[bBsSlL]?", tok)
+        if m_int:
+            val = int(m_int.group(1))
+            if tok[-1] in "bB" and val in (0, 1):
+                return bool(val)
+            return val
+        m_flt = re.fullmatch(r"([+-]?(?:\d+\.\d*|\.\d+|\d+[eE][+-]?\d+|\d+\.\d*[eE][+-]?\d+))[fFdD]?", tok)
+        if m_flt:
+            return float(m_flt.group(1))
+        return tok
+
+    def parse_val() -> Any:
+        nonlocal i
+        kind, tok = tokens[i]
+        i += 1
+        if tok == "{":
+            obj: dict[str, Any] = {}
+            while tokens[i][1] != "}":
+                if tokens[i][0] == "end":
+                    raise ValueError("unclosed '{'")
+                kkind, ktok = tokens[i]
+                if kkind == "str":
+                    key = unquote(ktok)
+                elif kkind == "word":
+                    key = ktok
+                else:
+                    raise ValueError(f"unexpected key token {ktok!r}")
+                i += 1
+                if tokens[i][1] != ":":
+                    raise ValueError(f"expected ':' after {key!r}, got {tokens[i][1]!r}")
+                i += 1
+                obj[key] = parse_val()
+                if tokens[i][1] == ",":
+                    i += 1
+            i += 1
+            return obj
+        if tok == "[" or kind == "arr":
+            arr: list[Any] = []
+            while tokens[i][1] != "]":
+                if tokens[i][0] == "end":
+                    raise ValueError("unclosed '['")
+                arr.append(parse_val())
+                if tokens[i][1] == ",":
+                    i += 1
+            i += 1
+            return arr
+        if kind == "str":
+            return unquote(tok)
+        if kind == "word":
+            return parse_atom(tok)
+        raise ValueError(f"unexpected token {tok!r}")
+
+    val = parse_val()
+    if tokens[i][0] != "end":
+        raise ValueError(f"trailing token {tokens[i][1]!r}")
+    return val
+
+
+def parse_ftb_file(path: Path) -> Any:
+    return parse_ftb_text(path.read_text(encoding="utf-8-sig"))
+
+
+def _norm_item_field(raw: Any) -> tuple[str | None, int, dict[str, Any] | None]:
+    if isinstance(raw, str):
+        return raw, 1, None
+    if isinstance(raw, dict):
+        comps = raw.get("components")
+        return raw.get("id"), int(raw.get("count", 1)), comps if comps else None
+    return None, 1, None
+
+
+def _norm_ftb_task(t: dict[str, Any]) -> tuple[Any, ...]:
+    tt = t.get("type")
+    tid = t.get("id")
+    if tt == "item":
+        item_id, item_cnt, _ = _norm_item_field(t.get("item"))
+        cnt = int(t.get("count", item_cnt))
+        return ("item", tid, item_id, cnt, bool(t.get("consume_items", False)))
+    if tt == "kill":
+        return ("kill", tid, t.get("entity"), int(t.get("value", 1)), t.get("custom_name") or None)
+    if tt == "dimension":
+        return ("dimension", tid, t.get("dimension"))
+    if tt == "structure":
+        return ("structure", tid, t.get("structure"))
+    if tt == "biome":
+        return ("biome", tid, t.get("biome"))
+    if tt == "advancement":
+        return ("advancement", tid, t.get("advancement"), t.get("criterion") or None)
+    if tt == "observation":
+        return ("observation", tid, t.get("observation_type"), t.get("to_observe"), int(t.get("timer", 0)))
+    if tt == "xp":
+        return ("xp", tid, int(t.get("value", 0)), bool(t.get("points", False)))
+    return (tt, tid)
+
+
+def _norm_content_task(qkey: str, ti: int, t: dict[str, Any]) -> tuple[Any, ...]:
+    tt = t.get("type")
+    tid = stable_quest_hex(f"task:{qkey}:{ti}")
+    if tt == "item":
+        return ("item", tid, t.get("item"), int(t.get("count", 1)), False)
+    if tt == "kill":
+        return ("kill", tid, t.get("entity"), int(t.get("count", 1)), t.get("custom_name") or None)
+    if tt == "dimension":
+        return ("dimension", tid, t.get("dimension"))
+    if tt == "structure":
+        return ("structure", tid, t.get("structure"))
+    if tt == "biome":
+        return ("biome", tid, t.get("biome"))
+    if tt == "advancement":
+        return ("advancement", tid, t.get("advancement"), t.get("criterion") or None)
+    if tt == "observation":
+        return ("observation", tid, t.get("observe"), t.get("target"), int(t.get("timer", 0)))
+    if tt == "xp":
+        return ("xp", tid, int(t.get("levels", 0)), False)
+    return (tt, tid)
+
+
+def _norm_ftb_reward(rw: dict[str, Any]) -> tuple[Any, ...]:
+    rt = rw.get("type")
+    rid = rw.get("id")
+    if rt == "item":
+        item_id, item_cnt, comps = _norm_item_field(rw.get("item"))
+        cnt = int(rw.get("count", item_cnt))
+        return ("item", rid, item_id, cnt, comps)
+    if rt == "xp":
+        return ("xp", rid, int(rw.get("xp", 0)))
+    if rt == "xp_levels":
+        return ("xp_levels", rid, int(rw.get("xp_levels", 0)))
+    if rt == "command":
+        return ("command", rid, rw.get("command"), rw.get("auto") or None)
+    return (rt, rid)
+
+
+def _norm_content_reward(qkey: str, ri: int, rw: dict[str, Any]) -> tuple[Any, ...]:
+    rt = rw.get("type")
+    rid = stable_quest_hex(f"reward:{qkey}:{ri}")
+    if rt == "item":
+        comps = rw.get("components")
+        return ("item", rid, rw.get("item"), int(rw.get("count", 1)), comps if comps else None)
+    if rt == "xp":
+        return ("xp", rid, int(rw.get("amount", 0)))
+    if rt == "xp_levels":
+        return ("xp_levels", rid, int(rw.get("amount", 0)))
+    if rt == "command":
+        return ("command", rid, rw.get("command"), rw.get("auto") or None)
+    return (rt, rid)
+
+
+def _load_locale_table(lang_dir: Path, loc: str) -> dict[str, Any] | None:
+    loc_dir = lang_dir / loc
+    if loc_dir.is_dir():
+        merged: dict[str, Any] = {}
+        files = sorted(list(loc_dir.glob("*.json5")) + list(loc_dir.glob("*.snbt")))
+        if files:
+            for p in files:
+                data = parse_ftb_file(p)
+                if isinstance(data, dict):
+                    merged.update(data)
+            return merged
+    for ext in (".json5", ".snbt"):
+        p = lang_dir / f"{loc}{ext}"
+        if p.is_file():
+            data = parse_ftb_file(p)
+            return data if isinstance(data, dict) else {}
+    return None
+
+
+def check_content_parity(
+    chapters: dict[int, dict[str, Any]],
+    quests_root: Path | None = None,
+    unlock_path: Path | None = None,
+) -> list[str]:
+    """Compare parsed structure of config/ftbquests/quests against quests/content/age_01..16.json.
+
+    Ignores formatting, key order, and visual x/y layout coordinates so FTB Quests rewrites or manual
+    crossing tweaks stay valid while catching any drift in quest IDs, deps, tasks, rewards, or EN/IT text.
+    """
+    errs: list[str] = []
+    qroot = quests_root if quests_root is not None else (ROOT / "config" / "ftbquests" / "quests")
+    ch_dir = qroot / "chapters"
+    lang_dir = qroot / "lang"
+    if not ch_dir.is_dir():
+        return [f"missing generated FTB Quests chapter directory: {ch_dir}"]
+
+    key_to_hex = {
+        q["key"]: stable_quest_hex("quest:" + q["key"])
+        for ch in chapters.values()
+        for q in ch.get("quests", [])
+        if isinstance(q.get("key"), str)
+    }
+
+    en_lang = _load_locale_table(lang_dir, "en_us")
+    it_lang = _load_locale_table(lang_dir, "it_it")
+    if en_lang is None:
+        errs.append(f"missing FTB Quests en_us lang under {lang_dir}")
+    if it_lang is None:
+        errs.append(f"missing FTB Quests it_it lang under {lang_dir}")
+
+    for age in range(1, 17):
+        if age not in chapters:
+            continue
+        ch = chapters[age]
+        stem = f"{age:02d}_{AGE_KEYS[age - 1]}"
+        ch_path = next((ch_dir / f"{stem}{ext}" for ext in (".json5", ".snbt") if (ch_dir / f"{stem}{ext}").is_file()), None)
+        if ch_path is None:
+            errs.append(f"parity: missing generated chapter for Age {age} ({stem}.json5)")
+            continue
+        try:
+            doc = parse_ftb_file(ch_path)
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"parity: {ch_path.name}: failed to parse ({exc})")
+            continue
+        exp_cid = stable_quest_hex(f"chapter:{AGE_KEYS[age - 1]}")
+        if doc.get("id") != exp_cid:
+            errs.append(f"parity: {ch_path.name}: chapter id {doc.get('id')!r} != expected {exp_cid!r}")
+        if doc.get("filename") != stem:
+            errs.append(f"parity: {ch_path.name}: filename {doc.get('filename')!r} != expected {stem!r}")
+
+        got_by_id = {q["id"]: q for q in doc.get("quests", []) if isinstance(q, dict) and isinstance(q.get("id"), str)}
+        exp_ids: set[str] = set()
+        for q in ch.get("quests", []):
+            qk = q.get("key")
+            if not isinstance(qk, str):
+                continue
+            qhex = key_to_hex[qk]
+            exp_ids.add(qhex)
+            gq = got_by_id.get(qhex)
+            if gq is None:
+                errs.append(f"parity: {ch_path.name}: missing quest {qk} ({qhex}) from quests/content/age_{age:02d}.json")
+                continue
+            exp_deps = sorted(key_to_hex[d] for d in q.get("depends_on", []) if d in key_to_hex)
+            got_deps = sorted(gq.get("dependencies", []))
+            if got_deps != exp_deps:
+                errs.append(f"parity: {ch_path.name}:{qk}: dependencies {got_deps} != expected {exp_deps}")
+            exp_opt = not bool(q.get("mandatory", True))
+            got_opt = bool(gq.get("optional", False))
+            if got_opt != exp_opt:
+                errs.append(f"parity: {ch_path.name}:{qk}: optional={got_opt} != expected {exp_opt}")
+            got_icon, _, _ = _norm_item_field(gq.get("icon"))
+            if got_icon != q.get("icon"):
+                errs.append(f"parity: {ch_path.name}:{qk}: icon {got_icon!r} != expected {q.get('icon')!r}")
+            exp_tasks = [_norm_content_task(qk, ti, t) for ti, t in enumerate(q.get("tasks", []))]
+            got_tasks = [_norm_ftb_task(t) for t in gq.get("tasks", [])]
+            if got_tasks != exp_tasks:
+                errs.append(f"parity: {ch_path.name}:{qk}: tasks mismatch (got={got_tasks}, expected={exp_tasks})")
+            exp_rews = [_norm_content_reward(qk, ri, rw) for ri, rw in enumerate(q.get("rewards", []))]
+            got_rews = [_norm_ftb_reward(rw) for rw in gq.get("rewards", [])]
+            if got_rews != exp_rews:
+                errs.append(f"parity: {ch_path.name}:{qk}: rewards mismatch (got={got_rews}, expected={exp_rews})")
+
+            if en_lang is not None:
+                if en_lang.get(f"quest.{qhex}.title") != q.get("title"):
+                    errs.append(f"parity: en_us quest.{qhex}.title ({qk}) differs from quests/content")
+                if en_lang.get(f"quest.{qhex}.quest_desc") != list(q.get("description", [])):
+                    errs.append(f"parity: en_us quest.{qhex}.quest_desc ({qk}) differs from quests/content")
+                for ti, t in enumerate(q.get("tasks", [])):
+                    thex = stable_quest_hex(f"task:{qk}:{ti}")
+                    exp_t = t.get("title", q.get("title"))
+                    if en_lang.get(f"task.{thex}.title") != exp_t:
+                        errs.append(f"parity: en_us task.{thex}.title ({qk}[{ti}]) differs from quests/content")
+            if it_lang is not None:
+                exp_it_title = q.get("title_it", q.get("title"))
+                exp_it_desc = list(q.get("description_it", q.get("description", [])))
+                if it_lang.get(f"quest.{qhex}.title") != exp_it_title:
+                    errs.append(f"parity: it_it quest.{qhex}.title ({qk}) differs from quests/content")
+                if it_lang.get(f"quest.{qhex}.quest_desc") != exp_it_desc:
+                    errs.append(f"parity: it_it quest.{qhex}.quest_desc ({qk}) differs from quests/content")
+                for ti, t in enumerate(q.get("tasks", [])):
+                    thex = stable_quest_hex(f"task:{qk}:{ti}")
+                    exp_ti = t.get("title_it", exp_it_title)
+                    if it_lang.get(f"task.{thex}.title") != exp_ti:
+                        errs.append(f"parity: it_it task.{thex}.title ({qk}[{ti}]) differs from quests/content")
+
+        extra_ids = sorted(set(got_by_id) - exp_ids)
+        if extra_ids:
+            errs.append(f"parity: {ch_path.name}: {len(extra_ids)} extra quest(s) not in quests/content: {extra_ids[:5]}")
+        if en_lang is not None and en_lang.get(f"chapter.{exp_cid}.title") != ch.get("chapter_title"):
+            errs.append(f"parity: en_us chapter.{exp_cid}.title differs from age_{age:02d}.json")
+        if it_lang is not None and ch.get("chapter_title_it") and it_lang.get(f"chapter.{exp_cid}.title") != ch.get("chapter_title_it"):
+            errs.append(f"parity: it_it chapter.{exp_cid}.title differs from age_{age:02d}.json")
+
+    # Verify age_unlock_quests.json matches a01..a15_complete quest IDs.
+    up = unlock_path if unlock_path is not None else (ROOT / "config" / "oalgocraft" / "age_unlock_quests.json")
+    if up.is_file():
+        try:
+            unlocks = json.loads(up.read_text(encoding="utf-8"))
+            for age in range(2, 17):
+                ek = f"a{age - 1:02d}_complete"
+                if ek in key_to_hex and unlocks.get(str(age)) != key_to_hex[ek]:
+                    errs.append(f"parity: {up.name}: age {age} unlock id {unlocks.get(str(age))!r} != {ek} ({key_to_hex[ek]!r})")
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"parity: could not parse {up.name} ({exc})")
+
+    # Verify chapter_groups.json5 covers every non-empty group referenced by generated chapters,
+    # and every Codex chapter/quest/task has EN/IT lang entries.
+    cg_path = next((qroot / f"chapter_groups{ext}" for ext in (".json5", ".snbt") if (qroot / f"chapter_groups{ext}").is_file()), None)
+    valid_groups: set[str] = set()
+    if cg_path is not None:
+        try:
+            cg_doc = parse_ftb_file(cg_path)
+            valid_groups = {g["id"] for g in cg_doc.get("chapter_groups", []) if isinstance(g, dict) and g.get("id")}
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"parity: {cg_path.name}: failed to parse ({exc})")
+    for cx_path in sorted(list(ch_dir.glob("cx_*.json5")) + list(ch_dir.glob("cx_*.snbt"))):
+        try:
+            doc = parse_ftb_file(cx_path)
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"parity: {cx_path.name}: failed to parse ({exc})")
+            continue
+        grp = doc.get("group", "")
+        if grp and valid_groups and grp not in valid_groups:
+            errs.append(f"parity: {cx_path.name}: group {grp!r} missing from chapter_groups")
+        cid = doc.get("id", "")
+        if en_lang is not None and cid and f"chapter.{cid}.title" not in en_lang:
+            errs.append(f"parity: {cx_path.name}: missing en_us chapter.{cid}.title")
+        if it_lang is not None and cid and f"chapter.{cid}.title" not in it_lang:
+            errs.append(f"parity: {cx_path.name}: missing it_it chapter.{cid}.title")
+        for q in doc.get("quests", []):
+            qid = q.get("id", "")
+            if en_lang is not None and f"quest.{qid}.title" not in en_lang:
+                errs.append(f"parity: {cx_path.name}: missing en_us quest.{qid}.title")
+            if it_lang is not None and f"quest.{qid}.title" not in it_lang:
+                errs.append(f"parity: {cx_path.name}: missing it_it quest.{qid}.title")
+    return errs
+
+
 def check_generated_chapters() -> list[str]:
     """Verify generated Age and Codex chapter JSON5 files: autofocus, spacing/overlaps, deadlocks, and line clarity."""
     errs: list[str] = []
@@ -367,7 +784,7 @@ def check_generated_chapters() -> list[str]:
 
     for gen_ch in sorted(GENERATED_CHAPTERS_DIR.glob("*.json5")):
         try:
-            gdoc = json.loads(gen_ch.read_text(encoding="utf-8"))
+            gdoc = parse_ftb_file(gen_ch)
         except Exception as exc:  # noqa: BLE001
             errs.append(f"{gen_ch.name}: could not parse generated chapter JSON5 ({exc})")
             continue
@@ -530,9 +947,10 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
             stats["fallback_items"].add(i)
             if resolver.populated and ra > age:
                 warnings.append(f"{ctx}: {role} item '{i}' is unmapped in ages.json -> fallback Age {ra} > {age}")
-        pa = planned_age(i, idx.contract)
-        if pa > age:
-            warnings.append(f"{ctx}: {role} item '{i}' is planned for Age {pa} (design table) > chapter Age {age}")
+        if not resolver.populated:
+            pa = planned_age(i, idx.contract)
+            if pa > age:
+                warnings.append(f"{ctx}: {role} item '{i}' is planned for Age {pa} (design table) > chapter Age {age}")
 
     def chk_text(s: Any, ctx: str) -> None:
         if isinstance(s, str):
@@ -643,7 +1061,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                 elif tt == "kill":
                     if t.get("entity") not in idx.entities:
                         errors.append(f"{tctx}: unknown entity {t.get('entity')!r}")
-                    else:
+                    elif not resolver.populated:
                         pa = PLANNED_NAMESPACE_AGE.get(t["entity"].split(":")[0], 1)
                         if pa > n:
                             warnings.append(f"{tctx}: entity '{t['entity']}' mod is planned for Age {pa} > {n}")
@@ -841,7 +1259,7 @@ def validate_lang_files() -> list[str]:
     by_locale: dict[str, set[str]] = {}
     for p in sorted(lang_root.rglob("*.json5")):
         try:
-            data = json.loads(p.read_text(encoding="utf-8"))
+            data = parse_ftb_file(p)
         except Exception as exc:  # noqa: BLE001
             errs.append(f"{p.relative_to(ROOT)}: invalid JSON/JSON5 ({exc})")
             continue
@@ -879,10 +1297,18 @@ def main(argv: list[str] | None = None) -> int:
     if a.allow_missing_ages:
         errors = [e for e in errors if not e.startswith("missing quest content file")]
     idx = Index()
+    if idx.missing_dumps:
+        print(
+            f"ERROR: missing registry dump ({', '.join(idx.missing_dumps)}) under {idx.reg_dir} and {idx.ci_reg_dir}.\n"
+            "Run 'python scripts/ci_registry.py unpack' (or '/oalgocraft dump' on a server) first.",
+            file=sys.stderr,
+        )
+        return 1
     resolver = AgeResolver(ages_json=a.ages_json, item_ages=a.item_ages)
     e2, warnings, stats = validate(chapters, idx, resolver, a.allow_missing_ages)
     errors += e2
     errors += check_generated_chapters()
+    errors += check_content_parity(chapters)
     errors += validate_lang_files()
     print(f"Index: {len(idx.items)} native and source-registered items (custom manifest {len(idx.kubejs_manifest)}), "
           f"{len(idx.entities)} entities, {len(idx.dimensions)} dimensions, {len(idx.structures)} structures, "
@@ -892,6 +1318,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Total {stats.get('total', 0)} quests, longest dependency chain {stats.get('max_depth', 0)}")
     if resolver.dump_path:
         print(f"Age resolution: core-mod dump {resolver.dump_path}")
+    elif resolver.tags_path:
+        print(f"Age resolution: config/oalgocraft/ages.json + {resolver.tags_path}")
     elif resolver.populated:
         print("Age resolution: config/oalgocraft/ages.json (tags not resolvable offline)")
     else:

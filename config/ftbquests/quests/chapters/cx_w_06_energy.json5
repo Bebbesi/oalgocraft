@@ -1437,50 +1437,8 @@
       ]
     },
     {
-      "id": "2B2A87DA72E55B26",
-      "x": 18.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "immersiveengineering:plate_uranium",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "43F0CBD7491DFD6D"
-      ],
-      "tasks": [
-        {
-          "id": "1936A791EC2FEC00",
-          "type": "item",
-          "item": {
-            "id": "immersiveengineering:plate_uranium",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3CCB4C05EAA013D9",
-          "type": "xp",
-          "xp": 24
-        },
-        {
-          "id": "2E82600514C196AD",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_infused",
-            "count": 1
-          },
-          "count": 4
-        }
-      ]
-    },
-    {
       "id": "4F39C74ECF513750",
-      "x": 20.0,
+      "x": 18.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1521,12 +1479,12 @@
       ]
     },
     {
-      "id": "10579B6E40266D7B",
-      "x": 2.0,
-      "y": 9.0,
+      "id": "3836A19434760FFA",
+      "x": 20.0,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "industrialforegoing:bioreactor",
+        "id": "ironfurnaces:million_furnace",
         "count": 1
       },
       "optional": true,
@@ -1536,10 +1494,10 @@
       ],
       "tasks": [
         {
-          "id": "1458613BBD28768D",
+          "id": "435A047C4A9281BF",
           "type": "item",
           "item": {
-            "id": "industrialforegoing:bioreactor",
+            "id": "ironfurnaces:million_furnace",
             "count": 1
           },
           "consume_items": false
@@ -1547,12 +1505,12 @@
       ],
       "rewards": [
         {
-          "id": "187A7EE3F5766F09",
+          "id": "62A2931ED617DE20",
           "type": "xp",
           "xp": 24
         },
         {
-          "id": "5A8CB63D1F09769C",
+          "id": "2A32D146310D8EBE",
           "type": "item",
           "item": {
             "id": "mekanism:ingot_osmium",
@@ -1564,7 +1522,7 @@
     },
     {
       "id": "371A85C1A20B21C0",
-      "x": 4.0,
+      "x": 2.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1606,7 +1564,7 @@
     },
     {
       "id": "4C7A3AA696E0D05E",
-      "x": 6.0,
+      "x": 4.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1648,7 +1606,7 @@
     },
     {
       "id": "1F098AA4148F9BEE",
-      "x": 8.0,
+      "x": 6.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1689,7 +1647,7 @@
     },
     {
       "id": "6E14B0D271AEA5BE",
-      "x": 10.0,
+      "x": 8.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1731,7 +1689,7 @@
     },
     {
       "id": "7125B5B4649298F8",
-      "x": 12.0,
+      "x": 10.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1773,7 +1731,7 @@
     },
     {
       "id": "5CCBCD132CCC714E",
-      "x": 14.0,
+      "x": 12.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1815,7 +1773,7 @@
     },
     {
       "id": "6BD19EDF7A7D6FE0",
-      "x": 16.0,
+      "x": 14.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1857,7 +1815,7 @@
     },
     {
       "id": "111A8D87F33E4DFF",
-      "x": 18.0,
+      "x": 16.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1899,7 +1857,7 @@
     },
     {
       "id": "553AAD794D81F309",
-      "x": 20.0,
+      "x": 18.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1936,6 +1894,48 @@
             "count": 1
           },
           "count": 4
+        }
+      ]
+    },
+    {
+      "id": "4BE89CBBDFBA185A",
+      "x": 20.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "productivebees:heated_centrifuge",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "7C53F9A720AB9605",
+          "type": "item",
+          "item": {
+            "id": "productivebees:heated_centrifuge",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "178F11FBFAFE9816",
+          "type": "xp",
+          "xp": 24
+        },
+        {
+          "id": "02EECC8CC91D1183",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chorus_fruit",
+            "count": 1
+          },
+          "count": 8
         }
       ]
     },

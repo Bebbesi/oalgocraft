@@ -437,6 +437,9 @@ def check_feature_orders(
     errors: list[str],
 ) -> None:
     """Reject biome feature lists whose order conflicts with vanilla FeatureSorter constraints."""
+    direct_steps: set[int] = set()
+    target_edges: dict[int, dict[str, set[str]]] = {}
+    target_nodes: dict[int, set[str]] = {}
     for json_path, content in parsed:
         rel = json_path.relative_to(base_dir).as_posix()
         if not rel.startswith("worldgen/biome/") or not isinstance(content, dict):
@@ -445,14 +448,64 @@ def check_feature_orders(
             if not isinstance(feats, list):
                 continue
             step_orders = vanilla_orders.get(step, {})
+            t_edges = target_edges.setdefault(step, {})
+            t_nodes = target_nodes.setdefault(step, set())
             for idx, first in enumerate(feats):
+                if isinstance(first, str):
+                    t_nodes.add(first)
+                if idx + 1 < len(feats) and isinstance(first, str) and isinstance(feats[idx + 1], str) and first != feats[idx + 1]:
+                    t_edges.setdefault(first, set()).add(feats[idx + 1])
                 for second in feats[idx + 1:]:
                     if (second, first) in step_orders:
                         ref = step_orders[(second, first)]
+                        direct_steps.add(step)
                         errors.append(
                             f"{label}{rel}: step {step} feature cycle: "
                             f"{first} before {second} (vanilla {ref} orders {second} before {first})"
                         )
+
+    # Also detect multi-hop transitive cycles across vanilla + target biome feature orders.
+    for step, t_nodes in sorted(target_nodes.items()):
+        if step in direct_steps or not t_nodes:
+            continue
+        adj: dict[str, set[str]] = {}
+        for first, second in vanilla_orders.get(step, {}):
+            adj.setdefault(first, set()).add(second)
+        for first, seconds in target_edges.get(step, {}).items():
+            adj.setdefault(first, set()).update(seconds)
+        nodes = set(adj.keys())
+        for seconds in adj.values():
+            nodes.update(seconds)
+        indeg = {node: 0 for node in nodes}
+        for seconds in adj.values():
+            for second in seconds:
+                indeg[second] += 1
+        queue = [node for node in nodes if indeg[node] == 0]
+        while queue:
+            node = queue.pop()
+            for second in adj.get(node, ()):
+                indeg[second] -= 1
+                if indeg[second] == 0:
+                    queue.append(second)
+        stuck = sorted(node for node, deg in indeg.items() if deg > 0 and node in t_nodes)
+        if stuck:
+            errors.append(
+                f"{label}worldgen/biome: step {step} transitive feature cycle involving {', '.join(stuck[:8])}"
+            )
+
+
+LEGACY_DIM_TYPE_KEYS = (
+    "bed_works",
+    "effects",
+    "fixed_time",
+    "has_raids",
+    "natural",
+    "piglin_safe",
+    "respawn_anchor_works",
+    "ultrawarm",
+)
+LEGACY_NOISE_SETTINGS_KEYS = ("aquifers_enabled", "ore_veins_enabled", "surface_rule")
+LEGACY_BIOME_KEYS = ("spawners", "spawn_costs")
 
 
 def check_core_mc26_dimensions(
@@ -464,6 +517,7 @@ def check_core_mc26_dimensions(
         return
     core_regs: dict[str, set[str]] = {}
     core_parsed: list[tuple[Path, Any]] = []
+    core_by_rel: dict[str, Any] = {}
     for json_path in sorted(CORE_DATA_DIR.rglob("*.json")):
         rel = json_path.relative_to(CORE_DATA_DIR)
         if rel.parts[0] not in DIMENSION_FOLDERS:
@@ -474,6 +528,7 @@ def check_core_mc26_dimensions(
             errors.append(f"core:{rel.as_posix()}: invalid JSON ({exc})")
             continue
         core_parsed.append((json_path, content))
+        core_by_rel[rel.as_posix()] = content
         if rel.parts[0] == "worldgen" and len(rel.parts) >= 3:
             category = f"worldgen/{rel.parts[1]}"
             obj_id = "oalgocraft:" + Path(*rel.parts[2:]).with_suffix("").as_posix()
@@ -489,6 +544,41 @@ def check_core_mc26_dimensions(
         if not any(b.startswith(f"oalgocraft:{age}_") for b in core_regs.get("worldgen/biome", set())):
             errors.append(f"core: missing worldgen/biome for {age}")
 
+        dim = core_by_rel.get(f"dimension/{age}.json")
+        if isinstance(dim, dict):
+            dt_id = dim.get("type")
+            if isinstance(dt_id, str) and dt_id.startswith("oalgocraft:") and dt_id not in core_regs.get("dimension_type", set()):
+                errors.append(f"core:dimension/{age}.json: unresolved dimension_type '{dt_id}'")
+            gen = dim.get("generator", {}) if isinstance(dim.get("generator"), dict) else {}
+            ns_id = gen.get("settings")
+            if isinstance(ns_id, str) and ns_id.startswith("oalgocraft:") and ns_id not in core_regs.get("worldgen/noise_settings", set()):
+                errors.append(f"core:dimension/{age}.json: unresolved noise_settings '{ns_id}'")
+            bs = gen.get("biome_source", {}) if isinstance(gen.get("biome_source"), dict) else {}
+            referenced_biomes: set[str] = set()
+            if bs.get("type") == "minecraft:fixed" and isinstance(bs.get("biome"), str):
+                referenced_biomes.add(bs["biome"])
+            elif bs.get("type") == "minecraft:multi_noise":
+                for entry in bs.get("biomes", []):
+                    if isinstance(entry, dict) and isinstance(entry.get("biome"), str):
+                        referenced_biomes.add(entry["biome"])
+            for b in sorted(referenced_biomes):
+                if b.startswith("oalgocraft:") and b not in core_regs.get("worldgen/biome", set()):
+                    errors.append(f"core:dimension/{age}.json: unresolved biome '{b}'")
+            for b in sorted(core_regs.get("worldgen/biome", set())):
+                if b.startswith(f"oalgocraft:{age}_") and b not in referenced_biomes:
+                    errors.append(f"core:dimension/{age}.json: biome '{b}' exists on disk but is not referenced in biome_source")
+
+        dt = core_by_rel.get(f"dimension_type/{age}.json")
+        ns = core_by_rel.get(f"worldgen/noise_settings/{age}.json")
+        if isinstance(dt, dict) and isinstance(ns, dict):
+            noise = ns.get("noise", {}) if isinstance(ns.get("noise"), dict) else {}
+            if noise.get("min_y") != dt.get("min_y") or noise.get("height") != dt.get("height"):
+                errors.append(
+                    f"core:worldgen/noise_settings/{age}.json: noise bounds "
+                    f"(min_y={noise.get('min_y')}, height={noise.get('height')}) do not match "
+                    f"dimension_type/{age}.json (min_y={dt.get('min_y')}, height={dt.get('height')})"
+                )
+
     for json_path, content in core_parsed:
         rel = json_path.relative_to(CORE_DATA_DIR).as_posix()
         if not isinstance(content, dict):
@@ -496,13 +586,36 @@ def check_core_mc26_dimensions(
         if rel.startswith("dimension_type/"):
             if content.get("has_fixed_time") is True and content.get("default_clock") == "minecraft:overworld":
                 errors.append(f"core:{rel}: has_fixed_time=true must not bind live minecraft:overworld default_clock")
+            if content.get("height", 0) % 16 != 0 or content.get("min_y", 1) % 16 != 0:
+                errors.append(f"core:{rel}: height and min_y must be multiples of 16")
+            if content.get("logical_height", 999999) > content.get("height", 0):
+                errors.append(f"core:{rel}: logical_height exceeds height")
+            for legacy_key in LEGACY_DIM_TYPE_KEYS:
+                if legacy_key in content:
+                    errors.append(f"core:{rel}: legacy 1.21.1 dimension_type key '{legacy_key}'")
+        elif rel.startswith("worldgen/noise_settings/"):
+            for legacy_key in LEGACY_NOISE_SETTINGS_KEYS:
+                if legacy_key in content:
+                    errors.append(f"core:{rel}: legacy 1.21.1 noise_settings key '{legacy_key}'")
+            if "material_rule" not in content:
+                errors.append(f"core:{rel}: missing MC 26.4 'material_rule'")
         elif rel.startswith("worldgen/biome/"):
+            for legacy_key in LEGACY_BIOME_KEYS:
+                if legacy_key in content:
+                    errors.append(f"core:{rel}: legacy 1.21.1 biome key '{legacy_key}'")
             feats = content.get("features", [])
-            if isinstance(feats, list) and len(feats) > 9 and isinstance(feats[9], list):
-                step9 = feats[9]
-                if "minecraft:trees_cherry" in step9 and "minecraft:glow_lichen" in step9:
-                    if step9.index("minecraft:trees_cherry") < step9.index("minecraft:glow_lichen"):
-                        errors.append(f"core:{rel}: step 9 feature cycle (trees_cherry before glow_lichen)")
+            if isinstance(feats, list):
+                for step, step_feats in enumerate(feats):
+                    if not isinstance(step_feats, list):
+                        continue
+                    for feat in step_feats:
+                        if isinstance(feat, str) and feat.startswith("oalgocraft:") and feat not in core_regs.get("worldgen/placed_feature", set()):
+                            errors.append(f"core:{rel}: step {step} unresolved placed_feature '{feat}'")
+                if len(feats) > 9 and isinstance(feats[9], list):
+                    step9 = feats[9]
+                    if "minecraft:trees_cherry" in step9 and "minecraft:glow_lichen" in step9:
+                        if step9.index("minecraft:trees_cherry") < step9.index("minecraft:glow_lichen"):
+                            errors.append(f"core:{rel}: step 9 feature cycle (trees_cherry before glow_lichen)")
         elif rel.startswith("worldgen/placed_feature/"):
             feat = content.get("feature")
             if isinstance(feat, str) and feat.startswith("oalgocraft:") and feat not in core_regs.get("worldgen/feature", set()):

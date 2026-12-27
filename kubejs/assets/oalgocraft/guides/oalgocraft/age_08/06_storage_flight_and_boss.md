@@ -10,8 +10,6 @@ item_ids:
   - sophisticatedstorage:basic_tier_upgrade
   - immersive_aircraft:airship
   - immersive_aircraft:biplane
-  - vs_eureka:oak_ship_helm
-  - vs_eureka:balloon
   - mowziesmobs:wrought_axe
 ---
 
@@ -27,7 +25,7 @@ With factories humming, expand into **industrial firearms** and **heavy vehicles
 ## Scaling Storage & Earlier Aircraft *(Unlocked Ages 2–5)*
 
 - **Storage Drawers & Sophisticated Storage:** Stack bulk cobble, iron, copper, and brass inside <ItemLink id="storagedrawers:oak_full_drawers_1" /> linked to a central <ItemLink id="storagedrawers:controller" />, and apply <ItemLink id="sophisticatedstorage:basic_tier_upgrade" /> to chests and barrels.
-- **Immersive Aircraft & Eureka:** Fly a steady coal-powered <ItemLink id="immersive_aircraft:airship" />, fast <ItemLink id="immersive_aircraft:biplane" />, or custom airship with <ItemLink id="vs_eureka:oak_ship_helm" /> and <ItemLink id="vs_eureka:balloon" /> blocks to scout Wrought Chambers.
+- **Immersive Aircraft:** Fly a steady coal-powered <ItemLink id="immersive_aircraft:airship" /> or fast <ItemLink id="immersive_aircraft:biplane" /> to scout Wrought Chambers.
 
 <ItemGrid>
   <ItemIcon id="storagedrawers:oak_full_drawers_1" />
@@ -35,7 +33,6 @@ With factories humming, expand into **industrial firearms** and **heavy vehicles
   <ItemIcon id="sophisticatedstorage:basic_tier_upgrade" />
   <ItemIcon id="immersive_aircraft:airship" />
   <ItemIcon id="immersive_aircraft:biplane" />
-  <ItemIcon id="vs_eureka:oak_ship_helm" />
 </ItemGrid>
 
 ## Mandatory Age Boss — Defeat the Ferrous Wroughtnaut

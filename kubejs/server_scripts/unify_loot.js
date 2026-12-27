@@ -215,6 +215,7 @@
     'occultism:gold_dust': 'immersiveengineering:dust_gold',
     'oritech:gold_dust': 'immersiveengineering:dust_gold',
 
+    'createdeco:netherite_nugget': 'tconstruct:netherite_nugget',
     'immersiveengineering:nugget_netherite': 'tconstruct:netherite_nugget',
     'occultism:netherite_dust': 'mekanism:dust_netherite',
 
@@ -235,8 +236,11 @@
     'ae2cs:nether_quartz_dust': 'oritech:quartz_dust',
     'enderio:powdered_quartz': 'oritech:quartz_dust',
     'mekanism:dust_quartz': 'oritech:quartz_dust',
+    'createfood:salt': 'expandeddelight:salt',
     'culturaldelights:salt': 'expandeddelight:salt',
+    'garnished:crushed_salt': 'expandeddelight:salt',
     'immersivetechnology:salt': 'expandeddelight:salt',
+    'meadow:alpine_salt': 'expandeddelight:salt',
     'mekanism:salt': 'expandeddelight:salt',
     'spelunkery:salt': 'expandeddelight:salt',
     'eternal_starlight:saltpeter_powder': 'spelunkery:saltpeter',

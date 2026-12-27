@@ -32,11 +32,10 @@ Heavy industry roars to life in **Age 8**! Early Create kinetics, fluids, Brass,
   <ItemIcon id="pneumaticcraft:air_compressor" />
   <ItemIcon id="storagedrawers:oak_full_drawers_1" />
   <ItemIcon id="immersive_aircraft:biplane" />
-  <ItemIcon id="vs_eureka:oak_ship_helm" />
   <ItemIcon id="createoreexcavation:drilling_machine" />
 </ItemGrid>
 
-- **Immersive Engineering** (+ Geology, Petroleum, Posts) — Coke Oven, Blast Furnace, Alloy Kiln, LV copper wiring, and heavy multiblocks.
+- **Immersive Engineering** (+ Petroleum, Posts) — Coke Oven, Blast Furnace, Alloy Kiln, LV copper wiring, and heavy multiblocks.
 - **PneumaticCraft** — compressed iron, air compressors, pressure chambers, plastic refining, and pneumatic upgrades.
 - **Heavy Create Addons** — Diesel Generators, Ore Excavation drilling machines, and Enchantment Industry (Blaze Enchanter!).
 - **Vehicles & Firearms** — MTS Vehicle Bench, Point Blank, TaCZ Gun Smith Table, Just Enough Guns, and NTGL.

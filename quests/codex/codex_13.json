@@ -3727,7 +3727,7 @@
       "minecraft:ender_chest",
       "minecraft:leather",
       "minecraft:string",
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "minecraft:gold_ingot"
      ],
      "tasks": [
@@ -3744,7 +3744,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_g_minecraft_gold_ingot",
       "cx_w_minecraft_ender_chest"
      ],
@@ -3771,7 +3770,7 @@
       "minecraft:chest",
       "minecraft:leather",
       "minecraft:string",
-      "eidolon_repraised:silver_ingot"
+      "iceandfire:silver_ingot"
      ],
      "tasks": [
       {
@@ -3787,7 +3786,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_w_minecraft_chest"
      ],
      "icon": "occultism:satchel"
@@ -4385,7 +4383,7 @@
      ],
      "depth": 19,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "occultism:soul_gem",
       "minecraft:gold_ingot",
       "occultism:spirit_attuned_gem"
@@ -4627,7 +4625,7 @@
      "ingredients": [
       "occultism:soul_gem",
       "minecraft:gold_ingot",
-      "eidolon_repraised:silver_ingot"
+      "iceandfire:silver_ingot"
      ],
      "tasks": [
       {
@@ -4643,7 +4641,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot",
       "cx_g_minecraft_gold_ingot"
      ],
      "icon": "occultism:familiar_ring"

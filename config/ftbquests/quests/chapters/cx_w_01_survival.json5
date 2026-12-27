@@ -2068,12 +2068,12 @@
       ]
     },
     {
-      "id": "7AD11E27C18739C5",
+      "id": "41476B203DC4CCF4",
       "x": 8.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "justhammers:stone_destructor_hammer",
+        "id": "justhammers:stone_hammer",
         "count": 1
       },
       "optional": true,
@@ -2083,10 +2083,10 @@
       ],
       "tasks": [
         {
-          "id": "1C9D483765A84172",
+          "id": "3A8E9EB996C55EF1",
           "type": "item",
           "item": {
-            "id": "justhammers:stone_destructor_hammer",
+            "id": "justhammers:stone_hammer",
             "count": 1
           },
           "consume_items": false
@@ -2094,12 +2094,12 @@
       ],
       "rewards": [
         {
-          "id": "51CC24255DF263E8",
+          "id": "76646D2B9489690B",
           "type": "xp",
           "xp": 8
         },
         {
-          "id": "39F58A20AB5DD18B",
+          "id": "406253803E22002C",
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",

@@ -2,6 +2,38 @@
   "replace": false,
   "values": [
     {
+      "id": "ad_astra:jet_suit",
+      "required": false
+    },
+    {
+      "id": "ad_astra:jet_suit_boots",
+      "required": false
+    },
+    {
+      "id": "ad_astra:jet_suit_helmet",
+      "required": false
+    },
+    {
+      "id": "ad_astra:jet_suit_pants",
+      "required": false
+    },
+    {
+      "id": "ad_astra:netherite_space_boots",
+      "required": false
+    },
+    {
+      "id": "ad_astra:netherite_space_helmet",
+      "required": false
+    },
+    {
+      "id": "ad_astra:netherite_space_pants",
+      "required": false
+    },
+    {
+      "id": "ad_astra:netherite_space_suit",
+      "required": false
+    },
+    {
       "id": "aether:leather_gloves",
       "required": false
     },
