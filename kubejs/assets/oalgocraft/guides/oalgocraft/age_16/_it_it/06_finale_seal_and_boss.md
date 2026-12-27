@@ -78,7 +78,7 @@ Tieni nell'inventario **tutte e 16 le reliquie** contemporaneamente (dopo aver c
 ### Tattiche e bottino
 
 1. Raggiungi **La Singolarità** con <ItemLink id="oalgocraft:attunement_age16" /> portando con te le 16 reliquie e il <ItemLink id="oalgocraft:singularity_catalyst" />.
-2. Equipaggia volo, set Singolarità o **Infinito / Draconico**, Totem dell'Infinito o Totem dell'Immortalità, Cosmic Meatballs e Mele d'oro incantate.
+2. Equipaggia volo, set Singolarità o **Infinito / Draconico**, Totem dell'Infinito o Totem dell'Immortalità, Polpette Cosmiche e Mele d'oro incantate.
 3. Resta mobile o in volo per evitare che gli urti gravitazionali ti spingano nel vuoto oltre il bordo dell'isola centrale.
 4. Sconfiggere **The Singularity** lascia un <ItemLink id="oalgocraft:singularity_core" /> senza scadenza e completa **Sconfiggi il Guardiano della Singolarità** (**8×** <ItemLink id="minecraft:enchanted_golden_apple" /> e **25 livelli XP**). Complimenti: hai conquistato OalgoCraft!
 

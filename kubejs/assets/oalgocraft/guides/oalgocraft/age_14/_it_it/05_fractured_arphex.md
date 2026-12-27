@@ -42,6 +42,6 @@ Si sblocca dopo il Sigillo di Sintonizzazione e la Spada in Lega Dimensionale (r
 
 Entrambe le dimensioni di Arphex si sbloccano nell'Età 14 dopo la Spada in Lega Dimensionale (ciascuna premia con **1×** lingotto di Netherite e 255 XP):
 
-- **Forgia la Bussola del Crawling** — Disponibile dal ramo di ricerca dell'Età 14! Crea una <ItemLink id="arphex:crawling_compass" /> con <ItemLink id="arphex:antenna" />, una Bussola e un lingotto di Netherite (ricompensa: **6×** Cristalli Abissali) per localizzare <ItemLink id="arphex:crawling_altar" /> prima di entrare ne **il Crawling**.
+- **Forgia la Bussola del Crawling** — Disponibile dal ramo di ricerca dell'Età 14! Crea una <ItemLink id="arphex:crawling_compass" /> con <ItemLink id="arphex:antenna" />, una Bussola e un lingotto di Netherite (ricompensa: **6×** Cristalli Abissali) per localizzare <ItemLink id="arphex:crawling_altar" /> prima di entrare nel **Crawling**.
 - **Esplora il Crawling** — Raggiungi **il Crawling** ed estrai <ItemLink id="arphex:abyssal_crystal" /> tenendo pronto il Portatore Carico.
 - **Esplora le Stanze delle Ragnatele** — Raggiungi **le Stanze delle Ragnatele**. Porta cesoie, fuoco o armi ad ampio arco contro ragnatele fitte e raccogli <ItemLink id="arphex:chitin" /> dagli sciami di aracnidi.

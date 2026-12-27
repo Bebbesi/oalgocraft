@@ -26,7 +26,7 @@ Crea **8** <ItemLink id="create:andesite_alloy" /> unendo **2 andesite** con **2
 
 <RecipeFor id="create:andesite_alloy" />
 
-> **Consiglio:** Appena avrai un **Mechanical Mixer**, passa alla miscelazione in bacino per raddoppiare la resa per pepita!
+> **Consiglio:** Appena avrai un **Miscelatore Meccanico**, passa alla miscelazione in bacino per raddoppiare la resa per pepita!
 
 ## Passo 3 — Indossa gli occhiali da ingegnere (Facoltativo)
 

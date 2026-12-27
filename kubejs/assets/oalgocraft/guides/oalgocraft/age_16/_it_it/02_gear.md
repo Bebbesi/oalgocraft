@@ -78,6 +78,6 @@ Forgia in sequenza a partire da **Ascia della Singolarità**:
 
 ## Parti del Catalizzatore e grado Infinito
 
-- *(Facoltativa)* **Cucina lo Stufato Supremo** — Sbloccata da **Costruisci un Collettore di Neutroni**. Combina **26 colture, frutti e funghi vanilla** con **1× Pepita di Neutronio** sul Tavolo da Lavoro Estremo per preparare lo <ItemLink id="avaritia:ultimate_stew" /> (richiesto per il Catalizzatore dell'Infinito; premia con Cosmic Meatballs e **180 XP**).
+- *(Facoltativa)* **Cucina lo Stufato Supremo** — Sbloccata da **Costruisci un Collettore di Neutroni**. Combina **26 colture, frutti e funghi vanilla** con **1× Pepita di Neutronio** sul Tavolo da Lavoro Estremo per preparare lo <ItemLink id="avaritia:ultimate_stew" /> (richiesto per il Catalizzatore dell'Infinito; premia con Polpette Cosmiche e **180 XP**).
 - *(Facoltativa)* **Forgia una Perla Suprema** — Sbloccata da **Comprimi il Neutronio**. Assembla una <ItemLink id="avaritia:endest_pearl" /> sul Tavolo Estremo con Pietra dell'End, Perle di Ender, **4× Lingotti di Neutronio** e una Stella del Nether (richiesta per il Catalizzatore dell'Infinito; premia con **2×** Stelle del Nether e **180 XP**). **Non lanciarla vicino alla base** — genera un vortice!
 - Quando la produzione di neutronio è avviata, punta a <ItemLink id="avaritia:infinity_sword" />, <ItemLink id="avaritia:infinity_pickaxe" />, <ItemLink id="avaritia:infinity_chestplate" />, <ItemLink id="avaritia:infinity_elytra" /> e <ItemLink id="avaritia:infinity_totem" />.

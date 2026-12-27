@@ -35,7 +35,7 @@ In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 
 Dopo aver confermato **Entra nell'Età Dimensionale**, avanza lungo tre rami paralleli:
 
-1. **Lega Dimensionale e Gear:** forgia **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" />, poi completa utensili, spada e armatura da 4 pezzi.
+1. **Lega Dimensionale ed Equipaggiamento:** forgia **4×** <ItemLink id="oalgocraft:dimensional_alloy_ingot" />, poi completa utensili, spada e armatura da 4 pezzi.
 2. **RFTools (1/2 → 2/2) e Sigillo del Portale:** raccogli **8×** <ItemLink id="rftoolsbase:dimensionalshard" /> (scavo o crafting), carica un <ItemLink id="rftoolsutility:charged_porter" />, poi uniscilo alla Lega Dimensionale per creare <ItemLink id="oalgocraft:attunement_age14" />.
 3. **Draconico (1/4 → 4/4):** fondi **16×** <ItemLink id="draconicevolution:draconium_ingot" />, forgia **2×** <ItemLink id="draconicevolution:draconium_core" />, poi costruisci sia un <ItemLink id="draconicevolution:crafting_core" /> sia un <ItemLink id="draconicevolution:wyvern_core" />.
 4. **Boss e Sigillo:** con Spada, Stivali, Nucleo Viverna e Portatore Carico pronti, **Sconfiggi il Guardiano del Caos** nell'End Esterno, poi presenta <ItemLink id="oalgocraft:relic_dimensional" /> al sigillo del capitolo.

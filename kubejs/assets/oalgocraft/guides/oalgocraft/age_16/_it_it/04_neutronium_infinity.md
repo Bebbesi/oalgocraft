@@ -34,7 +34,7 @@ La raccolta del neutronio all'inizio dipende dal tempo: scala subito il numero d
 
 Sbloccata da **Costruisci il Tavolo da Lavoro Estremo**. Assembla un <ItemLink id="avaritia:neutron_collector" /> sul Tavolo Estremo 9×9 con **Blocchi di Ferro**, **Quarzo**, **Pietrarossa** e **Lingotti di Matrice Cristallina** (premia con una Stella del Nether e **214 XP**).
 
-- Condensa passivamente <ItemLink id="avaritia:neutron_pile" />: collegalo direttamente al tuo sistema AE2 o a dei drawer.
+- Condensa passivamente <ItemLink id="avaritia:neutron_pile" />: collegalo direttamente al tuo sistema AE2 o a dei cassetti.
 - *(Facoltativa)* **Potenzia a Collettore Denso** — Costruiscine **8–16 in batteria**, poi uniscili in un <ItemLink id="avaritia:dense_neutron_collector" /> (con una **Perla Suprema** al centro; ricompensa: **2×** Lingotti di Neutronio), <ItemLink id="avaritia:denser_neutron_collector" /> e <ItemLink id="avaritia:densest_neutron_collector" /> per accelerare drasticamente!
 - Ottenere un collettore sblocca anche la missione facoltativa **Cucina lo Stufato Supremo** (Capitolo 2).
 
