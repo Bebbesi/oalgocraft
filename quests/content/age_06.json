@@ -3,8 +3,8 @@
   "key": "medieval",
   "chapter_title": "Medieval Age",
   "chapter_title_it": "Età Medievale",
-  "chapter_subtitle": "Unified steel, Nether alchemy, and the Undergarden prepare you for the Wither.",
-  "chapter_subtitle_it": "Acciaio unificato, alchimia del Nether e Undergarden ti preparano al Wither.",
+  "chapter_subtitle": "Unified steel, Create brass railways, dragons, Nether feasts, and Advanced Netherite.",
+  "chapter_subtitle_it": "Acciaio unificato, ferrovie d'ottone Create, draghi, cucina del Nether e Netherite Avanzata.",
   "icon": "mekanism:ingot_steel",
   "quests": [
     {
@@ -1009,6 +1009,498 @@
         }
       ],
       "shape": "gear"
+    },
+    {
+      "key": "a06_create_brass",
+      "title": "Forge Brass Casings",
+      "title_it": "Crea Rivestimenti d'Ottone",
+      "subtitle": "Brass Tier 1/2 · Medieval Age",
+      "subtitle_it": "Ottone 1/2 · Età Medievale",
+      "description": [
+        "With Nether blazes caught in a Blaze Burner, alloy copper and zinc into brass ingots and apply them to stripped logs.",
+        "Brass Casings open smart funnels, deployers, mechanical crafters, and high-tier sorting lines."
+      ],
+      "description_it": [
+        "Con un blaze catturato nel Bruciatore Blaze, unisci rame e zinco in lingotti d'ottone e applicali a tronchi scortecciati.",
+        "I Rivestimenti d'Ottone aprono imbuti intelligenti, deployer, crafter meccanici e linee di smistamento avanzate."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a06_automation"
+      ],
+      "icon": "create:brass_casing",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 Brass Casings",
+          "title_it": "Crea 4 Rivestimenti d'Ottone",
+          "item": "create:brass_casing",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:brass_ingot",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 115
+        }
+      ]
+    },
+    {
+      "key": "a06_create_crafter",
+      "title": "Wire Mechanical Crafters",
+      "title_it": "Collega i Crafter Meccanici",
+      "subtitle": "Brass Tier 2/2 · Medieval Age",
+      "subtitle_it": "Ottone 2/2 · Età Medievale",
+      "description": [
+        "Link Mechanical Crafters into giant custom grids and use a wrench on their backs to steer item flow together.",
+        "They forge oversized recipes like Crushing Wheels and automated late-game assemblies."
+      ],
+      "description_it": [
+        "Collega i Crafter Meccanici in griglie giganti e usa la chiave inglese sul retro per indirizzare il flusso degli oggetti.",
+        "Permettono di creare ricette enormi come le Ruote Frantumatrici e assemblaggi automatici avanzati."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a06_create_brass"
+      ],
+      "icon": "create:mechanical_crafter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 6 Mechanical Crafters",
+          "title_it": "Crea 6 Crafter Meccanici",
+          "item": "create:mechanical_crafter",
+          "count": 6
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:electron_tube",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a06_create_tracks",
+      "title": "Lay Railway Tracks",
+      "title_it": "Posa i Binari Ferroviari",
+      "subtitle": "Railways 1/2 · Medieval Age",
+      "subtitle_it": "Ferrovie 1/2 · Età Medievale",
+      "description": [
+        "Run iron or zinc nuggets onto slabs with a Deployer and press to assemble durable Create Train Tracks.",
+        "Pair sweeping curves with Train Stations and Steam 'n' Rails switches to link faraway mines and outposts."
+      ],
+      "description_it": [
+        "Applica pepite di ferro o zinco su lastre tramite Deployer e pressa per assemblare resistenti Binari Ferroviari.",
+        "Abbina curve ampie a stazioni e scambi ferroviari per collegare miniere lontane e avamposti."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a06_create_brass"
+      ],
+      "icon": "create:track",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 32 Train Tracks",
+          "title_it": "Crea 32 Binari Ferroviari",
+          "item": "create:track",
+          "count": 32
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "railways:track_switch_brass",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a06_railways_conductor",
+      "title": "Blow the Conductor's Whistle",
+      "title_it": "Suona il Fischietto del Capotreno",
+      "subtitle": "Railways 2/2 · Medieval Age",
+      "subtitle_it": "Ferrovie 2/2 · Età Medievale",
+      "description": [
+        "Craft a Conductor's Whistle to summon your nearest train straight to the station you are standing beside.",
+        "Combine it with conductor caps and Steam 'n' Rails coaches to run automated cargo lines across the Nether too."
+      ],
+      "description_it": [
+        "Crea un Fischietto del Capotreno per richiamare il treno più vicino direttamente alla stazione in cui ti trovi.",
+        "Abbinalo ai berretti da macchinista e ai vagoni di Steam 'n' Rails per linee cargo persino nel Nether."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a06_create_tracks"
+      ],
+      "icon": "railways:conductor_whistle",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Conductor's Whistle",
+          "title_it": "Crea un Fischietto del Capotreno",
+          "item": "railways:conductor_whistle",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:track",
+          "count": 32
+        },
+        {
+          "type": "xp",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "key": "a06_magistu_blade",
+      "title": "Temper a Steel Claymore",
+      "title_it": "Tempra una Claymore d'Acciaio",
+      "subtitle": "Armory 1/3 · Medieval Age",
+      "subtitle_it": "Armeria 1/3 · Età Medievale",
+      "description": [
+        "Forge a Steel Claymore from unified steel for wide two-handed sweeps against fortress crowds.",
+        "Epic Knights adds shields, halberds, and plate armor sets tuned for every medieval fighting style."
+      ],
+      "description_it": [
+        "Forgia una Claymore d'Acciaio unificato per ampi fendenti a due mani contro le orde delle fortezze.",
+        "Epic Knights aggiunge scudi, alabarde e armature complete per ogni stile di combattimento medievale."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a06_signature_material"
+      ],
+      "icon": "magistuarmory:steel_claymore",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Steel Claymore",
+          "title_it": "Forgia una Claymore d'Acciaio",
+          "item": "magistuarmory:steel_claymore",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "magistuarmory:blacksmith_hammer",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
+    },
+    {
+      "key": "a06_adv_netherite",
+      "title": "Alloy Netherite-Iron",
+      "title_it": "Forgia la Netherite-Ferro",
+      "subtitle": "Armory 2/3 · Medieval Age",
+      "subtitle_it": "Armeria 2/3 · Età Medievale",
+      "description": [
+        "Combine a Netherite Ingot with iron ingots to unlock the first tier of Advanced Netherite alloys.",
+        "Later gold, emerald, and diamond tiers stack extra perks like calm piglins, endermen, and phantoms."
+      ],
+      "description_it": [
+        "Unisci un lingotto di netherite con lingotti di ferro per sbloccare il primo grado di Netherite Avanzata.",
+        "I gradi successivi in oro, smeraldo e diamante aggiungono bonus utili contro piglin, enderman e phantom."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a06_magistu_blade"
+      ],
+      "icon": "advancednetherite:netherite_iron_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Netherite-Iron Ingot",
+          "title_it": "Crea un Lingotto di Netherite-Ferro",
+          "item": "advancednetherite:netherite_iron_ingot",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:netherite_scrap",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
+      "key": "a06_adv_netherite_sword",
+      "title": "Wield a Netherite-Iron Blade",
+      "title_it": "Impugna la Spada di Netherite-Ferro",
+      "subtitle": "Armory 3/3 · Medieval Age",
+      "subtitle_it": "Armeria 3/3 · Età Medievale",
+      "description": [
+        "Upgrade a Netherite Sword at a Smithing Table with a Netherite-Iron Ingot for extra damage and durability.",
+        "It shrugs off lava drops and shreds undead mobs, dragons, and Undergarden hunters effortlessly."
+      ],
+      "description_it": [
+        "Potenzia una spada di netherite al tavolo da forgiatura con un lingotto di Netherite-Ferro per danni e durata extra.",
+        "Resiste alla lava e abbatte facilmente non morti, draghi e predatori dell'Undergarden."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a06_adv_netherite"
+      ],
+      "icon": "advancednetherite:netherite_iron_sword",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Upgrade to a Netherite-Iron Sword",
+          "title_it": "Forgia la Spada di Netherite-Ferro",
+          "item": "advancednetherite:netherite_iron_sword",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "advancednetherite:netherite_iron_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a06_undergarden_cloggrum",
+      "title": "Smelt Cloggrum Ingots",
+      "title_it": "Fondi Lingotti di Cloggrum",
+      "subtitle": "Undergarden · Medieval Age",
+      "subtitle_it": "Undergarden · Età Medievale",
+      "description": [
+        "Mine dark Cloggrum ore beneath the Undergarden stone and smelt it into tough, rot-resistant metal ingots.",
+        "Cloggrum weapons deal bonus damage to native Undergarden beasts—perfect while hunting froststeel and utherium."
+      ],
+      "description_it": [
+        "Estrai minerale di Cloggrum sotto la roccia dell'Undergarden e fondilo in lingotti duri e resistenti alla putrefazione.",
+        "Le armi di Cloggrum infliggono danni extra alle creature locali mentre cerchi froststeel e utherium."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a06_frontier_extra_undergarden_undergarden"
+      ],
+      "icon": "undergarden:cloggrum_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Smelt 6 Cloggrum Ingots",
+          "title_it": "Fondi 6 Lingotti di Cloggrum",
+          "item": "undergarden:cloggrum_ingot",
+          "count": 6
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "undergarden:froststeel_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 115
+        }
+      ]
+    },
+    {
+      "key": "a06_iceandfire_bestiary",
+      "title": "Read the Dragon Bestiary",
+      "title_it": "Studia il Bestiario dei Draghi",
+      "subtitle": "Mythology 1/2 · Medieval Age",
+      "subtitle_it": "Mitologia 1/2 · Età Medievale",
+      "description": [
+        "Bind Manuscripts collected from Ice and Fire ruins and chests into a Bestiary before challenging a dragon roost.",
+        "Add extra manuscripts on a Lectern to unlock chapters on fire dragons, hippogryphs, and mythic forging."
+      ],
+      "description_it": [
+        "Rilega i manoscritti trovati nelle rovine di Ice and Fire in un Bestiario prima di affrontare un nido di drago.",
+        "Aggiungi altri manoscritti sul leggio per sbloccare i capitoli su draghi, ippogrifi e forgiatura mitica."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a06_step_crossbow"
+      ],
+      "icon": "iceandfire:bestiary",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Bestiary",
+          "title_it": "Crea un Bestiario",
+          "item": "iceandfire:bestiary",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "iceandfire:manuscript",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "key": "a06_iceandfire_dragonbone",
+      "title": "Carve a Dragonbone Sword",
+      "title_it": "Scolpisci una Spada d'Osso di Drago",
+      "subtitle": "Mythology 2/2 · Medieval Age",
+      "subtitle_it": "Mitologia 2/2 · Età Medievale",
+      "description": [
+        "Scavenge dragon bones from desert skeletons or defeated dragons, shape them into bone handles, and forge a blade.",
+        "Dragonbone gear hits fiercely and can later be infused with dragon blood to gain fiery or glacial strikes."
+      ],
+      "description_it": [
+        "Recupera ossa di drago dagli scheletri nel deserto o da draghi sconfitti per forgiare una lama possente.",
+        "L'equipaggiamento d'osso di drago colpisce duramente e può essere infuso con sangue di drago per attacchi elementali."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a06_iceandfire_bestiary"
+      ],
+      "icon": "iceandfire:dragonbone_sword",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Dragonbone Sword",
+          "title_it": "Forgia una Spada d'Osso di Drago",
+          "item": "iceandfire:dragonbone_sword",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "iceandfire:dragon_horn",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a06_nether_delight_chili",
+      "title": "Grill a Nether Chilidog",
+      "title_it": "Cuoci un Chilidog del Nether",
+      "subtitle": "Cuisine 1/2 · Medieval Age",
+      "subtitle_it": "Cucina 1/2 · Età Medievale",
+      "description": [
+        "Hunt hoglins for sausage cuts, harvest spicy bullet peppers in crimson biomes, and craft a hearty Chilidog.",
+        "Bold Nether meals build Nourished variety and keep stamina topped up during deep fortress raids."
+      ],
+      "description_it": [
+        "Caccia gli hoglin per tagli saporiti, raccogli peperoncini proiettile nei biomi cremisi e prepara un Chilidog piccante.",
+        "I piatti decisi del Nether aumentano la varietà di Nourished e sostengono la resistenza nelle fortezze."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a06_farm"
+      ],
+      "icon": "mynethersdelight:chilidog",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cook 2 Chilidogs",
+          "title_it": "Cuoci 2 Chilidog",
+          "item": "mynethersdelight:chilidog",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mynethersdelight:bullet_pepper",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 95
+        }
+      ]
+    },
+    {
+      "key": "a06_nether_delight_steak",
+      "title": "Sear Blue Tenderloin Steak",
+      "title_it": "Scotta una Bistecca di Filetto Blu",
+      "subtitle": "Cuisine 2/2 · Medieval Age",
+      "subtitle_it": "Cucina 2/2 · Età Medievale",
+      "description": [
+        "Pair hoglin loin with warped fungus and spices to plate a Blue Tenderloin Steak fit for a knightly feast.",
+        "Share stacks with your party before facing dragons, Undergarden depths, or the Wither."
+      ],
+      "description_it": [
+        "Abbina lonza di hoglin, fungo distorto e spezie per servire una Bistecca di Filetto Blu degna di un banchetto reale.",
+        "Portane una scorta con te prima di sfidare draghi, l'Undergarden o il Wither."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a06_nether_delight_chili"
+      ],
+      "icon": "mynethersdelight:blue_tenderloin_steak",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cook 2 Blue Tenderloin Steaks",
+          "title_it": "Cuoci 2 Bistecche di Filetto Blu",
+          "item": "mynethersdelight:blue_tenderloin_steak",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mynethersdelight:ghast_salad",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
     },
     {
       "key": "a06_complete",

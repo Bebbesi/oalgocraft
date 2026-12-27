@@ -3,8 +3,8 @@
   "key": "renaissance",
   "chapter_title": "Renaissance Age",
   "chapter_title_it": "Età del Rinascimento",
-  "chapter_subtitle": "Arcane steel unites Source magic, spellbooks, and sky alchemy.",
-  "chapter_subtitle_it": "L'acciaio arcano unisce magia della Fonte, grimori e alchimia dei cieli.",
+  "chapter_subtitle": "Arcane steel unites Ars Nouveau, Iron's Spellbooks, Nature's Aura, Hexerei, Malum, and Eidolon.",
+  "chapter_subtitle_it": "L'acciaio arcano unisce Ars Nouveau, grimori, Nature's Aura, Hexerei, Malum ed Eidolon.",
   "icon": "ars_nouveau:source_gem",
   "quests": [
     {
@@ -1051,6 +1051,457 @@
         }
       ],
       "shape": "gear"
+    },
+    {
+      "key": "a07_aura_fiber",
+      "title": "Weave Brilliant Fiber",
+      "title_it": "Intreccia Fibra Brillante",
+      "subtitle": "Nature's Aura 1/3 · Renaissance",
+      "subtitle_it": "Nature's Aura 1/3 · Rinascimento",
+      "description": [
+        "Weave gold nuggets, string, and saplings into Brilliant Fiber to kick off Nature's Aura right in the Renaissance Age.",
+        "Right-click tree leaves with Brilliant Fiber and wait as a golden shimmer spreads—harvest the leaves for Gold Leaf."
+      ],
+      "description_it": [
+        "Intreccia pepite d'oro, fili e alberelli in Fibra Brillante per iniziare Nature's Aura già nel Rinascimento.",
+        "Applicala sulle foglie di un albero e attendi che il bagliore dorato si propaghi per raccogliere Foglie d'Oro."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "naturesaura:gold_fiber",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 Brilliant Fiber",
+          "title_it": "Crea 4 Fibre Brillanti",
+          "item": "naturesaura:gold_fiber",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "naturesaura:gold_leaf",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 115
+        }
+      ]
+    },
+    {
+      "key": "a07_aura_infused_iron",
+      "title": "Infuse Living Iron",
+      "title_it": "Infondi Ferro dell'Aura",
+      "subtitle": "Nature's Aura 2/3 · Renaissance",
+      "subtitle_it": "Nature's Aura 2/3 · Rinascimento",
+      "description": [
+        "Construct a Natural Altar using Gold Leaf and stone rituals, then lay iron ingots inside to soak up ambient Aura.",
+        "Infused Iron crafts living tools that repair themselves slowly and boost crop growth nearby."
+      ],
+      "description_it": [
+        "Costruisci un Altare Naturale usando Foglie d'Oro e rituali della foresta, poi inserisci lingotti di ferro per assorbire l'Aura.",
+        "Il Ferro Infuso crea strumenti vivi che si autoriparano lentamente e nutrono le colture vicine."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_aura_fiber"
+      ],
+      "icon": "naturesaura:infused_iron",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Infuse 4 Infused Iron Ingots",
+          "title_it": "Infondi 4 Lingotti di Ferro dell'Aura",
+          "item": "naturesaura:infused_iron",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "naturesaura:aura_cache",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a07_aura_sky_ingot",
+      "title": "Offer a Sky Ingot",
+      "title_it": "Offri un Lingotto del Cielo",
+      "subtitle": "Nature's Aura 3/3 · Renaissance",
+      "subtitle_it": "Nature's Aura 3/3 · Rinascimento",
+      "description": [
+        "Set up an Offering Table with Tainted Gold and toss in Infused Iron alongside a Calling Spirit to invoke the gods.",
+        "Sky Ingots forge weightless armor, leap tools, and graceful Aura automation across your sanctuary."
+      ],
+      "description_it": [
+        "Prepara un Tavolo delle Offerte con Oro Contaminato e gettaci Ferro Infuso insieme a uno Spirito Chiamante.",
+        "I Lingotti del Cielo forgiano armature leggere, strumenti di mobilità e raffinata automazione dell'Aura."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_aura_infused_iron"
+      ],
+      "icon": "naturesaura:sky_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Receive 2 Sky Ingots",
+          "title_it": "Ottieni 2 Lingotti del Cielo",
+          "item": "naturesaura:sky_ingot",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "naturesaura:infused_iron",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "key": "a07_spells_anvil",
+      "title": "Raise an Arcane Anvil",
+      "title_it": "Forgia un'Incudine Arcana",
+      "subtitle": "Spellcraft 1/2 · Renaissance",
+      "subtitle_it": "Stregoneria 1/2 · Rinascimento",
+      "description": [
+        "Build an Arcane Anvil from amethyst blocks and polished deepslate to upgrade scrolls, gear, and spell rings.",
+        "Combine matching scrolls with ink or slot Arcane Essence straight onto weapons for magical scaling."
+      ],
+      "description_it": [
+        "Costruisci un'Incudine Arcana con blocchi di ametista e ardesia profonda levigata per potenziare pergamene, armi e anelli.",
+        "Unisci pergamene identiche con l'inchiostro o infondi Essenza Arcana direttamente sul tuo equipaggiamento."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_step_inscription"
+      ],
+      "icon": "irons_spellbooks:arcane_anvil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Arcane Anvil",
+          "title_it": "Crea un'Incudine Arcana",
+          "item": "irons_spellbooks:arcane_anvil",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:rare_ink",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a07_spells_forge",
+      "title": "Craft a Scroll Forge",
+      "title_it": "Costruisci una Forgia di Pergamene",
+      "subtitle": "Spellcraft 2/2 · Renaissance",
+      "subtitle_it": "Stregoneria 2/2 · Rinascimento",
+      "description": [
+        "Assemble a Scroll Forge from crying obsidian and polished deepslate to scribe fresh spells on demand.",
+        "Pair school focuses with paper and ink to author healing, mobility, or devastating elemental incantations."
+      ],
+      "description_it": [
+        "Assembla una Forgia di Pergamene con ossidiana piangente e ardesia levigata per scrivere nuovi incantesimi su misura.",
+        "Abbina i catalizzatori delle varie scuole a carta e inchiostro per forgiare magie di cura, fuga o distruzione."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_spells_anvil"
+      ],
+      "icon": "irons_spellbooks:scroll_forge",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Scroll Forge",
+          "title_it": "Crea una Forgia di Pergamene",
+          "item": "irons_spellbooks:scroll_forge",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:common_ink",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
+      "key": "a07_hexerei_cauldron",
+      "title": "Brew in a Mixing Cauldron",
+      "title_it": "Mescola nel Calderone",
+      "subtitle": "Witchcraft 1/2 · Renaissance",
+      "subtitle_it": "Stregoneria 1/2 · Rinascimento",
+      "description": [
+        "Set a Hexerei Mixing Cauldron over a heat source, fill it with water, and stir herbs, flowers, and gems.",
+        "The cauldron crafts ritual brooms, charms, tallow, and potent potions without needing blaze fuel."
+      ],
+      "description_it": [
+        "Posiziona un Calderone di Hexerei sopra una fonte di calore, riempilo d'acqua e mescola erbe, fiori e gemme.",
+        "Il calderone prepara scope volanti, amuleti, sego e intrugli potenti senza consumare polvere di blaze."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_step_imbuement"
+      ],
+      "icon": "hexerei:mixing_cauldron",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Mixing Cauldron",
+          "title_it": "Crea un Calderone di Hexerei",
+          "item": "hexerei:mixing_cauldron",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "hexerei:pestle_and_mortar",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 115
+        }
+      ]
+    },
+    {
+      "key": "a07_hexerei_broom",
+      "title": "Fly a Mahogany Broom",
+      "title_it": "Vola su una Scopa di Mogano",
+      "subtitle": "Witchcraft 2/2 · Renaissance",
+      "subtitle_it": "Stregoneria 2/2 · Rinascimento",
+      "description": [
+        "Infuse a Mahogany Broom inside your heated Mixing Cauldron to soar across archwood valleys and floating isles.",
+        "Equip broom bags, brushes, and whistles to call your ride back whenever exploration pulls you off a cliff."
+      ],
+      "description_it": [
+        "Infondi una Scopa di Mogano nel Calderone per librarti sopra valli arcane e isole sospese.",
+        "Aggiungi borse, spazzole e fischietto per richiamare la tua scopa in volo durante ogni spedizione."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a07_hexerei_cauldron"
+      ],
+      "icon": "hexerei:mahogany_broom",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Brew a Mahogany Broom",
+          "title_it": "Prepara una Scopa di Mogano",
+          "item": "hexerei:mahogany_broom",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "hexerei:book_of_shadows",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a07_malum_altar",
+      "title": "Build a Spirit Altar",
+      "title_it": "Erigi un Altare degli Spiriti",
+      "subtitle": "Spiritcraft 1/2 · Renaissance",
+      "subtitle_it": "Spiritismo 1/2 · Rinascimento",
+      "description": [
+        "Carve Runewood planks and set up a Malum Spirit Altar flanked by runewood pedestals to channel harvested souls.",
+        "Reap mobs with a Crude Scythe to gather elemental spirits and unlock arcane alloys and jewelry."
+      ],
+      "description_it": [
+        "Intaglia assi di Runewood e prepara un Altare degli Spiriti circondato da piedistalli per canalizzare le anime raccolte.",
+        "Colpisci le creature con una Falce Grezza per ottenere spiriti elementali e sbloccare leghe e amuleti arcani."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_step_enchanting_table"
+      ],
+      "icon": "malum:spirit_altar",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Spirit Altar",
+          "title_it": "Crea un Altare degli Spiriti",
+          "item": "malum:spirit_altar",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "malum:encyclopedia_arcana",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 115
+        }
+      ]
+    },
+    {
+      "key": "a07_malum_steel",
+      "title": "Forge Soul-Stained Steel",
+      "title_it": "Forgia Acciaio Macchiato d'Anima",
+      "subtitle": "Spiritcraft 2/2 · Renaissance",
+      "subtitle_it": "Spiritismo 2/2 · Rinascimento",
+      "description": [
+        "Bind iron ingots with arcane and wicked spirits on your Spirit Altar to forge Soul-Stained Steel.",
+        "This dark alloy protects against magic hits and fuels soul-warded armor, scythes, and trinkets."
+      ],
+      "description_it": [
+        "Unisci lingotti di ferro con spiriti arcani e malvagi sull'Altare degli Spiriti per creare Acciaio Macchiato d'Anima.",
+        "Questa lega scura scherma i colpi magici e alimenta armature, falci e talismani spirituali."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_malum_altar"
+      ],
+      "icon": "malum:soul_stained_steel_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Infuse 4 Soul-Stained Steel Ingots",
+          "title_it": "Infondi 4 Lingotti d'Acciaio Macchiato d'Anima",
+          "item": "malum:soul_stained_steel_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "malum:crude_scythe",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
+      "key": "a07_forbidden_deorum",
+      "title": "Smelt Deorum Ingots",
+      "title_it": "Fondi Lingotti di Deorum",
+      "subtitle": "Arcana 1/2 · Renaissance",
+      "subtitle_it": "Arcana 1/2 · Rinascimento",
+      "description": [
+        "Alloy gold with Arcane Crystal Dust and Mundabitur Dust inside a Clibano or crafting grid to forge Deorum.",
+        "Deorum anchors the Hephaestus Forge, granting eternal relics and deep Forbidden and Arcanus rituals."
+      ],
+      "description_it": [
+        "Unisci oro, Polvere di Cristallo Arcano e Polvere Mundabitur nel Clibano o sul tavolo per forgiare il Deorum.",
+        "Il Deorum alimenta la Forgia di Efesto, aprendo reliquie eterne e rituali di Forbidden and Arcanus."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_step_enchanting_table"
+      ],
+      "icon": "forbidden_arcanus:deorum_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 Deorum Ingots",
+          "title_it": "Crea 4 Lingotti di Deorum",
+          "item": "forbidden_arcanus:deorum_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "forbidden_arcanus:arcane_crystal",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a07_eidolon_crucible",
+      "title": "Light an Alchemical Crucible",
+      "title_it": "Accendi un Crogiolo Alchemico",
+      "subtitle": "Arcana 2/2 · Renaissance",
+      "subtitle_it": "Arcana 2/2 · Rinascimento",
+      "description": [
+        "Build an Eidolon Crucible above a flame, fill it with water, and simmer reagents in staged steps to brew alchemy.",
+        "Combine it with your Pewter tools and Brazier to unlock Eidolon rituals, talismans, and arcane gold."
+      ],
+      "description_it": [
+        "Costruisci un Crogiolo di Eidolon sopra una fiamma, riempilo d'acqua e cuoci i reagenti in fasi successive.",
+        "Abbinalo al Braciere e agli strumenti di peltro per sbloccare rituali, talismani e oro arcano di Eidolon."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a07_forbidden_deorum"
+      ],
+      "icon": "eidolon_repraised:crucible",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Eidolon Crucible",
+          "title_it": "Crea un Crogiolo di Eidolon",
+          "item": "eidolon_repraised:crucible",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "eidolon_repraised:arcane_gold_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
     },
     {
       "key": "a07_complete",
