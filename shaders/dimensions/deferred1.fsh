@@ -63,15 +63,21 @@ void main() {
 	if(hand) convertHandDepth(newTex);
 
 	gl_FragData[1] = vec4(0.0, 0.0, 0.0, 65000.0);
+	float c4Depth = 65000.0;
+	if (newTex < 1.0) {
+		float zLin = linZ(newTex);
+		c4Depth = zLin * zLin * 65000.0;
+	}
 	#ifdef DISTANT_HORIZONS
 		float QuarterResDepth = texelFetch(dhDepthTex, qCoord, 0).x;
-		if(newTex >= 1.0) newTex = sqrt(max(QuarterResDepth, 0.0));
+		if (newTex >= 1.0 && QuarterResDepth < 1.0) {
+			float dhMeters = linearizeDepthFast(QuarterResDepth, dhNearPlane, dhFarPlane);
+			float dhLin = clamp((2.0 * dhMeters) / max(dhMeters + far, 1e-4), 0.0, 1.0);
+			c4Depth = dhLin * dhLin * 65000.0;
+		}
 
    		gl_FragData[1].a = (DH_ld(QuarterResDepth)*DH_ld(QuarterResDepth))*65000.0;
 	#endif
 	
-	if (newTex < 1.0)
-		gl_FragData[0] = vec4(oldTex, linZ(newTex)*linZ(newTex)*65000.0);
-	else
-		gl_FragData[0] = vec4(oldTex, 2.0);
+	gl_FragData[0] = vec4(oldTex, c4Depth);
 }

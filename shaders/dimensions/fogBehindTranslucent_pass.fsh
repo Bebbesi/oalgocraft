@@ -227,8 +227,8 @@ void main() {
 
 	if(blendedAlpha > 0.0 || iswater){
 
-		float noise_1 = R2_dither();
-		float noise_2 = blueNoise();
+		float noise_1 = fract(dot(gl_FragCoord.xy, vec2(0.75487765, 0.56984026)));
+		float noise_2 = fract(texelFetch(noisetex, ivec2(gl_FragCoord.xy)%512, 0).a + 0.5);
 
 		ivec2 depthCoord = clamp(ivec2((floor(gl_FragCoord.xy - 0.5)/VL_RENDER_RESOLUTION*texelSize)/texelSize), ivec2(0), textureSize(depthtex0, 0) - 1);
 		float z0 = texelFetch(depthtex0, depthCoord, 0).x;

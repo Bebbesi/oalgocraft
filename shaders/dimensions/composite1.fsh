@@ -410,7 +410,9 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 	ivec2 scaling = ivec2(1.0/VL_RENDER_RESOLUTION);
 	ivec2 posDepth = ivec2(coord*VL_RENDER_RESOLUTION) * scaling;
 	ivec2 posColor = ivec2(coord*VL_RENDER_RESOLUTION);
- 	ivec2 pos = ivec2(gl_FragCoord.xy*texelSize + 1);
+ 	ivec2 pos = ivec2(0);
+	ivec2 depthMax = textureSize(depth, 0) - 1;
+	ivec2 texMax = max(ivec2(vec2(textureSize(tex, 0)) * VL_RENDER_RESOLUTION) - 1, ivec2(0));
 
 	ivec2 getRadius[5] = ivec2[](
     	ivec2(-1,-1),
@@ -431,16 +433,18 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 	for (int i = 0; i < 4; i++) {
 		
 		ivec2 radius = getRadius[i];
+		ivec2 fetchDepth = clamp(posDepth + radius * scaling + pos * scaling, ivec2(0), depthMax);
+		ivec2 fetchColor = clamp(posColor + radius + pos, ivec2(0), texMax);
 
 		#ifdef DISTANT_HORIZONS
-			float offsetDepth = sqrt(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a/65000.0);
+			float offsetDepth = sqrt(max(texelFetch(depth, fetchDepth, 0).a, 0.0)/65000.0);
 		#else
-			float offsetDepth = ld(texelFetch(depth, posDepth + radius * scaling + pos * scaling, 0).r);
+			float offsetDepth = ld(texelFetch(depth, fetchDepth, 0).r);
 		#endif
 
 		float EDGES = abs(offsetDepth - referenceDepth) < diffThreshold ? 1.0 : 1e-5;
 		
-		RESULT += texelFetch(tex, posColor + radius + pos, 0) * EDGES;
+		RESULT += texelFetch(tex, fetchColor, 0) * EDGES;
 		
    		SUM += EDGES;
 	}
@@ -982,9 +986,7 @@ void main() {
 				float SkylightDir = indirectNormal.y;
 				if(isGrass) SkylightDir = 1.0;
 				
-				float ssaoRoot = 1.0 - sqrt(max(1.0 - ssaoSafe, 0.0));
-				float ssaoPow2 = ssaoRoot * ssaoRoot;
-				SkylightDir = clamp(SkylightDir*0.7+0.3, 0.0, (ssaoPow2 * ssaoPow2) * 0.7 + 0.3);
+				SkylightDir = clamp(SkylightDir*0.7+0.3, 0.0, mix(1.0, ssaoSafe, 0.5) * 0.7 + 0.3);
 
 				skylight = mix(0.2 + 2.3*(1.0-lightmap.y), 2.5, SkylightDir);
 
@@ -1035,6 +1037,9 @@ void main() {
 		#endif
 
 		vec3 blockLightColor = doBlockLightLighting(vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, feetPlayerPos, lpvPos, FlatNormals);
+		#if indirect_effect == 1
+			vec3 baseIndirect = Indirect_lighting;
+		#endif
 		Indirect_lighting += blockLightColor;
 
 	/////////////////////////////////////////////////////////////////////////////////////
@@ -1047,23 +1052,23 @@ void main() {
 		#if indirect_effect == 0
 			float vaoBase = clamp(1.0 - vanilla_AO*vanilla_AO, 0.0, 1.0);
 			float vao2 = vaoBase * vaoBase;
-			AO = vec3(vao2 * vao2 * vaoBase);
+			AO = vec3(vao2);
 			Indirect_lighting *= AO;
 
 		#elif indirect_effect == 1
 			SkySSS = SSAO_SSS.y;
 			float ssaoClamped = clamp(SSAO_SSS.x, 0.0, 1.0);
 			float ssaoSq = ssaoClamped * ssaoClamped;
-			float SSAO_curve = ssaoSq * ssaoSq;
+			float SSAO_curve = mix(1.0, ssaoSq, 0.5);
 
 			AO = vec3(SSAO_curve);
-			Indirect_lighting *= AO;
+			Indirect_lighting = baseIndirect * AO + blockLightColor * mix(vec3(1.0), AO, 0.35);
 
 		// GTAO... this is so dumb but whatevverrr
 		#elif indirect_effect == 2
 			float vaoBase2 = clamp(1.0 - vanilla_AO*vanilla_AO, 0.0, 1.0);
 			float vao2Sq = vaoBase2 * vaoBase2;
-			float vanillaAO_curve = vao2Sq * vao2Sq * vaoBase2;
+			float vanillaAO_curve = vao2Sq;
 
 			vec2 r2 = fract(R2_samples((frameCounter%40000) + frameCounter*2) + bnoise);
 			float GTAO =  !hand ? ambient_occlusion(vec3(texcoord/RENDER_SCALE-TAA_Offset*texelSize*0.5, z), viewPos, worldToView(slopednormal), r2) : 1.0;

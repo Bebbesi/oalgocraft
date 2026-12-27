@@ -245,6 +245,12 @@ vec4 GetVolumetricFog(
 		//------ MAIN FOG EFFECT
 		//------------------------------------
 		float fogDensity = densityVol;
+		#ifdef DISTANT_HORIZONS
+			float dhFogScale = clamp(max(far, 192.0) / max(float(dhRenderDistance), 192.0), 0.1, 1.0);
+			if (sandStorm <= 0.0 && sandStorm_red <= 0.0 && snowStorm <= 0.0) {
+				fogDensity *= mix(dhFogScale, max(dhFogScale, 0.35), clamp(isRaining, 0.0, 1.0));
+			}
+		#endif
 		float fogVolumeCoeff = exp(-fogDensity*dd*dL); // this is like beer-lambert law or something
 
 		#ifdef PER_BIOME_ENVIRONMENT
@@ -301,6 +307,10 @@ vec4 GetVolumetricFog(
 
 		// maximum range for atmosphere haze, basically.
 		float planetVolume = 1.0 - exp(clamp(1.0 - length(progressW-cameraPosition) / (16.0*150.0), 0.0,1.0) * -10.0);
+		#ifdef DISTANT_HORIZONS
+			float hazeNear = max(far, 1.0) * 0.5;
+			planetVolume *= smoothstep(hazeNear, max(hazeNear * 4.0, float(dhRenderDistance) * 0.35), length(progressW - cameraPosition));
+		#endif
 
 		// just air
 		vec2 airCoef = (exp2(-max(progressW.y-SEA_LEVEL,0.0)/vec2(8.0e3, 1.2e3)*vec2(6.,7.0)) * 192.0 * Haze_amount) * planetVolume;

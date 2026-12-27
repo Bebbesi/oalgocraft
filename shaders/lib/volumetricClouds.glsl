@@ -190,9 +190,9 @@ float getCloudScattering(
 	for (int i = 0; i < samples; i++){
 		if(LayerIndex == ALTOSTRATUS_LAYER){
 			float sy = abs(sunVector.y * 0.5);
-			shadowRayPosition = rayPosition + sunVector * (1.0 + float(i) * dither) / (sy * sy * sy * 0.995 + 0.005);
+			shadowRayPosition = rayPosition + sunVector * (1.0 + float(i) * 0.5) / (sy * sy * sy * 0.995 + 0.005);
 		}else{
-			shadowRayPosition = rayPosition + sunVector * (1.0 + float(i) + dither)*20.0;
+			shadowRayPosition = rayPosition + sunVector * (1.0 + float(i) + 0.5)*20.0;
 		}
 
 		// float fadeddensity = density * pow(clamp((shadowRayPosition.y - minHeight)/(max(maxHeight-minHeight,1.0)*0.25),0.0,1.0),2.0);
@@ -261,8 +261,6 @@ vec4 raymarchCloud(
 	if(LayerIndex == LARGECUMULUS_LAYER) densityTresholdCheck = 0.02;
 	if(LayerIndex == ALTOSTRATUS_LAYER) densityTresholdCheck = 0.01;
 
-	densityTresholdCheck = mix(1e-5, densityTresholdCheck, dither);
-
 	if(LayerIndex == ALTOSTRATUS_LAYER){
 		float density = mix(dailyWeatherParams1.z,0.5,rainStrength);
 
@@ -279,7 +277,7 @@ vec4 raymarchCloud(
 		float shape = getCloudShape(LayerIndex, 1, rayPosition, minHeight, maxHeight);
 		float shapeWithDensity = shape*density;
 
-		if(shapeWithDensity > mix(1e-5, 0.06, dither)){
+		if(shapeWithDensity > 0.02){
 			cloudPlaneDistance.x = length(rayPosition - cameraPosition);
 			cloudPlaneDistance.y = 0.0;
 		}
@@ -445,7 +443,7 @@ vec4 GetVolumetricClouds(
 	#endif
 
    	float lViewPosM = length(viewPos) < maxdist ? length(viewPos) - 1.0 : 100000000.0;
-	vec4 NormPlayerPos = normalize(gbufferModelViewInverse * vec4(viewPos, 1.0) + vec4(gbufferModelViewInverse[3].xyz,0.0));
+	vec4 NormPlayerPos = vec4(safeNormalize(mat3(gbufferModelViewInverse) * viewPos), 0.0);
 
 	vec3 signedSunVec = sunVector;
 	vec3 unignedSunVec = sunVector;// * (float(sunElevation > 1e-5)*2.0-1.0);
@@ -577,7 +575,7 @@ vec4 GetVolumetricClouds(
 		#endif
  	
 		#if defined CloudLayer0 && defined CloudLayer1 && defined CloudLayer2
-			cloudPlaneDistance = mix(cloudLayer2_Distance.x, cloudLayer1_Distance.x, cloudLayer2_Distance.y);
+			cloudPlaneDistance = mix(cloudLayer1_Distance.x, cloudLayer2_Distance.x, cloudLayer1_Distance.y);
 			cloudPlaneDistance = mix(cloudLayer0_Distance.x, cloudPlaneDistance, cloudLayer0_Distance.y);
 		#endif
 

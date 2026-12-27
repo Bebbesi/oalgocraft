@@ -386,17 +386,17 @@ void main() {
 	vec2 BN = fract(r2_sequence + bnoise);
 
 	// vec2 tc = floor(gl_FragCoord.xy)/VL_RENDER_RESOLUTION*texelSize + texelSize*0.5;
-	vec2 tc = (gl_FragCoord.xy - 0.5)/VL_RENDER_RESOLUTION*texelSize;
+	vec2 tc = clamp(gl_FragCoord.xy / VL_RENDER_RESOLUTION * texelSize, vec2(0.0), vec2(1.0) - texelSize);
 
 	bool iswater = texture2D(colortex7,tc).a > 0.99;
 
-	float depth = texelFetch(depthtex0, ivec2(tc/texelSize),0).x;
+	float depth = texelFetch(depthtex0, clamp(ivec2(tc/texelSize), ivec2(0), textureSize(depthtex0, 0) - 1), 0).x;
 
 	float z0 = depth < 0.56 ? convertHandDepth(depth) : depth;
 
 	float DH_z0 = 0.0;
 	#ifdef DISTANT_HORIZONS
-		DH_z0 = texelFetch(dhDepthTex, ivec2(tc/texelSize),0).x;
+		DH_z0 = texelFetch(dhDepthTex, clamp(ivec2(tc/texelSize), ivec2(0), textureSize(dhDepthTex, 0) - 1), 0).x;
 	#endif
 
 	vec3 viewPos0 = toScreenSpace_DH(tc/RENDER_SCALE, z0, DH_z0);
@@ -416,14 +416,6 @@ void main() {
 
 	#ifdef OVERWORLD_SHADER
 		vec4 VolumetricClouds = GetVolumetricClouds(viewPos0, BN, WsunVec, directLightColor + aurDirect, indirectLightColor + aurIndirect, cloudPlaneDistance);
-
-		#ifdef CAVE_FOG
-  	  		float shBase = max(playerPos_normalized.y - 0.6, 0.0) * 5.0;
-			float sh1 = clamp(1.0 - shBase * shBase, 0.0, 1.0);
-			float skyhole = (sh1 * sh1) * caveDetection;
-			VolumetricClouds.rgb *= 1.0-skyhole;
-			VolumetricClouds.a = mix(VolumetricClouds.a, 1.0,  skyhole);
-		#endif
 
 		float atmosphereAlpha = 1.0;
 

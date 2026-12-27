@@ -207,11 +207,11 @@ vec3 closestToCamera5taps_DH(vec2 texcoord, sampler2D depth, sampler2D dhDepth, 
 	vec3 dbl = vec3(texcoord,0.);
 	vec3 dbr = vec3(texcoord,0.);
 
-	dtl += vec3(-texelSize, 					depthCheck ? texture2D(dhDepth, texcoord - dv - du).x	:	texture2D(depth, texcoord - dv - du).x);
-	dtr += vec3( texelSize.x, -texelSize.y, 	depthCheck ? texture2D(dhDepth, texcoord - dv + du).x	:	texture2D(depth, texcoord - dv + du).x);
+	dtl += vec3(-du.x, -dv.y, 					depthCheck ? texture2D(dhDepth, texcoord - dv - du).x	:	texture2D(depth, texcoord - dv - du).x);
+	dtr += vec3( du.x, -dv.y, 					depthCheck ? texture2D(dhDepth, texcoord - dv + du).x	:	texture2D(depth, texcoord - dv + du).x);
 	dmc += vec3( 0.0, 0.0, 				   		depthCheck ? texture2D(dhDepth, texcoord).x				:	texture2D(depth, texcoord).x);
-	dbl += vec3(-texelSize.x, texelSize.y, 		depthCheck ? texture2D(dhDepth, texcoord + dv - du).x	:	texture2D(depth, texcoord + dv - du).x);
-	dbr += vec3( texelSize.x, texelSize.y, 		depthCheck ? texture2D(dhDepth, texcoord + dv + du).x	:	texture2D(depth, texcoord + dv + du).x);
+	dbl += vec3(-du.x,  dv.y, 					depthCheck ? texture2D(dhDepth, texcoord + dv - du).x	:	texture2D(depth, texcoord + dv - du).x);
+	dbr += vec3( du.x,  dv.y, 					depthCheck ? texture2D(dhDepth, texcoord + dv + du).x	:	texture2D(depth, texcoord + dv + du).x);
 	
 	vec3 dmin = dmc;
 	dmin = dmin.z > dtr.z ? dtr : dmin;
@@ -256,7 +256,7 @@ vec4 computeTAA(vec2 texcoord, bool hand){
 
 	// sample current frame, and make sure it is de-jittered
 	// vec3 currentFrame = smoothfilter(colortex3, adjTC + jitter).rgb;
-	vec3 currentFrame = texelFetch(colortex3, clamp(ivec2((adjTC + jitter)/texelSize), ivec2(0), textureSize(colortex3, 0) - 1), 0).rgb;
+	vec3 currentFrame = texture2D(colortex3, clamp(adjTC + jitter, vec2(0.0), max(RENDER_SCALE - texelSize * 0.5, vec2(0.0)))).rgb;
 	if (any(isnan(currentFrame)) || any(isinf(currentFrame))) currentFrame = vec3(0.0);
 
 	//reject history if off-screen and early exit
@@ -306,8 +306,13 @@ vec4 computeTAA(vec2 texcoord, bool hand){
 
 	if(hand) blendingFactor = clamp(length(velocity/texelSize),blendingFactor,1.0);
 
-	////// Increases blending factor when far from AABB, reduces ghosting
-	blendingFactor = clamp(blendingFactor + luma(abs(clampedframeHistory - frameHistory)/max(clampedframeHistory, vec3(1e-4))),0.0,1.0);
+	////// Increases blending factor when far from AABB, reduces ghosting without slamming noisy cloud edges to 1.0
+	float historyDiff = luma(abs(clampedframeHistory - frameHistory)/max(clampedframeHistory, vec3(1e-4)));
+	if (hand) {
+		blendingFactor = clamp(blendingFactor + historyDiff, 0.0, 1.0);
+	} else {
+		blendingFactor = clamp(blendingFactor + min(historyDiff * 0.35, 0.25), 0.0, 0.5);
+	}
 
 	////// Blend current pixel with clamped history, apply fast tonemap beforehand to reduce flickering
 	vec3 finalResult = invTonemap(mix(tonemap(clampedframeHistory), tonemap(currentFrame), blendingFactor));
