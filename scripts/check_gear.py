@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -10,6 +11,11 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = ROOT / "scripts" / "gear_spec.json"
 STARTUP_PATH = ROOT / "kubejs/startup_scripts/oalgocraft_gear.js"
+RECIPES_PATH = ROOT / "kubejs/server_scripts/oalgocraft_gear_recipes.js"
+JEI_CLEANUP_PATH = ROOT / "kubejs/client_scripts/jei_cleanup.js"
+UNIFY_LOOT_PATH = ROOT / "kubejs/server_scripts/unify_loot.js"
+UNIFY_RECIPES_PATH = ROOT / "kubejs/server_scripts/unify_recipes.js"
+DATA_DIR = ROOT / "kubejs/data"
 EN_PATH = ROOT / "kubejs/assets/oalgocraft/lang/en_us.json"
 IT_PATH = ROOT / "kubejs/assets/oalgocraft/lang/it_it.json"
 AGE_IDS = [
@@ -51,6 +57,200 @@ CHECK_FIELDS = {
 
 def fail(message: str) -> None:
     raise SystemExit(f"FAIL: {message}")
+
+
+def _extract_js_numbers(source: str, name: str) -> list[float]:
+    match = re.search(rf"const {name} = \[(.*?)\];", source, re.S)
+    if not match:
+        fail(f"missing array {name} in oalgocraft_gear.js")
+    return [float(x) if "." in x else int(x) for x in re.findall(r"-?\d+(?:\.\d+)?", match.group(1))]
+
+
+def check_startup_stats_match_spec(startup: str, spec: dict) -> None:
+    tool_dur = _extract_js_numbers(startup, "TOOL_DURABILITY")
+    armor_dur = _extract_js_numbers(startup, "ARMOR_DURABILITY")
+    mining = _extract_js_numbers(startup, "MINING_SPEED")
+    dmg_bonus = _extract_js_numbers(startup, "DAMAGE_BONUS")
+    ench = _extract_js_numbers(startup, "ENCHANTABILITY")
+    harvest = _extract_js_numbers(startup, "HARVEST_LEVEL")
+    tough = _extract_js_numbers(startup, "TOUGHNESS")
+    kb = _extract_js_numbers(startup, "KNOCKBACK")
+    armor_block = re.search(r"const ARMOR = \[(.*?)\];", startup, re.S)
+    if not armor_block:
+        fail("missing array ARMOR in oalgocraft_gear.js")
+    armor = [
+        {"helmet": int(a), "chestplate": int(b), "leggings": int(c), "boots": int(d)}
+        for a, b, c, d in re.findall(
+            r"\{helmet:(\d+),chestplate:(\d+),leggings:(\d+),boots:(\d+)\}", armor_block.group(1)
+        )
+    ]
+    if len(armor) != 16:
+        fail(f"expected 16 ARMOR entries in oalgocraft_gear.js, found {len(armor)}")
+
+    def parse_obj(name: str) -> dict[str, float]:
+        block = re.search(rf"const {name} = \{{(.*?)\}};", startup, re.S)
+        if not block:
+            fail(f"missing map {name} in oalgocraft_gear.js")
+        return {k: float(v) for k, v in re.findall(r"([a-z_]+):(\d+(?:\.\d+)?)", block.group(1))}
+
+    base_dmg = parse_obj("BASE_DAMAGE")
+    tool_speed = parse_obj("TOOL_ATTACK_SPEED")
+    weapon_speed = parse_obj("WEAPON_ATTACK_SPEED")
+    for item_id, entry in spec.items():
+        kind = entry["type"]
+        if kind == "material":
+            continue
+        i = entry["age"] - 1
+        stats = entry["stats"]
+        if kind in ("helmet", "chestplate", "leggings", "boots"):
+            expected = {
+                "durability": armor_dur[i], "armor": armor[i][kind],
+                "toughness": tough[i], "enchantability": ench[i],
+                "knockback_resistance": kb[i],
+            }
+        elif kind in tool_speed:
+            expected = {
+                "durability": tool_dur[i], "harvest_level": harvest[i],
+                "mining_speed": mining[i], "attack_damage": round(base_dmg[kind] + 1 + dmg_bonus[i], 4),
+                "attack_speed": tool_speed[kind], "enchantability": ench[i],
+            }
+        else:
+            expected = {
+                "durability": tool_dur[i], "attack_damage": round(base_dmg[kind] + 1 + dmg_bonus[i], 4),
+                "attack_speed": round(weapon_speed[kind] + 0.025 * i, 4), "enchantability": ench[i],
+            }
+        for field, exp_val in expected.items():
+            if abs(float(stats[field]) - float(exp_val)) > 1e-6:
+                fail(f"{item_id}.{field} mismatch: gear_spec.json={stats[field]} vs oalgocraft_gear.js={exp_val}")
+
+
+def _norm_shaped_pattern(pattern: list[str], ingredients: dict[str, str]) -> tuple[tuple[str, ...], ...]:
+    rows = [tuple(ingredients.get(ch, "") for ch in row) for row in pattern]
+    while rows and all(c == "" for c in rows[0]):
+        rows.pop(0)
+    while rows and all(c == "" for c in rows[-1]):
+        rows.pop()
+    if not rows:
+        return ()
+    width = max(len(r) for r in rows)
+    rows = [r + ("",) * (width - len(r)) for r in rows]
+    c0 = min(i for r in rows for i, c in enumerate(r) if c != "")
+    c1 = max(i for r in rows for i, c in enumerate(r) if c != "")
+    trimmed = tuple(r[c0:c1 + 1] for r in rows)
+    mirrored = tuple(tuple(reversed(r)) for r in trimmed)
+    return min(trimmed, mirrored)
+
+
+def check_gear_recipes_no_collisions() -> None:
+    text = RECIPES_PATH.read_text(encoding="utf-8")
+    handles_m = re.search(r"const HANDLES = \[(.*?)\];", text, re.S)
+    mats_m = re.search(r"const RECIPE_MATERIAL = \[(.*?)\];", text, re.S)
+    shapes_m = re.search(r"const SHAPES = \{(.*?)\};", text, re.S)
+    if not (handles_m and mats_m and shapes_m):
+        fail("oalgocraft_gear_recipes.js is missing HANDLES, RECIPE_MATERIAL, or SHAPES")
+    handles = re.findall(r"'([^']+)'", handles_m.group(1))
+    mats = re.findall(r"'([^']+)'", mats_m.group(1))
+    shapes = {}
+    for line in shapes_m.group(1).splitlines():
+        m = re.match(r"\s*([a-z_]+)\s*:\s*\[(.*?)\]", line)
+        if m:
+            shapes[m.group(1)] = re.findall(r"'([^']*)'", m.group(2))
+
+    def extract_list(var: str) -> list[dict]:
+        m = re.search(rf"const {var} = \[(.*?)\];", text, re.S)
+        if not m:
+            fail(f"missing {var} in oalgocraft_gear_recipes.js")
+        out = []
+        for line in m.group(1).splitlines():
+            line = line.strip().rstrip(",")
+            if not line.startswith("{"):
+                continue
+            line = re.sub(r"\(Platform\.isLoaded\('[^']+'\)\s*\?\s*'([^']+)'\s*:\s*'[^']+'\)", r"'\1'", line)
+            raw_json = re.sub(r"([,{])\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*:", r'\1"\2":', line).replace("'", '"')
+            out.append(json.loads(raw_json))
+        return out
+
+    seen: dict[tuple[tuple[str, ...], ...], str] = {}
+
+    def record(out_id: str, pattern: list[str], ingredients: dict[str, str]) -> None:
+        key = _norm_shaped_pattern(pattern, ingredients)
+        if key in seen:
+            fail(f"shaped recipe collision in oalgocraft_gear_recipes.js: {out_id} == {seen[key]}")
+        seen[key] = out_id
+
+    for r in extract_list("MATERIAL_RECIPES"):
+        record(f"oalgocraft:{r['id']}", r["pattern"], r["ingredients"])
+    for r in extract_list("RELIC_RECIPES"):
+        record(f"oalgocraft:relic_{r['age']}", r["pattern"], r["ingredients"])
+    for r in extract_list("ATTUNEMENT_RECIPES"):
+        record(f"oalgocraft:attunement_age{r['age']:02d}", r["pattern"], r["ingredients"])
+    for i, age_id in enumerate(AGE_IDS):
+        for kind in GEAR_TYPES:
+            ing = {"M": mats[i]}
+            if "H" in "".join(shapes[kind]):
+                ing["H"] = handles[i]
+            record(f"oalgocraft:{age_id}_{kind}", shapes[kind], ing)
+
+
+def check_disabled_gear_hidden_in_jei() -> None:
+    jc_text = JEI_CLEANUP_PATH.read_text(encoding="utf-8")
+    m = re.search(r"var hiddenDuplicateGear = \[(.*?)\];", jc_text, re.S)
+    if not m:
+        fail("jei_cleanup.js is missing hiddenDuplicateGear")
+    hidden = set(re.findall(r"'([a-z0-9_]+:[a-z0-9_]+)'", m.group(1)))
+    missing = []
+    for path in sorted(DATA_DIR.rglob("*.json")):
+        if "/recipe/" not in path.as_posix():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        res = data.get("result")
+        if not (isinstance(res, dict) and res.get("id") == "minecraft:barrier"):
+            continue
+        rel = path.relative_to(DATA_DIR).as_posix()
+        ns = rel.split("/")[0]
+        stem = path.stem
+        matched = any(
+            it.startswith(ns + ":") and (
+                it.split(":", 1)[1] == stem
+                or it.split(":", 1)[1] == stem.removesuffix("_smithing")
+                or (
+                    ns == "mekanismtools"
+                    and (
+                        ("bronze" in rel and it.split(":", 1)[1] == f"bronze_{stem}")
+                        or ("steel" in rel and it.split(":", 1)[1] == f"steel_{stem}")
+                    )
+                )
+            )
+            for it in hidden
+        )
+        if not matched:
+            missing.append(rel)
+    if missing:
+        fail(f"barrier-disabled duplicate gear recipes missing from jei_cleanup.js: {missing}")
+
+
+def check_unify_script_parity() -> None:
+    ul_text = UNIFY_LOOT_PATH.read_text(encoding="utf-8")
+    ur_text = UNIFY_RECIPES_PATH.read_text(encoding="utf-8")
+    ul_block = re.search(r"const STATIC_REPLACEMENTS = \{(.*?)\};", ul_text, re.S)
+    ur_block = re.search(r"const FALLBACK_UNIFIED_TAGS = \{(.*?)\};", ur_text, re.S)
+    if not (ul_block and ur_block):
+        fail("missing STATIC_REPLACEMENTS or FALLBACK_UNIFIED_TAGS in unify scripts")
+    ul_map = dict(re.findall(r"'([a-z0-9_]+:[a-z0-9_]+)'\s*:\s*'([a-z0-9_]+:[a-z0-9_]+)'", ul_block.group(1)))
+    ur_map: dict[str, str] = {}
+    for m in re.finditer(
+        r"'([a-z0-9_]+:[a-z0-9_/]+)'\s*:\s*\{\s*canonical:\s*'([^']+)',\s*items:\s*\[([^\]]+)\]",
+        ur_block.group(1),
+    ):
+        canon = m.group(2)
+        for item_id in re.findall(r"'([^']+)'", m.group(3)):
+            if item_id != canon:
+                ur_map[item_id] = canon
+    if ul_map != ur_map:
+        only_ul = sorted(set(ul_map) - set(ur_map))
+        only_ur = sorted(set(ur_map) - set(ul_map))
+        diff = sorted((k, ul_map[k], ur_map[k]) for k in set(ul_map) & set(ur_map) if ul_map[k] != ur_map[k])
+        fail(f"unify_loot.js / unify_recipes.js drift: only_loot={only_ul}, only_recipes={only_ur}, diff={diff}")
 
 
 def main() -> None:
@@ -187,11 +387,17 @@ def main() -> None:
         if event_name not in startup:
             fail(f"missing startup registry event: {event_name}")
 
+    check_startup_stats_match_spec(startup, spec)
+    check_gear_recipes_no_collisions()
+    check_disabled_gear_hidden_in_jei()
+    check_unify_script_parity()
+
     gear_count = sum(len(ages) for ages in ages_by_type.values())
     if gear_count != 224 or material_count != 11 or len(spec) != 235:
         fail(f"unexpected gear totals: {gear_count} gear, {material_count} materials, {len(spec)} total")
     print(f"PASS: {gear_count} gear items, {material_count} materials, and {len(SPECIAL_ITEMS)} progression items; {len(spec) + len(SPECIAL_ITEMS)} total custom icons.")
     print("PASS: textures and dimensions, English/Italian names, startup registration paths, armor layers, and monotonic stats.")
+    print("PASS: gear_spec parity, zero gear recipe collisions, JEI duplicate coverage, and unify script parity.")
 
 
 if __name__ == "__main__":
