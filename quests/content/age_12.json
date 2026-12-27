@@ -1246,6 +1246,211 @@
       "shape": "gear"
     },
     {
+      "key": "a12_extae_crystal_assembler",
+      "title": "Build a Crystal Assembler",
+      "title_it": "Costruisci un Assemblatore di Cristalli",
+      "subtitle": "Optional ExtendedAE · Cosmic Age",
+      "subtitle_it": "ExtendedAE Facoltativo · Età Cosmica",
+      "description": [
+        "Combine a Crafting Terminal, 2 Logic Processors, 1 ExtendedAE Machine Frame, 2 white glass cables, and a Sky Stone Tank.",
+        "It automates specialized ExtendedAE crystal recipes cleanly without manual in-world soaking."
+      ],
+      "description_it": [
+        "Combina un Terminale di Crafting, 2 Processori Logici, 1 Telaio ExtendedAE, 2 cavi bianchi e un Serbatoio di Sky Stone.",
+        "Automatizza le ricette speciali di cristalli ExtendedAE senza bagni manuali nel mondo."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a12_storage"
+      ],
+      "icon": "extendedae:crystal_assembler",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Crystal Assembler",
+          "title_it": "Crea un Assemblatore di Cristalli",
+          "item": "extendedae:crystal_assembler",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "extendedae:ex_interface",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ]
+    },
+    {
+      "key": "a12_advae_quantum_crafter",
+      "title": "Deploy a Quantum Crafter",
+      "title_it": "Attiva un Crafter Quantico",
+      "subtitle": "Optional Advanced AE · Cosmic Age",
+      "subtitle_it": "Advanced AE Facoltativo · Età Cosmica",
+      "description": [
+        "Craft a Quantum Crafter from 4 Shattered Singularities, 2 Quantum Accelerators, 2 64k storage components, and 1 Quantum Unit.",
+        "Use it to keep recursive materials continuously stocked directly inside your cosmic ME network."
+      ],
+      "description_it": [
+        "Costruisci un Crafter Quantico con 4 Singolarità Infrante, 2 Acceleratori Quantici, 2 componenti da 64k e 1 Unità Quantica.",
+        "Mantieni sempre riforniti i materiali ricorsivi direttamente dentro la tua rete ME cosmica."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a12_automation"
+      ],
+      "icon": "advanced_ae:quantum_crafter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Quantum Crafter",
+          "title_it": "Crea un Crafter Quantico",
+          "item": "advanced_ae:quantum_crafter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "advanced_ae:quantum_accelerator",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "key": "a12_ae2lt_lightning",
+      "title": "Harness Lightning Tech",
+      "title_it": "Sfrutta la Tecnologia dei Fulmini",
+      "subtitle": "Optional AE2 Lightning · Cosmic Age",
+      "subtitle_it": "AE2 Fulmini Facoltativo · Età Cosmica",
+      "description": [
+        "Simulate a lightning strike on Overload Alloy, an Overload Processor, and an Overload Crystal Block to craft a Lightning Collector.",
+        "Capture storm energy and power overload processing for massive high-speed AE2 expansion."
+      ],
+      "description_it": [
+        "Usa la simulazione di fulmine su Lega Overload, Processore Overload e Blocco di Cristallo Overload per il Collettore di Fulmini.",
+        "Cattura l'energia delle tempeste e alimenta i processi overload per espandere la rete AE2 ad alta velocità."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a12_step_quantum"
+      ],
+      "icon": "ae2lt:lightning_collector",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Lightning Collector",
+          "title_it": "Crea un Collettore di Fulmini",
+          "item": "ae2lt:lightning_collector",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ae2lt:overload_crystal",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ]
+    },
+    {
+      "key": "a12_mek_extras_absolute",
+      "title": "Upgrade to Absolute Circuits",
+      "title_it": "Passa ai Circuiti Assoluti",
+      "subtitle": "Optional Mekanism Extras · Cosmic Age",
+      "subtitle_it": "Mekanism Extras Facoltativo · Età Cosmica",
+      "description": [
+        "Pair 1 Ultimate Control Circuit with 2 Radiance Alloy to upgrade into an Absolute Control Circuit.",
+        "This extra tier unlocks faster factories, bigger energy cubes, and denser tanks for endgame industry."
+      ],
+      "description_it": [
+        "Unisci 1 Circuito di Controllo Definitivo a 2 Lega di Radianza per ottenere un Circuito di Controllo Assoluto.",
+        "Questo livello aggiuntivo apre fabbriche più rapide, cubi energetici più capienti e serbatoi maggiori."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a12_step_ostrum"
+      ],
+      "icon": "mekanism_extras:absolute_control_circuit",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 Absolute Control Circuits",
+          "title_it": "Crea 2 Circuiti di Controllo Assoluti",
+          "item": "mekanism_extras:absolute_control_circuit",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism_extras:absolute_tier_installer",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 230
+        }
+      ]
+    },
+    {
+      "key": "a12_starlight_springstone",
+      "title": "Forge a Springstone Pickaxe",
+      "title_it": "Forgia un Piccone di Pietra Termale",
+      "subtitle": "Optional Starlight · Cosmic Age",
+      "subtitle_it": "Starlight Facoltativo · Età Cosmica",
+      "description": [
+        "Smelt or blast Thermal Springstone found in Eternal Starlight caves into ingots and shape 3 with 2 sticks.",
+        "It brings reliable Starlight utility to deep mining while you hunt for Starlit Diamonds and the Golem Forge."
+      ],
+      "description_it": [
+        "Fondi la Pietra Termale estratta nelle grotte di Eternal Starlight in lingotti e forgiane 3 con 2 bastoni.",
+        "È un ottimo strumento stellare per scavare in profondità mentre cerchi Diamanti Stellati e la Forgia del Golem."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a12_step_starlit"
+      ],
+      "icon": "eternal_starlight:thermal_springstone_pickaxe",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Thermal Springstone Pickaxe",
+          "title_it": "Crea un Piccone di Pietra Termale",
+          "item": "eternal_starlight:thermal_springstone_pickaxe",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "eternal_starlight:aethersent_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 195
+        }
+      ]
+    },
+    {
       "key": "a12_complete",
       "title": "Complete the Cosmic Age",
       "title_it": "Completa l'Età Cosmica",

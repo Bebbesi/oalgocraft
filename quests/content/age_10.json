@@ -1012,6 +1012,416 @@
       "shape": "gear"
     },
     {
+      "key": "a10_ends_chorus_tea",
+      "title": "Brew Chorus Fruit Milk Tea",
+      "title_it": "Prepara il Tè al Latte di Chorus",
+      "subtitle": "Optional End Kitchen 1/3 · Atomic Age",
+      "subtitle_it": "Cucina dell'End Facoltativa 1/3 · Età Atomica",
+      "description": [
+        "Simmer chorus fruit with a milk bucket inside a Farmer's Delight cooking pot to brew Chorus Fruit Milk Tea.",
+        "End harvests open a whole culinary branch of exotic pies, stews, and dragon-breath drinks."
+      ],
+      "description_it": [
+        "Cuoci il frutto di chorus con un secchio di latte nella pentola di Farmer's Delight per preparare questo tè speciale.",
+        "I raccolti dell'End aprono un intero ramo culinario tra torte esotiche, stufati e bibite al soffio di drago."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a10_frontier"
+      ],
+      "icon": "ends_delight:chorus_fruit_milk_tea",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Brew 2 Chorus Fruit Milk Teas",
+          "title_it": "Prepara 2 Tè al Latte di Chorus",
+          "item": "ends_delight:chorus_fruit_milk_tea",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ends_delight:chorus_cookie",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a10_ends_shulker_feast",
+      "title": "Host a Grilled Shulker Feast",
+      "title_it": "Prepara lo Shulker alla Griglia",
+      "subtitle": "Optional End Kitchen 2/3 · Atomic Age",
+      "subtitle_it": "Cucina dell'End Facoltativa 2/3 · Età Atomica",
+      "description": [
+        "Roast shulker meat from End City raids and plate it with chorus succulent, onion, tomato, chorus fruit, and a shulker shell.",
+        "Set the feast down with friends to share hearty portions between End island flights."
+      ],
+      "description_it": [
+        "Arrostisci la carne di shulker raccolta nelle Città dell'End e impiattala con succulenta di chorus, cipolla, pomodoro, frutto di chorus e un guscio.",
+        "Metti in tavola il banchetto insieme agli amici per ricaricarvi tra una spedizione e l'altra."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a10_ends_chorus_tea"
+      ],
+      "icon": "ends_delight:grilled_shulker_block",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Prepare a Grilled Shulker Feast",
+          "title_it": "Prepara lo Shulker alla Griglia",
+          "item": "ends_delight:grilled_shulker_block",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ends_delight:dragon_breath_soda",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 175
+        }
+      ]
+    },
+    {
+      "key": "a10_enders_delight_stew",
+      "title": "Simmer Chorus Stew",
+      "title_it": "Cuoci lo Stufato di Chorus",
+      "subtitle": "Optional End Kitchen 3/3 · Atomic Age",
+      "subtitle_it": "Cucina dell'End Facoltativa 3/3 · Età Atomica",
+      "description": [
+        "Cook chorus fruit together with a chorus flower in a cooking pot to make steaming Chorus Stew.",
+        "Pair it with the rewarded Chorus Pies for memorable End-themed rations."
+      ],
+      "description_it": [
+        "Cuoci insieme frutto di chorus e fiore di chorus nella pentola per preparare un caldo Stufato di Chorus.",
+        "Abbinalo alle Torte di Chorus in ricompensa per scorte a tema End."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a10_ends_chorus_tea"
+      ],
+      "icon": "endersdelight:chorus_stew",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cook 2 Chorus Stews",
+          "title_it": "Prepara 2 Stufati di Chorus",
+          "item": "endersdelight:chorus_stew",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "endersdelight:chorus_pie",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a10_mek_geiger",
+      "title": "Assemble a Geiger Counter",
+      "title_it": "Assembla un Contatore Geiger",
+      "subtitle": "Optional Nuclear Safety · Atomic Age",
+      "subtitle_it": "Sicurezza Nucleare Facoltativa · Età Atomica",
+      "description": [
+        "Craft a Geiger Counter from 4 lead ingots and 1 Basic Control Circuit before running any fission reactor.",
+        "Hold it near pipes and waste barrels to catch radiation leaks early, and wear your rewarded Hazmat Mask."
+      ],
+      "description_it": [
+        "Costruisci un Contatore Geiger con 4 lingotti di piombo e 1 Circuito di Controllo Base prima di accendere qualsiasi reattore.",
+        "Controlla tubi e barili di scorie per individuare subito eventuali fughe e indossa la Maschera Hazmat in premio."
+      ],
+      "category": "Survival",
+      "mandatory": false,
+      "depends_on": [
+        "a10_fission"
+      ],
+      "icon": "mekanism:geiger_counter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Geiger Counter",
+          "title_it": "Crea un Contatore Geiger",
+          "item": "mekanism:geiger_counter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:hazmat_mask",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
+      "key": "a10_mek_crusher",
+      "title": "Build a Mekanism Crusher",
+      "title_it": "Costruisci un Frantoio Mekanism",
+      "subtitle": "Optional Mekanism 1/2 · Atomic Age",
+      "subtitle_it": "Mekanism Facoltativo 1/2 · Età Atomica",
+      "description": [
+        "Combine 1 Steel Casing, 2 Basic Control Circuits, 4 redstone dust, and 2 lava buckets into a Crusher.",
+        "It grinds ingots into dusts and turns crops straight into Bio Fuel for steady power generation."
+      ],
+      "description_it": [
+        "Unisci 1 Involucro d'Acciaio, 2 Circuiti Base, 4 pietrarossa e 2 secchi di lava per ottenere un Frantoio.",
+        "Polverizza i lingotti e trasforma i raccolti direttamente in Biocarburante per generare energia."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_step_enrichment"
+      ],
+      "icon": "mekanism:crusher",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Mekanism Crusher",
+          "title_it": "Crea un Frantoio Mekanism",
+          "item": "mekanism:crusher",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:bio_fuel",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
+      "key": "a10_mek_disassembler",
+      "title": "Forge an Atomic Disassembler",
+      "title_it": "Forgia un Disassemblatore Atomico",
+      "subtitle": "Optional Mekanism 2/2 · Atomic Age",
+      "subtitle_it": "Mekanism Facoltativo 2/2 · Età Atomica",
+      "description": [
+        "Craft this multi-tool from 4 Infused Alloy, 1 Energy Tablet, 1 Atomic Alloy, and 1 Refined Obsidian ingot.",
+        "Switch mining speeds and vein-mining modes on the fly while it runs on rechargeable FE."
+      ],
+      "description_it": [
+        "Crea questo multi-utensile con 4 Lega Infusa, 1 Tavoletta Energetica, 1 Lega Atomica e 1 lingotto di Ossidiana Raffinata.",
+        "Cambia velocità e modalità di scavo al volo sfruttando la batteria ricaricabile a FE."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a10_mek_crusher"
+      ],
+      "icon": "mekanism:atomic_disassembler",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Atomic Disassembler",
+          "title_it": "Crea un Disassemblatore Atomico",
+          "item": "mekanism:atomic_disassembler",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:ingot_refined_obsidian",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ]
+    },
+    {
+      "key": "a10_mek_jetpack",
+      "title": "Craft a Mekanism Jetpack",
+      "title_it": "Costruisci un Jetpack Mekanism",
+      "subtitle": "Optional Mobility · Atomic Age",
+      "subtitle_it": "Mobilità Facoltativa · Età Atomica",
+      "description": [
+        "Assemble a Jetpack from 2 steel ingots, 1 Basic Control Circuit, 3 tin ingots, and 1 Basic Chemical Tank.",
+        "Fill it with hydrogen from an Electrolytic Separator to hover effortlessly while building tall reactors or raiding End islands."
+      ],
+      "description_it": [
+        "Assembla un Jetpack con 2 lingotti d'acciaio, 1 Circuito Base, 3 lingotti di stagno e 1 Serbatoio Chimico Base.",
+        "Caricalo con idrogeno dal Separatore Elettrolitico per librarti mentre costruisci reattori alti o esplori le isole dell'End."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a10_automation"
+      ],
+      "icon": "mekanism:jetpack",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Jetpack",
+          "title_it": "Crea un Jetpack",
+          "item": "mekanism:jetpack",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:free_runners",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
+      "key": "a10_bigreactors_controller",
+      "title": "Build a Basic Reactor Controller",
+      "title_it": "Costruisci un Controller Reattore Base",
+      "subtitle": "Optional Extreme Reactors · Atomic Age",
+      "subtitle_it": "Extreme Reactors Facoltativo · Età Atomica",
+      "description": [
+        "Craft a Basic Reactor Controller from 4 Basic Reactor Casings, 1 comparator, 2 uranium ingots, 1 diamond, and 1 redstone dust.",
+        "Unlike Mekanism fission, Extreme Reactors offer safe, meltdown-free uranium power once framed with casings and fuel rods."
+      ],
+      "description_it": [
+        "Crea un Controller Reattore Base con 4 rivestimenti base, 1 comparatore, 2 lingotti di uranio, 1 diamante e 1 pietrarossa.",
+        "A differenza della fissione Mekanism, Extreme Reactors offre energia all'uranio sicura e senza rischio di fusione del nocciolo."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_step_steel_casing"
+      ],
+      "icon": "bigreactors:basic_reactorcontroller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Basic Reactor Controller",
+          "title_it": "Crea un Controller Reattore Base",
+          "item": "bigreactors:basic_reactorcontroller",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "bigreactors:basic_reactorcasing",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 190
+        }
+      ]
+    },
+    {
+      "key": "a10_createnuclear_casing",
+      "title": "Cast Create Nuclear Casings",
+      "title_it": "Prepara Involucri Nucleari Create",
+      "subtitle": "Optional Create Nuclear · Atomic Age",
+      "subtitle_it": "Create Nuclear Facoltativo · Età Atomica",
+      "description": [
+        "Right-click a Brass Casing with a steel ingot (or automate it with a deployer) to make Create Nuclear Reactor Casings.",
+        "Collect yellowcake uranium to fuel a rotating mechanical reactor straight out of your Create workshop."
+      ],
+      "description_it": [
+        "Applica un lingotto d'acciaio su un Involucro di Ottone per ottenere gli Involucri del Reattore Nucleare Create.",
+        "Prepara lo yellowcake d'uranio per alimentare un reattore integrato nella tua officina Create."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a10_step_osmium"
+      ],
+      "icon": "createnuclear:reactor_casing",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Make 4 Reactor Casings",
+          "title_it": "Ottieni 4 Involucri del Reattore",
+          "item": "createnuclear:reactor_casing",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createnuclear:yellowcake",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
+    },
+    {
+      "key": "a10_if_pity_frame",
+      "title": "Frame Industrial Foregoing",
+      "title_it": "Avvia Industrial Foregoing",
+      "subtitle": "Optional Industry · Atomic Age",
+      "subtitle_it": "Industria Facoltativa · Età Atomica",
+      "description": [
+        "Craft a Pity Machine Frame from 4 dark oak logs, 4 iron ingots, and 1 redstone block.",
+        "It unlocks latex extraction, plastic production, dissolution chambers, and automated mob slaughterhouses."
+      ],
+      "description_it": [
+        "Costruisci un Telaio Macchina Base con 4 tronchi di quercia scura, 4 lingotti di ferro e 1 blocco di pietrarossa.",
+        "Sblocca l'estrazione del lattice, la plastica, la camera di dissoluzione e le fattorie automatiche di mob."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a10_step_infuser"
+      ],
+      "icon": "industrialforegoing:machine_frame_pity",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Pity Machine Frame",
+          "title_it": "Crea un Telaio Macchina Base",
+          "item": "industrialforegoing:machine_frame_pity",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "industrialforegoing:plastic",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
       "key": "a10_complete",
       "title": "Complete the Atomic Age",
       "title_it": "Completa l'Età Atomica",
