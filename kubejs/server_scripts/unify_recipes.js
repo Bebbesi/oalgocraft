@@ -60,24 +60,29 @@
     'c:rods/steel': { canonical: 'immersiveengineering:stick_steel', items: ['immersiveengineering:stick_steel', 'ad_astra:steel_rod'] },
 
     // --- Uranium ---
-    'c:raw_materials/uranium': { canonical: 'mekanism:raw_uranium', items: ['mekanism:raw_uranium', 'alexscaves:uranium', 'bigreactors:raw_yellorium', 'createnuclear:raw_uranium', 'immersiveengineering:raw_uranium', 'oritech:raw_uranium'] },
-    'c:ingots/uranium': { canonical: 'mekanism:ingot_uranium', items: ['mekanism:ingot_uranium', 'bigreactors:yellorium_ingot', 'immersiveengineering:ingot_uranium'] },
-    'c:nuggets/uranium': { canonical: 'mekanism:nugget_uranium', items: ['mekanism:nugget_uranium', 'alexscaves:uranium_shard', 'immersiveengineering:nugget_uranium'] },
-    'c:storage_blocks/uranium': { canonical: 'mekanism:block_uranium', items: ['mekanism:block_uranium', 'alexscaves:block_of_uranium', 'immersiveengineering:storage_uranium'] },
-    'c:storage_blocks/raw_uranium': { canonical: 'mekanism:block_raw_uranium', items: ['mekanism:block_raw_uranium', 'bigreactors:raw_yellorium_block', 'createnuclear:raw_uranium_block', 'immersiveengineering:raw_block_uranium', 'oritech:raw_uranium_block'] },
+    'c:raw_materials/uranium': { canonical: 'mekanism:raw_uranium', items: ['mekanism:raw_uranium', 'alexscaves:uranium', 'bigreactors:raw_yellorium', 'createatomic:raw_uranium', 'createnuclear:raw_uranium', 'immersiveengineering:raw_uranium', 'oritech:raw_uranium'] },
+    'c:ingots/uranium': { canonical: 'mekanism:ingot_uranium', items: ['mekanism:ingot_uranium', 'bigreactors:yellorium_ingot', 'createatomic:uranium_ingot', 'immersiveengineering:ingot_uranium'] },
+    'c:nuggets/uranium': { canonical: 'mekanism:nugget_uranium', items: ['mekanism:nugget_uranium', 'alexscaves:uranium_shard', 'createatomic:uranium_nugget', 'immersiveengineering:nugget_uranium'] },
+    'c:storage_blocks/uranium': { canonical: 'mekanism:block_uranium', items: ['mekanism:block_uranium', 'alexscaves:block_of_uranium', 'createatomic:uranium_block', 'immersiveengineering:storage_uranium'] },
+    'c:storage_blocks/raw_uranium': { canonical: 'mekanism:block_raw_uranium', items: ['mekanism:block_raw_uranium', 'bigreactors:raw_yellorium_block', 'createatomic:raw_uranium_block', 'createnuclear:raw_uranium_block', 'immersiveengineering:raw_block_uranium', 'oritech:raw_uranium_block'] },
     'c:dusts/uranium': { canonical: 'mekanism:dust_uranium', items: ['mekanism:dust_uranium', 'createnuclear:uranium_powder', 'immersiveengineering:dust_uranium', 'oritech:uranium_dust'] },
 
     // --- Nickel ---
-    'c:raw_materials/nickel': { canonical: 'immersiveengineering:raw_nickel', items: ['immersiveengineering:raw_nickel', 'oritech:raw_nickel'] },
-    'c:ingots/nickel': { canonical: 'immersiveengineering:ingot_nickel', items: ['immersiveengineering:ingot_nickel', 'moremekanismprocessing:nickel_ingot', 'oritech:nickel_ingot'] },
-    'c:nuggets/nickel': { canonical: 'immersiveengineering:nugget_nickel', items: ['immersiveengineering:nugget_nickel', 'moremekanismprocessing:nickel_nugget', 'oritech:nickel_nugget'] },
-    'c:storage_blocks/nickel': { canonical: 'immersiveengineering:storage_nickel', items: ['immersiveengineering:storage_nickel', 'oritech:nickel'] },
-    'c:storage_blocks/raw_nickel': { canonical: 'immersiveengineering:raw_block_nickel', items: ['immersiveengineering:raw_block_nickel', 'oritech:raw_nickel_block'] },
+    'c:raw_materials/nickel': { canonical: 'immersiveengineering:raw_nickel', items: ['immersiveengineering:raw_nickel', 'creatingspace:raw_nickel', 'oritech:raw_nickel'] },
+    'c:ingots/nickel': { canonical: 'immersiveengineering:ingot_nickel', items: ['immersiveengineering:ingot_nickel', 'creatingspace:nickel_ingot', 'moremekanismprocessing:nickel_ingot', 'oritech:nickel_ingot'] },
+    'c:nuggets/nickel': { canonical: 'immersiveengineering:nugget_nickel', items: ['immersiveengineering:nugget_nickel', 'creatingspace:nickel_nugget', 'moremekanismprocessing:nickel_nugget', 'oritech:nickel_nugget'] },
+    'c:storage_blocks/nickel': { canonical: 'immersiveengineering:storage_nickel', items: ['immersiveengineering:storage_nickel', 'creatingspace:nickel_block', 'oritech:nickel'] },
+    'c:storage_blocks/raw_nickel': { canonical: 'immersiveengineering:raw_block_nickel', items: ['immersiveengineering:raw_block_nickel', 'creatingspace:raw_nickel_block', 'oritech:raw_nickel_block'] },
+    'c:plates/nickel': { canonical: 'immersiveengineering:plate_nickel', items: ['immersiveengineering:plate_nickel', 'creatingspace:nickel_sheet'] },
     'c:dusts/nickel': { canonical: 'immersiveengineering:dust_nickel', items: ['immersiveengineering:dust_nickel', 'moremekanismprocessing:dust_nickel', 'oritech:nickel_dust'] },
 
     // --- Aluminum ---
-    'c:ingots/aluminum': { canonical: 'immersiveengineering:ingot_aluminum', items: ['immersiveengineering:ingot_aluminum', 'moremekanismprocessing:aluminum_ingot'] },
-    'c:nuggets/aluminum': { canonical: 'immersiveengineering:nugget_aluminum', items: ['immersiveengineering:nugget_aluminum', 'moremekanismprocessing:aluminum_nugget'] },
+    'c:raw_materials/aluminum': { canonical: 'immersiveengineering:raw_aluminum', items: ['immersiveengineering:raw_aluminum', 'creatingspace:raw_aluminum'] },
+    'c:ingots/aluminum': { canonical: 'immersiveengineering:ingot_aluminum', items: ['immersiveengineering:ingot_aluminum', 'creatingspace:aluminum_ingot', 'moremekanismprocessing:aluminum_ingot'] },
+    'c:nuggets/aluminum': { canonical: 'immersiveengineering:nugget_aluminum', items: ['immersiveengineering:nugget_aluminum', 'creatingspace:aluminum_nugget', 'moremekanismprocessing:aluminum_nugget'] },
+    'c:storage_blocks/aluminum': { canonical: 'immersiveengineering:storage_aluminum', items: ['immersiveengineering:storage_aluminum', 'creatingspace:aluminum_block'] },
+    'c:storage_blocks/raw_aluminum': { canonical: 'immersiveengineering:raw_block_aluminum', items: ['immersiveengineering:raw_block_aluminum', 'creatingspace:raw_aluminum_block'] },
+    'c:plates/aluminum': { canonical: 'immersiveengineering:plate_aluminum', items: ['immersiveengineering:plate_aluminum', 'creatingspace:aluminum_sheet'] },
     'c:dusts/aluminum': { canonical: 'immersiveengineering:dust_aluminum', items: ['immersiveengineering:dust_aluminum', 'moremekanismprocessing:dust_aluminum'] },
 
     // --- Electrum ---
@@ -100,13 +105,16 @@
     'c:ingots/thorium': { canonical: 'createnuclear:thorium_ingot', items: ['createnuclear:thorium_ingot', 'moremekanismprocessing:thorium_ingot'] },
     'c:nuggets/thorium': { canonical: 'createnuclear:thorium_nugget', items: ['createnuclear:thorium_nugget', 'moremekanismprocessing:thorium_nugget'] },
     'c:dusts/thorium': { canonical: 'createnuclear:thorium_dust', items: ['createnuclear:thorium_dust', 'moremekanismprocessing:dust_thorium'] },
-    'c:ingots/cobalt': { canonical: 'tconstruct:cobalt_ingot', items: ['tconstruct:cobalt_ingot', 'moremekanismprocessing:cobalt_ingot'] },
-    'c:nuggets/cobalt': { canonical: 'tconstruct:cobalt_nugget', items: ['tconstruct:cobalt_nugget', 'moremekanismprocessing:cobalt_nugget'] },
+    'c:raw_materials/cobalt': { canonical: 'tconstruct:raw_cobalt', items: ['tconstruct:raw_cobalt', 'creatingspace:raw_cobalt'] },
+    'c:ingots/cobalt': { canonical: 'tconstruct:cobalt_ingot', items: ['tconstruct:cobalt_ingot', 'creatingspace:cobalt_ingot', 'moremekanismprocessing:cobalt_ingot'] },
+    'c:nuggets/cobalt': { canonical: 'tconstruct:cobalt_nugget', items: ['tconstruct:cobalt_nugget', 'creatingspace:cobalt_nugget', 'moremekanismprocessing:cobalt_nugget'] },
+    'c:storage_blocks/cobalt': { canonical: 'tconstruct:cobalt_block', items: ['tconstruct:cobalt_block', 'creatingspace:cobalt_block'] },
+    'c:storage_blocks/raw_cobalt': { canonical: 'tconstruct:raw_cobalt_block', items: ['tconstruct:raw_cobalt_block', 'creatingspace:raw_cobalt_block'] },
     'c:ingots/magnesium': { canonical: 'immersivetechnology:ingot_magnesium', items: ['immersivetechnology:ingot_magnesium', 'moremekanismprocessing:magnesium_ingot'] },
     'c:dusts/magnesium': { canonical: 'immersivetechnology:dust_magnesium', items: ['immersivetechnology:dust_magnesium', 'moremekanismprocessing:dust_magnesium'] },
 
     // --- Plutonium / Draconium / Ad Astra / Knightmetal / Bismuth / Silicon ---
-    'c:ingots/plutonium': { canonical: 'immersivetechnology:ingot_plutonium', items: ['immersivetechnology:ingot_plutonium', 'bigreactors:blutonium_ingot'] },
+    'c:ingots/plutonium': { canonical: 'immersivetechnology:ingot_plutonium', items: ['immersivetechnology:ingot_plutonium', 'bigreactors:blutonium_ingot', 'createatomic:plutonium_ingot'] },
     'c:ingots/draconium': { canonical: 'draconicevolution:draconium_ingot', items: ['draconicevolution:draconium_ingot', 'moremekanismprocessing:draconium_ingot'] },
     'c:nuggets/draconium': { canonical: 'draconicevolution:draconium_nugget', items: ['draconicevolution:draconium_nugget', 'moremekanismprocessing:draconium_nugget'] },
     'c:dusts/draconium': { canonical: 'draconicevolution:draconium_dust', items: ['draconicevolution:draconium_dust', 'moremekanismprocessing:dust_draconium'] },
