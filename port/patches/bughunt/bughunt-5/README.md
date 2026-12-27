@@ -2,7 +2,7 @@
 
 **Assigned slice:** `endermanoverhaul`, `creeperoverhaul`, `hybrid_aquatic` (MC `26.4` / NeoForge `26.4.0.32-beta` / Java `25` `max_major<=69` / Vulkan `RenderPearl`, `0` GL).
 
-**Manifest:** [`patch_manifest.json`](./patch_manifest.json)
+**Manifest:** ``patch_manifest.json``
 
 ---
 

@@ -40,7 +40,7 @@
 
 ## 2. Staged Zero-Collision Optimization Patches (15 Target JARs / 43 `.class` Files / 11 Suites)
 
-All patches live strictly under `out/patches/bughunt/bughunt-20/` and are indexed in [`patch_manifest.json`](patch_manifest.json). Zero overlap with sibling-owned mods (`bughunt-1`..`bughunt-19`) and zero `@Mixin` target collisions across all 163 JARs.
+All patches live strictly under `out/patches/bughunt/bughunt-20/` and are indexed in ``patch_manifest.json``. Zero overlap with sibling-owned mods (`bughunt-1`..`bughunt-19`) and zero `@Mixin` target collisions across all 163 JARs.
 
 | # | Target JAR | Suite | Patched Classes | Category | Optimization |
 |---:|---|---|---|---:|---|

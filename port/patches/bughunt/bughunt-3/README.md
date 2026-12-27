@@ -2,7 +2,7 @@
 
 Target suite: `out/suites/TaCZ-Suite-26.4.jar` (MC 26.4 / NeoForge `26.4.0.32-beta` / Java 25 `--release 25` `major=69` / native Vulkan `RenderPearl`, `0` GL/GLFW).
 
-Staged manifest: [patch_manifest.json](patch_manifest.json) — **6 target JARs**, **71 `.class` files replaced**, **0 entries deleted**, exact 1:1 inner-class correspondence. (`lradd-neoforge-26.4-0.3.0.jar` audited: 1 class + 1,449 asset/gun-pack entries, `0` errors, `0` bad JSONs — clean, no patch required.)
+Staged manifest: `patch_manifest.json` — **6 target JARs**, **71 `.class` files replaced**, **0 entries deleted**, exact 1:1 inner-class correspondence. (`lradd-neoforge-26.4-0.3.0.jar` audited: 1 class + 1,449 asset/gun-pack entries, `0` errors, `0` bad JSONs — clean, no patch required.)
 
 ## Summary by JAR
 

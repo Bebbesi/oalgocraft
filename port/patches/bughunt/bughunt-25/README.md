@@ -3,7 +3,7 @@
 ## Scope & Methodology
 - **Audit Host**: `<worker-host>` (`<worker-host>@<lan-ip>`, 4-core parallel native .NET 4.8 C# bytecode scanners; scratch directory `<local-path>` cleaned after completion).
 - **Coverage**: All **31 fused suites** in `out/suites/*.jar` (**74,256 `.class` files**, 1,182.5 MB total), cross-referenced against ground-truth **Minecraft 26.4** (`minecraft_26.4_client.jar`) and **NeoForge 26.4.0.32-beta** (`neoforge-26.4.0.32-beta-universal.jar`) bytecode.
-- **Staged Output**: **55 root-cause `.class` patches** across **30 target JARs** spanning **11 suites**, written strictly under `out/patches/bughunt/bughunt-25/` with [`patch_manifest.json`](./patch_manifest.json).
+- **Staged Output**: **55 root-cause `.class` patches** across **30 target JARs** spanning **11 suites**, written strictly under `out/patches/bughunt/bughunt-25/` with ``patch_manifest.json``.
 
 ---
 
