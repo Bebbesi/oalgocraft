@@ -1291,3 +1291,10 @@ La pack 1.21.1 resta completamente invariata.
 - Script `port/tools/patch_*.py`: **`772`** (`793` file `.py` totali in `port/tools/`, **`0`** errori `py_compile`).
 - `python port/tools/jar_patches.py check`: **`659` script unici registrati (`794` entry)**, **`113` script legacy in `old`**, **`0` script mancanti**, **`0` errori** (`0` warning in `scripts/ci_checks.py`).
 - `patch_w6_iaf_bliss_iris_26_4.py` (`IceAndFire-Suite-26.4.jar`), `patch_aether_titlescreen_modsbutton_26_4.py` (`Aether-Suite-26.4.jar`) e `patch_quark_forgotten_worldgen_deadlock_26_4.py` (`Quark-Suite-26.4.jar`) risultano tutti registrati e attivi.
+
+
+## Bundle Create 6.0.11 + Aeronautics 1.3.3 + Sable 2.0.7 + 43 Addons (Draft, 2026-12-27)
+
+- Aggiunti manifest, catalogo triage (463/463), report compatibilita, report ottimizzazioni Java 25/RenderPearl e guida/template di porting in [port/docs/CREATE_AERONAUTICS_ADDONS_26_4.md](../port/docs/CREATE_AERONAUTICS_ADDONS_26_4.md) e [port/docs/UNIFIED_ADDONS_MANIFEST.md](../port/docs/UNIFIED_ADDONS_MANIFEST.md).
+- Nessun .jar committato (archivio esterno CRC-verificato: create-aeronautics-addons-26.4-jars.zip, 102,580,126 B, SHA-256 101dfe37afb926c6cb525467164895a3fb024435829e94594f47e45d0a21cbf8).
+- Verifica E2E **58/58 mod**: server dedicato Done 13.8s (EXIT=0), client Vulkan RTX 3070 Ti in-world 23.8s (EXIT=0, MaterialBaker|ModelManager=0, ModelDiscovery=0, missing .ogg=0, addon warnings=0).

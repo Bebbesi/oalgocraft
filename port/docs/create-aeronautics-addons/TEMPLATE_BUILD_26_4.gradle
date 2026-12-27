@@ -1,0 +1,240 @@
+// =============================================================================
+// TEMPLATE_BUILD_26_4.gradle
+// Drop-in NeoForge 26.4 / ModDevGradle 2.0.150 / Java 25 build template
+// for Create 6.0.11 & Create: Aeronautics 1.3.2 addons (zero Fabric, Vulkan/RenderPearl).
+//
+// Companion docs:
+//   - D:\Anti\projects\aeronautics-26.4\addons\PORTING_GUIDE_26_4.md
+//   - D:\Anti\projects\aeronautics-26.4\addons\JAVA25_MC264_OPTIMIZATIONS.md
+//
+// Required gradle.properties keys:
+//   mod_id=your_mod_id
+//   mod_name=Your Mod Name
+//   mod_version=1.0.0
+//   mod_group_id=com.example.yourmod
+//   mod_authors=Author
+//   mod_license=MIT
+//   mod_description=Short description
+//   minecraft_version=26.4
+//   minecraft_version_range=[26.4,)
+//   neo_version=26.4.0.32-beta
+//   neo_version_range=[26.4.0.32-beta,)
+//   loader_version_range=[4,)
+//   neo_form_version=26.4-1
+//   create_version=6.0.11
+//   flywheel_version=1.0.6
+//   ponder_version=1.0.99999+mc26.4
+//   registrate_version=MC26.4-1.6.0+nknown
+//   sable_version=2.0.7
+//   sable_companion_version=1.6.0
+//   veil_version=4.4.1
+//   imguimc_version=2.0.5
+//   aeronautics_version=1.3.2
+//
+// Recommended settings.gradle:
+//   pluginManagement {
+//       repositories {
+//           maven { url = 'https://maven.neoforged.net/releases' }
+//           gradlePluginPortal()
+//           mavenCentral()
+//       }
+//   }
+//   rootProject.name = 'your_mod_id'
+//
+// Recommended Gradle invocation (PowerShell 5.1, NEVER write to C:):
+//   $env:JAVA_HOME = 'D:\Anti\tools\jdk25'
+//   $env:PATH = "D:\Anti\tools\git\cmd;$env:JAVA_HOME\bin;$env:PATH"
+//   $env:GRADLE_USER_HOME = 'D:\Anti\tmp\gradle-home'
+//   .\gradlew.bat --no-daemon "-Dmaven.repo.local=D:/Anti/tmp/local-maven" clean build
+// =============================================================================
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+repositories {
+    // Always resolve locally ported 26.4 core artifacts first.
+    maven { url = 'file:///D:/Anti/tmp/local-maven' }
+    mavenLocal()
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+    maven { url = 'https://maven.createmod.net' }
+    maven { url = 'https://maven.ryanhcode.dev/releases' }
+    maven { url = 'https://mvn.devos.one/snapshots' }
+    maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
+    maven { url = 'https://maven.blamejared.com/' }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+neoForge {
+    version = neo_version
+
+    // Optional: NeoForm 26.4-1 if you configure a standalone common/parchment block.
+    // Note: MC 26.4 ships unobfuscated and has no Parchment mappings yet.
+    // neoFormVersion = neo_form_version
+
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at)
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            jvmArgument '-XX:+IgnoreUnrecognizedVMOptions'
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+    }
+}
+
+// ModDevGradle may fall back to requesting Java 21 for NeoFormRuntime tasks on MC 26.4.
+// Force Java 25 explicitly so Gradle never tries to auto-provision a missing JDK 21.
+tasks.withType(net.neoforged.nfrtgradle.NeoFormRuntimeTask).configureEach {
+    javaExecutable.set(javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath })
+}
+
+dependencies {
+    // -------------------------------------------------------------------------
+    // CREATE ECOSYSTEM (all served from D:\Anti\tmp\local-maven)
+    //
+    // CRITICAL: Create's JAR nests Registrate, Flywheel, Ponder, and Catnip via JarInJar.
+    // ALWAYS keep those four `compileOnly` (never `implementation` or `jarJar`) so FML
+    // does not abort with duplicate-module / split-package errors at runtime!
+    // -------------------------------------------------------------------------
+    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
+    compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}")
+    compileOnly("net.createmod.catnip:catnip-neoforge:${ponder_version}")
+    compileOnly("com.tterrag.registrate:Registrate:${registrate_version}")
+
+    // -------------------------------------------------------------------------
+    // SABLE / VEIL / IMGUIMC (uncomment what your addon uses)
+    //
+    // CRITICAL: Sable's JAR nests Veil and Sable Companion via JarInJar.
+    // Keep Veil, Sable Companion, and ImGuiMC `compileOnly` unless you need them
+    // strictly for standalone dev runs (never jarJar-nest them in your addon JAR!).
+    // -------------------------------------------------------------------------
+    // compileOnly("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") { transitive = false }
+    // compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}")
+    // compileOnly("foundry.veil:veil-neoforge-${minecraft_version}:${veil_version}") { transitive = false }
+    // compileOnly("foundry.veil:veil-common-${minecraft_version}:${veil_version}") { transitive = false }
+    // compileOnly("foundry.imguimc:imguimc-neoforge-${minecraft_version}:${imguimc_version}") { transitive = false }
+
+    // -------------------------------------------------------------------------
+    // CREATE: AERONAUTICS / SIMULATED / OFFROAD (uncomment what your addon uses)
+    //
+    // All three ship at runtime inside `create-aeronautics-bundled-26.4-1.3.2.jar`.
+    // -------------------------------------------------------------------------
+    // compileOnly("dev.eriksonn.aeronautics:aeronautics-neoforge-${minecraft_version}:${aeronautics_version}") { transitive = false }
+    // compileOnly("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:${aeronautics_version}") { transitive = false }
+    // compileOnly("dev.ryanhcode.offroad:offroad-neoforge-${minecraft_version}:${aeronautics_version}") { transitive = false }
+
+    // -------------------------------------------------------------------------
+    // MIXIN / ANNOTATION PROCESSORS (if needed)
+    // -------------------------------------------------------------------------
+    // compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
+}
+
+// Include pre-generated resources if present.
+sourceSets.main.resources {
+    if (file('src/generated/resources').exists()) {
+        srcDir 'src/generated/resources'
+    }
+    exclude '.cache/'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    // Surface all compile errors in one pass during porting.
+    options.compilerArgs.addAll(['-Xmaxerrs', '100000'])
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        neo_version            : neo_version,
+        neo_version_range      : neo_version_range,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : mod_name,
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+        mod_authors            : mod_authors,
+        mod_description        : mod_description,
+        create_version         : create_version,
+        flywheel_version       : flywheel_version,
+        ponder_version         : ponder_version,
+        sable_version          : sable_version,
+        aeronautics_version    : aeronautics_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+jar {
+    manifest.attributes([
+        'Specification-Title'   : mod_name,
+        'Specification-Vendor'  : mod_authors,
+        'Specification-Version' : project.version,
+        'Implementation-Title'  : mod_id,
+        'Implementation-Version': project.version,
+        'Built-On-Minecraft'    : minecraft_version
+    ])
+}
+
+// Publish locally to D:\Anti\tmp\local-maven if other addons depend on this addon.
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifactId = base.archivesName.get()
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            name = 'localAnti'
+            url = 'file:///D:/Anti/tmp/local-maven'
+        }
+    }
+}
