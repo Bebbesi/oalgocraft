@@ -58,12 +58,13 @@ jobs:
         with:
           node-version: "24"
       - run: python scripts/ci_checks.py
+      - run: python -m unittest discover -s scripts -p test_jvm_flags.py -v
       - name: Every tracked file has a check (scripts/ci_coverage.py)
         run: python scripts/ci_coverage.py --list
       - name: JavaScript parses (KubeJS and website)
-        run: git ls-files '*.js' | xargs -n1 node --check
+        run: git ls-files -z '*.js' | xargs -0 -r -n1 node --check
       - name: Shell scripts parse
-        run: git ls-files '*.sh' '*/gradlew' | xargs -n1 bash -n
+        run: git ls-files -z '*.sh' '*/gradlew' | xargs -0 -r -n1 bash -n
 
   content:
     name: Content validators (registry snapshot)

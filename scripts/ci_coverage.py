@@ -150,6 +150,9 @@ def check_snbt(path):
 # --- other text formats ---------------------------------------------------------------------------------------------
 
 def check_toml(path):
+    with open(path, "rb") as fh:
+        if fh.read(3) == b"\xef\xbb\xbf":
+            raise Bad("UTF-8 BOM in TOML file (rejected by NightConfig / TOML 1.0)")
     # neoforge.mods.toml is a Gradle template: ${mod_id} is filled in by processResources
     tomllib.loads(re.sub(r"\$\{(\w+)\}", r"\1", text(path)))
 

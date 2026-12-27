@@ -77,22 +77,32 @@ def write_item_ages(dump=DUMP, ages_path=AGES):
         f.writelines(f"{i}\t{a}\t{s}\n" for i, (a, s) in ages.items())
 
 
+def pack(dump=DUMP, snap=SNAP, lock_path=LOCK):
+    if not os.path.isdir(dump) or not os.path.isfile(os.path.join(dump, "items.txt")):
+        raise FileNotFoundError(f"missing registry dump in {dump} (expected items.txt)")
+    names = [n for n in sorted(os.listdir(dump)) if n not in SKIP and os.path.isfile(os.path.join(dump, n))]
+    os.makedirs(snap, exist_ok=True)
+    for old in os.listdir(snap):
+        os.remove(os.path.join(snap, old))
+    for name in names:
+        with open(os.path.join(dump, name), "rb") as fh:
+            data = fh.read()
+        with open(os.path.join(snap, name + ".xz"), "wb") as out:
+            out.write(lzma.compress(data, preset=9))
+    with open(os.path.join(snap, "STAMP"), "w", encoding="utf-8", newline="\n") as out:
+        out.write(stamp(lock_path) + "\n")
+    return len(names)
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "pack":
-        os.makedirs(SNAP, exist_ok=True)
-        for old in os.listdir(SNAP):
-            os.remove(os.path.join(SNAP, old))
-        for name in sorted(os.listdir(DUMP)):
-            full = os.path.join(DUMP, name)
-            if name not in SKIP and os.path.isfile(full):
-                with open(full, "rb") as fh:
-                    data = fh.read()
-                with open(os.path.join(SNAP, name + ".xz"), "wb") as out:
-                    out.write(lzma.compress(data, preset=9))
-        with open(os.path.join(SNAP, "STAMP"), "w", encoding="utf-8", newline="\n") as out:
-            out.write(stamp() + "\n")
-        print(f"packed {len(os.listdir(SNAP)) - 1} files into ci/registry")
+        try:
+            count = pack()
+        except FileNotFoundError as e:
+            print(e, file=sys.stderr)
+            return 1
+        print(f"packed {count} files into ci/registry")
     elif cmd == "unpack":
         os.makedirs(DUMP, exist_ok=True)
         for name in os.listdir(SNAP):

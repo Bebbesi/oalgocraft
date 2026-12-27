@@ -120,6 +120,23 @@ def problems(cfg, files, tasks):
             errors.append(f"task {tid}: status must be one of {', '.join(STATUSES)}")
         errors += [f"task {tid}: unknown dependency {d}" for d in t.get("depends_on", []) if d not in tasks]
         errors += [f"task {tid}: missing {k}" for k in ("title", "description", "priority") if not t.get(k)]
+    state = {}  # 1 = visiting, 2 = done
+
+    def visit(tid, trail):
+        state[tid] = 1
+        for dep in tasks[tid].get("depends_on", []):
+            if dep not in tasks:
+                continue
+            if state.get(dep) == 1:
+                cycle = trail[trail.index(dep):] + [dep]
+                errors.append(f"task {tid}: dependency cycle {' -> '.join(cycle)}")
+            elif state.get(dep) is None:
+                visit(dep, trail + [dep])
+        state[tid] = 2
+
+    for tid in sorted(tasks):
+        if state.get(tid) is None:
+            visit(tid, [tid])
     return errors
 
 
@@ -142,13 +159,15 @@ def scope_errors(cfg, base, branch, head="HEAD"):
     merge_base = git("merge-base", base, head).strip()
     base_tasks = read_tasks(merge_base)          # never the branch's own copy: a PR cannot widen its own scope
     task_id = claim_task_id(base, head)
-    touches = base_tasks.get(task_id, {}).get("touches", [])
+    claimed = base_tasks.get(task_id)
+    # Only a task owned by this block on the base branch can grant extra touches.
+    touches = claimed.get("touches", []) if claimed and claimed.get("block") == block_id else []
     diff = git("diff", "--name-status", "--no-renames", "-z", merge_base, head).split("\0")
     errors = []
     for state, path in zip(diff[::2], diff[1::2]):
         if path.startswith(TASKS):
             tid = os.path.basename(path)[:-5]
-            if state == "A" or tid == task_id or base_tasks.get(tid, {}).get("block") == block_id:
+            if state == "A" or base_tasks.get(tid, {}).get("block") == block_id:
                 continue
             errors.append(f"{path}: task of another block")
         elif any(matches(path, p) for p in cfg["shared"]):

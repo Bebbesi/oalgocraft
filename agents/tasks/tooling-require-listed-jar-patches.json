@@ -9,5 +9,5 @@
     "port-26-jar-patch-list"
   ],
   "touches": [],
-  "notes": "Waits until the open pull requests that add patch scripts are merged and their scripts are in the list. Before that it would break main. Ask Katseisu before turning it on."
+  "notes": "Waits until the open pull requests that add patch scripts are merged and their scripts are in the list. Before that it would break main. Ask Katseisu before turning it on. Readiness audit (2026-12-27): 0 unlisted scripts on origin/main (688 listed, 113 old, 0 missing) and 0/101 open PRs add or edit port/tools/patch_*.py; ready to enable once Katseisu approves."
 }
