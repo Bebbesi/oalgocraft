@@ -1055,6 +1055,293 @@
       "shape": "diamond"
     },
     {
+      "key": "a14_rftools_builder",
+      "title": "Construct an RFTools Builder",
+      "title_it": "Costruisci un Builder RFTools",
+      "subtitle": "Optional Automation · Dimensional Age",
+      "subtitle_it": "Automazione Opzionale · Età Dimensionale",
+      "description": [
+        "Build an RFTools Builder from a Machine Frame, Bricks, Redstone, and an Ender Pearl.",
+        "Slot in a Quarry Shape Card to clear massive mining areas or copy base structures with clean RF efficiency."
+      ],
+      "description_it": [
+        "Costruisci un Builder RFTools con un Telaio Macchina, Mattoni, Pietrarossa e una Perla di Ender.",
+        "Inserisci una Scheda Cava per scavare enormi zone minerarie o replicare intere strutture usando energia FE."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a14_storage"
+      ],
+      "icon": "rftoolsbuilder:builder",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an RFTools Builder",
+          "title_it": "Costruisci un Builder RFTools",
+          "item": "rftoolsbuilder:builder",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "rftoolsbuilder:shape_card_quarry",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "key": "a14_xnet_controller",
+      "title": "Wire an XNet Controller",
+      "title_it": "Collega un Controller XNet",
+      "subtitle": "Optional Logistics · Dimensional Age",
+      "subtitle_it": "Logistica Opzionale · Età Dimensionale",
+      "description": [
+        "Craft an XNet Controller with a Machine Frame, Repeaters, a Comparator, Redstone, Iron, and Gold.",
+        "Route items, fluids, redstone signals, and power down a single colored cable with pinpoint channel rules."
+      ],
+      "description_it": [
+        "Forgia un Controller XNet con Telaio Macchina, Ripetitori, Comparatore, Pietrarossa, Ferro e Oro.",
+        "Gestisci oggetti, fluidi, segnali di pietrarossa ed energia lungo un solo cavo grazie ai canali configurabili."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a14_rftools_builder"
+      ],
+      "icon": "xnet:controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an XNet Controller",
+          "title_it": "Forgia un Controller XNet",
+          "item": "xnet:controller",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "xnet:advanced_connector_blue",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
+    },
+    {
+      "key": "a14_draconic_injector",
+      "title": "Craft Basic Fusion Injectors",
+      "title_it": "Forgia Iniettori di Fusione Base",
+      "subtitle": "Optional Draconic · Dimensional Age",
+      "subtitle_it": "Draconico Opzionale · Età Dimensionale",
+      "description": [
+        "Assemble Basic Fusion Crafting Injectors using Andesite, Diamonds, an Iron Block, and a Draconium Core.",
+        "Face a ring of powered injectors toward your Fusion Crafting Core to unlock Wyvern gear and Awakened upgrades."
+      ],
+      "description_it": [
+        "Assembla gli Iniettori Base con Andesite, Diamanti, un Blocco di Ferro e un Nucleo di Draconio.",
+        "Disponili ad anello rivolti verso il Nucleo di Fusione e alimentali per sbloccare potenziamenti Viverna e Risvegliati."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a14_step_fusion_core"
+      ],
+      "icon": "draconicevolution:basic_crafting_injector",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4 Basic Fusion Crafting Injectors",
+          "title_it": "Forgia 4 Iniettori di Fusione Base",
+          "item": "draconicevolution:basic_crafting_injector",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "draconicevolution:draconium_core",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 235
+        }
+      ]
+    },
+    {
+      "key": "a14_draconic_wyvern_chest",
+      "title": "Fuse a Wyvern Chestpiece",
+      "title_it": "Fondi una Corazza Viverna",
+      "subtitle": "Optional Draconic · Dimensional Age",
+      "subtitle_it": "Draconico Opzionale · Età Dimensionale",
+      "description": [
+        "Run Fusion Crafting with a Draconium Core, Draconium Ingots, Basic Relay Crystals, and a Wyvern Energy Core.",
+        "Install shield capacity and flight modules inside to make the Chaos Guardian beams far more forgiving."
+      ],
+      "description_it": [
+        "Avvia la fusione con un Nucleo di Draconio, lingotti di Draconio, Cristalli Relè Base e un Nucleo Energetico Viverna.",
+        "Inserisci moduli di scudo e volo per assorbire con più sicurezza i raggi del Guardiano del Caos."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a14_step_wyvern_core"
+      ],
+      "icon": "draconicevolution:wyvern_chestpiece",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Fuse a Wyvern Chestpiece",
+          "title_it": "Fondi una Corazza Viverna",
+          "item": "draconicevolution:wyvern_chestpiece",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "draconicevolution:dislocator",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 290
+        }
+      ]
+    },
+    {
+      "key": "a14_mystical_awakened_supremium",
+      "title": "Forge Awakened Supremium",
+      "title_it": "Forgia il Supremium Risvegliato",
+      "subtitle": "Optional Mystical · Dimensional Age",
+      "subtitle_it": "Agricoltura Opzionale · Età Dimensionale",
+      "description": [
+        "Combine Awakened Supremium Essence with a Prosperity Ingot to produce Awakened Supremium Ingots.",
+        "This tier unlocks augmented armor, lightning-fast farming tools, and Insanium essence synthesis."
+      ],
+      "description_it": [
+        "Combina Essenza di Supremium Risvegliato con un Lingotto di Prosperità per forgiare il Supremium Risvegliato.",
+        "Questo livello apre la strada ad armature potenziate, strumenti rapidissimi e alla sintesi dell'essenza Insanium."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a14_farm"
+      ],
+      "icon": "mysticalagriculture:awakened_supremium_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2 Awakened Supremium Ingots",
+          "title_it": "Forgia 2 Lingotti di Supremium Risvegliato",
+          "item": "mysticalagriculture:awakened_supremium_ingot",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagradditions:insanium_essence",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "key": "a14_mek_extras_supreme",
+      "title": "Infuse a Supreme Circuit",
+      "title_it": "Infondi un Circuito Supremo",
+      "subtitle": "Optional Tech · Dimensional Age",
+      "subtitle_it": "Tecnologia Opzionale · Età Dimensionale",
+      "description": [
+        "Upgrade an Absolute Control Circuit through metallurgic infusion with Thermonuclear alloy into a Supreme Control Circuit.",
+        "Supreme factories, energy cubes, and induction cells push Mekanism throughput into true endgame territory."
+      ],
+      "description_it": [
+        "Potenzia un Circuito Assoluto tramite infusione metallurgica termonucleare fino al Circuito di Controllo Supremo.",
+        "Fabbriche, cubi energetici e celle d'induzione Supreme portano la tua rete Mekanism a livelli straordinari."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a14_automation"
+      ],
+      "icon": "mekanism_extras:supreme_control_circuit",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Supreme Control Circuit",
+          "title_it": "Forgia un Circuito di Controllo Supremo",
+          "item": "mekanism_extras:supreme_control_circuit",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "extendedcrafting:ultimate_component",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 270
+        }
+      ]
+    },
+    {
+      "key": "a14_arphex_compass",
+      "title": "Craft a Crawling Compass",
+      "title_it": "Forgia la Bussola del Crawling",
+      "subtitle": "Optional Exploration · Dimensional Age",
+      "subtitle_it": "Esplorazione Opzionale · Età Dimensionale",
+      "description": [
+        "Combine an Arphex Antenna, a Compass, and a Netherite Ingot to craft the Crawling Compass.",
+        "Follow its needle straight to hidden altars leading deeper into Arphex's insectoid realms and Abyssal Crystal veins."
+      ],
+      "description_it": [
+        "Combina un'Antenna di Arphex, una Bussola e un lingotto di Netherite per creare la Bussola del Crawling.",
+        "Seguila fino agli altari nascosti che conducono nei regni insettoidi di Arphex e ai giacimenti di Cristallo Abissale."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a14_frontier_extra_arphex_the_crawling"
+      ],
+      "icon": "arphex:crawling_compass",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Crawling Compass",
+          "title_it": "Forgia la Bussola del Crawling",
+          "item": "arphex:crawling_compass",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "arphex:abyssal_crystal",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
       "key": "a14_complete",
       "title": "Complete the Dimensional Age",
       "title_it": "Completa l'Età Dimensionale",

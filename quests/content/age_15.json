@@ -972,6 +972,376 @@
       "shape": "diamond"
     },
     {
+      "key": "a15_goety_dark_wand",
+      "title": "Carve a Dark Wand",
+      "title_it": "Intaglia una Bacchetta Oscura",
+      "subtitle": "Optional Goety · Age of Oblivion",
+      "subtitle_it": "Goety Opzionale · Età dell'Oblio",
+      "description": [
+        "Craft a Dark Wand from Magic Fabric, Lapis Lazuli, an Empty Focus, and Oak Planks.",
+        "Channel Soul Energy through Focuses to cast dark sorcery and launch Goety's multiblock altar rituals."
+      ],
+      "description_it": [
+        "Crea una Bacchetta Oscura con Stoffa Magica, Lapislazzuli, un Focus Vuoto e assi di quercia.",
+        "Incanala Energia dell'Anima nei Focus per lanciare incantesimi oscuri e attivare i rituali dell'altare di Goety."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a15_step_dark_fabric"
+      ],
+      "icon": "goety:dark_wand",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Dark Wand",
+          "title_it": "Crea una Bacchetta Oscura",
+          "item": "goety:dark_wand",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:totem_of_souls",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ]
+    },
+    {
+      "key": "a15_goety_dark_altar",
+      "title": "Raise a Dark Altar",
+      "title_it": "Innalza un Altare Oscuro",
+      "subtitle": "Optional Goety · Age of Oblivion",
+      "subtitle_it": "Goety Opzionale · Età dell'Oblio",
+      "description": [
+        "Shape Shade Stone, Magic Emeralds, and a Pedestal into Goety's Dark Altar.",
+        "Surround it with Pedestals to perform dark rituals, forge soul relics, and summon formidable bosses like the Apostle."
+      ],
+      "description_it": [
+        "Combina Pietra d'Ombra, Smeraldi Magici e un Piedistallo per costruire l'Altare Oscuro di Goety.",
+        "Circondalo di Piedistalli per celebrare rituali oscuri, forgiare reliquie dell'anima ed evocare l'Apostolo."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a15_goety_dark_wand"
+      ],
+      "icon": "goety:dark_altar",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Dark Altar",
+          "title_it": "Costruisci un Altare Oscuro",
+          "item": "goety:dark_altar",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:focus_bag",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "key": "a15_goety_dark_anvil",
+      "title": "Forge a Dark Anvil",
+      "title_it": "Forgia un'Incudine Oscura",
+      "subtitle": "Optional Crafting · Age of Oblivion",
+      "subtitle_it": "Creazione Opzionale · Età dell'Oblio",
+      "description": [
+        "Assemble Goety's Dark Anvil from 4 Dark Ingots and 3 Dark Metal Blocks.",
+        "It repairs high-level gear without wearing out and anchors your occult smithing corner."
+      ],
+      "description_it": [
+        "Assembla l'Incudine Oscura di Goety con 4 Lingotti Oscuri e 3 Blocchi di Metallo Oscuro.",
+        "Consente riparazioni e fusioni d'incantamento senza usurarsi, ideale per la tua fucina occulta."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a15_goety_dark_wand"
+      ],
+      "icon": "goety:dark_anvil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge a Dark Anvil",
+          "title_it": "Forgia un'Incudine Oscura",
+          "item": "goety:dark_anvil",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:cursed_ingot",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "key": "a15_cataclysm_harbinger_kill",
+      "title": "Slay The Harbinger",
+      "title_it": "Sconfiggi l'Harbinger",
+      "subtitle": "Optional Boss · Age of Oblivion",
+      "subtitle_it": "Boss Opzionale · Età dell'Oblio",
+      "description": [
+        "Use your Mech Eye to locate the Ancient Factory, then wake The Harbinger with a Nether Star.",
+        "Dodge its laser sweeps and homing missiles to earn Witherite Ingots for explosive Cataclysm artillery."
+      ],
+      "description_it": [
+        "Usa l'Occhio Meccanico per raggiungere l'Antica Fabbrica, poi risveglia l'Harbinger con una Stella del Nether.",
+        "Schiva i suoi raggi laser e missili a ricerca per raccogliere Witherite e forgiare artiglieria di Cataclysm."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "a15_automation"
+      ],
+      "icon": "cataclysm:wither_assault_shoulder_weapon",
+      "tasks": [
+        {
+          "type": "kill",
+          "title": "Defeat The Harbinger",
+          "title_it": "Sconfiggi l'Harbinger",
+          "entity": "cataclysm:the_harbinger",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "cataclysm:witherite_ingot",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 6
+        }
+      ],
+      "shape": "gear"
+    },
+    {
+      "key": "a15_cataclysm_ignitium_chest",
+      "title": "Temper Ignitium Chestplate",
+      "title_it": "Tempra la Corazza di Ignitium",
+      "subtitle": "Optional Armor · Age of Oblivion",
+      "subtitle_it": "Armatura Opzionale · Età dell'Oblio",
+      "description": [
+        "Upgrade a Netherite Chestplate at a Smithing Table with an Ignitium Upgrade Template and an Ignitium Ingot.",
+        "It grants formidable fire resistance and endgame durability across both Oblivion and Singularity fights."
+      ],
+      "description_it": [
+        "Potenzia una Corazza di Netherite al tavolo da forgiatura con uno Schema di Ignitium e un Lingotto di Ignitium.",
+        "Offre protezione dal fuoco eccezionale e solidità perfetta per affrontare Oblio e Singolarità."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a15_step_ignitium"
+      ],
+      "icon": "cataclysm:ignitium_chestplate",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge the Ignitium Chestplate",
+          "title_it": "Forgia la Corazza di Ignitium",
+          "item": "cataclysm:ignitium_chestplate",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "cataclysm:bulwark_of_the_flame",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 300
+        }
+      ]
+    },
+    {
+      "key": "a15_cataclysm_spellbook",
+      "title": "Bind the Ignis Spell Book",
+      "title_it": "Vincola il Grimorio di Ignis",
+      "subtitle": "Optional Magic · Age of Oblivion",
+      "subtitle_it": "Magia Opzionale · Età dell'Oblio",
+      "description": [
+        "Smith a Blaze Spell Book with an Ignitium Upgrade Template and an Ignitium Ingot to unlock the Ignis Spell Book.",
+        "It channels devastating fire spells tuned for spellcasters conquering the final Cataclysm arenas."
+      ],
+      "description_it": [
+        "Forgia il Grimorio di Ignis al tavolo da forgiatura unendo un Libro di Incantesimi Blaze, Schema e Lingotto di Ignitium.",
+        "Potenzia la magia del fuoco fino a livelli devastanti per gli incantatori nelle arene finali."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a15_cataclysm_ignitium_chest"
+      ],
+      "icon": "cataclysm_spellbooks:ignis_spell_book",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge the Ignis Spell Book",
+          "title_it": "Forgia il Grimorio di Ignis",
+          "item": "cataclysm_spellbooks:ignis_spell_book",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "a15_draconic_chaotic_core",
+      "title": "Fuse a Chaotic Core",
+      "title_it": "Fondi un Nucleo Caotico",
+      "subtitle": "Optional Draconic · Age of Oblivion",
+      "subtitle_it": "Draconico Opzionale · Età dell'Oblio",
+      "description": [
+        "Combine Awakened Draconium Ingots, Awakened Cores, and Large Chaos Fragments in a Chaotic-tier Fusion ritual.",
+        "Chaotic Cores unlock the absolute peak of Draconic Evolution shields, weapons, and reactor engineering."
+      ],
+      "description_it": [
+        "Combina Draconio Risvegliato, Nuclei Risvegliati e Grandi Frammenti del Caos in un rituale di Fusione Caotica.",
+        "I Nuclei Caotici sbloccano l'apice assoluto di scudi, armi e reattori di Draconic Evolution."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a15_step_ignitium"
+      ],
+      "icon": "draconicevolution:chaotic_core",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Fuse a Chaotic Core",
+          "title_it": "Fondi un Nucleo Caotico",
+          "item": "draconicevolution:chaotic_core",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "draconicevolution:chaos_shard",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 320
+        }
+      ]
+    },
+    {
+      "key": "a15_mek_extras_cosmic",
+      "title": "Craft a Cosmic Circuit",
+      "title_it": "Forgia un Circuito Cosmico",
+      "subtitle": "Optional Tech · Age of Oblivion",
+      "subtitle_it": "Tecnologia Opzionale · Età dell'Oblio",
+      "description": [
+        "Combine Shining Alloy with a Supreme Control Circuit to assemble a Cosmic Control Circuit.",
+        "Cosmic tier unlocks extreme Mekanism factories and massive energy buffers before the final Infinity step."
+      ],
+      "description_it": [
+        "Unisci Lega Splendente e un Circuito di Controllo Supremo per creare un Circuito Cosmico.",
+        "Il grado Cosmico sblocca fabbriche e accumulatori estremi prima dell'ultimo salto verso l'Infinito."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a15_step_witherite"
+      ],
+      "icon": "mekanism_extras:cosmic_control_circuit",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Cosmic Control Circuit",
+          "title_it": "Forgia un Circuito di Controllo Cosmico",
+          "item": "mekanism_extras:cosmic_control_circuit",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism_extras:alloy_shining",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "a15_extendedae_256x",
+      "title": "Install a 256x Co-Processor",
+      "title_it": "Installa un Co-Processore 256x",
+      "subtitle": "Optional Automation · Age of Oblivion",
+      "subtitle_it": "Automazione Opzionale · Età dell'Oblio",
+      "description": [
+        "Pair a Crafting Co-Processing Unit with a 256k Storage Component to build a 256x Crafting Accelerator.",
+        "Supercharge your AE2 autocrafting CPU so Avaritia compression recipes finish in moments instead of hours."
+      ],
+      "description_it": [
+        "Unisci un'Unità di Co-Elaborazione a un Componente 256k per creare un Acceleratore di Creazione 256x.",
+        "Potenzia la CPU AE2 per completare in un attimo le pesanti catene di compressione di Avaritia."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a15_mek_extras_cosmic"
+      ],
+      "icon": "extendedae_plus:256x_crafting_accelerator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a 256x Crafting Accelerator",
+          "title_it": "Forgia un Acceleratore 256x",
+          "item": "extendedae_plus:256x_crafting_accelerator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 270
+        }
+      ]
+    },
+    {
       "key": "a15_complete",
       "title": "Complete the Age of Oblivion",
       "title_it": "Completa l'Età dell'Oblio",

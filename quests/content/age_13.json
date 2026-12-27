@@ -15,11 +15,11 @@
       "subtitle_it": "Inizio Capitolo · Età Divina",
       "description": [
         "Celestial gold binds divine relics, sacred aura, and spirit craft.",
-        "Claim your Age 13 guidebook to track Mystical Agriculture, Occultism rituals, Nature's Aura, and Macabre."
+        "Claim your Age 13 guidebook to explore Mystical Agriculture, Occultism rituals, Macabre, and Ars Ocultas."
       ],
       "description_it": [
         "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
-        "Ritira la guida dell'Età 13 per seguire Mystical Agriculture, rituali di Occultism, Nature's Aura e Macabre."
+        "Ritira la guida dell'Età 13 per esplorare Mystical Agriculture, rituali di Occultism, Macabre e Ars Ocultas."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -1051,6 +1051,293 @@
         }
       ],
       "shape": "diamond"
+    },
+    {
+      "key": "a13_mystical_master_crystal",
+      "title": "Forge a Master Infusion Crystal",
+      "title_it": "Forgia un Cristallo d'Infusione Maestro",
+      "subtitle": "Optional Mystical · Divine Age",
+      "subtitle_it": "Agricoltura Opzionale · Età Divina",
+      "description": [
+        "Surround a Supremium Gemstone with 4 Supremium Essence and 4 Prosperity Shards to craft a reusable Master Infusion Crystal.",
+        "It never loses durability, making bulk essence compression effortless for late-game seeds and autocrafters."
+      ],
+      "description_it": [
+        "Circonda una Gemma Supremium con 4 Essenze Supremium e 4 Frammenti di Prosperità per creare un Cristallo Maestro riutilizzabile.",
+        "Non si consuma mai, rendendo immediata la compressione di essenze in grandi quantità per i semi avanzati."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a13_farm"
+      ],
+      "icon": "mysticalagriculture:master_infusion_crystal",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Master Infusion Crystal",
+          "title_it": "Forgia un Cristallo d'Infusione Maestro",
+          "item": "mysticalagriculture:master_infusion_crystal",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:supremium_essence",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 260
+        }
+      ]
+    },
+    {
+      "key": "a13_mystical_harvester",
+      "title": "Build a Mystical Harvester",
+      "title_it": "Costruisci una Mietitrice Mistica",
+      "subtitle": "Optional Farming · Divine Age",
+      "subtitle_it": "Agricoltura Opzionale · Età Divina",
+      "description": [
+        "Assemble a Harvester from a Machine Frame, Iron Ingots, Soulium Ingots, and Diamond Scythes.",
+        "Power it beside your essence plots to automatically collect and replant resource crops around the clock."
+      ],
+      "description_it": [
+        "Assembla una Mietitrice con un Telaio Macchina, lingotti di Ferro e Soulium e Falci di Diamante.",
+        "Alimentala vicino ai tuoi campi per raccogliere e ripiantare automaticamente le colture mistiche."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a13_step_prosperity"
+      ],
+      "icon": "mysticalagriculture:harvester",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Build a Mystical Harvester",
+          "title_it": "Costruisci una Mietitrice Mistica",
+          "item": "mysticalagriculture:harvester",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:prosperity_shard",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 195
+        }
+      ]
+    },
+    {
+      "key": "a13_mystical_awakening",
+      "title": "Raise an Awakening Altar",
+      "title_it": "Erigi l'Altare del Risveglio",
+      "subtitle": "Optional Ritual · Divine Age",
+      "subtitle_it": "Rituale Opzionale · Età Divina",
+      "description": [
+        "Craft an Awakening Altar using Soulstone, Gold Ingots, and Orange Wool to begin high-tier essence infusions.",
+        "Pair it with Awakening Pedestals and Elemental Vessels so you are ready for Awakened Supremium in the next Age."
+      ],
+      "description_it": [
+        "Crea un Altare del Risveglio con Pietra dell'Anima, lingotti d'Oro e Lana Arancione per le infusioni di alto grado.",
+        "Abbinalo a Piedistalli del Risveglio e Vasi Elementali per prepararti al Supremium Risvegliato della prossima Età."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a13_mystical_harvester"
+      ],
+      "icon": "mysticalagriculture:awakening_altar",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Awakening Altar",
+          "title_it": "Crea un Altare del Risveglio",
+          "item": "mysticalagriculture:awakening_altar",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:tertium_essence",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ]
+    },
+    {
+      "key": "a13_occult_remote",
+      "title": "Bind a Storage Accessor",
+      "title_it": "Vincola un Telecomando d'Archivio",
+      "subtitle": "Optional Storage · Divine Age",
+      "subtitle_it": "Archivio Opzionale · Età Divina",
+      "description": [
+        "Perform the Occultism ritual to bind an Inert Storage Accessor with Ender Pearls and Quartz into a live Storage Remote.",
+        "Link it to your Storage Actuator to pull materials and drop off loot from anywhere, even across dimensions."
+      ],
+      "description_it": [
+        "Esegui il rituale di Occultism per vincolare un Telecomando Inerte con Perle di Ender e Quarzo.",
+        "Collegalo al tuo Attuatore d'Archivio per prelevare materiali e depositare bottino anche tra dimensioni diverse."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a13_storage"
+      ],
+      "icon": "occultism:storage_remote",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Bind a Storage Accessor",
+          "title_it": "Vincola un Telecomando d'Archivio",
+          "item": "occultism:storage_remote",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "occultism:spirit_attuned_gem",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "key": "a13_occult_miner",
+      "title": "Summon a Djinni Ore Miner",
+      "title_it": "Evoca un Minatore Djinni",
+      "subtitle": "Optional Occultism · Divine Age",
+      "subtitle_it": "Occultism Opzionale · Età Divina",
+      "description": [
+        "Upgrade a Foliot miner spirit with an Iesnium Pickaxe, Iron Block, Gold, and Lapis in a summoning ritual.",
+        "Place it inside a Dimensional Mineshaft to passively pull Iesnium, Prosperity, and rare ores from the Otherworld."
+      ],
+      "description_it": [
+        "Potenzia uno spirito minatore Foliot con un Piccone di Iesnium, Blocco di Ferro, Oro e Lapislazzuli.",
+        "Inseriscilo in un Pozzo Dimensionale per estrarre passivamente Iesnium, Prosperità e minerali rari dall'Altromondo."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a13_step_spirit_gem"
+      ],
+      "icon": "occultism:miner_djinni_ores",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Bind a Djinni Ore Miner lamp",
+          "title_it": "Ottieni una lampada Minatore Djinni",
+          "item": "occultism:miner_djinni_ores",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "occultism:iesnium_ingot",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "key": "a13_occult_iesnium_anvil",
+      "title": "Forge an Iesnium Anvil",
+      "title_it": "Forgia un'Incudine di Iesnium",
+      "subtitle": "Optional Crafting · Divine Age",
+      "subtitle_it": "Creazione Opzionale · Età Divina",
+      "description": [
+        "Bind an ordinary Anvil with 3 Iesnium Blocks and Marid Essence in a high-tier Occultism ritual.",
+        "An Iesnium Anvil never takes wear damage and reduces the experience cost of repairing and combining enchanted gear."
+      ],
+      "description_it": [
+        "Vincola un'incudine comune con 3 Blocchi di Iesnium ed Essenza di Marid in un rituale avanzato di Occultism.",
+        "L'Incudine di Iesnium non si consuma mai e riduce il costo in esperienza per riparazioni e incantamenti."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a13_occult_miner"
+      ],
+      "icon": "occultism:iesnium_anvil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Forge an Iesnium Anvil",
+          "title_it": "Forgia un'Incudine di Iesnium",
+          "item": "occultism:iesnium_anvil",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 24
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "key": "a13_macabre_dirk",
+      "title": "Craft a Sacrificial Dirk",
+      "title_it": "Forgia un Pugnale Sacrificale",
+      "subtitle": "Optional Macabre · Divine Age",
+      "subtitle_it": "Macabre Opzionale · Età Divina",
+      "description": [
+        "Combine 2 Nether Wart Blocks, a Netherite Ingot, a Blaze Rod, and a Gold Nugget to forge Macabre's Sacrificial Dirk.",
+        "Keep full health and healing ready before cutting four offerings to open the bloody path toward The Pit."
+      ],
+      "description_it": [
+        "Combina 2 Blocchi di Verruche del Nether, un lingotto di Netherite, una Verga di Blaze e una Pepita d'Oro per il Pugnale Sacrificale.",
+        "Tieni pronte cure e vita piena prima di compiere le quattro offerte che aprono la via verso la Fossa."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a13_sword"
+      ],
+      "icon": "macabre:sacrificial_dirk",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Sacrificial Dirk",
+          "title_it": "Forgia un Pugnale Sacrificale",
+          "item": "macabre:sacrificial_dirk",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "macabre:blood_clot_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
     },
     {
       "key": "a13_complete",
