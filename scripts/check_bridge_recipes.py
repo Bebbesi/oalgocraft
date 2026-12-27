@@ -69,28 +69,41 @@ def load_rows(name: str) -> list[dict]:
 def _scan_zip(z: zipfile.ZipFile, label: str, namespaces: set[str], lang_re, tag_re,
               modids, fluids, chemicals, fluid_tags, depth: int = 0) -> None:
     names = z.namelist()
-    if "META-INF/neoforge.mods.toml" in names:
+    name_set = set(names)
+    if "META-INF/neoforge.mods.toml" in name_set:
         toml = z.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace")
         modids.update(re.findall(r'^\s*modId\s*=\s*"([^"]+)"', toml, re.M))
-    for n in names:
-        if depth < 2 and n.startswith("META-INF/jarjar/") and n.endswith(".jar"):
+    nested_paths = []
+    if depth < 2:
+        if "META-INF/jarjar/metadata.json" in name_set:
             try:
-                with zipfile.ZipFile(io.BytesIO(z.read(n))) as nz:
-                    _scan_zip(nz, f"{label}!{n}", namespaces, lang_re, tag_re,
-                              modids, fluids, chemicals, fluid_tags, depth + 1)
-            except (zipfile.BadZipFile, OSError):
+                jj = json.loads(z.read("META-INF/jarjar/metadata.json").decode("utf-8", "replace"))
+                if isinstance(jj, dict):
+                    nested_paths = [e["path"] for e in jj.get("jars", [])
+                                    if isinstance(e, dict) and isinstance(e.get("path"), str) and e["path"] in name_set]
+            except (ValueError, UnicodeDecodeError):
                 pass
-            continue
+        else:
+            nested_paths = [n for n in names if n.startswith("META-INF/jarjar/") and n.endswith(".jar")]
+    for n in nested_paths:
+        try:
+            with zipfile.ZipFile(io.BytesIO(z.read(n))) as nz:
+                _scan_zip(nz, f"{label}!{n}", namespaces, lang_re, tag_re,
+                          modids, fluids, chemicals, fluid_tags, depth + 1)
+        except (zipfile.BadZipFile, OSError, KeyError):
+            pass
+    for n in names:
         m = tag_re.match(n)
         if m:
             try:
-                values = json.loads(z.read(n)).get("values", [])
+                raw = json.loads(z.read(n))
+                values = raw.get("values", []) if isinstance(raw, dict) else []
             except (ValueError, UnicodeDecodeError):
                 continue
             tag = f"{m.group(1)}:{m.group(2)}"
             for v in values:
-                v = v if isinstance(v, str) else v.get("id", "")
-                if v.startswith("#"):
+                v = v if isinstance(v, str) else (v.get("id", "") if isinstance(v, dict) else "")
+                if not v or v.startswith("#"):
                     continue
                 fluid_tags.setdefault(tag, set()).add(v)
                 fluids.setdefault(v, f"fluid tag #{tag} in {label}")
@@ -100,6 +113,8 @@ def _scan_zip(z: zipfile.ZipFile, label: str, namespaces: set[str], lang_re, tag
             try:
                 lang = json.loads(z.read(n).decode("utf-8", "replace"))
             except ValueError:
+                continue
+            if not isinstance(lang, dict):
                 continue
             for key in lang:
                 parts = key.split(".")
@@ -198,6 +213,9 @@ def main() -> int:
     ap.add_argument("--mods", default=str(MODS))
     a = ap.parse_args()
     mods_dir = Path(a.mods)
+    if not mods_dir.is_dir():
+        print(f"mods directory not found: {mods_dir}", file=sys.stderr)
+        return 1
     files = sorted(Path(a.dir).rglob("*.json"))
     if not files:
         print(f"no recipe JSON under {a.dir}")
