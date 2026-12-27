@@ -24,12 +24,15 @@ neoForge {
     }
 }
 
+neoForge.addModdingDependenciesTo(sourceSets.test)
+
 // Requires an external Placebo-Suite-26.4.jar (not standalone in offline/CI builds).
 // Pass -PplaceboJar=<path> or set OALGO_PLACEBO_JAR when building locally.
 def placeboJarPath = project.findProperty('placeboJar') ?: System.getenv('OALGO_PLACEBO_JAR') ?: '../../../../_build/merged-suites-v3/Placebo-Suite-26.4.jar'
 
 dependencies {
     compileOnly files(placeboJarPath)
+    testImplementation files(placeboJarPath)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

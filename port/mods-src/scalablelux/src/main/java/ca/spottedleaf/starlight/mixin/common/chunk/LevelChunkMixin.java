@@ -27,8 +27,14 @@ public abstract class LevelChunkMixin implements ExtendedChunk {
             at = @At("TAIL")
     )
     public void onTransitionToFull(ServerLevel serverLevel, ProtoChunk protoChunk, LevelChunk.PostLoadProcessor postLoadProcessor, CallbackInfo ci) {
-        this.scalablelux$setBlockNibbles(((ExtendedChunk)protoChunk).scalablelux$getBlockNibbles());
-        this.scalablelux$setSkyNibbles(((ExtendedChunk)protoChunk).scalablelux$getSkyNibbles());
+        final var protoBlock = ((ExtendedChunk)protoChunk).scalablelux$getBlockNibbles();
+        final var protoSky = ((ExtendedChunk)protoChunk).scalablelux$getSkyNibbles();
+        if (protoBlock != null) {
+            this.scalablelux$setBlockNibbles(protoBlock);
+        }
+        if (protoSky != null) {
+            this.scalablelux$setSkyNibbles(protoSky);
+        }
         this.scalablelux$setSkyEmptinessMap(((ExtendedChunk)protoChunk).scalablelux$getSkyEmptinessMap());
         this.scalablelux$setBlockEmptinessMap(((ExtendedChunk)protoChunk).scalablelux$getBlockEmptinessMap());
     }

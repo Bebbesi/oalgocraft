@@ -1,0 +1,222 @@
+package ca.spottedleaf.starlight.common;
+
+import ca.spottedleaf.starlight.common.light.SWMRNibbleArray;
+import ca.spottedleaf.starlight.common.light.StarLightInterface;
+import ca.spottedleaf.starlight.common.light.vanillainterface.BaseLevelLightEngineVanillaInterface;
+import ca.spottedleaf.starlight.common.util.CoordinateUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.chunk.LightChunk;
+import net.minecraft.world.level.chunk.LightChunkGetter;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ScalableLuxBugFixTest {
+
+    @Test
+    void concurrentLightQueueIsEmptyUsesLockAndTracksState() {
+        StarLightInterface.ConcurrentLightQueue queue = new StarLightInterface.ConcurrentLightQueue(null);
+        assertTrue(queue.isEmpty());
+
+        StarLightInterface.LightQueue.ChunkTasks tasks = queue.queueBlockChange(new BlockPos(5, 64, -7));
+        assertNotNull(tasks);
+        assertFalse(queue.isEmpty());
+
+        StarLightInterface.LightQueue.ChunkTasks taken = queue.takeTask(CoordinateUtils.getChunkKey(0, -1));
+        assertSame(tasks, taken);
+        assertTrue(queue.isEmpty());
+    }
+
+    @Test
+    void simpleLightQueueRemoveChunkCompletesFutureAndClearsTask() {
+        StarLightInterface.SimpleLightQueue queue = new StarLightInterface.SimpleLightQueue(null);
+        ChunkPos pos = new ChunkPos(3, -4);
+        StarLightInterface.LightQueue.ChunkTasks tasks = queue.queueBlockChange(pos.getBlockAt(1, 64, 1));
+        assertFalse(queue.isEmpty());
+        assertFalse(tasks.onComplete.isDone());
+
+        queue.removeChunk(pos);
+        assertTrue(queue.isEmpty());
+        assertTrue(tasks.onComplete.isDone());
+    }
+
+    @Test
+    void clientRemoveLightDataClearsEnabledChunksAndQueuedTasks() {
+        LightChunkGetter nonLevelGetter = new LightChunkGetter() {
+            @Override
+            public LightChunk getChunkForLighting(int chunkX, int chunkZ) {
+                return null;
+            }
+
+            @Override
+            public void onLightUpdate(LightLayer layer, SectionPos pos) {
+            }
+
+            @Override
+            public BlockGetter getLevel() {
+                return LevelHeightAccessor.create(-64, 384) instanceof BlockGetter bg ? bg : null;
+            }
+        };
+
+        BaseLevelLightEngineVanillaInterface engine = new BaseLevelLightEngineVanillaInterface(nonLevelGetter, true, true);
+        ChunkPos pos = new ChunkPos(7, -11);
+        long key = CoordinateUtils.getChunkKey(pos);
+        engine.scalablelux$getBlockLightMap().put(key, new SWMRNibbleArray[0]);
+        engine.scalablelux$getSkyLightMap().put(key, new SWMRNibbleArray[0]);
+        engine.setLightEnabled(pos, true);
+        assertTrue(engine.scalablelux$getLightingEnabledChunks().contains(pos.pack()));
+
+        engine.scalablelux$clientRemoveLightData(pos);
+        assertFalse(engine.scalablelux$getBlockLightMap().containsKey(key));
+        assertFalse(engine.scalablelux$getSkyLightMap().containsKey(key));
+        assertFalse(engine.scalablelux$getLightingEnabledChunks().contains(pos.pack()));
+    }
+
+    @Test
+    void clientUpdateLightIgnoresNullWorldWithoutThrowing() {
+        LightChunkGetter nonLevelGetter = new LightChunkGetter() {
+            @Override
+            public LightChunk getChunkForLighting(int chunkX, int chunkZ) {
+                return null;
+            }
+
+            @Override
+            public void onLightUpdate(LightLayer layer, SectionPos pos) {
+            }
+
+            @Override
+            public BlockGetter getLevel() {
+                return null;
+            }
+        };
+
+        BaseLevelLightEngineVanillaInterface engine = new BaseLevelLightEngineVanillaInterface(nonLevelGetter, true, true);
+        assertDoesNotThrow(() -> engine.scalablelux$clientUpdateLight(LightLayer.BLOCK, SectionPos.of(0, 0, 0), new DataLayer(), true));
+        assertDoesNotThrow(() -> engine.scalablelux$clientUpdateLight(LightLayer.SKY, SectionPos.of(0, 99, 0), new DataLayer(), true));
+    }
+
+    @Test
+    void levelMixinUsesChunkZNotChunkX() throws Exception {
+        // Verify compiled bytecode of LevelMixin.scalablelux$getAnyChunkImmediately loads arg1 (chunkX)
+        // followed by arg2 (chunkZ), not arg1 twice.
+        try (var in = getClass().getClassLoader().getResourceAsStream(
+                "ca/spottedleaf/starlight/mixin/common/world/LevelMixin.class")) {
+            assertNotNull(in, "LevelMixin.class must be readable from classpath");
+            byte[] bytes = in.readAllBytes();
+            java.util.List<Integer> iloadVars = new java.util.ArrayList<>();
+            new org.objectweb.asm.ClassReader(bytes).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if ("scalablelux$getAnyChunkImmediately".equals(name)) {
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                            @Override
+                            public void visitVarInsn(int opcode, int varIndex) {
+                                if (opcode == org.objectweb.asm.Opcodes.ILOAD) {
+                                    iloadVars.add(varIndex);
+                                }
+                            }
+                        };
+                    }
+                    return null;
+                }
+            }, 0);
+            assertEquals(java.util.List.of(1, 2), iloadVars,
+                    "LevelMixin.scalablelux$getAnyChunkImmediately must pass (chunkX=1, chunkZ=2)");
+        }
+    }
+
+    @Test
+    void handleUpdateInternalCompletesFutureExceptionallyOnTaskFailure() throws Exception {
+        StarLightInterface iface = new StarLightInterface(null, false, false, null);
+        StarLightInterface.LightQueue.ChunkTasks tasks = new StarLightInterface.LightQueue.ChunkTasks(CoordinateUtils.getChunkKey(0, 0));
+        RuntimeException boom = new RuntimeException("boom");
+        tasks.lightTasks = java.util.List.of(() -> {
+            throw boom;
+        });
+
+        Method handleUpdate = StarLightInterface.class.getDeclaredMethod(
+                "handleUpdateInternal",
+                StarLightInterface.LightQueue.ChunkTasks.class,
+                ca.spottedleaf.starlight.common.light.SkyStarLightEngine.class,
+                ca.spottedleaf.starlight.common.light.BlockStarLightEngine.class
+        );
+        handleUpdate.setAccessible(true);
+
+        var thrown = assertThrows(java.lang.reflect.InvocationTargetException.class,
+                () -> handleUpdate.invoke(iface, tasks, null, null));
+        assertSame(boom, thrown.getCause());
+        assertTrue(tasks.onComplete.isDone(), "onComplete must finish even when a light task throws");
+        assertTrue(tasks.onComplete.isCompletedExceptionally(), "onComplete must record the thrown failure");
+    }
+
+    @Test
+    void concurrentLightQueueHandlesConcurrentEnqueueAndTake() throws Exception {
+        StarLightInterface.ConcurrentLightQueue queue = new StarLightInterface.ConcurrentLightQueue(null);
+        CountDownLatch start = new CountDownLatch(1);
+        AtomicBoolean failed = new AtomicBoolean(false);
+        long key = CoordinateUtils.getChunkKey(2, 3);
+
+        Thread producer = new Thread(() -> {
+            try {
+                start.await();
+                for (int i = 0; i < 500; i++) {
+                    queue.queueBlockChange(new BlockPos(32 + (i & 15), 64, 48 + ((i >> 4) & 15)));
+                }
+            } catch (Throwable t) {
+                failed.set(true);
+            }
+        });
+        Thread consumer = new Thread(() -> {
+            try {
+                start.await();
+                for (int i = 0; i < 500; i++) {
+                    if (!queue.isEmpty()) {
+                        try {
+                            queue.takeTask(key);
+                        } catch (NullPointerException ignored) {
+                            // Another iteration may have already drained the single chunk key.
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                failed.set(true);
+            }
+        });
+        producer.start();
+        consumer.start();
+        start.countDown();
+        producer.join(TimeUnit.SECONDS.toMillis(5));
+        consumer.join(TimeUnit.SECONDS.toMillis(5));
+        assertFalse(producer.isAlive(), "Producer thread must finish within timeout");
+        assertFalse(consumer.isAlive(), "Consumer thread must finish within timeout");
+        assertFalse(failed.get(), "Concurrent enqueue/isEmpty/take must not throw unexpected errors");
+    }
+
+    @Test
+    void swmrNibbleArrayInitAndHiddenRoundTrip() {
+        SWMRNibbleArray arr = new SWMRNibbleArray();
+        arr.set(1, 2, 3, 12);
+        assertTrue(arr.updateVisible());
+        arr.setHidden();
+        assertTrue(arr.isHiddenUpdating());
+        assertTrue(arr.updateVisible());
+        assertNull(arr.toVanillaNibble());
+        arr.setNonNull();
+        assertTrue(arr.isInitialisedUpdating());
+        assertTrue(arr.updateVisible());
+        DataLayer vanilla = arr.toVanillaNibble();
+        assertNotNull(vanilla);
+        assertEquals(12, vanilla.get(1, 2, 3));
+    }
+}
