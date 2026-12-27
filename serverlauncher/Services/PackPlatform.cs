@@ -18,13 +18,25 @@ public static class PackPlatform
         if (OalgoPackService.RepoRoot is not { } root) return;
         try
         {
-            using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "scripts", "platform.json")));
-            var json = file.RootElement;
-            if (json.TryGetProperty("minecraft", out var mc) && mc.GetString() is { Length: > 0 } m) Minecraft = m;
-            if (json.TryGetProperty("neoforge", out var nf) && nf.GetString() is { Length: > 0 } n) NeoForge = n;
-            if (json.TryGetProperty("java", out var java) && java.TryGetInt32(out var j)) JavaMajor = j;
+            var text = File.ReadAllText(Path.Combine(root, "scripts", "platform.json"));
+            (Minecraft, NeoForge, JavaMajor) = ParseJson(text, Minecraft, NeoForge, JavaMajor);
         }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException) { }
+    }
+
+    internal static (string Minecraft, string NeoForge, int JavaMajor) ParseJson(
+        string jsonText, string defaultMinecraft, string defaultNeoForge, int defaultJavaMajor)
+    {
+        var minecraft = defaultMinecraft;
+        var neoforge = defaultNeoForge;
+        var javaMajor = defaultJavaMajor;
+        using var file = JsonDocument.Parse(jsonText);
+        if (file.RootElement.ValueKind != JsonValueKind.Object) return (minecraft, neoforge, javaMajor);
+        var json = file.RootElement;
+        if (json.TryGetProperty("minecraft", out var mc) && mc.ValueKind == JsonValueKind.String && mc.GetString() is { Length: > 0 } m) minecraft = m;
+        if (json.TryGetProperty("neoforge", out var nf) && nf.ValueKind == JsonValueKind.String && nf.GetString() is { Length: > 0 } n) neoforge = n;
+        if (json.TryGetProperty("java", out var java) && java.ValueKind == JsonValueKind.Number && java.TryGetInt32(out var j) && j > 0) javaMajor = j;
+        return (minecraft, neoforge, javaMajor);
     }
 
     /// <summary>NeoForge builds for this Minecraft version start with its first two numbers: 26.4 -> "26.4.".</summary>

@@ -1130,11 +1130,13 @@ public sealed class MainForm : Form
 
             var snapshot = await snapshotTask;
             var resources = await resourcesTask;
+            if (IsDisposed || Disposing) return;
             UpdateHardware(snapshot, resources);
 
             LiveServerMetrics liveMetrics = metricsTask is not null
                 ? await metricsTask
                 : new LiveServerMetrics(false, "none", DateTimeOffset.MinValue, 0, null, null, 0, 0, 0, 80, 0, Array.Empty<PlayerTelemetry>());
+            if (IsDisposed || Disposing) return;
             _latestMetrics = liveMetrics;
 
             WorldgenIntegrationStatus? integration = null;
@@ -1534,8 +1536,10 @@ public sealed class MainForm : Form
         if (!_eulaCheck.Checked) { ShowError("Read the official Minecraft EULA and check the box before recording acceptance."); return; }
         try
         {
-            _settings.ServerDirectory = _serverPathBox.Text.Trim();
-            ServerFilesService.AcceptEula(_settings.ServerDirectory);
+            var directory = GetCurrentServerDirectory();
+            if (string.IsNullOrWhiteSpace(directory)) { ShowError("Choose a server folder first."); return; }
+            ServerFilesService.AcceptEula(directory);
+            _settings.ServerDirectory = directory;
             _eulaStatus.Text = "EULA accepted by server owner.";
             _eulaStatus.ForeColor = Good;
             UpdateServerState();

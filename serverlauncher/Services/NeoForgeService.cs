@@ -76,7 +76,7 @@ public sealed class NeoForgeService
         progress.Report("Running the NeoForge server installer…");
         var start = new ProcessStartInfo
         {
-            FileName = javaPath,
+            FileName = java.Executable,
             WorkingDirectory = directory,
             UseShellExecute = false,
             RedirectStandardOutput = true,
@@ -93,7 +93,12 @@ public sealed class NeoForgeService
         process.ErrorDataReceived += (_, e) => { if (e.Data is not null) { lock (outputLock) output.Add(e.Data); progress.Report(e.Data); } };
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        await process.WaitForExitAsync(cancellationToken);
+        try
+        {
+            await process.WaitForExitAsync(cancellationToken);
+            try { process.WaitForExit(1500); } catch { }
+        }
+        catch (OperationCanceledException) { try { process.Kill(entireProcessTree: true); } catch { } throw; }
         if (process.ExitCode != 0)
         {
             string tail;

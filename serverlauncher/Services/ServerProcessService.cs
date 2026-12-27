@@ -75,6 +75,8 @@ public sealed class ServerProcessService : IDisposable
                 {
                     exitCode = -1;
                 }
+                // Allow trailing async stdout/stderr callbacks (crash report path, exit error) to flush before dispose.
+                try { launchedProcess.WaitForExit(1500); } catch { }
                 lock (_gate)
                 {
                     if (ReferenceEquals(_process, launchedProcess))

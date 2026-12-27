@@ -24,8 +24,15 @@ public static class JavaDiscovery
         var stderrTask = process.StandardError.ReadToEndAsync(cancellationToken);
         await process.WaitForExitAsync(cancellationToken);
         var version = (await stderrTask) + " " + (await stdoutTask);
-        var match = Regex.Match(version, "version \\\"(?<version>[^\\\"]+)\\\"|openjdk (?<version>\\d+(?:\\.\\d+){0,2})", RegexOptions.IgnoreCase);
-        var versionText = match.Success ? match.Groups["version"].Value : version.Trim();
+        return ParseVersionOutput(executable, version, process.ExitCode);
+    }
+
+    internal static JavaInfo ParseVersionOutput(string executable, string combinedOutput, int exitCode = 0)
+    {
+        if (exitCode != 0)
+            return new JavaInfo(executable, combinedOutput.Trim(), -1, false);
+        var match = Regex.Match(combinedOutput, "version \\\"(?<version>[^\\\"]+)\\\"|openjdk (?<version>\\d+(?:\\.\\d+){0,2})", RegexOptions.IgnoreCase);
+        var versionText = match.Success ? match.Groups["version"].Value : combinedOutput.Trim();
         var majorMatch = Regex.Match(versionText, @"^(?:1\.)?(?<major>\d+)");
         var major = majorMatch.Success && int.TryParse(majorMatch.Groups["major"].Value, out var parsed) ? parsed : -1;
         return new JavaInfo(executable, versionText, major, major >= PackPlatform.JavaMajor);
@@ -45,7 +52,9 @@ public static class JavaDiscovery
     public static string ResolveExecutable(string executable)
     {
         if (File.Exists(executable)) return Path.GetFullPath(executable);
-        if (string.Equals(executable, "java", StringComparison.OrdinalIgnoreCase) && FindOnPath() is { } found) return found;
+        var isBareJava = string.Equals(executable, "java", StringComparison.OrdinalIgnoreCase) ||
+            (OperatingSystem.IsWindows() && string.Equals(executable, "java.exe", StringComparison.OrdinalIgnoreCase));
+        if (isBareJava && FindOnPath() is { } found) return found;
         throw new FileNotFoundException("Java executable was not found. Select java.exe in Settings.", executable);
     }
 }
