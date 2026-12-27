@@ -357,33 +357,41 @@ public final class SchematicBuilderTask implements MindTask {
 
     @Override
     public void cancel() {
-        Status prev = status.get();
-        if (prev == Status.SUCCEEDED || prev == Status.FAILED || prev == Status.CANCELLED) {
-            return;
-        }
-        status.set(Status.CANCELLED);
-        if (errorMessage.get().isEmpty()) {
-            errorMessage.set("Cancelled by user/RPC");
+        synchronized (status) {
+            Status prev = status.get();
+            if (prev == Status.SUCCEEDED || prev == Status.FAILED || prev == Status.CANCELLED) {
+                return;
+            }
+            if (errorMessage.get().isEmpty()) {
+                errorMessage.set("Cancelled by user/RPC");
+            }
+            playerPhase = PlayerPhase.DONE;
+            testPhase = TestPhase.DONE;
+            status.set(Status.CANCELLED);
         }
         stopActiveNavigation();
         CompletableFuture<JsonObject> f = serverFuture;
         if (f != null && !f.isDone()) {
             f.cancel(false);
         }
-        playerPhase = PlayerPhase.DONE;
-        testPhase = TestPhase.DONE;
         refreshResultSnapshot();
         publishSchematicEvent("build_cancelled", "WARN", resultSnapshot.get().deepCopy());
     }
 
     @Override
     public void tick(Minecraft mc) {
-        Status cur = status.get();
-        if (cur == Status.SUCCEEDED || cur == Status.FAILED || cur == Status.CANCELLED) {
-            return;
+        boolean justStarted = false;
+        synchronized (status) {
+            Status cur = status.get();
+            if (cur == Status.SUCCEEDED || cur == Status.FAILED || cur == Status.CANCELLED) {
+                return;
+            }
+            if (cur == Status.PENDING) {
+                status.set(Status.RUNNING);
+                justStarted = true;
+            }
         }
-        if (cur == Status.PENDING) {
-            status.set(Status.RUNNING);
+        if (justStarted) {
             publishSchematicEvent("build_started", "INFO", buildStartPayload());
         }
         if (mc == null || mc.level == null || mc.player == null) {
@@ -400,7 +408,9 @@ public final class SchematicBuilderTask implements MindTask {
             LOG.warn("[oalgomind] SchematicBuilderTask {} failed: {}", id, t.toString());
             fail(t.getClass().getSimpleName() + ": " + (t.getMessage() != null ? t.getMessage() : "unexpected error"));
         }
-        refreshResultSnapshot();
+        if (!isDone()) {
+            refreshResultSnapshot();
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -2678,8 +2688,14 @@ public final class SchematicBuilderTask implements MindTask {
     // -------------------------------------------------------------------------
 
     private void succeed(String note) {
-        status.set(Status.SUCCEEDED);
-        progress = 1.0;
+        synchronized (status) {
+            Status prev = status.get();
+            if (prev == Status.SUCCEEDED || prev == Status.FAILED || prev == Status.CANCELLED) {
+                return;
+            }
+            progress = 1.0;
+            status.set(Status.SUCCEEDED);
+        }
         refreshResultSnapshot();
         JsonObject payload = resultSnapshot.get().deepCopy();
         payload.addProperty("note", note);
@@ -2687,8 +2703,14 @@ public final class SchematicBuilderTask implements MindTask {
     }
 
     private void fail(String message) {
-        errorMessage.set(message != null ? message : "unknown failure");
-        status.set(Status.FAILED);
+        synchronized (status) {
+            Status prev = status.get();
+            if (prev == Status.SUCCEEDED || prev == Status.FAILED || prev == Status.CANCELLED) {
+                return;
+            }
+            errorMessage.set(message != null ? message : "unknown failure");
+            status.set(Status.FAILED);
+        }
         stopActiveNavigation();
         refreshResultSnapshot();
         publishSchematicEvent("build_failed", "ERROR", resultSnapshot.get().deepCopy());

@@ -302,12 +302,18 @@ public final class PanoramaScanner implements MindTask {
 
     @Override
     public void cancel() {
-        Status prev = status.getAndSet(Status.CANCELLED);
-        if (prev == Status.SUCCEEDED || prev == Status.FAILED || prev == Status.CANCELLED) {
-            return;
+        JsonObject err = JsonUtil.err("CANCELLED", "Panorama scan cancelled");
+        err.addProperty("taskId", id);
+        synchronized (status) {
+            Status prev = status.get();
+            if (prev == Status.SUCCEEDED || prev == Status.FAILED || prev == Status.CANCELLED) {
+                return;
+            }
+            phase = Phase.DONE;
+            errorMessage = "Cancelled";
+            finalResult = err;
+            status.set(Status.CANCELLED);
         }
-        phase = Phase.DONE;
-        errorMessage = "Cancelled";
         CompletableFuture<?> cap = inflightCapture;
         if (cap != null) {
             cap.cancel(false);
@@ -328,15 +334,17 @@ public final class PanoramaScanner implements MindTask {
             }
         } catch (Throwable ignored) {
         }
-        JsonObject err = JsonUtil.err("CANCELLED", "Panorama scan cancelled");
-        err.addProperty("taskId", id);
-        finalResult = err;
         completionFuture.complete(err);
         publishEvent("panorama_cancelled", "INFO", err);
     }
 
     private void initScan(Minecraft mc, LocalPlayer player) {
-        status.set(Status.RUNNING);
+        synchronized (status) {
+            if (status.get() != Status.PENDING) {
+                return;
+            }
+            status.set(Status.RUNNING);
+        }
         startedAtMs = System.currentTimeMillis();
         origYaw = player.getYRot();
         origPitch = player.getXRot();
@@ -558,10 +566,15 @@ public final class PanoramaScanner implements MindTask {
             JsonObject result = inflightStitch.join();
             inflightStitch = null;
             restorePoseIfNeeded(mc);
-            finalResult = result;
-            progress = 1.0;
-            phase = Phase.DONE;
-            status.set(Status.SUCCEEDED);
+            synchronized (status) {
+                if (status.get() != Status.RUNNING) {
+                    return;
+                }
+                finalResult = result;
+                progress = 1.0;
+                phase = Phase.DONE;
+                status.set(Status.SUCCEEDED);
+            }
             completionFuture.complete(result);
             JsonObject ev = new JsonObject();
             ev.addProperty("action", "panorama_done");
@@ -576,12 +589,19 @@ public final class PanoramaScanner implements MindTask {
     private void finishFailure(Minecraft mc, String message) {
         restorePoseIfNeeded(mc);
         clearTiles();
-        phase = Phase.DONE;
-        errorMessage = message != null ? message : "Panorama failed";
-        status.set(Status.FAILED);
-        JsonObject err = JsonUtil.err("PANORAMA_FAILED", errorMessage);
+        String msg = message != null ? message : "Panorama failed";
+        JsonObject err = JsonUtil.err("PANORAMA_FAILED", msg);
         err.addProperty("taskId", id);
-        finalResult = err;
+        synchronized (status) {
+            Status prev = status.get();
+            if (prev == Status.SUCCEEDED || prev == Status.FAILED || prev == Status.CANCELLED) {
+                return;
+            }
+            phase = Phase.DONE;
+            errorMessage = msg;
+            finalResult = err;
+            status.set(Status.FAILED);
+        }
         completionFuture.complete(err);
         publishEvent("panorama_failed", "WARN", err);
     }

@@ -115,6 +115,22 @@ public final class BlockInteractionEngine {
         }
     }
 
+    /** Fails pending interaction futures and detaches the client tick listener during shutdown. */
+    public void shutdown() {
+        List<TickTask> pending = new ArrayList<>(activeTasks);
+        activeTasks.clear();
+        for (TickTask task : pending) {
+            task.complete(JsonUtil.err("SHUTTING_DOWN", "BlockInteractionEngine is shutting down"));
+        }
+        if (eventBusRegistered.compareAndSet(true, false)) {
+            try {
+                NeoForge.EVENT_BUS.unregister(this);
+            } catch (LinkageError | RuntimeException ignored) {
+                // Safe shutdown if event bus is unavailable or already torn down.
+            }
+        }
+    }
+
     @SubscribeEvent
     public void onClientTick(ClientTickEvent.Post event) {
         if (activeTasks.isEmpty()) {
