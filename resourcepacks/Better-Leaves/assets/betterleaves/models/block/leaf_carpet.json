@@ -15,7 +15,7 @@
 				"south": {"uv": [4, 12, 12, 12.5], "texture": "#wool", "tintindex": 0},
 				"west": {"uv": [3.5, 4, 4, 12], "rotation": 270, "texture": "#wool", "tintindex": 0},
 				"up": {"uv": [4, 4, 12, 12], "texture": "#wool", "tintindex": 0},
-				"down": {"uv": [4, 4, 12, 12], "texture": "#wool", "cullface": "#wool", "tintindex": 0}
+				"down": {"uv": [4, 4, 12, 12], "texture": "#wool", "cullface": "down", "tintindex": 0}
 			}
 		},
 		{

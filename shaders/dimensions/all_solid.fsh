@@ -147,16 +147,16 @@ float bias(){
 }
 
 vec4 texture2D_POMSwitch(
-	sampler2D sampler, 
+	sampler2D texSampler, 
 	vec2 lightmapCoord,
 	vec4 dcdxdcdy, 
 	bool ifPOM,
 	float LOD
 ){
 	if(ifPOM){
-		return textureGrad(sampler, lightmapCoord, dcdxdcdy.xy, dcdxdcdy.zw);
+		return textureGrad(texSampler, lightmapCoord, dcdxdcdy.xy, dcdxdcdy.zw);
 	}else{
-		return texture2D(sampler, lightmapCoord, LOD);
+		return texture2D(texSampler, lightmapCoord, LOD);
 	}
 }
 
@@ -225,7 +225,7 @@ void main() {
 	#if defined Puddles && defined WORLD && !defined ENTITIES && !defined HAND
 		if (isRaining > 1e-4) needWorldPos = true;
 	#endif
-	#if defined FANCY_END_PORTAL && defined WORLD && !defined ENTITIES && !defined HAND
+	#if defined FANCY_END_PORTAL && defined MC_NORMAL_MAP && defined WORLD && !defined ENTITIES && !defined HAND
 		if (PORTAL > 0) needWorldPos = true;
 	#endif
 	if (needWorldPos) {
@@ -337,7 +337,7 @@ void main() {
 
 	if(LIGHTNING > 0) Albedo = vec4(1);
 
-	#ifdef FANCY_END_PORTAL
+	#if defined FANCY_END_PORTAL && defined MC_NORMAL_MAP
 		#if defined WORLD && !defined ENTITIES && !defined HAND
 		float endPortalEmission = 0.0;
 		if(PORTAL > 0) {
@@ -373,7 +373,7 @@ void main() {
 				float volumeCoeff = exp(-density*(i+1));
 
 				vec3 lighting =  vec3(0.5,0.75,1.0) * 0.1 * exp(-10*density) + vec3(END_FOG_R, END_FOG_G, END_FOG_B) * verticalGradient2 * 2.0;
-				color += (lighting - lighting * volumeCoeff) * absorbance;;
+				color += (lighting - lighting * volumeCoeff) * absorbance;
 				absorbance *= volumeCoeff;
 				endPortalEmission += verticalGradient*verticalGradient ;
 				uv += rayDir;
@@ -489,7 +489,7 @@ void main() {
 			gl_FragData[1].a = SpecularTex.a;
 		#endif
 
-		#ifdef FANCY_END_PORTAL
+		#if defined FANCY_END_PORTAL && defined MC_NORMAL_MAP
 			#if defined WORLD && !defined ENTITIES && !defined HAND
 				if(PORTAL > 0) gl_FragData[1].a = endPortalEmission;
 			#endif
