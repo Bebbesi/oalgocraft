@@ -13484,6 +13484,20 @@
       ]
     },
     {
+      "script": "patch_amendments_sign_gui_center_26_4.py",
+      "jars": [
+        "Supplementaries-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_logfix_c_vs2_lithium_options_26_4.py",
       "jars": [
         "VS2-Suite-26.4.jar"
