@@ -13733,6 +13733,20 @@
         "--apply",
         "{mods}/EnderIO-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_journeymap_beacon_depth_26_4.py",
+      "jars": [
+        "journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
+      ]
     }
   ],
   "old": [
